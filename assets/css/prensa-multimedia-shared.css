@@ -1,0 +1,228 @@
+/* ============================================================
+   PRENSA Y MULTIMEDIA - CSS Compartido
+   Este archivo centraliza la estructura y estilos para todas las
+   páginas de la sección de Prensa (videos, fotos, boletines, notas, etc.)
+   ============================================================ */
+
+/* ---- Page Header ---- */
+.page-header {
+    padding: var(--spacing-sm) 0 var(--spacing-sm);
+}
+
+.page-header__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-sm);
+}
+
+.page-header__title {
+    font-size: var(--font-size-3xl);
+    font-weight: 700;
+    line-height: 2.25rem;
+    color: var(--color-gray-900);
+    letter-spacing: -0.5px;
+}
+
+.page-header__filters {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    flex-wrap: wrap;
+}
+
+.page-header__filter-group {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    font-size: var(--font-size-sm);
+    color: var(--color-gray-600);
+}
+
+.page-header__filter-group label {
+    white-space: nowrap;
+    font-weight: 500;
+}
+
+/* View toggle button */
+.view-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--color-gray-300);
+    border-radius: var(--radius-md);
+    background-color: var(--color-white);
+    color: var(--color-gray-600);
+    font-size: var(--font-size-md);
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.view-toggle:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+    background-color: var(--color-gray-50);
+}
+
+.view-toggle--active {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+    background-color: rgba(237, 25, 37, 0.05);
+}
+
+/* ---- Multimedia Container Wrappers ---- */
+.multimedia-section {
+    padding-bottom: var(--spacing-md);
+}
+
+/* ---- LIST VIEW ---- */
+.multimedia-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+
+/* ---- GRID VIEW ---- */
+.multimedia-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--spacing-md) var(--spacing-2xl);
+}
+
+/* ---- Empty State ---- */
+.multimedia-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 64px 24px;
+    background: var(--color-gray-50);
+    border-radius: var(--radius-lg);
+    border: 2px dashed var(--color-gray-300);
+    text-align: center;
+    color: var(--color-gray-500);
+    gap: 16px;
+    margin: 32px 0;
+}
+
+.multimedia-empty i {
+    font-size: 3rem;
+    color: var(--color-gray-400);
+}
+
+.multimedia-empty p {
+    font-size: var(--font-size-lg);
+    font-weight: 500;
+    margin: 0;
+}
+
+/* ---- Animation for view switch ---- */
+.multimedia-container {
+    animation: fadeInUp 0.3s ease;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Hidden utility limited to views */
+.multimedia-list.hidden,
+.multimedia-grid.hidden {
+    display: none;
+}
+
+/* ---- Responsive Layout ---- */
+@media (max-width: 1200px) {
+    .multimedia-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 992px) {
+    .multimedia-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .page-header__top {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 768px) {
+    .multimedia-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .page-header__filters {
+        width: 100%;
+    }
+    .page-header__title {
+        font-size: var(--font-size-2xl);
+    }
+}
+
+@media (max-width: 576px) {
+    .multimedia-grid {
+        grid-template-columns: 1fr;
+    }
+    .page-header__filters {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+/* ============================================================
+   OVERRIDES FOR PAGINATION
+   ============================================================ */
+/* Arrows (first and last buttons) */
+.pagination__btn:first-child,
+.pagination__btn:last-child {
+    background-color: #A6A6A6;
+    border-color: #A6A6A6;
+    opacity: 0.5;
+}
+
+.pagination__btn:first-child:hover,
+.pagination__btn:last-child:hover {
+    background-color: #FFFFFF;
+    border-color: #A6A6A6;
+}
+
+.pagination__btn:first-child i,
+.pagination__btn:last-child i {
+    color: #585858;
+}
+
+/* Numbers (all other buttons) */
+.pagination__btn:not(:first-child):not(:last-child) {
+    background-color: transparent;
+    border-color: transparent;
+}
+
+.pagination__btn:not(:first-child):not(:last-child):hover {
+    background-color: transparent;
+    border-color: transparent;
+}
+
+/* Active Number */
+.pagination__btn--active:not(:first-child):not(:last-child) {
+    background-color: #B80201;
+    border-color: #B80201;
+    color: var(--color-white);
+}
+
+.pagination__btn--active:not(:first-child):not(:last-child):hover {
+    background-color: #FFFFFF;
+    border-color: #B80201;
+    color: #B80201;
+}

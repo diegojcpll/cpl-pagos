@@ -1,0 +1,84 @@
+ErrorDocument 404 /404.php
+
+# PHP limite de carga for cargas multimedia (videos up to 64MB)
+#<IfModule mod_php.c>
+#    php_value upload_max_filesize 64M
+#    php_value post_max_size 70M
+#    php_value max_execution_time 120
+#    php_value max_input_time 120
+#</IfModule>
+#<IfModule mod_php8.c>
+#    php_value upload_max_filesize 64M
+#    php_value post_max_size 70M
+#    php_value max_execution_time 120
+#    php_value max_input_time 120
+#</IfModule>
+
+# Order Deny,Allow
+# Bloquea a todo el mundo primero
+# Deny from all
+# Allow from all
+# Autoriza únicamente estas IP
+# Allow from 38.250.131.0/99
+# Allow from 179.51.163.27
+
+
+# Acceso exclusivo para dos IP públicas
+# <RequireAny>
+#    Require ip 38.250.131.88
+#    Require ip 181.176.45.56
+#    Require ip 179.51.163.27
+#    Require ip 181.67.205.199
+#    Require ip 38.56.219.154
+# </RequireAny>
+
+# Bloquear carpetas y archivos ocultos,
+# excepto .well-known, necesario para SSL y verificaciones
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule (^|/)\.(?!well-known(?:/|$)) - [F,L,NC]
+</IfModule>
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule ^portal-public/institucional/transparencia/documento/([0-9]+)/(view|download)/?$ portal-public/institucional/transparencia/documento.php?doc=$1&modo=$2 [L,QSA,NC]
+</IfModule>
+
+# Proteger archivos sensibles
+<FilesMatch "(?i)^(\.env|\.git|\.htaccess|\.htpasswd|composer\.(json|lock)|package(-lock)?\.json)$">
+    Require all denied
+</FilesMatch>
+
+# BEGIN cPanel-generated php ini directives, do not edit
+# Manual editing of this file may result in unexpected behavior.
+# To make changes to this file, use the cPanel MultiPHP INI Editor (Home >> Software >> MultiPHP INI Editor)
+# For more information, read our documentation (https://go.cpanel.net/EA4ModifyINI)
+<IfModule php8_module>
+   php_value error_log "/home2/rguetvhl/logs/php.error.log"
+   php_flag log_errors On
+   php_flag display_errors Off
+   php_value max_execution_time 30
+   php_value max_input_time 60
+   php_value max_input_vars 1000
+   php_value memory_limit 128M
+   php_value post_max_size 5120M
+   php_value session.gc_maxlifetime 1440
+   php_value session.save_path "/var/cpanel/php/sessions/ea-php81"
+   php_value upload_max_filesize 5120M
+   php_flag zlib.output_compression Off
+</IfModule>
+<IfModule lsapi_module>
+   php_value error_log "/home2/rguetvhl/logs/php.error.log"
+   php_flag log_errors On
+   php_flag display_errors Off
+   php_value max_execution_time 30
+   php_value max_input_time 60
+   php_value max_input_vars 1000
+   php_value memory_limit 128M
+   php_value post_max_size 5120M
+   php_value session.gc_maxlifetime 1440
+   php_value session.save_path "/var/cpanel/php/sessions/ea-php81"
+   php_value upload_max_filesize 5120M
+   php_flag zlib.output_compression Off
+</IfModule>
+# END cPanel-generated php ini directives, do not edit

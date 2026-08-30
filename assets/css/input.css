@@ -1,0 +1,9 @@
+/* Importamos el motor de Tailwind v4 */
+@import "tailwindcss";
+
+/* Definimos tus colores personalizados directamente aquí */
+@theme {
+  --color-brand-red: #B80201;
+  --color-brand-dark: #4C4C4C;
+  --color-brand-yellow: #FFBE00;
+}

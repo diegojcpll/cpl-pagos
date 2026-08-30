@@ -1,0 +1,465 @@
+/* ============================================================
+   TIPOGRAFÍA — Inter
+   ============================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+* { box-sizing: border-box; }
+body { font-family: 'Inter', sans-serif; }
+
+/* ============================================================
+   BOTONES GLOBALES — border-radius: 1000px, icono izquierda
+   ============================================================ */
+.doc-btn-primary,
+.doc-btn-secondary,
+.doc-btn-danger {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 34px;
+    padding: 7px 14px;
+    border-radius: 1000px;
+    font-size: 13px;
+    font-weight: 400;
+    cursor: pointer;
+    border: none;
+    transition: background .15s, opacity .15s;
+    white-space: nowrap;
+    font-family: 'Inter', sans-serif;
+}
+.doc-btn-primary   { background: #0088ff; color: #fff; }
+.doc-btn-primary:hover   { background: #0067c2; }
+.doc-btn-secondary { background: #8e8e93; color: #fff; }
+.doc-btn-secondary:hover { background: #565659; }
+.doc-btn-danger    { background: #ff383c; color: #fff; }
+.doc-btn-danger:hover    { background: #b92a2d; }
+.doc-btn-primary:disabled,
+.doc-btn-secondary:disabled,
+.doc-btn-danger:disabled { opacity: .4; cursor: not-allowed; }
+
+/* Botón outline (cancelar) */
+.doc-btn-outline {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 34px;
+    padding: 7px 14px;
+    border-radius: 1000px;
+    font-size: 13px;
+    font-weight: 400;
+    cursor: pointer;
+    border: 1px solid #e5e7eb;
+    background: #8E8E93;
+    color: #ffffff;
+    transition: background .15s;
+    white-space: nowrap;
+    font-family: 'Inter', sans-serif;
+}
+.doc-btn-outline:hover { background: #7a7a80; }
+
+/* ============================================================
+   BUSCADOR — border-radius: 9999px
+   ============================================================ */
+.doc-search-input {
+    height: 34px;
+    padding: 0 40px 0 16px;
+    border-radius: 9999px;
+    border: 1px solid #e5e7eb;
+    font-size: 13px;
+    color: #111827;
+    background: #fff;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+    font-family: 'Inter', sans-serif;
+}
+.doc-search-input:focus {
+    border-color: #0088ff;
+    box-shadow: 0 0 0 3px rgba(0,136,255,.12);
+}
+.doc-search-input::placeholder { color: #9ca3af; }
+.doc-search-wrap { position: relative; display: inline-block; }
+.doc-search-wrap svg {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: #9ca3af;
+}
+
+/* ============================================================
+   SELECTORES — border-radius: 12px, dropdown mismo borde,
+   opciones alineadas izquierda con separador gris
+   ============================================================ */
+.doc-select {
+    appearance: none;
+    -webkit-appearance: none;
+    height: 34px;
+    padding: 0 32px 0 12px;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    font-size: 13px;
+    color: #374151;
+    background: #fff;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    cursor: pointer;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+    font-family: 'Inter', sans-serif;
+}
+.doc-select:focus {
+    border-color: #0088ff;
+    box-shadow: 0 0 0 3px rgba(0,136,255,.12);
+}
+.doc-select option {
+    text-align: left;
+    font-size: 13px;
+    padding: 9px 12px;
+    color: #374151;
+    background: #fff;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+/* Label para inputs/selects — separación 8px */
+.doc-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: #374151;
+    margin-bottom: 8px;
+}
+
+/* ============================================================
+   TOGGLE SWITCH
+   ============================================================ */
+.toggle-input:checked + .toggle-label { background-color: #C90000; }
+.toggle-input:checked + .toggle-label .toggle-dot { transform: translateX(20px); }
+
+/* ============================================================
+   CHIPS DE CATEGORÍA — filtros superiores
+   ============================================================ */
+.cat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 16px;
+    border-radius: 999px;
+    border: 1.5px solid #e5e7eb;
+    background: #f9fafb;
+    color: #4b5563;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .15s;
+    white-space: nowrap;
+}
+.cat-chip:hover { opacity: .85; }
+
+/* Chip "Todas" activo — azul primario */
+.cat-chip[data-cat=""].active { background: #C90000; color: #fff; border-color: #C90000; }
+.cat-chip[data-cat=""].active svg { color: #fff; }
+
+/* Chip Normativa — azul claro */
+.cat-chip[data-cat="Normativa"]          { border-color: #b3e5fc; color: #0277bd; }
+.cat-chip[data-cat="Normativa"]:hover    { background: #e1f5fe; }
+.cat-chip[data-cat="Normativa"].active   { background: #0277bd; color: #fff; border-color: #0277bd; }
+.cat-chip[data-cat="Normativa"].active svg { color: #fff; }
+
+/* Chip Actas — morado */
+.cat-chip[data-cat="Actas"]              { border-color: #e1bee7; color: #6a1b9a; }
+.cat-chip[data-cat="Actas"]:hover        { background: #f3e5f5; }
+.cat-chip[data-cat="Actas"].active       { background: #6a1b9a; color: #fff; border-color: #6a1b9a; }
+.cat-chip[data-cat="Actas"].active svg   { color: #fff; }
+
+/* Chip Formatos — verde teal */
+.cat-chip[data-cat="Formatos"]           { border-color: #b2dfdb; color: #00695c; }
+.cat-chip[data-cat="Formatos"]:hover     { background: #e0f2f1; }
+.cat-chip[data-cat="Formatos"].active    { background: #00695c; color: #fff; border-color: #00695c; }
+.cat-chip[data-cat="Formatos"].active svg { color: #fff; }
+
+/* Chip Memorias — amarillo */
+.cat-chip[data-cat="Memorias"]           { border-color: #fff176; color: #f57f17; }
+.cat-chip[data-cat="Memorias"]:hover     { background: #fff9c4; }
+.cat-chip[data-cat="Memorias"].active    { background: #f57f17; color: #fff; border-color: #f57f17; }
+.cat-chip[data-cat="Memorias"].active svg { color: #fff; }
+
+/* Chip Convenios — rojo claro */
+.cat-chip[data-cat="Convenios"]          { border-color: #ffcdd2; color: #b71c1c; }
+.cat-chip[data-cat="Convenios"]:hover    { background: #ffebee; }
+.cat-chip[data-cat="Convenios"].active   { background: #b71c1c; color: #fff; border-color: #b71c1c; }
+.cat-chip[data-cat="Convenios"].active svg { color: #fff; }
+
+/* Chip Estatutos — Marrón Bronce (Institucional/Legal) */
+.cat-chip[data-cat="Estatutos"]          { border-color: #fed7aa; color: #c2410c; }
+.cat-chip[data-cat="Estatutos"]:hover    { background: #fff7ed; }
+.cat-chip[data-cat="Estatutos"].active   { background: #c2410c; color: #fff; border-color: #c2410c; }
+.cat-chip[data-cat="Estatutos"].active svg { color: #fff; }
+
+/* Chip Sesion — Índigo Oscuro (Ejecutivo) */
+.cat-chip[data-cat="Sesion"]             { border-color: #c7d2fe; color: #4338ca; }
+.cat-chip[data-cat="Sesion"]:hover       { background: #e0e7ff; }
+.cat-chip[data-cat="Sesion"].active      { background: #4338ca; color: #fff; border-color: #4338ca; }
+.cat-chip[data-cat="Sesion"].active svg  { color: #fff; }
+
+/* Estado inicial: sin categoría activa, chips muestran su color base */
+.cat-chip[data-cat=""] { border-color: #e5e7eb; color: #4b5563; background: #f9fafb; }
+.cat-chip[data-cat=""]:hover { background: #f3f4f6; border-color: #C90000; color: #C90000; }
+.cat-chip[data-cat=""]:hover svg { color: #C90000; }
+
+/* ============================================================
+   CHIPS DE CATEGORÍA EN TABLA — mismo color que filtros
+   ============================================================ */
+.doc-cat-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 100px;
+    height: 26px;
+    padding: 0 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+.doc-cat-normativa  { background: #e1f5fe; color: #0277bd; border: 1px solid #b3e5fc; }
+.doc-cat-actas      { background: #f3e5f5; color: #6a1b9a; border: 1px solid #e1bee7; }
+.doc-cat-formatos   { background: #e0f2f1; color: #00695c; border: 1px solid #b2dfdb; }
+.doc-cat-memorias   { background: #fff9c4; color: #f57f17; border: 1px solid #fff176; }
+.doc-cat-convenios  { background: #ffebee; color: #b71c1c; border: 1px solid #ffcdd2; }
+.doc-cat-otros      { background: #f5f5f5; color: #616161; border: 1px solid #e0e0e0; }
+/* Estatutos — Marrón Bronce */
+.doc-cat-estatutos {
+    background: #fff7ed;
+    color: #c2410c;
+    border: 1px solid #fed7aa;
+}
+
+/* Sesion — Índigo Oscuro */
+.doc-cat-sesion {
+    background: #e0e7ff;
+    color: #4338ca;
+    border: 1px solid #c7d2fe;
+}
+
+/* Tribunal — Gris institucional */
+.doc-cat-tribunal {
+    background: #f1f5f9;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+}
+/* ============================================================
+   CHIPS DE ESTADO
+   ============================================================ */
+.chip-estado {
+    height: 28px;
+    min-width: 110px;
+    padding: 0 14px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+.chip-estado svg { width: 13px; height: 13px; flex-shrink: 0; }
+.chip-publicado  { background: #dcfce7; color: #166534; }
+.chip-borrador   { background: #f3f4f6; color: #4b5563; }
+.chip-programado { background: #ffedd5; color: #9a3412; }
+
+/* ============================================================
+   BOTÓN TRES PUNTOS — circular
+   ============================================================ */
+.doc-dots-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #f3f4f6;
+    border: none;
+    cursor: pointer;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #6b7280;
+    letter-spacing: 1px;
+    transition: background .12s, color .12s;
+    line-height: 1;
+    padding: 0;
+}
+.doc-dots-btn:hover { background: #e5e7eb; color: #374151; }
+
+/* ============================================================
+   DROPDOWN — border-radius: 12px, z-index alto,
+   icono a la DERECHA, separador entre opciones
+   ============================================================ */
+.doc-dropdown {
+    display: none;
+     position: fixed !important;
+    right: 0;
+    top: calc(100% + 4px);
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.14);
+    min-width: 160px;
+    z-index: 9999;
+    padding: 4px;
+}
+.doc-dropdown.open { display: block; }
+
+.doc-dd-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #374151;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background .1s;
+    gap: 8px;
+    border-bottom: 1px solid #f3f4f6;
+}
+.doc-dd-item:last-child { border-bottom: none; }
+.doc-dd-item span { order: 1; flex: 1; }
+.doc-dd-item svg  { order: 2; flex-shrink: 0; }
+.doc-dd-item:hover    { background: #f3f4f6; }
+.doc-dd-danger        { color: #dc2626; }
+.doc-dd-danger:hover  { background: #fee2e2; }
+.doc-dd-sep           { height: 1px; background: #f3f4f6; margin: 3px 6px; }
+
+/* ============================================================
+   BOTÓN A-Z / Z-A
+   ============================================================ */
+.doc-orden-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 34px;
+    padding: 7px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 1000px;
+    background: #fff;
+    color: #374151;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background .12s, border-color .12s, color .12s;
+    white-space: nowrap;
+    font-family: 'Inter', sans-serif;
+}
+.doc-orden-btn:hover { background: #f3f4f6; }
+.doc-orden-btn.desc  { color: #0088ff; border-color: #bfdbfe; background: #eff6ff; }
+
+/* ============================================================
+   UPLOAD ZONE
+   ============================================================ */
+.upload-zone-doc {
+    border: 2px dashed #bfdbfe;
+    border-radius: 20px;
+    padding: 28px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all .2s;
+    background: #f0f7ff;
+    text-align: center;
+}
+.upload-zone-doc:hover { border-color: #0088ff; background: #dbeafe; }
+
+/* ============================================================
+   MODAL OVERLAY
+   ============================================================ */
+.doc-modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.4);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+}
+.doc-modal-overlay.active { display: flex; }
+#modal-doc-box { position: relative; }
+
+/* =========================
+   BREADCRUMB ADMIN
+========================= */
+.admin-breadcrumb {
+    width: fit-content;
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 10px 10px 10px 0;
+    margin: 0 0 0px 0;
+    font-size: 15px;
+    line-height: 1;
+    color: #686868;
+}
+
+.admin-breadcrumb a {
+    color: #686868;
+    font-weight: 400;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.admin-breadcrumb a:hover {
+    color: #ED1925;
+}
+
+.admin-breadcrumb__separator {
+    color: #686868;
+    font-weight: 400;
+}
+
+.admin-breadcrumb__current {
+    color: #000000;
+    font-weight: 600;
+    font-size: 15px;
+}
+
+
+/* =========================
+   DOCUMENTOS: CHIPS + BOTÓN A LA DERECHA
+========================= */
+
+.doc-toolbar-categorias {
+    width: 100% !important;
+    margin-bottom: 20px !important;
+    padding: 16px !important;
+
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 16px !important;
+
+    background: #ffffff !important;
+    border: 1px solid #e5e7eb !important;
+    border-radius: 12px !important;
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05) !important;
+}
+
+.doc-toolbar-categorias__chips {
+    display: flex !important;
+    align-items: center !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+}
+
+.doc-toolbar-categorias__btn {
+    margin-left: auto !important;
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+}

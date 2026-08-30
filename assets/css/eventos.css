@@ -1,0 +1,377 @@
+/* ============================================================
+   EVENTOS - Estilos Específicos
+   Nota: Los estilos estructurales compartidos se movieron a prensa-multimedia-shared.css
+   ============================================================ */
+
+/* ---- Galería Modal (Carrusel con pestañas Fotos / Videos) ---- */
+.galeria-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.88);
+    backdrop-filter: blur(8px);
+}
+
+.galeria-modal--active {
+    display: flex;
+    animation: fadeIn 0.25s ease;
+}
+
+.galeria-modal__inner {
+    position: relative;
+    width: 96%;
+    max-width: 860px;
+    max-height: 92vh;
+    background: #1a1a1a;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+    display: flex;
+    flex-direction: column;
+}
+
+/* Header */
+.galeria-modal__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    background: #111;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    flex-shrink: 0;
+}
+
+.galeria-modal__titulo {
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--color-white);
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: calc(100% - 48px);
+}
+
+.galeria-modal__close {
+    width: 34px;
+    height: 34px;
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    border-radius: var(--radius-full);
+    color: var(--color-white);
+    font-size: 1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background var(--transition-fast);
+}
+
+.galeria-modal__close:hover {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+/* Tabs */
+.galeria-modal__tabs {
+    display: flex;
+    background: #111;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    flex-shrink: 0;
+}
+
+.galeria-modal__tab {
+    flex: 1;
+    padding: 12px 16px;
+    background: transparent;
+    border: none;
+    border-bottom: 3px solid transparent;
+    color: rgba(255, 255, 255, 0.5);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all var(--transition-fast);
+}
+
+.galeria-modal__tab:hover {
+    color: rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.galeria-modal__tab--active {
+    color: var(--color-white);
+    border-bottom-color: var(--color-primary);
+}
+
+.galeria-modal__tab-count {
+    background: rgba(255, 255, 255, 0.15);
+    color: rgba(255, 255, 255, 0.8);
+    font-size: var(--font-size-xs);
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 9999px;
+    min-width: 22px;
+    text-align: center;
+}
+
+.galeria-modal__tab--active .galeria-modal__tab-count {
+    background: var(--color-primary);
+    color: #fff;
+}
+
+/* Panels */
+.galeria-modal__panel {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    flex: 1;
+    min-height: 0;
+}
+
+.galeria-modal__panel--hidden {
+    display: none;
+}
+
+/* Carrusel */
+.galeria-modal__carrusel {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background: #000;
+    flex-shrink: 0;
+}
+
+.galeria-modal__media-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #000;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+}
+
+.galeria-modal__img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    transition: opacity 0.2s ease;
+}
+
+.galeria-modal__img--fade {
+    opacity: 0;
+}
+
+.galeria-modal__video {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    display: block;
+    background: #000;
+}
+
+/* Flechas de navegación */
+.galeria-modal__arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 5;
+    width: 40px;
+    height: 40px;
+    background: rgba(0, 0, 0, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: var(--radius-full);
+    color: var(--color-white);
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background var(--transition-fast), transform var(--transition-fast);
+}
+
+.galeria-modal__arrow:hover {
+    background: rgba(var(--color-primary-rgb, 237, 25, 37), 0.75);
+    border-color: transparent;
+}
+
+.galeria-modal__arrow--prev {
+    left: 10px;
+}
+
+.galeria-modal__arrow--next {
+    right: 10px;
+}
+
+.galeria-modal__arrow:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+
+/* Contador */
+.galeria-modal__counter {
+    text-align: center;
+    font-size: var(--font-size-xs);
+    color: rgba(255, 255, 255, 0.5);
+    padding: 6px 0 2px;
+    flex-shrink: 0;
+}
+
+/* Contador superpuesto sobre la imagen */
+.galeria-modal__counter {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(4px);
+    color: rgba(255, 255, 255, 0.9);
+    font-size: var(--font-size-xs);
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    pointer-events: none;
+    z-index: 6;
+    white-space: nowrap;
+}
+
+/* Barra de acciones superpuesta sobre la imagen (esquina inferior derecha) */
+.galeria-modal__actions {
+    position: absolute;
+    bottom: 10px;
+    right: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 6;
+}
+
+.galeria-modal__action-btn {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(4px);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: var(--radius-full);
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.galeria-modal__action-btn:hover {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: #fff;
+    transform: scale(1.1);
+}
+
+.galeria-modal__action-btn i {
+    font-size: 1rem;
+    pointer-events: none;
+}
+
+/* Ícono-máscara (div con class w-6 h-6) dentro de los botones de acción */
+.galeria-modal__action-btn .btn-principal__icon {
+    width: 22px !important;
+    height: 22px !important;
+    mask-size: 100% 100% !important;
+    -webkit-mask-size: 100% 100% !important;
+}
+
+/* Miniaturas */
+.galeria-modal__thumbs {
+    display: flex;
+    gap: 6px;
+    padding: 10px 14px 12px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+    flex-shrink: 0;
+}
+
+.galeria-modal__thumbs::-webkit-scrollbar {
+    height: 4px;
+}
+
+.galeria-modal__thumbs::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 2px;
+}
+
+.galeria-modal__thumb {
+    width: 62px;
+    height: 46px;
+    object-fit: cover;
+    border-radius: 4px;
+    cursor: pointer;
+    opacity: 0.55;
+    border: 2px solid transparent;
+    transition: all var(--transition-fast);
+    flex-shrink: 0;
+}
+
+.galeria-modal__thumb--active,
+.galeria-modal__thumb:hover {
+    opacity: 1;
+    border-color: var(--color-primary);
+}
+
+/* Video thumb especial */
+.galeria-modal__thumb-video {
+    width: 62px;
+    height: 46px;
+    border-radius: 4px;
+    cursor: pointer;
+    opacity: 0.55;
+    border: 2px solid transparent;
+    background: #222;
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--transition-fast);
+    flex-shrink: 0;
+}
+
+.galeria-modal__thumb-video:hover,
+.galeria-modal__thumb-video--active {
+    opacity: 1;
+    border-color: var(--color-primary);
+    color: #fff;
+}
+
+/* Empty state */
+.galeria-modal__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 24px;
+    color: rgba(255, 255, 255, 0.35);
+    gap: 12px;
+    font-size: var(--font-size-sm);
+    text-align: center;
+}
+
+.galeria-modal__empty i {
+    font-size: 2.5rem;
+    opacity: 0.4;
+}
+
+.galeria-modal__empty.hidden {
+    display: none;
+}

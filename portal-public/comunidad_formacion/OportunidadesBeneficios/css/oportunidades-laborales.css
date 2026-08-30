@@ -1,0 +1,642 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+
+.opl-page {
+    --opl-red: #d90404;
+    --opl-red-dark: #b50303;
+    --opl-red-soft: #fff4f4;
+    --opl-text: #1f2937;
+    --opl-muted: #6b7280;
+    --opl-border: #e5e7eb;
+    --opl-bg: #f5f6fa;
+    --opl-white: #ffffff;
+    --opl-shadow: 0 10px 24px rgba(0, 0, 0, 0.05);
+    font-family: 'Inter', sans-serif;
+    color: var(--opl-text);
+}
+
+.opl-page * {
+    box-sizing: border-box;
+}
+
+.opl-container {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+}
+
+.opl-title {
+    font-size: var(--font-size-3xl);
+    font-weight: 700;
+    line-height: 2.25rem;
+    letter-spacing: -0.5px;
+    margin: 0 0 6px;
+    color: var(--color-gray-900);
+}
+
+.opl-toolbar {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 12px;
+    margin-top: 18px;
+    flex-wrap: nowrap;
+    width: 100%;
+}
+
+.opl-search {
+    flex: 1;
+    min-width: 320px;
+}
+
+.opl-filters {
+    display: flex;
+    gap: 8px;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: flex-end;
+    flex-shrink: 0;
+}
+
+.opl-filter-select {
+    width: 170px;
+    min-width: 170px;
+}
+
+.opl-filter-action {
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.opl-section-label {
+    margin: 0;
+    padding: 24px;
+    font-size: 19px;
+    font-weight: 800;
+    color: #333;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+#allContainer + .opl-section-label {
+    padding-top: 48px;
+}
+
+/* ========================= */
+/* GRID CORREGIDO */
+/* ========================= */
+
+.opl-featured-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 250px));
+    justify-content: start;
+    column-gap: 18px;
+    row-gap: 40px;
+}
+
+.opl-featured-grid,
+.opl-list {
+    align-items: start;
+}
+
+.opl-card {
+    width: 250px;
+    background: var(--opl-white);
+    border-radius: 16px;
+    border: 1px solid var(--opl-border);
+    overflow: hidden;
+    box-shadow: var(--opl-shadow);
+    display: flex;
+    flex-direction: column;
+    margin: 0 !important;
+}
+
+.opl-card-image {
+    width: 100%;
+    height: 135px;
+    object-fit: cover;
+    display: block;
+    background: #eee;
+}
+
+.opl-card-body {
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.opl-tag {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--opl-red);
+    margin-bottom: 6px;
+}
+
+.opl-card-meta {
+    font-size: 12px;
+    color: #374151;
+    margin-bottom: 12px;
+}
+
+.opl-card-title {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.35;
+    margin: 0 0 10px;
+    color: #222;
+    min-height: 38px;
+}
+
+.opl-card-btn {
+    margin-top: auto;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    height: 31px;
+    background: var(--opl-red);
+    color: #fff;
+    border-radius: 999px;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 700;
+    transition: .2s ease;
+}
+
+.opl-card-btn:hover {
+    background: var(--opl-red-dark);
+    color: #fff;
+}
+
+/* ========================= */
+/* LISTA CORREGIDA */
+/* ========================= */
+
+.opl-list {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 36px;
+    justify-content: stretch;
+}
+
+.opl-list>* {
+    width: 100% !important;
+}
+
+.opl-list .oportunidad-grid-card .cpl-card-principal__etiqueta {
+    height: 20px;
+    min-height: 20px;
+}
+
+.opl-list .oportunidad-grid-card .cpl-card-principal__content {
+    padding-top: 14px !important;
+}
+
+.opl-list .oportunidad-grid-card .cpl-card-principal__title {
+    height: 44px;
+    min-height: 44px;
+    margin: 0;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: left !important;
+}
+
+.opl-list.list-view,
+.opl-list.horizontal {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.opl-list.list-view .oportunidad-grid-card,
+.opl-list.horizontal .oportunidad-grid-card {
+    display: grid !important;
+    grid-template-columns: 240px minmax(0, 1fr);
+    height: auto !important;
+    border-color: #C90000 !important;
+    border-radius: 15px !important;
+}
+
+.opl-list.list-view .oportunidad-grid-card .cpl-card-principal__image,
+.opl-list.horizontal .oportunidad-grid-card .cpl-card-principal__image {
+    width: 240px !important;
+    height: 135px !important;
+    min-height: 135px !important;
+    flex: 0 0 240px !important;
+}
+
+.opl-list.list-view .oportunidad-grid-card .cpl-card-principal__content,
+.opl-list.horizontal .oportunidad-grid-card .cpl-card-principal__content {
+    padding: 20px 24px 18px !important;
+}
+
+.opl-list.list-view .oportunidad-grid-card .cpl-card-principal__etiqueta,
+.opl-list.horizontal .oportunidad-grid-card .cpl-card-principal__etiqueta {
+    height: 20px;
+    min-height: 20px;
+    margin-bottom: 8px;
+    gap: 8px;
+    font-weight: 500;
+}
+
+.opl-list.list-view .oportunidad-grid-card .cpl-card-principal__title,
+.opl-list.horizontal .oportunidad-grid-card .cpl-card-principal__title {
+    height: 44px;
+    min-height: 44px;
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: #242424;
+    line-height: 1.35;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+}
+
+.opl-list.list-view .oportunidad-grid-card .cpl-card-principal__actions,
+.opl-list.horizontal .oportunidad-grid-card .cpl-card-principal__actions {
+    gap: 10px;
+    margin-top: 14px !important;
+    padding: 0 !important;
+}
+
+.opl-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    background: var(--opl-white);
+    border-radius: 16px;
+    border: 1px solid var(--opl-border);
+    padding: 12px 15px;
+    box-shadow: var(--opl-shadow);
+}
+
+.opl-item-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    flex: 1;
+}
+
+.opl-item-image {
+    width: 145px;
+    height: 86px;
+    border-radius: 10px;
+    object-fit: cover;
+    flex-shrink: 0;
+    background: #eee;
+}
+
+.opl-item-content {
+    min-width: 0;
+}
+
+.opl-item-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--opl-red);
+    margin: 0 0 6px;
+}
+
+.opl-item-text {
+    font-size: 13px;
+    color: var(--opl-muted);
+    margin: 0;
+    line-height: 1.5;
+}
+
+.opl-item-meta {
+    font-size: 12px;
+    color: #4b5563;
+    margin: 6px 0 0;
+}
+
+.opl-item-buttons {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    flex-shrink: 0;
+}
+
+.opl-btn {
+    height: 34px;
+    padding: 0 14px;
+    border-radius: 999px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    transition: .2s ease;
+    border: none;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.opl-btn-gray {
+    background: #9ca3af;
+    color: #fff;
+}
+
+.opl-btn-gray:hover {
+    background: #7d8590;
+    color: #fff;
+}
+
+.opl-btn-red {
+    background: var(--opl-red);
+    color: #fff;
+}
+
+.opl-btn-red:hover {
+    background: var(--opl-red-dark);
+    color: #fff;
+}
+
+.opl-btn:disabled {
+    opacity: .5;
+    pointer-events: none;
+}
+
+.opl-cta {
+    margin-top: 30px;
+    text-align: center;
+    padding: 14px 18px;
+    border-radius: 16px;
+    border: 1px solid #f6c9c9;
+    background: var(--opl-red-soft);
+    max-width: 520px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.opl-cta-text {
+    color: var(--opl-red);
+    font-size: 14px;
+    margin: 0 0 8px;
+    font-weight: 600;
+}
+
+.opl-cta-button {
+    height: 40px !important;
+    min-height: 40px !important;
+    padding: 0 10px !important;
+    border-radius: 8px !important;
+    font-size: 15px !important;
+    font-weight: 500 !important;
+    line-height: 1 !important;
+    white-space: nowrap;
+}
+
+.opl-empty {
+    background: #fff;
+    border: 1px dashed var(--opl-border);
+    border-radius: 16px;
+    padding: 24px;
+    text-align: center;
+    color: var(--opl-muted);
+    font-size: 14px;
+}
+.cpl-card-principal__actions{
+    margin-top: 10px;
+}
+
+@media (max-width: 1100px) {
+    .opl-toolbar {
+        flex-wrap: wrap;
+    }
+
+    .opl-search {
+        flex-basis: 100%;
+    }
+
+    .opl-filters {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .opl-list {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .opl-item {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .opl-item-buttons {
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 700px) {
+    .opl-title {
+        font-size: 28px;
+    }
+
+    .opl-list {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .opl-list {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 576px) {
+    .opl-list {
+        grid-template-columns: 1fr;
+    }
+
+    .opl-list.list-view .oportunidad-grid-card,
+    .opl-list.horizontal .oportunidad-grid-card {
+        grid-template-columns: 1fr;
+    }
+
+    .opl-list.list-view .oportunidad-grid-card .cpl-card-principal__image,
+    .opl-list.horizontal .oportunidad-grid-card .cpl-card-principal__image {
+        width: 100% !important;
+    }
+}
+
+@media (max-width: 700px) {
+    .opl-item-left {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .opl-item-image {
+        width: 100%;
+        height: 190px;
+    }
+
+    .opl-filter-select {
+        width: 100%;
+        min-width: 100%;
+    }
+
+    .opl-filters {
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+    }
+
+    .opl-filter-action {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .opl-card {
+        width: 100%;
+    }
+
+    .opl-page .cpl-card-principal__actions {
+        margin: 0 !important;
+        padding: 0 8px 8px !important;
+        gap: 4px !important;
+    }
+
+    .opl-page .cpl-card-principal__actions .cpl-card-principal__button {
+        height: 28px !important;
+        min-height: 28px !important;
+        padding: 0 6px !important;
+        font-size: 11px !important;
+        line-height: 1 !important;
+    }
+
+}
+
+/* ========================= */
+/* MODAL CONTACTO */
+/* ========================= */
+.opl-modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.opl-modal-backdrop.is-open {
+    opacity: 1;
+    visibility: visible;
+}
+
+.opl-modal-dialog {
+    background: #ffffff;
+    border-radius: 24px;
+    width: 100%;
+    max-width: 640px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    position: relative;
+    padding: 28px;
+    transform: translateY(20px) scale(0.95);
+    transition: transform 0.3s ease;
+}
+
+.opl-modal-backdrop.is-open .opl-modal-dialog {
+    transform: translateY(0) scale(1);
+}
+
+.opl-modal-close {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #f3f4f6;
+    border: none;
+    color: #4b5563;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.opl-modal-close:hover {
+    background: #ED1925;
+    color: #ffffff;
+}
+
+.opl-modal-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+    padding-right: 40px;
+}
+
+.opl-modal-icon-badge {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    background: #fff4f4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.opl-modal-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #111827;
+    margin: 0 0 4px;
+    line-height: 1.3;
+}
+
+.opl-modal-subtitle {
+    font-size: 13px;
+    color: #6b7280;
+    margin: 0;
+}
+
+.opl-section-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 16px 0 8px;
+}
+
+.opl-divider-line {
+    flex: 1;
+    height: 0;
+    border-top: 2px dotted #ED1925;
+}
+
+.opl-divider-text {
+    font-size: 14px;
+    font-weight: 700;
+    color: #201E1F;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
