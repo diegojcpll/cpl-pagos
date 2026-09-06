@@ -56,6 +56,9 @@ $cssSectionMap = [
     'vinculo_familiar' =>
     '/assets/css/gestion_colegiado/mantenimientos.css',
 
+    'nacionalidades' =>
+    '/assets/css/gestion_colegiado/mantenimientos.css',
+
     //mantenimientos de colegiatura, eventos y pagos (mismo patrón de listado)
     'ubigeo' =>
     '/assets/css/gestion_colegiado/mantenimientos.css',
