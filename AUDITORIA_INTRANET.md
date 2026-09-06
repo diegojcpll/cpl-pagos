@@ -4,6 +4,33 @@ Basada en [GUIA_DISENO_INTRANET.md](GUIA_DISENO_INTRANET.md). Revisión hecha po
 
 ---
 
+## K. Integración de los módulos de Renzo (Centros de estudio, Formación profesional, Requisitos)
+
+Renzo empujó su aporte a `feature/aporte-integrante` en GitHub, pero esa rama se creó desde un punto muy anterior del historial (antes de toda la unificación de esta fase) — su único commit real (`901e768`) traía 3 módulos completos más cambios en `admin_menu.php` y `mantenimientos.css`, dos archivos que esta fase ya había reescrito de formas distintas. Un `merge` normal habría producido conflictos importantes en esos dos archivos compartidos.
+
+**Método usado:** en vez de fusionar la rama completa, se extrajo el contenido de las 9 páginas/JS/API nuevas directamente del commit (`git show <commit>:<ruta>`) sobre una rama nueva partiendo de `develop` ya actualizado, y se reescribieron aplicando la misma auditoría que se le hizo al borrador de Nacionalidades — arquitectura de `categorias.php` ya estaba presente en el código de Renzo (a diferencia del borrador de Nacionalidades), así que aquí el trabajo fue de **corrección**, no de reconstrucción completa.
+
+**Hallazgos corregidos, comunes a los 3 módulos:**
+- [x] **Los mensajes de error de la base de datos se devolvían tal cual al cliente** (`'msg' => 'Error BD: ' . $e->getMessage()` / `'Error en el servidor: ' . $e->getMessage()`) — expone nombres de tablas/columnas y detalles internos de la consulta a cualquiera que provoque un error. Reemplazado por el patrón ya establecido: mensaje genérico al cliente + `error_log()` con el detalle real, en los 3 endpoints.
+- [x] **Sin verificación de método HTTP** en `crear`/`actualizar`/`cambiar_estado`/`eliminar` — se podían disparar por `GET`. Se agregó el mismo guard de 405 que usa `categorias.php`.
+- [x] **Estilos `<style>` inline dentro de cada página PHP** (la paginación prev/anterior y el footer de la lista) — viola la regla del proyecto de no llenar el HTML con estilos inline. Se movieron a `mantenimientos.css`, reutilizando `.maintenance-pagination`/`.maintenance-pagination__button` ya existentes en vez de crear un sistema de paginación paralelo.
+- [x] **`<h1>` sin el ícono del módulo** y **cache-busting con `time()`** en vez de `assetVersion()` — mismo patrón corregido en toda la sesión, aplicado aquí también. Se agregaron las 3 entradas faltantes a `$cssSectionMap` en `admin_head.php` (los íconos ya estaban registrados en `$moduleIconMap`, pero no la hoja de estilos — cada página cargaba `mantenimientos.css` con un `<link>` manual en vez de por el mecanismo compartido; se quitó el `<link>` duplicado).
+
+**Hallazgos específicos:**
+- [x] **Centros de estudio — cambiar estado aceptaba el nuevo valor directamente del cliente** (`ceu_estado` en el body) en vez de calcularlo en el servidor a partir del valor actual — mismo riesgo que se corrigió en el borrador de Nacionalidades. Ahora alterna server-side, igual que `categorias.php`.
+- [x] **Centros de estudio no tenía acción `eliminar`** (ni modal) — se agregó, con verificación de relaciones contra `FORMACION_PROFESIONAL.ceu_id` (FK real, confirmada en la base viva) antes de borrar.
+- [x] **Requisitos ya tenía `eliminar`, pero sin comprobar relaciones** — `requisito_colegiado.req_id` referencia esta tabla (FK real, confirmada) y no se verificaba antes del `DELETE`. Se agregó el chequeo `COUNT(*)` con el mismo patrón de bloqueo-con-mensaje-exacto que el resto del panel.
+- [x] **Formación profesional (maestro-detalle: lista de colegiados → formaciones de cada uno) no necesitaba el chequeo de relaciones** — se confirmó contra `information_schema` que `fp_id` no es referenciado por ninguna otra tabla, así que su `eliminar` sí puede borrar directo.
+- [x] Todos los `alert()`/`window.alert()` de los 3 módulos originales se reemplazaron por el patrón de mensaje inline (`.maintenance-form-message` / `.maintenance-form__error`) ya usado en el resto del panel — sin ventanas emergentes bloqueantes.
+
+**Registrado en el menú:** las 3 entradas se agregaron a `admin_menu.php` dentro de "Gestión de colegiado" (Renzo ya las había agregado en su commit, pero apuntando a un `admin_menu.php` que ya no existe en `develop` — se volvieron a agregar a mano sobre la versión actual, corrigiendo además la clave `centros_estudios` → `centros_estudio` para que coincida con `$moduleIconMap`, que ya tenía la entrada en singular).
+
+**Validado con datos reales de la base de datos** (103 centros de estudio, 14 requisitos, 2 formaciones profesionales ya cargadas): en los tres módulos se probó crear, editar, cambiar estado, eliminar sin relaciones (correcto) y eliminar con relaciones (bloqueado con el conteo exacto: *"...está en uso por 1 formación académica"*, *"...está asignado a 2 colegiados"*). En Formación profesional se probó además la navegación maestro-detalle completa (buscar colegiado → ver sus formaciones → volver a la lista) y la carga de combos (universidades y grados académicos) tanto para crear como para editar. Base de datos verificada de vuelta a sus conteos originales tras la limpieza de las pruebas. Cero errores de consola fuera de los esperados de las pruebas negativas.
+
+Validado además: `php -l` en las 6 páginas/API, `node --check` en los 3 JS, balance de llaves en `mantenimientos.css`.
+
+---
+
 ## J. Integración de `nacionalidades.php` (Gestión de colegiado)
 
 El módulo ya tenía reservado el hueco para este mantenimiento — `portal-admin/gestion_colegiado/nacionalidades.php`, `api/gestion_colegiado/nacionalidades.php` y `assets/js/gestion_colegiado/nacionalidades.js` existían como **stubs** ("Responsable: Pendiente de asignación"), y `$moduleIconMap` en `admin_head.php` ya tenía el ícono (`fa-flag`) esperando. El compañero responsable entregó un borrador aparte (`nacionalidad.php`, fuera del proyecto) con arquitectura de página completa (`include`, formularios con recarga de página, menús `onclick` en la celda, `style="display:none"` inline) — se reconstruyó desde cero siguiendo la arquitectura real de `categorias.php` (AJAX + `maintenance-*`), no se adaptó el borrador tal cual.
