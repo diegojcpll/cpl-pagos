@@ -1890,11 +1890,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const totalPages = Math.ceil(totalItems / state.itemsPerPage);
 
         if (totalPages <= 1) {
-            els.pagination.style.display = 'none';
+            els.pagination.classList.add('is-hidden');
             return;
         }
 
-        els.pagination.style.display = 'flex';
+        els.pagination.classList.remove('is-hidden');
         els.paginationPages.innerHTML = '';
 
         els.paginationPrev.classList.toggle('is-disabled', state.currentPage <= 1);
@@ -1939,7 +1939,7 @@ document.addEventListener('DOMContentLoaded', () => {
             );
 
             if (els.pagination) {
-                els.pagination.style.display = 'none';
+                els.pagination.classList.add('is-hidden');
             }
 
             return;
@@ -2111,8 +2111,8 @@ document.addEventListener('DOMContentLoaded', () => {
             button.classList.toggle('is-active', button.dataset.view === view);
         });
 
-        if (els.calendarPanel) els.calendarPanel.style.display = view === 'calendario' ? '' : 'none';
-        if (els.listPanel) els.listPanel.style.display = view === 'lista' ? '' : 'none';
+        if (els.calendarPanel) els.calendarPanel.classList.toggle('is-hidden', view !== 'calendario');
+        if (els.listPanel) els.listPanel.classList.toggle('is-hidden', view !== 'lista');
     }
 
     function applyCurrentFilters() {

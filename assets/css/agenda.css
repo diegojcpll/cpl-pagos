@@ -8,7 +8,7 @@
     --agenda-primary-hover: #c90000;
     --agenda-secondary: #8E8E93;
     --agenda-secondary-hover: #565659;
-    --agenda-danger: #FF383C;
+    --agenda-danger: #b91c1c;
     --agenda-danger-hover: #B92A2D;
     --agenda-success: #34C759;
     --agenda-warning: #FF9500;
@@ -50,7 +50,7 @@
     display: flex;
     flex-direction: column;
     gap: 16px;
-    padding: 20px 28px 24px;
+    padding: 16px;
     background: var(--agenda-bg);
 }
 
@@ -72,10 +72,10 @@
     align-items: center;
     gap: 10px;
 
-    margin: 0;
+    margin: 0 0 8px;
     font-size: 2rem;
     font-weight: 700;
-    color: #111111;
+    color: #111827;
 }
 
 .page__header h1 i {
@@ -134,6 +134,10 @@
     margin: 0;
 }
 
+.is-hidden {
+    display: none !important;
+}
+
 .page__header>div {
     display: flex;
     flex-direction: column;
@@ -181,82 +185,6 @@
 .calendar-today-btn:disabled {
     opacity: 0.4;
     cursor: not-allowed;
-}
-
-.view-switch__item.is-active {
-    background: #C90000;
-    border-color: #C90000;
-    color: #FFFFFF;
-}
-
-.view-switch__item.is-active:hover {
-    background: var(--agenda-primary-hover);
-    border-color: var(--agenda-primary-hover);
-    color: var(--agenda-white);
-}
-
-/* =========================================================
-   FIX SWITCH CALENDARIO / LISTA
-   Diseño correcto como referencia
-   ========================================================= */
-
-.view-switch {
-    height: 44px !important;
-    min-height: 44px !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 4px !important;
-    padding: 4px !important;
-    border: 1px solid #E5E7EB !important;
-    border-radius: 999px !important;
-    background: #FFFFFF !important;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06) !important;
-}
-
-/* Botones normales */
-.view-switch__item {
-    height: 36px !important;
-    min-height: 36px !important;
-    padding: 0 16px !important;
-    border: 1px solid transparent !important;
-    border-radius: 999px !important;
-    background: #FFFFFF !important;
-    color: #0F172A !important;
-    font-size: 14px !important;
-    font-weight: 600 !important;
-    line-height: 1 !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 6px !important;
-    box-shadow: none !important;
-}
-
-/* Activo: Calendario */
-.view-switch__item.is-active {
-    background: #C90000 !important;
-    border-color: #C90000 !important;
-    color: #FFFFFF !important;
-}
-
-/* Iconos */
-.view-switch__item i {
-    color: inherit !important;
-    font-size: 13px !important;
-}
-
-/* Hover normal */
-.view-switch__item:not(.is-active):hover {
-    background: #F8FAFC !important;
-    color: #0F172A !important;
-    border-color: #E5E7EB !important;
-}
-
-/* Hover activo */
-.view-switch__item.is-active:hover {
-    background: #A80000 !important;
-    border-color: #A80000 !important;
-    color: #FFFFFF !important;
 }
 
 .calendar-nav-btn,
@@ -540,19 +468,6 @@
     justify-self: start;
 }
 
-/* Si tienes botones de filtro/limpiar dentro de esta fila */
-.filter-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin: 0;
-}
-
-/* Solo afecta botones viejos con clase .btn.
-   Los componentes globales no se pisan. */
-
-
-.filter-label,
 .form-field label {
     color: var(--agenda-text);
     font-size: 13px;
@@ -805,26 +720,6 @@
 }
 
 /* =========================================================
-   SWITCH CALENDARIO / LISTA
-   ========================================================= */
-
-.view-switch {
-    min-height: 42px;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 4px;
-    border: 1px solid var(--agenda-border);
-    border-radius: var(--agenda-radius-pill);
-    background: var(--agenda-soft);
-}
-
-.view-switch__item {
-    border-radius: var(--agenda-radius-pill);
-    border-color: transparent;
-}
-
-/* =========================================================
    ALERTAS
    ========================================================= */
 
@@ -1029,9 +924,7 @@
    CHIPS
    ========================================================= */
 
-.status-chip,
-.agenda-chip,
-.badge {
+.status-chip {
     height: 30px;
     min-height: 30px;
     display: inline-flex;
@@ -1047,42 +940,14 @@
     white-space: nowrap;
 }
 
-.status-chip--activo,
-.status-chip--programado,
-.agenda-chip--activo,
-.badge--activo {
+.status-chip--activo {
     background: var(--agenda-success-bg);
     color: #15803D;
 }
 
-.status-chip--inactivo,
-.status-chip--cerrado,
-.agenda-chip--inactivo,
-.badge--inactivo {
+.status-chip--inactivo {
     background: var(--agenda-neutral-bg);
     color: #565659;
-}
-
-.status-chip--error,
-.status-chip--cancelado,
-.agenda-chip--error,
-.badge--error {
-    background: var(--agenda-danger-bg);
-    color: var(--agenda-danger);
-}
-
-.status-chip--procesando,
-.agenda-chip--procesando,
-.badge--procesando {
-    background: var(--agenda-warning-bg);
-    color: #A16207;
-}
-
-.status-chip--guardado,
-.agenda-chip--guardado,
-.badge--guardado {
-    background: var(--agenda-info-bg);
-    color: #081355;
 }
 
 .event-chip {
@@ -1306,22 +1171,11 @@
     gap: 6px;
 }
 
-.form-grid,
-.form-grid--compact {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
-}
-
 .form-field {
     display: flex;
     flex-direction: column;
     gap: 8px;
     min-width: 0;
-}
-
-.form-field--full {
-    grid-column: 1 / -1;
 }
 
 /* =========================================================
@@ -1410,44 +1264,6 @@
 
 .delete-box i {
     color: var(--agenda-danger);
-}
-
-.toast {
-    position: fixed;
-    right: 22px;
-    bottom: 22px;
-    z-index: 1200;
-    min-height: 44px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 14px;
-    border-radius: var(--agenda-radius-lg);
-    background: var(--agenda-text);
-    color: var(--agenda-white);
-    font-size: 13px;
-    box-shadow: var(--agenda-shadow);
-    opacity: 0;
-    transform: translateY(10px);
-    pointer-events: none;
-    transition: opacity 0.2s ease, transform 0.2s ease;
-}
-
-.toast.is-visible {
-    opacity: 1;
-    transform: translateY(0);
-}
-
-.toast--success {
-    background: #15803D;
-}
-
-.toast--error {
-    background: var(--agenda-danger);
-}
-
-.toast--warning {
-    background: #A16207;
 }
 
 /* =========================================================
@@ -1637,11 +1453,6 @@
     line-height: 1.2;
 }
 
-.modal--compact .form-grid,
-.modal--compact .form-grid--compact {
-    gap: 14px 22px;
-}
-
 .modal--compact .form-field {
     gap: 6px;
 }
@@ -1671,35 +1482,6 @@
 
 .modal--compact .modal__footer {
     padding: 8px 12px 10px;
-}
-
-/* =========================================================
-   ARCHIVOS ACTUALES - MODAL EDITAR
-   ========================================================= */
-
-.current-file {
-    display: flex;
-    align-items: flex-start;
-    gap: 7px;
-    width: 100%;
-    min-height: 32px;
-    margin-top: 4px;
-    padding: 8px 10px;
-    border: 1px solid #e5e7eb;
-    border-radius: 10px;
-    background: #f8fafc;
-    color: #475569;
-    font-size: 12px;
-    font-weight: 600;
-    line-height: 1.25;
-    word-break: break-word;
-}
-
-.current-file i {
-    flex: 0 0 auto;
-    margin-top: 1px;
-    color: #0088ff;
-    font-size: 13px;
 }
 
 .form-field input[type="file"] {
@@ -2041,12 +1823,6 @@
         grid-template-columns: 1fr 1fr;
     }
 
-    .filter-actions {
-        display: flex;
-        grid-column: 1 / -1;
-        gap: 8px;
-    }
-
     .agenda-stats {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -2097,11 +1873,6 @@
         justify-content: flex-end;
     }
 
-    .form-grid,
-    .form-grid--compact {
-        grid-template-columns: 1fr;
-    }
-
     .modal--lg {
         width: min(720px, 100%);
     }
@@ -2146,17 +1917,6 @@
     .filters--agenda {
         grid-template-columns: 1fr;
     }
-
-    .filter-actions {
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    /*
-    .filter-actions .btn {
-        width: 100%;
-    }*/
 
     .view-switch {
         width: 100%;
@@ -2221,326 +1981,154 @@
 }
 
 /* =========================================================
-   BOTONES FILTRO AGENDA - MISMO TAMAÑO QUE BOLSA LABORAL
-   ========================================================= */
-
-.agenda-filter-btn {
-    height: 42px !important;
-    min-height: 42px !important;
-    padding: 0 18px !important;
-    border-radius: 8px !important;
-    font-size: 14px !important;
-    font-weight: 700 !important;
-    line-height: 1 !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 8px !important;
-    white-space: nowrap !important;
-    box-sizing: border-box !important;
-}
-
-#openNuevoModal {
-    min-width: 178px !important;
-}
-
-#applyFiltersBtn,
-#clearSelectedDate {
-    min-width: 92px !important;
-}
-
-.filters--agenda {
-    grid-template-columns: max-content minmax(280px, 1fr) 220px max-content max-content !important;
-    align-items: center !important;
-    gap: 16px !important;
-}
-
-.agenda-toolbar__secondary {
-    width: max-content !important;
-    min-width: max-content !important;
-}
-
-.filter-actions {
-    display: flex !important;
-    align-items: center !important;
-    gap: 8px !important;
-}
-
-/* =========================================================
    AGENDA - FILTROS MISMO TAMAÑO
    Igualar altura con botón Nuevo Curso / Evento
    ========================================================= */
 
 .filters--agenda {
-    width: 100% !important;
-    display: grid !important;
-    grid-template-columns: max-content minmax(360px, 1fr) 220px max-content !important;
-    align-items: center !important;
-    gap: 16px !important;
+    width: 100%;
+    display: grid;
+    grid-template-columns: max-content minmax(360px, 1fr) 220px max-content;
+    align-items: center;
+    gap: 16px;
 }
 
-/* Todos los elementos centrados */
 .filters--agenda>* {
-    align-self: center !important;
+    align-self: center;
+}
+
+.filter-field {
+    min-width: 0;
 }
 
 /* Contenedor Calendario / Lista */
 .agenda-toolbar__secondary,
 .view-switch {
-    height: 44px !important;
-    min-height: 44px !important;
-    display: inline-flex !important;
-    align-items: center !important;
-}
-
-/* Switch Calendario / Lista */
-.view-switch {
-    padding: 4px !important;
-    border-radius: 999px !important;
-}
-
-/* Botones internos del switch */
-.view-switch__item {
-    height: 36px !important;
-    min-height: 36px !important;
-    padding: 0 16px !important;
-    border-radius: 999px !important;
-    font-size: 14px !important;
-    font-weight: 600 !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 6px !important;
-}
-
-/* Buscador */
-/* Corregir posición del ícono de búsqueda */
-.searchbar {
-    position: relative !important;
-}
-
-.searchbar>i,
-.searchbar>.fa-magnifying-glass {
-    position: absolute !important;
-    left: 16px !important;
-    right: auto !important;
-    top: 50% !important;
-    transform: translateY(-50%) !important;
-    font-size: 15px !important;
-    color: #8E8E93 !important;
-    pointer-events: none !important;
-}
-
-.searchbar input,
-.searchbar .agenda-search-input {
-    padding-left: 44px !important;
-    padding-right: 16px !important;
-}
-
-/* Select normal */
-.filter-field select {
-    height: 44px !important;
-    min-height: 44px !important;
-    border-radius: 8px !important;
-    font-size: 14px !important;
-}
-
-/* Select personalizado */
-.custom-select,
-.custom-select__trigger {
-    height: 44px !important;
-    min-height: 44px !important;
-}
-
-.custom-select__trigger {
-    padding: 0 16px !important;
-    border-radius: 8px !important;
-    font-size: 14px !important;
-}
-
-/* Select global si usas renderSelectPrincipal */
-.select-principal__field {
-    height: 44px !important;
-    min-height: 44px !important;
-    border-radius: 8px !important;
-    font-size: 14px !important;
-}
-
-/* Botones de filtros */
-#openNuevoModal,
-#applyFiltersBtn,
-#clearSelectedDate,
-.agenda-btn-primary--filter,
-.agenda-btn-secondary--filter {
-    height: 44px !important;
-    min-height: 44px !important;
-    padding: 0 18px !important;
-    border-radius: 8px !important;
-    font-size: 14px !important;
-    font-weight: 700 !important;
-    line-height: 1 !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 8px !important;
-    white-space: nowrap !important;
-    box-sizing: border-box !important;
-}
-
-/* Ancho del botón nuevo */
-#openNuevoModal {
-    min-width: 218px !important;
-}
-
-/* Evita que el buscador o select se deformen */
-.filter-field {
-    min-width: 0 !important;
-}
-
-/* =========================================================
-   AGENDA - AJUSTES FINALES CLEAN CODE
-   Filtros + Modal Bolsa Laboral + Dropzone + Responsive
-   ========================================================= */
-
-/* =========================================================
-   FILTROS AGENDA
-   ========================================================= */
-
-.filters--agenda {
-    width: 100%;
-    display: grid !important;
-    grid-template-columns: max-content minmax(360px, 1fr) 220px max-content !important;
-    align-items: center !important;
-    gap: 16px !important;
-}
-
-.filters--agenda>* {
-    align-self: center !important;
+    height: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
 }
 
 .agenda-toolbar__secondary {
-    width: max-content !important;
-    min-width: max-content !important;
-    height: 44px !important;
-    min-height: 44px !important;
-    display: inline-flex !important;
-    align-items: center !important;
-}
-
-.filter-field {
-    min-width: 0 !important;
+    width: max-content;
+    min-width: max-content;
 }
 
 /* Switch Calendario / Lista */
 .view-switch {
-    height: 44px !important;
-    min-height: 44px !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    gap: 4px !important;
-    padding: 4px !important;
-    border: 1px solid #E5E7EB !important;
-    border-radius: 999px !important;
-    background: #FFFFFF !important;
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06) !important;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid #E5E7EB;
+    border-radius: 999px;
+    background: #FFFFFF;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
 }
 
 .view-switch__item {
-    height: 36px !important;
-    min-height: 36px !important;
-    padding: 0 16px !important;
-    border: 1px solid transparent !important;
-    border-radius: 999px !important;
-    background: #FFFFFF !important;
-    color: #0F172A !important;
-    font-size: 14px !important;
-    font-weight: 600 !important;
-    line-height: 1 !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 6px !important;
-    box-shadow: none !important;
+    height: 36px;
+    min-height: 36px;
+    padding: 0 16px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: #FFFFFF;
+    color: #0F172A;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-shadow: none;
 }
 
 .view-switch__item i {
-    color: inherit !important;
-    font-size: 13px !important;
+    color: inherit;
+    font-size: 13px;
 }
 
 .view-switch__item.is-active {
-    background: #C90000 !important;
-    border-color: #C90000 !important;
-    color: #FFFFFF !important;
+    background: #C90000;
+    border-color: #C90000;
+    color: #FFFFFF;
 }
 
 .view-switch__item:not(.is-active):hover {
-    background: #F8FAFC !important;
-    color: #0F172A !important;
-    border-color: #E5E7EB !important;
+    background: #F8FAFC;
+    color: #0F172A;
+    border-color: #E5E7EB;
 }
 
 .view-switch__item.is-active:hover {
-    background: #A80000 !important;
-    border-color: #A80000 !important;
-    color: #FFFFFF !important;
+    background: #A80000;
+    border-color: #A80000;
+    color: #FFFFFF;
 }
 
-/* Buscador */
+/* Buscador: posición del ícono de búsqueda */
 .searchbar {
-    position: relative !important;
+    position: relative;
 }
 
 .searchbar>i,
 .searchbar>.fa-magnifying-glass {
-    position: absolute !important;
-    left: 16px !important;
-    right: auto !important;
-    top: 50% !important;
-    transform: translateY(-50%) !important;
-    font-size: 15px !important;
-    color: #8E8E93 !important;
-    pointer-events: none !important;
+    position: absolute;
+    left: 16px;
+    right: auto;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 15px;
+    color: #8E8E93;
+    pointer-events: none;
 }
 
-.searchbar input,
-.searchbar .agenda-search-input {
-    padding-left: 44px !important;
-    padding-right: 16px !important;
+.searchbar input {
+    padding-left: 44px;
+    padding-right: 16px;
 }
 
 /* Selects y botón principal */
 .filter-field select,
 .custom-select,
-.custom-select__trigger,
-.select-principal__field {
-    height: 44px !important;
-    min-height: 44px !important;
-    border-radius: 8px !important;
-    font-size: 14px !important;
+.custom-select__trigger {
+    height: 44px;
+    min-height: 44px;
+    border-radius: 8px;
+    font-size: 14px;
 }
 
 .custom-select__trigger {
-    padding: 0 16px !important;
+    padding: 0 16px;
 }
 
 #openNuevoModal,
-.agenda-btn-primary--filter,
-.agenda-btn-secondary--filter {
-    height: 44px !important;
-    min-height: 44px !important;
-    min-width: 218px !important;
-    padding: 0 18px !important;
-    border-radius: 8px !important;
-    font-size: 14px !important;
-    font-weight: 700 !important;
-    line-height: 1 !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 8px !important;
-    white-space: nowrap !important;
-    box-sizing: border-box !important;
+#applyFiltersBtn,
+#clearSelectedDate,
+.agenda-btn-primary--filter {
+    height: 44px;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    white-space: nowrap;
+    box-sizing: border-box;
+}
+
+#openNuevoModal,
+.agenda-btn-primary--filter {
+    min-width: 218px;
+}
+
+#applyFiltersBtn,
+#clearSelectedDate {
+    min-width: 92px;
 }
 
 /* =========================================================
@@ -2911,160 +2499,6 @@
 }
 
 /* =========================================================
-   IMAGEN - DROPZONE TIPO BOLSA LABORAL
-   ========================================================= */
-
-#modalNuevo .agenda-form-logo-field>label:first-child,
-#modalEditar .agenda-form-logo-field>label:first-child {
-    display: none !important;
-}
-
-#modalNuevo .agenda-form-logo-upload--drop,
-#modalEditar .agenda-form-logo-upload--drop,
-#modalNuevo .agenda-form-logo-preview--drop,
-#modalEditar .agenda-form-logo-preview--drop {
-    min-height: 235px !important;
-}
-
-#modalNuevo .agenda-form-logo-upload--drop,
-#modalEditar .agenda-form-logo-upload--drop {
-    width: 100%;
-    height: 100% !important;
-    padding: 0 !important;
-    background: #EFF6FF;
-    border: 2px dashed #93C5FD;
-    border-radius: 20px;
-    cursor: pointer;
-    display: flex !important;
-    align-items: center;
-    justify-content: center;
-    box-sizing: border-box;
-    overflow: hidden;
-}
-
-#modalNuevo .agenda-form-logo-preview--drop,
-#modalEditar .agenda-form-logo-preview--drop {
-    width: 100% !important;
-    height: 100% !important;
-    border: none !important;
-    background: transparent !important;
-    border-radius: 18px;
-    display: flex !important;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    color: #007AFF;
-    text-align: center;
-    padding: 18px;
-    box-sizing: border-box;
-}
-
-#modalNuevo .agenda-form-logo-preview--drop i,
-#modalEditar .agenda-form-logo-preview--drop i {
-    font-size: 34px;
-    color: #60A5FA;
-    line-height: 1;
-}
-
-#modalNuevo .agenda-form-logo-preview--drop p,
-#modalEditar .agenda-form-logo-preview--drop p {
-    margin: 0;
-    color: #007AFF;
-    font-size: 15px;
-    font-weight: 700;
-    line-height: 1.35;
-}
-
-#modalNuevo .agenda-form-logo-preview--drop p span,
-#modalEditar .agenda-form-logo-preview--drop p span {
-    text-decoration: underline;
-}
-
-#modalNuevo .agenda-form-logo-upload--drop input[type="file"],
-#modalEditar .agenda-form-logo-upload--drop input[type="file"] {
-    display: none !important;
-}
-
-#modalNuevo .agenda-form-logo-preview--drop img,
-#modalEditar .agenda-form-logo-preview--drop img {
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
-    border-radius: 16px;
-    background: #FFFFFF;
-}
-
-#modalNuevo .agenda-form-logo-upload--drop:hover,
-#modalEditar .agenda-form-logo-upload--drop:hover {
-    background: #EAF4FF;
-    border-color: #60A5FA;
-}
-
-/* =========================================================
-   ARCHIVO NORMAL
-   ========================================================= */
-
-#modalNuevo .form-field:has(#nuevoArchivo),
-#modalEditar .form-field:has(#editArchivo) {
-    grid-row: auto !important;
-    min-height: auto !important;
-    position: relative;
-}
-
-#modalNuevo .form-field:has(#nuevoArchivo)>label,
-#modalEditar .form-field:has(#editArchivo)>label {
-    display: block !important;
-}
-
-#modalNuevo #nuevoArchivo,
-#modalEditar #editArchivo {
-    width: 100%;
-    height: 42px !important;
-    min-height: 42px !important;
-    padding: 6px 10px;
-    border: 1px solid #D1D5DB;
-    border-radius: 8px;
-    background: #FFFFFF;
-    color: #64748B;
-    font-size: 13px;
-    box-sizing: border-box;
-}
-
-#modalNuevo #nuevoArchivo::file-selector-button,
-#modalEditar #editArchivo::file-selector-button {
-    height: 28px;
-    margin-right: 10px;
-    padding: 0 12px;
-    border: none;
-    border-radius: 8px;
-    background: #EFF6FF;
-    color: #007AFF;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-}
-
-#modalNuevo #nuevoArchivo::file-selector-button:hover,
-#modalEditar #editArchivo::file-selector-button:hover {
-    background: #D9EEFF;
-    color: #0067C2;
-}
-
-#modalEditar .agenda-form-logo-field .current-file,
-#modalEditar .form-field:has(#editArchivo) .current-file {
-    margin-top: 10px;
-    min-height: 36px;
-    padding: 8px 10px;
-    border: 1px solid #E5E7EB;
-    border-radius: 10px;
-    background: #F8FAFC;
-    color: #64748B;
-    font-size: 12px;
-    font-weight: 600;
-}
-
-/* =========================================================
    FOOTER Y BOTONES
    ========================================================= */
 
@@ -3140,23 +2574,10 @@
 
 @media (max-width: 1100px) {
 
-    #modalNuevo .form-grid,
-    #modalNuevo .form-grid--compact,
-    #modalEditar .form-grid,
-    #modalEditar .form-grid--compact {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    #modalNuevo .agenda-form-logo-field,
-    #modalEditar .agenda-form-logo-field,
     #modalNuevo .form-field:has(#nuevoTipo),
     #modalEditar .form-field:has(#editTipo),
     #modalNuevo .form-field:has(#nuevoTitulo),
     #modalEditar .form-field:has(#editTitulo),
-    #modalNuevo .agenda-description-field,
-    #modalEditar .agenda-description-field,
-    #modalNuevo .agenda-link-field,
-    #modalEditar .agenda-link-field,
     #modalNuevo .form-field:has(#nuevoEstado),
     #modalEditar .form-field:has(#editEstado),
     #modalNuevo .form-field:has(#nuevoFechaInicio),
@@ -3174,33 +2595,9 @@
     #modalNuevo .form-field:has(#nuevoHoras),
     #modalEditar .form-field:has(#editHoras),
     #modalNuevo .form-field:has(#nuevoCreditos),
-    #modalEditar .form-field:has(#editCreditos),
-    #modalNuevo .form-field:has(#nuevoArchivo),
-    #modalEditar .form-field:has(#editArchivo) {
+    #modalEditar .form-field:has(#editCreditos) {
         grid-column: auto !important;
         grid-row: auto !important;
-    }
-
-    #modalNuevo .agenda-description-field,
-    #modalEditar .agenda-description-field,
-    #modalNuevo .agenda-link-field,
-    #modalEditar .agenda-link-field {
-        grid-column: 1 / -1 !important;
-    }
-}
-
-@media (max-width: 900px) {
-
-    #modalNuevo .agenda-form-logo-field,
-    #modalEditar .agenda-form-logo-field {
-        min-height: 220px;
-    }
-
-    #modalNuevo .agenda-form-logo-upload--drop,
-    #modalNuevo .agenda-form-logo-preview--drop,
-    #modalEditar .agenda-form-logo-upload--drop,
-    #modalEditar .agenda-form-logo-preview--drop {
-        min-height: 220px !important;
     }
 }
 
@@ -3219,8 +2616,7 @@
     }
 
     #openNuevoModal,
-    .agenda-btn-primary--filter,
-    .agenda-btn-secondary--filter {
+    .agenda-btn-primary--filter {
         width: 100% !important;
         min-width: 0 !important;
     }
@@ -3242,13 +2638,6 @@
     #modalNuevo .modal__body,
     #modalEditar .modal__body {
         padding: 20px;
-    }
-
-    #modalNuevo .form-grid,
-    #modalNuevo .form-grid--compact,
-    #modalEditar .form-grid,
-    #modalEditar .form-grid--compact {
-        grid-template-columns: 1fr;
     }
 
     #modalNuevo .modal__footer,
@@ -3279,10 +2668,6 @@
     grid-template-columns: 140px 1fr !important;
     gap: 14px !important;
     align-items: stretch !important;
-}
-
-#modalNuevo .agenda-top-layout__media {
-    height: 100% !important;
 }
 
 #modalNuevo .agenda-top-layout__content {
@@ -3356,65 +2741,6 @@
     box-shadow: 0 0 0 3px rgba(201, 0, 0, 0.12) !important;
 }
 
-/* CARD DE IMAGEN */
-#modalNuevo .agenda-image-card {
-    width: 100%;
-    height: 100%;
-    min-height: 214px;
-    border: 2px dashed #8DBBFF;
-    border-radius: 20px;
-    background: #EEF4FF;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    overflow: hidden;
-}
-
-#modalNuevo .agenda-image-card input {
-    display: none !important;
-}
-
-#modalNuevo .agenda-image-card__preview {
-    width: 100%;
-    height: 100%;
-    min-height: 214px;
-    padding: 18px 14px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    text-align: center;
-}
-
-#modalNuevo .agenda-image-card__preview i {
-    font-size: 38px;
-    color: #67A3F5;
-}
-
-#modalNuevo .agenda-image-card__preview strong {
-    font-size: 13px;
-    line-height: 1.25;
-    color: #006BFF;
-    font-weight: 800;
-}
-
-#modalNuevo .agenda-image-card__preview small {
-    font-size: 11px;
-    line-height: 1.2;
-    color: #6B7280;
-    font-weight: 600;
-}
-
-#modalNuevo .agenda-image-card__preview img {
-    width: 100%;
-    height: 100%;
-    max-height: 190px;
-    object-fit: contain;
-    border-radius: 12px;
-}
-
 /* AMBIENTE */
 #modalNuevo .agenda-ambiente-card {
     display: flex;
@@ -3462,11 +2788,6 @@
     #modalNuevo .agenda-top-layout {
         grid-template-columns: 132px 1fr !important;
         gap: 12px !important;
-    }
-
-    #modalNuevo .agenda-image-card,
-    #modalNuevo .agenda-image-card__preview {
-        min-height: 206px;
     }
 }
 
@@ -3718,10 +3039,6 @@
     font-size: 26px;
 }
 
-.agenda-media-card__thumb--image {
-    background: #bbf7d0;
-}
-
 .agenda-media-card__check {
     position: absolute;
     top: 34px;
@@ -3792,48 +3109,6 @@
     background: #c90000;
     border-color: #c90000;
     color: #ffffff;
-}
-
-.agenda-image-picker {
-    width: 100%;
-    min-height: 190px;
-    border: 2px dashed #8dbbff;
-    border-radius: 18px;
-    background: #eef6ff;
-    cursor: pointer;
-}
-
-.agenda-image-picker__preview {
-    min-height: 190px;
-    padding: 18px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    text-align: center;
-}
-
-.agenda-image-picker__preview i {
-    color: #60a5fa;
-    font-size: 36px;
-}
-
-.agenda-image-picker__preview strong {
-    color: #0088ff;
-    font-size: 14px;
-}
-
-.agenda-image-picker__preview small {
-    color: #6b7280;
-    font-size: 12px;
-}
-
-.agenda-image-picker__preview img {
-    width: 100%;
-    max-height: 170px;
-    object-fit: contain;
-    border-radius: 12px;
 }
 
 @media (max-width: 560px) {
@@ -3970,12 +3245,6 @@
 .agenda-attachment-thumb--pdf {
     background: #fecaca;
     color: #cbd5e1;
-    font-size: 30px;
-}
-
-.agenda-attachment-thumb--video {
-    background: #e0e7ff;
-    color: #94a3b8;
     font-size: 30px;
 }
 
