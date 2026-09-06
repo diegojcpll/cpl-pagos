@@ -1,7 +1,14 @@
 <?php
 require_once __DIR__ . '/../config/basePath.php';
+require_once __DIR__ . '/auth.php';
 
 header('Content-Type: application/json');
+
+if (!isLoggedIn()) {
+    http_response_code(401);
+    echo json_encode(['success' => false, 'message' => 'Sesión no iniciada o expirada.']);
+    exit;
+}
 
 function getActionsForKey(string $key): array
 {

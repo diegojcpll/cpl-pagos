@@ -11,39 +11,21 @@ $currentSubsection = 'comisiones';
 $canCreateComision = hasPermission('comisiones', 'create');
 $canEditComision = hasPermission('comisiones', 'edit');
 $canDeleteComision = hasPermission('comisiones', 'delete');
+
+$pageTitle = 'Comisiones';
+$adminHead = __DIR__ . '/../partials/admin_head.php';
+
 ?>
 
 <!DOCTYPE html>
 <html lang="es">
-<?php include __DIR__ . '/../partials/admin_head.php'; ?>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Comisiones</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-<link rel="stylesheet" href="../../assets/css/comisiones.css?v=<?php echo time(); ?>">
-<link rel="stylesheet" href="../../assets/css/comisiones_admin.css?v=<?php echo time(); ?>">
-
-
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: '#C90000',
-                        'primary-hover': '#C90000'
-                    }
-                }
-            }
-        }
-    </script>
-</head>
+<?php require_once $adminHead; ?>
 
 <body class="bg-gray-50 min-h-screen">
-    <?php include __DIR__ . '/../partials/admin_topbar.php'; ?>
+    <?php require_once __DIR__ . '/../partials/admin_topbar.php'; ?>
     <div class="admin-layout" id="adminLayout">
-        <?php include __DIR__ . '/../partials/admin_sidebar.php'; ?>
+        <?php require_once __DIR__ . '/../partials/admin_sidebar.php'; ?>
         <section class="admin-content">
 
             <main class="flex-1 p-8">
@@ -53,7 +35,7 @@ $canDeleteComision = hasPermission('comisiones', 'delete');
                     <a href="<?php echo BASE_PATH; ?>/portal-admin/dashboard.php">Dashboard</a>
                     <span class="admin-breadcrumb__separator">&gt;</span>
 
-                    <a href="#">Contenido</a>
+                    <span>Contenido</span>
                     <span class="admin-breadcrumb__separator">&gt;</span>
 
                     <span class="admin-breadcrumb__current">Comisiones</span>
@@ -61,7 +43,10 @@ $canDeleteComision = hasPermission('comisiones', 'delete');
                 <!-- Encabezado -->
                 <div class="flex items-start justify-between mb-6">
                     <div>
-                        <h1 class="text-[32px] font-bold text-gray-900">Comisiones</h1>
+                        <h1 class="flex items-center gap-2 text-[32px] font-bold text-gray-900">
+                            <i class="fa-solid <?php echo htmlspecialchars($moduleIcon, ENT_QUOTES, 'UTF-8'); ?> text-[#c90000] text-[24px]" aria-hidden="true"></i>
+                            Comisiones
+                        </h1>
                         <p class="text-sm text-gray-500 mt-1">Gestiona las comisiones institucionales del CPL: título,
                             responsable, descripción y funciones.</p>
                     </div>
@@ -88,7 +73,7 @@ $canDeleteComision = hasPermission('comisiones', 'delete');
                             class="w-full h-[44px] pl-9 pr-3 text-sm text-[#111111] placeholder:text-[#757575] border border-[#d1d5db] rounded-[12px] focus:outline-none focus:ring-0 focus:border-[#C90000] transition-colors" />
                     </div>
                     <!-- Filtro estado -->
-                    <div class="com-cselect" id="csel-com-estado" style="width:160px; height:44px;">
+                    <div class="com-cselect" id="csel-com-estado">
                         <button type="button"
                             class="com-cselect-btn h-[44px] border border-[#d1d5db] rounded-[12px] focus:outline-none focus:ring-0 focus:border-[#C90000]"
                             onclick="comToggleCselect('csel-com-estado')">
@@ -132,7 +117,7 @@ $canDeleteComision = hasPermission('comisiones', 'delete');
                             'hoverTextColor' => '#C90000',
                             'iconColor' => '#FFFFFF',
                             'iconHoverColor' => '#C90000',
-                            'extraClass' => 'com-btn-secondary--filter rounded-[8px]',
+                            'extraClass' => 'com-btn-secondary--filter rounded-[8px] com-btn-nuevo-44',
                         ]); ?>
                     <?php endif; ?>
                 </div>
@@ -309,9 +294,7 @@ $canDeleteComision = hasPermission('comisiones', 'delete');
                             <p class="text-sm font-semibold text-gray-800">Funciones principales</p>
                             <p class="text-xs text-gray-400">Agrega cada función como un ítem de lista</p>
                         </div>
-                        <button onclick="comAgregarFuncion()"
-                            style="display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:#C90000;background:none;border:none;cursor:pointer"
-                            onmouseover="this.style.color='#C90000'" onmouseout="this.style.color='#C90000'">
+                        <button onclick="comAgregarFuncion()" class="com-link-btn">
                             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
                                 stroke="currentColor" stroke-width="2.5">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
@@ -354,14 +337,14 @@ $canDeleteComision = hasPermission('comisiones', 'delete');
                     'extraClass' => 'h-[42px] px-[18px] rounded-[8px] text-[14px] font-light justify-center',
                 ]); ?>
 
-                <span id="com-btn-txt" style="display:none;">Aceptar</span>
+                <span id="com-btn-txt" class="hidden">Aceptar</span>
             </div>
         </div>
     </div>
 
-    <!-- ===   ================================================
-      MOD   AL ELIMINAR
-         =================================================== -->
+    <!-- ==========================================================
+         MODAL ELIMINAR
+         ========================================================== -->
     <div id="com-modal-del" class="com-modal-overlay" onclick="if(event.target===this)comCerrarDel()">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 p-6">
             <div class="flex items-center gap-3 mb-4">
@@ -378,16 +361,12 @@ $canDeleteComision = hasPermission('comisiones', 'delete');
                 </div>
             </div>
             <p class="text-sm text-gray-500 mb-5">Esta acción eliminará también todas las funciones asociadas y no se
-                puede de shacer.</p>
+                puede deshacer.</p>
             <div class="  flex justify-end gap-3">
-                <button onclick="comCerrarDel()"
-                    style="display:inline-flex;align-items:center;height:34px;padding:0 16px;border-radius:1000px;background:#8e8e93;color:#fff;font-size:13px;cursor:pointer;border:none"
-                    onmouseover="this.style.background='#7a7a80'" onmouseout="this.style.background='#8e8e93'">
+                <button onclick="comCerrarDel()" class="com-btn-pill com-btn-pill--gray">
                     Cancelar
                     </button>
-                        <button id="com-btn-confirmar-del"
-                        style="display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 16px;border-radius:1000px;background:#ff383c;color:#fff;font-size:13px;cursor:pointer;border:none"
-                        onmouseover="this.style.background='#b92a2d'" onmouseout="this.style.background='#ff383c'">
+                        <button id="com-btn-confirmar-del" class="com-btn-pill com-btn-pill--danger">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor" stroke-width="2">
 
@@ -399,9 +378,9 @@ $canDeleteComision = hasPermission('comisiones', 'delete');
         </div>
     </div>
 
-    <!-- ===========  ========================================
-       MODAL VER D  ETALLE (funciones)
-       =======  ============================================ -->
+    <!-- ==========================================================
+         MODAL VER DETALLE (funciones)
+         ========================================================== -->
     <div id="com-modal-ver" class="com-modal-overlay" onclick="if(event.target===this)comCerrarVer()">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg mx-4 overflow-hidden">
             <div class="flex items-start gap-4 px-6 pt-6 pb-4 border-b border-gray-100">
@@ -411,8 +390,7 @@ $canDeleteComision = hasPermission('comisiones', 'delete');
                     <h2 id="com-ver-titulo" class="text-base font-bold text-gray-900"></h2>
                     <p id="com-ver-responsable" class="text-xs text-gray-400 mt-0.5"></p>
                 </div>
-                <button onclick="comCerrarVer()" class="text-gray-400 hover:text-gray-600 shrink-0"
-                    style="background:none;border:none;cursor:pointer">
+                <button onclick="comCerrarVer()" class="text-gray-400 hover:text-gray-600 shrink-0 com-icon-btn-reset">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
                         stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -432,9 +410,7 @@ $canDeleteComision = hasPermission('comisiones', 'delete');
                 </div>
             </div>
             <div class="px-6 pb-5 flex justify-end">
-                <button onclick="comCerrarVer()"
-                    style="height:34px;padding:0 16px;border-radius:1000px;background:#8e8e93;color:#fff;font-size:13px;cursor:pointer;border:none"
-                    onmouseover="this.style.background='#7a7a80'" onmouseout="this.style.background='#8e8e93'">
+                <button onclick="comCerrarVer()" class="com-btn-pill com-btn-pill--gray">
                     Cerrar
                 </button>
             </div>
@@ -442,7 +418,7 @@ $canDeleteComision = hasPermission('comisiones', 'delete');
     </div>
 
     <script src="<?php echo $basePath; ?>/assets/js/admin-menu.js"></script>
-    <script src="../../assets/js/comisiones.js"></script>
+    <script src="<?php echo $basePath; ?>/assets/js/comisiones.js?v=<?php echo filemtime(__DIR__ . '/../../assets/js/comisiones.js'); ?>"></script>
     <script>
         window._comPermisos = {
             view: <?php echo json_encode($canEditComision); ?>,
@@ -450,26 +426,6 @@ $canDeleteComision = hasPermission('comisiones', 'delete');
             create: <?php echo json_encode($canCreateComision); ?>,
             delete: <?php echo json_encode($canDeleteComision); ?>
         };
-    </script>
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const btn = document.getElementById('btnNuevaComision');
-
-            if (!btn) return;
-
-            btn.style.setProperty('height', '44px', 'important');
-            btn.style.setProperty('min-height', '44px', 'important');
-            btn.style.setProperty('max-height', '44px', 'important');
-            btn.style.setProperty('padding-top', '0', 'important');
-            btn.style.setProperty('padding-bottom', '0', 'important');
-            btn.style.setProperty('font-size', '16px', 'important');
-            btn.style.setProperty('display', 'inline-flex', 'important');
-            btn.style.setProperty('align-items', 'center', 'important');
-            btn.style.setProperty('justify-content', 'center', 'important');
-        });
-    </script>
-    <script>
-        console.log('Permisos:', window._comPermisos);
     </script>
 </body>
 

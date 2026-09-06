@@ -9,8 +9,8 @@ date_default_timezone_set('America/Lima');
 requireLogin('/login_admin.php');
 
 $pageTitle = 'Agenda';
-$currentSection = 'agenda';
-$currentSubsection = '';
+$currentSection = 'contenido';
+$currentSubsection = 'agenda';
 
 $canViewAgenda = hasPermission('agenda', 'view');
 $canCreateAgenda = hasPermission('agenda', 'create');
@@ -345,54 +345,23 @@ foreach ($eventos as $evento) {
 }
 
 $adminHead = __DIR__ . '/partials/admin_head.php';
-$adminSidebar = __DIR__ . '/partials/admin_sidebar.php';
 $adminTopbar = __DIR__ . '/partials/admin_topbar.php';
+$adminSidebar = __DIR__ . '/partials/admin_sidebar.php';
 
-$agendaCssHref = e($basePath) . '/assets/css/agenda.css?v=' . time();
-
-if (file_exists($adminHead)) {
-    ob_start();
-    require_once $adminHead;
-    $adminHeadHtml = ob_get_clean();
-
-    if (stripos($adminHeadHtml, 'agenda.css') === false) {
-        $agendaCssTag = '    <link rel="stylesheet" href="' . $agendaCssHref . '">' . PHP_EOL;
-        $adminHeadHtml = str_ireplace('</head>', $agendaCssTag . '</head>', $adminHeadHtml);
-    }
-
-    echo $adminHeadHtml;
-} else {
-    ?>
-    <!DOCTYPE html>
-    <html lang="es">
-
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Gestión de Agenda</title>
-        <link rel="stylesheet" href="<?php echo e($basePath); ?>/assets/css/admin.css">
-        <link rel="stylesheet" href="<?php echo $agendaCssHref; ?>">
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    </head>
-
-    <body>
-        <?php
-}
 ?>
 
-    <?php
-    if (file_exists($adminTopbar)) {
-        require_once $adminTopbar;
-    }
-    ?>
+<!DOCTYPE html>
+<html lang="es">
+
+<?php require_once $adminHead; ?>
+
+<body>
+
+    <?php require_once $adminTopbar; ?>
 
     <div class="admin-layout" id="adminLayout">
 
-        <?php
-        if (file_exists($adminSidebar)) {
-            require_once $adminSidebar;
-        }
-        ?>
+        <?php require_once $adminSidebar; ?>
 
         <section class="admin-content">
             <main class="admin-page page">
@@ -405,7 +374,10 @@ if (file_exists($adminHead)) {
 
                 <div class="page__header">
                     <div>
-                        <h1>Gestión de agenda</h1>
+                        <h1>
+                            <i class="fa-solid <?php echo e($moduleIcon); ?>" aria-hidden="true"></i>
+                            Gestión de agenda
+                        </h1>
                         <p>Administra cursos y eventos del colegio.</p>
                     </div>
                 </div>
@@ -1274,8 +1246,6 @@ if (file_exists($adminHead)) {
     <script src="<?php echo e($basePath); ?>/assets/js/admin-menu.js?v=<?php echo time(); ?>"></script>
     <script src="<?php echo e($basePath); ?>/assets/js/agenda.js?v=<?php echo time(); ?>"></script>
 
-    <?php if (!file_exists($adminHead)): ?>
-    </body>
+</body>
 
-    </html>
-<?php endif; ?>
+</html>

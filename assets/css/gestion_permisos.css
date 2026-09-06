@@ -1,0 +1,550 @@
+/* =========================================================
+   GESTION_PERMISOS.CSS (Permisos.php)
+   Trasladado desde el <style> embebido en Permisos.php
+   (ver AUDITORIA_INTRANET.md)
+   ========================================================= */
+
+        /* ── Fuente (doc pág. 17-18) ── */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        :root {
+            --permisos-red: #ED1925;
+            --permisos-black: #000000;
+            --permisos-dark: #201E1F;
+            --permisos-gray: #686868;
+            --permisos-yellow: #FFBE00;
+
+            --permisos-primary: #C90000;
+            --permisos-primary-hover: #C90000;
+            --permisos-secondary: #8E8E93;
+            --permisos-secondary-hover: #565659;
+            --permisos-danger: #FF383C;
+            --permisos-danger-hover: #B92A2D;
+
+            --chip-saved: #DBEAFE;
+            --chip-saved-text: #1D4ED8;
+            --chip-active: #DCFCE7;
+            --chip-active-text: #15803D;
+            --chip-error: #FEE2E2;
+            --chip-error-text: #DC2626;
+            --chip-processing: #FEF3C7;
+            --chip-processing-text: #D97706;
+            --chip-inactive: #E5E7EB;
+            --chip-inactive-text: #374151;
+        }
+
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            height: 34px;
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 400;
+            cursor: pointer;
+            transition: background-color .2s, opacity .2s;
+            white-space: nowrap;
+            border: none;
+        }
+
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* Primario (#0088FF → hover #0067C2) */
+        .btn-primary {
+            background: var(--permisos-primary);
+            color: #fff;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--permisos-primary-hover);
+        }
+
+        /* Secundario (#8E8E93 → hover #565659) */
+        .btn-secondary {
+            background: var(--permisos-secondary);
+            color: #fff;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: var(--permisos-secondary-hover);
+        }
+
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            height: 30px;
+            padding: 7px 14px;
+            border-radius: 100px;
+            font-size: 13px;
+            font-weight: 400;
+            white-space: nowrap;
+        }
+
+        .chip-processing {
+            background: var(--chip-processing);
+            color: var(--chip-processing-text);
+        }
+
+
+        .badge-changed {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: var(--chip-processing);
+            color: var(--chip-processing-text);
+            border: 0.5px solid #FDE68A;
+            border-radius: 100px;
+            padding: 3px 10px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .toggle-check {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border: 1.5px solid #D1D5DB;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            background: white;
+            flex-shrink: 0;
+        }
+
+        .toggle-check:hover {
+            border-color: var(--permisos-primary);
+        }
+
+        .toggle-check:checked {
+            background: var(--permisos-primary);
+            border-color: var(--permisos-primary);
+        }
+
+        .toggle-check:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        h1 {
+            font-weight: 700;
+            color: var(--permisos-black);
+        }
+
+        h2 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--permisos-black);
+        }
+
+        h3 {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--permisos-black);
+        }
+
+        .text-body {
+            font-size: 14px;
+            font-weight: 400;
+        }
+
+        .text-small {
+            font-size: 12px;
+            font-weight: 400;
+        }
+
+        .text-btn {
+            font-size: 13px;
+            font-weight: 400;
+        }
+
+
+        /* ══════════════════════════════════════════
+           SIDEBAR DE ROLES
+        ══════════════════════════════════════════ */
+        .sidebar-roles {
+            width: 210px;
+            flex-shrink: 0;
+            background: white;
+            border-bottom: 1px solid #E5E7EB;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, .06);
+        }
+
+        .sidebar-section {
+            border-bottom: 0.5px solid #F3F4F6;
+        }
+
+        .sidebar-section:last-child {
+            border-bottom: none;
+        }
+
+        .sidebar-section-title {
+            padding: 10px 14px 8px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: .05em;
+            color: #6B7280;
+            background: #F9FAFB;
+        }
+
+        .sidebar-role-btn {
+            height: 42px;
+            padding: 0 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            padding: 7px 14px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #374151;
+            text-align: left;
+            background: white;
+            border: none;
+            border-left: 3px solid transparent;
+            cursor: pointer;
+            transition: all .1s;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .sidebar-role-btn:hover {
+            background: #F9FAFB;
+            color: #111827;
+        }
+
+        .sidebar-role-btn.active.colegiado {
+            border-left-color: var(--permisos-primary);
+            background: #EFF6FF;
+            color: #1D4ED8;
+            font-weight: 600;
+        }
+
+        .dot-colegiado {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #9CA3AF;
+            flex-shrink: 0;
+        }
+
+        .sidebar-role-btn.active .dot-colegiado {
+            background: var(--permisos-primary);
+        }
+
+        /* ══════════════════════════════════════════
+           TABLA
+        ══════════════════════════════════════════ */
+        table {
+            border-collapse: collapse;
+        }
+
+        .section-header-row td {
+            background: #F9FAFB;
+        }
+
+        .module-row td,
+        .submodule-row td {
+            padding: 8px 12px;
+            height: 48px;
+            border-bottom: 1px solid #E5E7EB;
+            font-size: 14px;
+            font-weight: 400;
+        }
+
+        /* COLORES */
+        .module-row td {
+            background: #F9FAFB;
+        }
+
+        .module-row td:first-child p {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .submodule-row td:first-child span {
+            font-size: 13px;
+            color: #6B7280;
+        }
+
+        .submodule-row td {
+            background: #FFFFFF;
+        }
+
+        .module-row:hover td {
+            background: #EEF2FF;
+        }
+
+
+        .submodule-row:hover td {
+            background: #F9FAFB;
+        }
+
+        .chevron {
+            transition: transform .2s;
+            display: inline-block;
+        }
+
+        .chevron.open {
+            transform: rotate(90deg);
+        }
+
+        /* ── CONTENEDOR DE NOTIFICACIONES ── */
+        #toast-container {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 130000;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            pointer-events: none;
+        }
+
+        .toast-custom {
+            pointer-events: auto;
+            min-width: 320px;
+            max-width: 420px;
+            border-radius: 16px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border: 2px solid transparent;
+            background-color: #ffffff;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            animation: slideInRight 0.3s ease forwards;
+        }
+
+        .toast-custom.hiding {
+            animation: slideOutRight 0.3s ease forwards;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOutRight {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+
+        .toast-success {
+            background-color: #f0fdf4;
+            border-color: #4ade80;
+            color: #22c55e;
+        }
+
+        .toast-error {
+            background-color: #fef2f2;
+            border-color: #ff5a5f;
+            color: #ff3b3f;
+        }
+
+        .toast-warning {
+            background-color: #fff7ed;
+            border-color: #fdba74;
+            color: #ea580c;
+        }
+
+        .toast-content {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .toast-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .toast-message {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        /* ── OVERLAY PARA CONFIRMACIÓN ── */
+        #confirm-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(3px);
+            z-index: 140000;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding-top: 60px;
+            opacity: 0;
+            animation: fadeInOverlay 0.2s ease forwards;
+        }
+
+        #confirm-overlay.hiding {
+            animation: fadeOutOverlay 0.2s ease forwards;
+        }
+
+        .toast-confirm-centered {
+            background-color: #fff7ed;
+            border: 2px solid #fdba74;
+            border-radius: 16px;
+            color: #ea580c;
+            padding: 24px 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            min-width: 350px;
+            max-width: 420px;
+            transform: translateY(-30px);
+            animation: dropDownConfirm 0.3s ease forwards;
+        }
+
+        .toast-confirm-title { font-size: 20px; font-weight: 700; color: #ea580c; margin-bottom: 4px; display: block; }
+        .toast-confirm-msg { font-size: 14px; font-weight: 400; color: #ea580c; margin-bottom: 16px; display: block; }
+        .toast-confirm-buttons { display: flex; gap: 12px; justify-content: center; }
+        .btn-toast-cancel, .btn-toast-confirm { border: none; padding: 8px 20px; border-radius: 99px; font-size: 14px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: background-color 0.2s; }
+        .btn-toast-cancel { background-color: #8c939d; color: white; }
+        .btn-toast-cancel:hover { background-color: #717680; }
+        .btn-toast-confirm { background-color: #FFBE00; color: #000; }
+        .btn-toast-confirm:hover { background-color: #e0a800; }
+
+        #confirm-overlay.hiding .toast-confirm-centered {
+            animation: pullUpConfirm 0.2s ease forwards;
+        }
+
+        @keyframes fadeInOverlay {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeOutOverlay {
+            from {
+                opacity: 1;
+            }
+
+            to {
+                opacity: 0;
+            }
+        }
+
+        @keyframes dropDownConfirm {
+            from {
+                transform: translateY(-30px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes pullUpConfirm {
+            from {
+                transform: translateY(0);
+                opacity: 1;
+            }
+
+            to {
+                transform: translateY(-30px);
+                opacity: 0;
+            }
+        }
+
+
+        .required::after {
+            content: " *";
+            color: var(--permisos-danger);
+            font-weight: 700;
+            margin-left: 2px;
+        }
+
+/* =========================================================
+   LIMPIEZA DE ESTILOS INLINE (ver AUDITORIA_INTRANET.md)
+   ========================================================= */
+
+.permisos-matrix-table {
+    table-layout: auto;
+    min-width: 700px;
+}
+
+.permisos-matrix-table .col-auto {
+    width: auto;
+}
+
+.permisos-matrix-table .col-90 {
+    width: 90px;
+}
+
+.permisos-matrix-table .col-100 {
+    width: 100px;
+}
+
+.matrix-header-row {
+    height: 52px;
+}
+
+.toast-icon-wrap {
+    flex-shrink: 0;
+}
+
+.toast-content {
+    flex: 1;
+}
+
+.confirm-toast-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    width: 100%;
+}
+
+.submodule-indent {
+    padding-left: 3rem;
+}
+
+.perm-more-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* Fondos de los íconos por sección del menú (antes style="background:${m.iconBg}") */
+.perm-icon-dashboard { background: #eff6ff; }
+.perm-icon-contenido { background: #f5f3ff; }
+.perm-icon-ambientes { background: #ede9fe; }
+.perm-icon-estructura { background: #ecfeff; }
+.perm-icon-agenda { background: #fffbeb; }
+.perm-icon-bolsa_laboral { background: #ecfdf5; }
+.perm-icon-gestion_operativa { background: #fee2e2; }
+.perm-icon-tramites { background: #fff7ed; }
+.perm-icon-sistema { background: #faf5ff; }
+.perm-icon-default { background: #f3f4f6; }

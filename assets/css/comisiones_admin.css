@@ -372,8 +372,79 @@
 /* ── cselect ─────────────────────────────────────── */
 .com-cselect {
     position: relative;
+    width: 160px;
+    height: 44px;
     font-size: 13px;
     user-select: none;
+}
+
+/* Botones sin estilos inline (reemplazan style="" + onmouseover/onmouseout) */
+
+.com-link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: none;
+    border: none;
+    color: #C90000;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.com-link-btn:hover {
+    color: #A80000;
+}
+
+.com-icon-btn-reset {
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.com-btn-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 34px;
+    padding: 0 16px;
+    border: none;
+    border-radius: 1000px;
+    color: #fff;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.com-btn-pill--gray {
+    background: #8e8e93;
+}
+
+.com-btn-pill--gray:hover {
+    background: #7a7a80;
+}
+
+.com-btn-pill--danger {
+    background: #ff383c;
+}
+
+.com-btn-pill--danger:hover {
+    background: #b92a2d;
+}
+
+/* El componente compartido boton-principal.php genera botones de 48px
+   por defecto (clase Tailwind h-[48px]); forzamos 44px de forma
+   confiable con !important en vez de hacerlo por JavaScript. */
+.com-btn-nuevo-44 {
+    height: 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    font-size: 16px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
 }
 
 .com-cselect-btn {
@@ -469,44 +540,8 @@
     margin-top: 6px;
 }
 
-/* =========================
-   BREADCRUMB ADMIN
-========================= */
-.admin-breadcrumb {
-    width: fit-content;
-    min-height: 36px;
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 8px;
-    padding: 10px 10px 10px 0;
-    margin: 0 0 0px 0;
-    font-size: 15px;
-    line-height: 1;
-    color: #686868;
-}
-
-.admin-breadcrumb a {
-    color: #686868;
-    font-weight: 400;
-    text-decoration: none;
-    transition: color 0.2s ease;
-}
-
-.admin-breadcrumb a:hover {
-    color: #ED1925;
-}
-
-.admin-breadcrumb__separator {
-    color: #686868;
-    font-weight: 400;
-}
-
-.admin-breadcrumb__current {
-    color: #000000;
-    font-weight: 600;
-    font-size: 15px;
-}
+/* El breadcrumb (.admin-breadcrumb) ya se estiliza de forma centralizada
+   en assets/css/admin.css — no redefinir aquí. */
 
 
 /* Toggle apagado */

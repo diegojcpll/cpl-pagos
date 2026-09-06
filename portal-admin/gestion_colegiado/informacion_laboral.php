@@ -1,0 +1,708 @@
+<?php
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/../../config/basePath.php';
+require_once __DIR__ . '/../../api/auth.php';
+
+date_default_timezone_set('America/Lima');
+
+requireLogin('/login_admin.php');
+
+/*
+|--------------------------------------------------------------------------
+| Configuración de la página
+|--------------------------------------------------------------------------
+*/
+
+$pageTitle = 'Gestión de información laboral';
+$currentSection = 'gestion_colegiado';
+$currentSubsection = 'informacion_laboral';
+
+/*
+|--------------------------------------------------------------------------
+| Permisos temporales
+|--------------------------------------------------------------------------
+|
+| Más adelante se reemplazará por hasPermission().
+*/
+
+$canCreateInformacionLaboral = true;
+$canEditInformacionLaboral = true;
+$canDeleteInformacionLaboral = true;
+
+
+/*
+|--------------------------------------------------------------------------
+| Rutas de los componentes administrativos
+|--------------------------------------------------------------------------
+*/
+
+$adminHead = __DIR__ . '/../partials/admin_head.php';
+$adminTopbar = __DIR__ . '/../partials/admin_topbar.php';
+$adminSidebar = __DIR__ . '/../partials/admin_sidebar.php';
+
+/*
+|--------------------------------------------------------------------------
+| Validar componentes requeridos
+|--------------------------------------------------------------------------
+*/
+
+if (!is_file($adminHead)) {
+    exit('No se encontró el encabezado administrativo.');
+}
+
+if (!is_file($adminTopbar)) {
+    exit('No se encontró la barra superior administrativa.');
+}
+
+if (!is_file($adminSidebar)) {
+    exit('No se encontró la barra lateral administrativa.');
+}
+
+/*
+|--------------------------------------------------------------------------
+| Función para escapar contenido
+|--------------------------------------------------------------------------
+*/
+
+if (!function_exists('e')) {
+    function e(mixed $value): string
+    {
+        return htmlspecialchars(
+            (string) $value,
+            ENT_QUOTES,
+            'UTF-8'
+        );
+    }
+}
+?>
+<?php require $adminHead; ?>
+
+<?php require $adminTopbar; ?>
+
+<div class="admin-layout" id="adminLayout">
+
+    <?php require $adminSidebar; ?>
+
+    <section class="admin-content">
+
+        <main class="admin-page page">
+
+            <!-- Ruta de navegación -->
+            <nav
+                class="admin-breadcrumb"
+                aria-label="Ruta de navegación">
+                <a href="<?= e(
+                                $basePath . '/portal-admin/dashboard.php'
+                            ); ?>">
+                    Dashboard
+                </a>
+
+                <span class="admin-breadcrumb__separator">
+                    &gt;
+                </span>
+
+                <span>
+                    Colegiado
+                </span>
+
+                <span class="admin-breadcrumb__separator">
+                    &gt;
+                </span>
+
+                <span
+                    class="admin-breadcrumb__current"
+                    aria-current="page">
+                    Información laboral
+                </span>
+            </nav>
+
+            <!-- Encabezado del mantenimiento -->
+            <div class="maintenance-header">
+
+                <div class="maintenance-header__content">
+
+                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Gestión de información laboral</h1>
+
+                    <p>
+                        Administra los centros laborales registrados
+                        para cada colegiado.
+                    </p>
+
+                </div>
+
+                <?php if ($canCreateInformacionLaboral): ?>
+
+                    <button
+                        type="button"
+                        class="maintenance-primary-button"
+                        id="btnNuevaInformacionLaboral">
+                        <i
+                            class="fa-solid fa-plus"
+                            aria-hidden="true"></i>
+
+                        <span>Nuevo registro laboral</span>
+                    </button>
+
+                <?php endif; ?>
+
+            </div>
+
+            <!-- Barra de búsqueda -->
+            <section
+                class="maintenance-filter-bar"
+                aria-label="Búsqueda de información laboral">
+
+                <div class="maintenance-search">
+
+                    <i
+                        class="fa-solid fa-magnifying-glass"
+                        aria-hidden="true"></i>
+
+                    <input
+                        type="search"
+                        id="buscarInformacionLaboral"
+                        name="buscarInformacionLaboral"
+                        placeholder="Buscar por colegiado, centro laboral o cargo..."
+                        autocomplete="off"
+                        aria-label="Buscar información laboral">
+
+                </div>
+
+            </section>
+
+            <!-- Listado de información laboral -->
+            <section class="maintenance-list-card">
+
+                <header class="maintenance-list-card__header">
+
+                    <div>
+                        <h2>Información laboral registrada</h2>
+
+                        <p id="totalInformacionLaboral">
+                            Consultando información laboral...
+                        </p>
+                    </div>
+
+                </header>
+
+                <div class="maintenance-table-wrapper">
+
+                    <table class="maintenance-data-table maintenance-data-table--informacion-laboral">
+
+                        <thead>
+                            <tr>
+                                <th scope="col">
+                                    Colegiado
+                                </th>
+
+                                <th scope="col">
+                                    Centro laboral
+                                </th>
+
+                                <th scope="col">
+                                    Cargo
+                                </th>
+
+                                <th scope="col">
+                                    Ubicación
+                                </th>
+
+                                <th scope="col">
+                                    Teléfono
+                                </th>
+
+                                <th scope="col">
+                                    Actual
+                                </th>
+
+                                <?php if (
+                                    $canEditInformacionLaboral
+                                    || $canDeleteInformacionLaboral
+                                ): ?>
+                                    <th
+                                        scope="col"
+                                        class="column-actions">
+                                        Acciones
+                                    </th>
+                                <?php endif; ?>
+                            </tr>
+                        </thead>
+
+                        <tbody id="tablaInformacionLaboralBody">
+
+                            <tr>
+                                <td
+                                    colspan="<?= (
+                                                    $canEditInformacionLaboral
+                                                    || $canDeleteInformacionLaboral
+                                                ) ? 7 : 6; ?>"
+                                    class="maintenance-table-empty">
+
+                                    <i
+                                        class="fa-solid fa-spinner fa-spin"
+                                        aria-hidden="true"></i>
+
+                                    <span>
+                                        Cargando información laboral...
+                                    </span>
+                                </td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <footer class="maintenance-list-card__footer">
+
+                    <span id="resumenInformacionLaboral">
+                        Cargando registros...
+                    </span>
+
+                </footer>
+
+            </section>
+
+
+            <!-- Modal para crear y editar información laboral -->
+            <div
+                class="maintenance-modal"
+                id="modalInformacionLaboral"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="tituloModalInformacionLaboral"
+                hidden>
+
+                <div
+                    class="maintenance-modal__backdrop"
+                    data-close-modal="informacion-laboral"></div>
+
+                <div
+                    class="maintenance-modal__dialog maintenance-modal__dialog--wide">
+
+                    <header class="maintenance-modal__header">
+
+                        <div>
+                            <h2 id="tituloModalInformacionLaboral">
+                                Nuevo registro laboral
+                            </h2>
+
+                            <p id="descripcionModalInformacionLaboral">
+                                Completa los datos del centro laboral.
+                            </p>
+                        </div>
+
+                        <button
+                            type="button"
+                            class="maintenance-modal__close"
+                            id="btnCerrarModalInformacionLaboral"
+                            aria-label="Cerrar formulario"
+                            title="Cerrar">
+
+                            <i
+                                class="fa-solid fa-xmark"
+                                aria-hidden="true"></i>
+                        </button>
+
+                    </header>
+
+                    <form
+                        id="formInformacionLaboral"
+                        class="maintenance-form"
+                        novalidate>
+
+                        <input
+                            type="hidden"
+                            id="modoFormularioInformacionLaboral"
+                            name="modo"
+                            value="crear">
+
+                        <input
+                            type="hidden"
+                            id="informacionLaboralId"
+                            name="il_id"
+                            value="">
+
+                        <input
+                            type="hidden"
+                            id="informacionLaboralUbigeoId"
+                            name="ubigeo_id"
+                            value="">
+
+                        <div class="maintenance-modal__body">
+
+                            <div
+                                id="mensajeFormularioInformacionLaboral"
+                                class="maintenance-form-message"
+                                role="alert"
+                                aria-live="assertive"
+                                hidden></div>
+
+                            <div class="maintenance-form__grid">
+
+                                <div
+                                    class="maintenance-form__group maintenance-form__group--full">
+
+                                    <label for="informacionLaboralColegiado">
+                                        Colegiado
+                                        <span
+                                            class="maintenance-form__required"
+                                            aria-hidden="true">
+                                            *
+                                        </span>
+                                    </label>
+
+                                    <select
+                                        id="informacionLaboralColegiado"
+                                        name="col_id"
+                                        required>
+                                        <option value="">
+                                            Selecciona un colegiado
+                                        </option>
+                                    </select>
+
+                                    <small
+                                        class="maintenance-form__error"
+                                        id="errorInformacionLaboralColegiado"
+                                        aria-live="polite"></small>
+
+                                </div>
+
+                                <div
+                                    class="maintenance-form__group maintenance-form__group--full">
+
+                                    <label for="informacionLaboralCentro">
+                                        Centro laboral
+                                        <span
+                                            class="maintenance-form__required"
+                                            aria-hidden="true">
+                                            *
+                                        </span>
+                                    </label>
+
+                                    <input
+                                        type="text"
+                                        id="informacionLaboralCentro"
+                                        name="il_nombre_centro_laboral"
+                                        maxlength="255"
+                                        placeholder="Ejemplo: Universidad o empresa"
+                                        autocomplete="organization"
+                                        required>
+
+                                    <small
+                                        class="maintenance-form__error"
+                                        id="errorInformacionLaboralCentro"
+                                        aria-live="polite"></small>
+
+                                </div>
+
+                                <div class="maintenance-form__group">
+
+                                    <label for="informacionLaboralRuc">
+                                        RUC
+                                    </label>
+
+                                    <input
+                                        type="text"
+                                        id="informacionLaboralRuc"
+                                        name="il_ruc"
+                                        maxlength="11"
+                                        inputmode="numeric"
+                                        placeholder="11 dígitos"
+                                        autocomplete="off">
+
+                                    <small
+                                        class="maintenance-form__error"
+                                        id="errorInformacionLaboralRuc"
+                                        aria-live="polite"></small>
+
+                                </div>
+
+                                <div class="maintenance-form__group">
+
+                                    <label for="informacionLaboralCargo">
+                                        Cargo
+                                    </label>
+
+                                    <input
+                                        type="text"
+                                        id="informacionLaboralCargo"
+                                        name="il_cargo"
+                                        maxlength="255"
+                                        placeholder="Ejemplo: Periodista"
+                                        autocomplete="organization-title">
+
+                                    <small
+                                        class="maintenance-form__error"
+                                        id="errorInformacionLaboralCargo"
+                                        aria-live="polite"></small>
+
+                                </div>
+
+                                <div class="maintenance-form__group">
+
+                                    <label for="informacionLaboralFechaInicio">
+                                        Fecha de inicio
+                                    </label>
+
+                                    <input
+                                        type="date"
+                                        id="informacionLaboralFechaInicio"
+                                        name="il_fecha_inicio">
+
+                                    <small
+                                        class="maintenance-form__error"
+                                        id="errorInformacionLaboralFechaInicio"
+                                        aria-live="polite"></small>
+
+                                </div>
+
+                                <div class="maintenance-form__group">
+
+                                    <label for="informacionLaboralFechaFin">
+                                        Fecha de fin
+                                    </label>
+
+                                    <input
+                                        type="date"
+                                        id="informacionLaboralFechaFin"
+                                        name="il_fecha_fin">
+
+                                    <small
+                                        class="maintenance-form__error"
+                                        id="errorInformacionLaboralFechaFin"
+                                        aria-live="polite"></small>
+
+                                </div>
+
+                                <div class="maintenance-form__group">
+
+                                    <label for="informacionLaboralTelefono">
+                                        Teléfono
+                                    </label>
+
+                                    <input
+                                        type="tel"
+                                        id="informacionLaboralTelefono"
+                                        name="il_telefono"
+                                        maxlength="255"
+                                        placeholder="Ejemplo: 074226661"
+                                        autocomplete="tel">
+
+                                    <small
+                                        class="maintenance-form__error"
+                                        id="errorInformacionLaboralTelefono"
+                                        aria-live="polite"></small>
+
+                                </div>
+
+                                <div class="maintenance-form__group">
+
+                                    <label for="informacionLaboralCorreo">
+                                        Correo corporativo
+                                    </label>
+
+                                    <input
+                                        type="email"
+                                        id="informacionLaboralCorreo"
+                                        name="il_correo_corporativo"
+                                        maxlength="255"
+                                        placeholder="correo@empresa.com"
+                                        autocomplete="email">
+
+                                    <small
+                                        class="maintenance-form__error"
+                                        id="errorInformacionLaboralCorreo"
+                                        aria-live="polite"></small>
+
+                                </div>
+
+                                <div class="maintenance-form__group">
+
+                                    <label for="informacionLaboralDepartamento">
+                                        Departamento
+                                    </label>
+
+                                    <select
+                                        id="informacionLaboralDepartamento"
+                                        name="departamento_id">
+                                        <option value="">
+                                            Selecciona un departamento
+                                        </option>
+                                    </select>
+
+                                    <small
+                                        class="maintenance-form__error"
+                                        id="errorInformacionLaboralDepartamento"
+                                        aria-live="polite"></small>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <footer class="maintenance-modal__footer">
+
+                            <button
+                                type="button"
+                                class="maintenance-secondary-button"
+                                id="btnCancelarInformacionLaboral">
+                                Cancelar
+                            </button>
+
+                            <button
+                                type="submit"
+                                class="maintenance-primary-button"
+                                id="btnGuardarInformacionLaboral">
+
+                                <i
+                                    class="fa-solid fa-floppy-disk"
+                                    aria-hidden="true"></i>
+
+                                <span id="textoBtnGuardarInformacionLaboral">
+                                    Guardar registro
+                                </span>
+                            </button>
+
+                        </footer>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+            <!-- Modal de confirmación para eliminar información laboral -->
+            <div
+                class="maintenance-modal"
+                id="modalEliminarInformacionLaboral"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="tituloModalEliminarInformacionLaboral"
+                aria-describedby="descripcionModalEliminarInformacionLaboral"
+                hidden>
+
+                <div
+                    class="maintenance-modal__backdrop"
+                    data-close-modal="eliminar-informacion-laboral"></div>
+
+                <div
+                    class="maintenance-modal__dialog
+               maintenance-modal__dialog--confirmation">
+
+                    <header class="maintenance-modal__header">
+
+                        <div>
+                            <h2 id="tituloModalEliminarInformacionLaboral">
+                                Eliminar información laboral
+                            </h2>
+
+                            <p>
+                                Confirma la eliminación permanente.
+                            </p>
+                        </div>
+
+                        <button
+                            type="button"
+                            class="maintenance-modal__close"
+                            id="btnCerrarModalEliminarInformacionLaboral"
+                            aria-label="Cerrar confirmación"
+                            title="Cerrar">
+
+                            <i
+                                class="fa-solid fa-xmark"
+                                aria-hidden="true"></i>
+                        </button>
+
+                    </header>
+
+                    <div class="maintenance-modal__body">
+
+                        <div
+                            class="maintenance-confirmation-icon
+                       maintenance-confirmation-icon--delete"
+                            aria-hidden="true">
+
+                            <i class="fa-solid fa-trash-can"></i>
+                        </div>
+
+                        <div class="maintenance-confirmation-content">
+
+                            <p
+                                class="maintenance-confirmation-message"
+                                id="descripcionModalEliminarInformacionLaboral">
+                                ¿Deseas eliminar permanentemente este registro laboral?
+                            </p>
+
+                            <p class="maintenance-confirmation-help">
+                                Esta acción no se puede deshacer.
+                            </p>
+
+                        </div>
+
+                        <input
+                            type="hidden"
+                            id="informacionLaboralEliminarId"
+                            value="">
+
+                        <div
+                            class="maintenance-form-message"
+                            id="mensajeEliminarInformacionLaboral"
+                            role="alert"
+                            aria-live="assertive"
+                            hidden></div>
+
+                    </div>
+
+                    <footer class="maintenance-modal__footer">
+
+                        <button
+                            type="button"
+                            class="maintenance-secondary-button"
+                            id="btnCancelarEliminarInformacionLaboral">
+                            Cancelar
+                        </button>
+
+                        <button
+                            type="button"
+                            class="maintenance-primary-button
+                       maintenance-primary-button--delete"
+                            id="btnConfirmarEliminarInformacionLaboral">
+
+                            <i
+                                class="fa-solid fa-trash-can"
+                                aria-hidden="true"></i>
+
+                            <span id="textoBtnConfirmarEliminarInformacionLaboral">
+                                Eliminar
+                            </span>
+                        </button>
+
+                    </footer>
+
+                </div>
+            </div>
+        </main>
+    </section>
+</div>
+
+
+
+<script>
+    window.basePath = <?= json_encode(
+                            $basePath,
+                            JSON_UNESCAPED_SLASHES
+                                | JSON_UNESCAPED_UNICODE
+                        ); ?>;
+</script>
+
+<script src="<?= e($basePath); ?>/assets/js/admin-menu.js"></script>
+<script src="<?= e($basePath); ?>/assets/js/gestion_colegiado/informacion_laboral.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/gestion_colegiado/informacion_laboral.js'); ?>"></script>
+
+</body>
+
+</html>

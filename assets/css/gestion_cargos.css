@@ -1,0 +1,385 @@
+/* =========================================================
+   GESTION_CARGOS.CSS (Roles.php)
+   Trasladado desde el <style> embebido en Roles.php
+   (ver AUDITORIA_INTRANET.md)
+   ========================================================= */
+
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    .roles-admin-page .admin-content {
+        font-family: 'Inter', sans-serif;
+    }
+
+    .user-row:hover {
+        background-color: #f9fafb;
+    }
+
+    .admin-table thead tr {
+        border-bottom: 1px solid #f3f4f6;
+        background-color: #f9fafb;
+    }
+
+    .admin-table th {
+        color: #6b7280;
+        font-weight: 500;
+        font-size: 12px;
+    }
+
+    .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.4);
+        backdrop-filter: blur(2px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        padding: 1rem;
+    }
+
+    .modal-overlay.active {
+        display: flex;
+    }
+
+    .modal-card {
+        background: white;
+        border-radius: 16px;
+        width: 100%;
+        max-width: 450px;
+        transform: scale(0.95);
+        opacity: 0;
+        transition: all 0.2s ease-out;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+
+    .modal-overlay.active .modal-card {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+    .role-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 11px;
+        font-weight: 500;
+        padding: 2px 10px;
+        border-radius: 999px;
+        background: #e0f2fe;
+        color: #0369a1;
+        border: 1px solid #bae6fd;
+    }
+
+    .pag-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 2rem;
+        height: 2rem;
+        border-radius: 0.5rem;
+        border: 1px solid #e5e7eb;
+        font-size: 0.875rem;
+        font-weight: 500;
+        transition: all 0.15s ease;
+    }
+
+    .pag-btn:hover {
+        background-color: #f9fafb;
+    }
+
+    .pag-btn.active {
+        background-color: #C90000;
+        color: #ffffff;
+        border-color: #C90000;
+    }
+
+    .pag-btn.active:hover {
+        background-color: #A80000;
+    }
+
+    .pag-btn.disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+
+    .pag-btn.disabled:hover {
+        background-color: transparent;
+    }
+
+    .toggle-check {
+        appearance: none;
+        -webkit-appearance: none;
+        width: 18px;
+        height: 18px;
+        border: 1.5px solid #D1D5DB;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        background: white;
+        flex-shrink: 0;
+        position: relative;
+    }
+
+    .toggle-check:hover {
+        border-color: #C90000;
+    }
+
+    .toggle-check:checked {
+        background: #C90000;
+        border-color: #C90000;
+    }
+
+    .toggle-check:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+
+    /* ── TOAST NOTIFICATIONS ── */
+    #toast-container {
+        position: fixed;
+        top: 24px;
+        right: 24px;
+        z-index: 130000;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        pointer-events: none;
+    }
+
+    .toast-custom {
+        pointer-events: auto;
+        min-width: 320px;
+        max-width: 420px;
+        border-radius: 16px;
+        padding: 16px 20px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        border: 2px solid transparent;
+        background-color: #ffffff;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        animation: slideInRight 0.3s ease forwards;
+    }
+
+    .toast-custom.hiding {
+        animation: slideOutRight 0.3s ease forwards;
+    }
+
+    @keyframes slideInRight {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+
+    @keyframes slideOutRight {
+        from {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        to {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+    }
+
+    .toast-success {
+        background-color: #f0fdf4;
+        border-color: #4ade80;
+        color: #22c55e;
+    }
+
+    .toast-error {
+        background-color: #fef2f2;
+        border-color: #ff5a5f;
+        color: #ff3b3f;
+    }
+
+    .toast-warning {
+        background-color: #fff7ed;
+        border-color: #fdba74;
+        color: #ea580c;
+    }
+
+    .toast-content {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .toast-title {
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 2px;
+    }
+
+    .toast-message {
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    /* TOAST DE CONFIRMACIÓN (Basado en usuarios.css) */
+    #confirm-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.4);
+        backdrop-filter: blur(3px);
+        z-index: 140000;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        padding-top: 60px;
+        opacity: 0;
+        animation: fadeInOverlay 0.2s ease forwards;
+    }
+
+    #confirm-overlay.hiding {
+        animation: fadeOutOverlay 0.2s ease forwards;
+    }
+
+    @keyframes fadeInOverlay {
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+    }
+
+    @keyframes fadeOutOverlay {
+        from {
+            opacity: 1;
+        }
+
+        to {
+            opacity: 0;
+        }
+    }
+
+    .toast-confirm-centered {
+        background-color: #fef2f2;
+        border: 2px solid #ff5a5f;
+        border-radius: 16px;
+        color: #ff3b3f;
+        padding: 24px 20px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+        min-width: 350px;
+        max-width: 420px;
+        transform: translateY(-30px);
+        animation: dropDownConfirm 0.3s ease forwards;
+    }
+
+    #confirm-overlay.hiding .toast-confirm-centered {
+        animation: pullUpConfirm 0.2s ease forwards;
+    }
+
+    @keyframes dropDownConfirm {
+        from {
+            transform: translateY(-30px);
+            opacity: 0;
+        }
+
+        to {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    @keyframes pullUpConfirm {
+        from {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        to {
+            transform: translateY(-30px);
+            opacity: 0;
+        }
+    }
+
+    .toast-confirm-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: #ff3b3f;
+        margin-bottom: 4px;
+        display: block;
+    }
+
+    .toast-confirm-msg {
+        font-size: 14px;
+        font-weight: 400;
+        color: #ff3b3f;
+        margin-bottom: 16px;
+        display: block;
+    }
+
+    .toast-confirm-buttons {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+    }
+
+    .btn-toast-cancel,
+    .btn-toast-confirm {
+        border: none;
+        padding: 8px 20px;
+        border-radius: 99px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        transition: background-color 0.2s;
+    }
+
+    .btn-toast-cancel {
+        background-color: #8c939d;
+        color: white;
+    }
+
+    .btn-toast-cancel:hover {
+        background-color: #717680;
+    }
+
+    .btn-toast-confirm {
+        background-color: #ff3b3f;
+        color: white;
+    }
+
+    .btn-toast-confirm:hover {
+        background-color: #e02f33;
+    }
+
+/* =========================================================
+   LIMPIEZA DE ESTILOS INLINE (ver AUDITORIA_INTRANET.md)
+   ========================================================= */
+
+.role-chip-more {
+    font-size: 10px;
+    color: #9ca3af;
+}
+
+.confirm-toast-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    width: 100%;
+}
+
+.toast-icon-wrap {
+    flex-shrink: 0;
+}
+
+.toast-content {
+    flex: 1;
+}

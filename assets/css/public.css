@@ -7,34 +7,31 @@
     box-sizing: border-box;
 }
 
-body {
+.publicaciones-page {
     font-family: 'Inter', sans-serif;
 }
 
-h1 {
+.publicaciones-page .admin-content h1 {
     font-size: 32px;
     font-weight: 700;
 }
 
-h2 {
+.publicaciones-page .admin-content h2 {
     font-size: 24px;
     font-weight: 700;
 }
 
-h3 {
+.publicaciones-page .admin-content h3 {
     font-size: 20px;
     font-weight: 600;
 }
 
-p,
-span,
-td,
-th,
-label,
-input,
-textarea,
-select,
-button {
+.publicaciones-page .admin-content p,
+.publicaciones-page .admin-content label,
+.publicaciones-page .admin-content input,
+.publicaciones-page .admin-content textarea,
+.publicaciones-page .admin-content select,
+.publicaciones-page .admin-content button {
     font-size: 14px;
     font-weight: 400;
 }
@@ -175,10 +172,12 @@ button {
 }
 
 /* ============================================================
-   SELECT NATIVO — solo para casos donde no se usa cselect
+   SELECT NATIVO
+   Solo dentro del contenido de Publicaciones
    ============================================================ */
-select,
-.np-select {
+
+.publicaciones-page .admin-content select,
+.publicaciones-page .admin-content .np-select {
     appearance: none;
     -webkit-appearance: none;
     height: 34px;
@@ -193,32 +192,73 @@ select,
     background-position: right 10px center;
     cursor: pointer;
     outline: none;
-    transition: border-color .15s, box-shadow .15s;
+    transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-select:focus,
-.np-select:focus {
-    border-color: #BBBBBB;
+.publicaciones-page .admin-content select:focus,
+.publicaciones-page .admin-content .np-select:focus {
+    border-color: #bbbbbb;
     box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05);
 }
 
-select option {
+.publicaciones-page .admin-content select option {
     text-align: left;
     font-size: 13px;
     padding: 8px 12px;
     color: #374151;
-    background: #fff;
+    background: #ffffff;
 }
 
-/* ============================================================
-   COMBO SELECT ESTILIZADO (cselect)
-   border-radius: 12px — usado en TODOS los selectores del sistema
-   ============================================================ */
 .cselect {
     position: relative;
-    width: 100%;
-    font-size: 13px;
-    user-select: none;
+}
+
+/* Anchos puntuales de los filtros de Publicaciones (antes con style="width:...") */
+#cs-filtro-tipo {
+    width: 200px;
+}
+
+#cs-filtro-estado {
+    width: 180px;
+}
+
+#cs-filtro-orden {
+    width: 165px;
+}
+
+#cs-sel-estado {
+    width: 170px;
+}
+
+#pub-empty {
+    display: none;
+}
+
+.pub-actions-wrap {
+    position: relative;
+}
+
+.chip--card-view {
+    height: 24px;
+    min-width: 90px;
+    padding: 0 10px;
+    font-size: 11px;
+}
+
+/* El componente compartido boton-principal.php genera botones de 48px
+   por defecto (clase Tailwind h-[48px]); forzamos 44px de forma
+   confiable con !important en vez de hacerlo por JavaScript. */
+.publicaciones-page .btn-nueva-pub-44 {
+    height: 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    font-size: 16px !important;
+    font-weight: 450 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
 }
 
 .cselect-btn {
@@ -580,6 +620,14 @@ select option {
     text-align: center;
 }
 
+.pub-table thead th:nth-child(1) { width: 36px; }
+.pub-table thead th:nth-child(3) { width: 130px; }
+.pub-table thead th:nth-child(4) { width: 130px; }
+.pub-table thead th:nth-child(5) { width: 110px; }
+.pub-table thead th:nth-child(6) { width: 160px; }
+.pub-table thead th:nth-child(7) { width: 70px; }
+.pub-table thead th:nth-child(8) { width: 44px; }
+
 .pub-table th {
     padding: 10px 12px;
     font-weight: 500;
@@ -707,6 +755,7 @@ select option {
 
 #vista-tabla {
     display: block;
+    overflow: visible;
 }
 
 /* ============================================================
@@ -770,7 +819,7 @@ select option {
 
 .np-textarea:focus {
     border-color: #C90000;
-   box-shadow: 0 0 0 3px rgba(201, 0, 0, 0.12);
+    box-shadow: 0 0 0 3px rgba(201, 0, 0, 0.12);
 }
 
 .np-textarea::placeholder {
@@ -983,6 +1032,7 @@ select option {
     color: #1f2937;
     overflow-y: auto;
 }
+
 .ql-editor::-webkit-scrollbar {
     width: 6px;
 }
@@ -999,6 +1049,7 @@ select option {
 .ql-editor::-webkit-scrollbar-thumb:hover {
     background: #9ca3af;
 }
+
 .ql-editor.ql-blank::before {
     color: #9ca3af;
     font-style: normal;
@@ -1701,7 +1752,7 @@ select option {
 
 .tipo-foto-wide {
     width: 100%;
-    height: 312px ;
+    height: 312px;
     border-radius: 14px;
     border: 2px dashed #e5e7eb;
     background: #f9fafb;
@@ -1792,10 +1843,12 @@ select option {
     color: #374151;
     white-space: nowrap;
 }
+
 .tipo-foto-wide:hover {
     border-color: #93c5fd;
     background: #f0f7ff;
 }
+
 .miembro-card {
     border: 1.5px solid #e5e7eb;
     border-radius: 14px;
@@ -2283,44 +2336,8 @@ select option {
 }
 
 
-/* =========================
-   BREADCRUMB ADMIN
-========================= */
-.admin-breadcrumb {
-    width: fit-content;
-    min-height: 36px;
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 8px;
-    padding: 10px 10px 10px 0;
-    margin: 0 0 0px 0;
-    font-size: 15px;
-    line-height: 1;
-    color: #686868;
-}
-
-.admin-breadcrumb a {
-    color: #686868;
-    font-weight: 400;
-    text-decoration: none;
-    transition: color 0.2s ease;
-}
-
-.admin-breadcrumb a:hover {
-    color: #ED1925;
-}
-
-.admin-breadcrumb__separator {
-    color: #686868;
-    font-weight: 400;
-}
-
-.admin-breadcrumb__current {
-    color: #000000;
-    font-weight: 600;
-    font-size: 15px;
-}
+/* El breadcrumb (.admin-breadcrumb) ya se estiliza de forma centralizada
+   en assets/css/admin.css — no redefinir aquí. */
 
 
 /* ============================================================
@@ -2366,6 +2383,7 @@ select option {
     height: 40px;
     font-size: 13px;
 }
+
 .mv-actions-card {
     width: 100%;
     margin-top: 12px;
@@ -2426,6 +2444,7 @@ select option {
     height: 16px;
     flex-shrink: 0;
 }
+
 /* ============================================================
    MISIÓN — layout igual a Reconocimiento
    ============================================================ */
@@ -2486,6 +2505,7 @@ select option {
 #mv-panel-mision #mision-texto {
     min-height: 134px;
 }
+
 /* ============================================================
    VISIÓN — layout igual a Reconocimiento
    ============================================================ */
@@ -2626,7 +2646,7 @@ select option {
     border: 1px solid #e5e7eb;
     border-radius: 16px;
     padding: 20px;
-    box-shadow: 0 1px 4px rgba(0,0,0,.06);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .06);
 }
 
 .np-section-header {

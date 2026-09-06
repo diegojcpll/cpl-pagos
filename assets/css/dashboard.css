@@ -1,13 +1,16 @@
-/* ===== BASE ===== */
-body {
-    background: #efefef;
-    font-family: 'Inter', sans-serif;
-    color: #333;
-}
+/* ===== DASHBOARD =====
+   El fondo, color de texto y tipografía del body ya vienen de
+   admin.css (var(--font-primary), var(--admin-bg)) — no redefinir aquí.
+*/
 
-/* ===== DASHBOARD ===== */
-.dashboard-page {
-    padding: 32px;
+.recent-item__title {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    word-break: break-word;
+    line-height: 1.4;
+    max-height: 2.8em;
 }
 
 /* ===== HEADER ===== */

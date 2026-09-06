@@ -148,7 +148,7 @@ try {
     $publicaciones = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 } catch (Exception $e) {
-    echo "ERROR SQL: " . $e->getMessage(); // 👈 IMPORTANTE
+    error_log('Error al consultar publicaciones recientes (dashboard): ' . $e->getMessage());
 }
 
 // Iconos por tipo de accion
@@ -219,23 +219,29 @@ $status_variants = [
 
 <!DOCTYPE html>
 <html lang="es">
-<?php include __DIR__ . '/partials/admin_head.php'; ?>
+<?php require_once __DIR__ . '/partials/admin_head.php'; ?>
 
 <body>
-    <?php include __DIR__ . '/partials/admin_topbar.php'; ?>
+    <?php require_once __DIR__ . '/partials/admin_topbar.php'; ?>
     <div class="admin-layout" id="adminLayout">
 
-        <?php include __DIR__ . '/partials/admin_sidebar.php'; ?>
+        <?php require_once __DIR__ . '/partials/admin_sidebar.php'; ?>
 
         <section class="admin-content">
 
+            <main class="admin-page page">
 
-
-            <main class="admin-page">
+                <!-- Ruta de navegación -->
+                <nav class="admin-breadcrumb" aria-label="Ruta de navegación">
+                    <span class="admin-breadcrumb__current" aria-current="page">Dashboard</span>
+                </nav>
 
                 <!-- Page Header -->
                 <header class="admin-page__header">
-                    <h1>Dashboard</h1>
+                    <h1>
+                        <i class="fa-solid <?php echo htmlspecialchars($moduleIcon); ?>" aria-hidden="true"></i>
+                        Dashboard
+                    </h1>
                     <p>Bienvenido al panel de administración del colegio de periodistas de lambayeque</p>
                 </header>
 
@@ -424,20 +430,3 @@ $status_variants = [
 </body>
 
 </html>
-
-<style>
-    .admin-page {
-        padding: 10px 10px 30px 10px;
-        padding: 32px;
-    }
-
-    .recent-item__title {
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-        word-break: break-word;
-        line-height: 1.4;
-        max-height: 2.8em;
-    }
-</style>

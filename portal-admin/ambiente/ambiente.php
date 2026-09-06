@@ -1,13 +1,7 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_name('ADMIN_SESSION');
-    session_start();
-}
-
 require_once dirname(__DIR__, 2) . '/config/database.php';
 require_once dirname(__DIR__, 2) . '/config/basePath.php';
 require_once dirname(__DIR__, 2) . '/api/auth.php';
-require_once __DIR__ . '/../../includes/public/components/render-components.php';
 require_once dirname(__DIR__, 2) . '/includes/public/components/render-components.php';
 
 requireLogin('/login_admin.php');
@@ -29,10 +23,6 @@ $ambientePermissions = [
     'canDisable' => $canDisableAmbiente,
     'canDelete' => $canDeleteAmbiente
 ];
-
-$adminHead = dirname(__DIR__) . '/partials/admin_head.php';
-$adminSidebar = dirname(__DIR__) . '/partials/admin_sidebar.php';
-$adminTopbar = dirname(__DIR__) . '/partials/admin_topbar.php';
 
 $ambienteRoutes = [
     'guardar' => $basePath . '/portal-admin/actions/ambiente/guardar_ambiente.php',
@@ -100,74 +90,30 @@ if ($resultAmbientes) {
 ?>
 <!DOCTYPE html>
 <html lang="es">
-
-<?php
-if (file_exists($adminHead)) {
-    require_once $adminHead;
-} else {
-    ?>
-
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title><?php echo e($pageTitle); ?></title>
-        <link rel="stylesheet" href="<?php echo e($basePath); ?>/assets/css/admin.css?v=<?php echo time(); ?>">
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    </head>
-    <?php
-}
-?>
-
-<head>
-    <title><?php echo e($pageTitle); ?></title>
-    <link rel="stylesheet" href="<?php echo e($basePath); ?>/assets/css/usuarios.css?v=<?php echo time(); ?>">
-
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: '#1d60d4',
-                        'primary-hover': '#1a54c0',
-                    }
-                }
-            }
-        }
-    </script>
-</head>
+<?php require_once __DIR__ . '/../partials/admin_head.php'; ?>
 
 <body class="bg-gray-50 min-h-screen text-gray-800 font-sans">
-    <?php
-    if (file_exists($adminTopbar)) {
-        require_once $adminTopbar;
-    }
-    ?>
+    <?php require_once __DIR__ . '/../partials/admin_topbar.php'; ?>
 
     <div class="admin-layout" id="adminLayout">
-        <?php
-        if (file_exists($adminSidebar)) {
-            require_once $adminSidebar;
-        }
-        ?>
+        <?php require_once __DIR__ . '/../partials/admin_sidebar.php'; ?>
 
         <section class="admin-content">
-            <main class="flex-1 p-8">
+            <main class="admin-page">
 
                 <!-- Breadcrumb -->
-                <nav class="text-sm text-gray-400 mb-1 flex items-center gap-1">
-                    <a href="<?php echo e($basePath); ?>/portal-admin/dashboard.php"
-                        class="hover:text-gray-600">Dashboard</a>
-                    <span>›</span>
-                    <a href="#" class="hover:text-gray-600">Sistema</a>
-                    <span>›</span>
-                    <span class="text-gray-700 font-medium">Ambientes</span>
+                <nav class="admin-breadcrumb" aria-label="Breadcrumb">
+                    <a href="<?php echo e($basePath); ?>/portal-admin/dashboard.php">Dashboard</a>
+                    <span class="admin-breadcrumb__separator">&gt;</span>
+                    <span>Sistema</span>
+                    <span class="admin-breadcrumb__separator">&gt;</span>
+                    <span class="admin-breadcrumb__current">Ambientes</span>
                 </nav>
 
                 <!-- Encabezado -->
                 <div class="flex items-start justify-between mb-6">
                     <div>
-                        <h1 class="text-2xl font-bold text-gray-900">Gestión de Ambientes</h1>
+                        <h1 class="text-2xl font-bold text-gray-900 flex items-center gap-3"><i class="fa-solid <?php echo e($moduleIcon); ?> text-[0.8em] text-[#C90000]"></i> Gestión de Ambientes</h1>
                         <p class="text-sm text-gray-500 mt-1">
                             Administra los espacios disponibles para alquiler y sus tarifas
                         </p>
@@ -269,90 +215,7 @@ if (file_exists($adminHead)) {
                             ]); ?>
                             <?php endif; ?>
                         </div>
-
-
-                        <!-- <div class="flex gap-2">
-                            <button
-                                class="flex items-center gap-2 px-3 py-1.5 border border-gray-200 rounded-lg text-[13px] font-medium text-gray-700 hover:bg-gray-50 transition-colors">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
-                                    stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                                </svg>
-                                Exportar
-                            </button>
-                        </div>-->
                     </div>
-
-                    <!-- Barra de búsqueda y filtro
-                    <div class="px-5 py-3 border-b border-gray-100 flex gap-4">
-                        <div class="relative flex-1">
-                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <svg class="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24"
-                                    stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                </svg>
-                            </div>
-
-                            <input type="text" placeholder="Buscar por nombre..."
-                                class="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-lg text-[13px] focus:outline-none focus:border-primary"
-                                oninput="buscarAmbientes()">
-                        </div>
-
-                        <div class="w-48 relative">
-                            <button onclick="toggleSelectDropdown(event)"
-                                class="w-full flex items-center justify-between px-3 py-2 border border-gray-200 rounded-lg text-[13px] bg-white focus:outline-none">
-                                <span class="flex items-center gap-2">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gray-400" fill="none"
-                                        viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-                                    </svg>
-                                    <span id="label-filtro-estado">Todos los Estados</span>
-                                </span>
-
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-400" fill="none"
-                                    viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M19 9l-7 7-7-7" />
-                                </svg>
-                            </button>
-
-                            <div
-                                class="menu-select hidden absolute left-0 right-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg z-20 py-1">
-                                <div onclick="filtrarPorEstado('todos', this)"
-                                    class="px-3 py-2 text-[13px] text-white bg-green-700 flex justify-between items-center cursor-pointer">
-                                    Todos los Estados
-                                    <svg class="w-4 h-4 icono-check" fill="none" stroke="currentColor"
-                                        viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M5 13l4 4L19 7"></path>
-                                    </svg>
-                                </div>
-
-                                <div onclick="filtrarPorEstado('activo', this)"
-                                    class="px-3 py-2 text-[13px] text-gray-700 hover:bg-gray-50 cursor-pointer flex justify-between items-center">
-                                    Activo
-                                    <svg class="w-4 h-4 icono-check hidden" fill="none" stroke="currentColor"
-                                        viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M5 13l4 4L19 7"></path>
-                                    </svg>
-                                </div>
-
-                                <div onclick="filtrarPorEstado('inactivo', this)"
-                                    class="px-3 py-2 text-[13px] text-gray-700 hover:bg-gray-50 cursor-pointer flex justify-between items-center">
-                                    Inactivo / Mantenimiento
-                                    <svg class="w-4 h-4 icono-check hidden" fill="none" stroke="currentColor"
-                                        viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                            d="M5 13l4 4L19 7"></path>
-                                    </svg>
-                                </div>
-                            </div>
-                        </div>
-                    </div>-->
 
                     <!-- Tabla -->
                     <div class="overflow-x-auto">
@@ -720,327 +583,8 @@ if (file_exists($adminHead)) {
         };
     </script>
 
-    <script src="<?php echo e($basePath); ?>/assets/js/admin-menu.js?v=<?php echo time(); ?>"></script>
-    <script src="<?php echo e($basePath); ?>/assets/js/ambiente.js?v=<?php echo time(); ?>"></script>
-    <style>
-        .ambiente-modal {
-            width: 100%;
-            max-width: 520px;
-            margin: 0 16px;
-            padding: 28px;
-            background: #ffffff;
-            border-radius: 20px;
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
-            position: relative;
-        }
-
-        .ambiente-modal__close {
-            position: absolute;
-            top: 18px;
-            right: 18px;
-            width: 34px;
-            height: 34px;
-            border: none;
-            border-radius: 10px;
-            background: transparent;
-            color: #6B7280;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            transition: background-color 0.2s ease, color 0.2s ease;
-        }
-
-        .ambiente-modal__close:hover {
-            background: #F3F4F6;
-            color: #111827;
-        }
-
-        .ambiente-modal__header {
-            margin-bottom: 22px;
-        }
-
-        .ambiente-modal__header h2 {
-            margin: 0 0 6px;
-            font-size: 22px;
-            font-weight: 700;
-            color: #111827;
-        }
-
-        .ambiente-modal__header p {
-            margin: 0;
-            font-size: 14px;
-            color: #6B7280;
-            line-height: 1.45;
-        }
-
-        .ambiente-modal__body {
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
-
-        .form-row {
-            display: grid;
-            gap: 16px;
-        }
-
-        .form-row--2 {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-
-        .form-group {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .form-label {
-            font-size: 14px;
-            font-weight: 700;
-            color: #111827;
-        }
-
-        .form-label span {
-            color: #C90000;
-        }
-
-        .input-principal {
-            width: 100%;
-            height: 44px;
-            padding: 0 14px;
-            border: 2px solid #D1D5DB;
-            border-radius: 10px;
-            background: #FFFFFF;
-            color: #111827;
-            font-size: 14px;
-            font-family: inherit;
-            outline: none;
-            box-sizing: border-box;
-            transition: border-color 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .input-principal::placeholder {
-            color: #9CA3AF;
-        }
-
-        .input-principal:focus {
-            border-color: #C90000;
-            box-shadow: 0 0 0 3px rgba(201, 0, 0, 0.12);
-        }
-
-        .input-principal.is-invalid {
-            border-color: #FF383C;
-            box-shadow: 0 0 0 3px rgba(255, 56, 60, 0.12);
-        }
-
-        .select-principal-wrapper {
-            position: relative;
-        }
-
-        .select-principal {
-            appearance: none;
-            padding-right: 42px;
-        }
-
-        .select-principal-icon {
-            position: absolute;
-            top: 50%;
-            right: 14px;
-            transform: translateY(-50%);
-            color: #6B7280;
-            font-size: 12px;
-            pointer-events: none;
-        }
-
-        .field-error-message {
-            display: none;
-            align-items: flex-start;
-            gap: 10px;
-            padding: 12px 14px;
-            border-radius: 10px;
-            background: #FDE2E2;
-            color: #FF0000;
-            font-size: 13px;
-            line-height: 1.35;
-        }
-
-        .field-error-message.is-visible {
-            display: flex;
-        }
-
-        .field-error-message::before {
-            content: "\f071";
-            font-family: "Font Awesome 6 Free";
-            font-weight: 900;
-            flex-shrink: 0;
-            font-size: 18px;
-            margin-top: 1px;
-        }
-
-        .ambiente-modal__footer {
-            display: flex;
-            justify-content: flex-end;
-            gap: 12px;
-            margin-top: 24px;
-        }
-
-        @media (max-width: 640px) {
-            .form-row--2 {
-                grid-template-columns: 1fr;
-            }
-
-            .ambiente-modal {
-                padding: 22px;
-            }
-
-            .ambiente-modal__footer {
-                flex-direction: column-reverse;
-            }
-
-            .ambiente-modal__footer button,
-            .ambiente-modal__footer a {
-                width: 100%;
-            }
-        }
-
-        /* =========================
-   TOAST ICS - AMBIENTE
-========================= */
-
-        .ambiente-toast {
-            position: fixed;
-            right: 28px;
-            bottom: 28px;
-            z-index: 9999;
-            width: 389px;
-            min-height: 100px;
-            display: none;
-            align-items: center;
-            gap: 14px;
-            padding: 10px 18px;
-            border-radius: 20px;
-            border: 1.5px solid transparent;
-            opacity: 0;
-            transform: translateY(16px);
-            transition: opacity 0.22s ease, transform 0.22s ease;
-        }
-
-        .ambiente-toast.is-visible {
-            display: flex;
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        .ambiente-toast__icon {
-            width: 64px;
-            min-width: 64px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 58px;
-            line-height: 1;
-        }
-
-        .ambiente-toast__content {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 6px;
-            text-align: center;
-        }
-
-        .ambiente-toast__title {
-            margin: 0;
-            font-size: 16px;
-            font-weight: 800;
-            line-height: 1.1;
-        }
-
-        .ambiente-toast__message {
-            margin: 0;
-            font-size: 14px;
-            font-weight: 500;
-            line-height: 1.35;
-        }
-
-        .ambiente-toast__button {
-            height: 28px;
-            min-height: 28px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            padding: 0 14px;
-            border: 0;
-            border-radius: 999px;
-            color: #FFFFFF;
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        /* Éxito */
-        .ambiente-toast--success {
-            background: #E9FBEF;
-            border-color: #22C55E;
-            color: #22C55E;
-        }
-
-        .ambiente-toast--success .ambiente-toast__icon,
-        .ambiente-toast--success .ambiente-toast__title,
-        .ambiente-toast--success .ambiente-toast__message {
-            color: #22C55E;
-        }
-
-        .ambiente-toast--success .ambiente-toast__button {
-            background: #22C55E;
-        }
-
-        /* Error / Cuidado */
-        .ambiente-toast--error {
-            background: #FEEAEA;
-            border-color: #FF383C;
-            color: #FF1F2D;
-        }
-
-        .ambiente-toast--error .ambiente-toast__icon,
-        .ambiente-toast--error .ambiente-toast__title,
-        .ambiente-toast--error .ambiente-toast__message {
-            color: #FF1F2D;
-        }
-
-        .ambiente-toast--error .ambiente-toast__button {
-            background: #FF383C;
-        }
-
-        /* Warning */
-        .ambiente-toast--warning {
-            background: #FFF4E5;
-            border-color: #FF9500;
-            color: #D97706;
-        }
-
-        .ambiente-toast--warning .ambiente-toast__icon,
-        .ambiente-toast--warning .ambiente-toast__title,
-        .ambiente-toast--warning .ambiente-toast__message {
-            color: #D97706;
-        }
-
-        .ambiente-toast--warning .ambiente-toast__button {
-            background: #FF9500;
-        }
-
-        @media (max-width: 640px) {
-            .ambiente-toast {
-                left: 16px;
-                right: 16px;
-                bottom: 18px;
-                width: auto;
-            }
-        }
-    </style>
+    <script src="<?php echo e($basePath); ?>/assets/js/admin-menu.js"></script>
+    <script src="<?php echo e($basePath); ?>/assets/js/ambiente.js?v=<?php echo assetVersion($projectRoot . '/assets/js/ambiente.js'); ?>"></script>
 </body>
 
 </html>

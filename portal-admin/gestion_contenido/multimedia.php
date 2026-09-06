@@ -6,24 +6,30 @@ requirePermission('multimedia', 'view');
 $canDeleteMultimedia = hasPermission('multimedia', 'delete');
 $currentSection = 'contenido';
 $currentSubsection = 'multimedia';
+
+$pageTitle = 'Biblioteca multimedia';
+$adminHead = __DIR__ . '/../partials/admin_head.php';
+
 ?>
+
 <!DOCTYPE html>
 <html lang="es">
-<?php include __DIR__ . '/../partials/admin_head.php'; ?>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Biblioteca multimedia</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+<?php require_once $adminHead; ?>
 
-    <script>
-        window.multimediaPermissions = {
-            canDelete: <?php echo $canDeleteMultimedia ? 'true' : 'false'; ?>
-        };
-    </script>
-    <script>tailwind.config = { theme: { extend: { colors: { primary: '#0088FF', 'primary-hover': '#1a54c0' } } } }</script>
-    <style>
+<script>
+    window.multimediaPermissions = {
+        canDelete: <?php echo $canDeleteMultimedia ? 'true' : 'false'; ?>
+    };
+</script>
+
+<script>
+    // Esta página necesita el color "primary" (usado por text-primary
+    // en el modal de detalle y el enlace a la publicación vinculada).
+    tailwind.config = { theme: { extend: { colors: { primary: '#0088FF', 'primary-hover': '#1a54c0' } } } }
+</script>
+
+<style>
         .view-btn {
             width: 34px;
             height: 34px;
@@ -409,12 +415,11 @@ $currentSubsection = 'multimedia';
             font-weight: 600;
         }
     </style>
-</head>
 
 <body class="bg-gray-50 min-h-screen">
-    <?php include __DIR__ . '/../partials/admin_topbar.php'; ?>
+    <?php require_once __DIR__ . '/../partials/admin_topbar.php'; ?>
     <div class="admin-layout" id="adminLayout">
-        <?php include __DIR__ . '/../partials/admin_sidebar.php'; ?>
+        <?php require_once __DIR__ . '/../partials/admin_sidebar.php'; ?>
         <section class="admin-content">
 
             <main class="flex-1 p-8">
@@ -424,7 +429,7 @@ $currentSubsection = 'multimedia';
                     <a href="<?php echo BASE_PATH; ?>/portal-admin/dashboard.php">Dashboard</a>
                     <span class="admin-breadcrumb__separator">&gt;</span>
 
-                    <a href="#">Contenido</a>
+                    <span>Contenido</span>
                     <span class="admin-breadcrumb__separator">&gt;</span>
 
                     <span class="admin-breadcrumb__current">Multimedia</span>
@@ -433,7 +438,10 @@ $currentSubsection = 'multimedia';
                 <!-- Encabezado -->
                 <div class="flex items-start justify-between mb-6">
                     <div>
-                        <h1 class="text-[32px] font-bold text-gray-900">Biblioteca Multimedia</h1>
+                        <h1 class="flex items-center gap-2 text-[32px] font-bold text-gray-900">
+                            <i class="fa-solid <?php echo htmlspecialchars($moduleIcon, ENT_QUOTES, 'UTF-8'); ?> text-[#c90000] text-[24px]" aria-hidden="true"></i>
+                            Biblioteca Multimedia
+                        </h1>
                         <p class="text-sm text-gray-500 mt-1">Archivos subidos desde las publicaciones. Solo lectura —
                             los archivos se gestionan desde cada publicación.</p>
                     </div>
@@ -605,7 +613,7 @@ $currentSubsection = 'multimedia';
                     </button>
                 </div>
                 <div class="px-6 py-5 space-y-4">
-                    <!-- VISTA PREVIA IMG - SE VIZUALICE MEJOR -->
+                    <!-- VISTA PREVIA IMG - SE VISUALICE MEJOR -->
                     <div id="modal-thumb"
                         class="w-full h-64 bg-gray-100 rounded-xl flex items-center justify-center overflow-hidden"></div>
                     <div class="grid grid-cols-2 gap-3 text-sm">

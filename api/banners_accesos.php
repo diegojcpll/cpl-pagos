@@ -1,8 +1,37 @@
 <?php
 require_once __DIR__ . '/../core/db.php';
+require_once __DIR__ . '/auth.php';
 header('Content-Type: application/json; charset=utf-8');
 
+if (!isLoggedIn()) {
+    http_response_code(401);
+    echo json_encode(['success' => false, 'message' => 'Sesión no iniciada o expirada.']);
+    exit;
+}
+
 $action = $_REQUEST['action'] ?? '';
+
+// Validación de permisos para cada acción
+if (in_array($action, ['listar_banners', 'listar_accesos'], true) && !hasPermission('accesos_rapidos', 'view')) {
+    http_response_code(403);
+    echo json_encode(['success' => false, 'message' => 'No tienes permisos para ver banners y accesos rápidos']);
+    exit;
+}
+if (in_array($action, ['crear_banner', 'crear_acceso', 'subir_imagen'], true) && !hasPermission('accesos_rapidos', 'create')) {
+    http_response_code(403);
+    echo json_encode(['success' => false, 'message' => 'No tienes permisos para crear banners o accesos rápidos']);
+    exit;
+}
+if (in_array($action, ['editar_banner', 'editar_acceso', 'cambiar_estado_banner', 'cambiar_estado_acceso', 'cambiar_orden_acceso'], true) && !hasPermission('accesos_rapidos', 'edit')) {
+    http_response_code(403);
+    echo json_encode(['success' => false, 'message' => 'No tienes permisos para editar banners o accesos rápidos']);
+    exit;
+}
+if (in_array($action, ['eliminar_banner', 'eliminar_acceso'], true) && !hasPermission('accesos_rapidos', 'delete')) {
+    http_response_code(403);
+    echo json_encode(['success' => false, 'message' => 'No tienes permisos para eliminar banners o accesos rápidos']);
+    exit;
+}
 
 try {
     $pdo = DB::connect();

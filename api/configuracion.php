@@ -2,9 +2,118 @@
 // Acciones: obtener | guardar
 
 require_once __DIR__ . '/../core/db.php';
+require_once __DIR__ . '/auth.php';
 header('Content-Type: application/json; charset=utf-8');
 
+if (!isLoggedIn()) {
+    http_response_code(401);
+    echo json_encode(['success' => false, 'message' => 'Sesión no iniciada o expirada.']);
+    exit;
+}
+
 $action = $_REQUEST['action'] ?? '';
+
+// Extensiones permitidas para logos, íconos de redes e imágenes de simbología,
+// junto con los MIME reales que finfo debe detectar para cada una. La sola
+// extensión es falsificable (renombrar un .php a .jpg) -- se valida tambien
+// el contenido real del archivo.
+const CONFIGURACION_MIME_PERMITIDOS = [
+    'jpg'  => ['image/jpeg'],
+    'jpeg' => ['image/jpeg'],
+    'png'  => ['image/png'],
+    'webp' => ['image/webp'],
+    'gif'  => ['image/gif'],
+    // Un SVG es XML de texto plano: finfo puede reportarlo como
+    // image/svg+xml o, en algunos sistemas, text/plain o text/html.
+    // Se valida ademas que el contenido realmente sea un <svg>.
+    'svg'  => ['image/svg+xml', 'text/plain', 'text/html'],
+];
+
+function configuracionExtensionValida(string $filename): bool
+{
+    $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+    return isset(CONFIGURACION_MIME_PERMITIDOS[$ext]);
+}
+
+function configuracionMimeValido(string $tmpPath, string $filename): bool
+{
+    $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+    if (!isset(CONFIGURACION_MIME_PERMITIDOS[$ext])) {
+        return false;
+    }
+
+    if ($ext === 'svg') {
+        $inicio = (string) file_get_contents($tmpPath, false, null, 0, 1024);
+        return stripos($inicio, '<svg') !== false;
+    }
+
+    $finfo = finfo_open(FILEINFO_MIME_TYPE);
+    $mime = $finfo ? finfo_file($finfo, $tmpPath) : false;
+    if ($finfo) {
+        finfo_close($finfo);
+    }
+
+    return $mime !== false && in_array($mime, CONFIGURACION_MIME_PERMITIDOS[$ext], true);
+}
+
+/**
+ * Elimina de un SVG los vectores mas comunes de XSS almacenado:
+ * <script>, atributos de evento (onload, onclick, ...) y URIs javascript:.
+ * No es un sanitizador completo, pero cubre el riesgo principal de que
+ * un SVG subido ejecute JS si se abre directamente en el navegador.
+ */
+function configuracionSanitizarSvg(string $contenido): string
+{
+    $contenido = preg_replace('#<script\b[^>]*>.*?</script>#is', '', $contenido) ?? $contenido;
+    $contenido = preg_replace('/\son\w+\s*=\s*"[^"]*"/i', '', $contenido) ?? $contenido;
+    $contenido = preg_replace("/\son\w+\s*=\s*'[^']*'/i", '', $contenido) ?? $contenido;
+    $contenido = preg_replace('/(href|xlink:href|src)\s*=\s*"\s*javascript:[^"]*"/i', '', $contenido) ?? $contenido;
+    $contenido = preg_replace("/(href|xlink:href|src)\s*=\s*'\s*javascript:[^']*'/i", '', $contenido) ?? $contenido;
+    return $contenido;
+}
+
+/**
+ * Valida (extension + MIME real) y guarda un archivo subido en $destinoDir,
+ * saneando su contenido si es SVG. Devuelve la ruta publica final, o null
+ * si no habia archivo que mover o si move_uploaded_file/file_put_contents
+ * fallaron. Lanza Exception si el archivo no pasa la validacion.
+ */
+function configuracionGuardarArchivoSubido(array $file, string $destinoDir, string $publicPath, string $nombreBase, string $descripcionError): ?string
+{
+    if (!configuracionExtensionValida($file['name']) || !configuracionMimeValido($file['tmp_name'], $file['name'])) {
+        throw new Exception('Formato no permitido para ' . $descripcionError . '. Solo JPG, PNG, WEBP, SVG o GIF');
+    }
+
+    $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+    $fileName = $nombreBase . '.' . $ext;
+    $destino = $destinoDir . $fileName;
+
+    if ($ext === 'svg') {
+        $svgLimpio = configuracionSanitizarSvg((string) file_get_contents($file['tmp_name']));
+        if (file_put_contents($destino, $svgLimpio) === false) {
+            return null;
+        }
+        return $publicPath . $fileName;
+    }
+
+    if (!move_uploaded_file($file['tmp_name'], $destino)) {
+        return null;
+    }
+
+    return $publicPath . $fileName;
+}
+
+// Validación de permisos para cada acción
+if ($action === 'obtener' && !hasPermission('identidad_visual', 'view')) {
+    http_response_code(403);
+    echo json_encode(['success' => false, 'message' => 'No tienes permisos para ver la configuración de identidad visual']);
+    exit;
+}
+if ($action === 'guardar' && !hasPermission('identidad_visual', 'edit')) {
+    http_response_code(403);
+    echo json_encode(['success' => false, 'message' => 'No tienes permisos para editar la configuración de identidad visual']);
+    exit;
+}
 
 try {
     $pdo = DB::connect();
@@ -122,10 +231,9 @@ try {
 
                 foreach ($logoFiles as $key => &$path) {
                     if (isset($_FILES[$key]) && $_FILES[$key]['error'] === UPLOAD_ERR_OK) {
-                        $ext = pathinfo($_FILES[$key]['name'], PATHINFO_EXTENSION);
-                        $fileName = $key . '_' . time() . '.' . $ext;
-                        if (move_uploaded_file($_FILES[$key]['tmp_name'], $uploadDir . $fileName)) {
-                            $path = $publicLogosPath . $fileName;
+                        $nuevaRuta = configuracionGuardarArchivoSubido($_FILES[$key], $uploadDir, $publicLogosPath, $key . '_' . time(), $key);
+                        if ($nuevaRuta !== null) {
+                            $path = $nuevaRuta;
                         }
                     }
                 }
@@ -190,10 +298,9 @@ try {
                     // Procesar archivo si existe
                     $fileKey = 'redes_iconos_' . $index;
                     if (isset($_FILES[$fileKey]) && $_FILES[$fileKey]['error'] === UPLOAD_ERR_OK) {
-                        $ext = pathinfo($_FILES[$fileKey]['name'], PATHINFO_EXTENSION);
-                        $fileName = 'red_' . time() . '_' . $index . '.' . $ext;
-                        if (move_uploaded_file($_FILES[$fileKey]['tmp_name'], $uploadRedesDir . $fileName)) {
-                            $iconoRuta = $publicRedesPath . $fileName;
+                        $nuevaRuta = configuracionGuardarArchivoSubido($_FILES[$fileKey], $uploadRedesDir, $publicRedesPath, 'red_' . time() . '_' . $index, 'la red "' . $nombre . '"');
+                        if ($nuevaRuta !== null) {
+                            $iconoRuta = $nuevaRuta;
                         }
                     }
 
@@ -263,10 +370,9 @@ try {
 
                     $fileKey = 'sim_ruta_imagen_' . $index;
                     if (isset($_FILES[$fileKey]) && $_FILES[$fileKey]['error'] === UPLOAD_ERR_OK) {
-                        $ext = pathinfo($_FILES[$fileKey]['name'], PATHINFO_EXTENSION);
-                        $fileName = 'simbologia_' . time() . '_' . $index . '.' . $ext;
-                        if (move_uploaded_file($_FILES[$fileKey]['tmp_name'], $uploadSimbologiaDir . $fileName)) {
-                            $sim_ruta_imagen = $publicSimbologiaPath . $fileName;
+                        $nuevaRuta = configuracionGuardarArchivoSubido($_FILES[$fileKey], $uploadSimbologiaDir, $publicSimbologiaPath, 'simbologia_' . time() . '_' . $index, 'el símbolo "' . $sim_nombre . '"');
+                        if ($nuevaRuta !== null) {
+                            $sim_ruta_imagen = $nuevaRuta;
                         }
                     }
 

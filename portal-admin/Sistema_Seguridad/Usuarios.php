@@ -20,353 +20,29 @@ $currentSubsection = 'gestion_usuarios';
 
 <!DOCTYPE html>
 <html lang="es">
-<?php include __DIR__ . '/../partials/admin_head.php'; ?>
+<?php require_once __DIR__ . '/../partials/admin_head.php'; ?>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestión de usuarios</title>
-    <link rel="stylesheet" href="../../assets/css/usuarios.css?v=<?php echo time(); ?>">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script>
+    // Guardamos el ID del usuario actual en sesión
+    const currentUserId = <?php echo $_SESSION['user']['id'] ?? 'null'; ?>;
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        // Guardamos el ID del usuario actual en sesión
-        const currentUserId = <?php echo $_SESSION['user']['id'] ?? 'null'; ?>;
+    // Variables de permisos para el JavaScript
+    const userPermissions = {
+        canCreate: <?php echo $canCreateUser ? 'true' : 'false'; ?>,
+        canEdit: <?php echo $canEditUser ? 'true' : 'false'; ?>,
+        canExport: <?php echo $canExportUser ? 'true' : 'false'; ?>,
+        canDisable: <?php echo $canDisableUser ? 'true' : 'false'; ?>,
+        canSuspend: <?php echo $canSuspendUser ? 'true' : 'false'; ?>,
+        canDelete: <?php echo $canDeleteUser ? 'true' : 'false'; ?>,
+        canAnyAction: <?php echo $hasUserActions ? 'true' : 'false'; ?>
+    };
+</script>
 
-        // Variables de permisos para el JavaScript
-        const userPermissions = {
-            canCreate: <?php echo $canCreateUser ? 'true' : 'false'; ?>,
-            canEdit: <?php echo $canEditUser ? 'true' : 'false'; ?>,
-            canExport: <?php echo $canExportUser ? 'true' : 'false'; ?>,
-            canDisable: <?php echo $canDisableUser ? 'true' : 'false'; ?>,
-            canSuspend: <?php echo $canSuspendUser ? 'true' : 'false'; ?>,
-            canDelete: <?php echo $canDeleteUser ? 'true' : 'false'; ?>,
-            canAnyAction: <?php echo $hasUserActions ? 'true' : 'false'; ?>
-        };
-/*
-        const permisosUpdatedAt = Number(<?php echo $_SESSION['user']['permisos_updated_at'] ?? 0; ?>);
-        const lastCheckedPermisos = Number(localStorage.getItem('lastCheckedPermisos')) || 0;
-
-        // Solo recargamos si realmente hay una diferencia y el valor nuevo es mayor a 0
-        if (permisosUpdatedAt > 0 && permisosUpdatedAt > lastCheckedPermisos) {
-            console.log('Detectada actualización de permisos. Sincronizando...');
-            localStorage.setItem('lastCheckedPermisos', permisosUpdatedAt);
-
-            // Usamos un pequeño delay para asegurar que el localStorage se guardó
-            setTimeout(() => {
-                location.reload();
-            }, 100);
-        }
-            */
-    </script>
-
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-
-        :root {
-            --color-black: #000000;
-            --color-gray: #686868;
-            --color-primary: #0088FF;
-            --color-primary-hover: #0067C2;
-            --color-secondary: #8E8E93;
-            --color-secondary-hover: #565659;
-            --color-danger: #ED1925;
-            --color-danger-hover: #B92A2D;
-
-            /* Chips de estado */
-            --chip-active: #DCFCE7;
-            --chip-active-text: #15803D;
-            --chip-inactive: #E5E7EB;
-            --chip-inactive-text: #374151;
-            --chip-error: #FEE2E2;
-            --chip-error-text: #DC2626;
-        }
-
-        *,
-        *::before,
-        *::after {
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-        }
-
-        /* Clases ICS Estandarizadas */
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            height: 34px;
-            padding: 7px 14px;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 400;
-            cursor: pointer;
-            transition: background-color .2s;
-            border: none;
-            white-space: nowrap;
-        }
-
-        .btn-primary {
-            background: var(--color-primary);
-            color: #fff;
-        }
-
-        .btn-primary:hover {
-            background: var(--color-primary-hover);
-        }
-
-        .btn-secondary {
-            background: var(--color-secondary);
-            color: #fff;
-        }
-
-        .btn-secondary:hover {
-            background: var(--color-secondary-hover);
-        }
-
-        .btn-danger {
-            background: var(--color-danger);
-            color: #fff;
-        }
-
-        .btn-danger:hover {
-            background: var(--color-danger-hover);
-        }
-
-        .text-body {
-            font-size: 14px;
-            font-weight: 400;
-        }
-
-        .text-small {
-            font-size: 12px;
-            font-weight: 400;
-        }
-
-        /* =========================
-   BREADCRUMB ADMIN
-========================= */
-        .admin-breadcrumb {
-            width: fit-content;
-            min-height: 36px;
-            display: flex;
-            align-items: center;
-            justify-content: flex-start;
-            gap: 8px;
-            padding: 10px 10px 10px 0;
-            margin: 0 0 0px 0;
-            font-size: 15px;
-            line-height: 1;
-            color: #686868;
-        }
-
-        .admin-breadcrumb a {
-            color: #686868;
-            font-weight: 400;
-            text-decoration: none;
-            transition: color 0.2s ease;
-        }
-
-        .admin-breadcrumb a:hover {
-            color: #ED1925;
-        }
-
-        .admin-breadcrumb__separator {
-            color: #686868;
-            font-weight: 400;
-        }
-
-        .admin-breadcrumb__current {
-            color: #000000;
-            font-weight: 600;
-            font-size: 15px;
-        }
-
-        .required::after {
-            content: " *";
-            color: var(--color-danger);
-            font-weight: 700;
-            margin-left: 2px;
-        }
-
-        .admin-page {
-            padding: 32px !important;
-        }
-
-        .usuarios-filter-control {
-            height: 44px;
-            border: 1px solid #d1d5db;
-            border-radius: 8px;
-            background-color: #ffffff;
-            font-size: 13px;
-            color: #374151;
-            outline: none;
-            transition: border-color 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .usuarios-filter-control::placeholder {
-            color: #9ca3af;
-        }
-
-        .usuarios-filter-control:focus {
-            border-color: #C90000;
-            box-shadow: 0 0 0 2px rgba(201, 0, 0, 0.2);
-        }
-
-        .usuarios-filter-select {
-            appearance: auto;
-        }
-
-        .usuarios-pagination {
-            padding: 12px 20px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            border-top: 1px solid #f3f4f6;
-            background: #ffffff;
-        }
-
-        .usuarios-pagination__text {
-            font-size: 13px;
-            color: #6b7280;
-        }
-
-        .usuarios-pagination__actions {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .usuarios-pagination__btn {
-            min-height: 34px;
-            padding: 7px 14px;
-            border: 1px solid #e5e7eb;
-            border-radius: 8px;
-            background: #ffffff;
-            color: #4b5563;
-            font-size: 13px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: background-color 0.2s ease, color 0.2s ease;
-        }
-
-        .usuarios-pagination__btn:hover {
-            background: #f9fafb;
-            color: #111827;
-        }
-
-        .usuarios-pagination__btn--active {
-            background: #f9fafb;
-            color: #111827;
-            font-weight: 700;
-        }
-
-        .usuarios-pagination__btn--disabled,
-        .usuarios-pagination__btn:disabled {
-            color: #cbd5e1;
-            background: #ffffff;
-            cursor: not-allowed;
-            pointer-events: none;
-        }
-
-        /* icono svg*/
-        /* Select principal con ícono SVG */
-        .select-principal,
-        select.select-principal,
-        .input-principal.select-principal {
-            appearance: none;
-            -webkit-appearance: none;
-            -moz-appearance: none;
-
-            width: 100%;
-            height: 40px;
-            padding-right: 38px !important;
-
-            background-color: #ffffff;
-            background-image: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M6 9L12 15L18 9' stroke='%236B7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-            background-repeat: no-repeat;
-            background-position: right 12px center;
-            background-size: 16px 16px;
-
-            cursor: pointer;
-        }
-
-        /* Quita flecha nativa en IE/Edge antiguo */
-        .select-principal::-ms-expand,
-        select.select-principal::-ms-expand {
-            display: none;
-        }
-
-        /* Focus rojo del estándar */
-        .select-principal:focus,
-        select.select-principal:focus,
-        .input-principal.select-principal:focus {
-            border-color: #C90000 !important;
-            box-shadow: 0 0 0 2px rgba(201, 0, 0, 0.2) !important;
-            outline: none;
-        }
-
-        .usuario-rol-select {
-            width: 100%;
-            height: 40px;
-            padding: 0 12px;
-            border: 2px solid #D1D5DB;
-            border-radius: 8px;
-            background: #FFFFFF;
-            color: #374151;
-            font-size: 13px;
-            outline: none;
-            transition: border-color 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .usuario-rol-select:focus {
-            border-color: #C90000;
-            /* box-shadow: 0 0 0 2px rgba(201, 0, 0, 0.2);*/
-        }
-
-        .suspension-duration-btn {
-            width: 100%;
-            height: 40px;
-            padding: 0 12px;
-            border: 1px solid #D1D5DB;
-            border-radius: 8px;
-            background: #FFFFFF;
-            color: #374151;
-            font-size: 13px;
-            font-weight: 500;
-            text-align: center;
-            cursor: pointer;
-            outline: none;
-            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, color 0.2s ease;
-        }
-
-        .suspension-duration-btn:hover {
-            background: #F9FAFB;
-            border-color: #C90000;
-            color: #C90000;
-        }
-
-        .suspension-duration-btn:focus {
-            border-color: #C90000;
-            box-shadow: 0 0 0 2px rgba(201, 0, 0, 0.2);
-        }
-
-        .suspension-duration-btn.active {
-            border-color: #C90000;
-            background: #FFF5F5;
-            color: #C90000;
-            font-weight: 700;
-        }
-    </style>
-</head>
 
 <body class="bg-gray-50 min-h-screen text-gray-800 font-sans">
-    <?php include __DIR__ . '/../partials/admin_topbar.php'; ?>
+    <?php require_once __DIR__ . '/../partials/admin_topbar.php'; ?>
     <div class="admin-layout" id="adminLayout">
-        <?php include __DIR__ . '/../partials/admin_sidebar.php'; ?>
+        <?php require_once __DIR__ . '/../partials/admin_sidebar.php'; ?>
         <section class="admin-content">
 
             <main class="admin-page">
@@ -376,7 +52,7 @@ $currentSubsection = 'gestion_usuarios';
                     <a href="<?php echo BASE_PATH; ?>/portal-admin/dashboard.php">Dashboard</a>
                     <span class="admin-breadcrumb__separator">&gt;</span>
 
-                    <a href="#">Sistema</a>
+                    <span>Sistema</span>
                     <span class="admin-breadcrumb__separator">&gt;</span>
 
                     <span class="admin-breadcrumb__current">Gestión de usuarios</span>
@@ -385,20 +61,11 @@ $currentSubsection = 'gestion_usuarios';
                 <!-- Encabezado -->
                 <div class="flex items-top justify-between mb-6">
                     <div class="flex flex-col gap-1">
-                        <h1 class="text-[32px] font-bold text-black">Gestión de usuarios</h1>
+                        <h1 class="text-[32px] font-bold text-black flex items-center gap-3"><i class="fa-solid <?php echo htmlspecialchars($moduleIcon); ?> text-[0.8em] text-[#C90000]"></i> Gestión de usuarios</h1>
                         <p class="text-body text-gray-500 mt-0.5">
                             Administra colegiados, staff y sus permisos de acceso al sistema
                         </p>
                     </div>
-                    <!--<?php if (!empty($canCreateUser)): ?>
-                        <button onclick="abrirModalNuevoUsuario()" class="btn btn-primary rounded-full">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
-                                stroke="currentColor" class="w-4 h-4">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                            </svg>
-                            Nuevo Usuario
-                        </button>
-                    <?php endif; ?> -->
                 </div>
 
                 <div class="usuarios-stats">
@@ -524,46 +191,11 @@ $currentSubsection = 'gestion_usuarios';
 
 
                     </div>
-                    <!-- <div class="px-6 py-4 flex gap-3 border-b border-gray-100 bg-white">
-                        <div class="relative flex-1">
-                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <svg class="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24"
-                                    stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                </svg>
-                            </div>
-                            <input type="text" id="filtro-busqueda" placeholder="Buscar por nombre, correo o DNI/DOC..."
-                                class="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-lg text-[13px] focus:outline-none focus:border-primary text-gray-700">
-                        </div>
-                        <div class="w-56">
-                            <select id="filtro-rol"
-                                class="w-full px-3 py-2 border border-gray-200 rounded-lg text-[13px] text-gray-600 focus:outline-none focus:border-primary bg-white cursor-pointer">
-                                <option value="">Todos los Roles</option>
-                            </select>
-                        </div>
-                        <div class="w-56 relative">
-                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                <svg class="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24"
-                                    stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
-                                </svg>
-                            </div>
-                            <select id="filtro-estado"
-                                class="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-lg text-[13px] text-gray-600 focus:outline-none focus:border-primary bg-white cursor-pointer">
-                                <option value="">Todos los Estados</option>
-                                <option value="1">Activos</option>
-                                <option value="0">Inactivos</option>
-                                <option value="2">Suspendidos</option>
-                            </select>
-                        </div>
-                    </div>   -->
 
                     <div class="overflow-x-auto w-full">
                         <table class="w-full text-left border-collapse">
                             <thead>
-                                <tr class=" border-gray-200 bg-gray-50" style="height:52px;">
+                                <tr class="border-gray-200 bg-gray-50 usuarios-table-header-row">
                                     <th class="px-5 py-3 text-[12.5px] font-semibold text-gray-600 tracking-wide">
                                         Usuario</th>
                                     <th class="px-5 py-3 text-[12.5px] font-semibold text-gray-600 tracking-wide">
@@ -606,8 +238,7 @@ $currentSubsection = 'gestion_usuarios';
         </section>
     </div>
 
-    <div id="modal-nuevo-usuario" class="fixed inset-0 bg-black/40 hidden items-center justify-center p-4"
-        style="z-index: 99999;">
+    <div id="modal-nuevo-usuario" class="fixed inset-0 bg-black/40 hidden items-center justify-center p-4 usuarios-modal-topmost">
 
         <div class="bg-white rounded-[20px] shadow-2xl w-full max-w-[760px] relative flex flex-col"
             onclick="event.stopPropagation()">
@@ -1395,7 +1026,7 @@ $currentSubsection = 'gestion_usuarios';
             </div>
 
             <!-- Content (Scrollable) -->
-            <div class="p-6 overflow-y-auto space-y-6" style="max-height: calc(90vh - 120px);">
+            <div class="p-6 overflow-y-auto space-y-6 usuarios-modal-scroll">
                 <!-- User Profile Header Summary -->
                 <div class="flex items-center gap-4 bg-gray-50 rounded-2xl p-4 border border-gray-100">
                     <div id="ver-usuario-avatar" class="w-16 h-16 rounded-full flex items-center justify-center text-[20px] font-bold bg-[#e0f2fe] text-[#0284c7] flex-shrink-0">
@@ -1489,7 +1120,7 @@ $currentSubsection = 'gestion_usuarios';
         </div>
     </div>
     <script src="<?php echo $basePath; ?>/assets/js/admin-menu.js"></script>
-    <script src="../../assets/js/usuarios.js?v=<?php echo time(); ?>"></script>
+    <script src="<?php echo $basePath; ?>/assets/js/usuarios.js?v=<?php echo assetVersion($projectRoot . '/assets/js/usuarios.js'); ?>"></script>
 </body>
 
 </html>

@@ -23,11 +23,11 @@ function pubAbrirMenu(e, id) {
 /* ============================================================
    FIX 2 — MODAL CAMBIAR ESTADO:
    ============================================================ */
-let _pubModalId = null;
+let _pubModalEstadoFixId = null;
 
 function pubAbrirModalEstado(id) {
     cerrarDropsPub();
-    _pubModalId = id;
+    _pubModalEstadoFixId = id;
 
     const tr    = document.querySelector('#pub-tbody tr[data-id="' + id + '"]');
     const modal = document.getElementById('pub-modal-estado');
@@ -50,11 +50,11 @@ function pubCerrarModalEstado() {
     const modal = document.getElementById('pub-modal-estado');
     if (modal) modal.classList.remove('active');
     document.body.style.overflow = '';
-    _pubModalId = null;
+    _pubModalEstadoFixId = null;
 }
 
 async function pubGuardarEstadoModal() {
-    if (!_pubModalId) return;
+    if (!_pubModalEstadoFixId) return;
     const nuevo = cselectGetValue('cs-modal-estado');
 
     // Si tienes API conectada:
@@ -62,14 +62,14 @@ async function pubGuardarEstadoModal() {
     //     const res = await fetch(PUB_API + '?action=cambiar_estado', {
     //         method: 'POST',
     //         headers: { 'Content-Type': 'application/json' },
-    //         body: JSON.stringify({ pub_id: _pubModalId, pub_estado: nuevo })
+    //         body: JSON.stringify({ pub_id: _pubModalEstadoFixId, pub_estado: nuevo })
     //     });
     //     const json = await res.json();
     //     if (!json.ok) throw new Error(json.msg);
     // } catch(e) { mostrarToast(e.message, 'danger'); return; }
 
     // Actualizar fila en tabla sin recargar
-    const tr = document.querySelector('#pub-tbody tr[data-id="' + _pubModalId + '"]');
+    const tr = document.querySelector('#pub-tbody tr[data-id="' + _pubModalEstadoFixId + '"]');
     if (tr) {
         tr.dataset.estado = nuevo;
         const chip = tr.querySelector('.pub-estado-chip');

@@ -4,6 +4,83 @@ document.addEventListener('DOMContentLoaded', function () {
   const sidebarToggle = document.getElementById('sidebarToggle');
   const menuButtons = document.querySelectorAll('[data-toggle-menu]');
 
+  const sidebarBody = sidebar?.querySelector(
+    '.admin-sidebar__body'
+  );
+
+  const sidebarScrollKey =
+    'cpl-admin-sidebar-scroll-top';
+
+  if (sidebarBody) {
+    /*
+     * Restaurar inmediatamente durante DOMContentLoaded.
+     * El grupo activo ya debe venir abierto desde PHP.
+     */
+    const savedScrollPosition = Number(
+      sessionStorage.getItem(sidebarScrollKey)
+      ?? 0
+    );
+
+    if (
+      Number.isFinite(savedScrollPosition)
+      && savedScrollPosition >= 0
+    ) {
+      sidebarBody.scrollTop =
+        savedScrollPosition;
+    }
+
+    /*
+     * Guardar la posición mientras el usuario desplaza
+     * el cuerpo del menú lateral.
+     */
+    sidebarBody.addEventListener(
+      'scroll',
+      function () {
+        sessionStorage.setItem(
+          sidebarScrollKey,
+          String(sidebarBody.scrollTop)
+        );
+      },
+      {
+        passive: true
+      }
+    );
+
+    /*
+     * Guardar inmediatamente antes de navegar.
+     */
+    sidebarBody.addEventListener(
+      'click',
+      function (event) {
+        const link = event.target.closest('a[href]');
+
+        if (!link) {
+          return;
+        }
+
+        sessionStorage.setItem(
+          sidebarScrollKey,
+          String(sidebarBody.scrollTop)
+        );
+      },
+      true
+    );
+
+    /*
+     * Respaldo para recargas, historial y cierre
+     * de la página actual.
+     */
+    window.addEventListener(
+      'pagehide',
+      function () {
+        sessionStorage.setItem(
+          sidebarScrollKey,
+          String(sidebarBody.scrollTop)
+        );
+      }
+    );
+  }
+
   menuButtons.forEach(function (button) {
     button.addEventListener('click', function () {
       if (!sidebar || sidebar.classList.contains('is-collapsed')) {

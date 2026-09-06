@@ -1,13 +1,27 @@
 <?php
 require_once __DIR__ . '/../../core/db.php';
+require_once __DIR__ . '/../../api/auth.php';
 $pdo = DB::connect();
 header('Content-Type: application/json');
+
+if (!isLoggedIn()) {
+    http_response_code(401);
+    echo json_encode(['success' => false, 'message' => 'Sesión no iniciada o expirada.']);
+    exit;
+}
+
+if (!hasPermission('pagina_inicio', 'edit')) {
+    http_response_code(403);
+    echo json_encode(['success' => false, 'message' => 'No tienes permiso para editar la configuración de la página de inicio']);
+    exit;
+}
 
 // Obtener datos del cuerpo de la solicitud
 $json = file_get_contents('php://input');
 $data = json_decode($json, true);
 
 if (!$data) {
+    http_response_code(422);
     echo json_encode(['success' => false, 'message' => 'No se recibieron datos válidos']);
     exit;
 }
@@ -131,5 +145,6 @@ try {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }
+    http_response_code(500);
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);
 }

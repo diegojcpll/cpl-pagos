@@ -1,17 +1,61 @@
 /* ============================================================
    TIPOGRAFÍA — Inter
    ============================================================ */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
-* { box-sizing: border-box; }
-body { font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 400; }
+.admin-content,
+.admin-content *,
+.admin-content *::before,
+.admin-content *::after {
+    box-sizing: border-box;
+}
 
-h1 { font-size: 32px; font-weight: 700; }
-h2 { font-size: 24px; font-weight: 700; }
-h3 { font-size: 20px; font-weight: 600; }
-p, span, td, th, label, input, textarea, select, button { font-size: 14px; font-weight: 400; }
-.text-small { font-size: 12px; font-weight: 400; }
-.text-btn   { font-size: 13px; font-weight: 400; }
+/*
+ * Tipografía específica del contenido administrativo.
+ * No afecta el topbar ni el menú lateral.
+ */
+.admin-content {
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+}
+
+.admin-content h1 {
+    font-size: 32px;
+    font-weight: 700;
+}
+
+.admin-content h2 {
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.admin-content h3 {
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.admin-content p,
+.admin-content span,
+.admin-content td,
+.admin-content th,
+.admin-content label,
+.admin-content input,
+.admin-content textarea,
+.admin-content select,
+.admin-content button {
+    font-size: 14px;
+    font-weight: 400;
+}
+
+.text-small {
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.text-btn {
+    font-size: 13px;
+    font-weight: 400;
+}
 
 /* ============================================================
    CHIPS DE ESTADO — tipos de contenido
@@ -58,19 +102,31 @@ p, span, td, th, label, input, textarea, select, button { font-size: 14px; font-
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,.35);
+    background: rgba(0, 0, 0, .35);
     z-index: 9999;
     align-items: center;
     justify-content: center;
 }
-.modal-overlay.active { display: flex; }
-.modal-scroll { max-height: 90vh; overflow-y: auto; }
+
+.modal-overlay.active {
+    display: flex;
+}
+
+.modal-scroll {
+    max-height: 90vh;
+    overflow-y: auto;
+}
 
 /* ============================================================
    TOGGLE SWITCH
    ============================================================ */
-.toggle-input:checked + .toggle-label { background-color: #C90000; }
-.toggle-input:checked + .toggle-label .toggle-dot { transform: translateX(20px); }
+.toggle-input:checked+.toggle-label {
+    background-color: #C90000;
+}
+
+.toggle-input:checked+.toggle-label .toggle-dot {
+    transform: translateX(20px);
+}
 
 /* ============================================================
    OPCIONES MENÚ
@@ -88,7 +144,10 @@ p, span, td, th, label, input, textarea, select, button { font-size: 14px; font-
     border: none;
     cursor: pointer;
 }
-.opcion-menu:hover { background-color: #f3f4f6; }
+
+.opcion-menu:hover {
+    background-color: #f3f4f6;
+}
 
 /* ============================================================
    MENÚ DESPLEGABLE TRES PUNTOS
@@ -102,7 +161,7 @@ p, span, td, th, label, input, textarea, select, button { font-size: 14px; font-
     background: #fff;
     border: 1px solid #e5e7eb;
     border-radius: 12px;
-    box-shadow: 0 8px 24px rgba(0,0,0,.14);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .14);
     min-width: 170px;
     z-index: 9999;
     padding: 4px;
@@ -126,15 +185,33 @@ p, span, td, th, label, input, textarea, select, button { font-size: 14px; font-
     transition: background .1s;
     gap: 8px;
 }
-.menu-opciones button:last-child { border-bottom: none; }
-.menu-opciones button:hover { background: #f3f4f6; }
-.menu-opciones button.text-red-500 { color: #dc2626; }
-.menu-opciones button.text-red-500:hover { background: #fee2e2; }
+
+.menu-opciones button:last-child {
+    border-bottom: none;
+}
+
+.menu-opciones button:hover {
+    background: #f3f4f6;
+}
+
+.menu-opciones button.text-red-500 {
+    color: #dc2626;
+}
+
+.menu-opciones button.text-red-500:hover {
+    background: #fee2e2;
+}
 
 /* El texto va primero (order 1), el svg al final (order 2) */
-.menu-opciones button svg  { order: 2; flex-shrink: 0; }
+.menu-opciones button svg {
+    order: 2;
+    flex-shrink: 0;
+}
+
 .menu-opciones button span,
-.menu-opciones button > :not(svg):not(.sr-only) { order: 1; }
+.menu-opciones button> :not(svg):not(.sr-only) {
+    order: 1;
+}
 
 /* ============================================================
    TABLA — Campos y Publicaciones centrados
@@ -162,9 +239,21 @@ p, span, td, th, label, input, textarea, select, button { font-size: 14px; font-
     transition: all .15s;
     white-space: nowrap;
 }
-.cat-chip:hover { background: #f3f4f6; border-color: #d1d5db; }
-.cat-chip.active { background: #0088FF; color: #fff; border-color: #0088FF; }
-.cat-chip.active svg { color: #fff; }
+
+.cat-chip:hover {
+    background: #f3f4f6;
+    border-color: #d1d5db;
+}
+
+.cat-chip.active {
+    background: #0088FF;
+    color: #fff;
+    border-color: #0088FF;
+}
+
+.cat-chip.active svg {
+    color: #fff;
+}
 
 /* ============================================================
    CHIPS DE CATEGORÍA EN TABLA — documentos
@@ -181,12 +270,42 @@ p, span, td, th, label, input, textarea, select, button { font-size: 14px; font-
     font-weight: 500;
     white-space: nowrap;
 }
-.doc-cat-normativa  { background: #e1f5fe; color: #0277bd; border: 1px solid #b3e5fc; }
-.doc-cat-actas      { background: #f3e5f5; color: #6a1b9a; border: 1px solid #e1bee7; }
-.doc-cat-formatos   { background: #e0f2f1; color: #00695c; border: 1px solid #b2dfdb; }
-.doc-cat-memorias   { background: #fff9c4; color: #f57f17; border: 1px solid #fff176; }
-.doc-cat-convenios  { background: #ffebee; color: #b71c1c; border: 1px solid #ffcdd2; }
-.doc-cat-otros      { background: #f5f5f5; color: #616161; border: 1px solid #e0e0e0; }
+
+.doc-cat-normativa {
+    background: #e1f5fe;
+    color: #0277bd;
+    border: 1px solid #b3e5fc;
+}
+
+.doc-cat-actas {
+    background: #f3e5f5;
+    color: #6a1b9a;
+    border: 1px solid #e1bee7;
+}
+
+.doc-cat-formatos {
+    background: #e0f2f1;
+    color: #00695c;
+    border: 1px solid #b2dfdb;
+}
+
+.doc-cat-memorias {
+    background: #fff9c4;
+    color: #f57f17;
+    border: 1px solid #fff176;
+}
+
+.doc-cat-convenios {
+    background: #ffebee;
+    color: #b71c1c;
+    border: 1px solid #ffcdd2;
+}
+
+.doc-cat-otros {
+    background: #f5f5f5;
+    color: #616161;
+    border: 1px solid #e0e0e0;
+}
 
 /* ============================================================
    CHIPS DE ESTADO — documentos / publicaciones
@@ -204,10 +323,27 @@ p, span, td, th, label, input, textarea, select, button { font-size: 14px; font-
     font-weight: 500;
     white-space: nowrap;
 }
-.chip-estado svg { width: 13px; height: 13px; flex-shrink: 0; }
-.chip-publicado  { background: #dcfce7; color: #C3EFCE; }
-.chip-borrador   { background: #f3f4f6; color: #4b5563; }
-.chip-programado { background: #ffedd5; color: #9a3412; }
+
+.chip-estado svg {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+}
+
+.chip-publicado {
+    background: #dcfce7;
+    color: #C3EFCE;
+}
+
+.chip-borrador {
+    background: #f3f4f6;
+    color: #4b5563;
+}
+
+.chip-programado {
+    background: #ffedd5;
+    color: #9a3412;
+}
 
 /* ============================================================
    BOTÓN TRES PUNTOS — circular
@@ -229,7 +365,11 @@ p, span, td, th, label, input, textarea, select, button { font-size: 14px; font-
     line-height: 1;
     padding: 0;
 }
-.doc-dots-btn:hover { background: #e5e7eb; color: #374151; }
+
+.doc-dots-btn:hover {
+    background: #e5e7eb;
+    color: #374151;
+}
 
 /* ============================================================
    DROPDOWN ACCIONES — documentos
@@ -243,13 +383,16 @@ p, span, td, th, label, input, textarea, select, button { font-size: 14px; font-
     background: #fff;
     border: 1px solid #e5e7eb;
     border-radius: 12px;
-    box-shadow: 0 8px 24px rgba(0,0,0,.14);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .14);
     min-width: 165px;
     z-index: 9999;
     padding: 4px;
     overflow: hidden;
 }
-.doc-dropdown.open { display: block; }
+
+.doc-dropdown.open {
+    display: block;
+}
 
 .doc-dd-item {
     display: flex;
@@ -264,13 +407,38 @@ p, span, td, th, label, input, textarea, select, button { font-size: 14px; font-
     border-bottom: 1px solid #f3f4f6;
     gap: 8px;
 }
-.doc-dd-item:last-child { border-bottom: none; }
-.doc-dd-item span { order: 1; flex: 1; }
-.doc-dd-item svg  { order: 2; flex-shrink: 0; }
-.doc-dd-item:hover    { background: #f3f4f6; }
-.doc-dd-danger        { color: #dc2626; }
-.doc-dd-danger:hover  { background: #fee2e2; }
-.doc-dd-sep           { height: 1px; background: #f3f4f6; margin: 3px 6px; }
+
+.doc-dd-item:last-child {
+    border-bottom: none;
+}
+
+.doc-dd-item span {
+    order: 1;
+    flex: 1;
+}
+
+.doc-dd-item svg {
+    order: 2;
+    flex-shrink: 0;
+}
+
+.doc-dd-item:hover {
+    background: #f3f4f6;
+}
+
+.doc-dd-danger {
+    color: #dc2626;
+}
+
+.doc-dd-danger:hover {
+    background: #fee2e2;
+}
+
+.doc-dd-sep {
+    height: 1px;
+    background: #f3f4f6;
+    margin: 3px 6px;
+}
 
 /* ============================================================
    BOTÓN A-Z / Z-A — documentos
@@ -290,8 +458,16 @@ p, span, td, th, label, input, textarea, select, button { font-size: 14px; font-
     transition: background .12s, border-color .12s, color .12s;
     white-space: nowrap;
 }
-.doc-orden-btn:hover { background: #f3f4f6; }
-.doc-orden-btn.desc  { color: #0088FF; border-color: #bfdbfe; background: #eff6ff; }
+
+.doc-orden-btn:hover {
+    background: #f3f4f6;
+}
+
+.doc-orden-btn.desc {
+    color: #0088FF;
+    border-color: #bfdbfe;
+    background: #eff6ff;
+}
 
 /* ============================================================
    ZONA UPLOAD — documentos
@@ -309,7 +485,11 @@ p, span, td, th, label, input, textarea, select, button { font-size: 14px; font-
     background: #fafafa;
     text-align: center;
 }
-.upload-zone-doc:hover { border-color: #0088FF; background: #eff6ff; }
+
+.upload-zone-doc:hover {
+    border-color: #0088FF;
+    background: #eff6ff;
+}
 
 /* ============================================================
    MODAL OVERLAY — documentos
@@ -318,14 +498,20 @@ p, span, td, th, label, input, textarea, select, button { font-size: 14px; font-
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,.4);
+    background: rgba(0, 0, 0, .4);
     z-index: 9999;
     align-items: center;
     justify-content: center;
     backdrop-filter: blur(2px);
 }
-.doc-modal-overlay.active { display: flex; }
-#modal-doc-box { position: relative; }
+
+.doc-modal-overlay.active {
+    display: flex;
+}
+
+#modal-doc-box {
+    position: relative;
+}
 
 /* ============================================================
    BARRA SELECCIÓN MASIVA — multimedia
@@ -342,7 +528,10 @@ p, span, td, th, label, input, textarea, select, button { font-size: 14px; font-
     font-size: 13px;
     color: #1e40af;
 }
-.media-sel-bar.show { display: flex; }
+
+.media-sel-bar.show {
+    display: flex;
+}
 
 .media-btn-sm {
     border: 1px solid #e5e7eb;
@@ -360,11 +549,28 @@ p, span, td, th, label, input, textarea, select, button { font-size: 14px; font-
     transition: background .12s;
     white-space: nowrap;
 }
-.media-btn-sm:hover { background: #f3f4f6; }
-.media-btn-sm-danger  { border-color: #fca5a5; color: #dc2626; }
-.media-btn-sm-danger:hover  { background: #fee2e2; }
-.media-btn-sm-primary { border-color: #93c5fd; color: #0088FF; }
-.media-btn-sm-primary:hover { background: #eff6ff; }
+
+.media-btn-sm:hover {
+    background: #f3f4f6;
+}
+
+.media-btn-sm-danger {
+    border-color: #fca5a5;
+    color: #dc2626;
+}
+
+.media-btn-sm-danger:hover {
+    background: #fee2e2;
+}
+
+.media-btn-sm-primary {
+    border-color: #93c5fd;
+    color: #0088FF;
+}
+
+.media-btn-sm-primary:hover {
+    background: #eff6ff;
+}
 
 /* ============================================================
    SELECT NATIVO — documentos
@@ -387,11 +593,16 @@ p, span, td, th, label, input, textarea, select, button { font-size: 14px; font-
     transition: border-color .15s, box-shadow .15s;
     font-family: 'Inter', sans-serif;
 }
+
 .doc-select:focus {
     border-color: #0088FF;
-    box-shadow: 0 0 0 3px rgba(29,96,212,.12);
+    box-shadow: 0 0 0 3px rgba(29, 96, 212, .12);
 }
-.doc-select option { text-align: left; font-size: 13px; }
+
+.doc-select option {
+    text-align: left;
+    font-size: 13px;
+}
 
 /* Centrar SOLO datos de Campos y Publicaciones */
 #tabla-tipos td:nth-child(4),
@@ -413,12 +624,15 @@ p, span, td, th, label, input, textarea, select, button { font-size: 14px; font-
     background: #fff;
     border: 1px solid #e5e7eb;
     border-radius: 12px;
-    box-shadow: 0 8px 24px rgba(0,0,0,.12);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .12);
     min-width: 170px;
     z-index: 200;
     padding: 4px;
 }
-.eti-dropdown.open { display: block; }
+
+.eti-dropdown.open {
+    display: block;
+}
 
 .eti-dd-item {
     display: flex;
@@ -433,9 +647,18 @@ p, span, td, th, label, input, textarea, select, button { font-size: 14px; font-
     gap: 8px;
     white-space: nowrap;
 }
-.eti-dd-item:hover { background: #f3f4f6; }
-.eti-dd-item.eti-dd-danger { color: #dc2626; }
-.eti-dd-item.eti-dd-danger:hover { background: #fee2e2; }
+
+.eti-dd-item:hover {
+    background: #f3f4f6;
+}
+
+.eti-dd-item.eti-dd-danger {
+    color: #dc2626;
+}
+
+.eti-dd-item.eti-dd-danger:hover {
+    background: #fee2e2;
+}
 
 
 /* =========================

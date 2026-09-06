@@ -59,9 +59,11 @@ try {
                     p.pub_id, p.pub_titulo, p.pub_extracto, p.pub_estado,
                     p.pub_destacado, p.pub_publico, p.pub_vistas,
                     p.pub_fecha_pub, p.pub_created_at,
-                    tc.tc_id AS tipo_id, tc.tc_nombre AS tipo_nombre, tc.tc_slug
+                    tc.tc_id AS tipo_id, tc.tc_nombre AS tipo_nombre, tc.tc_slug,
+                    COALESCE(u.usu_nombre_usuario, 'Administrador') AS autor_nombre
                 FROM publicacion p
                 JOIN tipo_contenido tc ON tc.tc_id = p.pub_tc_id
+                LEFT JOIN usuario u ON u.usu_id = p.pub_autor_id
                 WHERE " . implode(' AND ', $where) . "
                 ORDER BY $orden
             ";

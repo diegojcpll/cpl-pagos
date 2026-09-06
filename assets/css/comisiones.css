@@ -280,44 +280,8 @@
 }
 
 
-/* =========================
-   BREADCRUMB ADMIN
-========================= */
-.admin-breadcrumb {
-    width: fit-content;
-    min-height: 36px;
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 8px;
-    padding: 10px 10px 10px 0;
-    margin: 0 0 0px 0;
-    font-size: 15px;
-    line-height: 1;
-    color: #686868;
-}
-
-.admin-breadcrumb a {
-    color: #686868;
-    font-weight: 400;
-    text-decoration: none;
-    transition: color 0.2s ease;
-}
-
-.admin-breadcrumb a:hover {
-    color: #ED1925;
-}
-
-.admin-breadcrumb__separator {
-    color: #686868;
-    font-weight: 400;
-}
-
-.admin-breadcrumb__current {
-    color: #000000;
-    font-weight: 600;
-    font-size: 15px;
-}
+/* El breadcrumb (.admin-breadcrumb) ya se estiliza de forma centralizada
+   en assets/css/admin.css — no redefinir aquí. */
 
 #csel-com-estado {
     height: 44px;

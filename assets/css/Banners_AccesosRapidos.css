@@ -291,3 +291,94 @@
     background-color: #FEF2F2 !important;
     border-color: #ED1925 !important;
 }
+
+/* =========================================================
+   ESTILOS DE PÁGINA (trasladados desde el <style> embebido
+   en Banners_AccesosRapidos.php — ver AUDITORIA_INTRANET.md)
+   ========================================================= */
+
+:root {
+    --banners-black: #000000;
+    --banners-gray: #686868;
+    --banners-primary: #C90000;
+    --banners-primary-hover: #B92A2D;
+    --banners-secondary: #8E8E93;
+    --banners-secondary-hover: #565659;
+    --banners-danger: #ED1925;
+    --banners-danger-hover: #B92A2D;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 44px;
+    padding: 0 24px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .2s;
+    border: none;
+    white-space: nowrap;
+}
+
+.btn-primary {
+    background: var(--banners-primary);
+    color: #fff;
+}
+
+.btn-primary:hover {
+    background: var(--banners-primary-hover);
+}
+
+.btn-secondary {
+    background: var(--banners-secondary);
+    color: #fff;
+}
+
+.btn-secondary:hover {
+    background: var(--banners-secondary-hover);
+}
+
+.text-body {
+    font-size: 14px;
+    font-weight: 400;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+.hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+.required::after {
+    content: " *";
+    color: var(--banners-danger);
+    font-weight: 700;
+    margin-left: 2px;
+}
+
+.filter-control {
+    height: 44px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background-color: #ffffff;
+    font-size: 13px;
+    color: #374151;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.filter-control:focus {
+    border-color: var(--banners-primary);
+    box-shadow: 0 0 0 2px rgba(201, 0, 0, 0.2);
+}
+
+.modal-overlay-topmost {
+    z-index: 99999;
+}

@@ -2,10 +2,39 @@
 // api/etiquetas.php
 // Acciones: listar | crear | editar | cambiar_estado | eliminar
 require_once __DIR__ . '/../core/db.php';
+require_once __DIR__ . '/auth.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
 $action = $_REQUEST['action'] ?? '';
+
+if (!isLoggedIn()) {
+    http_response_code(401);
+    echo json_encode(['ok' => false, 'msg' => 'Sesión no iniciada o expirada.']);
+    exit;
+}
+
+// Validación de permisos para cada acción
+if ($action === 'listar' && !hasPermission('etiquetas', 'view')) {
+    http_response_code(403);
+    echo json_encode(['ok' => false, 'msg' => 'No tienes permisos para ver etiquetas']);
+    exit;
+}
+if ($action === 'crear' && !hasPermission('etiquetas', 'create')) {
+    http_response_code(403);
+    echo json_encode(['ok' => false, 'msg' => 'No tienes permisos para crear etiquetas']);
+    exit;
+}
+if (in_array($action, ['editar', 'cambiar_estado'], true) && !hasPermission('etiquetas', 'edit')) {
+    http_response_code(403);
+    echo json_encode(['ok' => false, 'msg' => 'No tienes permisos para editar etiquetas']);
+    exit;
+}
+if ($action === 'eliminar' && !hasPermission('etiquetas', 'delete')) {
+    http_response_code(403);
+    echo json_encode(['ok' => false, 'msg' => 'No tienes permisos para eliminar etiquetas']);
+    exit;
+}
 
 try {
     $pdo = DB::connect();

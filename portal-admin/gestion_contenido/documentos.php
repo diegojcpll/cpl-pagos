@@ -12,35 +12,21 @@ $canCreateDocumento = hasPermission('documentos', 'create');
 $canEditDocumento = hasPermission('documentos', 'edit');
 $canDeleteDocumento = hasPermission('documentos', 'delete');
 $canDownloadDocumento = hasPermission('documentos', 'download');
+
+$pageTitle = 'Documentos Institucionales';
+$adminHead = __DIR__ . '/../partials/admin_head.php';
+
 ?>
+
 <!DOCTYPE html>
 <html lang="es">
-<?php include __DIR__ . '/../partials/admin_head.php'; ?>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Documentos Institucionales</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="../../assets/css/documentos.css?v=<?php echo time(); ?>">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: '#0088ff',
-                        'primary-hover': '#0067c2'
-                    }
-                }
-            }
-        }
-    </script>
-</head>
+<?php require_once $adminHead; ?>
 
-<body class="bg-gray-50 min-h-screen" style="font-family:'Inter',sans-serif">
-    <?php include __DIR__ . '/../partials/admin_topbar.php'; ?>
+<body class="bg-gray-50 min-h-screen">
+    <?php require_once __DIR__ . '/../partials/admin_topbar.php'; ?>
     <div class="admin-layout" id="adminLayout">
-        <?php include __DIR__ . '/../partials/admin_sidebar.php'; ?>
+        <?php require_once __DIR__ . '/../partials/admin_sidebar.php'; ?>
         <section class="admin-content">
 
             <main class="flex-1 p-8">
@@ -49,14 +35,17 @@ $canDownloadDocumento = hasPermission('documentos', 'download');
                 <nav class="admin-breadcrumb" aria-label="Breadcrumb">
                     <a href="<?php echo BASE_PATH; ?>/portal-admin/dashboard.php">Dashboard</a>
                     <span class="admin-breadcrumb__separator">&gt;</span>
-                    <a href="#">Contenido</a>
+                    <span>Contenido</span>
                     <span class="admin-breadcrumb__separator">&gt;</span>
                     <span class="admin-breadcrumb__current">Documentos</span>
                 </nav>
 
                 <div class="flex items-start justify-between mb-6">
                     <div>
-                        <h1 class="text-[32px] font-bold text-gray-900">Documentos institucionales</h1>
+                        <h1 class="flex items-center gap-2 text-[32px] font-bold text-gray-900">
+                            <i class="fa-solid <?php echo htmlspecialchars($moduleIcon, ENT_QUOTES, 'UTF-8'); ?> text-[#c90000] text-[24px]" aria-hidden="true"></i>
+                            Documentos institucionales
+                        </h1>
                         <p class="text-sm text-gray-500 mt-1">Gestiona los documentos oficiales del portal: estatutos,
                             reglamentos, actas y formatos descargables.</p>
                     </div>
@@ -76,7 +65,7 @@ $canDownloadDocumento = hasPermission('documentos', 'download');
                                 'hoverTextColor' => '#C90000',
                                 'iconColor'      => '#FFFFFF',
                                 'iconHoverColor' => '#C90000',
-                                'extraClass'     => 'rounded-[8px] doc-btn-primary--filter',
+                                'extraClass'     => 'rounded-[8px] doc-btn-primary--filter doc-btn-nuevo-44',
                             ]); ?>
                         <?php endif; ?>
                     </div>
@@ -171,7 +160,7 @@ $canDownloadDocumento = hasPermission('documentos', 'download');
                         <div class="flex items-center gap-2">
                             <div class="doc-search-wrap">
                                 <input type="text" id="doc-search" oninput="buscarDocumentos()"
-                                    placeholder="Buscar documento..." class="doc-search-input" style="width:220px"/>
+                                    placeholder="Buscar documento..." class="doc-search-input"/>
                                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
                                     stroke="currentColor" stroke-width="2">
                                     <circle cx="11" cy="11" r="8"/>
@@ -202,7 +191,7 @@ $canDownloadDocumento = hasPermission('documentos', 'download');
                             </thead>
                             <tbody id="docs-tbody">
                                 <tr>
-                                    <td colspan="6" style="padding:40px;text-align:center;color:#9ca3af;font-size:13px">Cargando...</td>
+                                    <td colspan="6" class="doc-table-loading">Cargando...</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -225,12 +214,10 @@ $canDownloadDocumento = hasPermission('documentos', 'download');
 
     <!-- ===== MODAL: Crear / Editar Documento ===== -->
     <div id="modal-doc" class="doc-modal-overlay" onclick="cerrarModalFuera(event)">
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-y-auto"
-            style="max-height:90vh;position:relative" id="modal-doc-box">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-y-auto doc-modal-box" id="modal-doc-box">
 
             <button onclick="cerrarModal()"
-                class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 z-10"
-                style="background:none;border:none;cursor:pointer">
+                class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 z-10 doc-icon-btn-reset">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
@@ -465,10 +452,6 @@ $canDownloadDocumento = hasPermission('documentos', 'download');
     </div>
 
     <script src="<?php echo BASE_PATH; ?>/assets/js/admin-menu.js"></script>
-    <!-- <script>
-        // Inyectar BASE_PATH para documentos.js
-        const BASE_PATH = '<php echo $jsBasePath; ?>';
-    </script> -->
 
     <script>
         // Permisos para documentos
@@ -481,23 +464,7 @@ $canDownloadDocumento = hasPermission('documentos', 'download');
         };
     </script>
     
-    <script src="../../assets/js/documentos.js?v=<?php echo time(); ?>"></script>
+    <script src="<?php echo BASE_PATH; ?>/assets/js/documentos.js?v=<?php echo filemtime(__DIR__ . '/../../assets/js/documentos.js'); ?>"></script>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const btn = document.getElementById('btnNuevoDocumento');
-            if (!btn) return;
-            btn.style.setProperty('height',          '44px',        'important');
-            btn.style.setProperty('min-height',      '44px',        'important');
-            btn.style.setProperty('max-height',      '44px',        'important');
-            btn.style.setProperty('padding-top',     '0',           'important');
-            btn.style.setProperty('padding-bottom',  '0',           'important');
-            btn.style.setProperty('font-size',       '16px',        'important');
-            btn.style.setProperty('font-weight',     '450',         'important');
-            btn.style.setProperty('display',         'inline-flex', 'important');
-            btn.style.setProperty('align-items',     'center',      'important');
-            btn.style.setProperty('justify-content', 'center',      'important');
-        });
-    </script>
 </body>
 </html>

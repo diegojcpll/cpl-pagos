@@ -69,44 +69,7 @@ body {
     box-shadow: none;
 }
 
-/* =========================================================
-   BREADCRUMB
-   ========================================================= */
-
-.admin-breadcrumb {
-    width: fit-content;
-    min-height: 36px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 10px 10px 0;
-    margin: 0;
-    font-size: 15px;
-    line-height: 1;
-    color: #686868;
-}
-
-.admin-breadcrumb a {
-    color: #686868;
-    font-weight: 400;
-    text-decoration: none;
-    transition: color 0.2s ease;
-}
-
-.admin-breadcrumb a:hover {
-    color: #ED1925;
-}
-
-.admin-breadcrumb__separator {
-    color: #686868;
-    font-weight: 400;
-}
-
-.admin-breadcrumb__current {
-    color: #000000;
-    font-weight: 600;
-    font-size: 15px;
-}
+/* Breadcrumb: estilo centralizado en assets/css/admin.css (.admin-breadcrumb) */
 
 /* =========================================================
    HEADER
@@ -132,6 +95,14 @@ body {
     font-weight: 800;
     line-height: 1.1;
     color: #111111;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.page__header h1 i {
+    color: var(--tramite-primary);
+    font-size: 0.8em;
 }
 
 .page__header p {
@@ -149,7 +120,7 @@ body {
 .tramites-stats {
     width: 100%;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 14px;
 }
 
@@ -157,14 +128,14 @@ body {
     min-height: 70px;
     display: flex;
     align-items: center;
+    justify-content: flex-start;
     gap: 12px;
     padding: 14px 16px;
     border-radius: 8px;
-    border: 1px solid transparent;
-    background: var(--tramite-white);
+    border: 1px solid #D1D5DB;
     box-shadow: none;
     cursor: pointer;
-    transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 
 .tramite-stat-card:hover {
@@ -184,20 +155,37 @@ body {
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    color: var(--tramite-white);
-    font-size: 16px;
+    overflow: hidden;
+    background-image: none;
+    box-shadow: none;
+    color: #FFFFFF;
+    font-size: 18px;
 }
 
-.tramite-stat-card__icon--pendiente {
-    background: var(--tramite-warning);
+.tramite-stat-card__icon i {
+    width: auto;
+    height: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    color: #FFFFFF;
+    line-height: 1;
 }
 
-.tramite-stat-card__icon--aprobado {
-    background: var(--tramite-success);
+/* Iconos de FontAwesome "circulares" reemplazados por su versión simple
+   (evita el círculo blanco interno al colorear el fondo del contenedor) */
+.tramite-stat-card__icon .fa-circle-check::before,
+.tramite-stat-card__icon .fa-check-circle::before {
+    content: "\f00c";
 }
 
-.tramite-stat-card__icon--observado {
-    background: var(--tramite-danger);
+.tramite-stat-card__icon .fa-circle-xmark::before,
+.tramite-stat-card__icon .fa-times-circle::before,
+.tramite-stat-card__icon .fa-xmark-circle::before {
+    content: "\f00d";
 }
 
 .tramite-stat-card__content {
@@ -207,17 +195,99 @@ body {
 }
 
 .tramite-stat-card__content strong {
-    color: var(--tramite-text);
     font-size: 22px;
     font-weight: 800;
     line-height: 1;
 }
 
 .tramite-stat-card__content span {
-    color: var(--tramite-text-soft);
     font-size: 14px;
-    font-weight: 700;
+    font-weight: 800;
     line-height: 1;
+}
+
+/* Colores por estado (coinciden 1:1 con el enum real de BD:
+   Pendiente / En revisión / Observados / Rechazados / Aprobados) */
+.tramite-stat-card[data-estado="Pendiente"] {
+    background: #E5E7EB;
+    border-color: #667085;
+}
+
+.tramite-stat-card[data-estado="Pendiente"] .tramite-stat-card__icon {
+    background: #667085;
+}
+
+.tramite-stat-card[data-estado="Pendiente"] .tramite-stat-card__content strong,
+.tramite-stat-card[data-estado="Pendiente"] .tramite-stat-card__content span {
+    color: #667085;
+}
+
+.tramite-stat-card[data-estado="En revisión"] {
+    background: #FEF3C7;
+    border-color: #FBBF24;
+}
+
+.tramite-stat-card[data-estado="En revisión"] .tramite-stat-card__icon {
+    background: #FBBF24;
+}
+
+.tramite-stat-card[data-estado="En revisión"] .tramite-stat-card__content strong,
+.tramite-stat-card[data-estado="En revisión"] .tramite-stat-card__content span {
+    color: #F59E0B;
+}
+
+.tramite-stat-card[data-estado="Observados"] {
+    background: #FEE2E2;
+    border-color: #EF233C;
+}
+
+.tramite-stat-card[data-estado="Observados"] .tramite-stat-card__icon {
+    background: #EF233C;
+}
+
+.tramite-stat-card[data-estado="Observados"] .tramite-stat-card__content strong,
+.tramite-stat-card[data-estado="Observados"] .tramite-stat-card__content span {
+    color: #EF233C;
+}
+
+.tramite-stat-card[data-estado="Rechazados"] {
+    background: #FEE2E2;
+    border-color: #FCA5A5;
+}
+
+.tramite-stat-card[data-estado="Rechazados"] .tramite-stat-card__icon {
+    background: #DC2626;
+}
+
+.tramite-stat-card[data-estado="Rechazados"] .tramite-stat-card__content strong,
+.tramite-stat-card[data-estado="Rechazados"] .tramite-stat-card__content span {
+    color: #B91C1C;
+}
+
+.tramite-stat-card[data-estado="Aprobados"] {
+    background: #DCFCE7;
+    border-color: #22C55E;
+}
+
+.tramite-stat-card[data-estado="Aprobados"] .tramite-stat-card__icon {
+    background: #22C55E;
+}
+
+.tramite-stat-card[data-estado="Aprobados"] .tramite-stat-card__content strong,
+.tramite-stat-card[data-estado="Aprobados"] .tramite-stat-card__content span {
+    color: #22C55E;
+}
+
+@media (max-width: 980px) {
+    .tramites-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .tramites-stats {
+        grid-template-columns: 1fr;
+    }
 }
 
 /* =========================================================
@@ -417,6 +487,12 @@ body {
     border-bottom: 0;
 }
 
+/* Columna "Estado" (6ª) centrada — el chip queda alineado al centro de la celda */
+.tramites-table th:nth-child(6),
+.tramites-table td:nth-child(6) {
+    text-align: center;
+}
+
 .tramite-user {
     display: flex;
     flex-direction: column;
@@ -463,44 +539,67 @@ body {
     line-height: 1.2;
 }
 
+@media (max-width: 1200px) {
+    .tramites-table {
+        min-width: 1080px;
+    }
+}
+
 /* =========================================================
-   CHIPS
+   CHIPS DE ESTADO (tabla)
    ========================================================= */
 
 .tramite-chip {
-    height: 30px;
-    min-height: 30px;
-    min-width: 96px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 4px;
-    padding: 7px 14px;
-    border-radius: var(--tramite-radius-pill);
+    height: 30px;
+    min-height: 30px;
+    min-width: 96px;
+    padding: 5px 14px;
+    border-radius: 9999px;
     border: 1px solid transparent;
-    font-size: 13px;
-    font-weight: 400;
-    line-height: 1;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.2;
     white-space: nowrap;
+    box-sizing: border-box;
+    margin: 0 auto;
 }
 
 .tramite-chip--pendiente {
-    background: var(--tramite-warning-bg);
-    color: #A16207;
+    background: #F1F5F9;
+    color: #475569;
+    border-color: #CBD5E1;
 }
 
-.tramite-chip--aprobado {
-    background: var(--tramite-success-bg);
-    color: #15803D;
+.tramite-chip--revision {
+    background: #FEF3C7;
+    color: #B45309;
+    border-color: #FCD34D;
+}
+
+.tramite-chip--observado {
+    background: #FFEDD5;
+    color: #C2410C;
+    border-color: #FDBA74;
 }
 
 .tramite-chip--rechazado {
-    background: var(--tramite-danger-bg);
-    color: var(--tramite-danger);
+    background: #FEE2E2;
+    color: #B91C1C;
+    border-color: #FCA5A5;
+}
+
+.tramite-chip--aprobado {
+    background: #DCFCE7;
+    color: #15803D;
+    border-color: #86EFAC;
 }
 
 /* =========================================================
-   ACCIONES
+   ACCIONES DE TABLA
    ========================================================= */
 
 .tramites-actions {
@@ -510,7 +609,6 @@ body {
 }
 
 .table-action,
-.icon-btn,
 .modal__close {
     width: 34px;
     min-width: 34px;
@@ -534,24 +632,9 @@ body {
 }
 
 .table-action:hover,
-.icon-btn:hover,
 .modal__close:hover {
     background: var(--tramite-secondary);
     border-color: var(--tramite-secondary);
-    color: var(--tramite-white);
-}
-
-.table-action--danger,
-.icon-btn--danger {
-    background: var(--tramite-danger);
-    border-color: var(--tramite-danger);
-    color: var(--tramite-white);
-}
-
-.table-action--danger:hover,
-.icon-btn--danger:hover {
-    background: var(--tramite-danger-hover);
-    border-color: var(--tramite-danger-hover);
     color: var(--tramite-white);
 }
 
@@ -606,15 +689,15 @@ body {
 }
 
 .tramites-empty {
-    padding: 24px !important;
-    color: var(--tramite-muted) !important;
+    padding: 24px;
+    color: var(--tramite-muted);
     font-size: 14px;
     font-weight: 700;
     text-align: center;
 }
 
 /* =========================================================
-   MODAL ACCIÓN
+   MODAL BASE (acción / eliminar)
    ========================================================= */
 
 .modal-backdrop[hidden] {
@@ -630,10 +713,6 @@ body {
     justify-content: center;
     padding: 20px;
     background: rgba(15, 23, 42, 0.42);
-}
-
-.modal-backdrop.is-open {
-    display: flex;
 }
 
 .modal {
@@ -727,67 +806,25 @@ body {
     transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
-/* =========================================================
-   TOAST COMPATIBLE
-   ========================================================= */
-
-.toast,
-.agenda-toast {
-    position: fixed;
-    right: 28px;
-    bottom: 28px;
-    z-index: 99999;
-    min-height: 44px;
-    display: none;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 14px;
-    border-radius: var(--tramite-radius-lg);
-    background: var(--tramite-text);
-    color: var(--tramite-white);
-    font-size: 13px;
-    box-shadow: var(--tramite-shadow);
+/* Modal de acción: variante compacta */
+#accionTramiteModal .modal {
+    width: min(520px, 100%);
+    border-radius: 20px;
+    padding: 8px;
 }
 
-.toast.is-visible,
-.agenda-toast.is-visible {
-    display: flex;
+#accionTramiteModal .modal__header,
+#accionTramiteModal .modal__footer {
+    padding: 14px 16px;
 }
 
-.toast--success,
-.agenda-toast--success {
-    background: #15803D;
-}
-
-.toast--error,
-.agenda-toast--error {
-    background: var(--tramite-danger);
-}
-
-.toast--warning,
-.agenda-toast--warning {
-    background: #A16207;
+#accionTramiteModal .modal__body {
+    padding: 16px;
 }
 
 /* =========================================================
-   RESPONSIVE
+   RESPONSIVE (general)
    ========================================================= */
-
-@media (max-width: 1200px) {
-    .tramites-table {
-        min-width: 1080px;
-    }
-}
-
-@media (max-width: 980px) {
-    .tramites-stats {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .tramites-filters {
-        grid-template-columns: 1fr 220px max-content;
-    }
-}
 
 @media (max-width: 768px) {
     .admin-page.tramites-page,
@@ -803,10 +840,6 @@ body {
 
     .page__header h1 {
         font-size: 26px;
-    }
-
-    .tramites-stats {
-        grid-template-columns: 1fr;
     }
 
     .tramites-filters {
@@ -840,28 +873,28 @@ body {
     .modal__footer .btn {
         width: 100%;
     }
+}
 
-    .toast,
-    .agenda-toast {
-        left: 16px;
-        right: 16px;
-        bottom: 18px;
+@media (max-width: 980px) {
+    .tramites-filters {
+        grid-template-columns: 1fr 220px max-content;
     }
 }
 
 /* =========================================================
-   MODAL DETALLE TRÁMITE - RESUMEN COMPLETO
+   MODAL DETALLE TRÁMITE
    ========================================================= */
 
 #detalleTramiteModal.modal-backdrop {
     position: fixed;
     inset: 0;
-    z-index: 1000;
+    z-index: 9999;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 24px;
-    background: rgba(15, 23, 42, 0.42);
+    padding: 12px;
+    background: rgba(15, 23, 42, 0.60);
+    backdrop-filter: blur(5px);
 }
 
 #detalleTramiteModal[hidden] {
@@ -869,39 +902,46 @@ body {
 }
 
 #detalleTramiteModal .modal {
-    width: min(860px, 100%);
-    max-height: calc(100vh - 48px);
+    width: min(1100px, calc(100vw - 48px));
+    max-height: calc(100vh - 24px);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 24px;
+    background: #ffffff;
+    box-shadow: 0 28px 60px rgba(15, 23, 42, 0.22);
+    overflow: hidden;
     display: flex;
     flex-direction: column;
-    overflow: hidden;
-    padding: 10px;
-    background: #FFFFFF;
-    border: 1px solid #78787833;
-    border-radius: 20px;
-    box-shadow: 0 28px 70px rgba(15, 23, 42, 0.25);
 }
 
 #detalleTramiteModal .modal__header {
     display: flex;
-    align-items: flex-start;
     justify-content: space-between;
-    gap: 14px;
-    padding: 14px 16px;
+    align-items: flex-start;
+    gap: 18px;
+    padding: 18px 28px;
+    background: #ffffff;
     border-bottom: 1px solid #E5E7EB;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    z-index: 5;
 }
 
 #detalleTramiteModal .modal__header h2 {
     margin: 0;
-    color: #000000;
-    font-size: 24px;
-    font-weight: 700;
-    line-height: 1.1;
+    color: #0F172A;
+    font-size: 1.35rem;
+    font-weight: 800;
+    line-height: 1.2;
 }
 
 #detalleTramiteModal .modal__header p {
-    margin: 6px 0 0;
+    margin: 8px 0 0;
     color: #64748B;
-    font-size: 14px;
+    font-size: 0.94rem;
+    font-weight: 400;
     line-height: 1.35;
 }
 
@@ -918,24 +958,29 @@ body {
     align-items: center;
     justify-content: center;
     cursor: pointer;
+    flex-shrink: 0;
+    font-size: 1rem;
+    box-shadow: none;
+    transition: 0.18s ease;
 }
 
 #detalleTramiteModal .modal__close:hover {
     background: #F8FAFC;
-    color: #C90000;
-    border-color: #C90000;
+    color: #0F172A;
 }
 
 #detalleTramiteModal .modal__body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 16px 28px;
+    background: #ffffff;
     display: flex;
     flex-direction: column;
-    gap: 16px;
-    padding: 16px;
-    overflow-y: auto;
+    gap: 14px;
 }
 
 #detalleTramiteModal .modal__body::-webkit-scrollbar {
-    width: 8px;
+    width: 10px;
 }
 
 #detalleTramiteModal .modal__body::-webkit-scrollbar-track {
@@ -947,90 +992,201 @@ body {
     border-radius: 999px;
 }
 
-.tramite-detail-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
+#detalleTramiteModal .modal__footer {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: nowrap;
+    width: 100%;
+    padding: 10px 28px 18px;
+    background: #ffffff;
+    border-top: 0;
+    flex-shrink: 0;
 }
 
-.tramite-detail-grid > div {
-    min-height: 74px;
+#detalleTramiteModal .modal__footer-actions {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: nowrap;
+    width: 100%;
+}
+
+/* Loader / spinner del modal de detalle */
+.tramite-detalle-loader {
     display: flex;
     flex-direction: column;
+    align-items: center;
     justify-content: center;
-    gap: 7px;
-    padding: 12px 14px;
-    border: 1px solid #E5E7EB;
-    border-radius: 14px;
-    background: #F8FAFC;
+    padding: 60px 20px;
+    background: #f8fafc;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    margin: 10px 0;
 }
 
-.tramite-detail-grid span {
-    color: #64748B;
-    font-size: 12px;
-    font-weight: 700;
-    line-height: 1;
+.tramite-detalle-loader__text {
+    font-size: 15px;
+    font-weight: 600;
+    color: #1e293b;
 }
 
-.tramite-detail-grid strong {
-    color: #0F172A;
-    font-size: 14px;
-    font-weight: 800;
-    line-height: 1.25;
-    word-break: break-word;
+.field-hidden {
+    display: none;
 }
 
-.tramite-detail-section {
+/* Tarjetas de resumen dentro del modal de detalle */
+#detalleTramiteModal .tramite-resumen-card {
+    width: 100%;
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    padding: 14px 16px;
-    border: 1px solid #E5E7EB;
-    border-radius: 14px;
+    gap: 10px;
+    padding: 16px 20px;
+    border: 1px solid #D1D5DB;
+    border-radius: 20px;
     background: #FFFFFF;
 }
 
-.tramite-detail-section h3 {
+.tramite-resumen-card + .tramite-resumen-card {
+    margin-top: 16px;
+}
+
+/* Acento de color por tipo de solicitante (postulante de colegiatura vs. colegiado
+   ya registrado) — mismo nivel de especificidad que la tarjeta base y declarado
+   después en el archivo, así que sí gana. */
+#detalleTramiteModal .tramite-resumen-card--colegiatura {
+    border-left: 4px solid #C90000;
+}
+
+#detalleTramiteModal .tramite-resumen-card--colegiatura .tramite-resumen-card__header h3 {
+    color: #C90000;
+}
+
+#detalleTramiteModal .tramite-resumen-card--colegiado {
+    border-left: 4px solid #1E40AF;
+}
+
+#detalleTramiteModal .tramite-resumen-card--colegiado .tramite-resumen-card__header h3 {
+    color: #1E40AF;
+}
+
+#detalleTramiteModal .tramite-resumen-card__header {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+#detalleTramiteModal .tramite-resumen-card__header h3 {
     margin: 0;
     color: #0F172A;
-    font-size: 15px;
+    font-size: 18px;
     font-weight: 800;
     line-height: 1.1;
 }
 
-.tramite-detail-section p {
+#detalleTramiteModal .tramite-resumen-card__header p {
+    margin: 0;
+    color: #64748B;
+    font-size: 14px;
+    line-height: 1.35;
+}
+
+.tramite-resumen-card__content {
+    padding: 16px 20px;
+}
+
+.tramite-comentario-text {
     margin: 0;
     color: #334155;
     font-size: 14px;
-    line-height: 1.45;
+    line-height: 1.6;
 }
 
-.tramite-document-box {
-    min-height: 58px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 12px;
-    border: 1px dashed #D1D5DB;
-    border-radius: 12px;
-    background: #F8FAFC;
+.icon-muted {
+    color: #64748B;
+    font-size: 16px;
+    margin-right: 6px;
+}
+
+/* Grilla de pares "etiqueta: valor" dentro de una tarjeta de resumen */
+#detalleTramiteModal .tramite-resumen-card .tramite-detail-grid,
+#detalleTramiteModal .tramite-resumen-card .tramite-detail-grid--principal {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 34px;
+    row-gap: 0;
+    width: 100%;
+}
+
+#detalleTramiteModal .tramite-resumen-card .tramite-detail-grid > div {
+    min-height: auto;
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+    padding: 9px 0;
+    border: 0;
+    border-bottom: 1px solid #E5E7EB;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+#detalleTramiteModal .tramite-resumen-card .tramite-detail-grid > div:nth-last-child(-n + 2) {
+    border-bottom: 0;
+}
+
+#detalleTramiteModal .tramite-resumen-card .tramite-detail-grid span {
+    margin: 0;
     color: #64748B;
     font-size: 13px;
-    font-weight: 700;
+    font-weight: 800;
+    line-height: 1.35;
+}
+
+#detalleTramiteModal .tramite-resumen-card .tramite-detail-grid strong {
+    margin: 0;
+    color: #0F172A;
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.35;
+    word-break: break-word;
+}
+
+/* Caja de documento(s) adjunto(s) */
+#detalleTramiteModal .tramite-document-box {
+    min-height: 72px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 16px;
+    border: 1px solid #E5E7EB;
+    border-radius: 18px;
+    background: #FFFFFF;
+    color: #64748B;
+    text-align: left;
 }
 
 .tramite-document-link {
-    min-height: 38px;
+    min-height: 44px;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 8px;
-    padding: 0 14px;
+    padding: 0 18px;
     border: 1px solid #C90000;
-    border-radius: 999px;
+    border-radius: 9px;
     background: #C90000;
     color: #FFFFFF;
     font-size: 13px;
     font-weight: 800;
+    line-height: 1;
     text-decoration: none;
 }
 
@@ -1039,1938 +1195,193 @@ body {
     color: #C90000;
 }
 
-#detalleTramiteModal .modal__footer {
-    display: flex;
-    justify-content: flex-end;
-    gap: 12px;
-    padding: 14px 16px;
-    border-top: 1px solid #E5E7EB;
+.tramite-document-link__icon {
+    color: #dc2626;
+    font-size: 20px;
 }
 
-#detalleTramiteModal .modal__footer .btn {
+/* Botones de acción del footer (En revisión / Aprobar / Observar / Rechazar / Eliminar).
+   La regla base fija un color por defecto (rojo sólido); los modificadores de abajo
+   están igual de específicos (#detalleTramiteModal + 1 clase) y van después en el
+   archivo, así que sí ganan y cada botón muestra su propio color. */
+#detalleTramiteModal .detalle-action-btn,
+#detalleTramiteModal .detalle-cancel-btn {
     height: 42px;
     min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
     padding: 0 18px;
-    border-radius: 14px;
-    font-size: 13px;
-    font-weight: 700;
-}
-
-@media (max-width: 900px) {
-    #detalleTramiteModal.modal-backdrop {
-        padding: 14px;
-    }
-
-    .tramite-detail-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-@media (max-width: 620px) {
-    #detalleTramiteModal.modal-backdrop {
-        align-items: flex-end;
-        padding: 10px;
-    }
-
-    #detalleTramiteModal .modal {
-        width: 100%;
-        max-height: calc(100vh - 20px);
-    }
-
-    .tramite-detail-grid {
-        grid-template-columns: 1fr;
-    }
-
-    #detalleTramiteModal .modal__footer {
-        flex-direction: column-reverse;
-    }
-
-    #detalleTramiteModal .modal__footer .btn {
-        width: 100%;
-    }
-}
-
-/* =========================================================
-   MODAL DETALLE TRÁMITE - MODELO AGENDA
-   ========================================================= */
-
-#detalleTramiteModal.modal-backdrop {
-    position: fixed !important;
-    inset: 0 !important;
-    z-index: 9999 !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    padding: 24px !important;
-    background: rgba(15, 23, 42, 0.60) !important;
-    backdrop-filter: blur(5px) !important;
-}
-
-#detalleTramiteModal[hidden] {
-    display: none !important;
-}
-
-#detalleTramiteModal .modal {
-    width: min(1100px, calc(100vw - 48px)) !important;
-    max-height: calc(100vh - 48px) !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    border: 0 !important;
-    border-radius: 24px !important;
-    background: #ffffff !important;
-    box-shadow: 0 28px 60px rgba(15, 23, 42, 0.22) !important;
-    overflow: hidden !important;
-    display: flex !important;
-    flex-direction: column !important;
-}
-
-#detalleTramiteModal .modal__header {
-    display: flex !important;
-    justify-content: space-between !important;
-    align-items: flex-start !important;
-    gap: 18px !important;
-    padding: 24px 28px !important;
-    background: #ffffff !important;
-    border-bottom: 1px solid #E5E7EB !important;
-    flex-shrink: 0 !important;
-    position: sticky !important;
-    top: 0 !important;
-    z-index: 5 !important;
-}
-
-#detalleTramiteModal .modal__header h2 {
-    margin: 0 !important;
-    color: #0F172A !important;
-    font-size: 1.35rem !important;
-    font-weight: 800 !important;
-    line-height: 1.2 !important;
-}
-
-#detalleTramiteModal .modal__header p {
-    margin: 8px 0 0 !important;
-    color: #64748B !important;
-    font-size: 0.94rem !important;
-    font-weight: 400 !important;
-    line-height: 1.35 !important;
-}
-
-#detalleTramiteModal .modal__close {
-    width: 42px !important;
-    height: 42px !important;
-    min-width: 42px !important;
-    padding: 0 !important;
-    border: 1px solid #E5E7EB !important;
-    border-radius: 14px !important;
-    background: #FFFFFF !important;
-    color: #475569 !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    cursor: pointer !important;
-    flex-shrink: 0 !important;
-    font-size: 1rem !important;
-    box-shadow: none !important;
-    transition: 0.18s ease !important;
-}
-
-#detalleTramiteModal .modal__close:hover {
-    background: #F8FAFC !important;
-    color: #0F172A !important;
-}
-
-#detalleTramiteModal .modal__body {
-    flex: 1 1 auto !important;
-    overflow-y: auto !important;
-    padding: 24px 28px 28px !important;
-    background: #ffffff !important;
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 18px !important;
-}
-
-#detalleTramiteModal .modal__body::-webkit-scrollbar {
-    width: 10px !important;
-}
-
-#detalleTramiteModal .modal__body::-webkit-scrollbar-track {
-    background: transparent !important;
-}
-
-#detalleTramiteModal .modal__body::-webkit-scrollbar-thumb {
-    background: #8E8E93 !important;
-    border-radius: 999px !important;
-}
-
-#detalleTramiteModal .modal__footer {
-    display: flex !important;
-    justify-content: flex-end !important;
-    align-items: center !important;
-    gap: 12px !important;
-    padding: 14px 28px 28px !important;
-    background: #ffffff !important;
-    border-top: 0 !important;
-    flex-shrink: 0 !important;
-}
-
-/* =========================================================
-   CONTENIDO DETALLE - ESTILO CARD AGENDA
-   ========================================================= */
-
-#detalleTramiteModal .tramite-detail-grid {
-    width: 100% !important;
-    display: grid !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 16px !important;
-}
-
-#detalleTramiteModal .tramite-detail-grid > div {
-    min-height: 86px !important;
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: center !important;
-    gap: 8px !important;
-    padding: 14px 16px !important;
-    border: 1px solid #D1D5DB !important;
-    border-radius: 18px !important;
-    background: #F8FAFC !important;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06) !important;
-}
-
-#detalleTramiteModal .tramite-detail-grid span {
-    margin: 0 !important;
-    color: #64748B !important;
-    font-size: 13px !important;
-    font-weight: 800 !important;
-    line-height: 1.1 !important;
-}
-
-#detalleTramiteModal .tramite-detail-grid strong {
-    color: #0F172A !important;
-    font-size: 16px !important;
-    font-weight: 800 !important;
-    line-height: 1.25 !important;
-    word-break: break-word !important;
-}
-
-/* Secciones largas tipo Agenda */
-#detalleTramiteModal .tramite-detail-section {
-    width: 100% !important;
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 8px !important;
-    padding: 16px 20px !important;
-    border: 1px solid #D1D5DB !important;
-    border-radius: 18px !important;
-    background: #ffffff !important;
-}
-
-#detalleTramiteModal .tramite-detail-section h3 {
-    margin: 0 !important;
-    color: #0F172A !important;
-    font-size: 15px !important;
-    font-weight: 800 !important;
-    line-height: 1.1 !important;
-}
-
-#detalleTramiteModal .tramite-detail-section p {
-    margin: 0 !important;
-    color: #334155 !important;
-    font-size: 14px !important;
-    font-weight: 400 !important;
-    line-height: 1.45 !important;
-}
-
-/* Documento enviado */
-#detalleTramiteModal .tramite-document-box {
-    min-height: 96px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 10px !important;
-    padding: 16px !important;
-    border: 1px dashed #CBD5E1 !important;
-    border-radius: 14px !important;
-    background: #F8FAFC !important;
-    color: #94A3B8 !important;
-    font-size: 13px !important;
-    font-weight: 700 !important;
-    text-align: center !important;
-}
-
-#detalleTramiteModal .tramite-document-link {
-    min-height: 44px !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 8px !important;
-    padding: 0 18px !important;
-    border: 1px solid #C90000 !important;
-    border-radius: 9px !important;
-    background: #C90000 !important;
-    color: #FFFFFF !important;
-    font-size: 13px !important;
-    font-weight: 800 !important;
-    line-height: 1 !important;
-    text-decoration: none !important;
-}
-
-#detalleTramiteModal .tramite-document-link:hover {
-    background: #FFFFFF !important;
-    color: #C90000 !important;
-}
-
-/* Botón footer igual Agenda */
-#detalleTramiteModal .modal__footer .btn {
-    border: none !important;
-    border-radius: 14px !important;
-    padding: 12px 18px !important;
-    min-height: 42px !important;
-    height: 42px !important;
-    font-size: 13px !important;
-    font-weight: 700 !important;
-    cursor: pointer !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 8px !important;
-    text-decoration: none !important;
-    box-shadow: none !important;
-    line-height: 1 !important;
-}
-
-#detalleTramiteModal .modal__footer .btn-secondary-outline,
-#detalleTramiteModal .modal__footer .btn-secondary {
-    background: #8E8E93 !important;
-    color: #FFFFFF !important;
-    border: 1px solid #8E8E93 !important;
-}
-
-#detalleTramiteModal .modal__footer .btn-secondary-outline:hover,
-#detalleTramiteModal .modal__footer .btn-secondary:hover {
-    background: #565659 !important;
-    border-color: #565659 !important;
-    color: #FFFFFF !important;
-}
-
-/* Responsive igual al modal Agenda */
-@media (max-width: 1100px) {
-    #detalleTramiteModal .tramite-detail-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    }
-}
-
-@media (max-width: 768px) {
-    #detalleTramiteModal.modal-backdrop {
-        padding: 14px !important;
-    }
-
-    #detalleTramiteModal .modal {
-        width: 100% !important;
-        max-height: calc(100vh - 28px) !important;
-        border-radius: 20px !important;
-    }
-
-    #detalleTramiteModal .modal__header,
-    #detalleTramiteModal .modal__body {
-        padding: 20px !important;
-    }
-
-    #detalleTramiteModal .tramite-detail-grid {
-        grid-template-columns: 1fr !important;
-    }
-
-    #detalleTramiteModal .modal__footer {
-        padding: 0 20px 20px !important;
-        flex-direction: column !important;
-        align-items: stretch !important;
-    }
-
-    #detalleTramiteModal .modal__footer .btn {
-        width: 100% !important;
-    }
-}
-
-#detalleTramiteModal .tramite-detail-grid--principal {
-    grid-template-columns: 0.7fr 1.4fr 1fr 1fr !important;
-}
-
-#detalleTramiteModal .tramite-detail-grid--secundario {
-    grid-template-columns: 1fr 1fr 1.4fr !important;
-}
-
-#detalleTramiteModal .tramite-detail-grid--estado {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-}
-
-@media (max-width: 1100px) {
-    #detalleTramiteModal .tramite-detail-grid--principal,
-    #detalleTramiteModal .tramite-detail-grid--secundario,
-    #detalleTramiteModal .tramite-detail-grid--estado {
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    }
-}
-
-@media (max-width: 768px) {
-    #detalleTramiteModal .tramite-detail-grid--principal,
-    #detalleTramiteModal .tramite-detail-grid--secundario,
-    #detalleTramiteModal .tramite-detail-grid--estado {
-        grid-template-columns: 1fr !important;
-    }
-}
-
-/* RESUMEN DEL TRÁMITE EN UN SOLO CONTENEDOR */
-#detalleTramiteModal .tramite-resumen-card {
-    width: 100% !important;
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 18px !important;
-    padding: 20px !important;
-    border: 1px solid #D1D5DB !important;
-    border-radius: 20px !important;
-    background: #FFFFFF !important;
-}
-
-#detalleTramiteModal .tramite-resumen-card__header {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 4px !important;
-}
-
-#detalleTramiteModal .tramite-resumen-card__header h3 {
-    margin: 0 !important;
-    color: #0F172A !important;
-    font-size: 18px !important;
-    font-weight: 800 !important;
-    line-height: 1.1 !important;
-}
-
-#detalleTramiteModal .tramite-resumen-card__header p {
-    margin: 0 !important;
-    color: #64748B !important;
-    font-size: 14px !important;
-    line-height: 1.35 !important;
-}
-
-#detalleTramiteModal .tramite-resumen-card .tramite-detail-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-}
-
-#detalleTramiteModal .tramite-resumen-card .tramite-detail-grid > div {
-    min-height: 86px !important;
-    background: #F8FAFC !important;
-}
-
-@media (max-width: 1100px) {
-    #detalleTramiteModal .tramite-resumen-card .tramite-detail-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    }
-}
-
-@media (max-width: 768px) {
-    #detalleTramiteModal .tramite-resumen-card .tramite-detail-grid {
-        grid-template-columns: 1fr !important;
-    }
-}
-
-/* =========================================================
-   AJUSTE FINAL - DETALLE COMO RESUMEN, SIN CARDS INTERNAS
-   ========================================================= */
-
-#detalleTramiteModal .tramite-resumen-card {
-    gap: 14px !important;
-    padding: 22px 24px !important;
-    border: 1px solid #D1D5DB !important;
-    border-radius: 20px !important;
-    background: #FFFFFF !important;
-}
-
-#detalleTramiteModal .tramite-resumen-card .tramite-detail-grid,
-#detalleTramiteModal .tramite-resumen-card .tramite-detail-grid--principal {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    column-gap: 34px !important;
-    row-gap: 0 !important;
-    width: 100% !important;
-}
-
-#detalleTramiteModal .tramite-resumen-card .tramite-detail-grid > div {
-    min-height: auto !important;
-    display: grid !important;
-    grid-template-columns: 150px minmax(0, 1fr) !important;
-    align-items: start !important;
-    gap: 12px !important;
-    padding: 13px 0 !important;
-    border: 0 !important;
-    border-bottom: 1px solid #E5E7EB !important;
-    border-radius: 0 !important;
-    background: transparent !important;
-    box-shadow: none !important;
-}
-
-#detalleTramiteModal .tramite-resumen-card .tramite-detail-grid > div:nth-last-child(-n + 2) {
-    border-bottom: 0 !important;
-}
-
-#detalleTramiteModal .tramite-resumen-card .tramite-detail-grid span {
-    margin: 0 !important;
-    color: #64748B !important;
-    font-size: 13px !important;
-    font-weight: 800 !important;
-    line-height: 1.35 !important;
-}
-
-#detalleTramiteModal .tramite-resumen-card .tramite-detail-grid strong {
-    margin: 0 !important;
-    color: #0F172A !important;
-    font-size: 15px !important;
-    font-weight: 800 !important;
-    line-height: 1.35 !important;
-    word-break: break-word !important;
-}
-
-@media (max-width: 900px) {
-    #detalleTramiteModal .tramite-resumen-card .tramite-detail-grid,
-    #detalleTramiteModal .tramite-resumen-card .tramite-detail-grid--principal {
-        grid-template-columns: 1fr !important;
-    }
-
-    #detalleTramiteModal .tramite-resumen-card .tramite-detail-grid > div:nth-last-child(-n + 2) {
-        border-bottom: 1px solid #E5E7EB !important;
-    }
-
-    #detalleTramiteModal .tramite-resumen-card .tramite-detail-grid > div:last-child {
-        border-bottom: 0 !important;
-    }
-}
-
-@media (max-width: 620px) {
-    #detalleTramiteModal .tramite-resumen-card {
-        padding: 18px !important;
-    }
-
-    #detalleTramiteModal .tramite-resumen-card .tramite-detail-grid > div {
-        grid-template-columns: 1fr !important;
-        gap: 4px !important;
-        padding: 12px 0 !important;
-    }
-}
-
-
-/* =========================================================
-   AJUSTE FINAL - DOCUMENTO ENVIADO COMO PREVISUALIZACIÓN
-   ========================================================= */
-
-#detalleTramiteModal .tramite-document-box {
-    min-height: 116px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 16px !important;
-    padding: 16px 18px !important;
-    border: 1px solid #E5E7EB !important;
-    border-radius: 18px !important;
-    background: #FFFFFF !important;
-    color: #64748B !important;
-    text-align: left !important;
-}
-
-#detalleTramiteModal .tramite-document-empty {
-    width: 100% !important;
-    min-height: 86px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 10px !important;
-    padding: 18px !important;
-    border: 1px dashed #CBD5E1 !important;
-    border-radius: 14px !important;
-    background: #F8FAFC !important;
-    color: #94A3B8 !important;
-    font-size: 13px !important;
-    font-weight: 800 !important;
-    text-align: center !important;
-}
-
-#detalleTramiteModal .tramite-document-preview {
-    width: 100% !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 16px !important;
-}
-
-#detalleTramiteModal .tramite-document-preview__info {
-    min-width: 0 !important;
-    display: flex !important;
-    align-items: center !important;
-    gap: 14px !important;
-}
-
-#detalleTramiteModal .tramite-document-preview__icon {
-    width: 54px !important;
-    height: 54px !important;
-    min-width: 54px !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    border-radius: 16px !important;
-    background: #FFE1E2 !important;
-    color: #C90000 !important;
-    font-size: 24px !important;
-}
-
-#detalleTramiteModal .tramite-document-preview__text {
-    min-width: 0 !important;
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 5px !important;
-}
-
-#detalleTramiteModal .tramite-document-preview__text strong {
-    color: #0F172A !important;
-    font-size: 15px !important;
-    font-weight: 800 !important;
-    line-height: 1.25 !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-}
-
-#detalleTramiteModal .tramite-document-preview__text span {
-    color: #64748B !important;
-    font-size: 13px !important;
-    font-weight: 600 !important;
-    line-height: 1.25 !important;
-}
-
-#detalleTramiteModal .tramite-document-preview__actions {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: flex-end !important;
-    gap: 10px !important;
-    flex-shrink: 0 !important;
-}
-
-#detalleTramiteModal .tramite-document-action {
-    min-height: 42px !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 8px !important;
-    padding: 0 16px !important;
-    border-radius: 10px !important;
-    border: 1px solid #D1D5DB !important;
-    background: #FFFFFF !important;
-    color: #334155 !important;
-    font-size: 13px !important;
-    font-weight: 800 !important;
-    line-height: 1 !important;
-    text-decoration: none !important;
-    transition: 0.18s ease !important;
-}
-
-#detalleTramiteModal .tramite-document-action:hover {
-    border-color: #C90000 !important;
-    color: #C90000 !important;
-    background: #FFFFFF !important;
-}
-
-#detalleTramiteModal .tramite-document-action--primary {
-    border-color: #C90000 !important;
-    background: #C90000 !important;
-    color: #FFFFFF !important;
-}
-
-#detalleTramiteModal .tramite-document-action--primary:hover {
-    border-color: #A80000 !important;
-    background: #A80000 !important;
-    color: #FFFFFF !important;
-}
-
-@media (max-width: 620px) {
-    #detalleTramiteModal .tramite-document-box,
-    #detalleTramiteModal .tramite-document-preview {
-        align-items: stretch !important;
-        flex-direction: column !important;
-    }
-
-    #detalleTramiteModal .tramite-document-preview__actions {
-        width: 100% !important;
-        flex-direction: column !important;
-    }
-
-    #detalleTramiteModal .tramite-document-action {
-        width: 100% !important;
-    }
-}
-
-
-/* =========================================================
-   AJUSTE FINAL - COLORES DE TARJETAS RESUMEN TIPO BOLSA
-   ========================================================= */
-
-.tramites-stats {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 14px !important;
-}
-
-.tramite-stat-card {
-    min-height: 70px !important;
-    border-radius: 8px !important;
-    padding: 14px 16px !important;
-    border: 1px solid #D1D5DB !important;
-    box-shadow: none !important;
-}
-
-.tramite-stat-card__icon {
-    width: 36px !important;
-    height: 36px !important;
-    min-width: 36px !important;
-    border-radius: 50% !important;
-    font-size: 17px !important;
-}
-
-.tramite-stat-card__content {
-    display: flex !important;
-    align-items: center !important;
-    gap: 10px !important;
-}
-
-.tramite-stat-card__content strong {
-    font-size: 22px !important;
-    font-weight: 800 !important;
-    line-height: 1 !important;
-}
-
-.tramite-stat-card__content span {
-    font-size: 14px !important;
-    font-weight: 800 !important;
-    line-height: 1 !important;
-}
-
-/* En trámite = estilo gris */
-.tramite-stat-card[data-estado="En trámite"] {
-    background: #E5E7EB !important;
-    border-color: #667085 !important;
-}
-
-.tramite-stat-card[data-estado="En trámite"] .tramite-stat-card__icon {
-    background: transparent !important;
-    color: #667085 !important;
-    font-size: 30px !important;
-}
-
-.tramite-stat-card[data-estado="En trámite"] .tramite-stat-card__content strong,
-.tramite-stat-card[data-estado="En trámite"] .tramite-stat-card__content span {
-    color: #667085 !important;
-}
-
-/* Aceptado = estilo verde */
-.tramite-stat-card[data-estado="Aceptado"] {
-    background: #DCFCE7 !important;
-    border-color: #22C55E !important;
-}
-
-.tramite-stat-card[data-estado="Aceptado"] .tramite-stat-card__icon {
-    background: #22C55E !important;
-    color: #FFFFFF !important;
-}
-
-.tramite-stat-card[data-estado="Aceptado"] .tramite-stat-card__content strong,
-.tramite-stat-card[data-estado="Aceptado"] .tramite-stat-card__content span {
-    color: #22C55E !important;
-}
-
-/* Inactivo / Observado = estilo amarillo */
-.tramite-stat-card[data-estado="Observado"],
-.tramite-stat-card[data-estado="Inactivo"],
-.tramite-stat-card[data-estado="Inactiva"] {
-    background: #FEF3C7 !important;
-    border-color: #F59E0B !important;
-}
-
-.tramite-stat-card[data-estado="Observado"] .tramite-stat-card__icon,
-.tramite-stat-card[data-estado="Inactivo"] .tramite-stat-card__icon,
-.tramite-stat-card[data-estado="Inactiva"] .tramite-stat-card__icon {
-    background: #FBBF24 !important;
-    color: #FFFFFF !important;
-}
-
-.tramite-stat-card[data-estado="Observado"] .tramite-stat-card__content strong,
-.tramite-stat-card[data-estado="Observado"] .tramite-stat-card__content span,
-.tramite-stat-card[data-estado="Inactivo"] .tramite-stat-card__content strong,
-.tramite-stat-card[data-estado="Inactivo"] .tramite-stat-card__content span,
-.tramite-stat-card[data-estado="Inactiva"] .tramite-stat-card__content strong,
-.tramite-stat-card[data-estado="Inactiva"] .tramite-stat-card__content span {
-    color: #F59E0B !important;
-}
-
-/* Rechazado / Cerrado = estilo rojo */
-.tramite-stat-card[data-estado="Rechazado"],
-.tramite-stat-card[data-estado="Cerrado"],
-.tramite-stat-card[data-estado="Cerrada"] {
-    background: #FEE2E2 !important;
-    border-color: #EF233C !important;
-}
-
-.tramite-stat-card[data-estado="Rechazado"] .tramite-stat-card__icon,
-.tramite-stat-card[data-estado="Cerrado"] .tramite-stat-card__icon,
-.tramite-stat-card[data-estado="Cerrada"] .tramite-stat-card__icon {
-    background: #EF233C !important;
-    color: #FFFFFF !important;
-}
-
-.tramite-stat-card[data-estado="Rechazado"] .tramite-stat-card__content strong,
-.tramite-stat-card[data-estado="Rechazado"] .tramite-stat-card__content span,
-.tramite-stat-card[data-estado="Cerrado"] .tramite-stat-card__content strong,
-.tramite-stat-card[data-estado="Cerrado"] .tramite-stat-card__content span,
-.tramite-stat-card[data-estado="Cerrada"] .tramite-stat-card__content strong,
-.tramite-stat-card[data-estado="Cerrada"] .tramite-stat-card__content span {
-    color: #EF233C !important;
-}
-
-.tramite-stat-card.is-active {
-    box-shadow: inset 0 0 0 2px #0088FF !important;
-}
-
-@media (max-width: 980px) {
-    .tramites-stats {
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    }
-}
-
-@media (max-width: 640px) {
-    .tramites-stats {
-        grid-template-columns: 1fr !important;
-    }
-}
-
-
-/* =========================================================
-   AJUSTE FINAL - BOTONES DE ACCIÓN EN MODAL DETALLE
-   ========================================================= */
-
-#detalleTramiteModal .modal__footer {
-    justify-content: space-between !important;
-    gap: 12px !important;
-}
-
-#detalleTramiteModal .modal__footer-actions {
-    display: flex !important;
-    align-items: center !important;
-    gap: 10px !important;
-    flex-wrap: wrap !important;
+    border: 1px solid #C90000;
+    border-radius: 8px;
+    background: #C90000;
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: none;
+    transition: 0.18s ease;
 }
 
 #detalleTramiteModal .detalle-action-btn {
-    height: 42px !important;
-    min-height: 42px !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 8px !important;
-    padding: 0 18px !important;
-    border-radius: 14px !important;
-    border: 1px solid transparent !important;
-    font-size: 13px !important;
-    font-weight: 800 !important;
-    line-height: 1 !important;
-    cursor: pointer !important;
-    transition: 0.18s ease !important;
-}
-
-#detalleTramiteModal .detalle-action-btn i {
-    font-size: 13px !important;
-    color: inherit !important;
-}
-
-#detalleTramiteModal .detalle-action-btn--aprobar {
-    background: #C90000 !important;
-    border-color: #C90000 !important;
-    color: #FFFFFF !important;
-}
-
-#detalleTramiteModal .detalle-action-btn--aprobar:hover {
-    background: #A80000 !important;
-    border-color: #A80000 !important;
-    color: #FFFFFF !important;
-    transform: translateY(-1px) !important;
-}
-
-#detalleTramiteModal .detalle-action-btn--observar {
-    background: #FFFFFF !important;
-    border-color: #C90000 !important;
-    color: #C90000 !important;
-}
-
-#detalleTramiteModal .detalle-action-btn--observar:hover {
-    background: #C90000 !important;
-    border-color: #C90000 !important;
-    color: #FFFFFF !important;
-}
-
-#detalleTramiteModal .detalle-action-btn--rechazar {
-    background: #8E8E93 !important;
-    border-color: #8E8E93 !important;
-    color: #FFFFFF !important;
-}
-
-#detalleTramiteModal .detalle-action-btn--rechazar:hover {
-    background: #565659 !important;
-    border-color: #565659 !important;
-    color: #FFFFFF !important;
-}
-
-@media (max-width: 768px) {
-    #detalleTramiteModal .modal__footer {
-        flex-direction: column-reverse !important;
-        align-items: stretch !important;
-    }
-
-    #detalleTramiteModal .modal__footer-actions {
-        width: 100% !important;
-        flex-direction: column !important;
-        align-items: stretch !important;
-    }
-
-    #detalleTramiteModal .detalle-action-btn {
-        width: 100% !important;
-    }
-}
-
-
-/* =========================================================
-   AJUSTE FINAL - BOTONES DETALLE EN UNA SOLA FILA
-   Estilo: rojo sólido / rojo outline / cancelar gris
-   ========================================================= */
-
-#detalleTramiteModal .modal__footer {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: flex-end !important;
-    gap: 10px !important;
-    flex-wrap: wrap !important;
-}
-
-#detalleTramiteModal .modal__footer-actions {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: flex-end !important;
-    gap: 10px !important;
-    flex-wrap: wrap !important;
-}
-
-#detalleTramiteModal .detalle-action-btn,
-#detalleTramiteModal .detalle-cancel-btn {
-    height: 42px !important;
-    min-height: 42px !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 8px !important;
-    padding: 0 18px !important;
-    border-radius: 8px !important;
-    font-size: 14px !important;
-    font-weight: 800 !important;
-    line-height: 1 !important;
-    cursor: pointer !important;
-    text-decoration: none !important;
-    box-shadow: none !important;
-    transition: 0.18s ease !important;
+    width: auto;
+    min-width: 112px;
 }
 
 #detalleTramiteModal .detalle-action-btn i,
 #detalleTramiteModal .detalle-cancel-btn i {
-    font-size: 13px !important;
-    color: inherit !important;
+    color: inherit;
+    font-size: 13px;
+}
+
+#detalleTramiteModal .detalle-action-btn:hover {
+    background: #FFFFFF;
+    border-color: #C90000;
+    color: #C90000;
+    transform: none;
+}
+
+#detalleTramiteModal .detalle-cancel-btn {
+    background: #8E8E93;
+    border-color: #8E8E93;
+}
+
+#detalleTramiteModal .detalle-cancel-btn:hover {
+    background: #565659;
+    border-color: #565659;
+    color: #FFFFFF;
+}
+
+/* Variantes de color por acción (ver nota arriba) */
+#detalleTramiteModal .detalle-action-btn--revision {
+    background-color: #fef3c7;
+    color: #b45309;
+    border-color: #fde68a;
 }
 
 #detalleTramiteModal .detalle-action-btn--aprobar {
-    background: #C90000 !important;
-    border: 1px solid #C90000 !important;
-    color: #FFFFFF !important;
-}
-
-#detalleTramiteModal .detalle-action-btn--aprobar:hover {
-    background: #A80000 !important;
-    border-color: #A80000 !important;
-    color: #FFFFFF !important;
-    transform: translateY(-1px) !important;
+    background-color: #C90000;
+    color: #FFFFFF;
+    border-color: #C90000;
 }
 
 #detalleTramiteModal .detalle-action-btn--observar,
 #detalleTramiteModal .detalle-action-btn--rechazar {
-    background: #FFFFFF !important;
-    border: 1px solid #C90000 !important;
-    color: #C90000 !important;
+    background-color: #FFFFFF;
+    color: #C90000;
+    border-color: #C90000;
 }
 
-#detalleTramiteModal .detalle-action-btn--observar:hover,
-#detalleTramiteModal .detalle-action-btn--rechazar:hover {
-    background: #C90000 !important;
-    border-color: #C90000 !important;
-    color: #FFFFFF !important;
+#detalleTramiteModal .detalle-action-btn--eliminar {
+    background-color: #fee2e2;
+    color: #dc2626;
+    border-color: #fca5a5;
 }
 
-#detalleTramiteModal .detalle-cancel-btn {
-    background: #8E8E93 !important;
-    border: 1px solid #8E8E93 !important;
-    color: #FFFFFF !important;
-}
-
-#detalleTramiteModal .detalle-cancel-btn:hover {
-    background: #565659 !important;
-    border-color: #565659 !important;
-    color: #FFFFFF !important;
-}
-
-@media (max-width: 768px) {
-    #detalleTramiteModal .modal__footer,
-    #detalleTramiteModal .modal__footer-actions {
-        width: 100% !important;
-        flex-direction: column !important;
-        align-items: stretch !important;
-    }
-
-    #detalleTramiteModal .detalle-action-btn,
-    #detalleTramiteModal .detalle-cancel-btn {
-        width: 100% !important;
-    }
-}
-
-
-/* =========================================================
-   AJUSTE FINAL - FOOTER DETALLE EN UNA SOLA LÍNEA
-   ========================================================= */
-
-#detalleTramiteModal .modal__footer,
-#detalleTramiteModal .modal__footer-actions {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: flex-end !important;
-    gap: 10px !important;
-    flex-wrap: nowrap !important;
-    width: 100% !important;
-}
-
-#detalleTramiteModal .detalle-action-btn {
-    width: auto !important;
-    min-width: 118px !important;
-    max-width: max-content !important;
-    height: 42px !important;
-    min-height: 42px !important;
-    padding: 0 18px !important;
-    border-radius: 8px !important;
-}
-
-#detalleTramiteModal .modal__footer .btn-secondary-outline,
-#detalleTramiteModal .modal__footer .btn-secondary {
-    width: auto !important;
-    min-width: 110px !important;
-    max-width: max-content !important;
-    height: 42px !important;
-    min-height: 42px !important;
-    padding: 0 18px !important;
-    border-radius: 14px !important;
-    background: #8E8E93 !important;
-    border: 1px solid #8E8E93 !important;
-    color: #FFFFFF !important;
-}
-
-#detalleTramiteModal .modal__footer .btn-secondary-outline:hover,
-#detalleTramiteModal .modal__footer .btn-secondary:hover {
-    background: #565659 !important;
-    border-color: #565659 !important;
-    color: #FFFFFF !important;
-}
-
-@media (max-width: 768px) {
-    #detalleTramiteModal .modal__footer,
-    #detalleTramiteModal .modal__footer-actions {
-        flex-direction: row !important;
-        align-items: center !important;
-        justify-content: flex-end !important;
-        flex-wrap: wrap !important;
-    }
-
-    #detalleTramiteModal .detalle-action-btn,
-    #detalleTramiteModal .modal__footer .btn-secondary-outline,
-    #detalleTramiteModal .modal__footer .btn-secondary {
-        width: auto !important;
-        min-width: 118px !important;
-        flex: 0 0 auto !important;
-    }
-}
-
-
-/* =========================================================
-   AJUSTE FINAL - 3 BOTONES CON EL MISMO FORMATO
-   Rojo sólido + hover outline rojo
-   ========================================================= */
-
-#detalleTramiteModal .modal__footer,
-#detalleTramiteModal .modal__footer-actions {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    justify-content: flex-end !important;
-    gap: 10px !important;
-    flex-wrap: nowrap !important;
-    width: 100% !important;
-}
-
-#detalleTramiteModal .detalle-action-btn,
-#detalleTramiteModal .detalle-action-btn--aprobar,
-#detalleTramiteModal .detalle-action-btn--rechazar,
-#detalleTramiteModal .detalle-action-btn--observar {
-    width: auto !important;
-    min-width: 112px !important;
-    height: 42px !important;
-    min-height: 42px !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 8px !important;
-    padding: 0 18px !important;
-    border: 1px solid #C90000 !important;
-    border-radius: 8px !important;
-    background: #C90000 !important;
-    color: #FFFFFF !important;
-    font-size: 14px !important;
-    font-weight: 800 !important;
-    line-height: 1 !important;
-    text-decoration: none !important;
-    cursor: pointer !important;
-    box-shadow: none !important;
-    transition: 0.18s ease !important;
-}
-
-#detalleTramiteModal .detalle-action-btn i,
-#detalleTramiteModal .detalle-action-btn--aprobar i,
-#detalleTramiteModal .detalle-action-btn--rechazar i,
-#detalleTramiteModal .detalle-action-btn--observar i {
-    color: inherit !important;
-    font-size: 13px !important;
-}
-
-#detalleTramiteModal .detalle-action-btn:hover,
-#detalleTramiteModal .detalle-action-btn--aprobar:hover,
-#detalleTramiteModal .detalle-action-btn--rechazar:hover,
-#detalleTramiteModal .detalle-action-btn--observar:hover {
-    background: #FFFFFF !important;
-    border-color: #C90000 !important;
-    color: #C90000 !important;
-    transform: none !important;
-}
-
-#detalleTramiteModal .modal__footer .btn-secondary-outline,
-#detalleTramiteModal .modal__footer .btn-secondary {
-    width: auto !important;
-    min-width: 110px !important;
-    height: 42px !important;
-    min-height: 42px !important;
-    padding: 0 18px !important;
-    border-radius: 14px !important;
-}
-
-@media (max-width: 768px) {
-    #detalleTramiteModal .modal__footer,
-    #detalleTramiteModal .modal__footer-actions {
-        flex-wrap: wrap !important;
-    }
-}
-
-
-/* =========================================================
-   AJUSTE FINAL - TARJETAS DE ESTADO IGUAL A REFERENCIA
-   Verde / Amarillo / Rojo con icono circular
-   ========================================================= */
-
-.tramites-stats {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 14px !important;
-}
-
-.tramite-stat-card {
-    min-height: 70px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-    gap: 12px !important;
-    padding: 14px 16px !important;
-    border-radius: 8px !important;
-    box-shadow: none !important;
-    transition: transform 0.18s ease, box-shadow 0.18s ease !important;
-}
-
-.tramite-stat-card:hover {
-    transform: translateY(-1px) !important;
-    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08) !important;
-}
-
-.tramite-stat-card.is-active {
-    box-shadow: none !important;
-}
-
-.tramite-stat-card__icon {
-    width: 36px !important;
-    height: 36px !important;
-    min-width: 36px !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    border-radius: 50% !important;
-    color: #FFFFFF !important;
-    font-size: 18px !important;
-}
-
-.tramite-stat-card__content {
-    display: flex !important;
-    align-items: center !important;
-    gap: 10px !important;
-}
-
-.tramite-stat-card__content strong {
-    font-size: 22px !important;
-    font-weight: 800 !important;
-    line-height: 1 !important;
-}
-
-.tramite-stat-card__content span {
-    font-size: 14px !important;
-    font-weight: 800 !important;
-    line-height: 1 !important;
-}
-
-/* Activas / Aceptado */
-.tramite-stat-card[data-estado="Aceptado"],
-.tramite-stat-card[data-estado="Activas"],
-.tramite-stat-card[data-estado="Activa"] {
-    background: #DCFCE7 !important;
-    border: 1px solid #22C55E !important;
-}
-
-.tramite-stat-card[data-estado="Aceptado"] .tramite-stat-card__icon,
-.tramite-stat-card[data-estado="Activas"] .tramite-stat-card__icon,
-.tramite-stat-card[data-estado="Activa"] .tramite-stat-card__icon {
-    background: #22C55E !important;
-    color: #FFFFFF !important;
-}
-
-.tramite-stat-card[data-estado="Aceptado"] .tramite-stat-card__content strong,
-.tramite-stat-card[data-estado="Aceptado"] .tramite-stat-card__content span,
-.tramite-stat-card[data-estado="Activas"] .tramite-stat-card__content strong,
-.tramite-stat-card[data-estado="Activas"] .tramite-stat-card__content span,
-.tramite-stat-card[data-estado="Activa"] .tramite-stat-card__content strong,
-.tramite-stat-card[data-estado="Activa"] .tramite-stat-card__content span {
-    color: #22C55E !important;
-}
-
-/* Inactivas / Observado */
-.tramite-stat-card[data-estado="Observado"],
-.tramite-stat-card[data-estado="Inactivas"],
-.tramite-stat-card[data-estado="Inactiva"] {
-    background: #FEF3C7 !important;
-    border: 1px solid #FBBF24 !important;
-}
-
-.tramite-stat-card[data-estado="Observado"] .tramite-stat-card__icon,
-.tramite-stat-card[data-estado="Inactivas"] .tramite-stat-card__icon,
-.tramite-stat-card[data-estado="Inactiva"] .tramite-stat-card__icon {
-    background: #FBBF24 !important;
-    color: #FFFFFF !important;
-}
-
-.tramite-stat-card[data-estado="Observado"] .tramite-stat-card__content strong,
-.tramite-stat-card[data-estado="Observado"] .tramite-stat-card__content span,
-.tramite-stat-card[data-estado="Inactivas"] .tramite-stat-card__content strong,
-.tramite-stat-card[data-estado="Inactivas"] .tramite-stat-card__content span,
-.tramite-stat-card[data-estado="Inactiva"] .tramite-stat-card__content strong,
-.tramite-stat-card[data-estado="Inactiva"] .tramite-stat-card__content span {
-    color: #FBBF24 !important;
-}
-
-/* Cerradas / Rechazado */
-.tramite-stat-card[data-estado="Rechazado"],
-.tramite-stat-card[data-estado="Cerradas"],
-.tramite-stat-card[data-estado="Cerrada"] {
-    background: #FEE2E2 !important;
-    border: 1px solid #EF233C !important;
-}
-
-.tramite-stat-card[data-estado="Rechazado"] .tramite-stat-card__icon,
-.tramite-stat-card[data-estado="Cerradas"] .tramite-stat-card__icon,
-.tramite-stat-card[data-estado="Cerrada"] .tramite-stat-card__icon {
-    background: #EF233C !important;
-    color: #FFFFFF !important;
-}
-
-.tramite-stat-card[data-estado="Rechazado"] .tramite-stat-card__content strong,
-.tramite-stat-card[data-estado="Rechazado"] .tramite-stat-card__content span,
-.tramite-stat-card[data-estado="Cerradas"] .tramite-stat-card__content strong,
-.tramite-stat-card[data-estado="Cerradas"] .tramite-stat-card__content span,
-.tramite-stat-card[data-estado="Cerrada"] .tramite-stat-card__content strong,
-.tramite-stat-card[data-estado="Cerrada"] .tramite-stat-card__content span {
-    color: #EF233C !important;
-}
-
-@media (max-width: 980px) {
-    .tramites-stats {
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    }
-}
-
-@media (max-width: 640px) {
-    .tramites-stats {
-        grid-template-columns: 1fr !important;
-    }
-}
-
-
-/* =========================================================
-   AJUSTE FINAL - QUITAR CENTRO BLANCO DE ICONOS Y PENDIENTE AMARILLO
-   ========================================================= */
-
-.tramite-stat-card__icon,
-.tramite-stat-card__icon i,
-.tramite-stat-card__icon svg {
-    background-image: none !important;
-    box-shadow: none !important;
-}
-
-.tramite-stat-card__icon i,
-.tramite-stat-card__icon svg {
-    color: #FFFFFF !important;
-}
-
-.tramite-stat-card__icon .fa-circle-check,
-.tramite-stat-card__icon .fa-circle-xmark,
-.tramite-stat-card__icon .fa-circle,
-.tramite-stat-card__icon .fa-clock {
-    background: transparent !important;
-}
-
-/* En trámite debe verse amarillo como la referencia */
-.tramite-stat-card[data-estado="En trámite"],
-.tramite-stat-card[data-estado="Pendiente"],
-.tramite-stat-card[data-estado="Registrado"] {
-    background: #FEF3C7 !important;
-    border: 1px solid #FBBF24 !important;
-}
-
-.tramite-stat-card[data-estado="En trámite"] .tramite-stat-card__icon,
-.tramite-stat-card[data-estado="Pendiente"] .tramite-stat-card__icon,
-.tramite-stat-card[data-estado="Registrado"] .tramite-stat-card__icon {
-    background: #FBBF24 !important;
-    color: #FFFFFF !important;
-}
-
-.tramite-stat-card[data-estado="En trámite"] .tramite-stat-card__icon i,
-.tramite-stat-card[data-estado="Pendiente"] .tramite-stat-card__icon i,
-.tramite-stat-card[data-estado="Registrado"] .tramite-stat-card__icon i {
-    color: #FFFFFF !important;
-}
-
-.tramite-stat-card[data-estado="En trámite"] .tramite-stat-card__content strong,
-.tramite-stat-card[data-estado="En trámite"] .tramite-stat-card__content span,
-.tramite-stat-card[data-estado="Pendiente"] .tramite-stat-card__content strong,
-.tramite-stat-card[data-estado="Pendiente"] .tramite-stat-card__content span,
-.tramite-stat-card[data-estado="Registrado"] .tramite-stat-card__content strong,
-.tramite-stat-card[data-estado="Registrado"] .tramite-stat-card__content span {
-    color: #FBBF24 !important;
-}
-
-/* Evita el centro blanco cuando se usa FontAwesome circle-check / circle-xmark */
-.tramite-stat-card__icon .fa-circle-check::before {
-    content: "00c" !important;
-}
-
-.tramite-stat-card__icon .fa-circle-xmark::before {
-    content: "00d" !important;
-}
-
-.tramite-stat-card__icon .fa-circle-pause::before,
-.tramite-stat-card__icon .fa-pause-circle::before {
-    content: "04c" !important;
-}
-
-
-/* =========================================================
-   AJUSTE FINAL - MODAL DETALLE SIN SCROLL INNECESARIO
-   ========================================================= */
-
-#detalleTramiteModal.modal-backdrop {
-    padding: 12px !important;
-}
-
-#detalleTramiteModal .modal {
-    max-height: calc(100vh - 24px) !important;
-}
-
-#detalleTramiteModal .modal__header {
-    padding: 18px 28px !important;
-}
-
-#detalleTramiteModal .modal__body {
-    gap: 14px !important;
-    padding: 16px 28px 16px !important;
-}
-
-#detalleTramiteModal .tramite-resumen-card {
-    gap: 10px !important;
-    padding: 16px 20px !important;
-}
-
-#detalleTramiteModal .tramite-resumen-card .tramite-detail-grid > div {
-    padding: 9px 0 !important;
-}
-
-#detalleTramiteModal .tramite-detail-section {
-    padding: 12px 20px !important;
-    gap: 6px !important;
-}
-
-#detalleTramiteModal .tramite-document-box {
-    min-height: 72px !important;
-    padding: 12px 16px !important;
-}
-
-#detalleTramiteModal .tramite-document-empty {
-    min-height: 58px !important;
-    padding: 12px !important;
-}
-
-#detalleTramiteModal .modal__footer {
-    padding: 10px 28px 18px !important;
-}
-
-@media (max-width: 768px) {
-    #detalleTramiteModal.modal-backdrop {
-        padding: 8px !important;
-    }
-
-    #detalleTramiteModal .modal {
-        max-height: calc(100vh - 16px) !important;
-    }
-
-    #detalleTramiteModal .modal__header,
-    #detalleTramiteModal .modal__body {
-        padding: 14px 16px !important;
-    }
-
-    #detalleTramiteModal .modal__footer {
-        padding: 8px 16px 14px !important;
-    }
-}
-
-/* =========================================================
-   FIX FINAL - ICONOS DE TARJETAS SIN CÍRCULO BLANCO INTERNO
-   No modifica estructura ni cambios anteriores
-   ========================================================= */
-
-.tramite-stat-card .tramite-stat-card__icon {
-    background-image: none !important;
-    box-shadow: none !important;
-    overflow: hidden !important;
-}
-
-.tramite-stat-card .tramite-stat-card__icon i {
-    width: auto !important;
-    height: auto !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    background: transparent !important;
-    border: 0 !important;
-    border-radius: 0 !important;
-    color: #FFFFFF !important;
-    line-height: 1 !important;
-}
-
-/* Reemplaza los íconos circulares de FontAwesome por íconos simples */
-.tramite-stat-card .tramite-stat-card__icon .fa-circle-check::before,
-.tramite-stat-card .tramite-stat-card__icon .fa-check-circle::before {
-    content: "\f00c" !important;
-}
-
-.tramite-stat-card .tramite-stat-card__icon .fa-circle-xmark::before,
-.tramite-stat-card .tramite-stat-card__icon .fa-times-circle::before,
-.tramite-stat-card .tramite-stat-card__icon .fa-xmark-circle::before {
-    content: "\f00d" !important;
-}
-
-/* En trámite: mantiene amarillo, pero sin borde/círculo blanco interno */
-.tramite-stat-card[data-estado="En trámite"] .tramite-stat-card__icon,
-.tramite-stat-card[data-estado="Pendiente"] .tramite-stat-card__icon,
-.tramite-stat-card[data-estado="Registrado"] .tramite-stat-card__icon {
-    background: #FBBF24 !important;
-    border: 0 !important;
-    outline: 0 !important;
-    color: #FFFFFF !important;
-}
-
-.tramite-stat-card[data-estado="En trámite"] .tramite-stat-card__icon .fa-clock::before,
-.tramite-stat-card[data-estado="Pendiente"] .tramite-stat-card__icon .fa-clock::before,
-.tramite-stat-card[data-estado="Registrado"] .tramite-stat-card__icon .fa-clock::before {
-    content: "\f017" !important;
-}
-
-.tramite-stat-card[data-estado="En trámite"] .tramite-stat-card__icon i,
-.tramite-stat-card[data-estado="Pendiente"] .tramite-stat-card__icon i,
-.tramite-stat-card[data-estado="Registrado"] .tramite-stat-card__icon i {
-    color: #FFFFFF !important;
-    -webkit-text-stroke: 0 !important;
-    text-shadow: none !important;
-}
-
-/* =========================================================
-   FIX ESTILOS PARA ENUM ACTUAL DE BD
-   Pendiente / En revisión / Observados / Aprobados
-   ========================================================= */
-
-.tramites-stats {
-    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-}
-
-/* Pendiente / En revisión = gris */
-.tramite-stat-card[data-estado="Pendiente"],
-.tramite-stat-card[data-estado="En revisión"] {
-    background: #E5E7EB !important;
-    border: 1px solid #667085 !important;
-}
-
-.tramite-stat-card[data-estado="Pendiente"] .tramite-stat-card__icon,
-.tramite-stat-card[data-estado="En revisión"] .tramite-stat-card__icon {
-    background: #667085 !important;
-    color: #FFFFFF !important;
-}
-
-.tramite-stat-card[data-estado="Pendiente"] .tramite-stat-card__content strong,
-.tramite-stat-card[data-estado="Pendiente"] .tramite-stat-card__content span,
-.tramite-stat-card[data-estado="En revisión"] .tramite-stat-card__content strong,
-.tramite-stat-card[data-estado="En revisión"] .tramite-stat-card__content span {
-    color: #667085 !important;
-}
-
-/* Aprobados = verde */
-.tramite-stat-card[data-estado="Aprobados"] {
-    background: #DCFCE7 !important;
-    border: 1px solid #22C55E !important;
-}
-
-.tramite-stat-card[data-estado="Aprobados"] .tramite-stat-card__icon {
-    background: #22C55E !important;
-    color: #FFFFFF !important;
-}
-
-.tramite-stat-card[data-estado="Aprobados"] .tramite-stat-card__content strong,
-.tramite-stat-card[data-estado="Aprobados"] .tramite-stat-card__content span {
-    color: #22C55E !important;
-}
-
-/* Observados = amarillo */
-.tramite-stat-card[data-estado="Observados"] {
-    background: #FEF3C7 !important;
-    border: 1px solid #FBBF24 !important;
-}
-
-.tramite-stat-card[data-estado="Observados"] .tramite-stat-card__icon {
-    background: #FBBF24 !important;
-    color: #FFFFFF !important;
-}
-
-.tramite-stat-card[data-estado="Observados"] .tramite-stat-card__content strong,
-.tramite-stat-card[data-estado="Observados"] .tramite-stat-card__content span {
-    color: #F59E0B !important;
-}
-
-/* Chips */
-.tramite-chip--pendiente {
-    background: #FEF3C7 !important;
-    color: #A16207 !important;
-}
-
-.tramite-chip--aprobado {
-    background: #DCFCE7 !important;
-    color: #15803D !important;
-}
-
-.tramite-chip--observado,
-.tramite-chip--rechazado {
-    background: #FEE2E2 !important;
-    color: #EF233C !important;
-}
-
-/* Modal acción compacto como estándar anterior */
-#accionTramiteModal .modal {
-    width: min(520px, 100%) !important;
-    border-radius: 20px !important;
-    padding: 8px !important;
-}
-
-#accionTramiteModal .modal__header,
-#accionTramiteModal .modal__footer {
-    padding: 14px 16px !important;
-}
-
-#accionTramiteModal .modal__body {
-    padding: 16px !important;
-}
-
-@media (max-width: 980px) {
-    .tramites-stats {
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    }
-}
-
-@media (max-width: 640px) {
-    .tramites-stats {
-        grid-template-columns: 1fr !important;
-    }
-}
-
-/* COLORES EXACTOS TIPO AGENDA */
-
-.tramites-stats {
-    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
-}
-
-/* =========================================================
-   ESTADOS Y COLORIMETRÍA UNIFICADA
-   Pendiente = Gris/Plomo (#64748B)
-   En revisión = Amarillo/Ámbar (#D97706)
-   Observados = Naranja (#EA580C)
-   Rechazados = Rojo (#DC2626)
-   Aprobados = Verde (#16A34A)
-   ========================================================= */
-
-/* 1. CARDS DE RESUMEN */
-.tramites-stats {
-    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
-}
-
-/* Pendiente -> Gris */
-.tramite-stat-card[data-estado="Pendiente"] {
-    background: #F1F5F9 !important;
-    border: 1px solid #CBD5E1 !important;
-}
-.tramite-stat-card[data-estado="Pendiente"] .tramite-stat-card__icon {
-    background: #64748B !important;
-    color: #FFFFFF !important;
-}
-.tramite-stat-card[data-estado="Pendiente"] strong,
-.tramite-stat-card[data-estado="Pendiente"] span {
-    color: #475569 !important;
-}
-
-/* En revisión -> Amarillo/Ámbar */
-.tramite-stat-card[data-estado="En revisión"] {
-    background: #FEF3C7 !important;
-    border: 1px solid #FCD34D !important;
-}
-.tramite-stat-card[data-estado="En revisión"] .tramite-stat-card__icon {
-    background: #D97706 !important;
-    color: #FFFFFF !important;
-}
-.tramite-stat-card[data-estado="En revisión"] strong,
-.tramite-stat-card[data-estado="En revisión"] span {
-    color: #B45309 !important;
-}
-
-/* Observados -> Naranja / Ámbar */
-.tramite-stat-card[data-estado="Observados"] {
-    background: #FFEDD5 !important;
-    border: 1px solid #FDBA74 !important;
-}
-.tramite-stat-card[data-estado="Observados"] .tramite-stat-card__icon {
-    background: #EA580C !important;
-    color: #FFFFFF !important;
-}
-.tramite-stat-card[data-estado="Observados"] strong,
-.tramite-stat-card[data-estado="Observados"] span {
-    color: #C2410C !important;
-}
-
-/* Rechazados -> Rojo */
-.tramite-stat-card[data-estado="Rechazados"] {
-    background: #FEE2E2 !important;
-    border: 1px solid #FCA5A5 !important;
-}
-.tramite-stat-card[data-estado="Rechazados"] .tramite-stat-card__icon {
-    background: #DC2626 !important;
-    color: #FFFFFF !important;
-}
-.tramite-stat-card[data-estado="Rechazados"] strong,
-.tramite-stat-card[data-estado="Rechazados"] span {
-    color: #B91C1C !important;
-}
-
-/* Aprobados -> Verde */
-.tramite-stat-card[data-estado="Aprobados"] {
-    background: #DCFCE7 !important;
-    border: 1px solid #86EFAC !important;
-}
-.tramite-stat-card[data-estado="Aprobados"] .tramite-stat-card__icon {
-    background: #16A34A !important;
-    color: #FFFFFF !important;
-}
-.tramite-stat-card[data-estado="Aprobados"] strong,
-.tramite-stat-card[data-estado="Aprobados"] span {
-    color: #15803D !important;
-}
-
-/* 2. CHIPS EN TABLA */
-.tramites-table th:nth-child(6),
-.tramites-table td:nth-child(6) {
-    text-align: center !important;
-}
-
-.tramite-chip {
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    text-align: center !important;
-    padding: 5px 14px !important;
-    border-radius: 9999px !important;
-    font-size: 12px !important;
-    font-weight: 700 !important;
-    line-height: 1.2 !important;
-    white-space: nowrap !important;
-    box-sizing: border-box !important;
-    margin: 0 auto !important;
-}
-.tramite-chip--pendiente {
-    background: #F1F5F9 !important;
-    color: #475569 !important;
-    border: 1px solid #CBD5E1 !important;
-}
-.tramite-chip--revision {
-    background: #FEF3C7 !important;
-    color: #B45309 !important;
-    border: 1px solid #FCD34D !important;
-}
-.tramite-chip--observado {
-    background: #FFEDD5 !important;
-    color: #C2410C !important;
-    border: 1px solid #FDBA74 !important;
-}
-.tramite-chip--rechazado {
-    background: #FEE2E2 !important;
-    color: #B91C1C !important;
-    border: 1px solid #FCA5A5 !important;
-}
-.tramite-chip--aprobado {
-    background: #DCFCE7 !important;
-    color: #15803D !important;
-    border: 1px solid #86EFAC !important;
-}
-/* =========================================================
-   STATS CARDS - CLEAN CODE
-   Estados: Pendiente / En revisión / Aprobados / Observados
-   ========================================================= */
-
-.tramites-stats {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 14px;
-}
-
-.tramite-stat-card {
-    min-height: 70px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 14px 16px;
-    border-radius: 8px;
-    border: 1px solid transparent;
-    box-shadow: none;
-    cursor: pointer;
-    transition: transform 0.18s ease, box-shadow 0.18s ease;
-}
-
-.tramite-stat-card:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
-}
-
-.tramite-stat-card.is-active {
-    box-shadow: none;
-}
-
-.tramite-stat-card__icon {
-    width: 46px;
-    height: 46px;
-    min-width: 46px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    color: #ffffff;
-    font-size: 20px;
-}
-
-.tramite-stat-card__content {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.tramite-stat-card__content strong {
-    font-size: 30px;
-    font-weight: 800;
-    line-height: 1;
-}
-
-.tramite-stat-card__content span {
-    font-size: 15px;
-    font-weight: 800;
-    line-height: 1;
-}
-
-/* Pendiente / En revisión - Gris */
-.tramite-stat-card[data-estado="Pendiente"],
-.tramite-stat-card[data-estado="En revisión"] {
-    background: #E5E7EB;
-    border-color: #667085;
-}
-
-.tramite-stat-card[data-estado="Pendiente"] .tramite-stat-card__icon,
-.tramite-stat-card[data-estado="En revisión"] .tramite-stat-card__icon {
-    background: #667085;
-}
-
-.tramite-stat-card[data-estado="Pendiente"] strong,
-.tramite-stat-card[data-estado="Pendiente"] span,
-.tramite-stat-card[data-estado="En revisión"] strong,
-.tramite-stat-card[data-estado="En revisión"] span {
-    color: #667085;
-}
-
-/* Aprobados - Verde */
-.tramite-stat-card[data-estado="Aprobados"] {
-    background: #DCFCE7;
-    border-color: #22C55E;
-}
-
-.tramite-stat-card[data-estado="Aprobados"] .tramite-stat-card__icon {
-    background: #22C55E;
-}
-
-.tramite-stat-card[data-estado="Aprobados"] strong,
-.tramite-stat-card[data-estado="Aprobados"] span {
-    color: #22C55E;
-}
-
-/* Observados - Amarillo */
-.tramite-stat-card[data-estado="Observados"] {
-    background: #FEF3C7;
-    border-color: #FBBF24;
-}
-
-.tramite-stat-card[data-estado="Observados"] .tramite-stat-card__icon {
-    background: #FBBF24;
-}
-
-.tramite-stat-card[data-estado="Observados"] strong,
-.tramite-stat-card[data-estado="Observados"] span {
-    color: #F59E0B;
-}
-
-/* Responsive */
-@media (max-width: 980px) {
-    .tramites-stats {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-
-@media (max-width: 640px) {
-    .tramites-stats {
+@media (max-width: 1100px) {
+    #detalleTramiteModal .tramite-resumen-card .tramite-detail-grid,
+    #detalleTramiteModal .tramite-resumen-card .tramite-detail-grid--principal {
         grid-template-columns: 1fr;
     }
 }
 
+@media (max-width: 900px) {
+    #detalleTramiteModal .tramite-resumen-card .tramite-detail-grid > div:nth-last-child(-n + 2) {
+        border-bottom: 1px solid #E5E7EB;
+    }
+
+    #detalleTramiteModal .tramite-resumen-card .tramite-detail-grid > div:last-child {
+        border-bottom: 0;
+    }
+}
+
+@media (max-width: 768px) {
+    #detalleTramiteModal.modal-backdrop {
+        padding: 8px;
+    }
+
+    #detalleTramiteModal .modal {
+        width: 100%;
+        max-height: calc(100vh - 16px);
+        border-radius: 20px;
+    }
+
+    #detalleTramiteModal .modal__header,
+    #detalleTramiteModal .modal__body {
+        padding: 14px 16px;
+    }
+
+    #detalleTramiteModal .modal__footer {
+        padding: 8px 16px 14px;
+        flex-wrap: wrap;
+    }
+
+    #detalleTramiteModal .modal__footer-actions {
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 620px) {
+    #detalleTramiteModal .tramite-resumen-card .tramite-detail-grid > div {
+        grid-template-columns: 1fr;
+        gap: 4px;
+        padding: 12px 0;
+    }
+
+    #detalleTramiteModal .tramite-document-box {
+        align-items: stretch;
+        flex-direction: column;
+    }
+}
+
 /* =========================================================
-   STATS CARDS - COLORES FINALES
+   LIMPIEZA DE ESTILOS INLINE (ver AUDITORIA_INTRANET.md)
+   Utilidades para reemplazar style="..." sueltos del HTML
    ========================================================= */
 
-/* Pendientes = gris */
-.tramite-stat-card[data-estado="Pendiente"] {
-    background: #E5E7EB !important;
-    border-color: #667085 !important;
+.text-danger-tra {
+    color: #dc2626;
 }
 
-.tramite-stat-card[data-estado="Pendiente"] .tramite-stat-card__icon {
-    background: #667085 !important;
+.alert-box-danger {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid #fca5a5;
+    border-radius: 12px;
+    background-color: #fef2f2;
 }
 
-.tramite-stat-card[data-estado="Pendiente"] strong,
-.tramite-stat-card[data-estado="Pendiente"] span {
-    color: #667085 !important;
+.alert-box-danger__icon {
+    margin-top: 2px;
+    color: #dc2626;
+    font-size: 20px;
 }
 
-/* En revisión = amarillo */
-.tramite-stat-card[data-estado="En revisión"] {
-    background: #FEF3C7 !important;
-    border-color: #FBBF24 !important;
+.alert-box-danger__text {
+    color: #374151;
+    font-size: 14px;
+    line-height: 1.5;
 }
 
-.tramite-stat-card[data-estado="En revisión"] .tramite-stat-card__icon {
-    background: #FBBF24 !important;
+.alert-box-danger__emphasis {
+    color: #dc2626;
+    font-weight: 600;
+    font-size: 13px;
 }
 
-.tramite-stat-card[data-estado="En revisión"] strong,
-.tramite-stat-card[data-estado="En revisión"] span {
-    color: #F59E0B !important;
+.btn-danger-solid {
+    background-color: #dc2626;
+    border-color: #dc2626;
+    color: #ffffff;
 }
 
-/* Observados = rojo */
-.tramite-stat-card[data-estado="Observados"] {
-    background: #FEE2E2 !important;
-    border-color: #EF233C !important;
-}
-
-.tramite-stat-card[data-estado="Observados"] .tramite-stat-card__icon {
-    background: #EF233C !important;
-}
-
-.tramite-stat-card[data-estado="Observados"] strong,
-.tramite-stat-card[data-estado="Observados"] span {
-    color: #EF233C !important;
-}
-
-/* Aprobados = verde */
-.tramite-stat-card[data-estado="Aprobados"] {
-    background: #DCFCE7 !important;
-    border-color: #22C55E !important;
-}
-
-.tramite-stat-card[data-estado="Aprobados"] .tramite-stat-card__icon {
-    background: #22C55E !important;
-}
-
-.tramite-stat-card[data-estado="Aprobados"] strong,
-.tramite-stat-card[data-estado="Aprobados"] span {
-    color: #22C55E !important;
-}
-/* FIX TEXTO DE TARJETAS DE ESTADO */
-
-.tramite-stat-card[data-estado="Pendiente"] .tramite-stat-card__content strong,
-.tramite-stat-card[data-estado="Pendiente"] .tramite-stat-card__content span {
-    color: #667085 !important;
-}
-
-.tramite-stat-card[data-estado="En revisión"] .tramite-stat-card__content strong,
-.tramite-stat-card[data-estado="En revisión"] .tramite-stat-card__content span {
-    color: #F59E0B !important;
-}
-
-.tramite-stat-card[data-estado="Observados"] .tramite-stat-card__content strong,
-.tramite-stat-card[data-estado="Observados"] .tramite-stat-card__content span {
-    color: #EF233C !important;
-}
-
-.tramite-stat-card[data-estado="Aprobados"] .tramite-stat-card__content strong,
-.tramite-stat-card[data-estado="Aprobados"] .tramite-stat-card__content span {
-    color: #22C55E !important;
+.btn-danger-solid:hover {
+    background-color: #b91c1c;
+    border-color: #b91c1c;
+    color: #ffffff;
 }

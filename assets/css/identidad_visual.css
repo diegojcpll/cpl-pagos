@@ -1,0 +1,720 @@
+        /* H1 32px/700 · H2 24px/700 · H3 20px/600
+           Cuerpo 14px/400 · Botones 13px/400 · Small 12px/400 */
+        h1 {
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+
+
+        h2 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        h3 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        /* =============================================
+           BOTONES (ICS: BOTONES)
+           Height 34px · Padding 7px 14px · gap ícono-etiqueta 4px
+           Primario  #0088FF → hover #0067C2
+           Secundario #8E8E93 → hover #565659
+           Destructivo #FF383C → hover #B92A2D
+           Deshabilitado: mismo color 40% opacidad
+           Primera letra mayúscula · verbo infinitivo
+           ============================================= */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            height: 34px;
+            padding: 7px 14px;
+            border-radius: 10%;
+            font-size: 13px;
+            font-weight: 400;
+            cursor: pointer;
+            transition: background-color .2s, opacity .2s;
+            white-space: nowrap;
+            border: none;
+        }
+
+        .btn:disabled {
+            opacity: 1;
+            cursor: not-allowed;
+            filter: opacity(0.4);
+        }
+
+        /* Primario */
+        .btn-primary {
+            background-color: #0088FF;
+            color: #ffffff;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: #0067C2;
+        }
+
+        /* Secundario */
+        .btn-secondary {
+            background-color: #8E8E93;
+            color: #ffffff;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background-color: #565659;
+        }
+
+        /* Destructivo */
+        .btn-destructive {
+            background-color: #FF383C;
+            color: #ffffff;
+        }
+
+        .btn-destructive:hover:not(:disabled) {
+            background-color: #B92A2D;
+        }
+
+        /* Botón circular (solo ícono) — editor / acciones */
+        .btn-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 500px;
+            border: none;
+            cursor: pointer;
+            transition: opacity .2s;
+        }
+
+        .btn-icon:hover:not(:disabled) {
+            opacity: .85;
+        }
+
+        .btn-icon svg {
+            display: block;
+            margin: 0;
+        }
+
+        /* =============================================
+           INPUTS (ICS: INPUTS)
+           Height 40px · border-radius 10px
+           Padding H 12px · Padding V 6px
+           Label → gap 8px → Input → gap 4px → mensaje
+           ============================================= */
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            /* separación label-input */
+        }
+
+        .field-label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .field-label.required::after {
+            content: " *";
+            color: #FF383C;
+            font-weight: 600;
+            margin-left: 2px;
+        }
+
+        .field-input {
+            height: 40px;
+            width: 100%;
+            padding: 6px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 400;
+            color: #111827;
+            background: #ffffff;
+            outline: none;
+            transition: border-color .15s ease, box-shadow .15s ease;
+        }
+
+        .field-input::placeholder {
+            color: #9ca3af;
+        }
+
+        .field-input:focus {
+            border-color: #c90000;
+            /* box-shadow: 0 0 0 3px rgba(201, 0, 0, 0.12);*/
+
+        }
+
+        /* Error state */
+        .field-input.error {
+            border-color: #FF383C;
+        }
+
+        .field-error {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 4px;
+            /* separación input-mensaje */
+            font-size: 12px;
+            color: #FF383C;
+        }
+
+        /* =============================================
+           UPLOAD ZONE — Subir Archivo (ICS: SUBIR ARCHIVO)
+           Border-radius 20px · border 2px dashed
+           Padding interno 24px–32px
+           Ícono → gap 16px → título → gap 8px → subtítulo
+           Estados: default, hover/pressed
+           ============================================= */
+        .upload-zone {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            border: 2px dashed #93c5fd;
+            border-radius: 20px;
+            padding: 28px 24px;
+            background: #eff6ff;
+            cursor: pointer;
+            transition: background-color .2s, border-color .2s;
+            text-align: center;
+        }
+
+        .upload-zone:hover,
+        .upload-zone.pressed {
+            background: #dbeafe;
+            border-color: #60a5fa;
+        }
+
+        .upload-zone .upload-icon {
+            /* separación ícono → título: 16px (gap cubre esto) */
+            margin-bottom: 8px;
+            /* gap ícono-título */
+        }
+
+        .upload-zone .upload-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #0088FF;
+            margin-bottom: 0;
+        }
+
+        .upload-zone .upload-subtitle {
+            font-size: 12px;
+            font-weight: 400;
+            color: #6b7280;
+            margin-top: 0;
+        }
+
+        .upload-zone-compact {
+            padding: 14px 14px;
+            min-height: 120px;
+        }
+
+        .upload-zone-compact .upload-icon svg {
+            width: 28px;
+            height: 28px;
+        }
+
+        .upload-zone-compact .upload-title {
+            font-size: 13px;
+        }
+
+        .upload-zone-compact .upload-subtitle {
+            font-size: 11px;
+        }
+
+        .upload-zone-compact .replace-label {
+            font-size: 11px;
+            padding: 4px 8px;
+        }
+
+        .simbologia-row-grid {
+            grid-template-columns: minmax(160px, 200px) 1fr;
+        }
+
+        .simbologia-row .field-label {
+            display: block;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .simbologia-row .field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+        }
+
+        .simbologia-row .field-input,
+        .simbologia-row textarea {
+            font-size: 13px;
+        }
+
+        .simbologia-row .sim-nombre {
+            max-width: 280px;
+        }
+
+        .simbologia-row .sim-abreviatura {
+            max-width: 110px;
+        }
+
+        .simbologia-row .grid.gap-2.md\:grid-cols-\[1\.15fr_0\.7fr_auto\] {
+            align-items: start;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 0.75fr) minmax(0, 220px);
+        }
+
+        #simbologia-colores-content .simbologia-row .grid.gap-2.md\:grid-cols-\[1\.15fr_0\.7fr_auto\] {
+            display: grid !important;
+            align-items: start;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 0.7fr) minmax(0, 220px) !important;
+            gap: 0.5rem !important;
+        }
+
+        #simbologia-colores-content .simbologia-row .field-group {
+            min-width: 0 !important;
+        }
+
+        #simbologia-colores-content .simbologia-row .sim-color-name {
+            max-width: 280px !important;
+            width: 100% !important;
+        }
+
+        #simbologia-colores-content .simbologia-row .sim-color-abreviatura {
+            max-width: 110px !important;
+            width: 100% !important;
+        }
+
+        .simbologia-row .flex.items-center.justify-end.gap-2.flex-nowrap {
+            gap: 0.5rem;
+            align-items: center;
+            justify-content: flex-end;
+            min-width: 0;
+        }
+
+        .simbologia-row .flex.items-center.justify-end.gap-2.flex-nowrap>button {
+            align-self: flex-end;
+            margin-top: 0;
+            margin-bottom: 0;
+        }
+
+        .simbologia-row .switch-wrapper {
+            position: relative;
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+            padding-top: 22px;
+        }
+
+        .simbologia-row .switch-wrapper .switch-track {
+            margin-left: -6px;
+        }
+
+        .simbologia-row .switch-wrapper::before {
+            position: absolute;
+            top: 0;
+            left: 0;
+            content: "Visible";
+            font-size: 13px;
+            font-weight: 600;
+            color: #374151;
+            letter-spacing: .02em;
+        }
+
+        .simbologia-row .btn-destructive {
+            margin-top: 22px;
+        }
+
+        .simbologia-row.simbologia-row-disabled {
+            filter: grayscale(100%);
+            opacity: 0.6;
+        }
+
+        .simbologia-row.simbologia-row-disabled .field-input,
+        .simbologia-row.simbologia-row-disabled textarea,
+        .simbologia-row.simbologia-row-disabled .color-picker,
+        .simbologia-row.simbologia-row-disabled .switch-wrapper {
+            opacity: 0.8;
+        }
+
+        @media (max-width: 900px) {
+            .simbologia-row-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .switch-wrapper {
+            display: inline-flex;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .switch-input {
+            display: none;
+        }
+
+        .switch-track {
+            position: relative;
+            width: 64px;
+            height: 34px;
+            padding: 2px;
+            border-radius: 100px;
+            background-color: rgba(60, 60, 67, 0.3);
+            transition: background-color .25s ease;
+            flex-shrink: 0;
+        }
+
+        .switch-thumb {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 30px;
+            height: 30px;
+            border-radius: 100%;
+            background: #ffffff;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, .25);
+            transition: transform .25s ease;
+        }
+
+        /* 🔹 Estado activado */
+        .switch-input:checked+.switch-track {
+            background-color: #c90000;
+            /* 100% opacidad */
+        }
+
+        .switch-input:checked+.switch-track .switch-thumb {
+            transform: translateX(30px);
+        }
+
+        /* =============================================
+           TABS PRINCIPALES
+           fondo contenedor gris · tab activo fondo blanco + sombra
+           ============================================= */
+        .tab-bar {
+            display: flex;
+            background: #e5e7eb;
+            border-radius: 10px;
+            padding: 6px;
+            gap: 6px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 34px;
+            padding: 0 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 400;
+            color: #6b7280;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            transition: background .15s, color .15s, box-shadow .15s;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover {
+            background: #d1d5db;
+        }
+
+        .tab-btn.active {
+            background: #ffffff;
+            color: #111827;
+            font-weight: 600;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, .12);
+        }
+
+        .tab-btn i {
+            font-size: 14px;
+        }
+
+        /* Sub-tabs colores */
+        .color-tab-bar {
+            display: flex;
+            background: #f3f4f6;
+            border-radius: 8px;
+            padding: 4px;
+            gap: 4px;
+            margin-bottom: 24px;
+        }
+
+        .color-tab-btn {
+            flex: 1;
+            height: 34px;
+            padding: 0 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 400;
+            color: #6b7280;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            transition: background .15s, color .15s, box-shadow .15s;
+        }
+
+        .color-tab-btn:hover {
+            background: #e5e7eb;
+        }
+
+        .color-tab-btn.active {
+            background: #ffffff;
+            color: #111827;
+            font-weight: 600;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, .1);
+        }
+
+        /* =============================================
+           COLOR PICKER INLINE
+           Input color + input texto sincronizados
+           ============================================= */
+        .color-field-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .color-text-input {
+            flex: 1;
+            height: 40px;
+            padding: 6px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            font-size: 14px;
+            /* igual */
+            font-weight: 400;
+            /* igual */
+            font-family: 'Inter', sans-serif;
+            /* igual */
+            outline: none;
+        }
+
+        .color-text-input:focus {
+            border-color: #c90000;
+            /*box-shadow: 0 0 0 3px rgba(201, 0, 0, 0.12);*/
+        }
+
+        .color-picker {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: 2px solid #d1d5db;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .color-picker:hover {
+            border-color: #0088FF;
+        }
+
+        .pickr .pcr-button {
+            border: 2px solid #d1d5db !important;
+            border-radius: 10px !important;
+        }
+
+        /* hover */
+        .pickr .pcr-button:hover {
+            border-color: #0088FF !important;
+        }
+
+        /* =============================================
+           TABLA REDES SOCIALES
+           Row height 48-56px · padding celda 12px H 8px V
+           Border-radius contenedor 16px
+           ============================================= */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        .data-table thead th {
+            padding: 8px 12px;
+            text-align: left;
+            vertical-align: middle;
+            font-size: 13px;
+            font-weight: 600;
+            color: #6b7280;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .data-table thead th:first-child,
+        .data-table td.social-icon-cell {
+            text-align: center;
+        }
+
+        .data-table tbody tr {
+            border-bottom: 1px solid #f3f4f6;
+            transition: background .15s;
+            height: 52px;
+        }
+
+        .data-table tbody tr:hover {
+            background: #f9fafb;
+        }
+
+        .data-table tbody td {
+            padding: 8px 12px;
+            vertical-align: middle;
+        }
+
+        /* Upload zone pequeña (ícono de red social) */
+        .upload-zone-sm {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 50px;
+            height: 50px;
+            border: 2px dashed #93c5fd;
+            border-radius: 12px;
+            background: #eff6ff;
+            cursor: pointer;
+            transition: background .2s, border-color .2s;
+        }
+
+        .upload-zone-sm:hover {
+            background: #dbeafe;
+            border-color: #60a5fa;
+        }
+
+        .no-edit .btn,
+        .no-edit .btn-icon {
+            display: none !important;
+        }
+
+        .no-edit .upload-zone,
+        .no-edit .upload-zone-sm,
+        .no-edit .switch-wrapper,
+        .no-edit .field-input,
+        .no-edit .color-picker,
+        .no-edit .color-text-input {
+            pointer-events: none;
+            opacity: .65;
+        }
+
+        .no-edit .field-input,
+        .no-edit .color-text-input {
+            background: #f3f4f6;
+        }
+
+
+        /* TOAST NOTIFICATIONS (copiado de Permisos.php) - SIEMPRE DISPONIBLE */
+        #toast-container {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 130000;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            pointer-events: none;
+        }
+
+        .toast-custom {
+            pointer-events: auto;
+            min-width: 320px;
+            max-width: 420px;
+            border-radius: 16px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            border: 2px solid transparent;
+            background-color: #ffffff;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            animation: slideInRight 0.3s ease forwards;
+        }
+
+        .toast-custom.hiding {
+            animation: slideOutRight 0.3s ease forwards;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOutRight {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+
+        .toast-success {
+            background-color: #f0fdf4;
+            border-color: #4ade80;
+            color: #22c55e;
+        }
+
+        .toast-error {
+            background-color: #fef2f2;
+            border-color: #ff5a5f;
+            color: #ff3b3f;
+        }
+
+        .toast-warning {
+            background-color: #fff7ed;
+            border-color: #fdba74;
+            color: #ea580c;
+        }
+
+        .toast-content {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .toast-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .toast-message {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+/* =========================================================
+   LIMPIEZA DE ESTILOS INLINE (ver AUDITORIA_INTRANET.md)
+   ========================================================= */
+
+.replace-label {
+    background-color: #8E8E93;
+}
+
+.red-nombre {
+    max-width: 150px;
+}
+
+.red-link {
+    min-width: 250px;
+}
+
+.toast-icon-wrap {
+    flex-shrink: 0;
+}

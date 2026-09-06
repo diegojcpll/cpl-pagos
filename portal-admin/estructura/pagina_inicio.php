@@ -124,13 +124,13 @@ foreach ($selections as $sel) {
 ?>
 <!DOCTYPE html>
 <html lang="es">
-<?php include __DIR__ . '/../partials/admin_head.php'; ?>
+<?php require_once __DIR__ . '/../partials/admin_head.php'; ?>
 
 <body>
-    <?php include __DIR__ . '/../partials/admin_topbar.php'; ?>
+    <?php require_once __DIR__ . '/../partials/admin_topbar.php'; ?>
 
     <div class="admin-layout" id="adminLayout">
-        <?php include __DIR__ . '/../partials/admin_sidebar.php'; ?>
+        <?php require_once __DIR__ . '/../partials/admin_sidebar.php'; ?>
 
         <section class="admin-content">
 
@@ -140,7 +140,7 @@ foreach ($selections as $sel) {
                     <a href="<?php echo BASE_PATH; ?>/portal-admin/dashboard.php">Dashboard</a>
                     <span class="admin-breadcrumb__separator">&gt;</span>
 
-                    <a href="#">Estructura</a>
+                    <span>Estructura</span>
                     <span class="admin-breadcrumb__separator">&gt;</span>
 
                     <span class="admin-breadcrumb__current">Página de inicio</span>
@@ -148,7 +148,7 @@ foreach ($selections as $sel) {
 
                 <div class="pi-page-header">
                     <div class="pi-page-header__left">
-                        <h1 class="pi-page-header__title">Configuración de inicio</h1>
+                        <h1 class="pi-page-header__title"><i class="fa-solid <?php echo htmlspecialchars($moduleIcon); ?>"></i> Configuración de inicio</h1>
                         <p class="pi-page-header__subtitle">Personaliza las secciones y el contenido que se muestra en
                             la página de inicio del portal.</p>
                     </div>
@@ -224,8 +224,8 @@ foreach ($selections as $sel) {
                                     <p>Haz clic en el icono de configuración de una sección para ver sus opciones</p>
                                 </div>
 
-                                <div id="sectionConfigPanel" class="pi-section-config-panel" style="display:none;">
-                                    <div id="bannerConfig" class="pi-section-config" style="display:none;">
+                                <div id="sectionConfigPanel" class="pi-section-config-panel pi-hidden">
+                                    <div id="bannerConfig" class="pi-section-config pi-hidden">
                                         <div class="pi-form-group">
                                             <label>Seleccionar banners</label>
                                             <div class="pi-search-container" id="bannerSearchContainer">
@@ -288,7 +288,7 @@ foreach ($selections as $sel) {
                                         </div>
                                     </div>
 
-                                    <div id="popupConfig" class="pi-section-config" style="display:none;">
+                                    <div id="popupConfig" class="pi-section-config pi-hidden">
                                         <div class="pi-form-group">
                                             <label>Seleccionar publicidad</label>
                                             <div class="pi-search-container" id="popupSearchContainer">
@@ -336,7 +336,7 @@ foreach ($selections as $sel) {
                                         </div>
                                     </div>
 
-                                    <div id="quickAccessConfig" class="pi-section-config" style="display:none;">
+                                    <div id="quickAccessConfig" class="pi-section-config pi-hidden">
                                         <div class="pi-form-group"><label>Acceso 1</label><select class="pi-select"
                                                 id="access1" onchange="handleAccessChange('access1', this.value)">
                                                 <option value="">Seleccionar acceso</option>
@@ -392,7 +392,7 @@ foreach ($selections as $sel) {
                                         </div>
                                     </div>
 
-                                    <div id="recognitionConfig" class="pi-section-config" style="display:none;">
+                                    <div id="recognitionConfig" class="pi-section-config pi-hidden">
                                         <div class="pi-form-group">
                                             <label>Fuente de reconocimientos <span class="pi-required">*</span></label>
                                             <div class="pi-radio-group">
@@ -408,8 +408,8 @@ foreach ($selections as $sel) {
                                             </div>
                                         </div>
 
-                                        <div id="recognitionAutoPanel" class="pi-form-group"
-                                            style="<?php echo $recModo == 'automatico' ? 'display:block' : 'display:none'; ?>">
+                                        <div id="recognitionAutoPanel"
+                                            class="pi-form-group<?php echo $recModo == 'automatico' ? '' : ' pi-hidden'; ?>">
                                             <label>Cantidad de publicaciones a mostrar</label>
                                             <div class="pi-stepper"><button type="button"
                                                     onclick="changeRecognitionCount(-1)">−</button><span
@@ -419,7 +419,7 @@ foreach ($selections as $sel) {
                                         </div>
 
                                         <div id="recognitionManualPanel"
-                                            style="<?php echo $recModo == 'manual' ? 'display:block' : 'display:none'; ?>">
+                                            class="<?php echo $recModo == 'manual' ? '' : 'pi-hidden'; ?>">
                                             <div class="pi-form-group">
                                                 <label>Seleccionar reconocimientos</label>
                                                 <div class="pi-search-container" id="recognitionSearchContainer">
@@ -472,7 +472,7 @@ foreach ($selections as $sel) {
                                         </div>
                                     </div>
 
-                                    <div id="conveniosConfig" class="pi-section-config" style="display:none;">
+                                    <div id="conveniosConfig" class="pi-section-config pi-hidden">
                                         <div class="pi-form-group">
                                             <label>Fuente de convenios <span class="pi-required">*</span></label>
                                             <div class="pi-radio-group">
@@ -487,8 +487,8 @@ foreach ($selections as $sel) {
                                             </div>
                                         </div>
 
-                                        <div id="convenioAutoPanel" class="pi-form-group"
-                                            style="<?php echo $convModo == 'automatico' ? 'display:block' : 'display:none'; ?>">
+                                        <div id="convenioAutoPanel"
+                                            class="pi-form-group<?php echo $convModo == 'automatico' ? '' : ' pi-hidden'; ?>">
                                             <label>Cantidad de convenios a mostrar</label>
                                             <div class="pi-stepper"><button type="button"
                                                     onclick="changeConvenioCount(-1)">−</button><span
@@ -498,7 +498,7 @@ foreach ($selections as $sel) {
                                         </div>
 
                                         <div id="convenioManualPanel"
-                                            style="<?php echo $convModo == 'manual' ? 'display:block' : 'display:none'; ?>">
+                                            class="<?php echo $convModo == 'manual' ? '' : 'pi-hidden'; ?>">
                                             <div class="pi-form-group">
                                                 <label>Seleccionar convenios</label>
                                                 <div class="pi-search-container" id="convenioSearchContainer">
@@ -622,13 +622,13 @@ foreach ($selections as $sel) {
             selectedSectionId = sectionId;
             const section = currentSections.find((item) => item.id === sectionId);
             if (!section) return;
-            document.getElementById('sectionConfigEmpty').style.display = 'none';
-            document.getElementById('sectionConfigPanel').style.display = 'block';
+            document.getElementById('sectionConfigEmpty').classList.add('pi-hidden');
+            document.getElementById('sectionConfigPanel').classList.remove('pi-hidden');
             document.getElementById('sectionConfigTitle').textContent = `Configurar: ${section.name}`;
             document.getElementById('sectionConfigDescription').textContent = 'Ajusta los parámetros de esta sección';
-            document.querySelectorAll('.pi-section-config').forEach((panel) => panel.style.display = 'none');
+            document.querySelectorAll('.pi-section-config').forEach((panel) => panel.classList.add('pi-hidden'));
             const activePanel = document.getElementById(`${sectionId}Config`);
-            if (activePanel) activePanel.style.display = 'flex';
+            if (activePanel) activePanel.classList.remove('pi-hidden');
         }
 
         function updateActiveCount() {
@@ -655,19 +655,6 @@ foreach ($selections as $sel) {
                     enabled
                 };
             });
-            updateActiveCount();
-        }
-
-        function removeSection(sectionId) {
-            if (!confirm('¿Deseas eliminar esta sección?')) return;
-            currentSections = currentSections.filter((section) => section.id !== sectionId);
-            const card = document.querySelector(`.pi-home-section[data-id="${sectionId}"]`);
-            if (card) card.remove();
-            if (selectedSectionId === sectionId) {
-                selectedSectionId = null;
-                document.getElementById('sectionConfigEmpty').style.display = 'flex';
-                document.getElementById('sectionConfigPanel').style.display = 'none';
-            }
             updateActiveCount();
         }
 
@@ -739,8 +726,8 @@ foreach ($selections as $sel) {
 
         function setRecognitionSource(value) {
             recognitionSource = value;
-            document.getElementById('recognitionAutoPanel').style.display = value === 'automatico' ? 'block' : 'none';
-            document.getElementById('recognitionManualPanel').style.display = value === 'manual' ? 'block' : 'none';
+            document.getElementById('recognitionAutoPanel').classList.toggle('pi-hidden', value !== 'automatico');
+            document.getElementById('recognitionManualPanel').classList.toggle('pi-hidden', value !== 'manual');
         }
 
         function changeRecognitionCount(delta) {
@@ -814,8 +801,8 @@ foreach ($selections as $sel) {
 
         function setConvenioSource(value) {
             convenioSource = value;
-            document.getElementById('convenioAutoPanel').style.display = value === 'automatico' ? 'block' : 'none';
-            document.getElementById('convenioManualPanel').style.display = value === 'manual' ? 'block' : 'none';
+            document.getElementById('convenioAutoPanel').classList.toggle('pi-hidden', value !== 'automatico');
+            document.getElementById('convenioManualPanel').classList.toggle('pi-hidden', value !== 'manual');
         }
 
         function changeConvenioCount(delta) {
@@ -861,686 +848,6 @@ foreach ($selections as $sel) {
             handleAccessChange('access1', selectedAccess.access1);
         });
     </script>
-
-
-    <style>
-        .pi-breadcrumb {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 13px;
-            color: #6b7280;
-            margin-bottom: 20px
-        }
-
-        .pi-breadcrumb a {
-            color: #6b7280;
-            text-decoration: none
-        }
-
-        .pi-breadcrumb a:hover {
-            color: #111
-        }
-
-        .pi-breadcrumb strong {
-            color: #111;
-            font-weight: 600
-        }
-
-        .pi-breadcrumb__sep {
-            font-size: 10px;
-            color: #9ca3af
-        }
-
-        .pi-page-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-end;
-            margin-bottom: 28px;
-            gap: 16px
-        }
-
-        .pi-page-header__title {
-            font-size: 32px;
-            font-weight: 700;
-            color: #111;
-            margin: 0 0 4px;
-        }
-
-        .pi-page-header__subtitle {
-            font-size: 14px;
-            color: #6b7280;
-            margin: 0
-        }
-
-        .pi-btn-primary {
-            width: auto;
-            align-items: center;
-            gap: 7px;
-            padding: 7px 14px;
-            background: #0088ff;
-            color: white;
-            border: none;
-            border-radius: 20px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            white-space: nowrap;
-            transition: background .15s;
-            height: 30px
-        }
-
-        .pi-btn-primary:hover {
-            background: #0067c2
-        }
-
-        .pi-btn-secondary {
-            width: auto;
-            align-items: center;
-            gap: 7px;
-            padding: 7px 14px;
-            background: #f3f4f6;
-            color: #374151;
-            border: 1px solid #e5e7eb;
-            border-radius: 20px;
-            font-size: 14px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: background .15s;
-            height: 30px
-        }
-
-        .pi-btn-secondary:hover {
-            background: #e5e7eb
-        }
-
-        .pi-btn-flex {
-            flex: 1
-        }
-
-        .pi-btn-secondary--gray {
-            background: #0088FF;
-            color: white;
-            border-color: #0088FF
-        }
-
-        .pi-btn-secondary--gray:hover {
-            background: #73737a
-        }
-
-        .pi-two-column {
-            display: grid;
-            grid-template-columns: minmax(0, 1.35fr) minmax(320px, .95fr);
-            gap: 24px
-        }
-
-        .pi-column-left:only-child {
-            grid-column: 1 / -1;
-        }
-
-        @media (max-width:1200px) {
-            .pi-two-column {
-                grid-template-columns: 1fr
-            }
-        }
-
-        .pi-config-section {
-            background: white;
-            border: 1px solid #e5e7eb;
-            border-radius: 10px;
-            padding: 20px
-        }
-
-        .pi-config-section--sticky {
-            position: sticky;
-            top: 16px
-        }
-
-        .pi-config-section__header {
-            margin-bottom: 20px
-        }
-
-        .pi-config-section__header h2 {
-            font-size: 20px;
-            font-weight: 600;
-            color: #1F2937;
-            margin: 0 0 4px
-        }
-
-        .pi-config-section__header p {
-            font-size: 14px;
-            color: #6B7280;
-            margin: 0
-        }
-
-        .pi-home-sections {
-            display: flex;
-            flex-direction: column;
-            gap: 12px
-        }
-
-        .pi-home-section {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            padding: 14px;
-            border: 1px solid #e5e7eb;
-            border-radius: 12px;
-            background: #fff;
-            transition: all .15s ease
-        }
-
-        .pi-home-section.is-disabled {
-            background: #f9fafb;
-            opacity: .68
-        }
-
-        .pi-home-section__icon {
-            width: 42px;
-            height: 42px;
-            border-radius: 12px;
-            background: rgba(0, 136, 255, .1);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #c90000;
-            flex-shrink: 0
-        }
-
-        .pi-home-section__content {
-            flex: 1;
-            min-width: 0
-        }
-
-        .pi-home-section__name {
-            margin: 0 0 4px;
-            font-weight: 600;
-            color: #111
-        }
-
-        .pi-home-section__meta {
-            margin: 0;
-            color: #6b7280;
-            font-size: 13px
-        }
-
-        .pi-home-section__actions {
-            display: flex;
-            gap: 8px;
-            flex-shrink: 0
-        }
-
-        .pi-icon-btn {
-            width: 34px;
-            height: 34px;
-            border: 1px solid #e5e7eb;
-            background: #fff;
-            border-radius: 999px;
-            color: #374151;
-            cursor: pointer
-        }
-
-        .pi-icon-btn:hover {
-            background: #f9fafb
-        }
-
-        .pi-icon-btn--danger {
-            color: #ff383c
-        }
-
-        .pi-section-config-panel {
-            display: block
-        }
-
-        .pi-section-config {
-            display: flex;
-            flex-direction: column;
-            gap: 16px
-        }
-
-        .pi-form-group {
-            display: flex;
-            flex-direction: column;
-            gap: 10px
-        }
-
-        .pi-form-group label {
-            font-size: 14px;
-            font-weight: 600;
-            color: #1f2937
-        }
-
-        .pi-required {
-            color: #ff383c
-        }
-
-        .pi-input,
-        .pi-select {
-            padding: 10px 12px;
-            border: 1px solid #d1d5db;
-            border-radius: 8px;
-            font-size: 14px;
-            color: #111;
-            background: white;
-            outline: none
-        }
-
-        /* Search Group Standardization */
-        .pi-search-container {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            width: 100%;
-        }
-
-        .pi-search-wrapper {
-            position: relative;
-            flex: 1;
-            display: flex;
-            align-items: center;
-        }
-
-        .pi-search-input {
-            height: 34px !important;
-            padding: 12px 16px !important;
-            padding-right: 40px !important;
-            width: 100%;
-            border: 1px solid #d1d5db;
-            border-radius: 12px;
-            font-size: 14px;
-            outline: none;
-            transition: all 0.2s;
-        }
-
-        .pi-search-input:focus {
-            border-color: #C90000;
-            box-shadow: 0 0 0 3px rgba(201, 0, 0, 0.12);
-        }
-
-        .pi-search-icon-inside {
-            position: absolute;
-            right: 12px;
-            color: #9ca3af;
-            font-size: 14px;
-            pointer-events: none;
-            transition: opacity 0.2s;
-        }
-
-        .pi-search-clear {
-            position: absolute;
-            right: 8px;
-            width: 26px;
-            height: 26px;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            background: #f3f4f6;
-            border: none;
-            border-radius: 20px;
-            color: #6b7280;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .pi-search-clear:hover {
-            background: #e5e7eb;
-            color: #111;
-        }
-
-        .pi-search-btn-primary {
-            display: none;
-            height: 34px;
-            width: 34px;
-            align-items: center;
-            justify-content: center;
-            background: #0088ff;
-            color: white;
-            border: none;
-            border-radius: 20px;
-            cursor: pointer;
-            flex-shrink: 0;
-            transition: background 0.2s;
-        }
-
-        .pi-search-btn-primary:hover {
-            background: #0067c2;
-        }
-
-        .pi-search-container.is-active .pi-search-icon-inside {
-            display: none;
-        }
-
-        .pi-search-container.is-active .pi-search-clear {
-            display: flex;
-        }
-
-        .pi-search-container.is-active .pi-search-btn-primary {
-            display: flex;
-        }
-
-        .pi-input:focus,
-        .pi-select:focus {
-            border-color: #C90000;
-            box-shadow: 0 0 0 3px rgba(201, 0, 0, 0.12);
-        }
-
-        .pi-radio-group {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 14px;
-            color: #374151
-        }
-
-        .pi-radio-group label {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 14px;
-            font-weight: 500
-        }
-
-        .pi-section-actions {
-            width: 100%;
-            display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-            margin-top: 8px;
-        }
-        .pi-section-config input[type="radio"] {
-            accent-color: #C90000;
-        }
-
-        .pi-stepper {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 14px;
-            height: 34px;
-            padding: 6px 10px;
-            border-radius: 999px;
-            background: #f2f2f2;
-            width: fit-content
-        }
-
-        .pi-stepper button {
-            width: 24px;
-            height: 24px;
-            border: none;
-            background: transparent;
-            cursor: pointer;
-            font-size: 18px;
-            line-height: 1
-        }
-
-        .pi-help-text {
-            font-size: 12px;
-            color: #6b7280;
-            margin: 0
-        }
-
-        .pi-selection-list {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            border: 1px solid #e5e7eb;
-            border-radius: 10px;
-            padding: 8px;
-            background: #fff
-        }
-
-        .pi-selection-list--scroll {
-            max-height: 250px;
-            overflow-y: auto
-        }
-
-        .pi-selection-item {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 10px 12px;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: background .15s;
-            font-size: 14px
-        }
-
-        .pi-selection-item:hover {
-            background: #f9fafb
-        }
-
-        .pi-selection-item input {
-            accent-color: #0088ff
-        }
-
-        .pi-empty-state {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            padding: 36px 20px;
-            color: #6b7280;
-            border: 1px dashed #d1d5db;
-            border-radius: 12px
-        }
-
-        .pi-empty-state i {
-            font-size: 42px;
-            opacity: .3
-        }
-
-        .pi-empty-state p {
-            margin: 0;
-            text-align: center
-        }
-
-        .pi-preview-badge {
-            padding: 5px 10px;
-            border-radius: 999px;
-            background: #f3f4f6;
-            color: #374151;
-            font-size: 12px;
-            font-weight: 600
-        }
-
-        .pi-preview-shell {
-            margin-top: 16px;
-            border: 1px solid #e5e7eb;
-            border-radius: 14px;
-            overflow: hidden;
-            background: #fff
-        }
-
-        .pi-preview-banner {
-            position: relative;
-            min-height: 140px;
-            padding: 24px;
-            background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 45%, #0088ff 100%);
-            color: white;
-            overflow: hidden
-        }
-
-        .pi-preview-banner__shape {
-            position: absolute;
-            inset: auto -40px -60px auto;
-            width: 180px;
-            height: 180px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, .12)
-        }
-
-        .pi-preview-banner__content {
-            position: relative;
-            z-index: 1;
-            max-width: 75%
-        }
-
-        .pi-preview-banner__eyebrow {
-            margin: 0 0 8px;
-            font-size: 12px;
-            text-transform: uppercase;
-            letter-spacing: .08em;
-            opacity: .8
-        }
-
-        .pi-preview-banner h4 {
-            font-size: 22px;
-            margin: 0 0 8px
-        }
-
-        .pi-preview-banner p {
-            margin: 0;
-            color: rgba(255, 255, 255, .9);
-            font-size: 14px
-        }
-
-        .pi-preview-stack {
-            display: grid;
-            gap: 10px;
-            padding: 16px
-        }
-
-        .pi-preview-section-card {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 12px 14px;
-            border: 1px solid #e5e7eb;
-            border-radius: 12px;
-            background: #fff
-        }
-
-        .pi-preview-section-card.is-muted {
-            opacity: .45;
-            background: #f9fafb
-        }
-
-        .pi-preview-section-card__icon {
-            width: 38px;
-            height: 38px;
-            border-radius: 11px;
-            background: rgba(0, 136, 255, .1);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #0088ff;
-            flex-shrink: 0
-        }
-
-        .pi-preview-section-card__body {
-            min-width: 0;
-            flex: 1
-        }
-
-        .pi-preview-section-card__top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            font-weight: 600;
-            color: #111;
-            margin-bottom: 4px
-        }
-
-        .pi-preview-section-card__body p {
-            margin: 0;
-            font-size: 13px;
-            color: #6b7280
-        }
-
-        .pi-preview-status {
-            font-size: 11px;
-            color: #10b981;
-            background: rgba(16, 185, 129, .1);
-            padding: 4px 8px;
-            border-radius: 999px;
-            flex-shrink: 0
-        }
-
-        .pi-info-section {
-            background: white;
-            border: 1px solid #e5e7eb;
-            border-radius: 10px;
-            padding: 16px;
-            margin-top: 16px
-        }
-
-        .pi-info-section h3 {
-            font-size: 14px;
-            font-weight: 600;
-            color: #111;
-            margin: 0 0 12px
-        }
-
-        .pi-info-box {
-            display: flex;
-            flex-direction: column;
-            gap: 10px
-        }
-
-        .pi-info-box p {
-            font-size: 12px;
-            color: #6b7280;
-            margin: 0
-        }
-
-        .pi-info-box strong {
-            color: #111
-        }
-
-        .pi-info-hint {
-            padding: 10px;
-            background: #fef3c7;
-            border-left: 3px solid #f59e0b;
-            color: #92400e !important;
-            border-radius: 4px
-        }
-
-        .admin-page {
-
-            padding: 32px;
-        }
-
-        /* =========================
-   BREADCRUMB ADMIN
-========================= */
-        .admin-breadcrumb {
-            width: fit-content;
-            min-height: 36px;
-            display: flex;
-            align-items: center;
-            justify-content: flex-start;
-            gap: 8px;
-            padding: 10px 10px 10px 0;
-            margin: 0 0 0px 0;
-            font-size: 15px;
-            line-height: 1;
-            color: #686868;
-        }
-
-        .admin-breadcrumb a {
-            color: #686868;
-            font-weight: 400;
-            text-decoration: none;
-            transition: color 0.2s ease;
-        }
-
-        .admin-breadcrumb a:hover {
-            color: #ED1925;
-        }
-
-        .admin-breadcrumb__separator {
-            color: #686868;
-            font-weight: 400;
-        }
-
-        .admin-breadcrumb__current {
-            color: #000000;
-            font-weight: 600;
-            font-size: 15px;
-        }
-    </style>
-
     <script src="<?php echo BASE_PATH; ?>/assets/js/admin-menu.js"></script>
 </body>
 

@@ -14,192 +14,45 @@ $currentSubsection = 'accesos_rapidos';
 ?>
 <!DOCTYPE html>
 <html lang="es">
-<?php include __DIR__ . '/../partials/admin_head.php'; ?>
+<?php require_once __DIR__ . '/../partials/admin_head.php'; ?>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Banners y Accesos Rápidos</title>
-    <link rel="stylesheet" href="../../assets/css/Banners_AccesosRapidos.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: '#C90000',
-                        'primary-hover': '#B92A2D',
-                    },
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    }
+<script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                fontFamily: {
+                    sans: ['Inter', 'sans-serif'],
                 }
             }
         }
+    }
 
-        window.accesosPermisos = {
-            canCreate: <?php echo $canCreateAcceso ? 'true' : 'false'; ?>,
-            canEdit: <?php echo $canEditAcceso ? 'true' : 'false'; ?>,
-            canDelete: <?php echo $canDeleteAcceso ? 'true' : 'false'; ?>
-        };
-    </script>
-
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-
-        :root {
-            --color-black: #000000;
-            --color-gray: #686868;
-            --color-primary: #C90000;
-            --color-primary-hover: #B92A2D;
-            --color-secondary: #8E8E93;
-            --color-secondary-hover: #565659;
-            --color-danger: #ED1925;
-            --color-danger-hover: #B92A2D;
-        }
-
-        * {
-            font-family: 'Inter', sans-serif;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-        }
-
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            height: 44px;
-            padding: 0 24px;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all .2s;
-            border: none;
-            white-space: nowrap;
-        }
-
-        .btn-primary {
-            background: var(--color-primary);
-            color: #fff;
-        }
-
-        .btn-primary:hover {
-            background: var(--color-primary-hover);
-        }
-
-        .btn-secondary {
-            background: var(--color-secondary);
-            color: #fff;
-        }
-
-        .btn-secondary:hover {
-            background: var(--color-secondary-hover);
-        }
-
-        .text-body {
-            font-size: 14px;
-            font-weight: 400;
-        }
-
-        .hide-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-
-        .hide-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-         .required::after {
-            content: " *";
-            color: var(--color-danger);
-            font-weight: 700;
-            margin-left: 2px;
-        }
-
-        .admin-page {
-            padding: 32px !important;
-        }
-
-        /* BREADCRUMB CLONADO DE USUARIOS */
-        .admin-breadcrumb {
-            width: fit-content;
-            min-height: 36px;
-            display: flex;
-            align-items: center;
-            justify-content: flex-start;
-            gap: 8px;
-            padding: 10px 10px 10px 0;
-            margin: 0;
-            font-size: 15px;
-            line-height: 1;
-            color: #686868;
-        }
-
-        .admin-breadcrumb a {
-            color: #686868;
-            font-weight: 400;
-            text-decoration: none;
-            transition: color 0.2s ease;
-        }
-
-        .admin-breadcrumb a:hover {
-            color: #C90000;
-        }
-
-        .admin-breadcrumb__separator {
-            color: #686868;
-            font-weight: 400;
-        }
-
-        .admin-breadcrumb__current {
-            color: #000000;
-            font-weight: 600;
-            font-size: 15px;
-        }
-
-        .filter-control {
-            height: 44px;
-            border: 1px solid #d1d5db;
-            border-radius: 8px;
-            background-color: #ffffff;
-            font-size: 13px;
-            color: #374151;
-            outline: none;
-            transition: border-color 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .filter-control:focus {
-            border-color: #C90000;
-            box-shadow: 0 0 0 2px rgba(201, 0, 0, 0.2);
-        }
-    </style>
-</head>
+    window.accesosPermisos = {
+        canCreate: <?php echo $canCreateAcceso ? 'true' : 'false'; ?>,
+        canEdit: <?php echo $canEditAcceso ? 'true' : 'false'; ?>,
+        canDelete: <?php echo $canDeleteAcceso ? 'true' : 'false'; ?>
+    };
+</script>
 
 <body class="bg-gray-50 min-h-screen text-gray-800 font-sans">
-    <?php include __DIR__ . '/../partials/admin_topbar.php'; ?>
+    <?php require_once __DIR__ . '/../partials/admin_topbar.php'; ?>
 
     <div class="admin-layout" id="adminLayout">
-        <?php include __DIR__ . '/../partials/admin_sidebar.php'; ?>
+        <?php require_once __DIR__ . '/../partials/admin_sidebar.php'; ?>
         <section class="admin-content">
 
             <main class="admin-page">
                 <nav class="admin-breadcrumb" aria-label="Breadcrumb">
                     <a href="<?php echo BASE_PATH; ?>/portal-admin/dashboard.php">Dashboard</a>
                     <span class="admin-breadcrumb__separator">&gt;</span>
-                    <a href="#">Sistema</a>
+                    <span>Sistema</span>
                     <span class="admin-breadcrumb__separator">&gt;</span>
                     <span class="admin-breadcrumb__current">Banners y accesos rápidos</span>
                 </nav>
 
                 <div class="flex items-end justify-between mb-10">
                     <div class="flex flex-col gap-1">
-                        <h1 class="text-[32px] font-bold text-black">Banners y accesos rápidos</h1>
+                        <h1 class="text-[32px] font-bold text-black flex items-center gap-3"><i class="fa-solid <?php echo htmlspecialchars($moduleIcon); ?> text-[0.8em] text-[#C90000]"></i> Banners y accesos rápidos</h1>
                         <p class="text-body text-gray-500 mt-0.5">Gestiona los espacios publicitarios y accesos rápidos
                             del portal web.</p>
                     </div>
@@ -330,7 +183,7 @@ $currentSubsection = 'accesos_rapidos';
         </section>
     </div>
 
-    <div id="modal-banner" class="fixed inset-0 bg-black/40 hidden items-center justify-center p-4" style="z-index: 99999;">
+    <div id="modal-banner" class="fixed inset-0 bg-black/40 hidden items-center justify-center p-4 modal-overlay-topmost">
         <div class="bg-white rounded-[20px] shadow-2xl w-full max-w-[760px] relative flex flex-col"
             onclick="event.stopPropagation()">
             <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
@@ -454,13 +307,13 @@ $currentSubsection = 'accesos_rapidos';
                 <div class="p-6 space-y-4">
                     <div>
                         <label class="block text-[12px] font-medium text-gray-700 mb-1 required">Nombre del acceso
-                            </label>
+                        </label>
                         <input type="text" id="access-name" placeholder="Ej: Portal de Transparencia" required
                             class="filter-control w-full px-3 py-2 text-[13px]" />
                     </div>
                     <div>
                         <label class="block text-[12px] font-medium text-gray-700 mb-1 required">URL de destino
-                            </label>
+                        </label>
                         <input type="url" id="access-link" placeholder="https://" required
                             class="filter-control w-full px-3 py-2 text-[13px]" />
                     </div>

@@ -17,14 +17,23 @@
     flex-wrap: wrap;
 }
 
-.bolsa-page__title h1 {
+.page__header h1 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
     margin: 0 0 6px;
     font-size: 2rem;
     font-weight: 800;
     color: #111827;
 }
 
-.bolsa-page__title p {
+.page__header h1 i {
+    color: #c90000;
+    font-size: 0.75em;
+}
+
+.page__header p {
     margin: 0;
     color: #6b7280;
     font-size: 0.98rem;
@@ -1284,45 +1293,8 @@
     color: #ffffff;
 }
 
-/* =========================
-   BREADCRUMB ADMIN
-========================= */
-
-.admin-breadcrumb {
-    width: fit-content;
-    min-height: 36px;
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 8px;
-    padding: 10px 10px 10px 0;
-    margin: 0 0 0px 0;
-    font-size: 15px;
-    line-height: 1;
-    color: #686868;
-}
-
-.admin-breadcrumb a {
-    color: #686868;
-    font-weight: 400;
-    text-decoration: none;
-    transition: color 0.2s ease;
-}
-
-.admin-breadcrumb a:hover {
-    color: #ED1925;
-}
-
-.admin-breadcrumb__separator {
-    color: #686868;
-    font-weight: 400;
-}
-
-.admin-breadcrumb__current {
-    color: #000000;
-    font-weight: 600;
-    font-size: 15px;
-}
+/* El breadcrumb (.admin-breadcrumb) ya se estiliza de forma centralizada
+   en assets/css/admin.css — no redefinir aquí. */
 
 #abrirNuevaOferta {
     border-radius: 8px !important;

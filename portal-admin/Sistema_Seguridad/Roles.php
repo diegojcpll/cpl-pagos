@@ -2,10 +2,6 @@
 
 // portal-admin/Sistema_Seguridad/Roles.php
 
-if (session_status() === PHP_SESSION_NONE) {
-    session_name('ADMIN_SESSION');
-    session_start();
-}
 require_once __DIR__ . '/../../config/basePath.php';
 require_once __DIR__ . '/../../api/auth.php';
 require_once __DIR__ . '/../../includes/public/components/render-components.php';
@@ -17,6 +13,7 @@ if (!hasPermission('gestion_cargos', 'view') && !hasPermission('gestion_usuarios
     exit;
 }
 
+$pageTitle = 'Gestión de Cargos';
 $currentSection = 'sistema';
 $currentSubsection = 'gestion_cargos';
 
@@ -26,133 +23,19 @@ $canDelete = hasPermission('gestion_cargos', 'delete');
 ?>
 <!DOCTYPE html>
 <html lang="es">
-<?php include __DIR__ . '/../partials/admin_head.php'; ?>
+<?php require_once __DIR__ . '/../partials/admin_head.php'; ?>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestión de cargos | Admin</title>
-    <link rel="stylesheet" href="../../assets/css/contenido.css">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: '#C90000',
-                        'primary-hover': '#A80000'
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-        body { font-family: 'Inter', sans-serif; }
-        .user-row:hover { background-color: #f9fafb; }
-        .admin-table thead tr { border-bottom: 1px solid #f3f4f6; background-color: #f9fafb; }
-        .admin-table th { color: #6b7280; font-weight: 500; font-size: 12px; }
-        .admin-page {
-            padding: 32px !important;
-        }
-        .modal-overlay {
-            position: fixed; inset: 0; background: rgba(0, 0, 0, 0.4);
-            backdrop-filter: blur(2px); display: none; align-items: center;
-            justify-content: center; z-index: 9999; padding: 1rem;
-        }
-        .modal-overlay.active { display: flex; }
-        .modal-card {
-            background: white; border-radius: 16px; width: 100%; max-width: 450px;
-            transform: scale(0.95); opacity: 0; transition: all 0.2s ease-out;
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
-        }
-        .modal-overlay.active .modal-card { transform: scale(1); opacity: 1; }
-
-        .role-chip {
-            display: inline-flex; align-items: center; gap: 5px; font-size: 11px;
-            font-weight: 500; padding: 2px 10px; border-radius: 999px;
-            background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd;
-        }
-        .pag-btn {
-            @apply flex items-center justify-center w-8 h-8 rounded-lg border border-gray-200 text-sm font-medium transition-all hover:bg-gray-50;
-        }
-        .pag-btn.active { @apply bg-[#C90000] text-white border-[#C90000] hover:bg-[#A80000]; }
-        .pag-btn.disabled { @apply opacity-40 cursor-not-allowed hover:bg-transparent; }
-
-        .toggle-check {
-            appearance: none;
-            -webkit-appearance: none;
-            width: 18px;
-            height: 18px;
-            border: 1.5px solid #D1D5DB;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: all 0.15s ease;
-            background: white;
-            flex-shrink: 0;
-            position: relative;
-        }
-
-        .toggle-check:hover { border-color: #C90000; }
-        .toggle-check:checked { background: #C90000; border-color: #C90000; }
-        .toggle-check:disabled { opacity: 0.4; cursor: not-allowed; }
-
-        /* ── TOAST NOTIFICATIONS ── */
-        #toast-container { position: fixed; top: 24px; right: 24px; z-index: 130000; display: flex; flex-direction: column; gap: 12px; pointer-events: none; }
-        .toast-custom { pointer-events: auto; min-width: 320px; max-width: 420px; border-radius: 16px; padding: 16px 20px; display: flex; align-items: center; gap: 16px; border: 2px solid transparent; background-color: #ffffff; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1); animation: slideInRight 0.3s ease forwards; }
-        .toast-custom.hiding { animation: slideOutRight 0.3s ease forwards; }
-        @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-        @keyframes slideOutRight { from { transform: translateX(0); opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
-        .toast-success { background-color: #f0fdf4; border-color: #4ade80; color: #22c55e; }
-        .toast-error { background-color: #fef2f2; border-color: #ff5a5f; color: #ff3b3f; }
-        .toast-warning { background-color: #fff7ed; border-color: #fdba74; color: #ea580c; }
-        .toast-content { display: flex; flex-direction: column; }
-        .toast-title { font-size: 18px; font-weight: 700; margin-bottom: 2px; }
-        .toast-message { font-size: 14px; font-weight: 500; }
-
-        /* TOAST DE CONFIRMACIÓN (Basado en usuarios.css) */
-        #confirm-overlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background-color: rgba(0, 0, 0, 0.4); backdrop-filter: blur(3px);
-            z-index: 140000; display: flex; justify-content: center; align-items: flex-start; padding-top: 60px;
-            opacity: 0; animation: fadeInOverlay 0.2s ease forwards;
-        }
-        #confirm-overlay.hiding { animation: fadeOutOverlay 0.2s ease forwards; }
-        @keyframes fadeInOverlay { from { opacity: 0; } to { opacity: 1; } }
-        @keyframes fadeOutOverlay { from { opacity: 1; } to { opacity: 0; } }
-
-        .toast-confirm-centered {
-            background-color: #fef2f2; border: 2px solid #ff5a5f; border-radius: 16px; color: #ff3b3f;
-            padding: 24px 20px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
-            min-width: 350px; max-width: 420px; transform: translateY(-30px);
-            animation: dropDownConfirm 0.3s ease forwards;
-        }
-        #confirm-overlay.hiding .toast-confirm-centered { animation: pullUpConfirm 0.2s ease forwards; }
-        @keyframes dropDownConfirm { from { transform: translateY(-30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-        @keyframes pullUpConfirm { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-30px); opacity: 0; } }
-
-        .toast-confirm-title { font-size: 20px; font-weight: 700; color: #ff3b3f; margin-bottom: 4px; display: block; }
-        .toast-confirm-msg { font-size: 14px; font-weight: 400; color: #ff3b3f; margin-bottom: 16px; display: block; }
-        .toast-confirm-buttons { display: flex; gap: 12px; justify-content: center; }
-        .btn-toast-cancel, .btn-toast-confirm { border: none; padding: 8px 20px; border-radius: 99px; font-size: 14px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: background-color 0.2s; }
-        .btn-toast-cancel { background-color: #8c939d; color: white; }
-        .btn-toast-cancel:hover { background-color: #717680; }
-        .btn-toast-confirm { background-color: #ff3b3f; color: white; }
-        .btn-toast-confirm:hover { background-color: #e02f33; }
-    </style>
-</head>
-
-<body class="bg-gray-50 min-h-screen">
-    <?php include __DIR__ . '/../partials/admin_topbar.php'; ?>
+<body class="roles-admin-page bg-gray-50 min-h-screen">
+    <?php require_once __DIR__ . '/../partials/admin_topbar.php'; ?>
     <div class="admin-layout" id="adminLayout">
-        <?php include __DIR__ . '/../partials/admin_sidebar.php'; ?>
+        <?php require_once __DIR__ . '/../partials/admin_sidebar.php'; ?>
         <section class="admin-content">
             <main class="admin-page">
                 <!-- Breadcrumb -->
                 <nav class="admin-breadcrumb" aria-label="Breadcrumb">
                     <a href="<?php echo BASE_PATH; ?>/portal-admin/dashboard.php">Dashboard</a>
                     <span class="admin-breadcrumb__separator">&gt;</span>
-                    <a href="#">Sistema</a>
+                    <span>Sistema</span>
                     <span class="admin-breadcrumb__separator">&gt;</span>
                     <span class="admin-breadcrumb__current">Gestión de cargos</span>
                 </nav>
@@ -161,7 +44,7 @@ $canDelete = hasPermission('gestion_cargos', 'delete');
                 <!-- ── Header ── -->
                 <div class="flex items-end justify-between mb-8">
                     <div class="flex flex-col gap-1">
-                        <h1 class="text-[32px] font-bold text-black">Gestión de cargos</h1>
+                        <h1 class="text-[32px] font-bold text-black flex items-center gap-3"><i class="fa-solid <?php echo htmlspecialchars($moduleIcon); ?> text-[0.8em] text-[#C90000]"></i> Gestión de cargos</h1>
                         <!-- Cuerpo de texto 14px 400 -->
                         <p class="text-body text-gray-500 mt-0.5">Administra los roles del sistema y asignaciones al personal.</p>
                     </div>
@@ -173,17 +56,22 @@ $canDelete = hasPermission('gestion_cargos', 'delete');
                         <div class="bg-white rounded-xl border border-gray-200 shadow-sm flex flex-col overflow-hidden">
                             <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50/30">
                                 <h3 class="font-semibold text-gray-800 text-sm">Lista de cargos</h3>
-                                <?php if($canCreate): ?>
-                                <button onclick="cargoAbrirModal()" class="w-8 h-8 flex items-center justify-center bg-[#C90000] text-white rounded-lg hover:bg-white hover:text-[#C90000] border border-[#C90000] transition-all">
-                                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M12 6v6m0 0v6m0-6h6m-6 0H6"/></svg>
-                                </button>
+                                <?php if ($canCreate): ?>
+                                    <button onclick="cargoAbrirModal()" class="w-8 h-8 flex items-center justify-center bg-[#C90000] text-white rounded-lg hover:bg-white hover:text-[#C90000] border border-[#C90000] transition-all">
+                                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                            <path d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                                        </svg>
+                                    </button>
                                 <?php endif; ?>
                             </div>
-                            
+
                             <div class="p-4 border-b border-gray-100">
                                 <div class="relative">
                                     <input type="text" id="cargo-search" oninput="cargoFiltrar()" placeholder="Buscar cargo..." class="w-full pl-9 pr-4 py-2 bg-white border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-[#C90000]/10 focus:border-[#C90000] outline-none transition-all">
-                                    <svg class="w-4 h-4 text-gray-400 absolute left-3 top-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" /></svg>
+                                    <svg class="w-4 h-4 text-gray-400 absolute left-3 top-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                        <circle cx="11" cy="11" r="8" />
+                                        <path d="M21 21l-4.35-4.35" />
+                                    </svg>
                                 </div>
                             </div>
 
@@ -208,7 +96,10 @@ $canDelete = hasPermission('gestion_cargos', 'delete');
                                 <div class="flex items-center gap-3">
                                     <div class="relative w-full md:w-96">
                                         <input type="text" id="user-search" oninput="userFiltrar()" placeholder="Buscar por nombre, apellidos, email o cargo..." class="w-full pl-9 pr-4 py-2 bg-white border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-[#C90000]/10 focus:border-[#C90000] outline-none transition-all">
-                                        <svg class="w-4 h-4 text-gray-400 absolute left-3 top-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" /></svg>
+                                        <svg class="w-4 h-4 text-gray-400 absolute left-3 top-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                            <circle cx="11" cy="11" r="8" />
+                                            <path d="M21 21l-4.35-4.35" />
+                                        </svg>
                                     </div>
                                 </div>
                             </div>
@@ -248,7 +139,9 @@ $canDelete = hasPermission('gestion_cargos', 'delete');
                     <p class="text-sm text-gray-400 mt-0.5">Define los detalles del rol institucional</p>
                 </div>
                 <button onclick="cargoCerrarModal()" class="text-gray-400 hover:text-gray-600 transition-colors">
-                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M6 18L18 6M6 6l12 12" /></svg>
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path d="M6 18L18 6M6 6l12 12" />
+                    </svg>
                 </button>
             </div>
             <form onsubmit="cargoGuardar(event)" class="p-6 space-y-4">
@@ -278,10 +171,12 @@ $canDelete = hasPermission('gestion_cargos', 'delete');
                     <p class="text-sm text-gray-400 mt-0.5" id="asig-subtitle">Usuario: <span class="font-bold text-[#C90000]" id="asig-user-name">...</span></p>
                 </div>
                 <button onclick="asigCerrarModal()" class="text-gray-400 hover:text-gray-600 transition-colors">
-                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M6 18L18 6M6 6l12 12" /></svg>
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path d="M6 18L18 6M6 6l12 12" />
+                    </svg>
                 </button>
             </div>
-            
+
             <div class="p-6 max-h-[50vh] overflow-y-auto custom-scrollbar border-b border-gray-50" id="asig-cargo-grid">
                 <!-- Checklist de cargos dinámico -->
             </div>
@@ -308,10 +203,10 @@ $canDelete = hasPermission('gestion_cargos', 'delete');
         let userCurrentPage = 1;
         const cargoItemsPerPage = 8;
         const userItemsPerPage = 10;
-        
+
         let filteredCargos = [];
         let filteredUsers = [];
-        
+
         let currentEditingUserId = null;
 
         const canEdit = <?php echo json_encode($canEdit); ?>;
@@ -328,13 +223,15 @@ $canDelete = hasPermission('gestion_cargos', 'delete');
                     fetch('../../api/cargos.php?action=listar').then(r => r.json()),
                     fetch('../../api/usuarios.php?action=listar').then(r => r.json())
                 ]);
-                
+
                 if (cRes.success) allCargos = cRes.data;
                 if (uRes.success) allUsers = uRes.data;
-                
+
                 cargoFiltrar();
                 userFiltrar();
-            } catch (err) { console.error("Error al cargar datos", err); }
+            } catch (err) {
+                console.error("Error al cargar datos", err);
+            }
         }
 
         function cargoFiltrar() {
@@ -374,14 +271,14 @@ $canDelete = hasPermission('gestion_cargos', 'delete');
                     </div>
                 </div>
             `).join('');
-            
+
             renderCargoPagination(filteredCargos.length);
         }
 
         function renderCargoPagination(total) {
             const container = document.getElementById('cargo-pagination');
             const totalPages = Math.ceil(total / cargoItemsPerPage);
-            
+
             container.innerHTML = `
                 <span class="text-xs text-gray-400 font-medium">${Math.min(total, (cargoCurrentPage-1)*cargoItemsPerPage + 1)} - ${Math.min(total, cargoCurrentPage*cargoItemsPerPage)} de ${total}</span>
                 <div class="flex items-center gap-2">
@@ -396,7 +293,10 @@ $canDelete = hasPermission('gestion_cargos', 'delete');
             `;
         }
 
-        function cargoGoToPage(p) { cargoCurrentPage = p; renderCargos(); }
+        function cargoGoToPage(p) {
+            cargoCurrentPage = p;
+            renderCargos();
+        }
 
         function userFiltrar() {
             const search = document.getElementById('user-search').value.toLowerCase().trim();
@@ -439,7 +339,7 @@ $canDelete = hasPermission('gestion_cargos', 'delete');
                     <td class="px-6 py-4">
                         <div class="flex flex-wrap gap-1.5">
                             ${(u.rol || 'Sin cargo').split(',').slice(0,2).map(r => `<span class="role-chip">${r.trim()}</span>`).join('')}
-                            ${(u.rol || '').split(',').length > 2 ? `<span style="font-size:10px;color:#9ca3af">+${(u.rol || '').split(',').length - 2}</span>` : ''}
+                            ${(u.rol || '').split(',').length > 2 ? `<span class="role-chip-more">+${(u.rol || '').split(',').length - 2}</span>` : ''}
                         </div>
                     </td>
                     <td class="px-6 py-4 text-center">
@@ -452,7 +352,7 @@ $canDelete = hasPermission('gestion_cargos', 'delete');
                     </td>
                 </tr>
             `).join('');
-            
+
             renderUserPagination(filteredUsers.length);
         }
 
@@ -472,7 +372,11 @@ $canDelete = hasPermission('gestion_cargos', 'delete');
                 </div>
             `;
         }
-        function userGoToPage(p) { userCurrentPage = p; renderUsers(); }
+
+        function userGoToPage(p) {
+            userCurrentPage = p;
+            renderUsers();
+        }
 
         function generateCargoAbreviatura(text) {
             if (!text || !text.trim()) return '';
@@ -505,7 +409,10 @@ $canDelete = hasPermission('gestion_cargos', 'delete');
             }
             document.getElementById('modal-cargo').classList.add('active');
         }
-        function cargoCerrarModal() { document.getElementById('modal-cargo').classList.remove('active'); }
+
+        function cargoCerrarModal() {
+            document.getElementById('modal-cargo').classList.remove('active');
+        }
 
         async function cargoGuardar(e) {
             e.preventDefault();
@@ -513,24 +420,56 @@ $canDelete = hasPermission('gestion_cargos', 'delete');
             const originalText = btn.innerHTML;
             btn.disabled = true;
             btn.innerHTML = 'Procesando...';
-            
+
             const id = document.getElementById('cargo-id').value;
-            const data = { id: id, nombre: document.getElementById('inp-cargo-nombre').value, abreviatura: document.getElementById('inp-cargo-siglas').value, estado: 1 };
+            const data = {
+                id: id,
+                nombre: document.getElementById('inp-cargo-nombre').value,
+                abreviatura: document.getElementById('inp-cargo-siglas').value,
+                estado: 1
+            };
             try {
-                const res = await fetch(`../../api/cargos.php?action=${id ? 'editar' : 'crear'}`, { method: 'POST', body: JSON.stringify(data), headers: {'Content-Type': 'application/json'} });
+                const res = await fetch(`../../api/cargos.php?action=${id ? 'editar' : 'crear'}`, {
+                    method: 'POST',
+                    body: JSON.stringify(data),
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
                 const json = await res.json();
-                if (json.success) { showCustomToast('success', '¡Éxito!', json.message); cargoCerrarModal(); cargarDatos(); } else showCustomToast('error', '¡Error!', json.message);
-            } catch (err) { showCustomToast('error', '¡Error!', 'Conexión fallida'); }
-            finally { btn.disabled = false; btn.innerHTML = originalText; }
+                if (json.success) {
+                    showCustomToast('success', '¡Éxito!', json.message);
+                    cargoCerrarModal();
+                    cargarDatos();
+                } else showCustomToast('error', '¡Error!', json.message);
+            } catch (err) {
+                showCustomToast('error', '¡Error!', 'Conexión fallida');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }
         }
 
         async function cargoEliminar(id) {
             showConfirmAction('¿Estás seguro de eliminar este cargo? Esta acción no se puede deshacer.', async () => {
                 try {
-                    const r = await fetch('../../api/cargos.php?action=eliminar', { method: 'POST', body: JSON.stringify({id}), headers: {'Content-Type': 'application/json'} });
+                    const r = await fetch('../../api/cargos.php?action=eliminar', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                            id
+                        }),
+                        headers: {
+                            'Content-Type': 'application/json'
+                        }
+                    });
                     const json = await r.json();
-                    if (json.success) { showCustomToast('success', '¡Eliminado!', json.message); cargarDatos(); } else showCustomToast('error', '¡Error!', json.message);
-                } catch (e) { showCustomToast('error', '¡Error!', 'Conexión fallida'); }
+                    if (json.success) {
+                        showCustomToast('success', '¡Eliminado!', json.message);
+                        cargarDatos();
+                    } else showCustomToast('error', '¡Error!', json.message);
+                } catch (e) {
+                    showCustomToast('error', '¡Error!', 'Conexión fallida');
+                }
             });
         }
 
@@ -557,7 +496,9 @@ $canDelete = hasPermission('gestion_cargos', 'delete');
                 </div>`;
         }
 
-        function asigCerrarModal() { document.getElementById('modal-asignacion').classList.remove('active'); }
+        function asigCerrarModal() {
+            document.getElementById('modal-asignacion').classList.remove('active');
+        }
 
         async function asigConfirmar() {
             const btn = document.querySelector('#modal-asignacion button[onclick="asigConfirmar()"]');
@@ -567,7 +508,16 @@ $canDelete = hasPermission('gestion_cargos', 'delete');
 
             const selected = Array.from(document.querySelectorAll('input[name="asig-check"]:checked')).map(i => i.value);
             try {
-                const res = await fetch('../../api/cargos.php?action=sincronizar_roles_usuario', { method: 'POST', body: JSON.stringify({usu_id: currentEditingUserId, cargos: selected}), headers: {'Content-Type': 'application/json'} });
+                const res = await fetch('../../api/cargos.php?action=sincronizar_roles_usuario', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        usu_id: currentEditingUserId,
+                        cargos: selected
+                    }),
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
                 const json = await res.json();
                 if (json.success) {
                     if (currentEditingUserId === currentSessionUserId) {
@@ -582,8 +532,12 @@ $canDelete = hasPermission('gestion_cargos', 'delete');
                 } else {
                     showCustomToast('error', '¡Error!', json.message);
                 }
-            } catch (e) { showCustomToast('error', '¡Error!', 'Conexión fallida'); }
-            finally { btn.disabled = false; btn.innerHTML = originalText; }
+            } catch (e) {
+                showCustomToast('error', '¡Error!', 'Conexión fallida');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }
         }
 
         /* Confirm Toast Helper */
@@ -595,11 +549,11 @@ $canDelete = hasPermission('gestion_cargos', 'delete');
             box.className = 'toast-confirm-centered';
 
             box.innerHTML = `
-                <div style="display:flex; align-items:center; gap: 20px; width: 100%;">
-                    <div style="flex-shrink:0;">
+                <div class="confirm-toast-row">
+                    <div class="toast-icon-wrap">
                         <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#ff3b3f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
                     </div>
-                    <div class="toast-content" style="flex:1;">
+                    <div class="toast-content">
                         <span class="toast-confirm-title">¡Cuidado!</span>
                         <span class="toast-confirm-msg">${message}</span>
                         <div class="toast-confirm-buttons">
@@ -632,17 +586,32 @@ $canDelete = hasPermission('gestion_cargos', 'delete');
         }
 
         /* Toast Helpers */
-        function getToastContainer() { let container = document.getElementById('toast-container'); if (!container) { container = document.createElement('div'); container.id = 'toast-container'; document.body.appendChild(container); } return container; }
+        function getToastContainer() {
+            let container = document.getElementById('toast-container');
+            if (!container) {
+                container = document.createElement('div');
+                container.id = 'toast-container';
+                document.body.appendChild(container);
+            }
+            return container;
+        }
+
         function showCustomToast(type, title, message) {
-            const container = getToastContainer(); const toast = document.createElement('div'); toast.className = `toast-custom toast-${type}`;
+            const container = getToastContainer();
+            const toast = document.createElement('div');
+            toast.className = `toast-custom toast-${type}`;
             let iconHtml = '';
             if (type === 'success') iconHtml = `<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 5.09 19.5 4.5 21 8.8 18.5 12 21 15.2 19.5 19.5 15.09 18.91 12 22 8.91 18.91 4.5 19.5 3 15.2 5.5 12 3 8.8 4.5 4.5 8.91 5.09"></polygon><polyline points="9 12 11 14 15 10"></polyline></svg>`;
             else if (type === 'warning') iconHtml = `<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#ea580c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>`;
             else iconHtml = `<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#ff3b3f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>`;
-            toast.innerHTML = `<div style="flex-shrink:0;">${iconHtml}</div><div class="toast-content"><span class="toast-title">${title}</span><span class="toast-message">${message}</span></div>`;
+            toast.innerHTML = `<div class="toast-icon-wrap">${iconHtml}</div><div class="toast-content"><span class="toast-title">${title}</span><span class="toast-message">${message}</span></div>`;
             container.appendChild(toast);
-            setTimeout(() => { toast.classList.add('hiding'); toast.addEventListener('animationend', () => toast.remove()); }, 3500);
+            setTimeout(() => {
+                toast.classList.add('hiding');
+                toast.addEventListener('animationend', () => toast.remove());
+            }, 3500);
         }
     </script>
 </body>
+
 </html>

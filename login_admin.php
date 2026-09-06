@@ -16,6 +16,15 @@ if (isset($_GET['cancel'])) {
     exit;
 }
 
+/*
+|--------------------------------------------------------------------------
+| Página inicial posterior al acceso
+|--------------------------------------------------------------------------
+*/
+
+$adminStartRoute =
+    BASE_PATH . '/portal-admin/inicio.php';
+
 $errorMessage = '';
 
 if (isset($_GET['error']) && $_GET['error'] === 'no_permissions') {
@@ -25,7 +34,7 @@ if (isset($_GET['error']) && $_GET['error'] === 'no_permissions') {
 if (isLoggedIn()) {
     $targetRoute = getFirstAccessibleAdminRoute();
     if ($targetRoute !== null) {
-        header('Location: ' . $targetRoute);
+        header('Location: ' . $adminStartRoute);
         exit;
     } else {
         authLogout();
@@ -47,7 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (is_array($res) && $res['status'] === 'success') {
                 $targetRoute = getFirstAccessibleAdminRoute();
                 if ($targetRoute !== null) {
-                    header('Location: ' . $targetRoute);
+                    header('Location: ' . $adminStartRoute);
                     exit;
                 } else {
                     authLogout();
@@ -73,7 +82,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($res === true || (is_array($res) && $res['status'] === 'success')) {
                 $targetRoute = getFirstAccessibleAdminRoute();
                 if ($targetRoute !== null) {
-                    header('Location: ' . $targetRoute);
+                    header('Location: ' . $adminStartRoute);
                     exit;
                 } else {
                     authLogout();
@@ -93,6 +102,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 ?>
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -100,19 +110,94 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link rel="stylesheet" href="<?php echo BASE_PATH; ?>/assets/css/global.css">
     <link rel="stylesheet" href="<?php echo BASE_PATH; ?>/assets/css/admin.css">
     <style>
-        body { background: #F3F4F6; color: #111827; font-family: 'Inter', sans-serif; }
-        .login-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 32px; }
-        .login-card { width: 100%; max-width: 420px; background: #FFFFFF; border-radius: 24px; box-shadow: 0 20px 60px rgba(15, 23, 42, 0.12); border: 1px solid #E5E7EB; padding: 32px; }
-        .form-group { margin-bottom: 18px; }
-        .form-group label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 600; color: #334155; }
-        .form-group input { width: 100%; padding: 12px 14px; border: 1px solid #CBD5E1; border-radius: 12px; font-size: 15px; }
-        .form-group input:focus { outline: none; border-color: #2563EB; box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12); }
-        .btn-submit { width: 100%; padding: 14px; background: #D60000; border: 1px solid #D60000; color: #FFFFFF; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; box-sizing: border-box; margin-top: 10px;}
-        .btn-submit:hover { background: #FFFFFF; color: #D60000; border-color: #D60000; }
-        .alert { margin-bottom: 18px; padding: 14px 16px; border-radius: 12px; background: #FEE2E2; color: #991B1B; border: 1px solid #FECACA; }
-        .login-footer { margin-top: 24px; font-size: 13px; color: #64748B; text-align: center; }
+        body {
+            background: #F3F4F6;
+            color: #111827;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .login-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 32px;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            background: #FFFFFF;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(15, 23, 42, 0.12);
+            border: 1px solid #E5E7EB;
+            padding: 32px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #CBD5E1;
+            border-radius: 12px;
+            font-size: 15px;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #2563EB;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            background: #D60000;
+            border: 1px solid #D60000;
+            color: #FFFFFF;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            box-sizing: border-box;
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            background: #FFFFFF;
+            color: #D60000;
+            border-color: #D60000;
+        }
+
+        .alert {
+            margin-bottom: 18px;
+            padding: 14px 16px;
+            border-radius: 12px;
+            background: #FEE2E2;
+            color: #991B1B;
+            border: 1px solid #FECACA;
+        }
+
+        .login-footer {
+            margin-top: 24px;
+            font-size: 13px;
+            color: #64748B;
+            text-align: center;
+        }
     </style>
 </head>
+
 <body>
     <div class="login-page">
         <div class="login-card">
@@ -205,4 +290,5 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
     </div>
 </body>
+
 </html>

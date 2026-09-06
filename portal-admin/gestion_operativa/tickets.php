@@ -89,18 +89,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
-    $nuevoEstado = match ($accion) {
-        'aceptar' => 'Aceptado',
-        'observar' => 'Observado',
-        'rechazar' => 'Rechazado',
-        'derivar' => 'Derivado',
-        default => ''
-    };
+    $accionesPermitidas = [
+        'aceptar' => ['Aceptado', $canAcceptTickets, 'aceptar'],
+        'observar' => ['Observado', $canObserveTickets, 'observar'],
+        'rechazar' => ['Rechazado', $canRejectTickets, 'rechazar'],
+        'derivar' => ['Derivado', $canDeriveTickets, 'derivar'],
+    ];
 
-    if ($id > 0 && $nuevoEstado !== '') {
-        $stmt = $db->prepare("UPDATE ticket_soporte SET tic_estado = ? WHERE tic_id = ?");
-        $stmt->bind_param('si', $nuevoEstado, $id);
-        $stmt->execute();
+    if (isset($accionesPermitidas[$accion])) {
+        [$nuevoEstado, $tienePermiso, $nombreAccion] = $accionesPermitidas[$accion];
+
+        if (!$tienePermiso) {
+            http_response_code(403);
+            die("No tienes permiso para {$nombreAccion} tickets.");
+        }
+
+        if ($id > 0) {
+            $stmt = $db->prepare("UPDATE ticket_soporte SET tic_estado = ? WHERE tic_id = ?");
+            $stmt->bind_param('si', $nuevoEstado, $id);
+            $stmt->execute();
+        }
     }
 
     header('Location: ' . $_SERVER['PHP_SELF']);
@@ -156,17 +164,15 @@ foreach ($tickets as $ticket) {
 <!DOCTYPE html>
 <html lang="es">
 
-<?php include __DIR__ . '/../partials/admin_head.php'; ?>
-
-<link rel="stylesheet" href="<?= e($basePath) ?>/assets/css/tickets.css?v=<?= time() ?>">
+<?php require_once __DIR__ . '/../partials/admin_head.php'; ?>
 
 <body>
 
-<?php include __DIR__ . '/../partials/admin_topbar.php'; ?>
+<?php require_once __DIR__ . '/../partials/admin_topbar.php'; ?>
 
 <div class="admin-layout" id="adminLayout">
 
-    <?php include __DIR__ . '/../partials/admin_sidebar.php'; ?>
+    <?php require_once __DIR__ . '/../partials/admin_sidebar.php'; ?>
 
     <section class="admin-content">
         <main class="admin-page tickets-page">
@@ -174,14 +180,17 @@ foreach ($tickets as $ticket) {
             <nav class="admin-breadcrumb" aria-label="Breadcrumb">
                 <a href="<?= e($basePath) ?>/portal-admin/dashboard.php">Dashboard</a>
                 <span class="admin-breadcrumb__separator">&gt;</span>
-                <a href="#">Gestión Operativa</a>
+                <span>Gestión Operativa</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span class="admin-breadcrumb__current">Tickets</span>
             </nav>
 
             <header class="page__header">
                 <div>
-                    <h1>Administración de Tickets</h1>
+                    <h1>
+                        <i class="fa-solid <?= e($moduleIcon) ?>" aria-hidden="true"></i>
+                        Administración de Tickets
+                    </h1>
                     <p>Gestiona las solicitudes de soporte técnico registradas en el sistema.</p>
                 </div>
             </header>
@@ -226,27 +235,6 @@ foreach ($tickets as $ticket) {
                         <span>Observados</span>
                     </div>
                 </button>
-                <!-- 
-                <button type="button" class="ticket-stat-card" data-estado="Derivado">
-                    <div class="ticket-stat-card__icon ticket-stat-card__icon--derivado">
-                        <i class="fa-solid fa-share"></i>
-                    </div>
-                    <div>
-                        <strong><?= $totalDerivados ?></strong>
-                        <span>Derivados</span>
-                    </div>
-                </button>
-
-                <button type="button" class="ticket-stat-card" data-estado="Rechazado">
-                    <div class="ticket-stat-card__icon ticket-stat-card__icon--rechazado">
-                        <i class="fa-solid fa-ban"></i>
-                    </div>
-                    <div>
-                        <strong><?= $totalRechazados ?></strong>
-                        <span>Rechazados</span>
-                    </div>
-                </button>
-                 -->
             </section>
 
             <section class="admin-panel tickets-filters-panel">
@@ -414,11 +402,11 @@ foreach ($tickets as $ticket) {
                                                 <?php endif; ?>
 
                                                 <?php if ($canDeleteTickets): ?>
-                                                <button type="button" style="color: #dc2626;"
+                                                <button type="button" class="text-danger-tk"
                                                     data-id="<?= $id ?>"
                                                     data-codigo="<?= e($codigo) ?>"
                                                     onclick="confirmarEliminarTicketBtn(this)">
-                                                    <i class="fa-solid fa-trash-can" style="color: #dc2626;"></i>
+                                                    <i class="fa-solid fa-trash-can text-danger-tk"></i>
                                                     Eliminar
                                                 </button>
                                                 <?php endif; ?>
@@ -503,7 +491,7 @@ foreach ($tickets as $ticket) {
             </div>
 
             <div class="modal__body">
-                <div class="form-field" id="campoAreaDestino" style="display:none;">
+                <div class="form-field field-hidden" id="campoAreaDestino">
                     <label for="areaDestino">Área destino</label>
                     <select name="area_destino" id="areaDestino">
                         <option value="">Seleccione un área</option>
@@ -543,7 +531,7 @@ foreach ($tickets as $ticket) {
 
             <div class="modal__header">
                 <div>
-                    <h2 style="color: #dc2626;">Eliminar Ticket</h2>
+                    <h2 class="text-danger-tk">Eliminar Ticket</h2>
                     <p>Confirma la eliminación permanente de este ticket.</p>
                 </div>
                 <button type="button" class="modal__close" onclick="cerrarModalEliminarTicket()">
@@ -552,12 +540,12 @@ foreach ($tickets as $ticket) {
             </div>
 
             <div class="modal__body">
-                <div style="background-color: #fef2f2; border: 1px solid #fca5a5; border-radius: 12px; padding: 16px; display: flex; gap: 12px; align-items: flex-start;">
-                    <i class="fa-solid fa-triangle-exclamation" style="color: #dc2626; font-size: 20px; margin-top: 2px;"></i>
-                    <div style="font-size: 14px; color: #374151; line-height: 1.5;">
+                <div class="alert-box-danger">
+                    <i class="fa-solid fa-triangle-exclamation alert-box-danger__icon"></i>
+                    <div class="alert-box-danger__text">
                         ¿Estás seguro de que deseas eliminar el ticket <strong id="eliminarCodigoTicket"></strong>?
                         <br><br>
-                        <span style="color: #dc2626; font-weight: 600; font-size: 13px;">Esta acción eliminará permanentemente el registro del ticket y cualquier archivo adjunto del servidor.</span>
+                        <span class="alert-box-danger__emphasis">Esta acción eliminará permanentemente el registro del ticket y cualquier archivo adjunto del servidor.</span>
                     </div>
                 </div>
             </div>
@@ -566,7 +554,7 @@ foreach ($tickets as $ticket) {
                 <button type="button" class="btn btn-secondary-outline" onclick="cerrarModalEliminarTicket()">
                     Cancelar
                 </button>
-                <button type="submit" class="btn btn-danger" style="background-color: #dc2626; color: #ffffff; border-color: #dc2626;">
+                <button type="submit" class="btn btn-danger btn-danger-solid">
                     <i class="fa-solid fa-trash-can"></i> Sí, eliminar
                 </button>
             </div>
@@ -593,8 +581,8 @@ foreach ($tickets as $ticket) {
     ) ?>;
 </script>
 
-<script src="<?= e($basePath) ?>/assets/js/tickets.js?v=<?= time() ?>"></script>
-<script src="<?= e($basePath) ?>/assets/js/admin-menu.js?v=<?= time() ?>"></script>
+<script src="<?= e($basePath) ?>/assets/js/tickets.js?v=<?= filemtime(__DIR__ . '/../../assets/js/tickets.js') ?>"></script>
+<script src="<?= e($basePath) ?>/assets/js/admin-menu.js"></script>
 
 </body>
 </html>

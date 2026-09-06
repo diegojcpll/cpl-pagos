@@ -562,3 +562,226 @@ body {
         min-height: 64px;
     }
 }
+/* =========================================================
+   Trasladado desde el <style> embebido en Usuarios.php
+   (ver AUDITORIA_INTRANET.md)
+   ========================================================= */
+
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        :root {
+            --usuarios-black: #000000;
+            --usuarios-gray: #686868;
+            --usuarios-primary: #C90000;
+            --usuarios-primary-hover: #A80000;
+            --usuarios-secondary: #8E8E93;
+            --usuarios-secondary-hover: #565659;
+            --usuarios-danger: #ED1925;
+            --usuarios-danger-hover: #B92A2D;
+
+            /* Chips de estado */
+            --chip-active: #DCFCE7;
+            --chip-active-text: #15803D;
+            --chip-inactive: #E5E7EB;
+            --chip-inactive-text: #374151;
+            --chip-error: #FEE2E2;
+            --chip-error-text: #DC2626;
+        }
+
+        .text-body {
+            font-size: 14px;
+            font-weight: 400;
+        }
+
+        .text-small {
+            font-size: 12px;
+            font-weight: 400;
+        }
+
+        .required::after {
+            content: " *";
+            color: var(--usuarios-danger);
+            font-weight: 700;
+            margin-left: 2px;
+        }
+
+        .usuarios-filter-control {
+            height: 44px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            background-color: #ffffff;
+            font-size: 13px;
+            color: #374151;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .usuarios-filter-control::placeholder {
+            color: #9ca3af;
+        }
+
+        .usuarios-filter-control:focus {
+            border-color: #C90000;
+            box-shadow: 0 0 0 2px rgba(201, 0, 0, 0.2);
+        }
+
+        .usuarios-filter-select {
+            appearance: auto;
+        }
+
+        .usuarios-pagination {
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-top: 1px solid #f3f4f6;
+            background: #ffffff;
+        }
+
+        .usuarios-pagination__text {
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .usuarios-pagination__actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .usuarios-pagination__btn {
+            min-height: 34px;
+            padding: 7px 14px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: #ffffff;
+            color: #4b5563;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .usuarios-pagination__btn:hover {
+            background: #f9fafb;
+            color: #111827;
+        }
+
+        .usuarios-pagination__btn--active {
+            background: #f9fafb;
+            color: #111827;
+            font-weight: 700;
+        }
+
+        .usuarios-pagination__btn--disabled,
+        .usuarios-pagination__btn:disabled {
+            color: #cbd5e1;
+            background: #ffffff;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        /* icono svg*/
+        /* Select principal con ícono SVG */
+        .select-principal,
+        select.select-principal,
+        .input-principal.select-principal {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+
+            width: 100%;
+            height: 40px;
+            padding-right: 38px !important;
+
+            background-color: #ffffff;
+            background-image: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M6 9L12 15L18 9' stroke='%236B7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 16px 16px;
+
+            cursor: pointer;
+        }
+
+        /* Quita flecha nativa en IE/Edge antiguo */
+        .select-principal::-ms-expand,
+        select.select-principal::-ms-expand {
+            display: none;
+        }
+
+        /* Focus rojo del estándar */
+        .select-principal:focus,
+        select.select-principal:focus,
+        .input-principal.select-principal:focus {
+            border-color: #C90000 !important;
+            box-shadow: 0 0 0 2px rgba(201, 0, 0, 0.2) !important;
+            outline: none;
+        }
+
+        .usuario-rol-select {
+            width: 100%;
+            height: 40px;
+            padding: 0 12px;
+            border: 2px solid #D1D5DB;
+            border-radius: 8px;
+            background: #FFFFFF;
+            color: #374151;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .usuario-rol-select:focus {
+            border-color: #C90000;
+            /* box-shadow: 0 0 0 2px rgba(201, 0, 0, 0.2);*/
+        }
+
+        .suspension-duration-btn {
+            width: 100%;
+            height: 40px;
+            padding: 0 12px;
+            border: 1px solid #D1D5DB;
+            border-radius: 8px;
+            background: #FFFFFF;
+            color: #374151;
+            font-size: 13px;
+            font-weight: 500;
+            text-align: center;
+            cursor: pointer;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .suspension-duration-btn:hover {
+            background: #F9FAFB;
+            border-color: #C90000;
+            color: #C90000;
+        }
+
+        .suspension-duration-btn:focus {
+            border-color: #C90000;
+            box-shadow: 0 0 0 2px rgba(201, 0, 0, 0.2);
+        }
+
+        .suspension-duration-btn.active {
+            border-color: #C90000;
+            background: #FFF5F5;
+            color: #C90000;
+            font-weight: 700;
+        }
+
+/* =========================================================
+   LIMPIEZA DE ESTILOS INLINE (ver AUDITORIA_INTRANET.md)
+   ========================================================= */
+
+.usuarios-table-header-row {
+    height: 52px;
+}
+
+.usuarios-modal-topmost {
+    z-index: 99999;
+}
+
+.usuarios-modal-scroll {
+    max-height: calc(90vh - 120px);
+}

@@ -46,12 +46,6 @@
     box-sizing: border-box;
 }
 
-body {
-    font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    background: var(--agenda-bg);
-    color: var(--agenda-text);
-}
-
 .admin-page.page {
     display: flex;
     flex-direction: column;
@@ -74,9 +68,19 @@ body {
    ========================================================= */
 
 .page__header h1 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
     margin: 0;
     font-size: 2rem;
+    font-weight: 700;
     color: #111111;
+}
+
+.page__header h1 i {
+    color: var(--agenda-primary);
+    font-size: 0.75em;
 }
 
 .calendar-panel__header h2,
@@ -114,45 +118,9 @@ body {
     line-height: 1.4;
 }
 
-/* =========================
-   BREADCRUMB ADMIN
-========================= */
-
-.admin-breadcrumb {
-    width: fit-content;
-    min-height: 36px;
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 8px;
-    padding: 10px 10px 10px 0;
-    margin: 0;
-    font-size: 15px;
-    line-height: 1;
-    color: #686868;
-}
-
-.admin-breadcrumb a {
-    color: #686868;
-    font-weight: 400;
-    text-decoration: none;
-    transition: color 0.2s ease;
-}
-
-.admin-breadcrumb a:hover {
-    color: #ED1925;
-}
-
-.admin-breadcrumb__separator {
-    color: #686868;
-    font-weight: 400;
-}
-
-.admin-breadcrumb__current {
-    color: #000000;
-    font-weight: 600;
-    font-size: 15px;
-}
+/* El breadcrumb (.admin-breadcrumb) ya se estiliza de forma centralizada
+   en assets/css/admin.css — no redefinir aquí para evitar que se
+   desincronice de los colores institucionales usados en el resto del panel. */
 
 /* =========================================================
    HEADER
@@ -1783,7 +1751,6 @@ body {
 
 #modalFecha .modal__header h2 {
     margin: 0;
-    font-family: Inter, sans-serif;
     font-size: 28px;
     font-weight: 700;
     line-height: 1.1;
@@ -1892,7 +1859,6 @@ body {
 
 #modalFecha .detail-card__title h3 {
     margin: 0;
-    font-family: Inter, sans-serif;
     font-size: 20px;
     font-weight: 600;
     line-height: 1.2;

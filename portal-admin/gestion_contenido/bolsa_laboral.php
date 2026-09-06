@@ -12,8 +12,8 @@ require_once dirname(__DIR__, 2) . '/api/auth.php';
 require_once dirname(__DIR__, 2) . '/includes/public/components/render-components.php';
 requireLogin('/login_admin.php');
 $pageTitle = 'Bolsa Laboral';
-$currentSection = 'bolsa_laboral';
-$currentSubsection = '';
+$currentSection = 'contenido';
+$currentSubsection = 'bolsa_laboral';
 
 // Permisos
 $canViewOferta = hasPermission('bolsa_laboral', 'view');
@@ -33,20 +33,6 @@ $projectRoot = dirname(__DIR__, 2);
 $tiposPermitidos = ['Tiempo Completo', 'Medio Tiempo', 'Prácticas', 'Freelance', 'Temporal'];
 $estadosPermitidos = ['Activa', 'Inactiva', 'Cerrada'];
 
-function redireccionarMismaPagina(): void
-{
-    header('Location: ' . strtok($_SERVER['REQUEST_URI'], '?'));
-    exit;
-}
-
-function setFlash(string $tipo, string $mensaje): void
-{
-    $_SESSION['flash_bolsa'] = [
-        'tipo' => $tipo,
-        'mensaje' => $mensaje,
-    ];
-}
-
 function getFlash(): ?array
 {
     if (!isset($_SESSION['flash_bolsa'])) {
@@ -64,94 +50,6 @@ function limpiarTexto(?string $texto): string
     return trim((string) $texto);
 }
 
-function normalizarListaJson(?string $json): array
-{
-    $lista = json_decode((string) $json, true);
-
-    if (!is_array($lista)) {
-        return [];
-    }
-
-    $resultado = [];
-    $vistos = [];
-
-    foreach ($lista as $item) {
-        $valor = trim((string) $item);
-
-        if ($valor === '') {
-            continue;
-        }
-
-        $clave = mb_strtolower($valor, 'UTF-8');
-
-        if (isset($vistos[$clave])) {
-            continue;
-        }
-
-        $vistos[$clave] = true;
-        $resultado[] = $valor;
-    }
-
-    return $resultado;
-}
-
-function subirLogo(string $inputName, string $projectRoot): ?string
-{
-    if (
-        !isset($_FILES[$inputName]) ||
-        !is_array($_FILES[$inputName]) ||
-        $_FILES[$inputName]['error'] === UPLOAD_ERR_NO_FILE
-    ) {
-        return null;
-    }
-
-    $archivo = $_FILES[$inputName];
-
-    if ($archivo['error'] !== UPLOAD_ERR_OK) {
-        throw new RuntimeException('No se pudo subir el logo.');
-    }
-
-    if ($archivo['size'] > 2 * 1024 * 1024) {
-        throw new RuntimeException('El logo supera el tamaño máximo de 2MB.');
-    }
-
-    $extension = strtolower(pathinfo($archivo['name'], PATHINFO_EXTENSION));
-    $extensionesPermitidas = ['jpg', 'jpeg', 'png', 'webp'];
-
-    if (!in_array($extension, $extensionesPermitidas, true)) {
-        throw new RuntimeException('Formato de logo no permitido. Usa JPG, PNG o WEBP.');
-    }
-
-    $directorio = $projectRoot . '/assets/uploads/bolsa_laboral';
-
-    if (!is_dir($directorio)) {
-        mkdir($directorio, 0777, true);
-    }
-
-    $nombre = 'oferta_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $extension;
-    $rutaCompleta = $directorio . '/' . $nombre;
-
-    if (!move_uploaded_file($archivo['tmp_name'], $rutaCompleta)) {
-        throw new RuntimeException('No se pudo guardar el logo en el servidor.');
-    }
-
-    return 'assets/uploads/bolsa_laboral/' . $nombre;
-}
-
-function eliminarLogoSiExiste(?string $rutaRelativa, string $projectRoot): void
-{
-    if (!$rutaRelativa) {
-        return;
-    }
-
-    $rutaRelativa = ltrim($rutaRelativa, '/');
-    $rutaCompleta = $projectRoot . '/' . $rutaRelativa;
-
-    if (is_file($rutaCompleta)) {
-        @unlink($rutaCompleta);
-    }
-}
-
 function claseEstado(string $estado): string
 {
     $mapa = [
@@ -163,275 +61,13 @@ function claseEstado(string $estado): string
     return $mapa[$estado] ?? 'activa';
 }
 
-function obtenerRelacionesPorOferta(mysqli $conexion, array $ids): array
-{
-    $resultado = [
-        'requisitos' => [],
-        'habilidades' => [],
-    ];
-
-    if (empty($ids)) {
-        return $resultado;
-    }
-
-    $placeholders = implode(',', array_fill(0, count($ids), '?'));
-    $types = str_repeat('i', count($ids));
-
-    $sqlReq = "SELECT oferta_id, requisito
-               FROM oferta_requisitos
-               WHERE oferta_id IN ($placeholders)
-               ORDER BY id ASC";
-
-    $stmtReq = $conexion->prepare($sqlReq);
-    $stmtReq->bind_param($types, ...$ids);
-    $stmtReq->execute();
-    $resReq = $stmtReq->get_result();
-
-    while ($row = $resReq->fetch_assoc()) {
-        $ofertaId = (int) $row['oferta_id'];
-        $resultado['requisitos'][$ofertaId][] = $row['requisito'];
-    }
-
-    $stmtReq->close();
-
-    $sqlHab = "SELECT oferta_id, habilidad
-               FROM oferta_habilidades
-               WHERE oferta_id IN ($placeholders)
-               ORDER BY id ASC";
-
-    $stmtHab = $conexion->prepare($sqlHab);
-    $stmtHab->bind_param($types, ...$ids);
-    $stmtHab->execute();
-    $resHab = $stmtHab->get_result();
-
-    while ($row = $resHab->fetch_assoc()) {
-        $ofertaId = (int) $row['oferta_id'];
-        $resultado['habilidades'][$ofertaId][] = $row['habilidad'];
-    }
-
-    $stmtHab->close();
-
-    return $resultado;
-}
-
-/* =========================
-   POST: CREAR / EDITAR / ELIMINAR
-========================= 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $accion = $_POST['accion'] ?? '';
-
-    try {
-        if ($accion === 'crear_oferta' || $accion === 'editar_oferta') {
-            $ofertaId = (int) ($_POST['oferta_id'] ?? 0);
-            $empresa = limpiarTexto($_POST['empresa'] ?? '');
-            $sector = limpiarTexto($_POST['sector'] ?? '');
-            $titulo = limpiarTexto($_POST['titulo'] ?? '');
-            $categoria = limpiarTexto($_POST['categoria'] ?? '');
-            $ubicacion = limpiarTexto($_POST['ubicacion'] ?? '');
-            $modalidad = limpiarTexto($_POST['modalidad'] ?? '');
-            $jornada = limpiarTexto($_POST['jornada'] ?? '');
-            $descripcion = limpiarTexto($_POST['descripcion'] ?? '');
-            $urlOficial = limpiarTexto($_POST['url_oficial'] ?? '');
-            $estado = limpiarTexto($_POST['estado'] ?? '');
-            $logoActual = limpiarTexto($_POST['logo_actual'] ?? '');
-            $requisitos = normalizarListaJson($_POST['requisitos_data'] ?? '[]');
-            $habilidades = normalizarListaJson($_POST['habilidades_data'] ?? '[]');
-
-            if ($empresa === '') {
-                throw new RuntimeException('La empresa es obligatoria.');
-            }
-
-            if ($titulo === '') {
-                throw new RuntimeException('El título del puesto es obligatorio.');
-            }
-
-            if ($descripcion === '') {
-                throw new RuntimeException('La descripción es obligatoria.');
-            }
-
-            if (!in_array($modalidad, $modalidadesPermitidas, true)) {
-                throw new RuntimeException('La modalidad seleccionada no es válida.');
-            }
-
-            if (!in_array($jornada, $jornadasPermitidas, true)) {
-                throw new RuntimeException('El tipo de contrato seleccionado no es válido.');
-            }
-
-            if (!in_array($estado, $estadosPermitidos, true)) {
-                throw new RuntimeException('El estado seleccionado no es válido.');
-            }
-
-            if ($urlOficial !== '' && !preg_match('/^https?:\/\//i', $urlOficial)) {
-                $urlOficial = 'https://' . $urlOficial;
-            }
-
-            if ($urlOficial !== '' && !filter_var($urlOficial, FILTER_VALIDATE_URL)) {
-                throw new RuntimeException('La URL oficial no es válida.');
-            }
-
-            $nuevoLogo = subirLogo('logo', $projectRoot);
-            $logoFinal = $nuevoLogo ?: $logoActual;
-            $logoAnteriorAEliminar = null;
-
-            $conexion->begin_transaction();
-
-            if ($accion === 'crear_oferta') {
-                $sql = "INSERT INTO ofertas_laborales
-                        (empresa, sector, titulo, categoria, ubicacion, modalidad, jornada, descripcion, url_oficial, logo, estado)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-
-                $stmt = $conexion->prepare($sql);
-                $stmt->bind_param(
-                    'sssssssssss',
-                    $empresa,
-                    $sector,
-                    $titulo,
-                    $categoria,
-                    $ubicacion,
-                    $modalidad,
-                    $jornada,
-                    $descripcion,
-                    $urlOficial,
-                    $logoFinal,
-                    $estado
-                );
-
-                $stmt->execute();
-                $ofertaId = $stmt->insert_id;
-                $stmt->close();
-            } else {
-                if ($ofertaId <= 0) {
-                    throw new RuntimeException('La oferta a editar no es válida.');
-                }
-
-                if ($nuevoLogo && $logoActual !== '') {
-                    $logoAnteriorAEliminar = $logoActual;
-                }
-
-                $sql = "UPDATE ofertas_laborales
-                        SET empresa = ?, sector = ?, titulo = ?, categoria = ?, ubicacion = ?, modalidad = ?, jornada = ?,
-                            descripcion = ?, url_oficial = ?, logo = ?, estado = ?
-                        WHERE id = ?";
-
-                $stmt = $conexion->prepare($sql);
-                $stmt->bind_param(
-                    'sssssssssssi',
-                    $empresa,
-                    $sector,
-                    $titulo,
-                    $categoria,
-                    $ubicacion,
-                    $modalidad,
-                    $jornada,
-                    $descripcion,
-                    $urlOficial,
-                    $logoFinal,
-                    $estado,
-                    $ofertaId
-                );
-
-                $stmt->execute();
-                $stmt->close();
-
-                $stmtDelReq = $conexion->prepare("DELETE FROM oferta_requisitos WHERE oferta_id = ?");
-                $stmtDelReq->bind_param('i', $ofertaId);
-                $stmtDelReq->execute();
-                $stmtDelReq->close();
-
-                $stmtDelHab = $conexion->prepare("DELETE FROM oferta_habilidades WHERE oferta_id = ?");
-                $stmtDelHab->bind_param('i', $ofertaId);
-                $stmtDelHab->execute();
-                $stmtDelHab->close();
-            }
-
-            if (!empty($requisitos)) {
-                $stmtReq = $conexion->prepare("INSERT INTO oferta_requisitos (oferta_id, requisito) VALUES (?, ?)");
-
-                foreach ($requisitos as $requisito) {
-                    $stmtReq->bind_param('is', $ofertaId, $requisito);
-                    $stmtReq->execute();
-                }
-
-                $stmtReq->close();
-            }
-
-            if (!empty($habilidades)) {
-                $stmtHab = $conexion->prepare("INSERT INTO oferta_habilidades (oferta_id, habilidad) VALUES (?, ?)");
-
-                foreach ($habilidades as $habilidad) {
-                    $stmtHab->bind_param('is', $ofertaId, $habilidad);
-                    $stmtHab->execute();
-                }
-
-                $stmtHab->close();
-            }
-
-            $conexion->commit();
-
-            if ($logoAnteriorAEliminar) {
-                eliminarLogoSiExiste($logoAnteriorAEliminar, $projectRoot);
-            }
-
-            setFlash(
-                'success',
-                $accion === 'crear_oferta'
-                ? 'Oferta registrada correctamente.'
-                : 'Oferta actualizada correctamente.'
-            );
-
-            redireccionarMismaPagina();
-        }
-
-        if ($accion === 'eliminar_oferta') {
-            $ofertaId = (int) ($_POST['oferta_id'] ?? 0);
-
-            if ($ofertaId <= 0) {
-                throw new RuntimeException('La oferta a eliminar no es válida.');
-            }
-
-            $conexion->begin_transaction();
-
-            $stmtLogo = $conexion->prepare("SELECT logo FROM ofertas_laborales WHERE id = ?");
-            $stmtLogo->bind_param('i', $ofertaId);
-            $stmtLogo->execute();
-            $resLogo = $stmtLogo->get_result();
-            $ofertaLogo = $resLogo->fetch_assoc();
-            $stmtLogo->close();
-
-            $stmtReq = $conexion->prepare("DELETE FROM oferta_requisitos WHERE oferta_id = ?");
-            $stmtReq->bind_param('i', $ofertaId);
-            $stmtReq->execute();
-            $stmtReq->close();
-
-            $stmtHab = $conexion->prepare("DELETE FROM oferta_habilidades WHERE oferta_id = ?");
-            $stmtHab->bind_param('i', $ofertaId);
-            $stmtHab->execute();
-            $stmtHab->close();
-
-            $stmtDelete = $conexion->prepare("DELETE FROM ofertas_laborales WHERE id = ?");
-            $stmtDelete->bind_param('i', $ofertaId);
-            $stmtDelete->execute();
-            $stmtDelete->close();
-
-            $conexion->commit();
-
-            if ($ofertaLogo && !empty($ofertaLogo['logo'])) {
-                eliminarLogoSiExiste($ofertaLogo['logo'], $projectRoot);
-            }
-
-            setFlash('success', 'Oferta eliminada correctamente.');
-            redireccionarMismaPagina();
-        }
-    } catch (Throwable $e) {
-        try {
-            $conexion->rollback();
-        } catch (Throwable $rollbackError) {
-        }
-
-        setFlash('error', $e->getMessage());
-        redireccionarMismaPagina();
-    }
-} */
+/* El registro, edición y eliminación de ofertas ahora se procesan en
+   api/bolsa_laboral_api.php (ver los <form action="..."> más abajo).
+   Antes había aquí un manejador de POST completo, pero ya estaba
+   comentado/inactivo — se quitó junto con las funciones que solo
+   usaba él (redireccionarMismaPagina, setFlash, subirLogo,
+   eliminarLogoSiExiste, normalizarListaJson, obtenerRelacionesPorOferta),
+   confirmando antes con grep que ninguna se llamaba desde otro lado. */
 
 /* =========================
    FILTROS Y PAGINACIÓN - OPORTUNIDAD_LABORAL
@@ -668,59 +304,22 @@ unset($queryExportar['pagina']);
 $urlExportar = '?' . http_build_query($queryExportar);
 
 $adminHead = dirname(__DIR__) . '/partials/admin_head.php';
-$adminSidebar = dirname(__DIR__) . '/partials/admin_sidebar.php';
 $adminTopbar = dirname(__DIR__) . '/partials/admin_topbar.php';
+$adminSidebar = dirname(__DIR__) . '/partials/admin_sidebar.php';
 
-$bolsaCssHref = e($basePath) . '/assets/css/bolsa_laboral.css?v=' . time();
-
-if (file_exists($adminHead)) {
-    ob_start();
-    require_once $adminHead;
-    $adminHeadHtml = ob_get_clean();
-
-    $bolsaCssTag = '    <link rel="stylesheet" href="' . $bolsaCssHref . '">' . PHP_EOL;
-
-    if (stripos($adminHeadHtml, 'bolsa_laboral.css') === false) {
-        if (stripos($adminHeadHtml, '</head>') !== false) {
-            $adminHeadHtml = str_ireplace('</head>', $bolsaCssTag . '</head>', $adminHeadHtml);
-        } else {
-            $adminHeadHtml .= PHP_EOL . $bolsaCssTag;
-        }
-    }
-
-    echo $adminHeadHtml;
-} else {
-    ?>
-    <!DOCTYPE html>
-    <html lang="es">
-
-    <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title><?php echo e($pageTitle); ?></title>
-        <link rel="stylesheet" href="<?php echo e($basePath); ?>/assets/css/admin.css?v=<?php echo time(); ?>">
-
-        <link rel="stylesheet" href="<?php echo $bolsaCssHref; ?>">
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    </head>
-
-    <body>
-        <?php
-}
 ?>
 
-    <?php
-    if (file_exists($adminTopbar)) {
-        require_once $adminTopbar;
-    }
-    ?>
+<!DOCTYPE html>
+<html lang="es">
+
+<?php require_once $adminHead; ?>
+
+<body>
+
+    <?php require_once $adminTopbar; ?>
 
     <div class="admin-layout" id="adminLayout">
-        <?php
-        if (file_exists($adminSidebar)) {
-            require_once $adminSidebar;
-        }
-        ?>
+        <?php require_once $adminSidebar; ?>
 
         <section class="admin-content">
             <main class="admin-page bolsa-page">
@@ -735,7 +334,10 @@ if (file_exists($adminHead)) {
 
                 <header class="page__header">
                     <div>
-                        <h1>Gestión de bolsa laboral</h1>
+                        <h1>
+                            <i class="fa-solid <?php echo e($moduleIcon); ?>" aria-hidden="true"></i>
+                            Gestión de bolsa laboral
+                        </h1>
                         <p class="p">Administra ofertas, requisitos, habilidades, estados y enlaces oficiales de
                             postulación.</p>
                     </div>
@@ -795,8 +397,7 @@ if (file_exists($adminHead)) {
                             value="<?php echo htmlspecialchars($busqueda ?? '', ENT_QUOTES, 'UTF-8'); ?>"
                             placeholder="Buscar por nombre, descripción, tipo o ubicación..."
                             class="bolsa-input"
-                            autocomplete="off"
-                        />
+                            autocomplete="off" />
 
                         <i class="fa-solid fa-magnifying-glass bolsa-search__icon"></i>
 
@@ -826,7 +427,7 @@ if (file_exists($adminHead)) {
                     </div>
 
                     <div class="bolsa-filter-actions">
-                       
+
 
                         <?php if ($canExportOferta): ?>
                             <?php renderBotonPrincipal([
@@ -1106,47 +707,47 @@ if (file_exists($adminHead)) {
         </section>
     </div>
 
-<div class="modal-overlay" id="detalleOfertaModal">
-    <div class="modal-card modal-card--detalle oferta-detalle-modal">
+    <div class="modal-overlay" id="detalleOfertaModal">
+        <div class="modal-card modal-card--detalle oferta-detalle-modal">
 
-        <button type="button" class="modal-close oferta-detalle-close"
-            data-close-modal="detalleOfertaModal" aria-label="Cerrar">
-            <i class="fa-solid fa-xmark"></i>
-        </button>
+            <button type="button" class="modal-close oferta-detalle-close"
+                data-close-modal="detalleOfertaModal" aria-label="Cerrar">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
 
-        <article class="oferta-detalle-card oferta-detalle-card--activa">
+            <article class="oferta-detalle-card oferta-detalle-card--activa">
 
-            <div class="oferta-detalle-card__main">
-                <div class="oferta-detalle-card__header">
-                    <div class="oferta-detalle-card__logo" id="detalleLogoWrapper">
-                        <i class="fa-regular fa-image"></i>
-                    </div>
-
-                    <div class="oferta-detalle-card__title">
-                        <div class="oferta-detalle-card__title-row">
-                            <h3 id="modalTitulo"></h3>
-
-                            <span class="oferta-detalle-status" id="modalCategoria"></span>
+                <div class="oferta-detalle-card__main">
+                    <div class="oferta-detalle-card__header">
+                        <div class="oferta-detalle-card__logo" id="detalleLogoWrapper">
+                            <i class="fa-regular fa-image"></i>
                         </div>
 
-                        <p id="modalEmpresa"></p>
+                        <div class="oferta-detalle-card__title">
+                            <div class="oferta-detalle-card__title-row">
+                                <h3 id="modalTitulo"></h3>
+
+                                <span class="oferta-detalle-status" id="modalCategoria"></span>
+                            </div>
+
+                            <p id="modalEmpresa"></p>
+                        </div>
                     </div>
-                </div>
 
-                <p class="oferta-detalle-description" id="modalDescripcion"></p>
+                    <p class="oferta-detalle-description" id="modalDescripcion"></p>
 
-                <div class="oferta-detalle-meta">
-                    <span id="modalUbicacion"></span>
-                    <span id="modalModalidad"></span>
-                    <span id="modalJornada"></span>
-                </div>
+                    <div class="oferta-detalle-meta">
+                        <span id="modalUbicacion"></span>
+                        <span id="modalModalidad"></span>
+                        <span id="modalJornada"></span>
+                    </div>
 
-                <a href="#" target="_blank" class="oferta-detalle-link" id="btnIrOferta" style="display:none;">
-                    <i class="fa-solid fa-link"></i>
-                    <span>Enlace</span>
-                </a>
+                    <a href="#" target="_blank" class="oferta-detalle-link" id="btnIrOferta" style="display:none;">
+                        <i class="fa-solid fa-link"></i>
+                        <span>Enlace</span>
+                    </a>
 
-               <!-- <div class="oferta-detalle-section">
+                    <!-- <div class="oferta-detalle-section">
                     <h4>Requisitos</h4>
                     <ul id="modalRequisitos"></ul>
                 </div>
@@ -1155,45 +756,45 @@ if (file_exists($adminHead)) {
                     <h4>Habilidades</h4>
                     <div class="modal-habilidades oferta-detalle-tags" id="modalHabilidades"></div>
                 </div> -->
-            </div>
+                </div>
 
-            <div class="oferta-detalle-footer">
-                <?php renderBotonTerciario([
-                    'id' => 'btnCerrarDetalleOferta',
-                    'tag' => 'button',
-                    'type' => 'button',
-                    'slot' => 'Cerrar',
-                    'attributes' => [
-                        'data-close-modal' => 'detalleOfertaModal',
-                    ],
-                         'bgColor' => '#858585',
+                <div class="oferta-detalle-footer">
+                    <?php renderBotonTerciario([
+                        'id' => 'btnCerrarDetalleOferta',
+                        'tag' => 'button',
+                        'type' => 'button',
+                        'slot' => 'Cerrar',
+                        'attributes' => [
+                            'data-close-modal' => 'detalleOfertaModal',
+                        ],
+                        'bgColor' => '#858585',
                         'textColor' => '#FFFFFF',
                         'borderColor' => '#858585',
                         'hoverBgColor' => '#FFFFFF',
                         'hoverTextColor' => '#858585',
-                    'extraClass' => 'rounded-[8px]',
-                ]); ?>
-
-                <?php if ($canEditOferta): ?>
-                    <?php renderBotonTerciario([
-                        'id' => 'btnEditarDesdeDetalle',
-                        'tag' => 'button',
-                        'type' => 'button',
-                        'slot' => 'Editar',
-                        'bgColor' => '#C90000',
-                        'textColor' => '#FFFFFF',
-                        'borderColor' => '#C90000',
-                        'hoverBgColor' => '#FFFFFF',
-                        'hoverTextColor' => '#C90000',
-                        'hoverBorderColor' => '#C90000',
                         'extraClass' => 'rounded-[8px]',
                     ]); ?>
-                <?php endif; ?>
-            </div>
 
-        </article>
+                    <?php if ($canEditOferta): ?>
+                        <?php renderBotonTerciario([
+                            'id' => 'btnEditarDesdeDetalle',
+                            'tag' => 'button',
+                            'type' => 'button',
+                            'slot' => 'Editar',
+                            'bgColor' => '#C90000',
+                            'textColor' => '#FFFFFF',
+                            'borderColor' => '#C90000',
+                            'hoverBgColor' => '#FFFFFF',
+                            'hoverTextColor' => '#C90000',
+                            'hoverBorderColor' => '#C90000',
+                            'extraClass' => 'rounded-[8px]',
+                        ]); ?>
+                    <?php endif; ?>
+                </div>
+
+            </article>
+        </div>
     </div>
-</div>
 
     <div class="modal-overlay" id="modalNuevaOferta">
         <div class="modal-card modal-card--form">
@@ -1223,7 +824,7 @@ if (file_exists($adminHead)) {
                     <div class="bolsa-form__grid bolsa-form__grid--cabecera">
 
                         <!-- Imagen -->
-                        
+
                         <div class="form-logo-upload form-logo-upload--drop" id="logoDropZone">
                             <input type="file" name="ol_imagen" id="logoInput" accept=".jpg,.jpeg,.png,.webp" hidden>
 
@@ -1509,12 +1110,6 @@ if (file_exists($adminHead)) {
     <script src="<?php echo e($basePath); ?>/assets/js/admin-menu.js?v=<?php echo time(); ?>"></script>
     <script src="<?php echo e($basePath); ?>/assets/js/bolsa_laboral.js?v=<?php echo time(); ?>"></script>
 
-    <?php
-    if (!file_exists($adminHead)) {
-        ?>
-    </body>
+</body>
 
-    </html>
-    <?php
-    }
-    ?>
+</html>

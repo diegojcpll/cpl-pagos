@@ -23,7 +23,117 @@ $cssSectionMap = [
     'bolsa_laboral'  => '/assets/css/bolsa_laboral.css',
     'tramites'       => '/assets/css/tramites.css',
     'importante'     => '/assets/css/importante.css',
-    'tipo_tramites'  => '/assets/css/tramites.css',
+    'tipo_tramites'  => ['/assets/css/tramites.css', '/assets/css/tipo_tramites.css'],
+
+    'gestion_permisos' =>
+    '/assets/css/gestion_permisos.css',
+
+    //mantenimiento de gestión de colegiado
+    'categorias' =>
+    '/assets/css/gestion_colegiado/mantenimientos.css',
+
+    'estados_habilitacion' =>
+    '/assets/css/gestion_colegiado/mantenimientos.css',
+
+    'grados_academicos' =>
+    '/assets/css/gestion_colegiado/mantenimientos.css',
+
+    'situaciones_laborales' =>
+    '/assets/css/gestion_colegiado/mantenimientos.css',
+
+    'informacion_laboral' =>
+    '/assets/css/gestion_colegiado/mantenimientos.css',
+
+    'mantenimientos' =>
+    '/assets/css/gestion_colegiado/mantenimientos.css',
+
+    'datos_generales' =>
+    '/assets/css/gestion_colegiado/mantenimientos.css',
+
+    'familiar' =>
+    '/assets/css/gestion_colegiado/mantenimientos.css',
+
+    'vinculo_familiar' =>
+    '/assets/css/gestion_colegiado/mantenimientos.css',
+
+    //mantenimientos de colegiatura, eventos y pagos (mismo patrón de listado)
+    'ubigeo' =>
+    '/assets/css/gestion_colegiado/mantenimientos.css',
+
+    'aseguradora' =>
+    '/assets/css/gestion_colegiado/mantenimientos.css',
+
+    'tipo_evento' =>
+    '/assets/css/gestion_colegiado/mantenimientos.css',
+
+    'regiones' =>
+    '/assets/css/gestion_colegiado/mantenimientos.css',
+
+    'persona' =>
+    '/assets/css/gestion_colegiado/mantenimientos.css',
+
+    'cliente' =>
+    '/assets/css/gestion_colegiado/mantenimientos.css',
+
+    'colegiado_pago' =>
+    '/assets/css/gestion_colegiado/mantenimientos.css',
+
+    'concepto_cobro' =>
+    '/assets/css/gestion_colegiado/mantenimientos.css',
+
+    'forma_pago' =>
+    '/assets/css/gestion_colegiado/mantenimientos.css',
+
+    'tipo_comprobante_pago' =>
+    '/assets/css/gestion_colegiado/mantenimientos.css',
+
+    'tipo_documento_identidad' =>
+    '/assets/css/gestion_colegiado/mantenimientos.css',
+
+    'inicio_admin' =>
+    '/assets/css/inicio-admin.css',
+
+    // Comisiones necesita dos hojas de estilo propias
+    'comisiones' =>
+    ['/assets/css/comisiones.css', '/assets/css/comisiones_admin.css'],
+
+    'documentos' =>
+    '/assets/css/documentos.css',
+
+    'publicaciones' =>
+    '/assets/css/public.css',
+
+    'mesa_partes' =>
+    '/assets/css/mesa_partes.css',
+
+    'gestion_tickets' =>
+    '/assets/css/tickets.css',
+
+    'accesos_rapidos' =>
+    '/assets/css/Banners_AccesosRapidos.css',
+
+    'pagina_inicio' =>
+    '/assets/css/pagina_inicio.css',
+
+    'identidad_visual' =>
+    '/assets/css/identidad_visual.css',
+
+    // ambiente.php reutiliza .chip-estado/.opcion-menu/.menu-opciones de usuarios.css
+    // (pendiente moverlas a un archivo compartido, ver AUDITORIA_INTRANET.md)
+    'ambientes' =>
+    ['/assets/css/usuarios.css', '/assets/css/ambiente.css'],
+
+    'gestion_cargos' =>
+    '/assets/css/gestion_cargos.css',
+
+    // etiquetas.php usa contenido.js (modal-overlay, toggle-label/dot, eti-dropdown)
+    // pero nunca cargaba su hoja de estilos — causa real de varios "bugs" que
+    // se venían parchando con estilos inline. Ver AUDITORIA_INTRANET.md.
+    'etiquetas' =>
+    ['/assets/css/contenido.css', '/assets/css/etiquetas.css'],
+
+    'gestion_usuarios' =>
+    '/assets/css/usuarios.css',
 ];
 
 $cssFiles = $cssBase;
@@ -32,8 +142,59 @@ $cssFiles = $cssBase;
 $cssKey = $currentSubsection !== '' ? $currentSubsection : $currentSection;
 
 if (isset($cssSectionMap[$cssKey])) {
-    $cssFiles[] = $cssSectionMap[$cssKey];
+    /* Admite un solo archivo (string) o varios (array) por sección */
+    $seccionCss = $cssSectionMap[$cssKey];
+    $cssFiles = array_merge($cssFiles, (array) $seccionCss);
 }
+
+$moduleIconMap = [
+    'dashboard'                 => 'fa-table-cells-large',
+    'agenda'                    => 'fa-calendar-days',
+    'bolsa_laboral'             => 'fa-briefcase',
+    'comisiones'                => 'fa-rectangle-list',
+    'documentos'                => 'fa-folder',
+    'publicaciones'             => 'fa-newspaper',
+    'multimedia'                => 'fa-image',
+    'mesa_partes'               => 'fa-inbox',
+    'gestion_tickets'           => 'fa-ticket',
+    'tramites'                  => 'fa-file-signature',
+    'accesos_rapidos'           => 'fa-images',
+    'pagina_inicio'             => 'fa-house',
+    'identidad_visual'          => 'fa-palette',
+    'ambientes'                 => 'fa-building',
+    'gestion_cargos'            => 'fa-user-tag',
+    'etiquetas'                 => 'fa-tags',
+    'tipo_tramites'             => 'fa-list-check',
+    'gestion_permisos'          => 'fa-key',
+    'gestion_usuarios'          => 'fa-users',
+    'categorias'                => 'fa-tags',
+    'datos_generales'           => 'fa-user',
+    'familiar'                  => 'fa-people-roof',
+    'vinculo_familiar'          => 'fa-link',
+    'estados_habilitacion'      => 'fa-id-card',
+    'grados_academicos'         => 'fa-graduation-cap',
+    'situaciones_laborales'     => 'fa-briefcase',
+    'informacion_laboral'       => 'fa-building',
+    'centros_estudio'           => 'fa-school',
+    'formaciones_profesionales' => 'fa-book',
+    'nacionalidades'            => 'fa-flag',
+    'requisitos'                => 'fa-clipboard-check',
+
+    // Colegiatura / Eventos / Pagos (mismo ícono que ya usa admin_menu.php)
+    'ubigeo'                   => 'fa-location-dot',
+    'aseguradora'              => 'fa-shield-halved',
+    'tipo_evento'              => 'fa-list',
+    'regiones'                 => 'fa-map-location-dot',
+    'persona'                  => 'fa-user',
+    'cliente'                  => 'fa-user-tie',
+    'colegiado_pago'           => 'fa-address-card',
+    'concepto_cobro'           => 'fa-file-invoice-dollar',
+    'forma_pago'               => 'fa-credit-card',
+    'tipo_comprobante_pago'    => 'fa-receipt',
+    'tipo_documento_identidad' => 'fa-id-badge',
+];
+
+$moduleIcon = $moduleIconMap[$cssKey] ?? 'fa-table-list';
 
 $faviconPath = '';
 $dbFile = dirname(__DIR__, 2) . '/core/db.php';
@@ -53,6 +214,7 @@ if (class_exists('DB')) {
     }
 }
 ?>
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">

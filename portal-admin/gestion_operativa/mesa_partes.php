@@ -201,6 +201,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if ($accion === 'aceptar') {
+            if (!$canAcceptMesaPartes) {
+                http_response_code(403);
+                die('No tienes permiso para aceptar solicitudes de mesa de partes.');
+            }
+
             $obs = $observacion !== '' ? $observacion : 'Solicitud aceptada.';
             $stmt = $db->prepare("
                 UPDATE MESA_PARTES
@@ -213,6 +218,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if ($accion === 'observar') {
+            if (!$canObserveMesaPartes) {
+                http_response_code(403);
+                die('No tienes permiso para observar solicitudes de mesa de partes.');
+            }
+
             $obs = $observacion !== '' ? $observacion : 'Solicitud observada.';
             $stmt = $db->prepare("
                 UPDATE MESA_PARTES
@@ -225,6 +235,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if ($accion === 'rechazar') {
+            if (!$canRejectMesaPartes) {
+                http_response_code(403);
+                die('No tienes permiso para rechazar solicitudes de mesa de partes.');
+            }
+
             $obs = $observacion !== '' ? $observacion : 'Solicitud rechazada.';
             $stmt = $db->prepare("
                 UPDATE MESA_PARTES
@@ -237,6 +252,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if ($accion === 'derivar') {
+            if (!$canDeriveMesaPartes) {
+                http_response_code(403);
+                die('No tienes permiso para derivar solicitudes de mesa de partes.');
+            }
+
             $areaDestino = trim((string) ($_POST['area_destino'] ?? ''));
 
             if ($areaDestino === '') {
@@ -355,17 +375,15 @@ $stmtListado->close();
 <!DOCTYPE html>
 <html lang="es">
 
-<?php include __DIR__ . '/../partials/admin_head.php'; ?>
-
-<link rel="stylesheet" href="<?= e($basePath) ?>/assets/css/mesa_partes.css?v=<?= time() ?>">
+<?php require_once __DIR__ . '/../partials/admin_head.php'; ?>
 
 <body>
 
-    <?php include __DIR__ . '/../partials/admin_topbar.php'; ?>
+    <?php require_once __DIR__ . '/../partials/admin_topbar.php'; ?>
 
     <div class="admin-layout" id="adminLayout">
 
-        <?php include __DIR__ . '/../partials/admin_sidebar.php'; ?>
+        <?php require_once __DIR__ . '/../partials/admin_sidebar.php'; ?>
 
         <section class="admin-content">
             <main class="admin-page mesa-partes-page">
@@ -380,7 +398,10 @@ $stmtListado->close();
 
                 <header class="page__header">
                     <div>
-                        <h1>Administración de Mesa de Partes</h1>
+                        <h1>
+                            <i class="fa-solid <?= e($moduleIcon) ?>" aria-hidden="true"></i>
+                            Administración de Mesa de Partes
+                        </h1>
                         <p>Gestiona las solicitudes recibidas desde el portal público.</p>
                     </div>
                 </header>
@@ -576,11 +597,11 @@ $stmtListado->close();
                                                         <?php endif; ?>
 
                                                         <?php if ($canDeleteMesaPartes): ?>
-                                                        <button type="button" style="color: #dc2626;"
+                                                        <button type="button" class="text-danger-mp"
                                                             data-id="<?= $id ?>"
                                                             data-asunto="<?= e($asunto) ?>"
                                                             onclick="confirmarEliminarMesaBtn(this)">
-                                                            <i class="fa-solid fa-trash-can" style="color: #dc2626;"></i>
+                                                            <i class="fa-solid fa-trash-can text-danger-mp"></i>
                                                             Eliminar
                                                         </button>
                                                         <?php endif; ?>
@@ -727,7 +748,7 @@ $stmtListado->close();
                 </div>
 
                 <div class="modal__body">
-                    <div class="form-field" id="campoAreaDestino" style="display:none;">
+                    <div class="form-field field-hidden" id="campoAreaDestino">
                         <label for="areaDestino">Área destino</label>
                         <select name="area_destino" id="areaDestino">
                             <option value="">Seleccione un área</option>
@@ -768,7 +789,7 @@ $stmtListado->close();
 
                 <div class="modal__header">
                     <div>
-                        <h2 style="color: #dc2626;">Eliminar Solicitud</h2>
+                        <h2 class="text-danger-mp">Eliminar Solicitud</h2>
                         <p>Confirma la eliminación permanente de este registro.</p>
                     </div>
                     <button type="button" class="modal__close" onclick="cerrarModalEliminarMesa()">
@@ -777,12 +798,12 @@ $stmtListado->close();
                 </div>
 
                 <div class="modal__body">
-                    <div style="background-color: #fef2f2; border: 1px solid #fca5a5; border-radius: 12px; padding: 16px; display: flex; gap: 12px; align-items: flex-start;">
-                        <i class="fa-solid fa-triangle-exclamation" style="color: #dc2626; font-size: 20px; margin-top: 2px;"></i>
-                        <div style="font-size: 14px; color: #374151; line-height: 1.5;">
+                    <div class="alert-box-danger">
+                        <i class="fa-solid fa-triangle-exclamation alert-box-danger__icon"></i>
+                        <div class="alert-box-danger__text">
                             ¿Estás seguro de que deseas eliminar la solicitud <strong id="eliminarAsuntoMesa"></strong>?
                             <br><br>
-                            <span style="color: #dc2626; font-weight: 600; font-size: 13px;">Esta acción eliminará permanentemente el registro y todos sus documentos adjuntos subidos al servidor.</span>
+                            <span class="alert-box-danger__emphasis">Esta acción eliminará permanentemente el registro y todos sus documentos adjuntos subidos al servidor.</span>
                         </div>
                     </div>
                 </div>
@@ -791,7 +812,7 @@ $stmtListado->close();
                     <button type="button" class="btn btn-secondary-outline" onclick="cerrarModalEliminarMesa()">
                         Cancelar
                     </button>
-                    <button type="submit" class="btn btn-danger" style="background-color: #dc2626; color: #ffffff; border-color: #dc2626;">
+                    <button type="submit" class="btn btn-danger btn-danger-solid">
                         <i class="fa-solid fa-trash-can"></i> Sí, eliminar
                     </button>
                 </div>
@@ -1016,7 +1037,7 @@ $stmtListado->close();
         });
     </script>
 
-    <script src="<?= e($basePath) ?>/assets/js/admin-menu.js?v=<?= time() ?>"></script>
+    <script src="<?= e($basePath) ?>/assets/js/admin-menu.js"></script>
 
 </body>
 

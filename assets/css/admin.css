@@ -29,7 +29,7 @@
 
 body {
   margin: 0;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-primary, "Inter", "Roboto", Arial, sans-serif);
   background: var(--admin-bg);
   color: #111111;
 }
@@ -326,7 +326,7 @@ body {
   display: grid;
   grid-template-columns: var(--sidebar-width) 1fr;
   min-height: calc(100vh - var(--topbar-height));
-  transition: grid-template-columns 0.3s ease;
+  transition: none;
 }
 
 .admin-layout.sidebar-collapsed {
@@ -344,7 +344,9 @@ body {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  transition: all 0.3s ease;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
 
 .admin-sidebar__header {
@@ -405,9 +407,15 @@ body {
 
 .admin-sidebar__body {
   flex: 1;
+  min-height: 0;
+
   overflow-y: auto;
   overflow-x: hidden;
+
+  scrollbar-gutter: stable;
+
   padding-right: 2px;
+
   display: flex;
   flex-direction: column;
 }
@@ -632,10 +640,19 @@ body {
 }
 
 .admin-page__header h1 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
   margin: 0 0 6px;
   font-size: 32px;
   font-weight: 700;
   line-height: 1.2;
+}
+
+.admin-page__header h1 i {
+  color: var(--admin-red);
+  font-size: 0.8em;
 }
 
 .admin-page__header p {
@@ -1312,7 +1329,7 @@ header.admin-topbar {
   height: calc(100vh - var(--admin-topbar-height)) !important;
   background: #111217 !important;
   z-index: 1100 !important;
-  overflow-y: auto !important;
+  overflow-y: hidden !important;
   overflow-x: hidden !important;
 }
 
@@ -1530,4 +1547,121 @@ body.sidebar-collapsed .admin-sidebar__link.is-active,
 .admin-sidebar::-webkit-scrollbar-track,
 .admin-sidebar__body::-webkit-scrollbar-track {
   background: transparent;
+}
+
+/*lo puse recien para normalizar el css*/
+/* =========================================================
+   NORMALIZACIÓN VISUAL DEL MENÚ LATERAL
+   Evita que los estilos particulares de cada página
+   modifiquen la tipografía y apariencia del sidebar.
+   ========================================================= */
+
+/*
+ * Normaliza únicamente los elementos de texto.
+ * No modifica la fuente de los iconos Font Awesome.
+ */
+.admin-sidebar,
+.admin-sidebar button,
+.admin-sidebar a,
+.admin-sidebar span,
+.admin-sidebar p {
+  font-family: var(--font-primary,
+      "Inter",
+      "Roboto",
+      Arial,
+      sans-serif);
+}
+
+.admin-sidebar button,
+.admin-sidebar a {
+  font-family: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.admin-sidebar .admin-sidebar__link,
+.admin-sidebar .admin-sidebar__sublink {
+  font-style: normal;
+  text-decoration: none;
+}
+
+.admin-sidebar .admin-sidebar__link {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.admin-sidebar .admin-sidebar__sublink {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.admin-sidebar .admin-sidebar__brand-text {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.admin-sidebar .admin-sidebar__link-text {
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+}
+
+.admin-sidebar .admin-sidebar__link i,
+.admin-sidebar .admin-sidebar__sublink i {
+  width: 18px;
+  min-width: 18px;
+  color: inherit;
+  font-size: 14px;
+  line-height: 1;
+  text-align: center;
+}
+
+.admin-sidebar .admin-sidebar__link:hover,
+.admin-sidebar .admin-sidebar__sublink:hover {
+  color: var(--admin-white);
+}
+
+.admin-sidebar .admin-sidebar__link.is-active,
+.admin-sidebar .admin-sidebar__sublink.is-active {
+  background-color: var(--admin-red);
+  color: var(--admin-white);
+}
+
+
+/* =========================================================
+   BREADCRUMB (Dashboard > Sección > Página actual)
+   ========================================================= */
+
+.admin-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 16px;
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.admin-breadcrumb a {
+  color: #6b7280;
+  font-weight: 400;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.admin-breadcrumb a:hover {
+  color: var(--admin-red);
+}
+
+.admin-breadcrumb__separator {
+  color: #9ca3af;
+}
+
+.admin-breadcrumb__current {
+  color: var(--admin-black);
+  font-weight: 600;
 }

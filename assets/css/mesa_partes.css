@@ -51,38 +51,8 @@
    BREADCRUMB
 ========================================================= */
 
-.mesa-partes-page .admin-breadcrumb {
-    width: fit-content;
-    min-height: 36px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 10px 10px 0;
-    margin: 0;
-    color: #686868;
-    font-size: 15px;
-    line-height: 1;
-}
-
-.mesa-partes-page .admin-breadcrumb a {
-    color: #686868;
-    font-weight: 400;
-    text-decoration: none;
-}
-
-.mesa-partes-page .admin-breadcrumb a:hover {
-    color: var(--mesa-primary);
-}
-
-.mesa-partes-page .admin-breadcrumb__separator {
-    color: #686868;
-    font-weight: 400;
-}
-
-.mesa-partes-page .admin-breadcrumb__current {
-    color: #000000;
-    font-weight: 700;
-}
+/* El breadcrumb (.admin-breadcrumb) ya se estiliza de forma centralizada
+   en assets/css/admin.css — no redefinir aquí. */
 
 /* =========================================================
    HEADER
@@ -103,11 +73,20 @@
 }
 
 .mesa-partes-page .page__header h1 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
     margin: 0;
     color: #111111;
     font-size: 32px;
     font-weight: 800;
     line-height: 1.1;
+}
+
+.mesa-partes-page .page__header h1 i {
+    color: var(--mesa-primary);
+    font-size: 0.75em;
 }
 
 .mesa-partes-page .page__header p {
@@ -1269,4 +1248,48 @@
     border: 1px solid var(--mesa-border);
     border-radius: 14px;
     background: #FFFFFF;
+}
+
+/* Reemplazan estilos inline sueltos del menú de acciones y los modales */
+
+.mesa-partes-page .text-danger-mp {
+    color: #dc2626;
+}
+
+.mesa-partes-page .field-hidden {
+    display: none;
+}
+
+.mesa-partes-page .alert-box-danger {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid #fca5a5;
+    border-radius: 12px;
+    background-color: #fef2f2;
+}
+
+.mesa-partes-page .alert-box-danger__icon {
+    margin-top: 2px;
+    color: #dc2626;
+    font-size: 20px;
+}
+
+.mesa-partes-page .alert-box-danger__text {
+    color: #374151;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.mesa-partes-page .alert-box-danger__emphasis {
+    color: #dc2626;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.mesa-partes-page .btn-danger-solid {
+    background-color: #dc2626;
+    border-color: #dc2626;
+    color: #ffffff;
 }

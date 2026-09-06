@@ -355,6 +355,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if ($accion === 'aceptar') {
+            if (!$canApproveTramites) {
+                http_response_code(403);
+                die('No tienes permiso para aceptar trámites.');
+            }
             $estadoFinal = 'Aprobados';
             $comentarioFinal = $comentario !== '' ? $comentario : 'Trámite aceptado.';
 
@@ -391,6 +395,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if ($accion === 'observar') {
+            if (!$canObserveTramites) {
+                http_response_code(403);
+                die('No tienes permiso para observar trámites.');
+            }
             $estadoFinal = 'Observados';
             $comentarioFinal = $comentario !== '' ? $comentario : 'Trámite observado.';
 
@@ -476,15 +484,15 @@ foreach ($tramites as $tramite) {
 <!DOCTYPE html>
 <html lang="es">
 
-<?php include __DIR__ . '/partials/admin_head.php'; ?>
+<?php require_once __DIR__ . '/partials/admin_head.php'; ?>
 
 <body>
 
-<?php include __DIR__ . '/partials/admin_topbar.php'; ?>
+<?php require_once __DIR__ . '/partials/admin_topbar.php'; ?>
 
 <div class="admin-layout" id="adminLayout">
 
-    <?php include __DIR__ . '/partials/admin_sidebar.php'; ?>
+    <?php require_once __DIR__ . '/partials/admin_sidebar.php'; ?>
 
     <section class="admin-content">
         <main class="admin-page tramites-page">
@@ -499,7 +507,7 @@ foreach ($tramites as $tramite) {
 
             <header class="page__header">
                 <div>
-                    <h1>Administración de Trámites</h1>
+                    <h1><i class="fa-solid <?= e($moduleIcon) ?>"></i> Administración de Trámites</h1>
                     <p>Gestiona los trámites registrados en el sistema.</p>
                 </div>
             </header>
@@ -644,9 +652,9 @@ foreach ($tramites as $tramite) {
                                             <?php if ($usuarioId > 0): ?>
                                                 <span>ID Cliente: <?= $usuarioId ?></span>
                                             <?php elseif (!empty($t['tc_id'])): ?>
-                                                <span style="color: #64748b; font-size: 12px;">Anónimo (Postulante)</span>
+                                                <span>Anónimo (Postulante)</span>
                                             <?php else: ?>
-                                                <span style="color: #64748b; font-size: 12px;">Anónimo</span>
+                                                <span>Anónimo</span>
                                             <?php endif; ?>
                                         </div>
                                     </td>
@@ -655,7 +663,7 @@ foreach ($tramites as $tramite) {
                                     <td><?= e($titulo) ?></td>
                                     <td class="tramite-asunto"><?= e($asunto) ?></td>
 
-                                    <td style="text-align: center;">
+                                    <td>
                                         <span class="tramite-chip <?= e(estadoChipClass($estado)) ?>">
                                             <?= e($estado) ?>
                                         </span>
@@ -733,18 +741,18 @@ foreach ($tramites as $tramite) {
                                                      <?php foreach ($rutasArray as $idx => $rPath): ?>
                                                          <?php if ($rPath !== ''): ?>
                                                              <a href="<?= e($basePath . '/' . ltrim($rPath, '/')) ?>" target="_blank">
-                                                                 <i class="fa-regular fa-file-pdf" style="color: #dc2626;"></i>
+                                                                 <i class="fa-regular fa-file-pdf text-danger-tra"></i>
                                                                  <?= count($rutasArray) > 1 ? ('Ver archivo #' . ($idx + 1)) : 'Ver archivo' ?>
                                                              </a>
                                                          <?php endif; ?>
                                                      <?php endforeach; ?>
 
                                                     <?php if ($canDeleteTramites): ?>
-                                                    <button type="button" style="color: #dc2626;"
+                                                    <button type="button" class="text-danger-tra"
                                                         data-id="<?= $id ?>"
                                                         data-titulo="<?= e($titulo) ?>"
                                                         onclick="confirmarEliminarTramiteBtn(this)">
-                                                        <i class="fa-solid fa-trash-can" style="color: #dc2626;"></i>
+                                                        <i class="fa-solid fa-trash-can text-danger-tra"></i>
                                                         Eliminar trámite
                                                     </button>
                                                     <?php endif; ?>
@@ -787,14 +795,12 @@ foreach ($tramites as $tramite) {
 
         <div class="modal__body">
             <!-- Spinner / Loader aislado de pantalla entera del modal -->
-            <div id="detalleModalLoader" style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 60px 20px; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0; margin: 10px 0;">
-                <!-- <i class="fa-solid fa-circle-notch fa-spin" style="font-size: 38px; color: #2563eb; margin-bottom: 16px;"></i> -->
-                <span style="font-size: 15px; font-weight: 600; color: #1e293b;">Cargando información del trámite...</span>
-                <!-- <span style="font-size: 13px; color: #64748b; margin-top: 6px;">Consultando base de datos Aiven Cloud. Por favor espere.</span> -->
+            <div id="detalleModalLoader" class="tramite-detalle-loader">
+                <span class="tramite-detalle-loader__text">Cargando información del trámite...</span>
             </div>
 
             <!-- Contenido real que permanece 100% oculto mientras se procesa el AJAX -->
-            <div id="detalleModalContent" style="display: none;">
+            <div id="detalleModalContent" class="field-hidden">
                 <div class="tramite-resumen-card">
                     <div class="tramite-resumen-card__header">
                         <h3>Resumen del trámite</h3>
@@ -818,9 +824,9 @@ foreach ($tramites as $tramite) {
                     </div>
                 </div>
 
-                <div class="tramite-resumen-card" id="colegiaturaDetalleCard" style="display: none; margin-top: 16px; border-left: 4px solid #C90000;">
+                <div class="tramite-resumen-card tramite-resumen-card--colegiatura field-hidden" id="colegiaturaDetalleCard">
                     <div class="tramite-resumen-card__header">
-                        <h3 style="color: #C90000;"><i class="fa-solid fa-graduation-cap"></i> Detalles de Colegiatura (Postulante)</h3>
+                        <h3><i class="fa-solid fa-graduation-cap"></i> Detalles de Colegiatura (Postulante)</h3>
                         <p>Información específica registrada por el postulante en el formulario de colegiatura.</p>
                     </div>
 
@@ -840,9 +846,9 @@ foreach ($tramites as $tramite) {
                     </div>
                 </div>
 
-                <div class="tramite-resumen-card" id="colegiadoDatosCard" style="display: none; margin-top: 16px; border-left: 4px solid #1E40AF;">
+                <div class="tramite-resumen-card tramite-resumen-card--colegiado field-hidden" id="colegiadoDatosCard">
                     <div class="tramite-resumen-card__header">
-                        <h3 style="color: #1E40AF;"><i class="fa-solid fa-id-card"></i> Datos del Colegiado</h3>
+                        <h3><i class="fa-solid fa-id-card"></i> Datos del Colegiado</h3>
                         <p>Información del colegiado registrada en la base de datos del sistema.</p>
                     </div>
 
@@ -856,21 +862,21 @@ foreach ($tramites as $tramite) {
                     </div>
                 </div>
 
-                <div class="tramite-resumen-card" style="margin-top: 16px;">
+                <div class="tramite-resumen-card">
                     <div class="tramite-resumen-card__header">
-                        <h3><i class="fa-solid fa-comment-dots" style="color: #64748b; font-size: 16px; margin-right: 6px;"></i> Comentario / Observación</h3>
+                        <h3><i class="fa-solid fa-comment-dots icon-muted"></i> Comentario / Observación</h3>
                     </div>
-                    <div style="padding: 16px 20px;">
-                        <p id="detalleComentarios" style="margin: 0; color: #334155; font-size: 14px; line-height: 1.6;">Sin comentarios.</p>
+                    <div class="tramite-resumen-card__content">
+                        <p id="detalleComentarios" class="tramite-comentario-text">Sin comentarios.</p>
                     </div>
                 </div>
 
-                <div class="tramite-resumen-card" style="margin-top: 16px;">
+                <div class="tramite-resumen-card">
                     <div class="tramite-resumen-card__header">
-                        <h3><i class="fa-solid fa-folder-open" style="color: #64748b; font-size: 16px; margin-right: 6px;"></i> Documentos / Archivos Adjuntos</h3>
+                        <h3><i class="fa-solid fa-folder-open icon-muted"></i> Documentos / Archivos Adjuntos</h3>
                     </div>
-                    <div style="padding: 16px 20px;">
-                        <div id="detalleDocumento" class="tramite-document-box" style="display: flex; flex-wrap: wrap; gap: 12px;">
+                    <div class="tramite-resumen-card__content">
+                        <div id="detalleDocumento" class="tramite-document-box">
                             Sin documento adjunto.
                         </div>
                     </div>
@@ -878,10 +884,10 @@ foreach ($tramites as $tramite) {
             </div>
         </div>
 
-        <div class="modal__footer modal__footer--space-between">
-            <div class="detalle-actions">
+        <div class="modal__footer">
+            <div class="modal__footer-actions">
                 <?php if ($canReviewTramites): ?>
-                <button type="button" class="detalle-action-btn" style="background-color: #fef3c7; color: #b45309; border-color: #fde68a;" onclick="accionDesdeDetalle('en_revision')">
+                <button type="button" class="detalle-action-btn detalle-action-btn--revision" onclick="accionDesdeDetalle('en_revision')">
                     <i class="fa-solid fa-spinner"></i> En revisión
                 </button>
                 <?php endif; ?>
@@ -905,7 +911,7 @@ foreach ($tramites as $tramite) {
                 <?php endif; ?>
 
                 <?php if ($canDeleteTramites): ?>
-                <button type="button" class="detalle-action-btn" style="background-color: #fee2e2; color: #dc2626; border-color: #fca5a5;" onclick="eliminarDesdeDetalle()">
+                <button type="button" class="detalle-action-btn detalle-action-btn--eliminar" onclick="eliminarDesdeDetalle()">
                     <i class="fa-solid fa-trash-can"></i> Eliminar
                 </button>
                 <?php endif; ?>
@@ -935,9 +941,9 @@ foreach ($tramites as $tramite) {
                 </button>
             </div>
 
-            <div class="modal__body" style="padding: 20px;">
-                <div style="display: flex; flex-direction: column; gap: 8px; align-items: stretch; width: 100%;">
-                    <label for="accionComentario" style="font-weight: 600; font-size: 14px; color: #1e293b; display: block; text-align: left; margin: 0;">
+            <div class="modal__body">
+                <div class="form-field">
+                    <label for="accionComentario">
                         Comentario / Observación
                     </label>
                     <textarea
@@ -945,7 +951,6 @@ foreach ($tramites as $tramite) {
                         id="accionComentario"
                         rows="4"
                         placeholder="Escribe un comentario para el trámite..."
-                        style="width: 100%; min-height: 110px; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; font-family: inherit; resize: vertical; box-sizing: border-box; display: block; background: #ffffff; color: #0f172a;"
                     ></textarea>
                 </div>
             </div>
@@ -971,7 +976,7 @@ foreach ($tramites as $tramite) {
 
             <div class="modal__header">
                 <div>
-                    <h2 style="color: #dc2626;">Eliminar Trámite</h2>
+                    <h2 class="text-danger-tra">Eliminar Trámite</h2>
                     <p>Confirma la eliminación permanente de este registro.</p>
                 </div>
 
@@ -981,12 +986,12 @@ foreach ($tramites as $tramite) {
             </div>
 
             <div class="modal__body">
-                <div style="background-color: #fef2f2; border: 1px solid #fca5a5; border-radius: 12px; padding: 16px; display: flex; gap: 12px; align-items: flex-start;">
-                    <i class="fa-solid fa-triangle-exclamation" style="color: #dc2626; font-size: 20px; margin-top: 2px;"></i>
-                    <div style="font-size: 14px; color: #374151; line-height: 1.5;">
+                <div class="alert-box-danger">
+                    <i class="fa-solid fa-triangle-exclamation alert-box-danger__icon"></i>
+                    <div class="alert-box-danger__text">
                         ¿Estás seguro de que deseas eliminar el trámite <strong id="eliminarTituloTramite"></strong>?
                         <br><br>
-                        <span style="color: #dc2626; font-weight: 600; font-size: 13px;">Esta acción eliminará permanentemente el trámite y todos sus archivos adjuntos asociados en el servidor.</span>
+                        <span class="alert-box-danger__emphasis">Esta acción eliminará permanentemente el trámite y todos sus archivos adjuntos asociados en el servidor.</span>
                     </div>
                 </div>
             </div>
@@ -996,7 +1001,7 @@ foreach ($tramites as $tramite) {
                     Cancelar
                 </button>
 
-                <button type="submit" class="btn btn-danger">
+                <button type="submit" class="btn btn-danger-solid">
                     Sí, eliminar
                 </button>
             </div>
@@ -1111,10 +1116,10 @@ window.abrirModalDetalle = function(id) {
     const documentoBox = document.getElementById('detalleDocumento');
 
     // 1. Mostrar spinner limpio de pantalla entera del modal y ocultar TODO el contenido
-    if (loader) loader.style.setProperty('display', 'flex', 'important');
-    if (content) content.style.setProperty('display', 'none', 'important');
-    if (colCard) colCard.style.setProperty('display', 'none', 'important');
-    if (colgCard) colgCard.style.setProperty('display', 'none', 'important');
+    if (loader) loader.classList.remove('field-hidden');
+    if (content) content.classList.add('field-hidden');
+    if (colCard) colCard.classList.add('field-hidden');
+    if (colgCard) colgCard.classList.add('field-hidden');
 
     const modal = document.getElementById('detalleTramiteModal');
     if (modal) modal.hidden = false;
@@ -1124,8 +1129,8 @@ window.abrirModalDetalle = function(id) {
         .then(res => res.json())
         .then(response => {
             if (!response.success || !response.data) {
-                if (loader) loader.style.setProperty('display', 'none', 'important');
-                if (content) content.style.setProperty('display', 'block', 'important');
+                if (loader) loader.classList.add('field-hidden');
+                if (content) content.classList.remove('field-hidden');
                 if (documentoBox) documentoBox.textContent = 'Error al cargar los detalles del trámite.';
                 return;
             }
@@ -1164,9 +1169,9 @@ window.abrirModalDetalle = function(id) {
                 document.getElementById('colEstadoCivil').textContent = cd.estado_civil || '-';
                 document.getElementById('colHijos').textContent = cd.num_hijos ?? '-';
                 document.getElementById('colFecnac').textContent = cd.fecha_nacimiento || '-';
-                colCard.style.setProperty('display', 'block', 'important');
-                if (colgCard) colgCard.style.setProperty('display', 'none', 'important');
-            } 
+                colCard.classList.remove('field-hidden');
+                if (colgCard) colgCard.classList.add('field-hidden');
+            }
             // CASO B: Colegiado Registrado -> Mostrar SOLO Datos del Colegiado, Ocultar Detalles de Colegiatura
             else if (tramite.colegiado_datos && colgCard) {
                 const cg = tramite.colegiado_datos;
@@ -1176,12 +1181,12 @@ window.abrirModalDetalle = function(id) {
                 document.getElementById('colgContacto').textContent = `${cg.celular || '-'} / ${cg.telefono || '-'}`;
                 document.getElementById('colgUbicacion').textContent = cg.ubicacion || '-';
                 document.getElementById('colgDireccion').textContent = cg.direccion || tramite.direccion || '-';
-                colgCard.style.setProperty('display', 'block', 'important');
-                if (colCard) colCard.style.setProperty('display', 'none', 'important');
-            } 
+                colgCard.classList.remove('field-hidden');
+                if (colCard) colCard.classList.add('field-hidden');
+            }
             else {
-                if (colCard) colCard.style.setProperty('display', 'none', 'important');
-                if (colgCard) colgCard.style.setProperty('display', 'none', 'important');
+                if (colCard) colCard.classList.add('field-hidden');
+                if (colgCard) colgCard.classList.add('field-hidden');
             }
 
             // MULTI-FILE ATTACHMENTS RENDERING
@@ -1210,8 +1215,8 @@ window.abrirModalDetalle = function(id) {
                     const url = `${window.basePath}/${String(path).replace(/^\/+/, '')}`;
                     const filename = path.split('/').pop();
                     htmlArchivos += `
-                        <a href="${url}" target="_blank" class="tramite-document-link" style="display: inline-flex; align-items: center; gap: 8px; background: #f8fafc; border: 1px solid #cbd5e1; padding: 10px 16px; border-radius: 8px; text-decoration: none; color: #0f172a; font-weight: 600; font-size: 13px;">
-                            <i class="fa-regular fa-file-pdf" style="color: #dc2626; font-size: 20px;"></i>
+                        <a href="${url}" target="_blank" class="tramite-document-link">
+                            <i class="fa-regular fa-file-pdf tramite-document-link__icon"></i>
                             <span>Ver documento #${idx + 1} (${filename})</span>
                         </a>
                     `;
@@ -1222,13 +1227,13 @@ window.abrirModalDetalle = function(id) {
             }
 
             // 2. Ocultar loader y revelar el contenido limpio ya poblado
-            if (loader) loader.style.setProperty('display', 'none', 'important');
-            if (content) content.style.setProperty('display', 'block', 'important');
+            if (loader) loader.classList.add('field-hidden');
+            if (content) content.classList.remove('field-hidden');
         })
         .catch(err => {
             console.error(err);
-            if (loader) loader.style.setProperty('display', 'none', 'important');
-            if (content) content.style.setProperty('display', 'block', 'important');
+            if (loader) loader.classList.add('field-hidden');
+            if (content) content.classList.remove('field-hidden');
             if (documentoBox) documentoBox.textContent = 'Error al cargar información del servidor.';
         });
 };

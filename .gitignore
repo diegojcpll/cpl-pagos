@@ -98,3 +98,6 @@ test_*.php
 *.7z
 *.tar
 *.gz
+
+# Copias locales temporales
+*.backup.php
