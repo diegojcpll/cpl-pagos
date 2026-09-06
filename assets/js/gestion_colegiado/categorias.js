@@ -1395,10 +1395,6 @@ async function crearCategoria(datosCategoria) {
 
         await cargarCategorias();
 
-        window.alert(
-            resultado.msg
-            || 'Categoría registrada correctamente.'
-        );
     } catch (error) {
         console.error(
             'Error al registrar la categoría:',
@@ -1455,10 +1451,6 @@ async function actualizarCategoria(datosCategoria) {
 
         await cargarCategorias();
 
-        window.alert(
-            resultado.msg
-            || 'Categoría actualizada correctamente.'
-        );
     } catch (error) {
         console.error(
             'Error al actualizar la categoría:',
@@ -1825,10 +1817,6 @@ async function confirmarEstadoCategoriaTemporalmente() {
 
         await cargarCategorias();
 
-        window.alert(
-            resultado.msg
-            || 'El estado se actualizó correctamente.'
-        );
     } catch (error) {
         console.error(
             'Error al cambiar el estado de la categoría:',
@@ -2075,10 +2063,6 @@ async function confirmarEliminacionTemporalmente() {
 
         await cargarCategorias();
 
-        window.alert(
-            resultado.msg
-            || 'Categoría eliminada correctamente.'
-        );
     } catch (error) {
         console.error(
             'Error al eliminar la categoría:',

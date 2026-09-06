@@ -87,8 +87,25 @@ if (!function_exists('e')) {
             <section class="maintenance-list-card">
                 <header class="maintenance-list-card__header">
                     <div>
-                        <h2>Familiares registrados</h2>
+                        <h2><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Familiares registrados</h2>
                         <p id="totalFamiliares">Consultando familiares...</p>
+                    </div>
+
+                    <div class="maintenance-list-controls">
+
+                        <div class="maintenance-pagination" id="paginacionFamiliaresSuperior" aria-label="Paginación superior de familiares"></div>
+
+                        <div class="maintenance-page-size">
+                            <label for="registrosPorPaginaFamiliares">Mostrar</label>
+                            <select id="registrosPorPaginaFamiliares" name="registrosPorPaginaFamiliares">
+                                <option value="todos">Todos</option>
+                                <option value="5">5</option>
+                                <option value="10">10</option>
+                                <option value="15">15</option>
+                            </select>
+                            <span class="maintenance-page-size__suffix">por página</span>
+                        </div>
+
                     </div>
                 </header>
 
@@ -115,7 +132,24 @@ if (!function_exists('e')) {
                 </div>
 
                 <footer class="maintenance-list-card__footer">
-                    <span id="resumenFamiliares">Cargando registros...</span>
+                    <span id="resumenFamiliares" class="maintenance-list-summary">Cargando registros...</span>
+
+                    <div class="maintenance-list-controls maintenance-list-controls--bottom">
+
+                        <div class="maintenance-page-size">
+                            <label for="registrosPorPaginaFamiliaresInferior">Mostrar</label>
+                            <select id="registrosPorPaginaFamiliaresInferior" name="registrosPorPaginaFamiliaresInferior">
+                                <option value="todos">Todos</option>
+                                <option value="5">5</option>
+                                <option value="10">10</option>
+                                <option value="15">15</option>
+                            </select>
+                            <span class="maintenance-page-size__suffix">por página</span>
+                        </div>
+
+                        <div class="maintenance-pagination" id="paginacionFamiliaresInferior" aria-label="Paginación inferior de familiares"></div>
+
+                    </div>
                 </footer>
             </section>
 
