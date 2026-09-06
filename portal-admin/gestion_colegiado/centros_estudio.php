@@ -2,17 +2,279 @@
 
 declare(strict_types=1);
 
-/**
- * Mantenimiento del módulo Colegiado.
- *
- * Tabla relacionada: CENTRO_EST_UNIV
- * Responsable: Pendiente de asignación
- *
- * Operaciones previstas:
- * - Listar registros.
- * - Buscar y filtrar.
- * - Registrar.
- * - Editar.
- * - Activar o desactivar.
- */
+require_once __DIR__ . '/../../config/basePath.php';
+require_once __DIR__ . '/../../api/auth.php';
 
+date_default_timezone_set('America/Lima');
+
+requireLogin('/login_admin.php');
+
+$pageTitle = 'Gestión de centros de estudio';
+$currentSection = 'gestion_colegiado';
+$currentSubsection = 'centros_estudio';
+
+/*
+|--------------------------------------------------------------------------
+| Permisos temporales
+|--------------------------------------------------------------------------
+|
+| Más adelante se reemplazará por hasPermission(), igual que el resto
+| de mantenimientos de este módulo (ver categorias.php).
+*/
+
+$canCreateCentroEstudio = true;
+
+$adminHead = __DIR__ . '/../partials/admin_head.php';
+$adminTopbar = __DIR__ . '/../partials/admin_topbar.php';
+$adminSidebar = __DIR__ . '/../partials/admin_sidebar.php';
+
+if (!is_file($adminHead) || !is_file($adminTopbar) || !is_file($adminSidebar)) {
+    exit('Faltan componentes administrativos.');
+}
+
+if (!function_exists('e')) {
+    function e(mixed $value): string
+    {
+        return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+    }
+}
+?>
+<?php require $adminHead; ?>
+
+<?php require $adminTopbar; ?>
+
+<div class="admin-layout" id="adminLayout">
+
+    <?php require $adminSidebar; ?>
+
+    <section class="admin-content">
+        <main class="admin-page page">
+
+            <nav class="admin-breadcrumb" aria-label="Ruta de navegación">
+                <a href="<?= e($basePath . '/portal-admin/dashboard.php'); ?>">Dashboard</a>
+                <span class="admin-breadcrumb__separator">&gt;</span>
+                <span>Colegiado</span>
+                <span class="admin-breadcrumb__separator">&gt;</span>
+                <span class="admin-breadcrumb__current" aria-current="page">Centros de estudio</span>
+            </nav>
+
+            <div class="maintenance-header">
+                <div class="maintenance-header__content">
+                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Centros de estudio</h1>
+                    <p>Administra las universidades e instituciones de procedencia académica.</p>
+                </div>
+
+                <?php if ($canCreateCentroEstudio): ?>
+                <button type="button" class="maintenance-primary-button" id="btnNuevoCentroEstudio">
+                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                    <span>Nuevo centro de estudio</span>
+                </button>
+                <?php endif; ?>
+            </div>
+
+            <!-- Filtros -->
+            <section class="maintenance-filter-bar">
+                <div class="maintenance-search">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    <input type="search" id="buscarCentroEstudio" placeholder="Buscar por nombre o ubicación..." autocomplete="off">
+                </div>
+                <div class="maintenance-filter">
+                    <label for="filtrarEstadoCentroEstudio">Estado</label>
+                    <select id="filtrarEstadoCentroEstudio">
+                        <option value="">Todos los estados</option>
+                        <option value="1">Activo</option>
+                        <option value="0">Inactivo</option>
+                    </select>
+                </div>
+            </section>
+
+            <!-- Listado -->
+            <section class="maintenance-list-card">
+                <header class="maintenance-list-card__header">
+                    <div>
+                        <h2><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Centros de estudio registrados</h2>
+                        <p id="totalCentrosEstudio">Consultando registros...</p>
+                    </div>
+                </header>
+
+                <div class="maintenance-table-wrapper">
+                    <table class="maintenance-data-table maintenance-data-table--centros-estudio">
+                        <thead>
+                            <tr>
+                                <th scope="col" class="column-id">ID</th>
+                                <th scope="col">Tipo</th>
+                                <th scope="col">Nombre de la institución</th>
+                                <th scope="col">Dep. / Provincia</th>
+                                <th scope="col">Gestión</th>
+                                <th scope="col">Estado</th>
+                                <th scope="col" class="column-actions">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaCentrosEstudioBody">
+                            <tr>
+                                <td colspan="7" class="maintenance-table-empty">
+                                    <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+                                    <span>Cargando centros de estudio...</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <footer class="maintenance-list-card__footer">
+                    <span id="resumenCentrosEstudio" class="maintenance-list-summary">Cargando registros...</span>
+                    <div class="maintenance-pagination" id="paginacionCentros">
+                        <button type="button" class="maintenance-pagination__button" id="btnCeuPrev">
+                            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                        </button>
+                        <span class="maintenance-pagination__info" id="infoPaginaCeu">Página 1 de 1</span>
+                        <button type="button" class="maintenance-pagination__button" id="btnCeuNext">
+                            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </footer>
+            </section>
+
+        </main>
+    </section>
+</div>
+
+<!-- Modal Formulario -->
+<div class="maintenance-modal" id="modalCentroEstudio" role="dialog" aria-modal="true" aria-labelledby="tituloModalCentroEstudio" hidden>
+    <div class="maintenance-modal__backdrop" data-close-modal="centro-estudio"></div>
+    <div class="maintenance-modal__dialog">
+        <header class="maintenance-modal__header">
+            <div>
+                <h2 id="tituloModalCentroEstudio">Nuevo centro de estudio</h2>
+                <p id="descripcionModalCentroEstudio">Completa los datos de la institución educativa.</p>
+            </div>
+            <button type="button" class="maintenance-modal__close" id="btnCerrarModalCentroEstudio" aria-label="Cerrar formulario">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+        </header>
+
+        <form id="formCentroEstudio" class="maintenance-form" novalidate>
+            <input type="hidden" id="modoFormularioCentroEstudio" value="crear">
+            <input type="hidden" id="centroEstudioId" value="">
+
+            <div class="maintenance-modal__body">
+
+                <div id="mensajeFormularioCentroEstudio" class="maintenance-form-message" role="alert" aria-live="assertive" hidden></div>
+
+                <div class="maintenance-form__group">
+                    <label for="centroEstudioNombre">Nombre de la institución <span class="maintenance-form__required">*</span></label>
+                    <input type="text" id="centroEstudioNombre" name="ceu_nombre" maxlength="255" placeholder="Ej: Universidad Nacional Mayor de San Marcos" autocomplete="off" required>
+                    <small class="maintenance-form__error" id="errorCentroEstudioNombre" aria-live="polite"></small>
+                </div>
+
+                <div class="maintenance-form__group">
+                    <label for="centroEstudioTipo">Tipo de centro <span class="maintenance-form__required">*</span></label>
+                    <select id="centroEstudioTipo" name="ceu_tipo" required>
+                        <option value="Universidad">Universidad</option>
+                        <option value="Escuela de Posgrado">Escuela de Posgrado</option>
+                        <option value="Instituto">Instituto</option>
+                    </select>
+                </div>
+
+                <div class="maintenance-form__group">
+                    <label for="centroEstudioGestion">Tipo de gestión <span class="maintenance-form__required">*</span></label>
+                    <select id="centroEstudioGestion" name="ceu_tipo_gestion" required>
+                        <option value="Pública">Pública</option>
+                        <option value="Privada">Privada</option>
+                    </select>
+                </div>
+
+                <div class="maintenance-form__group">
+                    <label for="centroEstudioDepProv">Departamento / Provincia <span class="maintenance-form__required">*</span></label>
+                    <input type="text" id="centroEstudioDepProv" name="ceu_dep_prov" maxlength="255" placeholder="Ej: Lambayeque/Chiclayo" autocomplete="off" required>
+                    <small class="maintenance-form__error" id="errorCentroEstudioDepProv" aria-live="polite"></small>
+                </div>
+
+            </div>
+
+            <footer class="maintenance-modal__footer">
+                <button type="button" class="maintenance-secondary-button" id="btnCancelarCentroEstudio">Cancelar</button>
+                <button type="submit" class="maintenance-primary-button" id="btnGuardarCentroEstudio">
+                    <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+                    <span id="textoBtnGuardarCentroEstudio">Guardar centro de estudio</span>
+                </button>
+            </footer>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Cambiar Estado -->
+<div class="maintenance-modal" id="modalEstadoCentroEstudio" role="dialog" aria-modal="true" aria-labelledby="tituloModalEstadoCentroEstudio" hidden>
+    <div class="maintenance-modal__backdrop" data-close-modal="estado-centro-estudio"></div>
+    <div class="maintenance-modal__dialog maintenance-modal__dialog--confirmation">
+        <header class="maintenance-modal__header">
+            <h2 id="tituloModalEstadoCentroEstudio">Cambiar estado</h2>
+            <button type="button" class="maintenance-modal__close" id="btnCerrarModalEstadoCentroEstudio" aria-label="Cerrar confirmación">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+        </header>
+        <div class="maintenance-modal__body">
+            <div class="maintenance-confirmation-icon" id="iconoModalEstadoCentroEstudio">
+                <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+            </div>
+            <div class="maintenance-confirmation-content">
+                <p class="maintenance-confirmation-message" id="descripcionModalEstadoCentroEstudio">
+                    ¿Deseas cambiar el estado de este centro de estudio?
+                </p>
+            </div>
+            <input type="hidden" id="centroEstudioEstadoId" value="">
+            <div class="maintenance-form-message" id="mensajeEstadoCentroEstudio" role="alert" aria-live="assertive" hidden></div>
+        </div>
+        <footer class="maintenance-modal__footer">
+            <button type="button" class="maintenance-secondary-button" id="btnCancelarEstadoCentroEstudio">Cancelar</button>
+            <button type="button" class="maintenance-primary-button" id="btnConfirmarEstadoCentroEstudio">
+                <i class="fa-solid fa-power-off" aria-hidden="true"></i>
+                <span id="textoBtnConfirmarEstadoCentroEstudio">Confirmar</span>
+            </button>
+        </footer>
+    </div>
+</div>
+
+<!-- Modal Eliminar -->
+<div class="maintenance-modal" id="modalEliminarCentroEstudio" role="dialog" aria-modal="true" aria-labelledby="tituloModalEliminarCentroEstudio" hidden>
+    <div class="maintenance-modal__backdrop" data-close-modal="eliminar-centro-estudio"></div>
+    <div class="maintenance-modal__dialog maintenance-modal__dialog--confirmation">
+        <header class="maintenance-modal__header">
+            <h2 id="tituloModalEliminarCentroEstudio">Eliminar centro de estudio</h2>
+            <button type="button" class="maintenance-modal__close" id="btnCerrarModalEliminarCentroEstudio" aria-label="Cerrar confirmación">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+        </header>
+        <div class="maintenance-modal__body">
+            <div class="maintenance-confirmation-icon maintenance-confirmation-icon--delete">
+                <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+            </div>
+            <div class="maintenance-confirmation-content">
+                <p class="maintenance-confirmation-message" id="descripcionModalEliminarCentroEstudio">
+                    ¿Deseas eliminar permanentemente este centro de estudio?
+                </p>
+                <p class="maintenance-confirmation-help">
+                    La operación solo se realizará si no está asignado a ninguna formación
+                    académica. Esta acción no se puede deshacer.
+                </p>
+            </div>
+            <input type="hidden" id="centroEstudioEliminarId" value="">
+            <div class="maintenance-form-message" id="mensajeEliminarCentroEstudio" role="alert" aria-live="assertive" hidden></div>
+        </div>
+        <footer class="maintenance-modal__footer">
+            <button type="button" class="maintenance-secondary-button" id="btnCancelarEliminarCentroEstudio">Cancelar</button>
+            <button type="button" class="maintenance-primary-button maintenance-primary-button--delete" id="btnConfirmarEliminarCentroEstudio">
+                <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                <span id="textoBtnConfirmarEliminarCentroEstudio">Eliminar</span>
+            </button>
+        </footer>
+    </div>
+</div>
+
+<script>
+    window.basePath = <?= json_encode($basePath, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
+</script>
+<script src="<?= e($basePath); ?>/assets/js/admin-menu.js"></script>
+<script src="<?= e($basePath); ?>/assets/js/gestion_colegiado/centros_estudio.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/gestion_colegiado/centros_estudio.js'); ?>"></script>
+</body>
+</html>
