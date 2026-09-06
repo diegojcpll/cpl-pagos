@@ -778,6 +778,140 @@
 
 
 
+.maintenance-data-table--centros-estudio th:nth-child(1),
+.maintenance-data-table--centros-estudio td:nth-child(1) {
+    width: 8%;
+    text-align: center;
+}
+
+.maintenance-data-table--centros-estudio th:nth-child(2),
+.maintenance-data-table--centros-estudio td:nth-child(2) {
+    width: 14%;
+    text-align: center;
+}
+
+.maintenance-data-table--centros-estudio th:nth-child(3) {
+    width: 34%;
+    text-align: center;
+}
+
+.maintenance-data-table--centros-estudio td:nth-child(3) {
+    width: 34%;
+}
+
+.maintenance-data-table--centros-estudio th:nth-child(4),
+.maintenance-data-table--centros-estudio td:nth-child(4) {
+    width: 16%;
+    text-align: center;
+}
+
+.maintenance-data-table--centros-estudio th:nth-child(5),
+.maintenance-data-table--centros-estudio td:nth-child(5) {
+    width: 12%;
+    text-align: center;
+}
+
+.maintenance-data-table--centros-estudio th:nth-child(6),
+.maintenance-data-table--centros-estudio td:nth-child(6) {
+    width: 12%;
+    text-align: center;
+}
+
+
+
+.maintenance-data-table--requisitos th:nth-child(1),
+.maintenance-data-table--requisitos td:nth-child(1) {
+    width: 8%;
+    text-align: center;
+}
+
+.maintenance-data-table--requisitos th:nth-child(2) {
+    width: 36%;
+    text-align: center;
+}
+
+.maintenance-data-table--requisitos td:nth-child(2) {
+    width: 36%;
+}
+
+.maintenance-data-table--requisitos th:nth-child(3),
+.maintenance-data-table--requisitos td:nth-child(3) {
+    width: 24%;
+    text-align: center;
+}
+
+.maintenance-data-table--requisitos th:nth-child(4),
+.maintenance-data-table--requisitos td:nth-child(4) {
+    width: 14%;
+    text-align: center;
+}
+
+.maintenance-data-table--requisitos th:nth-child(5),
+.maintenance-data-table--requisitos td:nth-child(5) {
+    width: 12%;
+    text-align: center;
+}
+
+
+
+.maintenance-data-table--formaciones-colegiados th:nth-child(1),
+.maintenance-data-table--formaciones-colegiados td:nth-child(1) {
+    width: 20%;
+    text-align: center;
+}
+
+.maintenance-data-table--formaciones-colegiados th:nth-child(2) {
+    width: 60%;
+    text-align: center;
+}
+
+.maintenance-data-table--formaciones-colegiados td:nth-child(2) {
+    width: 60%;
+}
+
+.maintenance-data-table--formaciones-colegiados th:nth-child(3),
+.maintenance-data-table--formaciones-colegiados td:nth-child(3) {
+    width: 20%;
+    text-align: center;
+}
+
+
+
+.maintenance-data-table--formaciones-detalle th:nth-child(1),
+.maintenance-data-table--formaciones-detalle td:nth-child(1) {
+    width: 28%;
+    text-align: center;
+}
+
+.maintenance-data-table--formaciones-detalle th:nth-child(2),
+.maintenance-data-table--formaciones-detalle td:nth-child(2) {
+    width: 16%;
+    text-align: center;
+}
+
+.maintenance-data-table--formaciones-detalle th:nth-child(3),
+.maintenance-data-table--formaciones-detalle td:nth-child(3) {
+    width: 20%;
+    text-align: center;
+}
+
+.maintenance-data-table--formaciones-detalle th:nth-child(4) {
+    width: 24%;
+    text-align: center;
+}
+
+.maintenance-data-table--formaciones-detalle td:nth-child(4) {
+    width: 24%;
+}
+
+.maintenance-data-table--formaciones-detalle th:nth-child(5),
+.maintenance-data-table--formaciones-detalle td:nth-child(5) {
+    width: 12%;
+    text-align: center;
+}
+
+
+
 .maintenance-data-table .category-name {
     color: #111827;
 
@@ -967,6 +1101,20 @@ CONTROLES Y PAGINACIÓN DEL LISTADO
     height: 36px;
     color: #6b7280;
     font-weight: 600;
+}
+
+.maintenance-pagination__info {
+    font-size: 13px;
+    color: #4b5563;
+    font-weight: 500;
+    padding: 0 6px;
+}
+
+.maintenance-header__actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
 }
 
 
