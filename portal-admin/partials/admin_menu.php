@@ -476,6 +476,33 @@ $adminMenu = [
                     . '/portal-admin/gestion_colegiado/'
                     . 'nacionalidades.php',
             ],
+
+            [
+                'key' => 'centros_estudio',
+                'label' => 'Centros de estudio',
+                'icon' => 'fa-solid fa-school',
+                'url' => $basePath
+                    . '/portal-admin/gestion_colegiado/'
+                    . 'centros_estudio.php',
+            ],
+
+            [
+                'key' => 'formaciones_profesionales',
+                'label' => 'Formación profesional',
+                'icon' => 'fa-solid fa-user-graduate',
+                'url' => $basePath
+                    . '/portal-admin/gestion_colegiado/'
+                    . 'formaciones_profesionales.php',
+            ],
+
+            [
+                'key' => 'requisitos',
+                'label' => 'Requisitos',
+                'icon' => 'fa-solid fa-clipboard-check',
+                'url' => $basePath
+                    . '/portal-admin/gestion_colegiado/'
+                    . 'requisitos.php',
+            ],
         ],
     ],
 

@@ -59,6 +59,15 @@ $cssSectionMap = [
     'nacionalidades' =>
     '/assets/css/gestion_colegiado/mantenimientos.css',
 
+    'centros_estudio' =>
+    '/assets/css/gestion_colegiado/mantenimientos.css',
+
+    'formaciones_profesionales' =>
+    '/assets/css/gestion_colegiado/mantenimientos.css',
+
+    'requisitos' =>
+    '/assets/css/gestion_colegiado/mantenimientos.css',
+
     //mantenimientos de colegiatura, eventos y pagos (mismo patrón de listado)
     'ubigeo' =>
     '/assets/css/gestion_colegiado/mantenimientos.css',
