@@ -10,6 +10,10 @@ let informacionesLaborales = [];
 let colegiados = [];
 let ubigeos = [];
 
+let informacionLaboralFiltradaActual = [];
+let paginaActualInformacionLaboral = 1;
+let registrosPorPaginaInformacionLaboral = 'todos';
+
 /*
 |--------------------------------------------------------------------------
 | Elementos del listado
@@ -35,6 +39,26 @@ const buscarInformacionLaboral = document.getElementById(
 const btnNuevaInformacionLaboral = document.getElementById(
     'btnNuevaInformacionLaboral'
 );
+
+const registrosPorPaginaInformacionLaboralSelect =
+    document.getElementById(
+        'registrosPorPaginaInformacionLaboral'
+    );
+
+const registrosPorPaginaInformacionLaboralInferiorSelect =
+    document.getElementById(
+        'registrosPorPaginaInformacionLaboralInferior'
+    );
+
+const paginacionInformacionLaboralSuperior =
+    document.getElementById(
+        'paginacionInformacionLaboralSuperior'
+    );
+
+const paginacionInformacionLaboralInferior =
+    document.getElementById(
+        'paginacionInformacionLaboralInferior'
+    );
 
 /*
 |--------------------------------------------------------------------------
@@ -184,9 +208,27 @@ async function iniciarInformacionLaboral() {
 */
 
 function configurarEventos() {
+    document.addEventListener(
+        'click',
+        controlarClickPaginacionInformacionLaboral
+    );
+
     buscarInformacionLaboral?.addEventListener(
         'input',
-        aplicarFiltroInformacionLaboral
+        () => {
+            paginaActualInformacionLaboral = 1;
+            aplicarFiltroInformacionLaboral();
+        }
+    );
+
+    registrosPorPaginaInformacionLaboralSelect?.addEventListener(
+        'change',
+        controlarCambioRegistrosPorPaginaInformacionLaboral
+    );
+
+    registrosPorPaginaInformacionLaboralInferiorSelect?.addEventListener(
+        'change',
+        controlarCambioRegistrosPorPaginaInformacionLaboral
     );
 
     btnNuevaInformacionLaboral?.addEventListener(
@@ -403,12 +445,220 @@ function aplicarFiltroInformacionLaboral() {
         }
     );
 
-    renderizarInformacionLaboral(registrosFiltrados);
+    informacionLaboralFiltradaActual = registrosFiltrados;
+
+    const totalPaginas = obtenerTotalPaginasInformacionLaboral();
+
+    if (paginaActualInformacionLaboral > totalPaginas) {
+        paginaActualInformacionLaboral = Math.max(totalPaginas, 1);
+    }
+
+    renderizarPaginaInformacionLaboral();
+}
+
+/*
+|--------------------------------------------------------------------------
+| Paginación
+|--------------------------------------------------------------------------
+*/
+
+function controlarCambioRegistrosPorPaginaInformacionLaboral(evento) {
+    const valor = String(
+        evento?.target?.value
+        ?? registrosPorPaginaInformacionLaboralSelect?.value
+        ?? 'todos'
+    );
+
+    registrosPorPaginaInformacionLaboral =
+        valor === 'todos'
+            ? 'todos'
+            : Number(valor);
+
+    if (registrosPorPaginaInformacionLaboralSelect) {
+        registrosPorPaginaInformacionLaboralSelect.value = valor;
+    }
+
+    if (registrosPorPaginaInformacionLaboralInferiorSelect) {
+        registrosPorPaginaInformacionLaboralInferiorSelect.value = valor;
+    }
+
+    paginaActualInformacionLaboral = 1;
+
+    renderizarPaginaInformacionLaboral();
+}
+
+function renderizarPaginaInformacionLaboral() {
+    const totalResultados = informacionLaboralFiltradaActual.length;
+    const totalPaginas = obtenerTotalPaginasInformacionLaboral();
+
+    if (paginaActualInformacionLaboral > totalPaginas) {
+        paginaActualInformacionLaboral = Math.max(totalPaginas, 1);
+    }
+
+    let registrosPagina = informacionLaboralFiltradaActual;
+
+    if (registrosPorPaginaInformacionLaboral !== 'todos') {
+        const limite = Number(registrosPorPaginaInformacionLaboral);
+        const inicio = (paginaActualInformacionLaboral - 1) * limite;
+
+        registrosPagina = informacionLaboralFiltradaActual.slice(
+            inicio,
+            inicio + limite
+        );
+    }
+
+    renderizarInformacionLaboral(registrosPagina);
 
     actualizarContadores(
-        registrosFiltrados.length,
+        totalResultados,
         informacionesLaborales.length
     );
+
+    renderizarPaginacionInformacionLaboral(totalPaginas);
+}
+
+function obtenerTotalPaginasInformacionLaboral() {
+    if (registrosPorPaginaInformacionLaboral === 'todos') {
+        return 1;
+    }
+
+    const limite = Number(registrosPorPaginaInformacionLaboral);
+
+    if (limite <= 0) {
+        return 1;
+    }
+
+    return Math.max(
+        1,
+        Math.ceil(informacionLaboralFiltradaActual.length / limite)
+    );
+}
+
+function cambiarPaginaInformacionLaboral(pagina) {
+    const totalPaginas = obtenerTotalPaginasInformacionLaboral();
+
+    if (
+        pagina < 1
+        || pagina > totalPaginas
+        || pagina === paginaActualInformacionLaboral
+    ) {
+        return;
+    }
+
+    paginaActualInformacionLaboral = pagina;
+
+    renderizarPaginaInformacionLaboral();
+
+    document
+        .querySelector('.maintenance-list-card')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderizarPaginacionInformacionLaboral(totalPaginas) {
+    const contenedorSuperior = document.getElementById(
+        'paginacionInformacionLaboralSuperior'
+    );
+
+    const contenedorInferior = document.getElementById(
+        'paginacionInformacionLaboralInferior'
+    );
+
+    const html = crearControlesPaginacionInformacionLaboral(totalPaginas);
+
+    [contenedorSuperior, contenedorInferior].forEach((contenedor) => {
+        if (!contenedor) {
+            return;
+        }
+
+        contenedor.innerHTML = html;
+        contenedor.style.display = 'flex';
+    });
+}
+
+function crearControlesPaginacionInformacionLaboral(totalPaginas) {
+    const paginasDisponibles = Math.max(Number(totalPaginas) || 1, 1);
+
+    const paginasVisibles = obtenerPaginasVisiblesInformacionLaboral(
+        paginasDisponibles
+    );
+
+    const botones = paginasVisibles.map((pagina) => {
+        if (pagina === '...') {
+            return `
+                <span class="maintenance-pagination__ellipsis" aria-hidden="true">
+                    ...
+                </span>
+            `;
+        }
+
+        const activa = Number(pagina) === paginaActualInformacionLaboral;
+
+        return `
+            <button
+                type="button"
+                class="maintenance-pagination__button ${activa ? 'is-active' : ''}"
+                data-pagination-page="${pagina}"
+                aria-label="Ir a la página ${pagina}"
+                ${activa ? 'aria-current="page"' : ''}
+            >
+                ${pagina}
+            </button>
+        `;
+    }).join('');
+
+    return `
+        <button
+            type="button"
+            class="maintenance-pagination__button"
+            data-pagination-page="${paginaActualInformacionLaboral - 1}"
+            aria-label="Página anterior"
+            title="Página anterior"
+            ${paginaActualInformacionLaboral <= 1 ? 'disabled' : ''}
+        >
+            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+        </button>
+
+        ${botones}
+
+        <button
+            type="button"
+            class="maintenance-pagination__button"
+            data-pagination-page="${paginaActualInformacionLaboral + 1}"
+            aria-label="Página siguiente"
+            title="Página siguiente"
+            ${paginaActualInformacionLaboral >= paginasDisponibles ? 'disabled' : ''}
+        >
+            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        </button>
+    `;
+}
+
+function obtenerPaginasVisiblesInformacionLaboral(totalPaginas) {
+    if (totalPaginas <= 5) {
+        return Array.from({ length: totalPaginas }, (_, indice) => indice + 1);
+    }
+
+    if (paginaActualInformacionLaboral <= 3) {
+        return [1, 2, 3, '...', totalPaginas];
+    }
+
+    if (paginaActualInformacionLaboral >= totalPaginas - 2) {
+        return [1, '...', totalPaginas - 2, totalPaginas - 1, totalPaginas];
+    }
+
+    return [1, '...', paginaActualInformacionLaboral, '...', totalPaginas];
+}
+
+function controlarClickPaginacionInformacionLaboral(evento) {
+    const boton = evento.target.closest('[data-pagination-page]');
+
+    if (!boton || boton.disabled) {
+        return;
+    }
+
+    const pagina = Number(boton.dataset.paginationPage);
+
+    cambiarPaginaInformacionLaboral(pagina);
 }
 
 /*
@@ -484,8 +734,8 @@ function crearFilaInformacionLaboral(registro) {
 
     return `
         <tr>
-            <td>
-                <strong>${colegiado}</strong>
+            <td class="category-name">
+                ${colegiado}
             </td>
 
             <td>
@@ -513,59 +763,29 @@ function crearFilaInformacionLaboral(registro) {
             </td>
 
             <td class="column-actions">
-                <div class="row-actions">
+                <div class="row-actions row-actions--inline">
 
                     <button
                         type="button"
                         class="row-actions-button"
-                        data-action="abrir-menu"
+                        data-action="editar"
                         data-id="${id}"
-                        aria-label="Mostrar acciones"
-                        aria-expanded="false"
-                        title="Mostrar acciones"
+                        title="Editar información laboral"
+                        aria-label="Editar información laboral de ${colegiado}"
                     >
-                        <i
-                            class="fa-solid fa-ellipsis-vertical"
-                            aria-hidden="true"
-                        ></i>
+                        <i class="fa-regular fa-pen-to-square" aria-hidden="true"></i>
                     </button>
 
-                    <div
-                        class="row-actions-menu"
-                        data-menu-id="${id}"
-                        role="menu"
-                        aria-hidden="true"
+                    <button
+                        type="button"
+                        class="row-actions-button row-actions-button--danger"
+                        data-action="eliminar"
+                        data-id="${id}"
+                        title="Eliminar información laboral"
+                        aria-label="Eliminar información laboral de ${colegiado}"
                     >
-                        <button
-                            type="button"
-                            class="row-actions-menu__item"
-                            data-action="editar"
-                            data-id="${id}"
-                            role="menuitem"
-                        >
-                            <i
-                                class="fa-solid fa-pen"
-                                aria-hidden="true"
-                            ></i>
-
-                            <span>Editar</span>
-                        </button>
-
-                        <button
-                            type="button"
-                            class="row-actions-menu__item row-actions-menu__item--danger"
-                            data-action="eliminar"
-                            data-id="${id}"
-                            role="menuitem"
-                        >
-                            <i
-                                class="fa-solid fa-trash-can"
-                                aria-hidden="true"
-                            ></i>
-
-                            <span>Eliminar</span>
-                        </button>
-                    </div>
+                        <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                    </button>
 
                 </div>
             </td>
@@ -1010,10 +1230,6 @@ async function controlarEnvioTemporalFormulario(evento) {
         cerrarModalInformacionLaboral();
         await cargarInformacionLaboral();
 
-        window.alert(
-            resultado.msg
-            || 'Información laboral guardada correctamente.'
-        );
     } catch (error) {
         console.error(
             'Error al guardar información laboral:',
@@ -1273,10 +1489,6 @@ async function mostrarEliminacionPendiente() {
     );
 
     if (id <= 0) {
-        window.alert(
-            'No se pudo identificar el registro.'
-        );
-
         return;
     }
 
@@ -1314,20 +1526,12 @@ async function mostrarEliminacionPendiente() {
         cerrarModalEliminarInformacionLaboral();
         await cargarInformacionLaboral();
 
-        window.alert(
-            resultado.msg
-            || 'Registro eliminado correctamente.'
-        );
     } catch (error) {
         console.error(
             'Error al eliminar información laboral:',
             error
         );
 
-        window.alert(
-            error.message
-            || 'No se pudo eliminar el registro.'
-        );
     } finally {
         btnConfirmarEliminarInformacionLaboral
             ?.removeAttribute('disabled');
@@ -1370,19 +1574,43 @@ function controlarTeclado(evento) {
 |--------------------------------------------------------------------------
 */
 
-function actualizarContadores(cantidadMostrada, cantidadTotal) {
+function actualizarContadores(cantidadFiltrada, cantidadTotal) {
     if (totalInformacionLaboral) {
         totalInformacionLaboral.textContent =
-            cantidadTotal === 1
+            cantidadFiltrada === 1
                 ? 'Se encontró 1 registro laboral.'
-                : `Se encontraron ${cantidadTotal} registros laborales.`;
+                : `Se encontraron ${cantidadFiltrada} registros laborales.`;
     }
 
-    if (resumenInformacionLaboral) {
-        resumenInformacionLaboral.textContent =
-            `Mostrando ${cantidadMostrada} de `
-            + `${cantidadTotal} registros`;
+    if (!resumenInformacionLaboral) {
+        return;
     }
+
+    if (cantidadFiltrada === 0) {
+        resumenInformacionLaboral.textContent =
+            `Mostrando 0 de ${cantidadTotal} registros`;
+
+        return;
+    }
+
+    if (registrosPorPaginaInformacionLaboral === 'todos') {
+        resumenInformacionLaboral.textContent =
+            `Mostrando 1 a ${cantidadFiltrada} `
+            + `de ${cantidadFiltrada} registros`;
+
+        return;
+    }
+
+    const limite = Number(registrosPorPaginaInformacionLaboral);
+    const inicio = (paginaActualInformacionLaboral - 1) * limite + 1;
+    const fin = Math.min(
+        paginaActualInformacionLaboral * limite,
+        cantidadFiltrada
+    );
+
+    resumenInformacionLaboral.textContent =
+        `Mostrando ${inicio} a ${fin} `
+        + `de ${cantidadFiltrada} registros`;
 }
 
 function mostrarEstadoCarga() {

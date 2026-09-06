@@ -8,6 +8,10 @@
 
 let gradosAcademicos = [];
 
+let gradosAcademicosFiltradasActuales = [];
+let paginaActualGradosAcademicos = 1;
+let registrosPorPaginaGradosAcademicos = 'todos';
+
 /*
 |--------------------------------------------------------------------------
 | Elementos de la interfaz
@@ -30,13 +34,33 @@ const buscarGradoAcademicoInput = document.getElementById(
     'buscarGradoAcademico'
 );
 
+const registrosPorPaginaGradosAcademicosSelect =
+    document.getElementById(
+        'registrosPorPaginaGradosAcademicos'
+    );
+
+const registrosPorPaginaGradosAcademicosInferiorSelect =
+    document.getElementById(
+        'registrosPorPaginaGradosAcademicosInferior'
+    );
+
+const paginacionGradosAcademicosSuperior =
+    document.getElementById(
+        'paginacionGradosAcademicosSuperior'
+    );
+
+const paginacionGradosAcademicosInferior =
+    document.getElementById(
+        'paginacionGradosAcademicosInferior'
+    );
+
 const filtrarGradoAcademicoSelect = document.getElementById(
     'filtrarGradoAcademico'
 );
 
 /*
 |--------------------------------------------------------------------------
-| Elementos del formulario de estado de habilitación
+| Elementos del formulario de grado académico
 |--------------------------------------------------------------------------
 */
 
@@ -224,14 +248,35 @@ async function iniciarGradosAcademicos() {
 */
 
 function configurarEventos() {
+    document.addEventListener(
+        'click',
+        controlarClickPaginacionGradosAcademicos
+    );
+
     buscarGradoAcademicoInput?.addEventListener(
         'input',
-        aplicarFiltros
+        () => {
+            paginaActualGradosAcademicos = 1;
+            aplicarFiltros();
+        }
     );
 
     filtrarGradoAcademicoSelect?.addEventListener(
         'change',
-        aplicarFiltros
+        () => {
+            paginaActualGradosAcademicos = 1;
+            aplicarFiltros();
+        }
+    );
+
+    registrosPorPaginaGradosAcademicosSelect?.addEventListener(
+        'change',
+        controlarCambioRegistrosPorPaginaGradosAcademicos
+    );
+
+    registrosPorPaginaGradosAcademicosInferiorSelect?.addEventListener(
+        'change',
+        controlarCambioRegistrosPorPaginaGradosAcademicos
     );
 
     btnNuevoGradoAcademico?.addEventListener(
@@ -331,7 +376,7 @@ function configurarEventos() {
 
 /*
 |--------------------------------------------------------------------------
-| Consultar estados de habilitación
+| Consultar grados académicos
 |--------------------------------------------------------------------------
 */
 
@@ -356,7 +401,7 @@ async function cargarGradosAcademicos() {
         if (!respuesta.ok || !resultado.ok) {
             throw new Error(
                 resultado.msg
-                || 'No se pudieron cargar las estados de habilitación.'
+                || 'No se pudieron cargar los grados académicos.'
             );
         }
 
@@ -367,13 +412,13 @@ async function cargarGradosAcademicos() {
         aplicarFiltros();
     } catch (error) {
         console.error(
-            'Error al cargar las estados de habilitación:',
+            'Error al cargar los grados académicos:',
             error
         );
 
         mostrarEstadoError(
             error.message
-            || 'No se pudieron cargar las estados de habilitación.'
+            || 'No se pudieron cargar los grados académicos.'
         );
     }
 }
@@ -414,12 +459,220 @@ function aplicarFiltros() {
         }
     );
 
-    renderizarGradosAcademicos(gradosAcademicosFiltradas);
+    gradosAcademicosFiltradasActuales = gradosAcademicosFiltradas;
+
+    const totalPaginas = obtenerTotalPaginasGradosAcademicos();
+
+    if (paginaActualGradosAcademicos > totalPaginas) {
+        paginaActualGradosAcademicos = Math.max(totalPaginas, 1);
+    }
+
+    renderizarPaginaGradosAcademicos();
+}
+
+/*
+|--------------------------------------------------------------------------
+| Paginación
+|--------------------------------------------------------------------------
+*/
+
+function controlarCambioRegistrosPorPaginaGradosAcademicos(evento) {
+    const valor = String(
+        evento?.target?.value
+        ?? registrosPorPaginaGradosAcademicosSelect?.value
+        ?? 'todos'
+    );
+
+    registrosPorPaginaGradosAcademicos =
+        valor === 'todos'
+            ? 'todos'
+            : Number(valor);
+
+    if (registrosPorPaginaGradosAcademicosSelect) {
+        registrosPorPaginaGradosAcademicosSelect.value = valor;
+    }
+
+    if (registrosPorPaginaGradosAcademicosInferiorSelect) {
+        registrosPorPaginaGradosAcademicosInferiorSelect.value = valor;
+    }
+
+    paginaActualGradosAcademicos = 1;
+
+    renderizarPaginaGradosAcademicos();
+}
+
+function renderizarPaginaGradosAcademicos() {
+    const totalResultados = gradosAcademicosFiltradasActuales.length;
+    const totalPaginas = obtenerTotalPaginasGradosAcademicos();
+
+    if (paginaActualGradosAcademicos > totalPaginas) {
+        paginaActualGradosAcademicos = Math.max(totalPaginas, 1);
+    }
+
+    let registrosPagina = gradosAcademicosFiltradasActuales;
+
+    if (registrosPorPaginaGradosAcademicos !== 'todos') {
+        const limite = Number(registrosPorPaginaGradosAcademicos);
+        const inicio = (paginaActualGradosAcademicos - 1) * limite;
+
+        registrosPagina = gradosAcademicosFiltradasActuales.slice(
+            inicio,
+            inicio + limite
+        );
+    }
+
+    renderizarGradosAcademicos(registrosPagina);
 
     actualizarContadores(
-        gradosAcademicosFiltradas.length,
+        totalResultados,
         gradosAcademicos.length
     );
+
+    renderizarPaginacionGradosAcademicos(totalPaginas);
+}
+
+function obtenerTotalPaginasGradosAcademicos() {
+    if (registrosPorPaginaGradosAcademicos === 'todos') {
+        return 1;
+    }
+
+    const limite = Number(registrosPorPaginaGradosAcademicos);
+
+    if (limite <= 0) {
+        return 1;
+    }
+
+    return Math.max(
+        1,
+        Math.ceil(gradosAcademicosFiltradasActuales.length / limite)
+    );
+}
+
+function cambiarPaginaGradosAcademicos(pagina) {
+    const totalPaginas = obtenerTotalPaginasGradosAcademicos();
+
+    if (
+        pagina < 1
+        || pagina > totalPaginas
+        || pagina === paginaActualGradosAcademicos
+    ) {
+        return;
+    }
+
+    paginaActualGradosAcademicos = pagina;
+
+    renderizarPaginaGradosAcademicos();
+
+    document
+        .querySelector('.maintenance-list-card')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderizarPaginacionGradosAcademicos(totalPaginas) {
+    const contenedorSuperior = document.getElementById(
+        'paginacionGradosAcademicosSuperior'
+    );
+
+    const contenedorInferior = document.getElementById(
+        'paginacionGradosAcademicosInferior'
+    );
+
+    const html = crearControlesPaginacionGradosAcademicos(totalPaginas);
+
+    [contenedorSuperior, contenedorInferior].forEach((contenedor) => {
+        if (!contenedor) {
+            return;
+        }
+
+        contenedor.innerHTML = html;
+        contenedor.style.display = 'flex';
+    });
+}
+
+function crearControlesPaginacionGradosAcademicos(totalPaginas) {
+    const paginasDisponibles = Math.max(Number(totalPaginas) || 1, 1);
+
+    const paginasVisibles = obtenerPaginasVisiblesGradosAcademicos(
+        paginasDisponibles
+    );
+
+    const botones = paginasVisibles.map((pagina) => {
+        if (pagina === '...') {
+            return `
+                <span class="maintenance-pagination__ellipsis" aria-hidden="true">
+                    ...
+                </span>
+            `;
+        }
+
+        const activa = Number(pagina) === paginaActualGradosAcademicos;
+
+        return `
+            <button
+                type="button"
+                class="maintenance-pagination__button ${activa ? 'is-active' : ''}"
+                data-pagination-page="${pagina}"
+                aria-label="Ir a la página ${pagina}"
+                ${activa ? 'aria-current="page"' : ''}
+            >
+                ${pagina}
+            </button>
+        `;
+    }).join('');
+
+    return `
+        <button
+            type="button"
+            class="maintenance-pagination__button"
+            data-pagination-page="${paginaActualGradosAcademicos - 1}"
+            aria-label="Página anterior"
+            title="Página anterior"
+            ${paginaActualGradosAcademicos <= 1 ? 'disabled' : ''}
+        >
+            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+        </button>
+
+        ${botones}
+
+        <button
+            type="button"
+            class="maintenance-pagination__button"
+            data-pagination-page="${paginaActualGradosAcademicos + 1}"
+            aria-label="Página siguiente"
+            title="Página siguiente"
+            ${paginaActualGradosAcademicos >= paginasDisponibles ? 'disabled' : ''}
+        >
+            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        </button>
+    `;
+}
+
+function obtenerPaginasVisiblesGradosAcademicos(totalPaginas) {
+    if (totalPaginas <= 5) {
+        return Array.from({ length: totalPaginas }, (_, indice) => indice + 1);
+    }
+
+    if (paginaActualGradosAcademicos <= 3) {
+        return [1, 2, 3, '...', totalPaginas];
+    }
+
+    if (paginaActualGradosAcademicos >= totalPaginas - 2) {
+        return [1, '...', totalPaginas - 2, totalPaginas - 1, totalPaginas];
+    }
+
+    return [1, '...', paginaActualGradosAcademicos, '...', totalPaginas];
+}
+
+function controlarClickPaginacionGradosAcademicos(evento) {
+    const boton = evento.target.closest('[data-pagination-page]');
+
+    if (!boton || boton.disabled) {
+        return;
+    }
+
+    const pagina = Number(boton.dataset.paginationPage);
+
+    cambiarPaginaGradosAcademicos(pagina);
 }
 
 /*
@@ -446,7 +699,7 @@ function renderizarGradosAcademicos(registros) {
                     ></i>
 
                     <span>
-                        No se encontraron estados de habilitación.
+                        No se encontraron grados académicos.
                     </span>
                 </td>
             </tr>
@@ -462,7 +715,7 @@ function renderizarGradosAcademicos(registros) {
 
 /*
 |--------------------------------------------------------------------------
-| Crear fila de estado de habilitación
+| Crear fila de grado académico
 |--------------------------------------------------------------------------
 */
 
@@ -479,8 +732,8 @@ function crearFilaGradoAcademico(gradoAcademico) {
         : 'Activar';
 
     const iconoEstado = estaActiva
-        ? 'fa-circle-xmark'
-        : 'fa-circle-check';
+        ? 'fa-solid fa-ban'
+        : 'fa-solid fa-check';
 
     const id = escaparHtml(gradoAcademico.id);
     const nombre = escaparHtml(gradoAcademico.nombre);
@@ -503,79 +756,42 @@ function crearFilaGradoAcademico(gradoAcademico) {
             </td>
 
             <td class="column-actions">
-                <div class="row-actions">
+                <div class="row-actions row-actions--inline">
 
                     <button
                         type="button"
                         class="row-actions-button"
-                        data-action="abrir-menu"
+                        data-action="editar"
                         data-id="${id}"
-                        aria-label="Mostrar acciones de ${nombre}"
-                        aria-expanded="false"
-                        aria-controls="menuGradoAcademico${id}"
-                        title="Mostrar acciones"
+                        title="Editar grado académico"
+                        aria-label="Editar ${nombre}"
                     >
-                        <i
-                            class="fa-solid fa-ellipsis-vertical"
-                            aria-hidden="true"
-                        ></i>
+                        <i class="fa-regular fa-pen-to-square" aria-hidden="true"></i>
                     </button>
 
-                    <div
-                        class="row-actions-menu"
-                        id="menuGradoAcademico${id}"
-                        data-menu-id="${id}"
-                        role="menu"
-                        aria-hidden="true"
+                    <button
+                        type="button"
+                        class="row-actions-button ${estaActiva ? 'row-actions-button--deactivate' : 'row-actions-button--activate'}"
+                        data-action="cambiar-estado"
+                        data-id="${id}"
+                        title="${accionEstado}"
+                        aria-label="${accionEstado} ${nombre}"
                     >
-                        <button
-                            type="button"
-                            class="row-actions-menu__item"
-                            data-action="editar"
-                            data-id="${id}"
-                            role="menuitem"
-                        >
-                            <i
-                                class="fa-solid fa-pen"
-                                aria-hidden="true"
-                            ></i>
+                        <i class="${iconoEstado}" aria-hidden="true"></i>
+                    </button>
 
-                            <span>Editar</span>
-                        </button>
-
-                        <button
-                            type="button"
-                            class="row-actions-menu__item"
-                            data-action="cambiar-estado"
-                            data-id="${id}"
-                            role="menuitem"
-                        >
-                            <i
-                                class="fa-solid ${iconoEstado}"
-                                aria-hidden="true"
-                            ></i>
-
-                            <span>${accionEstado}</span>
-                        </button>
-                                                <button
-                            type="button"
-                            class="row-actions-menu__item
-                                   row-actions-menu__item--danger"
-                            data-action="eliminar"
-                            data-id="${id}"
-                            role="menuitem"
-                        >
-                            <i
-                                class="fa-solid fa-trash-can"
-                                aria-hidden="true"
-                            ></i>
-
-                            <span>Eliminar</span>
-                        </button>
-                    </div>
+                    <button
+                        type="button"
+                        class="row-actions-button row-actions-button--danger"
+                        data-action="eliminar"
+                        data-id="${id}"
+                        title="Eliminar grado académico"
+                        aria-label="Eliminar ${nombre}"
+                    >
+                        <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                    </button>
 
                 </div>
-
             </td>
         </tr>
     `;
@@ -723,7 +939,7 @@ function controlarTeclado(evento) {
 
 /*
 |--------------------------------------------------------------------------
-| Seleccionar estado de habilitación para editar
+| Seleccionar grado académico para editar
 |--------------------------------------------------------------------------
 */
 
@@ -732,7 +948,7 @@ function seleccionarGradoAcademicoParaEditar(id) {
 
     if (!gradoAcademico) {
         console.error(
-            'No se encontró la estado de habilitación seleccionada.'
+            'No se encontró el grado académico seleccionado.'
         );
 
         return;
@@ -743,7 +959,7 @@ function seleccionarGradoAcademicoParaEditar(id) {
 
 /*
 |--------------------------------------------------------------------------
-| Abrir modal para nueva estado de habilitación
+| Abrir modal para nuevo grado académico
 |--------------------------------------------------------------------------
 */
 
@@ -769,17 +985,17 @@ function abrirModalNuevoGradoAcademico() {
 
     if (tituloModalGradoAcademico) {
         tituloModalGradoAcademico.textContent =
-            'Nueva estado de habilitación';
+            'Nuevo grado académico';
     }
 
     if (descripcionModalGradoAcademico) {
         descripcionModalGradoAcademico.textContent =
-            'Completa los datos de la estado de habilitación.';
+            'Completa los datos del grado académico.';
     }
 
     if (textoBtnGuardarGradoAcademico) {
         textoBtnGuardarGradoAcademico.textContent =
-            'Guardar estado de habilitación';
+            'Guardar grado académico';
     }
 
     mostrarModalGradoAcademico();
@@ -787,7 +1003,7 @@ function abrirModalNuevoGradoAcademico() {
 
 /*
 |--------------------------------------------------------------------------
-| Abrir modal para editar estado de habilitación
+| Abrir modal para editar grado académico
 |--------------------------------------------------------------------------
 */
 
@@ -819,12 +1035,12 @@ function abrirModalEditarGradoAcademico(gradoAcademico) {
 
     if (tituloModalGradoAcademico) {
         tituloModalGradoAcademico.textContent =
-            'Editar estado de habilitación';
+            'Editar grado académico';
     }
 
     if (descripcionModalGradoAcademico) {
         descripcionModalGradoAcademico.textContent =
-            'Actualiza los datos de la estado de habilitación seleccionada.';
+            'Actualiza los datos del grado académico seleccionado.';
     }
 
     if (textoBtnGuardarGradoAcademico) {
@@ -921,7 +1137,7 @@ async function controlarEnvioTemporalFormulario(evento) {
 
         if (id <= 0) {
             mostrarMensajeFormularioGradoAcademico(
-                'No se pudo identificar la estado de habilitación seleccionada.'
+                'No se pudo identificar el grado académico seleccionado.'
             );
 
             return;
@@ -944,7 +1160,7 @@ async function controlarEnvioTemporalFormulario(evento) {
         mostrarErrorCampoGradoAcademico(
             gradoAcademicoNombre,
             errorGradoAcademicoNombre,
-            'Ingresa el nombre de la estado de habilitación.'
+            'Ingresa el nombre del grado académico.'
         );
 
         formularioValido = false;
@@ -984,7 +1200,7 @@ async function controlarEnvioTemporalFormulario(evento) {
 
 /*
 |--------------------------------------------------------------------------
-| Registrar estado de habilitación
+| Registrar grado académico
 |--------------------------------------------------------------------------
 */
 
@@ -1015,7 +1231,7 @@ async function crearGradoAcademico(datosGradoAcademico) {
 
             throw new Error(
                 resultado.msg
-                || 'No se pudo registrar la estado de habilitación.'
+                || 'No se pudo registrar el grado académico.'
             );
         }
 
@@ -1023,19 +1239,15 @@ async function crearGradoAcademico(datosGradoAcademico) {
 
         await cargarGradosAcademicos();
 
-        window.alert(
-            resultado.msg
-            || 'Estado de habilitación registrada correctamente.'
-        );
     } catch (error) {
         console.error(
-            'Error al registrar la estado de habilitación:',
+            'Error al registrar el grado académico:',
             error
         );
 
         mostrarMensajeFormularioGradoAcademico(
             error.message
-            || 'No se pudo registrar la estado de habilitación.'
+            || 'No se pudo registrar el grado académico.'
         );
     } finally {
         cambiarEstadoBotonGuardar(false);
@@ -1044,7 +1256,7 @@ async function crearGradoAcademico(datosGradoAcademico) {
 
 /*
 |--------------------------------------------------------------------------
-| Actualizar estado de habilitación
+| Actualizar grado académico
 |--------------------------------------------------------------------------
 */
 
@@ -1075,7 +1287,7 @@ async function actualizarGradoAcademico(datosGradoAcademico) {
 
             throw new Error(
                 resultado.msg
-                || 'No se pudo actualizar la estado de habilitación.'
+                || 'No se pudo actualizar el grado académico.'
             );
         }
 
@@ -1083,19 +1295,15 @@ async function actualizarGradoAcademico(datosGradoAcademico) {
 
         await cargarGradosAcademicos();
 
-        window.alert(
-            resultado.msg
-            || 'Estado de habilitación actualizada correctamente.'
-        );
     } catch (error) {
         console.error(
-            'Error al actualizar la estado de habilitación:',
+            'Error al actualizar el grado académico:',
             error
         );
 
         mostrarMensajeFormularioGradoAcademico(
             error.message
-            || 'No se pudo actualizar la estado de habilitación.'
+            || 'No se pudo actualizar el grado académico.'
         );
     } finally {
         cambiarEstadoBotonGuardar(false);
@@ -1178,7 +1386,7 @@ function cambiarEstadoBotonGuardar(guardando) {
         : (
             modo === 'editar'
                 ? 'Guardar cambios'
-                : 'Guardar estado de habilitación'
+                : 'Guardar grado académico'
         );
 
 
@@ -1187,7 +1395,7 @@ function cambiarEstadoBotonGuardar(guardando) {
 
 /*
 |--------------------------------------------------------------------------
-| Seleccionar estado de habilitación para cambiar estado
+| Seleccionar grado académico para cambiar estado
 |--------------------------------------------------------------------------
 */
 
@@ -1196,7 +1404,7 @@ function seleccionarGradoAcademicoParaCambiarEstado(id) {
 
     if (!gradoAcademico) {
         console.error(
-            'No se encontró la estado de habilitación seleccionada.'
+            'No se encontró el grado académico seleccionado.'
         );
 
         return;
@@ -1241,20 +1449,20 @@ function abrirModalEstadoGradoAcademico(gradoAcademico) {
 
     if (tituloModalEstadoRegistroHabilitacion) {
         tituloModalEstadoRegistroHabilitacion.textContent =
-            `${accion} estado de habilitación`;
+            `${accion} grado académico`;
     }
 
     if (descripcionModalEstadoRegistroHabilitacion) {
         descripcionModalEstadoRegistroHabilitacion.textContent =
-            `¿Deseas ${accion.toLowerCase()} la estado de habilitación ` +
+            `¿Deseas ${accion.toLowerCase()} el grado académico ` +
             `"${gradoAcademico.nombre}"?`;
     }
 
     if (ayudaModalEstadoRegistroHabilitacion) {
         ayudaModalEstadoRegistroHabilitacion.textContent =
             estaActiva
-                ? 'La estado de habilitación dejará de estar disponible para nuevas asignaciones, pero conservará sus relaciones existentes.'
-                : 'La estado de habilitación volverá a estar disponible para nuevas asignaciones.';
+                ? 'El grado académico dejará de estar disponible para nuevas asignaciones, pero conservará sus relaciones existentes.'
+                : 'El grado académico volverá a estar disponible para nuevas asignaciones.';
     }
 
     if (textoBtnConfirmarEstadoRegistroHabilitacion) {
@@ -1428,7 +1636,7 @@ async function confirmarEstadoGradoAcademicoTemporalmente() {
         if (!respuesta.ok || !resultado.ok) {
             throw new Error(
                 resultado.msg
-                || 'No se pudo cambiar el estado de la estado de habilitación.'
+                || 'No se pudo cambiar el estado del grado académico.'
             );
         }
 
@@ -1436,19 +1644,15 @@ async function confirmarEstadoGradoAcademicoTemporalmente() {
 
         await cargarGradosAcademicos();
 
-        window.alert(
-            resultado.msg
-            || 'El estado se actualizó correctamente.'
-        );
     } catch (error) {
         console.error(
-            'Error al cambiar el estado de la estado de habilitación:',
+            'Error al cambiar el estado del grado académico:',
             error
         );
 
         mostrarMensajeEstadoGradoAcademico(
             error.message
-            || 'No se pudo cambiar el estado de la estado de habilitación.'
+            || 'No se pudo cambiar el estado del grado académico.'
         );
     } finally {
         cambiarEstadoBotonConfirmacion(false);
@@ -1512,7 +1716,7 @@ function limpiarMensajeEstadoGradoAcademico() {
 
 /*
 |--------------------------------------------------------------------------
-| Seleccionar estado de habilitación para eliminar
+| Seleccionar grado académico para eliminar
 |--------------------------------------------------------------------------
 */
 
@@ -1521,7 +1725,7 @@ function seleccionarGradoAcademicoParaEliminar(id) {
 
     if (!gradoAcademico) {
         console.error(
-            'No se encontró la estado de habilitación seleccionada.'
+            'No se encontró el grado académico seleccionado.'
         );
 
         return;
@@ -1551,7 +1755,7 @@ function abrirModalEliminarGradoAcademico(gradoAcademico) {
 
     if (descripcionModalEliminarGradoAcademico) {
         descripcionModalEliminarGradoAcademico.textContent =
-            '¿Deseas eliminar permanentemente la estado de habilitación ' +
+            '¿Deseas eliminar permanentemente el grado académico ' +
             `"${gradoAcademico.nombre}"?`;
     }
 
@@ -1645,7 +1849,7 @@ async function confirmarEliminacionTemporalmente() {
 
     if (!gradoAcademico) {
         mostrarMensajeEliminarGradoAcademico(
-            'No se pudo identificar la estado de habilitación seleccionada.'
+                'No se pudo identificar el grado académico seleccionado.'
         );
 
         return;
@@ -1676,7 +1880,7 @@ async function confirmarEliminacionTemporalmente() {
         if (!respuesta.ok || !resultado.ok) {
             throw new Error(
                 resultado.msg
-                || 'No se pudo eliminar la estado de habilitación.'
+                || 'No se pudo eliminar el grado académico.'
             );
         }
 
@@ -1686,19 +1890,15 @@ async function confirmarEliminacionTemporalmente() {
 
         await cargarGradosAcademicos();
 
-        window.alert(
-            resultado.msg
-            || 'Estado de habilitación eliminada correctamente.'
-        );
     } catch (error) {
         console.error(
-            'Error al eliminar la estado de habilitación:',
+            'Error al eliminar el grado académico:',
             error
         );
 
         mostrarMensajeEliminarGradoAcademico(
             error.message
-            || 'No se pudo eliminar la estado de habilitación.'
+            || 'No se pudo eliminar el grado académico.'
         );
     } finally {
         cambiarEstadoBotonEliminar(false);
@@ -1755,7 +1955,7 @@ function limpiarMensajeEliminarGradoAcademico() {
 
 /*
 |--------------------------------------------------------------------------
-| Buscar estado de habilitación por ID
+| Buscar grado académico por ID
 |--------------------------------------------------------------------------
 */
 
@@ -1773,30 +1973,45 @@ function obtenerGradoAcademicoPorId(id) {
 */
 
 function actualizarContadores(
-    cantidadMostrada,
+    cantidadFiltrada,
     cantidadTotal
 ) {
     if (totalGradosAcademicos) {
         totalGradosAcademicos.textContent =
-            cantidadTotal === 1
-                ? 'Se encontró 1 estado de habilitación.'
-                : `Se encontraron ${cantidadTotal} estados de habilitación.`;
+            cantidadFiltrada === 1
+                ? 'Se encontró 1 grado académico.'
+                : `Se encontraron ${cantidadFiltrada} grados académicos.`;
     }
 
     if (!resumenGradosAcademicos) {
         return;
     }
 
-    if (cantidadMostrada === 0) {
+    if (cantidadFiltrada === 0) {
         resumenGradosAcademicos.textContent =
             `Mostrando 0 de ${cantidadTotal} registros`;
 
         return;
     }
 
+    if (registrosPorPaginaGradosAcademicos === 'todos') {
+        resumenGradosAcademicos.textContent =
+            `Mostrando 1 a ${cantidadFiltrada} `
+            + `de ${cantidadFiltrada} registros`;
+
+        return;
+    }
+
+    const limite = Number(registrosPorPaginaGradosAcademicos);
+    const inicio = (paginaActualGradosAcademicos - 1) * limite + 1;
+    const fin = Math.min(
+        paginaActualGradosAcademicos * limite,
+        cantidadFiltrada
+    );
+
     resumenGradosAcademicos.textContent =
-        `Mostrando 1 a ${cantidadMostrada} ` +
-        `de ${cantidadTotal} registros`;
+        `Mostrando ${inicio} a ${fin} `
+        + `de ${cantidadFiltrada} registros`;
 }
 
 /*
@@ -1818,7 +2033,7 @@ function mostrarEstadoCarga() {
                         aria-hidden="true"
                     ></i>
 
-                    <span>Cargando estados de habilitación...</span>
+                    <span>Cargando grados académicos...</span>
                 </td>
             </tr>
         `;
@@ -1826,7 +2041,7 @@ function mostrarEstadoCarga() {
 
     if (totalGradosAcademicos) {
         totalGradosAcademicos.textContent =
-            'Consultando estados de habilitación...';
+            'Consultando grados académicos...';
     }
 
     if (resumenGradosAcademicos) {
@@ -1858,7 +2073,7 @@ function mostrarEstadoError(mensaje) {
 
     if (totalGradosAcademicos) {
         totalGradosAcademicos.textContent =
-            'No se pudieron consultar las estados de habilitación.';
+                'No se pudieron consultar los grados académicos.';
     }
 
     if (resumenGradosAcademicos) {

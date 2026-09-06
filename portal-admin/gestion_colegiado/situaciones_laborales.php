@@ -198,11 +198,44 @@ if (!function_exists('e')) {
                 <header class="maintenance-list-card__header">
 
                     <div>
-                        <h2>Situaciones laborales registrados</h2>
+                        <h2><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Situaciones laborales registrados</h2>
 
                         <p id="totalSituacionesLaborales">
                             Consultando situaciones laborales...
                         </p>
+                    </div>
+
+                    <div class="maintenance-list-controls">
+
+                        <div
+                            class="maintenance-pagination"
+                            id="paginacionSituacionesLaboralesSuperior"
+                            aria-label="Paginación superior de situaciones laborales">
+                        </div>
+
+                        <div class="maintenance-page-size">
+
+                            <label for="registrosPorPaginaSituacionesLaborales">
+                                Mostrar
+                            </label>
+
+                            <select
+                                id="registrosPorPaginaSituacionesLaborales"
+                                name="registrosPorPaginaSituacionesLaborales">
+
+                                <option value="todos">Todos</option>
+                                <option value="5">5</option>
+                                <option value="10">10</option>
+                                <option value="15">15</option>
+
+                            </select>
+
+                            <span class="maintenance-page-size__suffix">
+                                por página
+                            </span>
+
+                        </div>
+
                     </div>
 
                 </header>
@@ -253,9 +286,42 @@ if (!function_exists('e')) {
 
                 <footer class="maintenance-list-card__footer">
 
-                    <span id="resumenSituacionesLaborales">
+                    <span id="resumenSituacionesLaborales" class="maintenance-list-summary">
                         Cargando registros...
                     </span>
+
+                    <div class="maintenance-list-controls maintenance-list-controls--bottom">
+
+                        <div class="maintenance-page-size">
+
+                            <label for="registrosPorPaginaSituacionesLaboralesInferior">
+                                Mostrar
+                            </label>
+
+                            <select
+                                id="registrosPorPaginaSituacionesLaboralesInferior"
+                                name="registrosPorPaginaSituacionesLaboralesInferior">
+
+                                <option value="todos">Todos</option>
+                                <option value="5">5</option>
+                                <option value="10">10</option>
+                                <option value="15">15</option>
+
+                            </select>
+
+                            <span class="maintenance-page-size__suffix">
+                                por página
+                            </span>
+
+                        </div>
+
+                        <div
+                            class="maintenance-pagination"
+                            id="paginacionSituacionesLaboralesInferior"
+                            aria-label="Paginación inferior de situaciones laborales">
+                        </div>
+
+                    </div>
 
                 </footer>
 

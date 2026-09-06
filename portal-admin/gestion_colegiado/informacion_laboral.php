@@ -178,11 +178,44 @@ if (!function_exists('e')) {
                 <header class="maintenance-list-card__header">
 
                     <div>
-                        <h2>Información laboral registrada</h2>
+                        <h2><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Información laboral registrada</h2>
 
                         <p id="totalInformacionLaboral">
                             Consultando información laboral...
                         </p>
+                    </div>
+
+                    <div class="maintenance-list-controls">
+
+                        <div
+                            class="maintenance-pagination"
+                            id="paginacionInformacionLaboralSuperior"
+                            aria-label="Paginación superior de información laboral">
+                        </div>
+
+                        <div class="maintenance-page-size">
+
+                            <label for="registrosPorPaginaInformacionLaboral">
+                                Mostrar
+                            </label>
+
+                            <select
+                                id="registrosPorPaginaInformacionLaboral"
+                                name="registrosPorPaginaInformacionLaboral">
+
+                                <option value="todos">Todos</option>
+                                <option value="5">5</option>
+                                <option value="10">10</option>
+                                <option value="15">15</option>
+
+                            </select>
+
+                            <span class="maintenance-page-size__suffix">
+                                por página
+                            </span>
+
+                        </div>
+
                     </div>
 
                 </header>
@@ -258,9 +291,42 @@ if (!function_exists('e')) {
 
                 <footer class="maintenance-list-card__footer">
 
-                    <span id="resumenInformacionLaboral">
+                    <span id="resumenInformacionLaboral" class="maintenance-list-summary">
                         Cargando registros...
                     </span>
+
+                    <div class="maintenance-list-controls maintenance-list-controls--bottom">
+
+                        <div class="maintenance-page-size">
+
+                            <label for="registrosPorPaginaInformacionLaboralInferior">
+                                Mostrar
+                            </label>
+
+                            <select
+                                id="registrosPorPaginaInformacionLaboralInferior"
+                                name="registrosPorPaginaInformacionLaboralInferior">
+
+                                <option value="todos">Todos</option>
+                                <option value="5">5</option>
+                                <option value="10">10</option>
+                                <option value="15">15</option>
+
+                            </select>
+
+                            <span class="maintenance-page-size__suffix">
+                                por página
+                            </span>
+
+                        </div>
+
+                        <div
+                            class="maintenance-pagination"
+                            id="paginacionInformacionLaboralInferior"
+                            aria-label="Paginación inferior de información laboral">
+                        </div>
+
+                    </div>
 
                 </footer>
 

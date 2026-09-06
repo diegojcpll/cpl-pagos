@@ -87,8 +87,25 @@ if (!function_exists('e')) {
             <section class="maintenance-list-card">
                 <header class="maintenance-list-card__header">
                     <div>
-                        <h2>Registros</h2>
+                        <h2><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Registros</h2>
                         <p id="totalDatosGenerales">Consultando registros...</p>
+                    </div>
+
+                    <div class="maintenance-list-controls">
+
+                        <div class="maintenance-pagination" id="paginacionDatosGeneralesSuperior" aria-label="Paginación superior de registros"></div>
+
+                        <div class="maintenance-page-size">
+                            <label for="registrosPorPaginaDatosGenerales">Mostrar</label>
+                            <select id="registrosPorPaginaDatosGenerales" name="registrosPorPaginaDatosGenerales">
+                                <option value="todos">Todos</option>
+                                <option value="5">5</option>
+                                <option value="10">10</option>
+                                <option value="15">15</option>
+                            </select>
+                            <span class="maintenance-page-size__suffix">por página</span>
+                        </div>
+
                     </div>
                 </header>
 
@@ -116,7 +133,24 @@ if (!function_exists('e')) {
                 </div>
 
                 <footer class="maintenance-list-card__footer">
-                    <span id="resumenDatosGenerales">Cargando registros...</span>
+                    <span id="resumenDatosGenerales" class="maintenance-list-summary">Cargando registros...</span>
+
+                    <div class="maintenance-list-controls maintenance-list-controls--bottom">
+
+                        <div class="maintenance-page-size">
+                            <label for="registrosPorPaginaDatosGeneralesInferior">Mostrar</label>
+                            <select id="registrosPorPaginaDatosGeneralesInferior" name="registrosPorPaginaDatosGeneralesInferior">
+                                <option value="todos">Todos</option>
+                                <option value="5">5</option>
+                                <option value="10">10</option>
+                                <option value="15">15</option>
+                            </select>
+                            <span class="maintenance-page-size__suffix">por página</span>
+                        </div>
+
+                        <div class="maintenance-pagination" id="paginacionDatosGeneralesInferior" aria-label="Paginación inferior de registros"></div>
+
+                    </div>
                 </footer>
             </section>
 

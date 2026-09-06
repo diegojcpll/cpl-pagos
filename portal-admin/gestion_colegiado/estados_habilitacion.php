@@ -198,11 +198,44 @@ if (!function_exists('e')) {
                 <header class="maintenance-list-card__header">
 
                     <div>
-                        <h2>Estados de habilitación registrados</h2>
+                        <h2><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Estados de habilitación registrados</h2>
 
                         <p id="totalEstadosHabilitacion">
                             Consultando estados de habilitación...
                         </p>
+                    </div>
+
+                    <div class="maintenance-list-controls">
+
+                        <div
+                            class="maintenance-pagination"
+                            id="paginacionEstadosHabilitacionSuperior"
+                            aria-label="Paginación superior de estados de habilitación">
+                        </div>
+
+                        <div class="maintenance-page-size">
+
+                            <label for="registrosPorPaginaEstadosHabilitacion">
+                                Mostrar
+                            </label>
+
+                            <select
+                                id="registrosPorPaginaEstadosHabilitacion"
+                                name="registrosPorPaginaEstadosHabilitacion">
+
+                                <option value="todos">Todos</option>
+                                <option value="5">5</option>
+                                <option value="10">10</option>
+                                <option value="15">15</option>
+
+                            </select>
+
+                            <span class="maintenance-page-size__suffix">
+                                por página
+                            </span>
+
+                        </div>
+
                     </div>
 
                 </header>
@@ -257,9 +290,42 @@ if (!function_exists('e')) {
 
                 <footer class="maintenance-list-card__footer">
 
-                    <span id="resumenEstadosHabilitacion">
+                    <span id="resumenEstadosHabilitacion" class="maintenance-list-summary">
                         Cargando registros...
                     </span>
+
+                    <div class="maintenance-list-controls maintenance-list-controls--bottom">
+
+                        <div class="maintenance-page-size">
+
+                            <label for="registrosPorPaginaEstadosHabilitacionInferior">
+                                Mostrar
+                            </label>
+
+                            <select
+                                id="registrosPorPaginaEstadosHabilitacionInferior"
+                                name="registrosPorPaginaEstadosHabilitacionInferior">
+
+                                <option value="todos">Todos</option>
+                                <option value="5">5</option>
+                                <option value="10">10</option>
+                                <option value="15">15</option>
+
+                            </select>
+
+                            <span class="maintenance-page-size__suffix">
+                                por página
+                            </span>
+
+                        </div>
+
+                        <div
+                            class="maintenance-pagination"
+                            id="paginacionEstadosHabilitacionInferior"
+                            aria-label="Paginación inferior de estados de habilitación">
+                        </div>
+
+                    </div>
 
                 </footer>
 

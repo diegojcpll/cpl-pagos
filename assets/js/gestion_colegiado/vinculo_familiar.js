@@ -2,11 +2,19 @@
 
 const registrosVinculoFamiliar = [];
 
+let vinculosFamiliaresFiltradosActuales = [];
+let paginaActualVinculosFamiliares = 1;
+let registrosPorPaginaVinculosFamiliares = 'todos';
+
 const tablaVinculosFamiliaresBody = document.getElementById('tablaVinculosFamiliaresBody');
 const totalVinculosFamiliares = document.getElementById('totalVinculosFamiliares');
 const resumenVinculosFamiliares = document.getElementById('resumenVinculosFamiliares');
 const buscarVinculoFamiliarInput = document.getElementById('buscarVinculoFamiliar');
 const filtrarEstadoVinculoFamiliarSelect = document.getElementById('filtrarEstadoVinculoFamiliar');
+const registrosPorPaginaVinculosFamiliaresSelect = document.getElementById('registrosPorPaginaVinculosFamiliares');
+const registrosPorPaginaVinculosFamiliaresInferiorSelect = document.getElementById('registrosPorPaginaVinculosFamiliaresInferior');
+const paginacionVinculosFamiliaresSuperior = document.getElementById('paginacionVinculosFamiliaresSuperior');
+const paginacionVinculosFamiliaresInferior = document.getElementById('paginacionVinculosFamiliaresInferior');
 const btnNuevoVinculoFamiliar = document.getElementById('btnNuevoVinculoFamiliar');
 const modalVinculoFamiliar = document.getElementById('modalVinculoFamiliar');
 const formVinculoFamiliar = document.getElementById('formVinculoFamiliar');
@@ -55,8 +63,17 @@ function inicializarVinculoFamiliar() {
 }
 
 function configurarEventosVinculoFamiliar() {
-    buscarVinculoFamiliarInput?.addEventListener('input', aplicarFiltrosVinculoFamiliar);
-    filtrarEstadoVinculoFamiliarSelect?.addEventListener('change', aplicarFiltrosVinculoFamiliar);
+    document.addEventListener('click', controlarClickPaginacionVinculosFamiliares);
+    buscarVinculoFamiliarInput?.addEventListener('input', () => {
+        paginaActualVinculosFamiliares = 1;
+        aplicarFiltrosVinculoFamiliar();
+    });
+    filtrarEstadoVinculoFamiliarSelect?.addEventListener('change', () => {
+        paginaActualVinculosFamiliares = 1;
+        aplicarFiltrosVinculoFamiliar();
+    });
+    registrosPorPaginaVinculosFamiliaresSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaVinculosFamiliares);
+    registrosPorPaginaVinculosFamiliaresInferiorSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaVinculosFamiliares);
     btnNuevoVinculoFamiliar?.addEventListener('click', abrirModalNuevoVinculoFamiliar);
     btnCerrarModalVinculoFamiliar?.addEventListener('click', cerrarModalVinculoFamiliar);
     btnCancelarVinculoFamiliar?.addEventListener('click', cerrarModalVinculoFamiliar);
@@ -145,8 +162,130 @@ function aplicarFiltrosVinculoFamiliar() {
         const coincideEstado = estadoSeleccionado === '' || String(registro.estado) === estadoSeleccionado;
         return coincideBusqueda && coincideEstado;
     });
-    renderizarVinculosFamiliares(filtrados);
-    actualizarContadoresVinculoFamiliar(filtrados.length, registrosVinculoFamiliar.length);
+    vinculosFamiliaresFiltradosActuales = filtrados;
+
+    const totalPaginas = obtenerTotalPaginasVinculosFamiliares();
+
+    if (paginaActualVinculosFamiliares > totalPaginas) {
+        paginaActualVinculosFamiliares = Math.max(totalPaginas, 1);
+    }
+
+    renderizarPaginaVinculosFamiliares();
+}
+
+function controlarCambioRegistrosPorPaginaVinculosFamiliares(evento) {
+    const valor = String(evento?.target?.value ?? registrosPorPaginaVinculosFamiliaresSelect?.value ?? 'todos');
+
+    registrosPorPaginaVinculosFamiliares = valor === 'todos' ? 'todos' : Number(valor);
+
+    if (registrosPorPaginaVinculosFamiliaresSelect) registrosPorPaginaVinculosFamiliaresSelect.value = valor;
+    if (registrosPorPaginaVinculosFamiliaresInferiorSelect) registrosPorPaginaVinculosFamiliaresInferiorSelect.value = valor;
+
+    paginaActualVinculosFamiliares = 1;
+
+    renderizarPaginaVinculosFamiliares();
+}
+
+function renderizarPaginaVinculosFamiliares() {
+    const totalResultados = vinculosFamiliaresFiltradosActuales.length;
+    const totalPaginas = obtenerTotalPaginasVinculosFamiliares();
+
+    if (paginaActualVinculosFamiliares > totalPaginas) {
+        paginaActualVinculosFamiliares = Math.max(totalPaginas, 1);
+    }
+
+    let registrosPagina = vinculosFamiliaresFiltradosActuales;
+
+    if (registrosPorPaginaVinculosFamiliares !== 'todos') {
+        const limite = Number(registrosPorPaginaVinculosFamiliares);
+        const inicio = (paginaActualVinculosFamiliares - 1) * limite;
+        registrosPagina = vinculosFamiliaresFiltradosActuales.slice(inicio, inicio + limite);
+    }
+
+    renderizarVinculosFamiliares(registrosPagina);
+    actualizarContadoresVinculoFamiliar(totalResultados, registrosVinculoFamiliar.length);
+    renderizarPaginacionVinculosFamiliares(totalPaginas);
+}
+
+function obtenerTotalPaginasVinculosFamiliares() {
+    if (registrosPorPaginaVinculosFamiliares === 'todos') return 1;
+
+    const limite = Number(registrosPorPaginaVinculosFamiliares);
+    if (limite <= 0) return 1;
+
+    return Math.max(1, Math.ceil(vinculosFamiliaresFiltradosActuales.length / limite));
+}
+
+function cambiarPaginaVinculosFamiliares(pagina) {
+    const totalPaginas = obtenerTotalPaginasVinculosFamiliares();
+
+    if (pagina < 1 || pagina > totalPaginas || pagina === paginaActualVinculosFamiliares) return;
+
+    paginaActualVinculosFamiliares = pagina;
+    renderizarPaginaVinculosFamiliares();
+
+    document.querySelector('.maintenance-list-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderizarPaginacionVinculosFamiliares(totalPaginas) {
+    const contenedorSuperior = document.getElementById('paginacionVinculosFamiliaresSuperior');
+    const contenedorInferior = document.getElementById('paginacionVinculosFamiliaresInferior');
+    const html = crearControlesPaginacionVinculosFamiliares(totalPaginas);
+
+    [contenedorSuperior, contenedorInferior].forEach((contenedor) => {
+        if (!contenedor) return;
+        contenedor.innerHTML = html;
+        contenedor.style.display = 'flex';
+    });
+}
+
+function crearControlesPaginacionVinculosFamiliares(totalPaginas) {
+    const paginasDisponibles = Math.max(Number(totalPaginas) || 1, 1);
+    const paginasVisibles = obtenerPaginasVisiblesVinculosFamiliares(paginasDisponibles);
+
+    const botones = paginasVisibles.map((pagina) => {
+        if (pagina === '...') {
+            return `<span class="maintenance-pagination__ellipsis" aria-hidden="true">...</span>`;
+        }
+
+        const activa = Number(pagina) === paginaActualVinculosFamiliares;
+
+        return `<button type="button" class="maintenance-pagination__button ${activa ? 'is-active' : ''}" data-pagination-page="${pagina}" aria-label="Ir a la página ${pagina}" ${activa ? 'aria-current="page"' : ''}>${pagina}</button>`;
+    }).join('');
+
+    return `
+        <button type="button" class="maintenance-pagination__button" data-pagination-page="${paginaActualVinculosFamiliares - 1}" aria-label="Página anterior" title="Página anterior" ${paginaActualVinculosFamiliares <= 1 ? 'disabled' : ''}>
+            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+        </button>
+        ${botones}
+        <button type="button" class="maintenance-pagination__button" data-pagination-page="${paginaActualVinculosFamiliares + 1}" aria-label="Página siguiente" title="Página siguiente" ${paginaActualVinculosFamiliares >= paginasDisponibles ? 'disabled' : ''}>
+            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        </button>
+    `;
+}
+
+function obtenerPaginasVisiblesVinculosFamiliares(totalPaginas) {
+    if (totalPaginas <= 5) {
+        return Array.from({ length: totalPaginas }, (_, indice) => indice + 1);
+    }
+
+    if (paginaActualVinculosFamiliares <= 3) {
+        return [1, 2, 3, '...', totalPaginas];
+    }
+
+    if (paginaActualVinculosFamiliares >= totalPaginas - 2) {
+        return [1, '...', totalPaginas - 2, totalPaginas - 1, totalPaginas];
+    }
+
+    return [1, '...', paginaActualVinculosFamiliares, '...', totalPaginas];
+}
+
+function controlarClickPaginacionVinculosFamiliares(evento) {
+    const boton = evento.target.closest('[data-pagination-page]');
+    if (!boton || boton.disabled) return;
+
+    const pagina = Number(boton.dataset.paginationPage);
+    cambiarPaginaVinculosFamiliares(pagina);
 }
 
 function renderizarVinculosFamiliares(registros) {
@@ -168,32 +307,25 @@ function renderizarVinculosFamiliares(registros) {
 function crearFilaVinculoFamiliar(registro) {
     const activa = String(registro.estado) === '1';
     const accionEstado = activa ? 'Desactivar' : 'Activar';
-    const iconoEstado = activa ? 'fa-circle-xmark' : 'fa-circle-check';
+    const iconoEstado = activa ? 'fa-solid fa-ban' : 'fa-solid fa-check';
     const claseEstado = activa ? 'status-badge--active' : 'status-badge--inactive';
+    const descripcion = escaparHtml(registro.descripcion || '—');
     return `
         <tr>
             <td>${escaparHtml(String(registro.id))}</td>
-            <td>${escaparHtml(registro.descripcion || '—')}</td>
+            <td class="category-name">${descripcion}</td>
             <td><span class="status-badge ${claseEstado}">${activa ? 'Activo' : 'Inactivo'}</span></td>
             <td class="column-actions">
-                <div class="row-actions">
-                    <button type="button" class="row-actions-button" data-action="abrir-menu-vinculo" data-id="${registro.id}" aria-label="Mostrar acciones" aria-expanded="false" aria-controls="menuVinculoFamiliar${registro.id}" title="Mostrar acciones">
-                        <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
+                <div class="row-actions row-actions--inline">
+                    <button type="button" class="row-actions-button" data-action="editar-vinculo" data-id="${registro.id}" title="Editar vínculo" aria-label="Editar ${descripcion}">
+                        <i class="fa-regular fa-pen-to-square" aria-hidden="true"></i>
                     </button>
-                    <div class="row-actions-menu" id="menuVinculoFamiliar${registro.id}" data-menu-id="${registro.id}" role="menu" aria-hidden="true">
-                        <button type="button" class="row-actions-menu__item" data-action="editar-vinculo" data-id="${registro.id}" role="menuitem">
-                            <i class="fa-solid fa-pen" aria-hidden="true"></i>
-                            <span>Editar</span>
-                        </button>
-                        <button type="button" class="row-actions-menu__item" data-action="estado-vinculo" data-id="${registro.id}" role="menuitem">
-                            <i class="fa-solid ${iconoEstado}" aria-hidden="true"></i>
-                            <span>${accionEstado}</span>
-                        </button>
-                        <button type="button" class="row-actions-menu__item row-actions-menu__item--danger" data-action="eliminar-vinculo" data-id="${registro.id}" role="menuitem">
-                            <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
-                            <span>Eliminar</span>
-                        </button>
-                    </div>
+                    <button type="button" class="row-actions-button ${activa ? 'row-actions-button--deactivate' : 'row-actions-button--activate'}" data-action="estado-vinculo" data-id="${registro.id}" title="${accionEstado}" aria-label="${accionEstado} ${descripcion}">
+                        <i class="${iconoEstado}" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" class="row-actions-button row-actions-button--danger" data-action="eliminar-vinculo" data-id="${registro.id}" title="Eliminar vínculo" aria-label="Eliminar ${descripcion}">
+                        <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                    </button>
                 </div>
             </td>
         </tr>
@@ -314,7 +446,6 @@ function manejarSubmitVinculoFamiliar(event) {
 
     cerrarModalVinculoFamiliar();
     aplicarFiltrosVinculoFamiliar();
-    window.alert(modoFormularioVinculoFamiliar.value === 'editar' ? 'Vínculo actualizado correctamente.' : 'Vínculo registrado correctamente.');
 }
 
 function mostrarErrorVinculoFamiliar(input, contenedor, mensaje) {
@@ -365,7 +496,6 @@ function confirmarCambioEstadoVinculoFamiliar() {
     registro.estado = String(registro.estado) === '1' ? 0 : 1;
     cerrarModalEstadoVinculoFamiliar();
     aplicarFiltrosVinculoFamiliar();
-    window.alert('El estado del vínculo fue actualizado.');
 }
 
 function abrirModalEliminarVinculoFamiliar(id) {
@@ -392,16 +522,30 @@ function confirmarEliminacionVinculoFamiliar() {
     registrosVinculoFamiliar.splice(index, 1);
     cerrarModalEliminarVinculoFamiliar();
     aplicarFiltrosVinculoFamiliar();
-    window.alert('Se eliminó el vínculo correctamente.');
 }
 
 function obtenerVinculoFamiliarPorId(id) {
     return registrosVinculoFamiliar.find((item) => Number(item.id) === Number(id)) || null;
 }
 
-function actualizarContadoresVinculoFamiliar(cantidadMostrada, cantidadTotal) {
-    totalVinculosFamiliares.textContent = cantidadTotal === 1 ? 'Se encontró 1 vínculo.' : `Se encontraron ${cantidadTotal} vínculos.`;
-    resumenVinculosFamiliares.textContent = cantidadMostrada === 0 ? `Mostrando 0 de ${cantidadTotal} registros` : `Mostrando 1 a ${cantidadMostrada} de ${cantidadTotal} registros`;
+function actualizarContadoresVinculoFamiliar(cantidadFiltrada, cantidadTotal) {
+    totalVinculosFamiliares.textContent = cantidadFiltrada === 1 ? 'Se encontró 1 vínculo.' : `Se encontraron ${cantidadFiltrada} vínculos.`;
+
+    if (cantidadFiltrada === 0) {
+        resumenVinculosFamiliares.textContent = `Mostrando 0 de ${cantidadTotal} registros`;
+        return;
+    }
+
+    if (registrosPorPaginaVinculosFamiliares === 'todos') {
+        resumenVinculosFamiliares.textContent = `Mostrando 1 a ${cantidadFiltrada} de ${cantidadFiltrada} registros`;
+        return;
+    }
+
+    const limite = Number(registrosPorPaginaVinculosFamiliares);
+    const inicio = (paginaActualVinculosFamiliares - 1) * limite + 1;
+    const fin = Math.min(paginaActualVinculosFamiliares * limite, cantidadFiltrada);
+
+    resumenVinculosFamiliares.textContent = `Mostrando ${inicio} a ${fin} de ${cantidadFiltrada} registros`;
 }
 
 function mostrarEstadoCargaVinculoFamiliar() {

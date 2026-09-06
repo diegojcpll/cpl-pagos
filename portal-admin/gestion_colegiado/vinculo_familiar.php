@@ -87,8 +87,25 @@ if (!function_exists('e')) {
             <section class="maintenance-list-card">
                 <header class="maintenance-list-card__header">
                     <div>
-                        <h2>Vínculos registrados</h2>
+                        <h2><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Vínculos registrados</h2>
                         <p id="totalVinculosFamiliares">Consultando vínculos...</p>
+                    </div>
+
+                    <div class="maintenance-list-controls">
+
+                        <div class="maintenance-pagination" id="paginacionVinculosFamiliaresSuperior" aria-label="Paginación superior de vínculos"></div>
+
+                        <div class="maintenance-page-size">
+                            <label for="registrosPorPaginaVinculosFamiliares">Mostrar</label>
+                            <select id="registrosPorPaginaVinculosFamiliares" name="registrosPorPaginaVinculosFamiliares">
+                                <option value="todos">Todos</option>
+                                <option value="5">5</option>
+                                <option value="10">10</option>
+                                <option value="15">15</option>
+                            </select>
+                            <span class="maintenance-page-size__suffix">por página</span>
+                        </div>
+
                     </div>
                 </header>
 
@@ -114,7 +131,24 @@ if (!function_exists('e')) {
                 </div>
 
                 <footer class="maintenance-list-card__footer">
-                    <span id="resumenVinculosFamiliares">Cargando registros...</span>
+                    <span id="resumenVinculosFamiliares" class="maintenance-list-summary">Cargando registros...</span>
+
+                    <div class="maintenance-list-controls maintenance-list-controls--bottom">
+
+                        <div class="maintenance-page-size">
+                            <label for="registrosPorPaginaVinculosFamiliaresInferior">Mostrar</label>
+                            <select id="registrosPorPaginaVinculosFamiliaresInferior" name="registrosPorPaginaVinculosFamiliaresInferior">
+                                <option value="todos">Todos</option>
+                                <option value="5">5</option>
+                                <option value="10">10</option>
+                                <option value="15">15</option>
+                            </select>
+                            <span class="maintenance-page-size__suffix">por página</span>
+                        </div>
+
+                        <div class="maintenance-pagination" id="paginacionVinculosFamiliaresInferior" aria-label="Paginación inferior de vínculos"></div>
+
+                    </div>
                 </footer>
             </section>
 
