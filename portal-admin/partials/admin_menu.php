@@ -9,9 +9,10 @@ $adminMenu = [
         'icon' => 'fa-solid fa-table-cells-large',
         'url' => $basePath . '/portal-admin/dashboard.php',
         'permission' => ['mod' => 'dashboard', 'perm' => 'view'],
+        'area' => 'portal_web',
     ],
     [
-
+        'area' => 'portal_web',
         'key' => 'contenido',
         'label' => 'Contenido',
         'icon' => 'fa-regular fa-file-lines',
@@ -94,6 +95,7 @@ $adminMenu = [
     ],
 
     [
+        'area' => 'portal_web',
         'key' => 'gestion_operativa',
         'label' => 'Gestión operativa',
         'icon' => 'fa-solid fa-clipboard-list',
@@ -127,6 +129,7 @@ $adminMenu = [
     ],
 
     [
+        'area' => 'portal_web',
         'key' => 'configuracion',
         'label' => 'Configuración',
         'icon' => 'fa-solid fa-sliders',
@@ -254,6 +257,7 @@ $adminMenu = [
 */
 
     [
+        'area' => 'colegiatura',
         'key' => 'colegiatura',
         'label' => 'Colegiatura',
         'icon' => 'fa-solid fa-id-card-clip',
@@ -284,6 +288,7 @@ $adminMenu = [
 */
 
     [
+        'area' => 'eventos',
         'key' => 'eventos',
         'label' => 'Eventos',
         'icon' => 'fa-solid fa-calendar-days',
@@ -314,6 +319,7 @@ $adminMenu = [
 */
 
     [
+        'area' => 'pagos',
         'key' => 'pagos',
         'label' => 'Pagos',
         'icon' => 'fa-solid fa-money-check-dollar',
@@ -386,9 +392,10 @@ $adminMenu = [
 */
 
     [
+        'area' => 'colegiatura',
         'key' => 'gestion_colegiado',
-        'label' => 'Mantenimientos temporales',
-        'icon' => 'fa-solid fa-screwdriver-wrench',
+        'label' => 'Gestión de colegiado',
+        'icon' => 'fa-solid fa-address-card',
         'children' => [
             [
                 'key' => 'categorias',
@@ -459,6 +466,15 @@ $adminMenu = [
                 'url' => $basePath
                     . '/portal-admin/gestion_colegiado/'
                     . 'informacion_laboral.php',
+            ],
+
+            [
+                'key' => 'nacionalidades',
+                'label' => 'Nacionalidades',
+                'icon' => 'fa-solid fa-flag',
+                'url' => $basePath
+                    . '/portal-admin/gestion_colegiado/'
+                    . 'nacionalidades.php',
             ],
         ],
     ],

@@ -93,7 +93,7 @@ if (!function_exists('e')) {
                 <!-- Portal web -->
                 <a
                     class="module-card"
-                    href="<?= e($basePath . '/portal-admin/gestion_colegiado/categorias.php'); ?>"
+                    href="<?= e($basePath . '/portal-admin/dashboard.php'); ?>"
                     aria-label="Ingresar al módulo del Portal Web">
                     <div class="module-card__visual">
 
@@ -120,7 +120,9 @@ if (!function_exists('e')) {
 
                 <!-- Colegiatura -->
                 <a
-                    class="module-card">
+                    class="module-card"
+                    href="<?= e($basePath . '/portal-admin/gestion_colegiado/categorias.php'); ?>"
+                    aria-label="Ingresar al módulo de Colegiatura">
                     <div class="module-card__visual">
 
                         <!-- Imagen provisional hasta recibir la definitiva -->
@@ -145,8 +147,9 @@ if (!function_exists('e')) {
                 </a>
 
                 <!-- Eventos -->
-                <article
-                    class="module-card module-card--disabled"
+                <a
+                    class="module-card"
+                    href="<?= e($basePath . '/portal-admin/eventos/tipo_evento.php'); ?>"
                     aria-labelledby="moduleEventosTitle">
                     <div class="module-card__visual">
 
@@ -154,7 +157,7 @@ if (!function_exists('e')) {
                             <img
                                 class="module-card__image"
                                 src="<?= e($basePath); ?>/assets/img/inicio-admin/Eventos.png"
-                                alt="Módulo de Colegiatura">
+                                alt="Módulo de Eventos">
                         </div>
 
                     </div>
@@ -172,13 +175,12 @@ if (!function_exists('e')) {
                         </p>
 
                     </div>
-                </article>
+                </a>
 
                 <!-- Pagos -->
-                <article
-                    class="module-card
-                           module-card--pagos
-                           module-card--disabled"
+                <a
+                    class="module-card module-card--pagos"
+                    href="<?= e($basePath . '/portal-admin/pagos/personas.php'); ?>"
                     aria-labelledby="modulePagosTitle">
                     <div class="module-card__visual">
 
@@ -197,19 +199,13 @@ if (!function_exists('e')) {
                             <h2 id="modulePagosTitle">
                                 Pagos
                             </h2>
-
-                            <span
-                                class="module-card__status
-                                       module-card__status--pending">
-                                Próximamente
-                            </span>
                         </div>
 
                         <p>
                             Gestiona los pagos, obligaciones y movimientos relacionados.
                         </p>
                     </div>
-                </article>
+                </a>
 
 
 

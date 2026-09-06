@@ -29,6 +29,10 @@ if (class_exists('DB')) {
     </div>
     
     <div class="admin-topbar__actions">
+        <a href="<?php echo BASE_PATH; ?>/portal-admin/inicio.php" class="admin-topbar__notif" aria-label="Volver al inicio" data-tooltip="Inicio">
+            <i class="fa-solid fa-house" aria-hidden="true"></i>
+        </a>
+
         <button onclick = "window.open('<?php echo BASE_PATH; ?>/manuales_de_usuario/manual_de_usuario_portal_admin.mp4')" type="button" class="admin-topbar__notif" aria-label="Ver ayuda" data-tooltip="Ayuda">
             <img src="<?php echo BASE_PATH; ?>/assets/img/ayuda_2.svg" alt="" class="admin-topbar__notif-icon" aria-hidden="true">
         </button>
