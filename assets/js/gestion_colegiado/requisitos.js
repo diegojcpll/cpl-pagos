@@ -7,11 +7,11 @@
 */
 
 const API_URL = `${window.basePath}/api/gestion_colegiado/requisitos.php`;
-const ITEMS_POR_PAGINA = 10;
 
 let listadoRequisitos = [];
 let filtradosRequisitos = [];
 let paginaActualReq = 1;
+let registrosPorPaginaReq = 'todos';
 
 /*
 |--------------------------------------------------------------------------
@@ -24,6 +24,9 @@ const totalRequisitos = document.getElementById('totalRequisitos');
 const resumenRequisitos = document.getElementById('resumenRequisitos');
 const buscarRequisitoInput = document.getElementById('buscarRequisito');
 const filtrarEstadoRequisitoSelect = document.getElementById('filtrarEstadoRequisito');
+
+const registrosPorPaginaRequisitosSelect = document.getElementById('registrosPorPaginaRequisitos');
+const registrosPorPaginaRequisitosInferiorSelect = document.getElementById('registrosPorPaginaRequisitosInferior');
 
 const modalRequisito = document.getElementById('modalRequisito');
 const formRequisito = document.getElementById('formRequisito');
@@ -79,20 +82,10 @@ function configurarEventos() {
         filtrarTabla();
     });
 
-    document.getElementById('btnReqPrev')?.addEventListener('click', () => {
-        if (paginaActualReq > 1) {
-            paginaActualReq--;
-            renderizarPaginado();
-        }
-    });
+    registrosPorPaginaRequisitosSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaReq);
+    registrosPorPaginaRequisitosInferiorSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaReq);
 
-    document.getElementById('btnReqNext')?.addEventListener('click', () => {
-        const totalPaginas = obtenerTotalPaginas();
-        if (paginaActualReq < totalPaginas) {
-            paginaActualReq++;
-            renderizarPaginado();
-        }
-    });
+    document.addEventListener('click', controlarClickPaginacionReq);
 
     document.getElementById('btnNuevoRequisito')?.addEventListener('click', abrirModalCrear);
     document.getElementById('btnCerrarModalRequisito')?.addEventListener('click', cerrarModalFormulario);
@@ -252,51 +245,205 @@ function filtrarTabla() {
         return coincideBusqueda && coincideEstado;
     });
 
-    const totalPaginas = obtenerTotalPaginas();
+    renderizarPaginaReq();
+}
+
+/*
+|--------------------------------------------------------------------------
+| Paginación (mismo motor que categorias.js — ver AUDITORIA_INTRANET.md)
+|--------------------------------------------------------------------------
+*/
+
+function controlarCambioRegistrosPorPaginaReq(evento) {
+    const valor = String(
+        evento?.target?.value ?? registrosPorPaginaRequisitosSelect?.value ?? 'todos'
+    );
+
+    registrosPorPaginaReq = valor === 'todos' ? 'todos' : Number(valor);
+
+    if (registrosPorPaginaRequisitosSelect) {
+        registrosPorPaginaRequisitosSelect.value = valor;
+    }
+
+    if (registrosPorPaginaRequisitosInferiorSelect) {
+        registrosPorPaginaRequisitosInferiorSelect.value = valor;
+    }
+
+    paginaActualReq = 1;
+
+    renderizarPaginaReq();
+}
+
+function renderizarPaginaReq() {
+    const totalResultados = filtradosRequisitos.length;
+    const totalPaginas = obtenerTotalPaginasReq();
+
     if (paginaActualReq > totalPaginas) {
         paginaActualReq = Math.max(totalPaginas, 1);
     }
 
-    renderizarPaginado();
+    let registrosPagina = filtradosRequisitos;
+
+    if (registrosPorPaginaReq !== 'todos') {
+        const limite = Number(registrosPorPaginaReq);
+        const inicio = (paginaActualReq - 1) * limite;
+
+        registrosPagina = filtradosRequisitos.slice(inicio, inicio + limite);
+    }
+
+    renderizarRequisitos(registrosPagina);
+    actualizarContadoresPaginadosReq(totalResultados, listadoRequisitos.length);
+    renderizarPaginacionReq(totalPaginas);
 }
 
-function obtenerTotalPaginas() {
-    return Math.max(1, Math.ceil(filtradosRequisitos.length / ITEMS_POR_PAGINA));
+function obtenerTotalPaginasReq() {
+    if (registrosPorPaginaReq === 'todos') {
+        return 1;
+    }
+
+    const limite = Number(registrosPorPaginaReq);
+
+    if (limite <= 0) {
+        return 1;
+    }
+
+    return Math.max(1, Math.ceil(filtradosRequisitos.length / limite));
 }
 
-function renderizarPaginado() {
+function cambiarPaginaReq(pagina) {
+    const totalPaginas = obtenerTotalPaginasReq();
+
+    if (pagina < 1 || pagina > totalPaginas || pagina === paginaActualReq) {
+        return;
+    }
+
+    paginaActualReq = pagina;
+
+    renderizarPaginaReq();
+
+    document.querySelector('.maintenance-list-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderizarPaginacionReq(totalPaginas) {
+    const contenedorSuperior = document.getElementById('paginacionRequisitosSuperior');
+    const contenedorInferior = document.getElementById('paginacionRequisitosInferior');
+    const html = crearControlesPaginacionReq(totalPaginas);
+
+    [contenedorSuperior, contenedorInferior].forEach((contenedor) => {
+        if (!contenedor) {
+            return;
+        }
+
+        contenedor.innerHTML = html;
+        contenedor.style.display = 'flex';
+    });
+}
+
+function crearControlesPaginacionReq(totalPaginas) {
+    const paginasDisponibles = Math.max(Number(totalPaginas) || 1, 1);
+    const paginasVisibles = obtenerPaginasVisiblesReq(paginasDisponibles);
+
+    const botones = paginasVisibles.map((pagina) => {
+        if (pagina === '...') {
+            return '<span class="maintenance-pagination__ellipsis" aria-hidden="true">...</span>';
+        }
+
+        const activa = Number(pagina) === paginaActualReq;
+
+        return `
+            <button
+                type="button"
+                class="maintenance-pagination__button ${activa ? 'is-active' : ''}"
+                data-pagination-page="${pagina}"
+                aria-label="Ir a la página ${pagina}"
+                ${activa ? 'aria-current="page"' : ''}
+            >${pagina}</button>
+        `;
+    }).join('');
+
+    return `
+        <button
+            type="button"
+            class="maintenance-pagination__button"
+            data-pagination-page="${paginaActualReq - 1}"
+            aria-label="Página anterior"
+            title="Página anterior"
+            ${paginaActualReq <= 1 ? 'disabled' : ''}
+        ><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+
+        ${botones}
+
+        <button
+            type="button"
+            class="maintenance-pagination__button"
+            data-pagination-page="${paginaActualReq + 1}"
+            aria-label="Página siguiente"
+            title="Página siguiente"
+            ${paginaActualReq >= paginasDisponibles ? 'disabled' : ''}
+        ><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+    `;
+}
+
+function obtenerPaginasVisiblesReq(totalPaginas) {
+    if (totalPaginas <= 5) {
+        return Array.from({ length: totalPaginas }, (_, indice) => indice + 1);
+    }
+
+    if (paginaActualReq <= 3) {
+        return [1, 2, 3, '...', totalPaginas];
+    }
+
+    if (paginaActualReq >= totalPaginas - 2) {
+        return [1, '...', totalPaginas - 2, totalPaginas - 1, totalPaginas];
+    }
+
+    return [1, '...', paginaActualReq, '...', totalPaginas];
+}
+
+function controlarClickPaginacionReq(evento) {
+    const boton = evento.target.closest('[data-pagination-page]');
+
+    if (!boton || boton.disabled) {
+        return;
+    }
+
+    cambiarPaginaReq(Number(boton.dataset.paginationPage));
+}
+
+function actualizarContadoresPaginadosReq(cantidadFiltrada, cantidadTotal) {
+    if (totalRequisitos) {
+        totalRequisitos.textContent = cantidadFiltrada === 1
+            ? 'Se encontró 1 requisito.'
+            : `Se encontraron ${cantidadFiltrada} requisitos.`;
+    }
+
+    if (!resumenRequisitos) {
+        return;
+    }
+
+    if (cantidadFiltrada === 0) {
+        resumenRequisitos.textContent = `Mostrando 0 de ${cantidadTotal} registros`;
+        return;
+    }
+
+    if (registrosPorPaginaReq === 'todos') {
+        resumenRequisitos.textContent = `Mostrando 1 a ${cantidadFiltrada} de ${cantidadFiltrada} registros`;
+        return;
+    }
+
+    const limite = Number(registrosPorPaginaReq);
+    const inicio = (paginaActualReq - 1) * limite + 1;
+    const fin = Math.min(paginaActualReq * limite, cantidadFiltrada);
+
+    resumenRequisitos.textContent = `Mostrando ${inicio} a ${fin} de ${cantidadFiltrada} registros`;
+}
+
+function renderizarRequisitos(registros) {
     if (!tablaRequisitosBody) {
         return;
     }
 
-    const totalRegistros = filtradosRequisitos.length;
-    const totalPaginas = obtenerTotalPaginas();
-
-    if (paginaActualReq > totalPaginas) {
-        paginaActualReq = Math.max(totalPaginas, 1);
-    }
-
-    if (totalRequisitos) {
-        totalRequisitos.textContent = totalRegistros === 1
-            ? 'Se encontró 1 requisito.'
-            : `Se encontraron ${totalRegistros} requisitos.`;
-    }
-
-    const infoPag = document.getElementById('infoPaginaReq');
-    const btnPrev = document.getElementById('btnReqPrev');
-    const btnNext = document.getElementById('btnReqNext');
-
-    if (infoPag) {
-        infoPag.textContent = `Página ${paginaActualReq} de ${totalPaginas}`;
-    }
-    if (btnPrev) {
-        btnPrev.disabled = paginaActualReq <= 1;
-    }
-    if (btnNext) {
-        btnNext.disabled = paginaActualReq >= totalPaginas;
-    }
-
-    if (totalRegistros === 0) {
+    if (registros.length === 0) {
         tablaRequisitosBody.innerHTML = `
             <tr>
                 <td colspan="6" class="maintenance-table-empty">
@@ -306,24 +453,10 @@ function renderizarPaginado() {
             </tr>
         `;
 
-        if (resumenRequisitos) {
-            resumenRequisitos.textContent = `Mostrando 0 de ${listadoRequisitos.length} registros`;
-        }
-
         return;
     }
 
-    const inicio = (paginaActualReq - 1) * ITEMS_POR_PAGINA;
-    const fin = Math.min(inicio + ITEMS_POR_PAGINA, totalRegistros);
-
-    if (resumenRequisitos) {
-        resumenRequisitos.textContent = `Mostrando ${inicio + 1} a ${fin} de ${totalRegistros} registros`;
-    }
-
-    tablaRequisitosBody.innerHTML = filtradosRequisitos
-        .slice(inicio, fin)
-        .map(crearFilaRequisito)
-        .join('');
+    tablaRequisitosBody.innerHTML = registros.map(crearFilaRequisito).join('');
 }
 
 /*

@@ -76,10 +76,33 @@ if (!function_exists('e')) {
 
                 <section class="maintenance-list-card">
                     <header class="maintenance-list-card__header">
+
                         <div>
                             <h2>Colegiados registrados</h2>
                             <p id="totalColegiados">Consultando registros...</p>
                         </div>
+
+                        <div class="maintenance-list-controls">
+
+                            <div
+                                class="maintenance-pagination"
+                                id="paginacionColegiadosSuperior"
+                                aria-label="Paginación superior de colegiados">
+                            </div>
+
+                            <div class="maintenance-page-size">
+                                <label for="registrosPorPaginaColegiados">Mostrar</label>
+                                <select id="registrosPorPaginaColegiados" name="registrosPorPaginaColegiados">
+                                    <option value="todos">Todos</option>
+                                    <option value="5">5</option>
+                                    <option value="10">10</option>
+                                    <option value="15">15</option>
+                                </select>
+                                <span class="maintenance-page-size__suffix">por página</span>
+                            </div>
+
+                        </div>
+
                     </header>
 
                     <div class="maintenance-table-wrapper">
@@ -103,16 +126,30 @@ if (!function_exists('e')) {
                     </div>
 
                     <footer class="maintenance-list-card__footer">
+
                         <span id="resumenColegiados" class="maintenance-list-summary">Cargando registros...</span>
-                        <div class="maintenance-pagination" id="paginacionColegiados">
-                            <button type="button" class="maintenance-pagination__button" id="btnColPrev">
-                                <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
-                            </button>
-                            <span class="maintenance-pagination__info" id="infoPaginaCol">Página 1 de 1</span>
-                            <button type="button" class="maintenance-pagination__button" id="btnColNext">
-                                <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
-                            </button>
+
+                        <div class="maintenance-list-controls maintenance-list-controls--bottom">
+
+                            <div class="maintenance-page-size">
+                                <label for="registrosPorPaginaColegiadosInferior">Mostrar</label>
+                                <select id="registrosPorPaginaColegiadosInferior" name="registrosPorPaginaColegiadosInferior">
+                                    <option value="todos">Todos</option>
+                                    <option value="5">5</option>
+                                    <option value="10">10</option>
+                                    <option value="15">15</option>
+                                </select>
+                                <span class="maintenance-page-size__suffix">por página</span>
+                            </div>
+
+                            <div
+                                class="maintenance-pagination"
+                                id="paginacionColegiadosInferior"
+                                aria-label="Paginación inferior de colegiados">
+                            </div>
+
                         </div>
+
                     </footer>
                 </section>
             </div>
@@ -140,10 +177,33 @@ if (!function_exists('e')) {
 
                 <section class="maintenance-list-card">
                     <header class="maintenance-list-card__header">
+
                         <div>
                             <h2>Registros de formación profesional</h2>
                             <p id="totalDetalleFormaciones">Consultando formación profesional...</p>
                         </div>
+
+                        <div class="maintenance-list-controls">
+
+                            <div
+                                class="maintenance-pagination"
+                                id="paginacionFormacionesSuperior"
+                                aria-label="Paginación superior de formación profesional">
+                            </div>
+
+                            <div class="maintenance-page-size">
+                                <label for="registrosPorPaginaFormaciones">Mostrar</label>
+                                <select id="registrosPorPaginaFormaciones" name="registrosPorPaginaFormaciones">
+                                    <option value="todos">Todos</option>
+                                    <option value="5">5</option>
+                                    <option value="10">10</option>
+                                    <option value="15">15</option>
+                                </select>
+                                <span class="maintenance-page-size__suffix">por página</span>
+                            </div>
+
+                        </div>
+
                     </header>
 
                     <div class="maintenance-table-wrapper">
@@ -169,16 +229,30 @@ if (!function_exists('e')) {
                     </div>
 
                     <footer class="maintenance-list-card__footer">
+
                         <span id="resumenDetalleFormaciones" class="maintenance-list-summary">Cargando registros...</span>
-                        <div class="maintenance-pagination" id="paginacionFormaciones">
-                            <button type="button" class="maintenance-pagination__button" id="btnFpPrev">
-                                <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
-                            </button>
-                            <span class="maintenance-pagination__info" id="infoPaginaFp">Página 1 de 1</span>
-                            <button type="button" class="maintenance-pagination__button" id="btnFpNext">
-                                <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
-                            </button>
+
+                        <div class="maintenance-list-controls maintenance-list-controls--bottom">
+
+                            <div class="maintenance-page-size">
+                                <label for="registrosPorPaginaFormacionesInferior">Mostrar</label>
+                                <select id="registrosPorPaginaFormacionesInferior" name="registrosPorPaginaFormacionesInferior">
+                                    <option value="todos">Todos</option>
+                                    <option value="5">5</option>
+                                    <option value="10">10</option>
+                                    <option value="15">15</option>
+                                </select>
+                                <span class="maintenance-page-size__suffix">por página</span>
+                            </div>
+
+                            <div
+                                class="maintenance-pagination"
+                                id="paginacionFormacionesInferior"
+                                aria-label="Paginación inferior de formación profesional">
+                            </div>
+
                         </div>
+
                     </footer>
                 </section>
             </div>

@@ -7,15 +7,16 @@
 */
 
 const API_URL = `${window.basePath}/api/gestion_colegiado/formaciones_profesionales.php`;
-const ITEMS_POR_PAGINA = 10;
 
 let listadoColegiados = [];
 let filtradosColegiados = [];
 let paginaActualCol = 1;
+let registrosPorPaginaCol = 'todos';
 
 let colegiadoActual = null;
 let listadoFormaciones = [];
 let paginaActualFp = 1;
+let registrosPorPaginaFp = 'todos';
 
 let centrosDisponibles = [];
 let gradosDisponibles = [];
@@ -44,6 +45,9 @@ const totalColegiados = document.getElementById('totalColegiados');
 const resumenColegiados = document.getElementById('resumenColegiados');
 const buscarColegiadoInput = document.getElementById('buscarColegiado');
 
+const registrosPorPaginaColegiadosSelect = document.getElementById('registrosPorPaginaColegiados');
+const registrosPorPaginaColegiadosInferiorSelect = document.getElementById('registrosPorPaginaColegiadosInferior');
+
 /*
 |--------------------------------------------------------------------------
 | Elementos de la interfaz — vista de detalle
@@ -55,6 +59,9 @@ const subtituloColegiadoSeleccionado = document.getElementById('subtituloColegia
 const tablaDetalleFormacionesBody = document.getElementById('tablaDetalleFormacionesBody');
 const totalDetalleFormaciones = document.getElementById('totalDetalleFormaciones');
 const resumenDetalleFormaciones = document.getElementById('resumenDetalleFormaciones');
+
+const registrosPorPaginaFormacionesSelect = document.getElementById('registrosPorPaginaFormaciones');
+const registrosPorPaginaFormacionesInferiorSelect = document.getElementById('registrosPorPaginaFormacionesInferior');
 
 /*
 |--------------------------------------------------------------------------
@@ -107,38 +114,16 @@ function configurarEventos() {
         filtrarColegiados();
     });
 
-    document.getElementById('btnColPrev')?.addEventListener('click', () => {
-        if (paginaActualCol > 1) {
-            paginaActualCol--;
-            renderizarColegiados();
-        }
-    });
-
-    document.getElementById('btnColNext')?.addEventListener('click', () => {
-        const totalPaginas = Math.max(1, Math.ceil(filtradosColegiados.length / ITEMS_POR_PAGINA));
-        if (paginaActualCol < totalPaginas) {
-            paginaActualCol++;
-            renderizarColegiados();
-        }
-    });
+    registrosPorPaginaColegiadosSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaCol);
+    registrosPorPaginaColegiadosInferiorSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaCol);
 
     document.getElementById('btnVolverColegiados')?.addEventListener('click', volverAColegiados);
     document.getElementById('btnNuevaFormacion')?.addEventListener('click', abrirModalCrear);
 
-    document.getElementById('btnFpPrev')?.addEventListener('click', () => {
-        if (paginaActualFp > 1) {
-            paginaActualFp--;
-            renderizarDetalleFormaciones();
-        }
-    });
+    registrosPorPaginaFormacionesSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaFp);
+    registrosPorPaginaFormacionesInferiorSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaFp);
 
-    document.getElementById('btnFpNext')?.addEventListener('click', () => {
-        const totalPaginas = Math.max(1, Math.ceil(listadoFormaciones.length / ITEMS_POR_PAGINA));
-        if (paginaActualFp < totalPaginas) {
-            paginaActualFp++;
-            renderizarDetalleFormaciones();
-        }
-    });
+    document.addEventListener('click', controlarClickPaginacionColFp);
 
     document.getElementById('btnCerrarModalFormacion')?.addEventListener('click', cerrarModalFormulario);
     document.getElementById('btnCancelarFormacion')?.addEventListener('click', cerrarModalFormulario);
@@ -261,47 +246,134 @@ function filtrarColegiados() {
         return numColegiatura.includes(textoBusqueda) || nombre.includes(textoBusqueda);
     });
 
-    const totalPaginas = Math.max(1, Math.ceil(filtradosColegiados.length / ITEMS_POR_PAGINA));
+    renderizarPaginaCol();
+}
+
+/*
+|--------------------------------------------------------------------------
+| Paginación de colegiados (mismo motor que categorias.js)
+|--------------------------------------------------------------------------
+*/
+
+function controlarCambioRegistrosPorPaginaCol(evento) {
+    const valor = String(
+        evento?.target?.value ?? registrosPorPaginaColegiadosSelect?.value ?? 'todos'
+    );
+
+    registrosPorPaginaCol = valor === 'todos' ? 'todos' : Number(valor);
+
+    if (registrosPorPaginaColegiadosSelect) {
+        registrosPorPaginaColegiadosSelect.value = valor;
+    }
+
+    if (registrosPorPaginaColegiadosInferiorSelect) {
+        registrosPorPaginaColegiadosInferiorSelect.value = valor;
+    }
+
+    paginaActualCol = 1;
+
+    renderizarPaginaCol();
+}
+
+function renderizarPaginaCol() {
+    const totalResultados = filtradosColegiados.length;
+    const totalPaginas = obtenerTotalPaginasCol();
+
     if (paginaActualCol > totalPaginas) {
         paginaActualCol = Math.max(totalPaginas, 1);
     }
 
-    renderizarColegiados();
+    let registrosPagina = filtradosColegiados;
+
+    if (registrosPorPaginaCol !== 'todos') {
+        const limite = Number(registrosPorPaginaCol);
+        const inicio = (paginaActualCol - 1) * limite;
+
+        registrosPagina = filtradosColegiados.slice(inicio, inicio + limite);
+    }
+
+    renderizarColegiados(registrosPagina);
+    actualizarContadoresPaginadosCol(totalResultados, listadoColegiados.length);
+    renderizarPaginacionCol(totalPaginas);
 }
 
-function renderizarColegiados() {
+function obtenerTotalPaginasCol() {
+    if (registrosPorPaginaCol === 'todos') {
+        return 1;
+    }
+
+    const limite = Number(registrosPorPaginaCol);
+
+    if (limite <= 0) {
+        return 1;
+    }
+
+    return Math.max(1, Math.ceil(filtradosColegiados.length / limite));
+}
+
+function cambiarPaginaCol(pagina) {
+    const totalPaginas = obtenerTotalPaginasCol();
+
+    if (pagina < 1 || pagina > totalPaginas || pagina === paginaActualCol) {
+        return;
+    }
+
+    paginaActualCol = pagina;
+
+    renderizarPaginaCol();
+
+    document.querySelector('.maintenance-list-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderizarPaginacionCol(totalPaginas) {
+    const contenedorSuperior = document.getElementById('paginacionColegiadosSuperior');
+    const contenedorInferior = document.getElementById('paginacionColegiadosInferior');
+    const html = crearControlesPaginacion(totalPaginas, paginaActualCol, 'col');
+
+    [contenedorSuperior, contenedorInferior].forEach((contenedor) => {
+        if (!contenedor) {
+            return;
+        }
+
+        contenedor.innerHTML = html;
+        contenedor.style.display = 'flex';
+    });
+}
+
+function actualizarContadoresPaginadosCol(cantidadFiltrada, cantidadTotal) {
+    if (totalColegiados) {
+        totalColegiados.textContent = cantidadFiltrada === 1
+            ? 'Se encontró 1 colegiado.'
+            : `Se encontraron ${cantidadFiltrada} colegiados.`;
+    }
+
+    if (!resumenColegiados) {
+        return;
+    }
+
+    if (cantidadFiltrada === 0) {
+        resumenColegiados.textContent = `Mostrando 0 de ${cantidadTotal} registros`;
+        return;
+    }
+
+    if (registrosPorPaginaCol === 'todos') {
+        resumenColegiados.textContent = `Mostrando 1 a ${cantidadFiltrada} de ${cantidadFiltrada} registros`;
+        return;
+    }
+
+    const limite = Number(registrosPorPaginaCol);
+    const inicio = (paginaActualCol - 1) * limite + 1;
+    const fin = Math.min(paginaActualCol * limite, cantidadFiltrada);
+
+    resumenColegiados.textContent = `Mostrando ${inicio} a ${fin} de ${cantidadFiltrada} registros`;
+}
+
+function renderizarColegiados(registros) {
     if (!tablaColegiadosBody) {
         return;
     }
 
-    const totalRegistros = filtradosColegiados.length;
-    const totalPaginas = Math.max(1, Math.ceil(totalRegistros / ITEMS_POR_PAGINA));
-
-    if (paginaActualCol > totalPaginas) {
-        paginaActualCol = Math.max(totalPaginas, 1);
-    }
-
-    if (totalColegiados) {
-        totalColegiados.textContent = totalRegistros === 1
-            ? 'Se encontró 1 colegiado.'
-            : `Se encontraron ${totalRegistros} colegiados.`;
-    }
-
-    const infoPag = document.getElementById('infoPaginaCol');
-    const btnPrev = document.getElementById('btnColPrev');
-    const btnNext = document.getElementById('btnColNext');
-
-    if (infoPag) {
-        infoPag.textContent = `Página ${paginaActualCol} de ${totalPaginas}`;
-    }
-    if (btnPrev) {
-        btnPrev.disabled = paginaActualCol <= 1;
-    }
-    if (btnNext) {
-        btnNext.disabled = paginaActualCol >= totalPaginas;
-    }
-
-    if (totalRegistros === 0) {
+    if (registros.length === 0) {
         tablaColegiadosBody.innerHTML = `
             <tr>
                 <td colspan="3" class="maintenance-table-empty">
@@ -311,22 +383,10 @@ function renderizarColegiados() {
             </tr>
         `;
 
-        if (resumenColegiados) {
-            resumenColegiados.textContent = `Mostrando 0 de ${listadoColegiados.length} registros`;
-        }
-
         return;
     }
 
-    const inicio = (paginaActualCol - 1) * ITEMS_POR_PAGINA;
-    const fin = Math.min(inicio + ITEMS_POR_PAGINA, totalRegistros);
-
-    if (resumenColegiados) {
-        resumenColegiados.textContent = `Mostrando ${inicio + 1} a ${fin} de ${totalRegistros} registros`;
-    }
-
-    tablaColegiadosBody.innerHTML = filtradosColegiados
-        .slice(inicio, fin)
+    tablaColegiadosBody.innerHTML = registros
         .map((item) => {
             const numColegiatura = escaparHtml(item.num_colegiatura);
             const nombre = escaparHtml(item.nombre_colegiado);
@@ -345,6 +405,96 @@ function renderizarColegiados() {
             `;
         })
         .join('');
+}
+
+/*
+|--------------------------------------------------------------------------
+| Controles de paginación compartidos por las 2 vistas de este módulo
+|--------------------------------------------------------------------------
+*/
+
+function crearControlesPaginacion(totalPaginas, paginaActual, grupo) {
+    const paginasDisponibles = Math.max(Number(totalPaginas) || 1, 1);
+    const paginasVisibles = obtenerPaginasVisibles(paginasDisponibles, paginaActual);
+
+    const botones = paginasVisibles.map((pagina) => {
+        if (pagina === '...') {
+            return '<span class="maintenance-pagination__ellipsis" aria-hidden="true">...</span>';
+        }
+
+        const activa = Number(pagina) === paginaActual;
+
+        return `
+            <button
+                type="button"
+                class="maintenance-pagination__button ${activa ? 'is-active' : ''}"
+                data-pagination-page="${pagina}"
+                data-pagination-group="${grupo}"
+                aria-label="Ir a la página ${pagina}"
+                ${activa ? 'aria-current="page"' : ''}
+            >${pagina}</button>
+        `;
+    }).join('');
+
+    return `
+        <button
+            type="button"
+            class="maintenance-pagination__button"
+            data-pagination-page="${paginaActual - 1}"
+            data-pagination-group="${grupo}"
+            aria-label="Página anterior"
+            title="Página anterior"
+            ${paginaActual <= 1 ? 'disabled' : ''}
+        ><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+
+        ${botones}
+
+        <button
+            type="button"
+            class="maintenance-pagination__button"
+            data-pagination-page="${paginaActual + 1}"
+            data-pagination-group="${grupo}"
+            aria-label="Página siguiente"
+            title="Página siguiente"
+            ${paginaActual >= paginasDisponibles ? 'disabled' : ''}
+        ><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+    `;
+}
+
+function obtenerPaginasVisibles(totalPaginas, paginaActual) {
+    if (totalPaginas <= 5) {
+        return Array.from({ length: totalPaginas }, (_, indice) => indice + 1);
+    }
+
+    if (paginaActual <= 3) {
+        return [1, 2, 3, '...', totalPaginas];
+    }
+
+    if (paginaActual >= totalPaginas - 2) {
+        return [1, '...', totalPaginas - 2, totalPaginas - 1, totalPaginas];
+    }
+
+    return [1, '...', paginaActual, '...', totalPaginas];
+}
+
+function controlarClickPaginacionColFp(evento) {
+    const boton = evento.target.closest('[data-pagination-page]');
+
+    if (!boton || boton.disabled) {
+        return;
+    }
+
+    const pagina = Number(boton.dataset.paginationPage);
+    const grupo = boton.dataset.paginationGroup;
+
+    if (grupo === 'col') {
+        cambiarPaginaCol(pagina);
+        return;
+    }
+
+    if (grupo === 'fp') {
+        cambiarPaginaFp(pagina);
+    }
 }
 
 function mostrarEstadoCargaColegiados() {
@@ -449,7 +599,7 @@ async function cargarFormacionesDelColegiado(colId) {
         }
 
         listadoFormaciones = Array.isArray(resultado.data) ? resultado.data : [];
-        renderizarDetalleFormaciones();
+        renderizarPaginaFp();
     } catch (error) {
         if (idSolicitud !== solicitudFormacionesActual) {
             return;
@@ -460,39 +610,131 @@ async function cargarFormacionesDelColegiado(colId) {
     }
 }
 
-function renderizarDetalleFormaciones() {
-    if (!tablaDetalleFormacionesBody) {
-        return;
+/*
+|--------------------------------------------------------------------------
+| Paginación de formaciones (mismo motor que categorias.js)
+|--------------------------------------------------------------------------
+*/
+
+function controlarCambioRegistrosPorPaginaFp(evento) {
+    const valor = String(
+        evento?.target?.value ?? registrosPorPaginaFormacionesSelect?.value ?? 'todos'
+    );
+
+    registrosPorPaginaFp = valor === 'todos' ? 'todos' : Number(valor);
+
+    if (registrosPorPaginaFormacionesSelect) {
+        registrosPorPaginaFormacionesSelect.value = valor;
     }
 
-    const totalRegistros = listadoFormaciones.length;
-    const totalPaginas = Math.max(1, Math.ceil(totalRegistros / ITEMS_POR_PAGINA));
+    if (registrosPorPaginaFormacionesInferiorSelect) {
+        registrosPorPaginaFormacionesInferiorSelect.value = valor;
+    }
+
+    paginaActualFp = 1;
+
+    renderizarPaginaFp();
+}
+
+function renderizarPaginaFp() {
+    const totalResultados = listadoFormaciones.length;
+    const totalPaginas = obtenerTotalPaginasFp();
 
     if (paginaActualFp > totalPaginas) {
         paginaActualFp = Math.max(totalPaginas, 1);
     }
 
+    let registrosPagina = listadoFormaciones;
+
+    if (registrosPorPaginaFp !== 'todos') {
+        const limite = Number(registrosPorPaginaFp);
+        const inicio = (paginaActualFp - 1) * limite;
+
+        registrosPagina = listadoFormaciones.slice(inicio, inicio + limite);
+    }
+
+    renderizarDetalleFormaciones(registrosPagina);
+    actualizarContadoresPaginadosFp(totalResultados);
+    renderizarPaginacionFp(totalPaginas);
+}
+
+function obtenerTotalPaginasFp() {
+    if (registrosPorPaginaFp === 'todos') {
+        return 1;
+    }
+
+    const limite = Number(registrosPorPaginaFp);
+
+    if (limite <= 0) {
+        return 1;
+    }
+
+    return Math.max(1, Math.ceil(listadoFormaciones.length / limite));
+}
+
+function cambiarPaginaFp(pagina) {
+    const totalPaginas = obtenerTotalPaginasFp();
+
+    if (pagina < 1 || pagina > totalPaginas || pagina === paginaActualFp) {
+        return;
+    }
+
+    paginaActualFp = pagina;
+
+    renderizarPaginaFp();
+
+    document.querySelector('.maintenance-list-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderizarPaginacionFp(totalPaginas) {
+    const contenedorSuperior = document.getElementById('paginacionFormacionesSuperior');
+    const contenedorInferior = document.getElementById('paginacionFormacionesInferior');
+    const html = crearControlesPaginacion(totalPaginas, paginaActualFp, 'fp');
+
+    [contenedorSuperior, contenedorInferior].forEach((contenedor) => {
+        if (!contenedor) {
+            return;
+        }
+
+        contenedor.innerHTML = html;
+        contenedor.style.display = 'flex';
+    });
+}
+
+function actualizarContadoresPaginadosFp(cantidadTotal) {
     if (totalDetalleFormaciones) {
-        totalDetalleFormaciones.textContent = totalRegistros === 1
+        totalDetalleFormaciones.textContent = cantidadTotal === 1
             ? 'Se encontró 1 registro.'
-            : `Se encontraron ${totalRegistros} registros.`;
+            : `Se encontraron ${cantidadTotal} registros.`;
     }
 
-    const infoPag = document.getElementById('infoPaginaFp');
-    const btnPrev = document.getElementById('btnFpPrev');
-    const btnNext = document.getElementById('btnFpNext');
-
-    if (infoPag) {
-        infoPag.textContent = `Página ${paginaActualFp} de ${totalPaginas}`;
-    }
-    if (btnPrev) {
-        btnPrev.disabled = paginaActualFp <= 1;
-    }
-    if (btnNext) {
-        btnNext.disabled = paginaActualFp >= totalPaginas;
+    if (!resumenDetalleFormaciones) {
+        return;
     }
 
-    if (totalRegistros === 0) {
+    if (cantidadTotal === 0) {
+        resumenDetalleFormaciones.textContent = 'Mostrando 0 de 0 registros';
+        return;
+    }
+
+    if (registrosPorPaginaFp === 'todos') {
+        resumenDetalleFormaciones.textContent = `Mostrando 1 a ${cantidadTotal} de ${cantidadTotal} registros`;
+        return;
+    }
+
+    const limite = Number(registrosPorPaginaFp);
+    const inicio = (paginaActualFp - 1) * limite + 1;
+    const fin = Math.min(paginaActualFp * limite, cantidadTotal);
+
+    resumenDetalleFormaciones.textContent = `Mostrando ${inicio} a ${fin} de ${cantidadTotal} registros`;
+}
+
+function renderizarDetalleFormaciones(registros) {
+    if (!tablaDetalleFormacionesBody) {
+        return;
+    }
+
+    if (registros.length === 0) {
         tablaDetalleFormacionesBody.innerHTML = `
             <tr>
                 <td colspan="5" class="maintenance-table-empty">
@@ -502,22 +744,10 @@ function renderizarDetalleFormaciones() {
             </tr>
         `;
 
-        if (resumenDetalleFormaciones) {
-            resumenDetalleFormaciones.textContent = 'Mostrando 0 de 0 registros';
-        }
-
         return;
     }
 
-    const inicio = (paginaActualFp - 1) * ITEMS_POR_PAGINA;
-    const fin = Math.min(inicio + ITEMS_POR_PAGINA, totalRegistros);
-
-    if (resumenDetalleFormaciones) {
-        resumenDetalleFormaciones.textContent = `Mostrando ${inicio + 1} a ${fin} de ${totalRegistros} registros`;
-    }
-
-    tablaDetalleFormacionesBody.innerHTML = listadoFormaciones
-        .slice(inicio, fin)
+    tablaDetalleFormacionesBody.innerHTML = registros
         .map((item) => `
             <tr>
                 <td>${escaparHtml(item.ceu_nombre)}</td>

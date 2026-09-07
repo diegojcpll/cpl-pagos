@@ -91,10 +91,33 @@ if (!function_exists('e')) {
             <!-- Listado -->
             <section class="maintenance-list-card">
                 <header class="maintenance-list-card__header">
+
                     <div>
                         <h2><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Requisitos registrados</h2>
                         <p id="totalRequisitos">Consultando requisitos...</p>
                     </div>
+
+                    <div class="maintenance-list-controls">
+
+                        <div
+                            class="maintenance-pagination"
+                            id="paginacionRequisitosSuperior"
+                            aria-label="Paginación superior de requisitos">
+                        </div>
+
+                        <div class="maintenance-page-size">
+                            <label for="registrosPorPaginaRequisitos">Mostrar</label>
+                            <select id="registrosPorPaginaRequisitos" name="registrosPorPaginaRequisitos">
+                                <option value="todos">Todos</option>
+                                <option value="5">5</option>
+                                <option value="10">10</option>
+                                <option value="15">15</option>
+                            </select>
+                            <span class="maintenance-page-size__suffix">por página</span>
+                        </div>
+
+                    </div>
+
                 </header>
 
                 <div class="maintenance-table-wrapper">
@@ -121,16 +144,30 @@ if (!function_exists('e')) {
                 </div>
 
                 <footer class="maintenance-list-card__footer">
+
                     <span id="resumenRequisitos" class="maintenance-list-summary">Cargando registros...</span>
-                    <div class="maintenance-pagination" id="paginacionRequisitos">
-                        <button type="button" class="maintenance-pagination__button" id="btnReqPrev">
-                            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
-                        </button>
-                        <span class="maintenance-pagination__info" id="infoPaginaReq">Página 1 de 1</span>
-                        <button type="button" class="maintenance-pagination__button" id="btnReqNext">
-                            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
-                        </button>
+
+                    <div class="maintenance-list-controls maintenance-list-controls--bottom">
+
+                        <div class="maintenance-page-size">
+                            <label for="registrosPorPaginaRequisitosInferior">Mostrar</label>
+                            <select id="registrosPorPaginaRequisitosInferior" name="registrosPorPaginaRequisitosInferior">
+                                <option value="todos">Todos</option>
+                                <option value="5">5</option>
+                                <option value="10">10</option>
+                                <option value="15">15</option>
+                            </select>
+                            <span class="maintenance-page-size__suffix">por página</span>
+                        </div>
+
+                        <div
+                            class="maintenance-pagination"
+                            id="paginacionRequisitosInferior"
+                            aria-label="Paginación inferior de requisitos">
+                        </div>
+
                     </div>
+
                 </footer>
             </section>
 
