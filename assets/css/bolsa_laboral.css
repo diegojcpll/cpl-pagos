@@ -1183,6 +1183,14 @@
     justify-content: center;
 }
 
+/* Retroalimentación visual mientras se arrastra un archivo encima
+   (el texto "o arrastra tu imagen" ya lo prometía, pero antes no
+   había ningún listener de dragover/drop implementado). */
+#modalNuevaOferta .form-logo-upload--drop.is-dragover {
+    background: #DBEAFE;
+    border-color: #3B82F6;
+}
+
 #modalNuevaOferta .form-logo-preview--drop {
     width: 100% !important;
     height: 100% !important;
@@ -2296,6 +2304,12 @@
 .oferta-detalle-link:hover {
     background: #CFE7FF;
     color: #0067C2;
+}
+
+/* Reemplaza el style="display:none" inline que traía el HTML — el
+   enlace se oculta con esta clase cuando la oferta no tiene URL. */
+.oferta-detalle-link.is-hidden {
+    display: none;
 }
 
 .oferta-detalle-section {

@@ -4,6 +4,32 @@ Basada en [GUIA_DISENO_INTRANET.md](GUIA_DISENO_INTRANET.md). Revisión hecha po
 
 ---
 
+## L. `bolsa_laboral.php` (Contenido) — bugs de seguridad y limpieza (completado)
+
+A diferencia de los módulos de "Gestión de colegiado", Bolsa Laboral es una lista de tarjetas (ofertas laborales con imagen, PDF y enlace externo) con filtros por `GET` y recarga de página — mismo patrón que sus hermanos reales de la sección "Contenido" (Comisiones, Documentos, Publicaciones, Mesa de partes, Tickets, Trámites, ya auditados en D-bis/D-ter/D-quater), no el de `categorias.php`. No se tocó su arquitectura de tarjetas/modales `.modal-overlay` porque es consistente con esos hermanos — convertirla a tabla+`.maintenance-modal` la desalinearía de su propia familia real.
+
+**Seguridad (corregido):**
+- [x] **Open redirect real** en `api/bolsa_laboral_api.php` (`obtenerRedirectSeguro()`): solo bloqueaba `http://`/`https://` y dejaba pasar cualquier otro valor de `redirect_to` tal cual al header `Location` — incluyendo URLs *protocol-relative* (`//evil.com`, que el navegador trata como absoluta) o con otro esquema (`javascript:`). Ahora solo se acepta una ruta que empiece con un único `/` y no tenga esquema. Verificado en vivo: `redirect_to=//evil.com/phish` ahora cae al valor seguro por defecto; una ruta relativa legítima (`/CPL/portal-admin/...`) sigue pasando sin cambios.
+- [x] **Mensajes de error crudos al cliente** (`catch (Throwable $e) { responder(false, $e->getMessage(), ...) }`) — mismo patrón ya corregido en otros módulos esta sesión. Se separó en `catch (RuntimeException $e)` (los mensajes de validación de este archivo están escritos a propósito para el usuario, ej. "El nombre... es obligatorio" — se siguen mostrando tal cual) y `catch (Throwable $e)` genérico con `error_log()` para cualquier otro error inesperado (fallo de mysqli, del sistema de archivos, etc.).
+
+**Bugs de UX (corregidos):**
+- [x] **`alert()` nativo** en el catch de validación del formulario (`bolsa_laboral.js`) — reemplazado por el toast inline (`mostrarToastBolsa`) que el propio archivo ya usa en otros casos.
+- [x] **"Selecciona o arrastra tu imagen" era mentira** — el `id="logoDropZone"` solo tenía un listener de `click`, sin `dragover`/`drop`. Se implementó el drag-and-drop real (asigna el archivo soltado al `<input>` real y dispara `change` para reutilizar la misma vista previa/validación que ya existía, en vez de duplicar esa lógica) + una clase `.is-dragover` para feedback visual mientras se arrastra encima.
+- [x] **`style="display:none"` inline** en el enlace `#btnIrOferta` del modal de detalle, alternado desde JS con `.style.display` — reemplazado por la clase `.is-hidden` (`classList.toggle`), mismo patrón usado en el resto del panel.
+
+**Limpieza:**
+- [x] `redirectBolsa()` en la API — función definida y nunca llamada, eliminada.
+- [x] `btnSubirLogo` y el fallback `selectModalidad` en `bolsa_laboral.js` — referencian ids que no existen en el HTML actual (el botón se quitó, el select se renombró a `selectTipo`); limpiados.
+- [x] Cache-busting con `time()` en los dos `<script>` finales → `assetVersion()`, igual que el resto del panel (antes forzaba una descarga nueva de JS en cada carga de página, sin importar si el archivo cambió).
+
+**Sin tocar, a la espera de tu decisión:**
+- `modalRequisitos`/`modalHabilidades` en `bolsa_laboral.js` referencian un bloque de HTML que está comentado (`<!-- ... -->`) en la página — parece una función pausada a propósito (no un olvido), así que no se borró por si se planea retomar.
+- Los filtros de Estado/Tipo recargan la página completa (`formFiltros.submit()`), mientras que la búsqueda por texto ya filtra en el cliente sin recargar (`filtrarOfertasDinamico()`) pero solo sobre la página actual de resultados — dos mecanismos distintos conviviendo. Unificar todo a fetch/AJAX real (como `categorias.js`) es un cambio de arquitectura grande (subida de imagen/PDF, exportar CSV, paginación por URL) — no se hizo sin tu confirmación explícita.
+
+Verificado en vivo contra la oferta real existente: crear con datos inválidos (mensaje de validación correcto), redirect_to malicioso bloqueado, redirect_to legítimo sin cambios, drag-and-drop de una imagen de prueba, apertura de los 3 modales, `php -l` y `node --check` sin errores.
+
+---
+
 ## K. Integración de los módulos de Renzo (Centros de estudio, Formación profesional, Requisitos)
 
 Renzo empujó su aporte a `feature/aporte-integrante` en GitHub, pero esa rama se creó desde un punto muy anterior del historial (antes de toda la unificación de esta fase) — su único commit real (`901e768`) traía 3 módulos completos más cambios en `admin_menu.php` y `mantenimientos.css`, dos archivos que esta fase ya había reescrito de formas distintas. Un `merge` normal habría producido conflictos importantes en esos dos archivos compartidos.

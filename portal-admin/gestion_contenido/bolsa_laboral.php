@@ -742,7 +742,7 @@ $adminSidebar = dirname(__DIR__) . '/partials/admin_sidebar.php';
                         <span id="modalJornada"></span>
                     </div>
 
-                    <a href="#" target="_blank" class="oferta-detalle-link" id="btnIrOferta" style="display:none;">
+                    <a href="#" target="_blank" class="oferta-detalle-link is-hidden" id="btnIrOferta">
                         <i class="fa-solid fa-link"></i>
                         <span>Enlace</span>
                     </a>
@@ -1107,8 +1107,8 @@ $adminSidebar = dirname(__DIR__) . '/partials/admin_sidebar.php';
         window.basePath = <?php echo json_encode($basePath, JSON_UNESCAPED_SLASHES); ?>;
     </script>
 
-    <script src="<?php echo e($basePath); ?>/assets/js/admin-menu.js?v=<?php echo time(); ?>"></script>
-    <script src="<?php echo e($basePath); ?>/assets/js/bolsa_laboral.js?v=<?php echo time(); ?>"></script>
+    <script src="<?php echo e($basePath); ?>/assets/js/admin-menu.js?v=<?php echo assetVersion(dirname(__DIR__, 2) . '/assets/js/admin-menu.js'); ?>"></script>
+    <script src="<?php echo e($basePath); ?>/assets/js/bolsa_laboral.js?v=<?php echo assetVersion(dirname(__DIR__, 2) . '/assets/js/bolsa_laboral.js'); ?>"></script>
 
 </body>
 

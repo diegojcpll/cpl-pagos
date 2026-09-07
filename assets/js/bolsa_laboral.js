@@ -41,7 +41,6 @@ document.addEventListener('DOMContentLoaded', function () {
     const textoSubmitOferta = document.getElementById('textoSubmitOferta');
 
     const logoInput = document.getElementById('logoInput');
-    const btnSubirLogo = document.getElementById('btnSubirLogo');
     const logoPreview = document.getElementById('logoPreview');
 
     const bolsaPdfTitle = document.getElementById('bolsa-pdf-title');
@@ -55,7 +54,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const formFiltros = document.getElementById('formFiltros');
     const inputBusqueda = document.getElementById('inputBusqueda');
     const selectEstado = document.getElementById('selectEstado');
-    const selectTipo = document.getElementById('selectTipo') || document.getElementById('selectModalidad');
+    const selectTipo = document.getElementById('selectTipo');
 
     let ofertaDetalleActual = null;
 
@@ -491,13 +490,13 @@ document.addEventListener('DOMContentLoaded', function () {
         if (btnIrOferta) {
             const urlFinal = normalizarUrl(enlace);
 
+            btnIrOferta.classList.toggle('is-hidden', !urlFinal);
+
             if (urlFinal) {
-                btnIrOferta.style.display = 'inline-flex';
                 btnIrOferta.href = urlFinal;
                 btnIrOferta.setAttribute('target', '_blank');
                 btnIrOferta.setAttribute('rel', 'noopener noreferrer');
             } else {
-                btnIrOferta.style.display = 'none';
                 btnIrOferta.href = '#';
                 btnIrOferta.removeAttribute('target');
                 btnIrOferta.removeAttribute('rel');
@@ -724,12 +723,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    if (btnSubirLogo) {
-        btnSubirLogo.addEventListener('click', function () {
-            logoInput?.click();
-        });
-    }
-
     if (logoInput) {
         logoInput.addEventListener('change', function () {
             const archivo = this.files[0];
@@ -824,7 +817,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 }
             } catch (err) {
                 console.error("Error during form validation:", err);
-                alert("Error de validación: " + err.message);
+                mostrarToastBolsa('error', 'Ocurrió un error al validar el formulario. Intenta nuevamente.');
                 event.preventDefault();
             }
         });
@@ -838,6 +831,48 @@ const logoInputGlobal = document.getElementById('logoInput');
 if (logoDropZone && logoInputGlobal) {
     logoDropZone.addEventListener('click', () => {
         logoInputGlobal.click();
+    });
+
+    /*
+     * El texto de la zona ("Selecciona o arrastra tu imagen") prometía
+     * arrastrar-y-soltar, pero antes no había ningún listener de
+     * drag&drop — solo funcionaba el click. Al soltar el archivo se
+     * asigna al input real y se dispara 'change' para reutilizar la
+     * misma vista previa/validación que ya existe para la selección
+     * manual, en vez de duplicar esa lógica aquí.
+     */
+    ['dragenter', 'dragover'].forEach((tipoEvento) => {
+        logoDropZone.addEventListener(tipoEvento, (evento) => {
+            evento.preventDefault();
+            evento.stopPropagation();
+            logoDropZone.classList.add('is-dragover');
+        });
+    });
+
+    ['dragleave', 'dragend'].forEach((tipoEvento) => {
+        logoDropZone.addEventListener(tipoEvento, (evento) => {
+            evento.preventDefault();
+            evento.stopPropagation();
+            logoDropZone.classList.remove('is-dragover');
+        });
+    });
+
+    logoDropZone.addEventListener('drop', (evento) => {
+        evento.preventDefault();
+        evento.stopPropagation();
+        logoDropZone.classList.remove('is-dragover');
+
+        const archivo = evento.dataTransfer?.files?.[0];
+
+        if (!archivo) {
+            return;
+        }
+
+        const transferencia = new DataTransfer();
+        transferencia.items.add(archivo);
+        logoInputGlobal.files = transferencia.files;
+
+        logoInputGlobal.dispatchEvent(new Event('change', { bubbles: true }));
     });
 }
 function activarLimpiezaErroresEnTiempoReal() {

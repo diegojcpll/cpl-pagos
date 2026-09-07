@@ -29,13 +29,6 @@ function setFlashBolsa(string $tipo, string $mensaje): void
     ];
 }
 
-function redirectBolsa(): void
-{
-    $redirectTo = $_POST['redirect_to'] ?? '../portal-admin/bolsa_laboral.php';
-
-    header('Location: ' . $redirectTo);
-    exit;
-}
 function limpiarTexto(?string $texto): string
 {
     return trim((string) $texto);
@@ -130,7 +123,21 @@ function obtenerRedirectSeguro(): string
     $redirect = $_POST['redirect_to'] ?? $_GET['redirect_to'] ?? '';
     $redirect = trim((string) $redirect);
 
-    if ($redirect === '' || preg_match('/^https?:\/\//i', $redirect)) {
+    /*
+     * Solo se acepta una ruta relativa que empiece con un único "/".
+     * El chequeo anterior solo bloqueaba "http://"/"https://" y dejaba
+     * pasar cualquier otra cosa tal cual al header Location — incluyendo
+     * URLs protocol-relative ("//evil.com", que el navegador trata como
+     * absoluta) o con otro esquema ("javascript:", "data:") — un open
+     * redirect real si alguien manda un redirect_to manipulado.
+     */
+    $esRelativoSeguro = $redirect !== ''
+        && $redirect[0] === '/'
+        && !str_starts_with($redirect, '//')
+        && !preg_match('#^/\\\\#', $redirect)
+        && !preg_match('#^[a-zA-Z][a-zA-Z0-9+.\-]*:#', $redirect);
+
+    if (!$esRelativoSeguro) {
         return '../portal-admin/gestion_contenido/bolsa_laboral.php';
     }
 
@@ -625,6 +632,20 @@ try {
                 ],
             ], 400);
     }
+} catch (RuntimeException $e) {
+    /*
+     * Las RuntimeException de este archivo son mensajes de validación
+     * escritos a propósito para el usuario ("El nombre es obligatorio",
+     * "La fecha no es válida", etc.) — seguros de mostrar tal cual.
+     */
+    responder(false, $e->getMessage(), [], 422);
 } catch (Throwable $e) {
-    responder(false, $e->getMessage(), [], 500);
+    /*
+     * Cualquier otro error (fallo de mysqli, del sistema de archivos,
+     * etc.) no fue pensado para el usuario final y puede filtrar
+     * detalles internos — se registra y se responde un mensaje genérico,
+     * mismo patrón que el resto del panel.
+     */
+    error_log('Error inesperado en bolsa_laboral_api.php: ' . $e->getMessage());
+    responder(false, 'Ocurrió un error inesperado. Intenta nuevamente.', [], 500);
 }
