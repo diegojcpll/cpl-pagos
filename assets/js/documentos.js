@@ -998,8 +998,8 @@ function abrirModalEliminar(id) {
     window.setTimeout(() => btnConfirmarEliminarDocumento?.focus(), 0);
 }
 
-function cerrarModalEliminar() {
-    if (btnConfirmarEliminarDocumento?.disabled) return;
+function cerrarModalEliminar(forzarCierre = false) {
+    if (btnConfirmarEliminarDocumento?.disabled && !forzarCierre) return;
     if (!modalEliminarDocumento) return;
 
     modalEliminarDocumento.hidden = true;
@@ -1036,7 +1036,7 @@ async function ejecutarEliminacion() {
             throw new Error(resultado.msg || 'No se pudo eliminar el documento.');
         }
 
-        cerrarModalEliminar();
+        cerrarModalEliminar(true);
         await cargarListado();
     } catch (error) {
         console.error('Error al eliminar el documento:', error);

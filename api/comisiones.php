@@ -167,11 +167,18 @@ try {
             break;
         }
 
-        // Obtener icono actual
+        // Obtener icono actual (y confirmar que la comisión exista)
         $stmt = $pdo->prepare("SELECT com_icono FROM COMISION WHERE com_id = ?");
         $stmt->execute([$com_id]);
         $actual = $stmt->fetch(PDO::FETCH_ASSOC);
-        $icono  = $actual['com_icono'] ?? '';
+
+        if (!$actual) {
+            http_response_code(404);
+            echo json_encode(['ok' => false, 'msg' => 'La comisión no fue encontrada.']);
+            break;
+        }
+
+        $icono = $actual['com_icono'] ?? '';
 
         // Si viene nuevo icono, reemplazar
         if (!empty($_FILES['com_icono_file']['tmp_name'])) {
@@ -222,13 +229,21 @@ try {
             $com_id = (int)($input['com_id'] ?? 0);
             if (!$com_id) { echo json_encode(['ok' => false, 'msg' => 'ID requerido']); break; }
 
+            $estadoActual = $pdo->prepare("SELECT com_activo FROM COMISION WHERE com_id = ?");
+            $estadoActual->execute([$com_id]);
+            $actual = $estadoActual->fetchColumn();
+
+            if ($actual === false) {
+                http_response_code(404);
+                echo json_encode(['ok' => false, 'msg' => 'La comisión no fue encontrada.']);
+                break;
+            }
+
             $pdo->prepare("
                 UPDATE COMISION SET com_activo = 1 - com_activo WHERE com_id = ?
             ")->execute([$com_id]);
 
-            $nuevo = $pdo->prepare("SELECT com_activo FROM COMISION WHERE com_id = ?");
-            $nuevo->execute([$com_id]);
-            echo json_encode(['ok' => true, 'activo' => (int)$nuevo->fetchColumn()]);
+            echo json_encode(['ok' => true, 'activo' => (int) !$actual]);
             break;
 
         // ── POST: eliminar comisión (funciones se borran por CASCADE) ──
@@ -237,7 +252,33 @@ try {
             $com_id = (int)($input['com_id'] ?? 0);
             if (!$com_id) { echo json_encode(['ok' => false, 'msg' => 'ID requerido']); break; }
 
-            $pdo->prepare("DELETE FROM COMISION WHERE com_id = ?")->execute([$com_id]);
+            $stmtIcono = $pdo->prepare("SELECT com_icono FROM COMISION WHERE com_id = ?");
+            $stmtIcono->execute([$com_id]);
+            $filaIcono = $stmtIcono->fetch(PDO::FETCH_ASSOC);
+
+            if (!$filaIcono) {
+                http_response_code(404);
+                echo json_encode(['ok' => false, 'msg' => 'La comisión no fue encontrada.']);
+                break;
+            }
+
+            $stmtEliminar = $pdo->prepare("DELETE FROM COMISION WHERE com_id = ?");
+            $stmtEliminar->execute([$com_id]);
+
+            if ($stmtEliminar->rowCount() !== 1) {
+                http_response_code(409);
+                echo json_encode(['ok' => false, 'msg' => 'La comisión ya no existe; puede que haya sido eliminada por otra persona.']);
+                break;
+            }
+
+            // El icono no se borraba nunca del disco al eliminar la comisión.
+            if (!empty($filaIcono['com_icono'])) {
+                $rutaIcono = str_replace(COM_UPLOAD_URL, COM_UPLOAD_DIR, $filaIcono['com_icono']);
+                if (file_exists($rutaIcono)) {
+                    @unlink($rutaIcono);
+                }
+            }
+
             echo json_encode(['ok' => true, 'msg' => 'Comisión eliminada']);
             break;
 

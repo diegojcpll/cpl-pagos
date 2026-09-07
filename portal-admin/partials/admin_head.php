@@ -105,9 +105,12 @@ $cssSectionMap = [
     'inicio_admin' =>
     '/assets/css/inicio-admin.css',
 
-    // Comisiones necesita dos hojas de estilo propias
+    // Comisiones ahora también reutiliza el sistema maintenance-* (mismo
+    // pedido del docente: quedarse con categorias.php como plantilla base).
+    // comisiones.css/comisiones_admin.css quedan solo con lo específico de
+    // esta página (icono, funciones dinámicas).
     'comisiones' =>
-    ['/assets/css/comisiones.css', '/assets/css/comisiones_admin.css'],
+    ['/assets/css/comisiones.css', '/assets/css/comisiones_admin.css', '/assets/css/gestion_colegiado/mantenimientos.css'],
 
     // Documentos ahora reutiliza el sistema de tabla/paginación/modales
     // "maintenance-*" (mismo pedido del docente: quedarse con categorias.php

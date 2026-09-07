@@ -525,6 +525,46 @@
     width: 14%;
 }
 
+/* Comisiones: Icono 8% / Comisión 28% / Responsable 18% / Funciones 10% / Orden 10% / Estado 12% / Acciones 14% */
+.maintenance-data-table--comisiones th:nth-child(1),
+.maintenance-data-table--comisiones td:nth-child(1) {
+    width: 8%;
+    text-align: center;
+}
+
+.maintenance-data-table--comisiones th:nth-child(2),
+.maintenance-data-table--comisiones td:nth-child(2) {
+    width: 28%;
+}
+
+.maintenance-data-table--comisiones th:nth-child(3),
+.maintenance-data-table--comisiones td:nth-child(3) {
+    width: 18%;
+}
+
+.maintenance-data-table--comisiones th:nth-child(4),
+.maintenance-data-table--comisiones td:nth-child(4) {
+    width: 10%;
+    text-align: center;
+}
+
+.maintenance-data-table--comisiones th:nth-child(5),
+.maintenance-data-table--comisiones td:nth-child(5) {
+    width: 10%;
+    text-align: center;
+}
+
+.maintenance-data-table--comisiones th:nth-child(6),
+.maintenance-data-table--comisiones td:nth-child(6) {
+    width: 12%;
+    text-align: center;
+}
+
+.maintenance-data-table--comisiones th:nth-child(7),
+.maintenance-data-table--comisiones td:nth-child(7) {
+    width: 14%;
+}
+
 
 
 .maintenance-data-table--estados-habilitacion th:nth-child(1),

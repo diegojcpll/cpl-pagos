@@ -1,8 +1,13 @@
 <?php
+
+declare(strict_types=1);
+
 require_once __DIR__ . '/../../config/basePath.php';
 require_once __DIR__ . '/../../api/auth.php';
+
 requireLogin('/login_admin.php');
 requirePermission('comisiones', 'view');
+
 require_once __DIR__ . '/../../includes/public/components/render-components.php';
 
 $currentSection = 'contenido';
@@ -16,419 +21,358 @@ $canDeleteComision = hasPermission('comisiones', 'delete');
 
 $pageTitle = 'Comisiones';
 $adminHead = __DIR__ . '/../partials/admin_head.php';
+$adminTopbar = __DIR__ . '/../partials/admin_topbar.php';
+$adminSidebar = __DIR__ . '/../partials/admin_sidebar.php';
 
+if (!is_file($adminHead) || !is_file($adminTopbar) || !is_file($adminSidebar)) {
+    exit('Faltan componentes administrativos.');
+}
+
+if (!function_exists('e')) {
+    function e(mixed $value): string
+    {
+        return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+    }
+}
 ?>
+<?php require $adminHead; ?>
 
-<!DOCTYPE html>
-<html lang="es">
+<?php require $adminTopbar; ?>
 
-<?php require_once $adminHead; ?>
+<div class="admin-layout" id="adminLayout">
 
-<body class="bg-gray-50 min-h-screen">
-    <?php require_once __DIR__ . '/../partials/admin_topbar.php'; ?>
-    <div class="admin-layout" id="adminLayout">
-        <?php require_once __DIR__ . '/../partials/admin_sidebar.php'; ?>
-        <section class="admin-content">
+    <?php require $adminSidebar; ?>
 
-            <main class="flex-1 p-8">
+    <section class="admin-content">
+        <main class="admin-page page">
 
-                <!-- Breadcrumb -->
-                <nav class="admin-breadcrumb" aria-label="Breadcrumb">
-                    <a href="<?php echo BASE_PATH; ?>/portal-admin/dashboard.php">Dashboard</a>
-                    <span class="admin-breadcrumb__separator">&gt;</span>
+            <nav class="admin-breadcrumb" aria-label="Ruta de navegación">
+                <a href="<?= e($basePath . '/portal-admin/dashboard.php'); ?>">Dashboard</a>
+                <span class="admin-breadcrumb__separator">&gt;</span>
+                <span>Contenido</span>
+                <span class="admin-breadcrumb__separator">&gt;</span>
+                <span class="admin-breadcrumb__current" aria-current="page">Comisiones</span>
+            </nav>
 
-                    <span>Contenido</span>
-                    <span class="admin-breadcrumb__separator">&gt;</span>
-
-                    <span class="admin-breadcrumb__current">Comisiones</span>
-                </nav>
-                <!-- Encabezado -->
-                <div class="flex items-start justify-between mb-6">
-                    <div>
-                        <h1 class="flex items-center gap-2 text-[32px] font-bold text-gray-900">
-                            <i class="fa-solid <?php echo htmlspecialchars($moduleIcon, ENT_QUOTES, 'UTF-8'); ?> text-[#c90000] text-[24px]" aria-hidden="true"></i>
-                            Comisiones
-                        </h1>
-                        <p class="text-sm text-gray-500 mt-1">Gestiona las comisiones institucionales del CPL: título,
-                            responsable, descripción y funciones.</p>
-                    </div>
+            <div class="maintenance-header">
+                <div class="maintenance-header__content">
+                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Comisiones</h1>
+                    <p>Gestiona las comisiones institucionales del CPL: título, responsable, descripción y funciones.</p>
                 </div>
 
-                <!-- Toast -->
-                <div id="com-toast"
-                    class="hidden fixed bottom-6 right-6 z-50 flex items-center gap-3 text-white text-sm px-4 py-3 rounded-xl shadow-xl">
-                    <span id="com-toast-msg"></span>
-                </div>
-
-                <!-- Barra filtros -->
-                <div
-                    class="bg-white rounded-xl border border-gray-200 shadow-sm px-4 py-3 mb-4 flex items-center gap-3 flex-wrap">
-                    <div class="relative flex-1 min-w-48 h-[44px]">
-                        <svg xmlns="http://www.w3.org/2000/svg"
-                            class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" fill="none"
-                            viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <circle cx="11" cy="11" r="8" />
-                            <path stroke-linecap="round" d="M21 21l-4.35-4.35" />
-                        </svg>
-
-                        <input type="text" id="com-search" oninput="comFiltrar()" placeholder="Buscar comisión..."
-                            class="w-full h-[44px] pl-9 pr-3 text-sm text-[#111111] placeholder:text-[#757575] border border-[#d1d5db] rounded-[12px] focus:outline-none focus:ring-0 focus:border-[#C90000] transition-colors" />
-                    </div>
-                    <!-- Filtro estado -->
-                    <div class="com-cselect" id="csel-com-estado">
-                        <button type="button"
-                            class="com-cselect-btn h-[44px] border border-[#d1d5db] rounded-[12px] focus:outline-none focus:ring-0 focus:border-[#C90000]"
-                            onclick="comToggleCselect('csel-com-estado')">
-                            <span id="csel-com-estado-val">Todos los estados</span>
-
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9ca3af"
-                                stroke-width="2">
-                                <path d="M19 9l-7 7-7-7" />
-                            </svg>
-                        </button>
-
-                        <div class="com-cselect-dropdown">
-                            <div class="com-cselect-opt selected"
-                                onclick="comSetCselect('csel-com-estado','','Todos los estados',this);comFiltrar()">
-                                Todos los estados
-                            </div>
-
-                            <div class="com-cselect-opt"
-                                onclick="comSetCselect('csel-com-estado','1','Activo',this);comFiltrar()">
-                                Activo
-                            </div>
-
-                            <div class="com-cselect-opt"
-                                onclick="comSetCselect('csel-com-estado','0','Inactivo',this);comFiltrar()">
-                                Inactivo
-                            </div>
-                        </div>
-                    </div>
-                    <?php if ($canCreateComision): ?>
-                        <?php renderBotonPrincipal([
-                            'id' => 'btnNuevaComision',
-                            'tag' => 'button',
-                            'type' => 'button',
-                            'onclick' => 'comAbrirModal()',
-                            'icon' => $basePath . '/assets/img/plus_app.svg',
-                            'slot' => 'Nueva comisión',
-                            'bgColor' => '#C90000',
-                            'textColor' => '#FFFFFF',
-                            'borderColor' => '#C90000',
-                            'hoverBgColor' => '#FFFFFF',
-                            'hoverTextColor' => '#C90000',
-                            'iconColor' => '#FFFFFF',
-                            'iconHoverColor' => '#C90000',
-                            'extraClass' => 'com-btn-secondary--filter rounded-[8px] com-btn-nuevo-44',
-                        ]); ?>
-                    <?php endif; ?>
-                </div>
-
-                <!-- Tabla -->
-                <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-                    <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-                        <div>
-                            <h2 class="font-semibold text-gray-800 text-base">Lista de comisiones</h2>
-                            <p class="text-xs text-gray-400 mt-0.5">Administra las comisiones que se muestran en el
-                                portal institucional</p>
-                        </div>
-                        <span id="com-count-badge"
-                            class="text-xs bg-gray-100 text-gray-500 px-2.5 py-1 rounded-full font-medium">0
-                            comisiones</span>
-                    </div>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-sm" id="com-table">
-                            <thead>
-                                <tr class="border-b border-gray-100 bg-gray-50/50">
-                                    <th class="text-left px-5 py-3 text-gray-500 font-medium text-xs w-14">Icono</th>
-                                    <th class="text-left px-5 py-3 text-gray-500 font-medium text-xs">Comisión</th>
-                                    <th class="text-left px-5 py-3 text-gray-500 font-medium text-xs">Responsable</th>
-                                    <th class="text-center px-5 py-3 text-gray-500 font-medium text-xs w-24">Funciones
-                                    </th>
-                                    <th class="text-center px-5 py-3 text-gray-500 font-medium text-xs w-20">Orden</th>
-                                    <th class="text-center px-5 py-3 text-gray-500 font-medium text-xs w-28">Estado</th>
-                                    <th class="px-5 py-3 w-12"></th>
-                                </tr>
-                            </thead>
-                            <tbody id="com-tbody">
-                                <!-- JS rellena aquí -->
-                            </tbody>
-                        </table>
-                    </div>
-                    <!-- Sin resultados -->
-                    <div id="com-empty" class="hidden py-16 text-center text-gray-400">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 mx-auto mb-3 text-gray-200" fill="none"
-                            viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-                        </svg>
-                        <p class="text-sm font-medium">No hay comisiones</p>
-                        <p class="text-xs mt-1">Crea la primera comisión usando el botón superior</p>
-                    </div>
-                </div>
-
-            </main>
-        </section>
-    </div>
-
-    <!-- ========== MODAL CREAR / EDITAR COMISIÓN ================================== -->
-    <div id="com-modal" class="com-modal-overlay" onclick="comCerrarModalFuera(event)">
-        <div class="com-modal-box" id="com-modal-box">
-
-            <!-- Cerrar -->
-            <button onclick="comCerrarModal()" class="com-modal-close">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
-                    stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-            </button>
-
-            <!-- Header -->
-            <div class="com-modal-header">
-                <h2 id="com-modal-titulo" class="text-lg font-bold text-gray-900">Nueva comisión</h2>
-                <p id="com-modal-subtitulo" class="text-sm text-gray-400 mt-0.5">Completa los datos de la comisión
-                    institucional</p>
+                <?php if ($canCreateComision): ?>
+                <button type="button" class="maintenance-primary-button" id="btnNuevaComision">
+                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                    <span>Nueva comisión</span>
+                </button>
+                <?php endif; ?>
             </div>
 
-            <input type="hidden" id="com-edit-id" value="">
+            <!-- Filtros -->
+            <section class="maintenance-filter-bar" aria-label="Búsqueda y filtros de comisiones">
+                <div class="maintenance-search">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    <input type="search" id="buscarComision" placeholder="Buscar comisión..." autocomplete="off" aria-label="Buscar comisiones">
+                </div>
 
-            <div class="com-modal-body">
+                <div class="maintenance-filter">
+                    <label for="filtrarEstadoComision">Estado</label>
+                    <select id="filtrarEstadoComision" name="filtrarEstadoComision">
+                        <option value="">Todos los estados</option>
+                        <option value="1">Activo</option>
+                        <option value="0">Inactivo</option>
+                    </select>
+                </div>
+            </section>
 
-                <!-- Icono + Título en misma fila -->
-                <div class="com-icon-titulo-row">
-                    <!-- Icono upload -->
+            <!-- Listado -->
+            <section class="maintenance-list-card">
+                <header class="maintenance-list-card__header">
+
                     <div>
-                        <label class="com-label">Icono <span class="com-label-opt">(opcional)</span></label>
-                        <div class="com-icon-upload" onclick="document.getElementById('com-icon-input').click()"
-                            id="com-icon-wrap">
-                            <input type="file" id="com-icon-input" class="hidden" accept="image/*,.svg"
-                                onchange="comPreviewIcon(this)">
-                            <div id="com-icon-preview" class="com-icon-placeholder">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 text-gray-300" fill="none"
-                                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                        d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                </svg>
-                                <span class="text-xs text-gray-400 mt-1 leading-tight text-center">Subir icono</span>
+                        <h2><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Comisiones registradas</h2>
+                        <p id="totalComisiones">Consultando comisiones...</p>
+                    </div>
+
+                    <div class="maintenance-list-controls">
+
+                        <div
+                            class="maintenance-pagination"
+                            id="paginacionComisionesSuperior"
+                            aria-label="Paginación superior de comisiones">
+                        </div>
+
+                        <div class="maintenance-page-size">
+                            <label for="registrosPorPaginaComisiones">Mostrar</label>
+                            <select id="registrosPorPaginaComisiones" name="registrosPorPaginaComisiones">
+                                <option value="todos">Todos</option>
+                                <option value="5">5</option>
+                                <option value="10">10</option>
+                                <option value="15">15</option>
+                            </select>
+                            <span class="maintenance-page-size__suffix">por página</span>
+                        </div>
+
+                    </div>
+
+                </header>
+
+                <div class="maintenance-table-wrapper">
+                    <table class="maintenance-data-table maintenance-data-table--comisiones">
+                        <thead>
+                            <tr>
+                                <th scope="col">Icono</th>
+                                <th scope="col">Comisión</th>
+                                <th scope="col">Responsable</th>
+                                <th scope="col">Funciones</th>
+                                <th scope="col">Orden</th>
+                                <th scope="col">Estado</th>
+                                <th scope="col" class="column-actions">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaComisionesBody">
+                            <tr>
+                                <td colspan="7" class="maintenance-table-empty">
+                                    <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+                                    <span>Cargando comisiones...</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <footer class="maintenance-list-card__footer">
+
+                    <span id="resumenComisiones" class="maintenance-list-summary">Cargando registros...</span>
+
+                    <div class="maintenance-list-controls maintenance-list-controls--bottom">
+
+                        <div class="maintenance-page-size">
+                            <label for="registrosPorPaginaComisionesInferior">Mostrar</label>
+                            <select id="registrosPorPaginaComisionesInferior" name="registrosPorPaginaComisionesInferior">
+                                <option value="todos">Todos</option>
+                                <option value="5">5</option>
+                                <option value="10">10</option>
+                                <option value="15">15</option>
+                            </select>
+                            <span class="maintenance-page-size__suffix">por página</span>
+                        </div>
+
+                        <div
+                            class="maintenance-pagination"
+                            id="paginacionComisionesInferior"
+                            aria-label="Paginación inferior de comisiones">
+                        </div>
+
+                    </div>
+
+                </footer>
+            </section>
+
+        </main>
+    </section>
+</div>
+
+<!-- Modal Crear / Editar -->
+<div class="maintenance-modal" id="modalComision" role="dialog" aria-modal="true" aria-labelledby="tituloModalComision" hidden>
+    <div class="maintenance-modal__backdrop" data-close-modal="comision"></div>
+    <div class="maintenance-modal__dialog">
+        <header class="maintenance-modal__header">
+            <div>
+                <h2 id="tituloModalComision">Nueva comisión</h2>
+                <p id="descripcionModalComision">Completa los datos de la comisión institucional.</p>
+            </div>
+            <button type="button" class="maintenance-modal__close" id="btnCerrarModalComision" aria-label="Cerrar formulario" title="Cerrar">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+        </header>
+
+        <form id="formComision" class="maintenance-form" novalidate>
+            <input type="hidden" id="modoFormularioComision" value="crear">
+            <input type="hidden" id="comisionId" value="">
+
+            <div class="maintenance-modal__body">
+
+                <div id="mensajeFormularioComision" class="maintenance-form-message" role="alert" aria-live="assertive" hidden></div>
+
+                <div class="com-icon-titulo-row">
+                    <div class="maintenance-form__group">
+                        <label for="comisionIconoInput">Icono <span class="com-label-opt">(opcional)</span></label>
+                        <div class="com-icon-upload" id="comisionIconoWrap">
+                            <input type="file" id="comisionIconoInput" accept="image/*,.svg" hidden>
+                            <div id="comisionIconoPreview" class="com-icon-placeholder">
+                                <i class="fa-regular fa-image" aria-hidden="true"></i>
+                                <span>Subir icono</span>
                             </div>
                         </div>
                     </div>
-                    <!-- Título -->
-                    <div class="flex-1">
-                        <label class="com-label">Título de la comisión <span class="text-red-400">*</span></label>
-                        <?php renderInputPrincipal([
-                            'type' => 'text',
-                            'name' => 'titulo',
-                            'id' => 'com-inp-titulo',
-                            'placeholder' => 'Ej: Comisión de Ética y Defensa Profesional',
-                            'extraClass' => 'input-validar',
-                            'textColor' => '#374151',
-                        ]); ?>
-                        <p id="com-err-titulo" class="text-xs text-red-500 mt-1 hidden">Campo requerido</p>
+
+                    <div class="maintenance-form__group com-icon-titulo-row__campo">
+                        <label for="comisionTitulo">Título de la comisión <span class="maintenance-form__required">*</span></label>
+                        <input type="text" id="comisionTitulo" name="com_titulo" maxlength="255" placeholder="Ej: Comisión de Ética y Defensa Profesional" autocomplete="off" required>
+                        <small class="maintenance-form__error" id="errorComisionTitulo" aria-live="polite"></small>
                     </div>
                 </div>
 
-                <!-- Responsable + Orden -->
-                <div class="grid grid-cols-2 gap-4">
-                    <div>
-                        <label class="com-label">Responsable</label>
-
-                        <?php renderInputPrincipal([
-                            'type' => 'text',
-                            'name' => 'responsable',
-                            'id' => 'com-inp-responsable',
-                            'placeholder' => 'Ej: Mg. Juan Pérez Ríos',
-                            'textColor' => '#374151',
-                        ]); ?>
+                <div class="maintenance-form__grid">
+                    <div class="maintenance-form__group">
+                        <label for="comisionResponsable">Responsable</label>
+                        <input type="text" id="comisionResponsable" name="com_responsable" maxlength="255" placeholder="Ej: Mg. Juan Pérez Ríos" autocomplete="off">
                     </div>
 
-                    <div>
-                        <label class="com-label">Orden de visualización</label>
-
-                        <?php renderInputPrincipal([
-                            'type' => 'number',
-                            'name' => 'orden',
-                            'id' => 'com-inp-orden',
-                            'inputValue' => '1',
-                            'attributes' => [
-                                'min' => '1',
-                            ],
-                            'textColor' => '#374151',
-                        ]); ?>
+                    <div class="maintenance-form__group">
+                        <label for="comisionOrden">Orden de visualización</label>
+                        <input type="number" id="comisionOrden" name="com_orden" value="1" min="1">
                     </div>
                 </div>
 
-                <!-- Descripción -->
-                <div>
-                    <label class="com-label">Descripción general</label>
-
-                    <?php renderInputPrincipal([
-                        'tag' => 'textarea',
-                        'name' => 'descripcion',
-                        'id' => 'com-inp-desc',
-                        'placeholder' => 'Ej: Supervisa principios éticos, buenas prácticas periodísticas...',
-                        'textColor' => '#374151',
-                        'attributes' => [
-                            'rows' => '3',
-                        ],
-                    ]); ?>
+                <div class="maintenance-form__group">
+                    <label for="comisionDescripcion">Descripción general</label>
+                    <textarea id="comisionDescripcion" name="com_descripcion" rows="3" maxlength="1000" placeholder="Ej: Supervisa principios éticos, buenas prácticas periodísticas..."></textarea>
                 </div>
 
-                <!-- Estado Activo/Inactivo -->
-                <div class="flex items-center justify-between py-3 border-t border-b border-gray-100 my-2">
-                    <div>
-                        <p class="text-sm font-semibold text-gray-800">Estado de la comisión</p>
-                        <p class="text-xs text-gray-400">Define si la comisión se mostrará públicamente</p>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <input type="checkbox" id="com-tog-activo" class="com-toggle-input hidden" checked />
-                        <label for="com-tog-activo" class="com-toggle-label w-11 h-6 bg-gray-200 rounded-full flex items-center p-1 cursor-pointer transition-colors relative">
-                            <span class="com-toggle-dot w-4 h-4 bg-white rounded-full transition-transform shadow-sm"></span>
-                        </label>
-                        <span id="com-tog-activo-lbl" class="text-xs font-semibold text-red-600">Activo</span>
+                <div class="maintenance-form__group">
+                    <div class="maintenance-form__checkbox">
+                        <input type="checkbox" id="comisionActiva" checked>
+                        <label for="comisionActiva">Comisión activa (visible públicamente)</label>
                     </div>
                 </div>
 
-                <!-- Funciones -->
-                <div>
-                    <div class="flex items-center justify-between mb-2">
+                <div class="maintenance-form__group">
+                    <div class="com-funciones-header">
                         <div>
-                            <p class="text-sm font-semibold text-gray-800">Funciones principales</p>
-                            <p class="text-xs text-gray-400">Agrega cada función como un ítem de lista</p>
+                            <label>Funciones principales</label>
+                            <p class="maintenance-form__help">Agrega cada función como un ítem de lista.</p>
                         </div>
-                        <button onclick="comAgregarFuncion()" class="com-link-btn">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
-                                stroke="currentColor" stroke-width="2.5">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-                            </svg>
+                        <button type="button" id="btnAgregarFuncion" class="com-link-btn">
+                            <i class="fa-solid fa-plus" aria-hidden="true"></i>
                             Agregar función
                         </button>
                     </div>
-                    <div id="com-funciones-lista" class="space-y-2"></div>
-                    <p id="com-funciones-vacio" class="text-xs text-gray-400 italic py-2 text-center">Aún no hay
-                        funciones. Haz clic en "Agregar función".</p>
+                    <div id="comisionFuncionesLista"></div>
+                    <p id="comisionFuncionesVacio" class="maintenance-form__help">Aún no hay funciones. Haz clic en "Agregar función".</p>
                 </div>
-            </div><!-- /body -->
 
-            <!-- Footer -->
-            <div class="com-modal-footer">
-                <?php renderBotonSecundario([
-                    'id' => 'btnCancelarComision',
-                    'tag' => 'button',
-                    'type' => 'button',
-                    'slot' => 'X Cancelar',
-                    'onclick' => 'comCerrarModal()',
-                    'bgColor' => '#858585',
-                    'textColor' => '#FFFFFF',
-                    'borderColor' => '#858585',
-                    'hoverBgColor' => '#FFFFFF',
-                    'hoverTextColor' => '#858585',
-                    'extraClass' => 'h-[42px] px-5 rounded-[8px] font-semibold justify-center',
-                ]); ?>
-                <?php renderBotonSecundario([
-                    'id' => 'com-btn-guardar',
-                    'tag' => 'button',
-                    'type' => 'button',
-                    'slot' => '✓ Aceptar',
-                    'onclick' => 'comGuardar()',
-                    'bgColor' => '#C90000',
-                    'textColor' => '#FFFFFF',
-                    'borderColor' => '#C90000',
-                    'hoverBgColor' => '#FFFFFF',
-                    'hoverTextColor' => '#C90000',
-                    'extraClass' => 'h-[42px] px-[18px] rounded-[8px] text-[14px] font-light justify-center',
-                ]); ?>
-
-                <span id="com-btn-txt" class="hidden">Aceptar</span>
             </div>
-        </div>
-    </div>
 
-    <!-- ==========================================================
-         MODAL ELIMINAR
-         ========================================================== -->
-    <div id="com-modal-del" class="com-modal-overlay" onclick="if(event.target===this)comCerrarDel()">
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 p-6">
-            <div class="flex items-center gap-3 mb-4">
-                <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center shrink-0">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-red-500" fill="none" viewBox="0 0 24 24"
-                        stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                    </svg>
-                </div>
-                <div>
-                    <h3 class="font-bold text-gray-900">Eliminar comisión</h3>
-                    <p class="text-sm text-gray-500" id="com-del-txt">¿Estás seguro?</p>
-                </div>
-            </div>
-            <p class="text-sm text-gray-500 mb-5">Esta acción eliminará también todas las funciones asociadas y no se
-                puede deshacer.</p>
-            <div class="  flex justify-end gap-3">
-                <button onclick="comCerrarDel()" class="com-btn-pill com-btn-pill--gray">
-                    Cancelar
-                    </button>
-                        <button id="com-btn-confirmar-del" class="com-btn-pill com-btn-pill--danger">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
-                            stroke="currentColor" stroke-width="2">
-
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                        </svg>  Eliminar
-                    </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==========================================================
-         MODAL VER DETALLE (funciones)
-         ========================================================== -->
-    <div id="com-modal-ver" class="com-modal-overlay" onclick="if(event.target===this)comCerrarVer()">
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg mx-4 overflow-hidden">
-            <div class="flex items-start gap-4 px-6 pt-6 pb-4 border-b border-gray-100">
-                <div id="com-ver-icon"
-                    class="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center shrink-0"></div>
-                <div class="flex-1 min-w-0">
-                    <h2 id="com-ver-titulo" class="text-base font-bold text-gray-900"></h2>
-                    <p id="com-ver-responsable" class="text-xs text-gray-400 mt-0.5"></p>
-                </div>
-                <button onclick="comCerrarVer()" class="text-gray-400 hover:text-gray-600 shrink-0 com-icon-btn-reset">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
-                        stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
+            <footer class="maintenance-modal__footer">
+                <button type="button" class="maintenance-secondary-button" id="btnCancelarComision">Cancelar</button>
+                <button type="submit" class="maintenance-primary-button" id="btnGuardarComision">
+                    <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+                    <span id="textoBtnGuardarComision">Guardar comisión</span>
                 </button>
+            </footer>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Cambiar Estado -->
+<div class="maintenance-modal" id="modalEstadoComision" role="dialog" aria-modal="true" aria-labelledby="tituloModalEstadoComision" hidden>
+    <div class="maintenance-modal__backdrop" data-close-modal="estado-comision"></div>
+    <div class="maintenance-modal__dialog maintenance-modal__dialog--confirmation">
+        <header class="maintenance-modal__header">
+            <h2 id="tituloModalEstadoComision">Cambiar estado</h2>
+            <button type="button" class="maintenance-modal__close" id="btnCerrarModalEstadoComision" aria-label="Cerrar confirmación">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+        </header>
+        <div class="maintenance-modal__body">
+            <div class="maintenance-confirmation-icon" id="iconoModalEstadoComision">
+                <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
             </div>
-            <div class="px-6 py-5 space-y-4">
-                <div id="com-ver-desc-wrap">
-                    <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Descripción</p>
-                    <p id="com-ver-desc" class="text-sm text-gray-700 leading-relaxed"></p>
-                </div>
+            <div class="maintenance-confirmation-content">
+                <p class="maintenance-confirmation-message" id="descripcionModalEstadoComision">
+                    ¿Deseas cambiar el estado de esta comisión?
+                </p>
+            </div>
+            <input type="hidden" id="comisionEstadoId" value="">
+            <div class="maintenance-form-message" id="mensajeEstadoComision" role="alert" aria-live="assertive" hidden></div>
+        </div>
+        <footer class="maintenance-modal__footer">
+            <button type="button" class="maintenance-secondary-button" id="btnCancelarEstadoComision">Cancelar</button>
+            <button type="button" class="maintenance-primary-button" id="btnConfirmarEstadoComision">
+                <i class="fa-solid fa-power-off" aria-hidden="true"></i>
+                <span id="textoBtnConfirmarEstadoComision">Confirmar</span>
+            </button>
+        </footer>
+    </div>
+</div>
+
+<!-- Modal Eliminar -->
+<div class="maintenance-modal" id="modalEliminarComision" role="dialog" aria-modal="true" aria-labelledby="tituloModalEliminarComision" hidden>
+    <div class="maintenance-modal__backdrop" data-close-modal="eliminar-comision"></div>
+    <div class="maintenance-modal__dialog maintenance-modal__dialog--confirmation">
+        <header class="maintenance-modal__header">
+            <h2 id="tituloModalEliminarComision">Eliminar comisión</h2>
+            <button type="button" class="maintenance-modal__close" id="btnCerrarModalEliminarComision" aria-label="Cerrar confirmación">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+        </header>
+        <div class="maintenance-modal__body">
+            <div class="maintenance-confirmation-icon maintenance-confirmation-icon--delete">
+                <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+            </div>
+            <div class="maintenance-confirmation-content">
+                <p class="maintenance-confirmation-message" id="descripcionModalEliminarComision">¿Deseas eliminar esta comisión?</p>
+                <p class="maintenance-confirmation-help">Esta acción eliminará también todas las funciones asociadas y no se puede deshacer.</p>
+            </div>
+            <input type="hidden" id="comisionEliminarId" value="">
+            <div class="maintenance-form-message" id="mensajeEliminarComision" role="alert" aria-live="assertive" hidden></div>
+        </div>
+        <footer class="maintenance-modal__footer">
+            <button type="button" class="maintenance-secondary-button" id="btnCancelarEliminarComision">Cancelar</button>
+            <button type="button" class="maintenance-primary-button maintenance-primary-button--delete" id="btnConfirmarEliminarComision">
+                <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                <span id="textoBtnConfirmarEliminarComision">Eliminar</span>
+            </button>
+        </footer>
+    </div>
+</div>
+
+<!-- Modal Ver Detalle -->
+<div class="maintenance-modal" id="modalVerComision" role="dialog" aria-modal="true" aria-labelledby="tituloModalVerComision" hidden>
+    <div class="maintenance-modal__backdrop" data-close-modal="ver-comision"></div>
+    <div class="maintenance-modal__dialog">
+        <header class="maintenance-modal__header">
+            <div class="com-ver-header">
+                <div id="comisionVerIcono" class="com-table-icon"></div>
                 <div>
-                    <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">Funciones principales
-                    </p>
-                    <ul id="com-ver-funciones" class="space-y-1.5"></ul>
-                    <p id="com-ver-sin-func" class="text-sm text-gray-400 italic hidden">Sin funciones registradas.</p>
+                    <h2 id="tituloModalVerComision"></h2>
+                    <p id="comisionVerResponsable"></p>
                 </div>
             </div>
-            <div class="px-6 pb-5 flex justify-end">
-                <button onclick="comCerrarVer()" class="com-btn-pill com-btn-pill--gray">
-                    Cerrar
-                </button>
+            <button type="button" class="maintenance-modal__close" id="btnCerrarModalVerComision" aria-label="Cerrar">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+        </header>
+        <div class="maintenance-modal__body">
+            <div id="comisionVerDescripcionWrap">
+                <p class="com-ver-etiqueta">Descripción</p>
+                <p id="comisionVerDescripcion"></p>
+            </div>
+            <div>
+                <p class="com-ver-etiqueta">Funciones principales</p>
+                <ul id="comisionVerFunciones" class="com-ver-lista"></ul>
+                <p id="comisionVerSinFunciones" class="maintenance-form__help" hidden>Sin funciones registradas.</p>
             </div>
         </div>
+        <footer class="maintenance-modal__footer">
+            <button type="button" class="maintenance-secondary-button" id="btnCerrarVerComision">Cerrar</button>
+        </footer>
     </div>
+</div>
 
-    <script src="<?php echo $basePath; ?>/assets/js/admin-menu.js"></script>
-    <script src="<?php echo $basePath; ?>/assets/js/comisiones.js?v=<?php echo filemtime(__DIR__ . '/../../assets/js/comisiones.js'); ?>"></script>
-    <script>
-        window._comPermisos = {
-            view: <?php echo json_encode($canViewComision); ?>,
-            edit: <?php echo json_encode($canEditComision); ?>,
-            create: <?php echo json_encode($canCreateComision); ?>,
-            delete: <?php echo json_encode($canDeleteComision); ?>
-        };
-    </script>
+<script>
+    window.basePath = <?= json_encode($basePath, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
+    window.__PERMISOS_COMISIONES = {
+        view: <?= json_encode($canViewComision); ?>,
+        edit: <?= json_encode($canEditComision); ?>,
+        create: <?= json_encode($canCreateComision); ?>,
+        delete: <?= json_encode($canDeleteComision); ?>
+    };
+</script>
+<script src="<?= e($basePath); ?>/assets/js/admin-menu.js"></script>
+<script src="<?= e($basePath); ?>/assets/js/comisiones.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/comisiones.js'); ?>"></script>
+
 </body>
-
 </html>
