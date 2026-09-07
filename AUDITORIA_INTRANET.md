@@ -31,6 +31,28 @@ Validado además: `php -l` en las 6 páginas/API, `node --check` en los 3 JS, ba
 
 ---
 
+## K-bis. Revisión de código de los módulos de Renzo y unificación de la paginación de Centros de estudio
+
+Tras la integración (sección K), se corrió una revisión de código estructurada (8 ángulos: línea por línea, comportamiento eliminado, cross-file, reutilización, simplificación, eficiencia, altitud, convenciones) sobre el diff completo contra `develop`. Se descartó tras verificar contra la base de datos viva un falso positivo que 3 ángulos distintos marcaron de forma independiente: `requisito_colegiado` (minúsculas) en `requisitos.php` **no es un bug** — la tabla real se llama así en la base, a diferencia de sus tablas hermanas en MAYÚSCULAS.
+
+**8 bugs de correctitud confirmados y corregidos:**
+- [x] Fechas de calendario inválidas (`"2023-02-30"`) pasaban la validación de `formaciones_profesionales.php` (`strtotime` las normaliza en vez de rechazarlas) y terminaban truncadas en silencio a `0000-00-00` por MySQL. Ahora se valida con `checkdate()`.
+- [x] `DELETE` en los 3 módulos no verificaba `rowCount()` después de borrar (a diferencia de `categorias.php`) — un borrado concurrente por otro admin devolvía "eliminado correctamente" sin haber afectado ninguna fila.
+- [x] `actualizar`/`guardar` ejecutaban `UPDATE` sin confirmar antes que el id siga existiendo — mismo problema: un id ya borrado respondía "actualizado correctamente" sin cambiar nada.
+- [x] La consulta de duplicados en `actualizar` corría antes del guard `id<=0` en `centros_estudio.php` y `requisitos.php`, devolviendo un 409 "ya existe" engañoso en vez del 422 "no válido" correcto.
+- [x] `formaciones_profesionales.js` nunca mostraba el error de fecha que la API sí devuelve (`errors.fp_fecha_reg_titulo`) pese a existir el slot `errorFormacionFecha` en el HTML.
+- [x] `obtener_combos` no filtraba grados académicos por estado (inconsistente con el filtro de centros) y, al editar una formación cuyo centro de estudio fue desactivado, el `<select>` perdía la selección en silencio. Se agregó el filtro y una opción histórica `"(inactivo)"` cuando el valor guardado ya no está entre los activos.
+- [x] El `catch` de `abrirModalEditar` era el único de 6 en el archivo que no mostraba mensaje al usuario ante un fallo de red/servidor.
+- [x] Sin guarda de secuencia en los fetch del maestro-detalle de Formación profesional — una respuesta tardía al cambiar de colegiado o de registro a editar podía sobrescribir la vista con datos de otro colegiado/registro. Se agregó un contador de secuencia por tipo de solicitud.
+
+Verificado en vivo contra datos reales (creación/edición/borrado de prueba en los 3 módulos, desactivación real de un centro de estudio para confirmar la opción histórica, luego reactivado).
+
+**Pendiente, de menor prioridad (no bloquea, mismo patrón que el resto del panel):** el placeholder `$canCreateX = true` se replicó también en estos 3 módulos (ya son 12 archivos en todo el panel); el refetch completo de colegiados al volver de la vista detalle en Formación profesional podría optimizarse parcheando el contador en vez de recargar todo.
+
+**Unificación de la tabla/paginación de Centros de estudio:** el borrador de Renzo (ya corregido en la sección K) traía una paginación simplificada de solo "anterior/siguiente" con un texto "Página X de Y", distinta tanto de la paginación numerada con elipsis de `categorias.php` como de la de Requisitos/Formación profesional — una tercera variante inconsistente. Se reemplazó por el mismo motor exacto de `categorias.js` (selector "Mostrar Todos/5/10/15 por página" arriba y abajo, paginación numerada con elipsis en ambos extremos, sincronizada entre ambos selectores), verificado en vivo contra los 103 centros de estudio reales.
+
+---
+
 ## J. Integración de `nacionalidades.php` (Gestión de colegiado)
 
 El módulo ya tenía reservado el hueco para este mantenimiento — `portal-admin/gestion_colegiado/nacionalidades.php`, `api/gestion_colegiado/nacionalidades.php` y `assets/js/gestion_colegiado/nacionalidades.js` existían como **stubs** ("Responsable: Pendiente de asignación"), y `$moduleIconMap` en `admin_head.php` ya tenía el ícono (`fa-flag`) esperando. El compañero responsable entregó un borrador aparte (`nacionalidad.php`, fuera del proyecto) con arquitectura de página completa (`include`, formularios con recarga de página, menús `onclick` en la celda, `style="display:none"` inline) — se reconstruyó desde cero siguiendo la arquitectura real de `categorias.php` (AJAX + `maintenance-*`), no se adaptó el borrador tal cual.

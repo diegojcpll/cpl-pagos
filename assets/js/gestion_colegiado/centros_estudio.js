@@ -7,11 +7,11 @@
 */
 
 const API_URL = `${window.basePath}/api/gestion_colegiado/centros_estudio.php`;
-const ITEMS_POR_PAGINA = 10;
 
 let listadoCentros = [];
 let filtradosCentros = [];
 let paginaActualCeu = 1;
+let registrosPorPaginaCeu = 'todos';
 
 /*
 |--------------------------------------------------------------------------
@@ -24,6 +24,9 @@ const totalCentrosEstudio = document.getElementById('totalCentrosEstudio');
 const resumenCentrosEstudio = document.getElementById('resumenCentrosEstudio');
 const buscarCentroEstudioInput = document.getElementById('buscarCentroEstudio');
 const filtrarEstadoCentroEstudioSelect = document.getElementById('filtrarEstadoCentroEstudio');
+
+const registrosPorPaginaCentrosSelect = document.getElementById('registrosPorPaginaCentros');
+const registrosPorPaginaCentrosInferiorSelect = document.getElementById('registrosPorPaginaCentrosInferior');
 
 const modalCentroEstudio = document.getElementById('modalCentroEstudio');
 const formCentroEstudio = document.getElementById('formCentroEstudio');
@@ -80,20 +83,10 @@ function configurarEventos() {
         filtrarTabla();
     });
 
-    document.getElementById('btnCeuPrev')?.addEventListener('click', () => {
-        if (paginaActualCeu > 1) {
-            paginaActualCeu--;
-            renderizarPaginado();
-        }
-    });
+    registrosPorPaginaCentrosSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaCeu);
+    registrosPorPaginaCentrosInferiorSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaCeu);
 
-    document.getElementById('btnCeuNext')?.addEventListener('click', () => {
-        const totalPaginas = obtenerTotalPaginas();
-        if (paginaActualCeu < totalPaginas) {
-            paginaActualCeu++;
-            renderizarPaginado();
-        }
-    });
+    document.addEventListener('click', controlarClickPaginacionCeu);
 
     document.getElementById('btnNuevoCentroEstudio')?.addEventListener('click', abrirModalCrear);
     document.getElementById('btnCerrarModalCentroEstudio')?.addEventListener('click', cerrarModalFormulario);
@@ -250,51 +243,205 @@ function filtrarTabla() {
         return coincideBusqueda && coincideEstado;
     });
 
-    const totalPaginas = obtenerTotalPaginas();
+    renderizarPaginaCeu();
+}
+
+/*
+|--------------------------------------------------------------------------
+| Paginación (mismo motor que categorias.js — ver AUDITORIA_INTRANET.md)
+|--------------------------------------------------------------------------
+*/
+
+function controlarCambioRegistrosPorPaginaCeu(evento) {
+    const valor = String(
+        evento?.target?.value ?? registrosPorPaginaCentrosSelect?.value ?? 'todos'
+    );
+
+    registrosPorPaginaCeu = valor === 'todos' ? 'todos' : Number(valor);
+
+    if (registrosPorPaginaCentrosSelect) {
+        registrosPorPaginaCentrosSelect.value = valor;
+    }
+
+    if (registrosPorPaginaCentrosInferiorSelect) {
+        registrosPorPaginaCentrosInferiorSelect.value = valor;
+    }
+
+    paginaActualCeu = 1;
+
+    renderizarPaginaCeu();
+}
+
+function renderizarPaginaCeu() {
+    const totalResultados = filtradosCentros.length;
+    const totalPaginas = obtenerTotalPaginasCeu();
+
     if (paginaActualCeu > totalPaginas) {
         paginaActualCeu = Math.max(totalPaginas, 1);
     }
 
-    renderizarPaginado();
+    let registrosPagina = filtradosCentros;
+
+    if (registrosPorPaginaCeu !== 'todos') {
+        const limite = Number(registrosPorPaginaCeu);
+        const inicio = (paginaActualCeu - 1) * limite;
+
+        registrosPagina = filtradosCentros.slice(inicio, inicio + limite);
+    }
+
+    renderizarCentrosEstudio(registrosPagina);
+    actualizarContadoresPaginadosCeu(totalResultados, listadoCentros.length);
+    renderizarPaginacionCeu(totalPaginas);
 }
 
-function obtenerTotalPaginas() {
-    return Math.max(1, Math.ceil(filtradosCentros.length / ITEMS_POR_PAGINA));
+function obtenerTotalPaginasCeu() {
+    if (registrosPorPaginaCeu === 'todos') {
+        return 1;
+    }
+
+    const limite = Number(registrosPorPaginaCeu);
+
+    if (limite <= 0) {
+        return 1;
+    }
+
+    return Math.max(1, Math.ceil(filtradosCentros.length / limite));
 }
 
-function renderizarPaginado() {
+function cambiarPaginaCeu(pagina) {
+    const totalPaginas = obtenerTotalPaginasCeu();
+
+    if (pagina < 1 || pagina > totalPaginas || pagina === paginaActualCeu) {
+        return;
+    }
+
+    paginaActualCeu = pagina;
+
+    renderizarPaginaCeu();
+
+    document.querySelector('.maintenance-list-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderizarPaginacionCeu(totalPaginas) {
+    const contenedorSuperior = document.getElementById('paginacionCentrosSuperior');
+    const contenedorInferior = document.getElementById('paginacionCentrosInferior');
+    const html = crearControlesPaginacionCeu(totalPaginas);
+
+    [contenedorSuperior, contenedorInferior].forEach((contenedor) => {
+        if (!contenedor) {
+            return;
+        }
+
+        contenedor.innerHTML = html;
+        contenedor.style.display = 'flex';
+    });
+}
+
+function crearControlesPaginacionCeu(totalPaginas) {
+    const paginasDisponibles = Math.max(Number(totalPaginas) || 1, 1);
+    const paginasVisibles = obtenerPaginasVisiblesCeu(paginasDisponibles);
+
+    const botones = paginasVisibles.map((pagina) => {
+        if (pagina === '...') {
+            return '<span class="maintenance-pagination__ellipsis" aria-hidden="true">...</span>';
+        }
+
+        const activa = Number(pagina) === paginaActualCeu;
+
+        return `
+            <button
+                type="button"
+                class="maintenance-pagination__button ${activa ? 'is-active' : ''}"
+                data-pagination-page="${pagina}"
+                aria-label="Ir a la página ${pagina}"
+                ${activa ? 'aria-current="page"' : ''}
+            >${pagina}</button>
+        `;
+    }).join('');
+
+    return `
+        <button
+            type="button"
+            class="maintenance-pagination__button"
+            data-pagination-page="${paginaActualCeu - 1}"
+            aria-label="Página anterior"
+            title="Página anterior"
+            ${paginaActualCeu <= 1 ? 'disabled' : ''}
+        ><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+
+        ${botones}
+
+        <button
+            type="button"
+            class="maintenance-pagination__button"
+            data-pagination-page="${paginaActualCeu + 1}"
+            aria-label="Página siguiente"
+            title="Página siguiente"
+            ${paginaActualCeu >= paginasDisponibles ? 'disabled' : ''}
+        ><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+    `;
+}
+
+function obtenerPaginasVisiblesCeu(totalPaginas) {
+    if (totalPaginas <= 5) {
+        return Array.from({ length: totalPaginas }, (_, indice) => indice + 1);
+    }
+
+    if (paginaActualCeu <= 3) {
+        return [1, 2, 3, '...', totalPaginas];
+    }
+
+    if (paginaActualCeu >= totalPaginas - 2) {
+        return [1, '...', totalPaginas - 2, totalPaginas - 1, totalPaginas];
+    }
+
+    return [1, '...', paginaActualCeu, '...', totalPaginas];
+}
+
+function controlarClickPaginacionCeu(evento) {
+    const boton = evento.target.closest('[data-pagination-page]');
+
+    if (!boton || boton.disabled) {
+        return;
+    }
+
+    cambiarPaginaCeu(Number(boton.dataset.paginationPage));
+}
+
+function actualizarContadoresPaginadosCeu(cantidadFiltrada, cantidadTotal) {
+    if (totalCentrosEstudio) {
+        totalCentrosEstudio.textContent = cantidadFiltrada === 1
+            ? 'Se encontró 1 centro de estudio.'
+            : `Se encontraron ${cantidadFiltrada} centros de estudio.`;
+    }
+
+    if (!resumenCentrosEstudio) {
+        return;
+    }
+
+    if (cantidadFiltrada === 0) {
+        resumenCentrosEstudio.textContent = `Mostrando 0 de ${cantidadTotal} registros`;
+        return;
+    }
+
+    if (registrosPorPaginaCeu === 'todos') {
+        resumenCentrosEstudio.textContent = `Mostrando 1 a ${cantidadFiltrada} de ${cantidadFiltrada} registros`;
+        return;
+    }
+
+    const limite = Number(registrosPorPaginaCeu);
+    const inicio = (paginaActualCeu - 1) * limite + 1;
+    const fin = Math.min(paginaActualCeu * limite, cantidadFiltrada);
+
+    resumenCentrosEstudio.textContent = `Mostrando ${inicio} a ${fin} de ${cantidadFiltrada} registros`;
+}
+
+function renderizarCentrosEstudio(registros) {
     if (!tablaCentrosEstudioBody) {
         return;
     }
 
-    const totalRegistros = filtradosCentros.length;
-    const totalPaginas = obtenerTotalPaginas();
-
-    if (paginaActualCeu > totalPaginas) {
-        paginaActualCeu = Math.max(totalPaginas, 1);
-    }
-
-    if (totalCentrosEstudio) {
-        totalCentrosEstudio.textContent = totalRegistros === 1
-            ? 'Se encontró 1 centro de estudio.'
-            : `Se encontraron ${totalRegistros} centros de estudio.`;
-    }
-
-    const infoPag = document.getElementById('infoPaginaCeu');
-    const btnPrev = document.getElementById('btnCeuPrev');
-    const btnNext = document.getElementById('btnCeuNext');
-
-    if (infoPag) {
-        infoPag.textContent = `Página ${paginaActualCeu} de ${totalPaginas}`;
-    }
-    if (btnPrev) {
-        btnPrev.disabled = paginaActualCeu <= 1;
-    }
-    if (btnNext) {
-        btnNext.disabled = paginaActualCeu >= totalPaginas;
-    }
-
-    if (totalRegistros === 0) {
+    if (registros.length === 0) {
         tablaCentrosEstudioBody.innerHTML = `
             <tr>
                 <td colspan="7" class="maintenance-table-empty">
@@ -304,24 +451,10 @@ function renderizarPaginado() {
             </tr>
         `;
 
-        if (resumenCentrosEstudio) {
-            resumenCentrosEstudio.textContent = `Mostrando 0 de ${listadoCentros.length} registros`;
-        }
-
         return;
     }
 
-    const inicio = (paginaActualCeu - 1) * ITEMS_POR_PAGINA;
-    const fin = Math.min(inicio + ITEMS_POR_PAGINA, totalRegistros);
-
-    if (resumenCentrosEstudio) {
-        resumenCentrosEstudio.textContent = `Mostrando ${inicio + 1} a ${fin} de ${totalRegistros} registros`;
-    }
-
-    tablaCentrosEstudioBody.innerHTML = filtradosCentros
-        .slice(inicio, fin)
-        .map(crearFilaCentroEstudio)
-        .join('');
+    tablaCentrosEstudioBody.innerHTML = registros.map(crearFilaCentroEstudio).join('');
 }
 
 /*

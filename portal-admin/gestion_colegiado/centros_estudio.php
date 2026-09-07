@@ -91,10 +91,33 @@ if (!function_exists('e')) {
             <!-- Listado -->
             <section class="maintenance-list-card">
                 <header class="maintenance-list-card__header">
+
                     <div>
                         <h2><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Centros de estudio registrados</h2>
                         <p id="totalCentrosEstudio">Consultando registros...</p>
                     </div>
+
+                    <div class="maintenance-list-controls">
+
+                        <div
+                            class="maintenance-pagination"
+                            id="paginacionCentrosSuperior"
+                            aria-label="Paginación superior de centros de estudio">
+                        </div>
+
+                        <div class="maintenance-page-size">
+                            <label for="registrosPorPaginaCentros">Mostrar</label>
+                            <select id="registrosPorPaginaCentros" name="registrosPorPaginaCentros">
+                                <option value="todos">Todos</option>
+                                <option value="5">5</option>
+                                <option value="10">10</option>
+                                <option value="15">15</option>
+                            </select>
+                            <span class="maintenance-page-size__suffix">por página</span>
+                        </div>
+
+                    </div>
+
                 </header>
 
                 <div class="maintenance-table-wrapper">
@@ -122,16 +145,30 @@ if (!function_exists('e')) {
                 </div>
 
                 <footer class="maintenance-list-card__footer">
+
                     <span id="resumenCentrosEstudio" class="maintenance-list-summary">Cargando registros...</span>
-                    <div class="maintenance-pagination" id="paginacionCentros">
-                        <button type="button" class="maintenance-pagination__button" id="btnCeuPrev">
-                            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
-                        </button>
-                        <span class="maintenance-pagination__info" id="infoPaginaCeu">Página 1 de 1</span>
-                        <button type="button" class="maintenance-pagination__button" id="btnCeuNext">
-                            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
-                        </button>
+
+                    <div class="maintenance-list-controls maintenance-list-controls--bottom">
+
+                        <div class="maintenance-page-size">
+                            <label for="registrosPorPaginaCentrosInferior">Mostrar</label>
+                            <select id="registrosPorPaginaCentrosInferior" name="registrosPorPaginaCentrosInferior">
+                                <option value="todos">Todos</option>
+                                <option value="5">5</option>
+                                <option value="10">10</option>
+                                <option value="15">15</option>
+                            </select>
+                            <span class="maintenance-page-size__suffix">por página</span>
+                        </div>
+
+                        <div
+                            class="maintenance-pagination"
+                            id="paginacionCentrosInferior"
+                            aria-label="Paginación inferior de centros de estudio">
+                        </div>
+
                     </div>
+
                 </footer>
             </section>
 
