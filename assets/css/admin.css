@@ -1259,6 +1259,21 @@ body {
   background: #F5F6FA !important;
 }
 
+/* El documento (html/body) es quien scrollea verticalmente. Sin esto,
+   el ancho real del contenido cambia ~15-17px (el ancho de la barra de
+   scroll nativa) según si la página actual tiene más o menos alto que
+   el viewport: páginas "cortas" (p. ej. bolsa_laboral con pocas ofertas)
+   no muestran scrollbar y quedan más anchas, mientras que páginas
+   "altas" (agenda, listados largos) sí la muestran y quedan más
+   angostas. Al navegar entre una y otra el layout se corre esos px de
+   golpe, sensación de "salto" reportada entre Agenda/Bolsa
+   Laboral/Comisiones. scrollbar-gutter:stable reserva ese espacio
+   siempre, haya o no scroll, para que el ancho sea idéntico en
+   cualquier página del panel. */
+html {
+  scrollbar-gutter: stable;
+}
+
 /* TOPBAR FIJO */
 header.admin-topbar {
   position: fixed !important;
