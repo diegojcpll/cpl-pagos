@@ -130,9 +130,9 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="medRegistrosPorPagina">Mostrar</label>
                             <select id="medRegistrosPorPagina" name="medRegistrosPorPagina">
-                                <option value="todos">Todos</option>
+                                <option value="todos" selected>Todos</option>
                                 <option value="12">12</option>
-                                <option value="24" selected>24</option>
+                                <option value="24">24</option>
                                 <option value="48">48</option>
                             </select>
                             <span class="maintenance-page-size__suffix">por página</span>
@@ -165,9 +165,9 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="medRegistrosPorPaginaInferior">Mostrar</label>
                             <select id="medRegistrosPorPaginaInferior" name="medRegistrosPorPaginaInferior">
-                                <option value="todos">Todos</option>
+                                <option value="todos" selected>Todos</option>
                                 <option value="12">12</option>
-                                <option value="24" selected>24</option>
+                                <option value="24">24</option>
                                 <option value="48">48</option>
                             </select>
                             <span class="maintenance-page-size__suffix">por página</span>

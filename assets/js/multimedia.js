@@ -9,11 +9,13 @@
 let archivosMultimedia = [];
 let archivosFiltradosMed = [];
 let paginaActualMed = 1;
-// A diferencia de los demás mantenimientos (con pocos registros), la
-// biblioteca multimedia puede tener cientos de archivos reales — se pagina
-// desde el inicio en vez de partir en "todos" para no renderizar todo el
-// listado (con miniaturas) de una sola vez.
-let registrosPorPaginaMed = 24;
+// Mismo valor por defecto que el resto de mantenimientos (categorias.js,
+// comisiones.js, documentos.js). Antes partía en 24 para evitar cargar de
+// golpe las miniaturas de los ~500 archivos reales, pero la causa real del
+// problema era que las imágenes se descargaban todas sin loading="lazy" —
+// ya corregido en crearFilaMed()/crearTarjetaMed(), así que no hace falta
+// esta excepción y la página vuelve a iniciar en "todos" como todas las demás.
+let registrosPorPaginaMed = 'todos';
 let vistaActualMed = 'lista';
 let etiquetaActivaMed = '';
 const idsSeleccionadosMed = new Set();
