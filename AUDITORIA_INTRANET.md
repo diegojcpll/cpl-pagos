@@ -20,6 +20,23 @@ La limpieza de estilos inline de esta página ya se había hecho en D-bis; esta 
 
 Verificado en vivo: carga normal de la página (5 comisiones reales), `php -l`/`node --check` sin errores, prueba de creación/eliminación con payloads maliciosos (título y descripción) limpiada al final sin dejar datos de prueba.
 
+**Análisis de estilos contra `categorias.php`** (medición de estilos computados en vivo, no solo lectura de código, mismo método que en la sección H de este documento):
+
+| Elemento | Categorías | Comisiones (antes) | Comisiones (después) |
+|---|---|---|---|
+| Breadcrumb | 14px/400, gris `#6b7280` | idéntico (ya venía bien desde D-bis) | sin cambios |
+| `<h1>` texto | 32px/700, `#111827` | idéntico | sin cambios |
+| `<h1>` ícono | 25.6px | 24px (diferencia de 1.6px, imperceptible) | sin cambios — no vale la pena tocarlo |
+| Subtítulo debajo del `<h1>` | 14px/400, gris | idéntico | sin cambios |
+| Botón "Nuevo/a X" | 14px/600 | **16px/500** — `.com-btn-nuevo-44` traía un `font-size:16px !important` que no tenía relación con su propio propósito (forzar 44px de alto) y le ganaba en cascada al 13px real del botón | **13px/500** — se quitó el `font-size` fuera de lugar. Queda muy cerca de Categorías (1px y un peso de fuente de diferencia) pero no idéntico; decisión de diseño, no bug, así que no forcé el valor exacto sin preguntar |
+
+**Diferencias estructurales reales, no tocadas a propósito (mismo criterio que con Bolsa Laboral — son de arquitectura, no de bug):**
+- Categorías pagina (selector "Mostrar X por página" + numeración); Comisiones **no pagina nada** — lista las 5 comisiones completas en una sola tabla. Con pocos registros hoy no se nota, pero si crecen no hay corte de página.
+- Categorías muestra 3 íconos de acción en línea (`.row-actions-button`); Comisiones los esconde detrás de un menú "···" desplegable.
+- La tabla de Categorías usa el sistema compartido `.maintenance-data-table` (de `mantenimientos.css`, que Comisiones ni siquiera carga — pertenece a otra sección); Comisiones tiene su propio sistema de tarjeta/tabla en `comisiones.css`, consistente con sus hermanos reales de "Contenido" (Documentos, Publicaciones, Mesa de Partes, Tickets, Trámites — todos comparten esta familia desde D-bis/D-ter), no con Categorías.
+
+Migrar estos 3 puntos estructurales a la arquitectura exacta de Categorías implicaría cargar `mantenimientos.css` cruzando de sección o duplicar sus reglas — el mismo tipo de cambio grande que la conversión de Bolsa Laboral a tabla+AJAX. Se deja anotado para la misma revisión futura, no se tocó ahora.
+
 ---
 
 ## L. `bolsa_laboral.php` (Contenido) — bugs de seguridad y limpieza (completado)
