@@ -101,7 +101,7 @@ if (!function_exists('e')) {
 
                 <button type="button" class="maintenance-secondary-button" id="btnLimpiarFiltrosMesa">
                     <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
-                    <span>Limpiar filtros</span>
+                    <span>Limpiar</span>
                 </button>
             </section>
 

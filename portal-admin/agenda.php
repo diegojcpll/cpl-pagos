@@ -380,6 +380,24 @@ $adminSidebar = __DIR__ . '/partials/admin_sidebar.php';
                         </h1>
                         <p>Administra cursos y eventos del colegio.</p>
                     </div>
+
+                    <?php if ($canCreateAgenda): ?>
+                        <?php renderBotonPrincipal([
+                            'id' => 'openNuevoModal',
+                            'tag' => 'button',
+                            'type' => 'button',
+                            'icon' => $basePath . '/assets/img/plus_app.svg',
+                            'slot' => 'Nuevo Curso / Evento',
+                            'bgColor' => '#C90000',
+                            'textColor' => '#FFFFFF',
+                            'borderColor' => '#C90000',
+                            'hoverBgColor' => '#FFFFFF',
+                            'hoverTextColor' => '#C90000',
+                            'iconColor' => '#FFFFFF',
+                            'iconHoverColor' => '#C90000',
+                            'extraClass' => 'agenda-btn-primary--filter rounded-[8px]',
+                        ]); ?>
+                    <?php endif; ?>
                 </div>
 
                 <section class="agenda-stats">
@@ -488,24 +506,6 @@ $adminSidebar = __DIR__ . '/partials/admin_sidebar.php';
                                     </div>
                                 </div>
                             </div>
-
-                            <?php if ($canCreateAgenda): ?>
-                                <?php renderBotonPrincipal([
-                                    'id' => 'openNuevoModal',
-                                    'tag' => 'button',
-                                    'type' => 'button',
-                                    'icon' => $basePath . '/assets/img/plus_app.svg',
-                                    'slot' => 'Nuevo Curso / Evento',
-                                    'bgColor' => '#C90000',
-                                    'textColor' => '#FFFFFF',
-                                    'borderColor' => '#C90000',
-                                    'hoverBgColor' => '#FFFFFF',
-                                    'hoverTextColor' => '#C90000',
-                                    'iconColor' => '#FFFFFF',
-                                    'iconHoverColor' => '#C90000',
-                                    'extraClass' => 'agenda-btn-primary--filter rounded-[8px]',
-                                ]); ?>
-                            <?php endif; ?>
 
                         </div>
                     </div>

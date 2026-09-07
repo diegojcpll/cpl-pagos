@@ -198,7 +198,7 @@ if (!function_exists('e')) {
                     class="maintenance-secondary-button"
                     id="btnLimpiarFiltrosCategoria">
                     <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
-                    <span>Limpiar filtros</span>
+                    <span>Limpiar</span>
                 </button>
             </section>
 
