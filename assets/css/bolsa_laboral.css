@@ -7,6 +7,18 @@
 
 .bolsa-page .page__header {
     margin-top: -18px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.bolsa-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
 }
 
 .bolsa-page__header {
@@ -104,7 +116,7 @@
 
 .bolsa-filters {
     display: grid;
-    grid-template-columns: minmax(230px, 1fr) 180px 220px auto;
+    grid-template-columns: minmax(230px, 1fr) 180px 220px;
     gap: 12px;
     align-items: center;
     background: #ffffff;
@@ -217,15 +229,6 @@
     outline: none;
     border-color: #C90000;
     box-shadow: none;
-}
-
-.bolsa-filter-actions {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 8px;
-    flex-wrap: nowrap;
-    white-space: nowrap;
 }
 
 .bolsa-btn-primary,
@@ -1322,13 +1325,7 @@
     }
 
     .bolsa-filters {
-        grid-template-columns: minmax(230px, 1fr) 160px 220px auto;
-    }
-
-    .bolsa-filter-actions {
-        grid-column: auto;
-        justify-content: flex-end;
-        flex-wrap: nowrap;
+        grid-template-columns: minmax(230px, 1fr) 160px 220px;
     }
 }
 
@@ -1343,6 +1340,15 @@
 }
 
 @media (max-width: 900px) {
+    .bolsa-page .page__header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .bolsa-header-actions {
+        flex-wrap: wrap;
+    }
+
     .oferta-card {
         grid-template-columns: 1fr;
     }

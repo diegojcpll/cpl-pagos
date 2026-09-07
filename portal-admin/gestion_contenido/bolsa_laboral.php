@@ -341,6 +341,43 @@ $adminSidebar = dirname(__DIR__) . '/partials/admin_sidebar.php';
                         <p class="p">Administra ofertas, requisitos, habilidades, estados y enlaces oficiales de
                             postulación.</p>
                     </div>
+
+                    <?php if ($canExportOferta || $canCreateOferta): ?>
+                        <div class="bolsa-header-actions">
+                            <?php if ($canExportOferta): ?>
+                                <?php renderBotonPrincipal([
+                                    'tag' => 'a',
+                                    'href' => e($urlExportar),
+                                    'icon' => $basePath . '/assets/img/arrow.forward.folder.svg',
+                                    'slot' => 'Exportar',
+                                    'bgColor' => '#858585',
+                                    'textColor' => '#FFFFFF',
+                                    'borderColor' => '#858585',
+                                    'hoverBgColor' => '#FFFFFF',
+                                    'hoverTextColor' => '#858585',
+                                    'extraClass' => 'bolsa-btn-secondary--filter rounded-[8px]',
+                                ]); ?>
+                            <?php endif; ?>
+
+                            <?php if ($canCreateOferta): ?>
+                                <?php renderBotonPrincipal([
+                                    'id' => 'abrirNuevaOferta',
+                                    'tag' => 'button',
+                                    'type' => 'button',
+                                    'icon' => $basePath . '/assets/img/plus_app.svg',
+                                    'slot' => 'Nueva oferta',
+                                    'bgColor' => '#C90000',
+                                    'textColor' => '#FFFFFF',
+                                    'borderColor' => '#C90000',
+                                    'hoverBgColor' => '#FFFFFF',
+                                    'hoverTextColor' => '#C90000',
+                                    'iconColor' => '#FFFFFF',
+                                    'iconHoverColor' => '#C90000',
+                                    'extraClass' => 'bolsa-btn-primary--filter rounded-[8px]',
+                                ]); ?>
+                            <?php endif; ?>
+                        </div>
+                    <?php endif; ?>
                 </header>
                 <section class="bolsa-stats">
                     <article class="bolsa-stat-card bolsa-stat-card--total">
@@ -426,42 +463,6 @@ $adminSidebar = dirname(__DIR__) . '/partials/admin_sidebar.php';
                         </select>
                     </div>
 
-                    <div class="bolsa-filter-actions">
-
-
-                        <?php if ($canExportOferta): ?>
-                            <?php renderBotonPrincipal([
-                                'tag' => 'a',
-                                'href' => e($urlExportar),
-                                'icon' => $basePath . '/assets/img/arrow.forward.folder.svg',
-                                'slot' => 'Exportar',
-                                'bgColor' => '#858585',
-                                'textColor' => '#FFFFFF',
-                                'borderColor' => '#858585',
-                                'hoverBgColor' => '#FFFFFF',
-                                'hoverTextColor' => '#858585',
-                                'extraClass' => 'bolsa-btn-secondary--filter rounded-[8px]',
-                            ]); ?>
-                        <?php endif; ?>
-
-                        <?php if ($canCreateOferta): ?>
-                            <?php renderBotonPrincipal([
-                                'id' => 'abrirNuevaOferta',
-                                'tag' => 'button',
-                                'type' => 'button',
-                                'icon' => $basePath . '/assets/img/plus_app.svg',
-                                'slot' => 'Nueva oferta',
-                                'bgColor' => '#C90000',
-                                'textColor' => '#FFFFFF',
-                                'borderColor' => '#C90000',
-                                'hoverBgColor' => '#FFFFFF',
-                                'hoverTextColor' => '#C90000',
-                                'iconColor' => '#FFFFFF',
-                                'iconHoverColor' => '#C90000',
-                                'extraClass' => 'bolsa-btn-primary--filter rounded-[8px]',
-                            ]); ?>
-                        <?php endif; ?>
-                    </div>
                 </form>
 
                 <?php if ($busqueda !== '' || $filtroEstado !== '' || $filtroTipo !== ''): ?>
