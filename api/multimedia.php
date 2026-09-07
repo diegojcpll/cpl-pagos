@@ -11,8 +11,18 @@
 
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/../core/db.php';
-requireLogin('/login_admin.php');
 header('Content-Type: application/json; charset=utf-8');
+
+// requireLogin() redirige (Location: ...) a quien no tiene sesión — para un
+// endpoint AJAX eso solo rompe el fetch() del cliente con un JSON inválido
+// (recibe la página de login en HTML en vez de un error legible). Se usa
+// isLoggedIn() en su lugar para devolver un 401 limpio, mismo patrón ya
+// usado en api/comisiones.php y api/documentos.php.
+if (!isLoggedIn()) {
+    http_response_code(401);
+    echo json_encode(['ok' => false, 'msg' => 'Sesión no iniciada o expirada.']);
+    exit;
+}
 
 define('MAX_SIZE', 1024 * 1024 * 1024); // Límite de 1024 MB (1 GB) para multimedia
 

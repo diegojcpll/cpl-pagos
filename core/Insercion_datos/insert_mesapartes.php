@@ -150,8 +150,22 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                     continue;
                 }
 
+                // basename() solo quita la ruta ("../"), no limpia el nombre en
+                // sí — un archivo con un nombre como "><img src=x onerror=...>.pdf"
+                // pasaba tal cual a la base de datos (rutas_pdf) y al nombre real
+                // del archivo en disco. El panel admin de Mesa de Partes muestra
+                // ese nombre en su modal de detalle; sin esta limpieza, un
+                // documento con un nombre así ejecutaba XSS en el navegador de
+                // cualquier admin que lo abriera. Mismo patrón ya usado para
+                // nombres de archivo en documentos.php/multimedia.php.
+                $nombreLimpio = preg_replace(
+                    '/[^a-zA-Z0-9_-]/',
+                    '_',
+                    pathinfo($nombreOriginal, PATHINFO_FILENAME)
+                );
+
                 // Nuevo nombre con ID
-                $nuevo_nombre = $idMesaPartes . "_" . $nombreOriginal;
+                $nuevo_nombre = $idMesaPartes . "_" . $nombreLimpio . "." . $extension;
 
                 $ruta_completa_servidor = $carpeta_destino . $nuevo_nombre;
 

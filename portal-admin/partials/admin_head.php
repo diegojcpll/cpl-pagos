@@ -134,8 +134,14 @@ $cssSectionMap = [
     'publicaciones' =>
     ['/assets/css/public.css', '/assets/css/publicaciones_admin.css', '/assets/css/gestion_colegiado/mantenimientos.css'],
 
+    // Mesa de Partes también reutiliza el sistema maintenance-* (mismo
+    // pedido del docente: quedarse con categorias.php como plantilla base).
+    // El viejo mesa_partes.css (exclusivo de esta página, confirmado por
+    // grep) se reemplazó por mesa_partes_admin.css, con solo lo específico
+    // que sigue vivo: las 3 tarjetas de indicadores de arriba y el visor
+    // de PDFs adjuntos.
     'mesa_partes' =>
-    '/assets/css/mesa_partes.css',
+    ['/assets/css/mesa_partes_admin.css', '/assets/css/gestion_colegiado/mantenimientos.css'],
 
     'gestion_tickets' =>
     '/assets/css/tickets.css',
