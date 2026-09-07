@@ -739,9 +739,12 @@
     cursor: pointer;
 }
 
+/* Antes era azul (#1F6ED4), sin relación con los colores del logo.
+   Se deja en rojo institucional (mismo token que "Limpiar" en
+   admin.css) para que combine con el resto del panel. */
 .custom-select__option:hover,
 .custom-select__option.is-active {
-    background: #1F6ED4;
+    background: var(--color-institucional, #C90000);
     color: var(--agenda-white);
 }
 

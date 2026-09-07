@@ -26,11 +26,15 @@
      assets/img/logo-cpl.png ≈ #BA0001), ya usado como color primario
      de las acciones principales en todo el panel ("Nueva oferta",
      "Nuevo Curso/Evento", los botones rojos de cada mantenimiento).
-     Este token centraliza el color de hover del botón "Limpiar
-     filtros" para que sea uniforme en TODO el sistema: cambiar este
-     único valor actualiza el hover en mantenimientos.css, agenda.css
-     y bolsa_laboral.css a la vez. */
-  --btn-limpiar-hover: #C90000;
+     ESTE es el único valor que hay que tocar si algún día cambia el
+     color institucional: todo lo demás (hover de "Limpiar", opción
+     seleccionada del combo box, etc.) lee de acá abajo, nunca del
+     color fijo. */
+  --color-institucional: #C90000;
+
+  /* Alias semántico: hover del botón "Limpiar filtros", igual en
+     mantenimientos.css, agenda.css y bolsa_laboral.css. */
+  --btn-limpiar-hover: var(--color-institucional);
 }
 
 * {
