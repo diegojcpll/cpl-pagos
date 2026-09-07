@@ -420,20 +420,20 @@ function crearFilaPub(p) {
             <td>
                 <div class="pub-titulo-cell">
                     ${destacado ? '<i class="fa-solid fa-star pub-star" aria-hidden="true" title="Destacada"></i>' : ''}
-                    <a href="${editUrl}" class="pub-titulo-link">${escaparHtml(p.pub_titulo)}</a>
+                    <a href="${editUrl}" class="pub-titulo-link" title="${escaparHtml(p.pub_titulo)}">${escaparHtml(p.pub_titulo)}</a>
                 </div>
             </td>
             <td>
-                <span class="pub-chip-tipo pub-chip-tipo--${tipoCls}">${tipoIco} ${escaparHtml(p.tipo_nombre)}</span>
+                <span class="pub-chip-tipo pub-chip-tipo--${tipoCls}" title="${escaparHtml(p.tipo_nombre)}">${tipoIco}<span class="pub-chip-tipo__text">${escaparHtml(p.tipo_nombre)}</span></span>
             </td>
             <td>
                 <span class="status-badge ${estadoBadge}">${estadoIco} ${estadoLabel}</span>
             </td>
             <td>${fecha}</td>
             <td>
-                <span class="pub-autor">
+                <span class="pub-autor" title="${escaparHtml(autor)}">
                     <span class="pub-avatar" style="background:${color}">${escaparHtml(iniciales)}</span>
-                    ${escaparHtml(autor)}
+                    <span class="pub-autor__nombre">${escaparHtml(autor)}</span>
                 </span>
             </td>
             <td>${p.pub_vistas ? Number(p.pub_vistas).toLocaleString('es-PE') : '—'}</td>

@@ -565,12 +565,23 @@
     width: 14%;
 }
 
-/* Publicaciones: casilla 4% / Título 28% / Tipo 12% / Estado 12% /
-   Fecha 10% / Autor 14% / Vistas 8% / Acciones 12% */
+/* Publicaciones: 8 columnas, varias con texto largo (título, autor) que
+   con table-layout:auto (el valor por defecto de .maintenance-data-table)
+   ignoraba estos anchos por completo — el navegador expandía la columna
+   a lo ancho del contenido sin cortar, forzando scroll horizontal en
+   toda la tabla. table-layout:fixed hace que estos porcentajes se
+   respeten de verdad y habilita el truncado con "..." en título/tipo/autor. */
+.maintenance-data-table--publicaciones {
+    table-layout: fixed;
+    min-width: 920px;
+}
+
+/* casilla 4% / Título 26% / Tipo 12% / Estado 12% /
+   Fecha 10% / Autor 15% / Vistas 7% / Acciones 14% */
 .maintenance-data-table--publicaciones th:nth-child(1),
 .maintenance-data-table--publicaciones td:nth-child(1) { width: 4%; text-align: center; }
 .maintenance-data-table--publicaciones th:nth-child(2),
-.maintenance-data-table--publicaciones td:nth-child(2) { width: 28%; }
+.maintenance-data-table--publicaciones td:nth-child(2) { width: 26%; }
 .maintenance-data-table--publicaciones th:nth-child(3),
 .maintenance-data-table--publicaciones td:nth-child(3) { width: 12%; text-align: center; }
 .maintenance-data-table--publicaciones th:nth-child(4),
@@ -578,11 +589,21 @@
 .maintenance-data-table--publicaciones th:nth-child(5),
 .maintenance-data-table--publicaciones td:nth-child(5) { width: 10%; text-align: center; }
 .maintenance-data-table--publicaciones th:nth-child(6),
-.maintenance-data-table--publicaciones td:nth-child(6) { width: 14%; }
+.maintenance-data-table--publicaciones td:nth-child(6) { width: 15%; }
 .maintenance-data-table--publicaciones th:nth-child(7),
-.maintenance-data-table--publicaciones td:nth-child(7) { width: 8%; text-align: center; }
+.maintenance-data-table--publicaciones td:nth-child(7) { width: 7%; text-align: center; }
 .maintenance-data-table--publicaciones th:nth-child(8),
-.maintenance-data-table--publicaciones td:nth-child(8) { width: 12%; }
+.maintenance-data-table--publicaciones td:nth-child(8) { width: 14%; }
+
+/* Celdas de texto largo: truncar con "..." en vez de forzar la columna
+   a expandirse (título, tipo y autor son los campos con más variación
+   de longitud real en los datos). */
+.maintenance-data-table--publicaciones td:nth-child(2),
+.maintenance-data-table--publicaciones td:nth-child(3),
+.maintenance-data-table--publicaciones td:nth-child(6) {
+    max-width: 0;
+    overflow: hidden;
+}
 
 
 
