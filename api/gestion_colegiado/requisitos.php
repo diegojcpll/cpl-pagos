@@ -230,13 +230,46 @@ try {
             }
 
             /*
+             * En actualizaciones, se valida el id y se confirma que el
+             * registro exista ANTES de la búsqueda de duplicados: antes,
+             * un id inválido con una abreviatura coincidente devolvía
+             * "ya existe" en vez del "registro no válido/no encontrado" real.
+             */
+            if ($action === 'actualizar') {
+                if ($reqId <= 0) {
+                    http_response_code(422);
+
+                    echo json_encode(
+                        ['ok' => false, 'msg' => 'Requisito no válido.', 'data' => []],
+                        JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+                    );
+
+                    break;
+                }
+
+                $stmtExisteReq = $pdo->prepare('SELECT req_id FROM REQUISITO WHERE req_id = ? LIMIT 1');
+                $stmtExisteReq->execute([$reqId]);
+
+                if (!$stmtExisteReq->fetch(PDO::FETCH_ASSOC)) {
+                    http_response_code(404);
+
+                    echo json_encode(
+                        ['ok' => false, 'msg' => 'Requisito no encontrado.', 'data' => []],
+                        JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+                    );
+
+                    break;
+                }
+            }
+
+            /*
              * Duplicados por abreviatura — es el "código" que se usa
              * para referenciar el requisito en otras pantallas.
              */
             $sqlDuplicado = 'SELECT req_id FROM REQUISITO WHERE UPPER(TRIM(req_abreviatura)) = UPPER(?)';
             $parametrosDuplicado = [$abreviatura];
 
-            if ($action === 'actualizar' && $reqId > 0) {
+            if ($action === 'actualizar') {
                 $sqlDuplicado .= ' AND req_id <> ?';
                 $parametrosDuplicado[] = $reqId;
             }
@@ -260,17 +293,6 @@ try {
             }
 
             if ($action === 'actualizar') {
-                if ($reqId <= 0) {
-                    http_response_code(422);
-
-                    echo json_encode(
-                        ['ok' => false, 'msg' => 'Requisito no válido.', 'data' => []],
-                        JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
-                    );
-
-                    break;
-                }
-
                 $stmt = $pdo->prepare(
                     'UPDATE REQUISITO SET req_nombre_web = ?, req_nombre_app = ?, req_abreviatura = ? WHERE req_id = ?'
                 );
@@ -420,6 +442,21 @@ try {
 
             $stmt = $pdo->prepare('DELETE FROM REQUISITO WHERE req_id = ?');
             $stmt->execute([$reqId]);
+
+            if ($stmt->rowCount() !== 1) {
+                http_response_code(409);
+
+                echo json_encode(
+                    [
+                        'ok' => false,
+                        'msg' => 'El requisito ya no existe; puede que haya sido eliminado por otra persona.',
+                        'data' => [],
+                    ],
+                    JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+                );
+
+                break;
+            }
 
             echo json_encode(
                 ['ok' => true, 'msg' => 'Requisito eliminado correctamente.', 'data' => ['id' => $reqId]],

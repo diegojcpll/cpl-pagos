@@ -22,6 +22,15 @@ let gradosDisponibles = [];
 let combosCargados = false;
 
 /*
+ * Contadores de secuencia: evitan que una respuesta que llega tarde
+ * (tras cambiar de colegiado o de registro a editar antes de que
+ * resuelva la petición anterior) sobrescriba la vista con datos de
+ * otro colegiado/registro.
+ */
+let solicitudFormacionesActual = 0;
+let solicitudEditarActual = 0;
+
+/*
 |--------------------------------------------------------------------------
 | Elementos de la interfaz — vista de colegiados
 |--------------------------------------------------------------------------
@@ -68,6 +77,7 @@ const mensajeFormularioFormacion = document.getElementById('mensajeFormularioFor
 const errorFormacionCentro = document.getElementById('errorFormacionCentro');
 const errorFormacionGrado = document.getElementById('errorFormacionGrado');
 const errorFormacionEspecialidad = document.getElementById('errorFormacionEspecialidad');
+const errorFormacionFecha = document.getElementById('errorFormacionFecha');
 
 let elementoConFocoAntesDelModal = null;
 
@@ -416,6 +426,8 @@ function volverAColegiados() {
 */
 
 async function cargarFormacionesDelColegiado(colId) {
+    const idSolicitud = ++solicitudFormacionesActual;
+
     mostrarEstadoCargaDetalle();
 
     try {
@@ -426,6 +438,12 @@ async function cargarFormacionesDelColegiado(colId) {
 
         const resultado = await respuesta.json();
 
+        if (idSolicitud !== solicitudFormacionesActual) {
+            // Llegó una respuesta de una vista/colegiado que ya no está
+            // activo (el usuario cambió de colegiado mientras cargaba).
+            return;
+        }
+
         if (!respuesta.ok || !resultado.ok) {
             throw new Error(resultado.msg || 'No se pudo cargar la formación académica.');
         }
@@ -433,6 +451,10 @@ async function cargarFormacionesDelColegiado(colId) {
         listadoFormaciones = Array.isArray(resultado.data) ? resultado.data : [];
         renderizarDetalleFormaciones();
     } catch (error) {
+        if (idSolicitud !== solicitudFormacionesActual) {
+            return;
+        }
+
         console.error('Error al cargar formaciones:', error);
         mostrarEstadoErrorDetalle(error.message || 'No se pudo cargar la formación académica.');
     }
@@ -624,6 +646,8 @@ async function abrirModalEditar(fpId) {
         return;
     }
 
+    const idSolicitud = ++solicitudEditarActual;
+
     elementoConFocoAntesDelModal = document.activeElement;
 
     await asegurarCombosCargados();
@@ -636,6 +660,12 @@ async function abrirModalEditar(fpId) {
 
         const resultado = await respuesta.json();
 
+        if (idSolicitud !== solicitudEditarActual) {
+            // El usuario ya abrió "editar" en otro registro antes de que
+            // esta respuesta llegara; descartarla evita mezclar datos.
+            return;
+        }
+
         if (!respuesta.ok || !resultado.ok) {
             throw new Error(resultado.msg || 'No se pudo obtener el registro.');
         }
@@ -647,6 +677,17 @@ async function abrirModalEditar(fpId) {
 
         formacionFpId.value = data.fp_id;
         formacionColId.value = data.col_id;
+
+        /*
+         * El centro de estudio o el grado académico asignados a esta
+         * formación pueden haberse desactivado después de registrarla;
+         * el combo solo trae los activos, así que si el valor guardado
+         * ya no aparece se agrega como opción histórica para no perder
+         * la referencia silenciosamente al editar.
+         */
+        asegurarOpcionSeleccionada(formacionCentro, data.ceu_id, data.ceu_nombre);
+        asegurarOpcionSeleccionada(formacionGrado, data.ga_id, data.ga_nombre);
+
         formacionCentro.value = String(data.ceu_id || '');
         formacionGrado.value = String(data.ga_id || '');
         formacionEspecialidad.value = data.fp_especialidad || '';
@@ -657,8 +698,31 @@ async function abrirModalEditar(fpId) {
 
         mostrarModalFormulario();
     } catch (error) {
+        if (idSolicitud !== solicitudEditarActual) {
+            return;
+        }
+
         console.error('Error al obtener la formación:', error);
+        mostrarMensajeFormulario(error.message || 'No se pudo obtener el registro.');
     }
+}
+
+function asegurarOpcionSeleccionada(select, id, nombre) {
+    if (!select || !id || Number(id) <= 0) {
+        return;
+    }
+
+    const valor = String(id);
+    const yaExiste = Array.from(select.options).some((opcion) => opcion.value === valor);
+
+    if (yaExiste) {
+        return;
+    }
+
+    const opcion = document.createElement('option');
+    opcion.value = valor;
+    opcion.textContent = `${nombre || 'Registro inactivo'} (inactivo)`;
+    select.appendChild(opcion);
 }
 
 function mostrarModalFormulario() {
@@ -754,6 +818,10 @@ function mostrarErroresApi(errors) {
     if (errors.fp_especialidad) {
         mostrarErrorCampo(formacionEspecialidad, errorFormacionEspecialidad, errors.fp_especialidad);
     }
+
+    if (errors.fp_fecha_reg_titulo) {
+        mostrarErrorCampo(formacionFechaTitulo, errorFormacionFecha, errors.fp_fecha_reg_titulo);
+    }
 }
 
 function mostrarErrorCampo(input, contenedorError, mensaje) {
@@ -765,8 +833,8 @@ function mostrarErrorCampo(input, contenedorError, mensaje) {
 }
 
 function limpiarErroresFormulario() {
-    [formacionCentro, formacionGrado, formacionEspecialidad].forEach((campo) => campo?.classList.remove('is-invalid'));
-    [errorFormacionCentro, errorFormacionGrado, errorFormacionEspecialidad].forEach((contenedor) => {
+    [formacionCentro, formacionGrado, formacionEspecialidad, formacionFechaTitulo].forEach((campo) => campo?.classList.remove('is-invalid'));
+    [errorFormacionCentro, errorFormacionGrado, errorFormacionEspecialidad, errorFormacionFecha].forEach((contenedor) => {
         if (contenedor) {
             contenedor.textContent = '';
         }

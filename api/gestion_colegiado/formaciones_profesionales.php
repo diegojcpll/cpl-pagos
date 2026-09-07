@@ -211,7 +211,7 @@ try {
             )->fetchAll(PDO::FETCH_ASSOC);
 
             $grados = $pdo->query(
-                'SELECT ga_id, ga_nombre FROM GRADO_ACADEMICO ORDER BY ga_id ASC'
+                'SELECT ga_id, ga_nombre FROM GRADO_ACADEMICO WHERE ga_estado = 1 ORDER BY ga_id ASC'
             )->fetchAll(PDO::FETCH_ASSOC);
 
             echo json_encode(
@@ -242,8 +242,14 @@ try {
             }
 
             $stmt = $pdo->prepare(
-                'SELECT fp_id, col_id, ceu_id, ga_id, fp_especialidad, fp_fecha_reg_titulo
-                 FROM FORMACION_PROFESIONAL WHERE fp_id = ? LIMIT 1'
+                'SELECT
+                    fp.fp_id, fp.col_id, fp.ceu_id, fp.ga_id,
+                    fp.fp_especialidad, fp.fp_fecha_reg_titulo,
+                    ceu.ceu_nombre, ga.ga_nombre
+                 FROM FORMACION_PROFESIONAL fp
+                 LEFT JOIN CENTRO_EST_UNIV ceu ON fp.ceu_id = ceu.ceu_id
+                 LEFT JOIN GRADO_ACADEMICO ga ON fp.ga_id = ga.ga_id
+                 WHERE fp.fp_id = ? LIMIT 1'
             );
             $stmt->execute([$fpId]);
             $fila = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -273,7 +279,9 @@ try {
                         'fp_id' => (int) $fila['fp_id'],
                         'col_id' => (int) $fila['col_id'],
                         'ceu_id' => (int) $fila['ceu_id'],
+                        'ceu_nombre' => (string) ($fila['ceu_nombre'] ?? ''),
                         'ga_id' => (int) $fila['ga_id'],
+                        'ga_nombre' => (string) ($fila['ga_nombre'] ?? ''),
                         'fp_especialidad' => (string) ($fila['fp_especialidad'] ?? ''),
                         'fecha_titulo' => $fechaIso,
                     ],
@@ -328,7 +336,19 @@ try {
             $fechaTitulo = null;
 
             if ($fechaTituloRaw !== '') {
-                if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $fechaTituloRaw) || strtotime($fechaTituloRaw) === false) {
+                /*
+                 * strtotime() por sí solo no basta: normaliza fechas de
+                 * calendario inválidas ("2023-02-30") en vez de
+                 * rechazarlas, y ese valor terminaba guardándose crudo.
+                 * checkdate() sí valida que el día exista para ese mes/año.
+                 */
+                $fechaValida = false;
+
+                if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $fechaTituloRaw, $partesFecha)) {
+                    $fechaValida = checkdate((int) $partesFecha[2], (int) $partesFecha[3], (int) $partesFecha[1]);
+                }
+
+                if (!$fechaValida) {
                     $errores['fp_fecha_reg_titulo'] = 'La fecha ingresada no es válida.';
                 } else {
                     $fechaTitulo = $fechaTituloRaw . ' 00:00:00';
@@ -347,6 +367,20 @@ try {
             }
 
             if ($fpId > 0) {
+                $stmtExisteFormacion = $pdo->prepare('SELECT fp_id FROM FORMACION_PROFESIONAL WHERE fp_id = ? LIMIT 1');
+                $stmtExisteFormacion->execute([$fpId]);
+
+                if (!$stmtExisteFormacion->fetch(PDO::FETCH_ASSOC)) {
+                    http_response_code(404);
+
+                    echo json_encode(
+                        ['ok' => false, 'msg' => 'La formación académica no fue encontrada.', 'data' => []],
+                        JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+                    );
+
+                    break;
+                }
+
                 $stmt = $pdo->prepare(
                     'UPDATE FORMACION_PROFESIONAL
                      SET ceu_id = ?, ga_id = ?, fp_especialidad = ?, fp_fecha_reg_titulo = ?
@@ -419,6 +453,21 @@ try {
              */
             $stmt = $pdo->prepare('DELETE FROM FORMACION_PROFESIONAL WHERE fp_id = ?');
             $stmt->execute([$fpId]);
+
+            if ($stmt->rowCount() !== 1) {
+                http_response_code(409);
+
+                echo json_encode(
+                    [
+                        'ok' => false,
+                        'msg' => 'La formación ya no existe; puede que haya sido eliminada por otra persona.',
+                        'data' => [],
+                    ],
+                    JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+                );
+
+                break;
+            }
 
             echo json_encode(
                 ['ok' => true, 'msg' => 'Formación eliminada correctamente.', 'data' => ['fp_id' => $fpId]],

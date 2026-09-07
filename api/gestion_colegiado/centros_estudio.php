@@ -254,6 +254,39 @@ try {
             }
 
             /*
+             * En actualizaciones, se valida el id y se confirma que el
+             * registro exista ANTES de la búsqueda de duplicados: antes,
+             * un id inválido con un nombre coincidente devolvía "ya
+             * existe" en vez del "registro no válido/no encontrado" real.
+             */
+            if ($action === 'actualizar') {
+                if ($id <= 0) {
+                    http_response_code(422);
+
+                    echo json_encode(
+                        ['ok' => false, 'msg' => 'Centro de estudio no válido.', 'data' => []],
+                        JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+                    );
+
+                    break;
+                }
+
+                $stmtExisteCentro = $pdo->prepare('SELECT ceu_id FROM CENTRO_EST_UNIV WHERE ceu_id = ? LIMIT 1');
+                $stmtExisteCentro->execute([$id]);
+
+                if (!$stmtExisteCentro->fetch(PDO::FETCH_ASSOC)) {
+                    http_response_code(404);
+
+                    echo json_encode(
+                        ['ok' => false, 'msg' => 'Centro de estudio no encontrado.', 'data' => []],
+                        JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+                    );
+
+                    break;
+                }
+            }
+
+            /*
              * Evita duplicados obvios: mismo nombre en el mismo
              * departamento/provincia (dos sedes con el mismo nombre
              * en ciudades distintas sí son registros legítimos).
@@ -266,7 +299,7 @@ try {
             ';
             $parametrosDuplicado = [$nombre, $depProv];
 
-            if ($action === 'actualizar' && $id > 0) {
+            if ($action === 'actualizar') {
                 $sqlDuplicado .= ' AND ceu_id <> ?';
                 $parametrosDuplicado[] = $id;
             }
@@ -290,17 +323,6 @@ try {
             }
 
             if ($action === 'actualizar') {
-                if ($id <= 0) {
-                    http_response_code(422);
-
-                    echo json_encode(
-                        ['ok' => false, 'msg' => 'Centro de estudio no válido.', 'data' => []],
-                        JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
-                    );
-
-                    break;
-                }
-
                 $stmt = $pdo->prepare(
                     'UPDATE CENTRO_EST_UNIV
                      SET ceu_tipo = ?, ceu_nombre = ?, ceu_dep_prov = ?, ceu_tipo_gestion = ?
@@ -460,6 +482,21 @@ try {
 
             $stmtEliminar = $pdo->prepare('DELETE FROM CENTRO_EST_UNIV WHERE ceu_id = ?');
             $stmtEliminar->execute([$id]);
+
+            if ($stmtEliminar->rowCount() !== 1) {
+                http_response_code(409);
+
+                echo json_encode(
+                    [
+                        'ok' => false,
+                        'msg' => 'El centro de estudio ya no existe; puede que haya sido eliminado por otra persona.',
+                        'data' => [],
+                    ],
+                    JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+                );
+
+                break;
+            }
 
             echo json_encode(
                 ['ok' => true, 'msg' => 'Centro de estudio eliminado correctamente.', 'data' => ['ceu_id' => $id]],
