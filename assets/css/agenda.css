@@ -220,11 +220,20 @@
 .modal__close:hover,
 .table-action:hover,
 .icon-btn:hover,
-.view-switch__item:hover,
-.agenda-clear-btn:hover {
+.view-switch__item:hover {
     background: var(--agenda-secondary);
     border-color: var(--agenda-secondary);
     color: var(--agenda-white);
+}
+
+/* El botón "Limpiar" lleva el rojo institucional en vez del gris que
+   comparten los demás botones utilitarios de arriba, uniforme con
+   mantenimientos.css y bolsa_laboral.css (ver --btn-limpiar-hover en
+   admin.css). */
+.agenda-clear-btn:hover {
+    background: var(--agenda-white);
+    border-color: var(--btn-limpiar-hover, #C90000);
+    color: var(--btn-limpiar-hover, #C90000);
 }
 
 .btn-danger,

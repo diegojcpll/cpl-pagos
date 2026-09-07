@@ -318,10 +318,13 @@
     white-space: nowrap;
 }
 
+/* Mismo rojo institucional que mantenimientos.css y agenda.css (ver
+   --btn-limpiar-hover en admin.css) para que el hover de "Limpiar"
+   sea uniforme en todo el sistema. */
 .bolsa-clear-btn:hover {
     background: #ffffff;
-    color: #C90000;
-    border-color: #C90000;
+    color: var(--btn-limpiar-hover, #C90000);
+    border-color: var(--btn-limpiar-hover, #C90000);
 }
 
 .bolsa-resultados-info {

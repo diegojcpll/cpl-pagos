@@ -1759,6 +1759,20 @@ CONTROLES Y PAGINACIÓN DEL LISTADO
     color: #111827;
 }
 
+/* Botón "Limpiar" de la barra de filtros: usa la misma clase base
+   .maintenance-secondary-button que "Cancelar"/"Cerrar" en los
+   modales, pero SOLO este (id="btnLimpiarFiltros...") lleva el hover
+   en rojo institucional, uniforme con agenda.php y bolsa_laboral.php
+   (ver --btn-limpiar-hover en admin.css). Los botones de
+   cancelar/cerrar de los modales conservan su hover gris neutro de
+   arriba. */
+.maintenance-secondary-button[id^="btnLimpiarFiltros"]:hover {
+    border-color: var(--btn-limpiar-hover, #C90000);
+
+    background-color: #ffffff;
+    color: var(--btn-limpiar-hover, #C90000);
+}
+
 .maintenance-secondary-button:focus-visible {
     border-color: #6b7280;
 

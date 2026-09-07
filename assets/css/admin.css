@@ -21,6 +21,16 @@
   --topbar-height: 84px;
   --sidebar-width: 250px;
   --sidebar-width-collapsed: 84px;
+
+  /* Rojo institucional del Colegio de Periodistas de Lambayeque (logo
+     assets/img/logo-cpl.png ≈ #BA0001), ya usado como color primario
+     de las acciones principales en todo el panel ("Nueva oferta",
+     "Nuevo Curso/Evento", los botones rojos de cada mantenimiento).
+     Este token centraliza el color de hover del botón "Limpiar
+     filtros" para que sea uniforme en TODO el sistema: cambiar este
+     único valor actualiza el hover en mantenimientos.css, agenda.css
+     y bolsa_laboral.css a la vez. */
+  --btn-limpiar-hover: #C90000;
 }
 
 * {
