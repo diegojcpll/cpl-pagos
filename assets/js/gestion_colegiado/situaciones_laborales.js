@@ -8,6 +8,10 @@
 
 let situacionesLaborales = [];
 
+let situacionesLaboralesFiltradasActuales = [];
+let paginaActualSituacionesLaborales = 1;
+let registrosPorPaginaSituacionesLaborales = 'todos';
+
 /*
 |--------------------------------------------------------------------------
 | Elementos de la interfaz
@@ -30,13 +34,33 @@ const buscarSituacionLaboralInput = document.getElementById(
     'buscarSituacionLaboral'
 );
 
+const registrosPorPaginaSituacionesLaboralesSelect =
+    document.getElementById(
+        'registrosPorPaginaSituacionesLaborales'
+    );
+
+const registrosPorPaginaSituacionesLaboralesInferiorSelect =
+    document.getElementById(
+        'registrosPorPaginaSituacionesLaboralesInferior'
+    );
+
+const paginacionSituacionesLaboralesSuperior =
+    document.getElementById(
+        'paginacionSituacionesLaboralesSuperior'
+    );
+
+const paginacionSituacionesLaboralesInferior =
+    document.getElementById(
+        'paginacionSituacionesLaboralesInferior'
+    );
+
 const filtrarSituacionLaboralSelect = document.getElementById(
     'filtrarSituacionLaboral'
 );
 
 /*
 |--------------------------------------------------------------------------
-| Elementos del formulario de estado de habilitación
+| Elementos del formulario de situación laboral
 |--------------------------------------------------------------------------
 */
 
@@ -224,14 +248,35 @@ async function iniciarSituacionesLaborales() {
 */
 
 function configurarEventos() {
+    document.addEventListener(
+        'click',
+        controlarClickPaginacionSituacionesLaborales
+    );
+
     buscarSituacionLaboralInput?.addEventListener(
         'input',
-        aplicarFiltros
+        () => {
+            paginaActualSituacionesLaborales = 1;
+            aplicarFiltros();
+        }
     );
 
     filtrarSituacionLaboralSelect?.addEventListener(
         'change',
-        aplicarFiltros
+        () => {
+            paginaActualSituacionesLaborales = 1;
+            aplicarFiltros();
+        }
+    );
+
+    registrosPorPaginaSituacionesLaboralesSelect?.addEventListener(
+        'change',
+        controlarCambioRegistrosPorPaginaSituacionesLaborales
+    );
+
+    registrosPorPaginaSituacionesLaboralesInferiorSelect?.addEventListener(
+        'change',
+        controlarCambioRegistrosPorPaginaSituacionesLaborales
     );
 
     btnNuevaSituacionLaboral?.addEventListener(
@@ -331,7 +376,7 @@ function configurarEventos() {
 
 /*
 |--------------------------------------------------------------------------
-| Consultar estados de habilitación
+| Consultar situaciones laborales
 |--------------------------------------------------------------------------
 */
 
@@ -356,7 +401,7 @@ async function cargarSituacionesLaborales() {
         if (!respuesta.ok || !resultado.ok) {
             throw new Error(
                 resultado.msg
-                || 'No se pudieron cargar las estados de habilitación.'
+                || 'No se pudieron cargar las situaciones laborales.'
             );
         }
 
@@ -367,13 +412,13 @@ async function cargarSituacionesLaborales() {
         aplicarFiltros();
     } catch (error) {
         console.error(
-            'Error al cargar las estados de habilitación:',
+            'Error al cargar las situaciones laborales:',
             error
         );
 
         mostrarEstadoError(
             error.message
-            || 'No se pudieron cargar las estados de habilitación.'
+            || 'No se pudieron cargar las situaciones laborales.'
         );
     }
 }
@@ -414,12 +459,220 @@ function aplicarFiltros() {
         }
     );
 
-    renderizarSituacionesLaborales(situacionesLaboralesFiltradas);
+    situacionesLaboralesFiltradasActuales = situacionesLaboralesFiltradas;
+
+    const totalPaginas = obtenerTotalPaginasSituacionesLaborales();
+
+    if (paginaActualSituacionesLaborales > totalPaginas) {
+        paginaActualSituacionesLaborales = Math.max(totalPaginas, 1);
+    }
+
+    renderizarPaginaSituacionesLaborales();
+}
+
+/*
+|--------------------------------------------------------------------------
+| Paginación
+|--------------------------------------------------------------------------
+*/
+
+function controlarCambioRegistrosPorPaginaSituacionesLaborales(evento) {
+    const valor = String(
+        evento?.target?.value
+        ?? registrosPorPaginaSituacionesLaboralesSelect?.value
+        ?? 'todos'
+    );
+
+    registrosPorPaginaSituacionesLaborales =
+        valor === 'todos'
+            ? 'todos'
+            : Number(valor);
+
+    if (registrosPorPaginaSituacionesLaboralesSelect) {
+        registrosPorPaginaSituacionesLaboralesSelect.value = valor;
+    }
+
+    if (registrosPorPaginaSituacionesLaboralesInferiorSelect) {
+        registrosPorPaginaSituacionesLaboralesInferiorSelect.value = valor;
+    }
+
+    paginaActualSituacionesLaborales = 1;
+
+    renderizarPaginaSituacionesLaborales();
+}
+
+function renderizarPaginaSituacionesLaborales() {
+    const totalResultados = situacionesLaboralesFiltradasActuales.length;
+    const totalPaginas = obtenerTotalPaginasSituacionesLaborales();
+
+    if (paginaActualSituacionesLaborales > totalPaginas) {
+        paginaActualSituacionesLaborales = Math.max(totalPaginas, 1);
+    }
+
+    let registrosPagina = situacionesLaboralesFiltradasActuales;
+
+    if (registrosPorPaginaSituacionesLaborales !== 'todos') {
+        const limite = Number(registrosPorPaginaSituacionesLaborales);
+        const inicio = (paginaActualSituacionesLaborales - 1) * limite;
+
+        registrosPagina = situacionesLaboralesFiltradasActuales.slice(
+            inicio,
+            inicio + limite
+        );
+    }
+
+    renderizarSituacionesLaborales(registrosPagina);
 
     actualizarContadores(
-        situacionesLaboralesFiltradas.length,
+        totalResultados,
         situacionesLaborales.length
     );
+
+    renderizarPaginacionSituacionesLaborales(totalPaginas);
+}
+
+function obtenerTotalPaginasSituacionesLaborales() {
+    if (registrosPorPaginaSituacionesLaborales === 'todos') {
+        return 1;
+    }
+
+    const limite = Number(registrosPorPaginaSituacionesLaborales);
+
+    if (limite <= 0) {
+        return 1;
+    }
+
+    return Math.max(
+        1,
+        Math.ceil(situacionesLaboralesFiltradasActuales.length / limite)
+    );
+}
+
+function cambiarPaginaSituacionesLaborales(pagina) {
+    const totalPaginas = obtenerTotalPaginasSituacionesLaborales();
+
+    if (
+        pagina < 1
+        || pagina > totalPaginas
+        || pagina === paginaActualSituacionesLaborales
+    ) {
+        return;
+    }
+
+    paginaActualSituacionesLaborales = pagina;
+
+    renderizarPaginaSituacionesLaborales();
+
+    document
+        .querySelector('.maintenance-list-card')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderizarPaginacionSituacionesLaborales(totalPaginas) {
+    const contenedorSuperior = document.getElementById(
+        'paginacionSituacionesLaboralesSuperior'
+    );
+
+    const contenedorInferior = document.getElementById(
+        'paginacionSituacionesLaboralesInferior'
+    );
+
+    const html = crearControlesPaginacionSituacionesLaborales(totalPaginas);
+
+    [contenedorSuperior, contenedorInferior].forEach((contenedor) => {
+        if (!contenedor) {
+            return;
+        }
+
+        contenedor.innerHTML = html;
+        contenedor.style.display = 'flex';
+    });
+}
+
+function crearControlesPaginacionSituacionesLaborales(totalPaginas) {
+    const paginasDisponibles = Math.max(Number(totalPaginas) || 1, 1);
+
+    const paginasVisibles = obtenerPaginasVisiblesSituacionesLaborales(
+        paginasDisponibles
+    );
+
+    const botones = paginasVisibles.map((pagina) => {
+        if (pagina === '...') {
+            return `
+                <span class="maintenance-pagination__ellipsis" aria-hidden="true">
+                    ...
+                </span>
+            `;
+        }
+
+        const activa = Number(pagina) === paginaActualSituacionesLaborales;
+
+        return `
+            <button
+                type="button"
+                class="maintenance-pagination__button ${activa ? 'is-active' : ''}"
+                data-pagination-page="${pagina}"
+                aria-label="Ir a la página ${pagina}"
+                ${activa ? 'aria-current="page"' : ''}
+            >
+                ${pagina}
+            </button>
+        `;
+    }).join('');
+
+    return `
+        <button
+            type="button"
+            class="maintenance-pagination__button"
+            data-pagination-page="${paginaActualSituacionesLaborales - 1}"
+            aria-label="Página anterior"
+            title="Página anterior"
+            ${paginaActualSituacionesLaborales <= 1 ? 'disabled' : ''}
+        >
+            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+        </button>
+
+        ${botones}
+
+        <button
+            type="button"
+            class="maintenance-pagination__button"
+            data-pagination-page="${paginaActualSituacionesLaborales + 1}"
+            aria-label="Página siguiente"
+            title="Página siguiente"
+            ${paginaActualSituacionesLaborales >= paginasDisponibles ? 'disabled' : ''}
+        >
+            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        </button>
+    `;
+}
+
+function obtenerPaginasVisiblesSituacionesLaborales(totalPaginas) {
+    if (totalPaginas <= 5) {
+        return Array.from({ length: totalPaginas }, (_, indice) => indice + 1);
+    }
+
+    if (paginaActualSituacionesLaborales <= 3) {
+        return [1, 2, 3, '...', totalPaginas];
+    }
+
+    if (paginaActualSituacionesLaborales >= totalPaginas - 2) {
+        return [1, '...', totalPaginas - 2, totalPaginas - 1, totalPaginas];
+    }
+
+    return [1, '...', paginaActualSituacionesLaborales, '...', totalPaginas];
+}
+
+function controlarClickPaginacionSituacionesLaborales(evento) {
+    const boton = evento.target.closest('[data-pagination-page]');
+
+    if (!boton || boton.disabled) {
+        return;
+    }
+
+    const pagina = Number(boton.dataset.paginationPage);
+
+    cambiarPaginaSituacionesLaborales(pagina);
 }
 
 /*
@@ -446,7 +699,7 @@ function renderizarSituacionesLaborales(registros) {
                     ></i>
 
                     <span>
-                        No se encontraron estados de habilitación.
+                        No se encontraron situaciones laborales.
                     </span>
                 </td>
             </tr>
@@ -462,7 +715,7 @@ function renderizarSituacionesLaborales(registros) {
 
 /*
 |--------------------------------------------------------------------------
-| Crear fila de estado de habilitación
+| Crear fila de situación laboral
 |--------------------------------------------------------------------------
 */
 
@@ -479,8 +732,8 @@ function crearFilaSituacionLaboral(situacionLaboral) {
         : 'Activar';
 
     const iconoEstado = estaActiva
-        ? 'fa-circle-xmark'
-        : 'fa-circle-check';
+        ? 'fa-solid fa-ban'
+        : 'fa-solid fa-check';
 
     const id = escaparHtml(situacionLaboral.id);
     const nombre = escaparHtml(situacionLaboral.nombre);
@@ -503,79 +756,42 @@ function crearFilaSituacionLaboral(situacionLaboral) {
             </td>
 
             <td class="column-actions">
-                <div class="row-actions">
+                <div class="row-actions row-actions--inline">
 
                     <button
                         type="button"
                         class="row-actions-button"
-                        data-action="abrir-menu"
+                        data-action="editar"
                         data-id="${id}"
-                        aria-label="Mostrar acciones de ${nombre}"
-                        aria-expanded="false"
-                        aria-controls="menuSituacionLaboral${id}"
-                        title="Mostrar acciones"
+                        title="Editar situación laboral"
+                        aria-label="Editar ${nombre}"
                     >
-                        <i
-                            class="fa-solid fa-ellipsis-vertical"
-                            aria-hidden="true"
-                        ></i>
+                        <i class="fa-regular fa-pen-to-square" aria-hidden="true"></i>
                     </button>
 
-                    <div
-                        class="row-actions-menu"
-                        id="menuSituacionLaboral${id}"
-                        data-menu-id="${id}"
-                        role="menu"
-                        aria-hidden="true"
+                    <button
+                        type="button"
+                        class="row-actions-button ${estaActiva ? 'row-actions-button--deactivate' : 'row-actions-button--activate'}"
+                        data-action="cambiar-estado"
+                        data-id="${id}"
+                        title="${accionEstado}"
+                        aria-label="${accionEstado} ${nombre}"
                     >
-                        <button
-                            type="button"
-                            class="row-actions-menu__item"
-                            data-action="editar"
-                            data-id="${id}"
-                            role="menuitem"
-                        >
-                            <i
-                                class="fa-solid fa-pen"
-                                aria-hidden="true"
-                            ></i>
+                        <i class="${iconoEstado}" aria-hidden="true"></i>
+                    </button>
 
-                            <span>Editar</span>
-                        </button>
-
-                        <button
-                            type="button"
-                            class="row-actions-menu__item"
-                            data-action="cambiar-estado"
-                            data-id="${id}"
-                            role="menuitem"
-                        >
-                            <i
-                                class="fa-solid ${iconoEstado}"
-                                aria-hidden="true"
-                            ></i>
-
-                            <span>${accionEstado}</span>
-                        </button>
-                                                <button
-                            type="button"
-                            class="row-actions-menu__item
-                                   row-actions-menu__item--danger"
-                            data-action="eliminar"
-                            data-id="${id}"
-                            role="menuitem"
-                        >
-                            <i
-                                class="fa-solid fa-trash-can"
-                                aria-hidden="true"
-                            ></i>
-
-                            <span>Eliminar</span>
-                        </button>
-                    </div>
+                    <button
+                        type="button"
+                        class="row-actions-button row-actions-button--danger"
+                        data-action="eliminar"
+                        data-id="${id}"
+                        title="Eliminar situación laboral"
+                        aria-label="Eliminar ${nombre}"
+                    >
+                        <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                    </button>
 
                 </div>
-
             </td>
         </tr>
     `;
@@ -723,7 +939,7 @@ function controlarTeclado(evento) {
 
 /*
 |--------------------------------------------------------------------------
-| Seleccionar estado de habilitación para editar
+| Seleccionar situación laboral para editar
 |--------------------------------------------------------------------------
 */
 
@@ -732,7 +948,7 @@ function seleccionarSituacionLaboralParaEditar(id) {
 
     if (!situacionLaboral) {
         console.error(
-            'No se encontró la estado de habilitación seleccionada.'
+            'No se encontró la situación laboral seleccionada.'
         );
 
         return;
@@ -743,7 +959,7 @@ function seleccionarSituacionLaboralParaEditar(id) {
 
 /*
 |--------------------------------------------------------------------------
-| Abrir modal para nueva estado de habilitación
+| Abrir modal para nueva situación laboral
 |--------------------------------------------------------------------------
 */
 
@@ -769,17 +985,17 @@ function abrirModalNuevaSituacionLaboral() {
 
     if (tituloModalSituacionLaboral) {
         tituloModalSituacionLaboral.textContent =
-            'Nueva estado de habilitación';
+            'Nueva situación laboral';
     }
 
     if (descripcionModalSituacionLaboral) {
         descripcionModalSituacionLaboral.textContent =
-            'Completa los datos de la estado de habilitación.';
+            'Completa los datos de la situación laboral.';
     }
 
     if (textoBtnGuardarSituacionLaboral) {
         textoBtnGuardarSituacionLaboral.textContent =
-            'Guardar estado de habilitación';
+            'Guardar situación laboral';
     }
 
     mostrarModalSituacionLaboral();
@@ -787,7 +1003,7 @@ function abrirModalNuevaSituacionLaboral() {
 
 /*
 |--------------------------------------------------------------------------
-| Abrir modal para editar estado de habilitación
+| Abrir modal para editar situación laboral
 |--------------------------------------------------------------------------
 */
 
@@ -819,12 +1035,12 @@ function abrirModalEditarSituacionLaboral(situacionLaboral) {
 
     if (tituloModalSituacionLaboral) {
         tituloModalSituacionLaboral.textContent =
-            'Editar estado de habilitación';
+            'Editar situación laboral';
     }
 
     if (descripcionModalSituacionLaboral) {
         descripcionModalSituacionLaboral.textContent =
-            'Actualiza los datos de la estado de habilitación seleccionada.';
+            'Actualiza los datos de la situación laboral seleccionada.';
     }
 
     if (textoBtnGuardarSituacionLaboral) {
@@ -921,7 +1137,7 @@ async function controlarEnvioTemporalFormulario(evento) {
 
         if (id <= 0) {
             mostrarMensajeFormularioSituacionLaboral(
-                'No se pudo identificar la estado de habilitación seleccionada.'
+                'No se pudo identificar la situación laboral seleccionada.'
             );
 
             return;
@@ -944,7 +1160,7 @@ async function controlarEnvioTemporalFormulario(evento) {
         mostrarErrorCampoSituacionLaboral(
             situacionLaboralNombre,
             errorSituacionLaboralNombre,
-            'Ingresa el nombre de la estado de habilitación.'
+            'Ingresa el nombre de la situación laboral.'
         );
 
         formularioValido = false;
@@ -975,6 +1191,8 @@ async function controlarEnvioTemporalFormulario(evento) {
             sl_id: Number(situacionLaboralId?.value ?? 0),
             sl_nombre: nombre
         });
+
+        return;
     }
 
     await crearSituacionLaboral({
@@ -984,7 +1202,7 @@ async function controlarEnvioTemporalFormulario(evento) {
 
 /*
 |--------------------------------------------------------------------------
-| Registrar estado de habilitación
+| Registrar situación laboral
 |--------------------------------------------------------------------------
 */
 
@@ -1015,7 +1233,7 @@ async function crearSituacionLaboral(datosSituacionLaboral) {
 
             throw new Error(
                 resultado.msg
-                || 'No se pudo registrar la estado de habilitación.'
+                || 'No se pudo registrar la situación laboral.'
             );
         }
 
@@ -1023,19 +1241,15 @@ async function crearSituacionLaboral(datosSituacionLaboral) {
 
         await cargarSituacionesLaborales();
 
-        window.alert(
-            resultado.msg
-            || 'Estado de habilitación registrada correctamente.'
-        );
     } catch (error) {
         console.error(
-            'Error al registrar la estado de habilitación:',
+            'Error al registrar la situación laboral:',
             error
         );
 
         mostrarMensajeFormularioSituacionLaboral(
             error.message
-            || 'No se pudo registrar la estado de habilitación.'
+            || 'No se pudo registrar la situación laboral.'
         );
     } finally {
         cambiarEstadoBotonGuardar(false);
@@ -1044,7 +1258,7 @@ async function crearSituacionLaboral(datosSituacionLaboral) {
 
 /*
 |--------------------------------------------------------------------------
-| Actualizar estado de habilitación
+| Actualizar situación laboral
 |--------------------------------------------------------------------------
 */
 
@@ -1075,7 +1289,7 @@ async function actualizarSituacionLaboral(datosSituacionLaboral) {
 
             throw new Error(
                 resultado.msg
-                || 'No se pudo actualizar la estado de habilitación.'
+                || 'No se pudo actualizar la situación laboral.'
             );
         }
 
@@ -1083,19 +1297,15 @@ async function actualizarSituacionLaboral(datosSituacionLaboral) {
 
         await cargarSituacionesLaborales();
 
-        window.alert(
-            resultado.msg
-            || 'Estado de habilitación actualizada correctamente.'
-        );
     } catch (error) {
         console.error(
-            'Error al actualizar la estado de habilitación:',
+            'Error al actualizar la situación laboral:',
             error
         );
 
         mostrarMensajeFormularioSituacionLaboral(
             error.message
-            || 'No se pudo actualizar la estado de habilitación.'
+            || 'No se pudo actualizar la situación laboral.'
         );
     } finally {
         cambiarEstadoBotonGuardar(false);
@@ -1178,7 +1388,7 @@ function cambiarEstadoBotonGuardar(guardando) {
         : (
             modo === 'editar'
                 ? 'Guardar cambios'
-                : 'Guardar estado de habilitación'
+                : 'Guardar situación laboral'
         );
 
 
@@ -1187,7 +1397,7 @@ function cambiarEstadoBotonGuardar(guardando) {
 
 /*
 |--------------------------------------------------------------------------
-| Seleccionar estado de habilitación para cambiar estado
+| Seleccionar situación laboral para cambiar estado
 |--------------------------------------------------------------------------
 */
 
@@ -1196,7 +1406,7 @@ function seleccionarSituacionLaboralParaCambiarEstado(id) {
 
     if (!situacionLaboral) {
         console.error(
-            'No se encontró la estado de habilitación seleccionada.'
+            'No se encontró la situación laboral seleccionada.'
         );
 
         return;
@@ -1241,20 +1451,20 @@ function abrirModalEstadoSituacionLaboral(situacionLaboral) {
 
     if (tituloModalEstadoRegistroHabilitacion) {
         tituloModalEstadoRegistroHabilitacion.textContent =
-            `${accion} estado de habilitación`;
+            `${accion} situación laboral`;
     }
 
     if (descripcionModalEstadoRegistroHabilitacion) {
         descripcionModalEstadoRegistroHabilitacion.textContent =
-            `¿Deseas ${accion.toLowerCase()} la estado de habilitación ` +
+            `¿Deseas ${accion.toLowerCase()} la situación laboral ` +
             `"${situacionLaboral.nombre}"?`;
     }
 
     if (ayudaModalEstadoRegistroHabilitacion) {
         ayudaModalEstadoRegistroHabilitacion.textContent =
             estaActiva
-                ? 'La estado de habilitación dejará de estar disponible para nuevas asignaciones, pero conservará sus relaciones existentes.'
-                : 'La estado de habilitación volverá a estar disponible para nuevas asignaciones.';
+                ? 'La situación laboral dejará de estar disponible para nuevas asignaciones, pero conservará sus relaciones existentes.'
+                : 'La situación laboral volverá a estar disponible para nuevas asignaciones.';
     }
 
     if (textoBtnConfirmarEstadoRegistroHabilitacion) {
@@ -1428,7 +1638,7 @@ async function confirmarEstadoSituacionLaboralTemporalmente() {
         if (!respuesta.ok || !resultado.ok) {
             throw new Error(
                 resultado.msg
-                || 'No se pudo cambiar el estado de la estado de habilitación.'
+                || 'No se pudo cambiar el estado de la situación laboral.'
             );
         }
 
@@ -1436,19 +1646,15 @@ async function confirmarEstadoSituacionLaboralTemporalmente() {
 
         await cargarSituacionesLaborales();
 
-        window.alert(
-            resultado.msg
-            || 'El estado se actualizó correctamente.'
-        );
     } catch (error) {
         console.error(
-            'Error al cambiar el estado de la estado de habilitación:',
+            'Error al cambiar el estado de la situación laboral:',
             error
         );
 
         mostrarMensajeEstadoSituacionLaboral(
             error.message
-            || 'No se pudo cambiar el estado de la estado de habilitación.'
+            || 'No se pudo cambiar el estado de la situación laboral.'
         );
     } finally {
         cambiarEstadoBotonConfirmacion(false);
@@ -1512,7 +1718,7 @@ function limpiarMensajeEstadoSituacionLaboral() {
 
 /*
 |--------------------------------------------------------------------------
-| Seleccionar estado de habilitación para eliminar
+| Seleccionar situación laboral para eliminar
 |--------------------------------------------------------------------------
 */
 
@@ -1521,7 +1727,7 @@ function seleccionarSituacionLaboralParaEliminar(id) {
 
     if (!situacionLaboral) {
         console.error(
-            'No se encontró la estado de habilitación seleccionada.'
+            'No se encontró la situación laboral seleccionada.'
         );
 
         return;
@@ -1551,7 +1757,7 @@ function abrirModalEliminarSituacionLaboral(situacionLaboral) {
 
     if (descripcionModalEliminarSituacionLaboral) {
         descripcionModalEliminarSituacionLaboral.textContent =
-            '¿Deseas eliminar permanentemente la estado de habilitación ' +
+            '¿Deseas eliminar permanentemente la situación laboral ' +
             `"${situacionLaboral.nombre}"?`;
     }
 
@@ -1645,7 +1851,7 @@ async function confirmarEliminacionTemporalmente() {
 
     if (!situacionLaboral) {
         mostrarMensajeEliminarSituacionLaboral(
-            'No se pudo identificar la estado de habilitación seleccionada.'
+                'No se pudo identificar la situación laboral seleccionada.'
         );
 
         return;
@@ -1676,7 +1882,7 @@ async function confirmarEliminacionTemporalmente() {
         if (!respuesta.ok || !resultado.ok) {
             throw new Error(
                 resultado.msg
-                || 'No se pudo eliminar la estado de habilitación.'
+                || 'No se pudo eliminar la situación laboral.'
             );
         }
 
@@ -1686,19 +1892,15 @@ async function confirmarEliminacionTemporalmente() {
 
         await cargarSituacionesLaborales();
 
-        window.alert(
-            resultado.msg
-            || 'Estado de habilitación eliminada correctamente.'
-        );
     } catch (error) {
         console.error(
-            'Error al eliminar la estado de habilitación:',
+            'Error al eliminar la situación laboral:',
             error
         );
 
         mostrarMensajeEliminarSituacionLaboral(
             error.message
-            || 'No se pudo eliminar la estado de habilitación.'
+            || 'No se pudo eliminar la situación laboral.'
         );
     } finally {
         cambiarEstadoBotonEliminar(false);
@@ -1755,7 +1957,7 @@ function limpiarMensajeEliminarSituacionLaboral() {
 
 /*
 |--------------------------------------------------------------------------
-| Buscar estado de habilitación por ID
+| Buscar situación laboral por ID
 |--------------------------------------------------------------------------
 */
 
@@ -1773,30 +1975,45 @@ function obtenerSituacionLaboralPorId(id) {
 */
 
 function actualizarContadores(
-    cantidadMostrada,
+    cantidadFiltrada,
     cantidadTotal
 ) {
     if (totalSituacionesLaborales) {
         totalSituacionesLaborales.textContent =
-            cantidadTotal === 1
-                ? 'Se encontró 1 estado de habilitación.'
-                : `Se encontraron ${cantidadTotal} estados de habilitación.`;
+            cantidadFiltrada === 1
+                ? 'Se encontró 1 situación laboral.'
+                : `Se encontraron ${cantidadFiltrada} situaciones laborales.`;
     }
 
     if (!resumenSituacionesLaborales) {
         return;
     }
 
-    if (cantidadMostrada === 0) {
+    if (cantidadFiltrada === 0) {
         resumenSituacionesLaborales.textContent =
             `Mostrando 0 de ${cantidadTotal} registros`;
 
         return;
     }
 
+    if (registrosPorPaginaSituacionesLaborales === 'todos') {
+        resumenSituacionesLaborales.textContent =
+            `Mostrando 1 a ${cantidadFiltrada} `
+            + `de ${cantidadFiltrada} registros`;
+
+        return;
+    }
+
+    const limite = Number(registrosPorPaginaSituacionesLaborales);
+    const inicio = (paginaActualSituacionesLaborales - 1) * limite + 1;
+    const fin = Math.min(
+        paginaActualSituacionesLaborales * limite,
+        cantidadFiltrada
+    );
+
     resumenSituacionesLaborales.textContent =
-        `Mostrando 1 a ${cantidadMostrada} ` +
-        `de ${cantidadTotal} registros`;
+        `Mostrando ${inicio} a ${fin} `
+        + `de ${cantidadFiltrada} registros`;
 }
 
 /*
@@ -1818,7 +2035,7 @@ function mostrarEstadoCarga() {
                         aria-hidden="true"
                     ></i>
 
-                    <span>Cargando estados de habilitación...</span>
+                    <span>Cargando situaciones laborales...</span>
                 </td>
             </tr>
         `;
@@ -1826,7 +2043,7 @@ function mostrarEstadoCarga() {
 
     if (totalSituacionesLaborales) {
         totalSituacionesLaborales.textContent =
-            'Consultando estados de habilitación...';
+            'Consultando situaciones laborales...';
     }
 
     if (resumenSituacionesLaborales) {
@@ -1858,7 +2075,7 @@ function mostrarEstadoError(mensaje) {
 
     if (totalSituacionesLaborales) {
         totalSituacionesLaborales.textContent =
-            'No se pudieron consultar las estados de habilitación.';
+                'No se pudieron consultar las situaciones laborales.';
     }
 
     if (resumenSituacionesLaborales) {

@@ -737,6 +737,47 @@
 
 
 
+.maintenance-data-table--nacionalidades th:nth-child(1),
+.maintenance-data-table--nacionalidades td:nth-child(1) {
+    width: 10%;
+    text-align: center;
+}
+
+.maintenance-data-table--nacionalidades th:nth-child(2) {
+    width: 34%;
+    text-align: center;
+}
+
+.maintenance-data-table--nacionalidades td:nth-child(2) {
+    width: 34%;
+}
+
+.maintenance-data-table--nacionalidades th:nth-child(3),
+.maintenance-data-table--nacionalidades td:nth-child(3) {
+    width: 16%;
+    text-align: center;
+}
+
+.maintenance-data-table--nacionalidades th:nth-child(4),
+.maintenance-data-table--nacionalidades td:nth-child(4) {
+    width: 16%;
+    text-align: center;
+}
+
+.maintenance-data-table--nacionalidades th:nth-child(5),
+.maintenance-data-table--nacionalidades td:nth-child(5) {
+    width: 12%;
+    text-align: center;
+}
+
+.maintenance-data-table--nacionalidades th:nth-child(6),
+.maintenance-data-table--nacionalidades td:nth-child(6) {
+    width: 12%;
+    text-align: center;
+}
+
+
+
 .maintenance-data-table .category-name {
     color: #111827;
 
@@ -1668,10 +1709,6 @@ TABLA COMPACTA
 /* =========================================================
 ESPACIADO DEL CONTENIDO DE MANTENIMIENTOS
 ========================================================= */
-
-.admin-content>main.admin-page.page {
-    padding: 16px 16px 16px !important;
-}
 
 /* =========================================================
 SEPARACIÓN ENTRE ENCABEZADO Y FILTROS

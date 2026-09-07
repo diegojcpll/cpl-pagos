@@ -112,13 +112,13 @@ $metricas = [
         'titulo' => 'Archivos multimedia',
         'valor' => $countMult,
         'icono' => 'fa-regular fa-image',
-        'variant' => 'gold',
+        'variant' => 'green',
     ],
     [
         'titulo' => 'Documentos',
         'valor' => $countDoc,
         'icono' => 'fa-regular fa-folder-open',
-        'variant' => 'brown',
+        'variant' => 'yellow',
     ],
     [
         'titulo' => 'Publicaciones este mes',

@@ -8,6 +8,10 @@
 
 let estadosHabilitacion = [];
 
+let estadosHabilitacionFiltradasActuales = [];
+let paginaActualEstadosHabilitacion = 1;
+let registrosPorPaginaEstadosHabilitacion = 'todos';
+
 /*
 |--------------------------------------------------------------------------
 | Elementos de la interfaz
@@ -33,6 +37,26 @@ const buscarEstadoHabilitacionInput = document.getElementById(
 const filtrarEstadoHabilitacionSelect = document.getElementById(
     'filtrarEstadoHabilitacion'
 );
+
+const registrosPorPaginaEstadosHabilitacionSelect =
+    document.getElementById(
+        'registrosPorPaginaEstadosHabilitacion'
+    );
+
+const registrosPorPaginaEstadosHabilitacionInferiorSelect =
+    document.getElementById(
+        'registrosPorPaginaEstadosHabilitacionInferior'
+    );
+
+const paginacionEstadosHabilitacionSuperior =
+    document.getElementById(
+        'paginacionEstadosHabilitacionSuperior'
+    );
+
+const paginacionEstadosHabilitacionInferior =
+    document.getElementById(
+        'paginacionEstadosHabilitacionInferior'
+    );
 
 /*
 |--------------------------------------------------------------------------
@@ -229,14 +253,35 @@ async function iniciarEstadosHabilitacion() {
 */
 
 function configurarEventos() {
+    document.addEventListener(
+        'click',
+        controlarClickPaginacionEstadosHabilitacion
+    );
+
     buscarEstadoHabilitacionInput?.addEventListener(
         'input',
-        aplicarFiltros
+        () => {
+            paginaActualEstadosHabilitacion = 1;
+            aplicarFiltros();
+        }
     );
 
     filtrarEstadoHabilitacionSelect?.addEventListener(
         'change',
-        aplicarFiltros
+        () => {
+            paginaActualEstadosHabilitacion = 1;
+            aplicarFiltros();
+        }
+    );
+
+    registrosPorPaginaEstadosHabilitacionSelect?.addEventListener(
+        'change',
+        controlarCambioRegistrosPorPaginaEstadosHabilitacion
+    );
+
+    registrosPorPaginaEstadosHabilitacionInferiorSelect?.addEventListener(
+        'change',
+        controlarCambioRegistrosPorPaginaEstadosHabilitacion
     );
 
     btnNuevoEstadoHabilitacion?.addEventListener(
@@ -437,12 +482,220 @@ function aplicarFiltros() {
         }
     );
 
-    renderizarEstadosHabilitacion(estadosHabilitacionFiltradas);
+    estadosHabilitacionFiltradasActuales = estadosHabilitacionFiltradas;
+
+    const totalPaginas = obtenerTotalPaginasEstadosHabilitacion();
+
+    if (paginaActualEstadosHabilitacion > totalPaginas) {
+        paginaActualEstadosHabilitacion = Math.max(totalPaginas, 1);
+    }
+
+    renderizarPaginaEstadosHabilitacion();
+}
+
+/*
+|--------------------------------------------------------------------------
+| Paginación
+|--------------------------------------------------------------------------
+*/
+
+function controlarCambioRegistrosPorPaginaEstadosHabilitacion(evento) {
+    const valor = String(
+        evento?.target?.value
+        ?? registrosPorPaginaEstadosHabilitacionSelect?.value
+        ?? 'todos'
+    );
+
+    registrosPorPaginaEstadosHabilitacion =
+        valor === 'todos'
+            ? 'todos'
+            : Number(valor);
+
+    if (registrosPorPaginaEstadosHabilitacionSelect) {
+        registrosPorPaginaEstadosHabilitacionSelect.value = valor;
+    }
+
+    if (registrosPorPaginaEstadosHabilitacionInferiorSelect) {
+        registrosPorPaginaEstadosHabilitacionInferiorSelect.value = valor;
+    }
+
+    paginaActualEstadosHabilitacion = 1;
+
+    renderizarPaginaEstadosHabilitacion();
+}
+
+function renderizarPaginaEstadosHabilitacion() {
+    const totalResultados = estadosHabilitacionFiltradasActuales.length;
+    const totalPaginas = obtenerTotalPaginasEstadosHabilitacion();
+
+    if (paginaActualEstadosHabilitacion > totalPaginas) {
+        paginaActualEstadosHabilitacion = Math.max(totalPaginas, 1);
+    }
+
+    let registrosPagina = estadosHabilitacionFiltradasActuales;
+
+    if (registrosPorPaginaEstadosHabilitacion !== 'todos') {
+        const limite = Number(registrosPorPaginaEstadosHabilitacion);
+        const inicio = (paginaActualEstadosHabilitacion - 1) * limite;
+
+        registrosPagina = estadosHabilitacionFiltradasActuales.slice(
+            inicio,
+            inicio + limite
+        );
+    }
+
+    renderizarEstadosHabilitacion(registrosPagina);
 
     actualizarContadores(
-        estadosHabilitacionFiltradas.length,
+        totalResultados,
         estadosHabilitacion.length
     );
+
+    renderizarPaginacionEstadosHabilitacion(totalPaginas);
+}
+
+function obtenerTotalPaginasEstadosHabilitacion() {
+    if (registrosPorPaginaEstadosHabilitacion === 'todos') {
+        return 1;
+    }
+
+    const limite = Number(registrosPorPaginaEstadosHabilitacion);
+
+    if (limite <= 0) {
+        return 1;
+    }
+
+    return Math.max(
+        1,
+        Math.ceil(estadosHabilitacionFiltradasActuales.length / limite)
+    );
+}
+
+function cambiarPaginaEstadosHabilitacion(pagina) {
+    const totalPaginas = obtenerTotalPaginasEstadosHabilitacion();
+
+    if (
+        pagina < 1
+        || pagina > totalPaginas
+        || pagina === paginaActualEstadosHabilitacion
+    ) {
+        return;
+    }
+
+    paginaActualEstadosHabilitacion = pagina;
+
+    renderizarPaginaEstadosHabilitacion();
+
+    document
+        .querySelector('.maintenance-list-card')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderizarPaginacionEstadosHabilitacion(totalPaginas) {
+    const contenedorSuperior = document.getElementById(
+        'paginacionEstadosHabilitacionSuperior'
+    );
+
+    const contenedorInferior = document.getElementById(
+        'paginacionEstadosHabilitacionInferior'
+    );
+
+    const html = crearControlesPaginacionEstadosHabilitacion(totalPaginas);
+
+    [contenedorSuperior, contenedorInferior].forEach((contenedor) => {
+        if (!contenedor) {
+            return;
+        }
+
+        contenedor.innerHTML = html;
+        contenedor.style.display = 'flex';
+    });
+}
+
+function crearControlesPaginacionEstadosHabilitacion(totalPaginas) {
+    const paginasDisponibles = Math.max(Number(totalPaginas) || 1, 1);
+
+    const paginasVisibles = obtenerPaginasVisiblesEstadosHabilitacion(
+        paginasDisponibles
+    );
+
+    const botones = paginasVisibles.map((pagina) => {
+        if (pagina === '...') {
+            return `
+                <span class="maintenance-pagination__ellipsis" aria-hidden="true">
+                    ...
+                </span>
+            `;
+        }
+
+        const activa = Number(pagina) === paginaActualEstadosHabilitacion;
+
+        return `
+            <button
+                type="button"
+                class="maintenance-pagination__button ${activa ? 'is-active' : ''}"
+                data-pagination-page="${pagina}"
+                aria-label="Ir a la página ${pagina}"
+                ${activa ? 'aria-current="page"' : ''}
+            >
+                ${pagina}
+            </button>
+        `;
+    }).join('');
+
+    return `
+        <button
+            type="button"
+            class="maintenance-pagination__button"
+            data-pagination-page="${paginaActualEstadosHabilitacion - 1}"
+            aria-label="Página anterior"
+            title="Página anterior"
+            ${paginaActualEstadosHabilitacion <= 1 ? 'disabled' : ''}
+        >
+            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+        </button>
+
+        ${botones}
+
+        <button
+            type="button"
+            class="maintenance-pagination__button"
+            data-pagination-page="${paginaActualEstadosHabilitacion + 1}"
+            aria-label="Página siguiente"
+            title="Página siguiente"
+            ${paginaActualEstadosHabilitacion >= paginasDisponibles ? 'disabled' : ''}
+        >
+            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        </button>
+    `;
+}
+
+function obtenerPaginasVisiblesEstadosHabilitacion(totalPaginas) {
+    if (totalPaginas <= 5) {
+        return Array.from({ length: totalPaginas }, (_, indice) => indice + 1);
+    }
+
+    if (paginaActualEstadosHabilitacion <= 3) {
+        return [1, 2, 3, '...', totalPaginas];
+    }
+
+    if (paginaActualEstadosHabilitacion >= totalPaginas - 2) {
+        return [1, '...', totalPaginas - 2, totalPaginas - 1, totalPaginas];
+    }
+
+    return [1, '...', paginaActualEstadosHabilitacion, '...', totalPaginas];
+}
+
+function controlarClickPaginacionEstadosHabilitacion(evento) {
+    const boton = evento.target.closest('[data-pagination-page]');
+
+    if (!boton || boton.disabled) {
+        return;
+    }
+
+    const pagina = Number(boton.dataset.paginationPage);
+
+    cambiarPaginaEstadosHabilitacion(pagina);
 }
 
 /*
@@ -502,8 +755,8 @@ function crearFilaEstadoHabilitacion(estadoHabilitacion) {
         : 'Activar';
 
     const iconoEstado = estaActiva
-        ? 'fa-circle-xmark'
-        : 'fa-circle-check';
+        ? 'fa-solid fa-ban'
+        : 'fa-solid fa-check';
 
     const id = escaparHtml(estadoHabilitacion.id);
     const nombre = escaparHtml(estadoHabilitacion.nombre);
@@ -533,79 +786,42 @@ function crearFilaEstadoHabilitacion(estadoHabilitacion) {
             </td>
 
             <td class="column-actions">
-                <div class="row-actions">
+                <div class="row-actions row-actions--inline">
 
                     <button
                         type="button"
                         class="row-actions-button"
-                        data-action="abrir-menu"
+                        data-action="editar"
                         data-id="${id}"
-                        aria-label="Mostrar acciones de ${nombre}"
-                        aria-expanded="false"
-                        aria-controls="menuEstadoHabilitacion${id}"
-                        title="Mostrar acciones"
+                        title="Editar estado de habilitación"
+                        aria-label="Editar ${nombre}"
                     >
-                        <i
-                            class="fa-solid fa-ellipsis-vertical"
-                            aria-hidden="true"
-                        ></i>
+                        <i class="fa-regular fa-pen-to-square" aria-hidden="true"></i>
                     </button>
 
-                    <div
-                        class="row-actions-menu"
-                        id="menuEstadoHabilitacion${id}"
-                        data-menu-id="${id}"
-                        role="menu"
-                        aria-hidden="true"
+                    <button
+                        type="button"
+                        class="row-actions-button ${estaActiva ? 'row-actions-button--deactivate' : 'row-actions-button--activate'}"
+                        data-action="cambiar-estado"
+                        data-id="${id}"
+                        title="${accionEstado}"
+                        aria-label="${accionEstado} ${nombre}"
                     >
-                        <button
-                            type="button"
-                            class="row-actions-menu__item"
-                            data-action="editar"
-                            data-id="${id}"
-                            role="menuitem"
-                        >
-                            <i
-                                class="fa-solid fa-pen"
-                                aria-hidden="true"
-                            ></i>
+                        <i class="${iconoEstado}" aria-hidden="true"></i>
+                    </button>
 
-                            <span>Editar</span>
-                        </button>
-
-                        <button
-                            type="button"
-                            class="row-actions-menu__item"
-                            data-action="cambiar-estado"
-                            data-id="${id}"
-                            role="menuitem"
-                        >
-                            <i
-                                class="fa-solid ${iconoEstado}"
-                                aria-hidden="true"
-                            ></i>
-
-                            <span>${accionEstado}</span>
-                        </button>
-                                                <button
-                            type="button"
-                            class="row-actions-menu__item
-                                   row-actions-menu__item--danger"
-                            data-action="eliminar"
-                            data-id="${id}"
-                            role="menuitem"
-                        >
-                            <i
-                                class="fa-solid fa-trash-can"
-                                aria-hidden="true"
-                            ></i>
-
-                            <span>Eliminar</span>
-                        </button>
-                    </div>
+                    <button
+                        type="button"
+                        class="row-actions-button row-actions-button--danger"
+                        data-action="eliminar"
+                        data-id="${id}"
+                        title="Eliminar estado de habilitación"
+                        aria-label="Eliminar ${nombre}"
+                    >
+                        <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                    </button>
 
                 </div>
-
             </td>
         </tr>
     `;
@@ -1098,10 +1314,6 @@ async function crearEstadoHabilitacion(datosEstadoHabilitacion) {
 
         await cargarEstadosHabilitacion();
 
-        window.alert(
-            resultado.msg
-            || 'Estado de habilitación registrada correctamente.'
-        );
     } catch (error) {
         console.error(
             'Error al registrar la estado de habilitación:',
@@ -1158,10 +1370,6 @@ async function actualizarEstadoHabilitacion(datosEstadoHabilitacion) {
 
         await cargarEstadosHabilitacion();
 
-        window.alert(
-            resultado.msg
-            || 'Estado de habilitación actualizada correctamente.'
-        );
     } catch (error) {
         console.error(
             'Error al actualizar la estado de habilitación:',
@@ -1528,10 +1736,6 @@ async function confirmarEstadoEstadoHabilitacionTemporalmente() {
 
         await cargarEstadosHabilitacion();
 
-        window.alert(
-            resultado.msg
-            || 'El estado se actualizó correctamente.'
-        );
     } catch (error) {
         console.error(
             'Error al cambiar el estado de la estado de habilitación:',
@@ -1778,10 +1982,6 @@ async function confirmarEliminacionTemporalmente() {
 
         await cargarEstadosHabilitacion();
 
-        window.alert(
-            resultado.msg
-            || 'Estado de habilitación eliminada correctamente.'
-        );
     } catch (error) {
         console.error(
             'Error al eliminar la estado de habilitación:',
@@ -1865,30 +2065,45 @@ function obtenerEstadoHabilitacionPorId(id) {
 */
 
 function actualizarContadores(
-    cantidadMostrada,
+    cantidadFiltrada,
     cantidadTotal
 ) {
     if (totalEstadosHabilitacion) {
         totalEstadosHabilitacion.textContent =
-            cantidadTotal === 1
+            cantidadFiltrada === 1
                 ? 'Se encontró 1 estado de habilitación.'
-                : `Se encontraron ${cantidadTotal} estados de habilitación.`;
+                : `Se encontraron ${cantidadFiltrada} estados de habilitación.`;
     }
 
     if (!resumenEstadosHabilitacion) {
         return;
     }
 
-    if (cantidadMostrada === 0) {
+    if (cantidadFiltrada === 0) {
         resumenEstadosHabilitacion.textContent =
             `Mostrando 0 de ${cantidadTotal} registros`;
 
         return;
     }
 
+    if (registrosPorPaginaEstadosHabilitacion === 'todos') {
+        resumenEstadosHabilitacion.textContent =
+            `Mostrando 1 a ${cantidadFiltrada} `
+            + `de ${cantidadFiltrada} registros`;
+
+        return;
+    }
+
+    const limite = Number(registrosPorPaginaEstadosHabilitacion);
+    const inicio = (paginaActualEstadosHabilitacion - 1) * limite + 1;
+    const fin = Math.min(
+        paginaActualEstadosHabilitacion * limite,
+        cantidadFiltrada
+    );
+
     resumenEstadosHabilitacion.textContent =
-        `Mostrando 1 a ${cantidadMostrada} ` +
-        `de ${cantidadTotal} registros`;
+        `Mostrando ${inicio} a ${fin} `
+        + `de ${cantidadFiltrada} registros`;
 }
 
 /*

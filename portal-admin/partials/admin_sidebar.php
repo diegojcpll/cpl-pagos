@@ -5,6 +5,33 @@ require_once __DIR__ . '/../../api/auth.php';
 $currentSection = $currentSection ?? null;
 $currentSubsection = $currentSubsection ?? null;
 
+/*
+|--------------------------------------------------------------------------
+| Áreas del panel (tarjetas de inicio.php)
+|--------------------------------------------------------------------------
+|
+| Cada página del panel declara $currentSection para saber qué CSS cargar
+| (ver admin_head.php). Ese mismo valor se usa aquí para saber a qué
+| "área" (tarjeta de inicio.php) pertenece, y así mostrar solo el
+| sidebar de esa área en vez de todo el menú del panel.
+*/
+
+$adminAreaPorSeccion = [
+    'dashboard' => 'portal_web',
+    'contenido' => 'portal_web',
+    'gestion_operativa' => 'portal_web',
+    'configuracion' => 'portal_web',
+    'sistema' => 'portal_web',
+    'estructura' => 'portal_web',
+    'ambientes' => 'portal_web',
+    'colegiatura' => 'colegiatura',
+    'gestion_colegiado' => 'colegiatura',
+    'eventos' => 'eventos',
+    'pagos' => 'pagos',
+];
+
+$currentArea = $adminAreaPorSeccion[$currentSection] ?? 'portal_web';
+
 function adminMenuItemVisible(array $item): bool
 {
     if (!empty($item['permission'])) {
@@ -24,6 +51,10 @@ function adminMenuItemVisible(array $item): bool
 
 $visibleAdminMenu = [];
 foreach ($adminMenu as $item) {
+    if (($item['area'] ?? 'portal_web') !== $currentArea) {
+        continue;
+    }
+
     if (!adminMenuItemVisible($item)) {
         continue;
     }

@@ -563,7 +563,7 @@ $adminSidebar = __DIR__ . '/partials/admin_sidebar.php';
                     </div>
                 </section>
 
-                <section class="agenda-panel" id="agendaListPanel" style="display: none;">
+                <section class="agenda-panel is-hidden" id="agendaListPanel">
                     <div class="panel">
                         <div class="panel__header">
                             <div>
@@ -573,7 +573,7 @@ $adminSidebar = __DIR__ . '/partials/admin_sidebar.php';
                         </div>
 
                         <div class="list-table" id="agendaListTable"></div>
-                        <div class="agenda-pagination" id="agendaPagination" style="display:none;">
+                        <div class="agenda-pagination is-hidden" id="agendaPagination">
                             <button type="button" class="agenda-pagination__btn" id="agendaPrevPage">
                                 <i class="fa-solid fa-chevron-left"></i>
                                 <span>Anterior</span>
@@ -1243,8 +1243,8 @@ $adminSidebar = __DIR__ . '/partials/admin_sidebar.php';
         };
     </script>
 
-    <script src="<?php echo e($basePath); ?>/assets/js/admin-menu.js?v=<?php echo time(); ?>"></script>
-    <script src="<?php echo e($basePath); ?>/assets/js/agenda.js?v=<?php echo time(); ?>"></script>
+    <script src="<?php echo e($basePath); ?>/assets/js/admin-menu.js"></script>
+    <script src="<?php echo e($basePath); ?>/assets/js/agenda.js?v=<?php echo assetVersion($projectRoot . '/assets/js/agenda.js'); ?>"></script>
 
 </body>
 

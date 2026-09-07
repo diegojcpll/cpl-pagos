@@ -2,11 +2,19 @@
 
 const registrosDatosGenerales = [];
 
+let datosGeneralesFiltradosActuales = [];
+let paginaActualDatosGenerales = 1;
+let registrosPorPaginaDatosGenerales = 'todos';
+
 const tablaDatosGeneralesBody = document.getElementById('tablaDatosGeneralesBody');
 const totalDatosGenerales = document.getElementById('totalDatosGenerales');
 const resumenDatosGenerales = document.getElementById('resumenDatosGenerales');
 const buscarDatosGeneralesInput = document.getElementById('buscarDatosGenerales');
 const filtrarEstadoDatosGeneralesSelect = document.getElementById('filtrarEstadoDatosGenerales');
+const registrosPorPaginaDatosGeneralesSelect = document.getElementById('registrosPorPaginaDatosGenerales');
+const registrosPorPaginaDatosGeneralesInferiorSelect = document.getElementById('registrosPorPaginaDatosGeneralesInferior');
+const paginacionDatosGeneralesSuperior = document.getElementById('paginacionDatosGeneralesSuperior');
+const paginacionDatosGeneralesInferior = document.getElementById('paginacionDatosGeneralesInferior');
 const btnNuevaDatosGenerales = document.getElementById('btnNuevaDatosGenerales');
 const modalDatosGenerales = document.getElementById('modalDatosGenerales');
 const formDatosGenerales = document.getElementById('formDatosGenerales');
@@ -57,8 +65,17 @@ function inicializarDatosGenerales() {
 }
 
 function configurarEventos() {
-    buscarDatosGeneralesInput?.addEventListener('input', aplicarFiltros);
-    filtrarEstadoDatosGeneralesSelect?.addEventListener('change', aplicarFiltros);
+    document.addEventListener('click', controlarClickPaginacionDatosGenerales);
+    buscarDatosGeneralesInput?.addEventListener('input', () => {
+        paginaActualDatosGenerales = 1;
+        aplicarFiltros();
+    });
+    filtrarEstadoDatosGeneralesSelect?.addEventListener('change', () => {
+        paginaActualDatosGenerales = 1;
+        aplicarFiltros();
+    });
+    registrosPorPaginaDatosGeneralesSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaDatosGenerales);
+    registrosPorPaginaDatosGeneralesInferiorSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaDatosGenerales);
     btnNuevaDatosGenerales?.addEventListener('click', abrirModalNuevaDatosGenerales);
     btnCerrarModalDatosGenerales?.addEventListener('click', cerrarModalDatosGenerales);
     btnCancelarDatosGenerales?.addEventListener('click', cerrarModalDatosGenerales);
@@ -159,8 +176,130 @@ function aplicarFiltros() {
         return coincideBusqueda && coincideEstado;
     });
 
-    renderizarDatosGenerales(filtrados);
-    actualizarContadoresDatosGenerales(filtrados.length, registrosDatosGenerales.length);
+    datosGeneralesFiltradosActuales = filtrados;
+
+    const totalPaginas = obtenerTotalPaginasDatosGenerales();
+
+    if (paginaActualDatosGenerales > totalPaginas) {
+        paginaActualDatosGenerales = Math.max(totalPaginas, 1);
+    }
+
+    renderizarPaginaDatosGenerales();
+}
+
+function controlarCambioRegistrosPorPaginaDatosGenerales(evento) {
+    const valor = String(evento?.target?.value ?? registrosPorPaginaDatosGeneralesSelect?.value ?? 'todos');
+
+    registrosPorPaginaDatosGenerales = valor === 'todos' ? 'todos' : Number(valor);
+
+    if (registrosPorPaginaDatosGeneralesSelect) registrosPorPaginaDatosGeneralesSelect.value = valor;
+    if (registrosPorPaginaDatosGeneralesInferiorSelect) registrosPorPaginaDatosGeneralesInferiorSelect.value = valor;
+
+    paginaActualDatosGenerales = 1;
+
+    renderizarPaginaDatosGenerales();
+}
+
+function renderizarPaginaDatosGenerales() {
+    const totalResultados = datosGeneralesFiltradosActuales.length;
+    const totalPaginas = obtenerTotalPaginasDatosGenerales();
+
+    if (paginaActualDatosGenerales > totalPaginas) {
+        paginaActualDatosGenerales = Math.max(totalPaginas, 1);
+    }
+
+    let registrosPagina = datosGeneralesFiltradosActuales;
+
+    if (registrosPorPaginaDatosGenerales !== 'todos') {
+        const limite = Number(registrosPorPaginaDatosGenerales);
+        const inicio = (paginaActualDatosGenerales - 1) * limite;
+        registrosPagina = datosGeneralesFiltradosActuales.slice(inicio, inicio + limite);
+    }
+
+    renderizarDatosGenerales(registrosPagina);
+    actualizarContadoresDatosGenerales(totalResultados, registrosDatosGenerales.length);
+    renderizarPaginacionDatosGenerales(totalPaginas);
+}
+
+function obtenerTotalPaginasDatosGenerales() {
+    if (registrosPorPaginaDatosGenerales === 'todos') return 1;
+
+    const limite = Number(registrosPorPaginaDatosGenerales);
+    if (limite <= 0) return 1;
+
+    return Math.max(1, Math.ceil(datosGeneralesFiltradosActuales.length / limite));
+}
+
+function cambiarPaginaDatosGenerales(pagina) {
+    const totalPaginas = obtenerTotalPaginasDatosGenerales();
+
+    if (pagina < 1 || pagina > totalPaginas || pagina === paginaActualDatosGenerales) return;
+
+    paginaActualDatosGenerales = pagina;
+    renderizarPaginaDatosGenerales();
+
+    document.querySelector('.maintenance-list-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderizarPaginacionDatosGenerales(totalPaginas) {
+    const contenedorSuperior = document.getElementById('paginacionDatosGeneralesSuperior');
+    const contenedorInferior = document.getElementById('paginacionDatosGeneralesInferior');
+    const html = crearControlesPaginacionDatosGenerales(totalPaginas);
+
+    [contenedorSuperior, contenedorInferior].forEach((contenedor) => {
+        if (!contenedor) return;
+        contenedor.innerHTML = html;
+        contenedor.style.display = 'flex';
+    });
+}
+
+function crearControlesPaginacionDatosGenerales(totalPaginas) {
+    const paginasDisponibles = Math.max(Number(totalPaginas) || 1, 1);
+    const paginasVisibles = obtenerPaginasVisiblesDatosGenerales(paginasDisponibles);
+
+    const botones = paginasVisibles.map((pagina) => {
+        if (pagina === '...') {
+            return `<span class="maintenance-pagination__ellipsis" aria-hidden="true">...</span>`;
+        }
+
+        const activa = Number(pagina) === paginaActualDatosGenerales;
+
+        return `<button type="button" class="maintenance-pagination__button ${activa ? 'is-active' : ''}" data-pagination-page="${pagina}" aria-label="Ir a la página ${pagina}" ${activa ? 'aria-current="page"' : ''}>${pagina}</button>`;
+    }).join('');
+
+    return `
+        <button type="button" class="maintenance-pagination__button" data-pagination-page="${paginaActualDatosGenerales - 1}" aria-label="Página anterior" title="Página anterior" ${paginaActualDatosGenerales <= 1 ? 'disabled' : ''}>
+            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+        </button>
+        ${botones}
+        <button type="button" class="maintenance-pagination__button" data-pagination-page="${paginaActualDatosGenerales + 1}" aria-label="Página siguiente" title="Página siguiente" ${paginaActualDatosGenerales >= paginasDisponibles ? 'disabled' : ''}>
+            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        </button>
+    `;
+}
+
+function obtenerPaginasVisiblesDatosGenerales(totalPaginas) {
+    if (totalPaginas <= 5) {
+        return Array.from({ length: totalPaginas }, (_, indice) => indice + 1);
+    }
+
+    if (paginaActualDatosGenerales <= 3) {
+        return [1, 2, 3, '...', totalPaginas];
+    }
+
+    if (paginaActualDatosGenerales >= totalPaginas - 2) {
+        return [1, '...', totalPaginas - 2, totalPaginas - 1, totalPaginas];
+    }
+
+    return [1, '...', paginaActualDatosGenerales, '...', totalPaginas];
+}
+
+function controlarClickPaginacionDatosGenerales(evento) {
+    const boton = evento.target.closest('[data-pagination-page]');
+    if (!boton || boton.disabled) return;
+
+    const pagina = Number(boton.dataset.paginationPage);
+    cambiarPaginaDatosGenerales(pagina);
 }
 
 function renderizarDatosGenerales(registros) {
@@ -184,7 +323,7 @@ function renderizarDatosGenerales(registros) {
 function crearFilaDatosGenerales(registro) {
     const activa = String(registro.estado) === '1';
     const accionEstado = activa ? 'Desactivar' : 'Activar';
-    const iconoEstado = activa ? 'fa-circle-xmark' : 'fa-circle-check';
+    const iconoEstado = activa ? 'fa-solid fa-ban' : 'fa-solid fa-check';
     const claseEstado = activa ? 'status-badge--active' : 'status-badge--inactive';
     const id = escaparHtml(String(registro.id));
     const razon = escaparHtml(registro.razonSocial || 'Sin nombre');
@@ -195,31 +334,23 @@ function crearFilaDatosGenerales(registro) {
     return `
         <tr>
             <td>${id}</td>
-            <td>${razon}</td>
+            <td class="category-name">${razon}</td>
             <td>${email}</td>
             <td>${telefono}</td>
             <td>
                 <span class="status-badge ${claseEstado}">${estadoTexto}</span>
             </td>
             <td class="column-actions">
-                <div class="row-actions">
-                    <button type="button" class="row-actions-button" data-action="abrir-menu-datos" data-id="${id}" aria-label="Mostrar acciones" aria-expanded="false" aria-controls="menuDatosGenerales${id}" title="Mostrar acciones">
-                        <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
+                <div class="row-actions row-actions--inline">
+                    <button type="button" class="row-actions-button" data-action="editar-datos" data-id="${id}" title="Editar registro" aria-label="Editar ${razon}">
+                        <i class="fa-regular fa-pen-to-square" aria-hidden="true"></i>
                     </button>
-                    <div class="row-actions-menu" id="menuDatosGenerales${id}" data-menu-id="${id}" role="menu" aria-hidden="true">
-                        <button type="button" class="row-actions-menu__item" data-action="editar-datos" data-id="${id}" role="menuitem">
-                            <i class="fa-solid fa-pen" aria-hidden="true"></i>
-                            <span>Editar</span>
-                        </button>
-                        <button type="button" class="row-actions-menu__item" data-action="estado-datos" data-id="${id}" role="menuitem">
-                            <i class="fa-solid ${iconoEstado}" aria-hidden="true"></i>
-                            <span>${accionEstado}</span>
-                        </button>
-                        <button type="button" class="row-actions-menu__item row-actions-menu__item--danger" data-action="eliminar-datos" data-id="${id}" role="menuitem">
-                            <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
-                            <span>Eliminar</span>
-                        </button>
-                    </div>
+                    <button type="button" class="row-actions-button ${activa ? 'row-actions-button--deactivate' : 'row-actions-button--activate'}" data-action="estado-datos" data-id="${id}" title="${accionEstado}" aria-label="${accionEstado} ${razon}">
+                        <i class="${iconoEstado}" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" class="row-actions-button row-actions-button--danger" data-action="eliminar-datos" data-id="${id}" title="Eliminar registro" aria-label="Eliminar ${razon}">
+                        <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                    </button>
                 </div>
             </td>
         </tr>
@@ -372,7 +503,6 @@ function manejarSubmitDatosGenerales(event) {
 
     cerrarModalDatosGenerales();
     aplicarFiltros();
-    window.alert(modoFormularioDatosGenerales.value === 'editar' ? 'Registro actualizado correctamente.' : 'Registro registrado correctamente.');
 }
 
 function mostrarErrorDatosGenerales(input, contenedor, mensaje) {
@@ -428,7 +558,6 @@ function confirmarCambioEstadoDatosGenerales() {
     registro.estado = String(registro.estado) === '1' ? 0 : 1;
     cerrarModalEstadoDatosGenerales();
     aplicarFiltros();
-    window.alert('El estado del registro fue actualizado.');
 }
 
 function abrirModalEliminarDatosGenerales(id) {
@@ -455,16 +584,30 @@ function confirmarEliminacionDatosGenerales() {
     registrosDatosGenerales.splice(index, 1);
     cerrarModalEliminarDatosGenerales();
     aplicarFiltros();
-    window.alert('Se eliminó el registro correctamente.');
 }
 
 function obtenerDatosGeneralesPorId(id) {
     return registrosDatosGenerales.find((item) => Number(item.id) === Number(id)) || null;
 }
 
-function actualizarContadoresDatosGenerales(cantidadMostrada, cantidadTotal) {
-    totalDatosGenerales.textContent = cantidadTotal === 1 ? 'Se encontró 1 registro.' : `Se encontraron ${cantidadTotal} registros.`;
-    resumenDatosGenerales.textContent = cantidadMostrada === 0 ? `Mostrando 0 de ${cantidadTotal} registros` : `Mostrando 1 a ${cantidadMostrada} de ${cantidadTotal} registros`;
+function actualizarContadoresDatosGenerales(cantidadFiltrada, cantidadTotal) {
+    totalDatosGenerales.textContent = cantidadFiltrada === 1 ? 'Se encontró 1 registro.' : `Se encontraron ${cantidadFiltrada} registros.`;
+
+    if (cantidadFiltrada === 0) {
+        resumenDatosGenerales.textContent = `Mostrando 0 de ${cantidadTotal} registros`;
+        return;
+    }
+
+    if (registrosPorPaginaDatosGenerales === 'todos') {
+        resumenDatosGenerales.textContent = `Mostrando 1 a ${cantidadFiltrada} de ${cantidadFiltrada} registros`;
+        return;
+    }
+
+    const limite = Number(registrosPorPaginaDatosGenerales);
+    const inicio = (paginaActualDatosGenerales - 1) * limite + 1;
+    const fin = Math.min(paginaActualDatosGenerales * limite, cantidadFiltrada);
+
+    resumenDatosGenerales.textContent = `Mostrando ${inicio} a ${fin} de ${cantidadFiltrada} registros`;
 }
 
 function mostrarEstadoCargaDatosGenerales() {
