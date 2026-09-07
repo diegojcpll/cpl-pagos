@@ -565,6 +565,25 @@
     width: 14%;
 }
 
+/* Publicaciones: casilla 4% / Título 28% / Tipo 12% / Estado 12% /
+   Fecha 10% / Autor 14% / Vistas 8% / Acciones 12% */
+.maintenance-data-table--publicaciones th:nth-child(1),
+.maintenance-data-table--publicaciones td:nth-child(1) { width: 4%; text-align: center; }
+.maintenance-data-table--publicaciones th:nth-child(2),
+.maintenance-data-table--publicaciones td:nth-child(2) { width: 28%; }
+.maintenance-data-table--publicaciones th:nth-child(3),
+.maintenance-data-table--publicaciones td:nth-child(3) { width: 12%; text-align: center; }
+.maintenance-data-table--publicaciones th:nth-child(4),
+.maintenance-data-table--publicaciones td:nth-child(4) { width: 12%; text-align: center; }
+.maintenance-data-table--publicaciones th:nth-child(5),
+.maintenance-data-table--publicaciones td:nth-child(5) { width: 10%; text-align: center; }
+.maintenance-data-table--publicaciones th:nth-child(6),
+.maintenance-data-table--publicaciones td:nth-child(6) { width: 14%; }
+.maintenance-data-table--publicaciones th:nth-child(7),
+.maintenance-data-table--publicaciones td:nth-child(7) { width: 8%; text-align: center; }
+.maintenance-data-table--publicaciones th:nth-child(8),
+.maintenance-data-table--publicaciones td:nth-child(8) { width: 12%; }
+
 
 
 .maintenance-data-table--estados-habilitacion th:nth-child(1),
@@ -1020,6 +1039,18 @@
 .status-badge--inactive {
     background-color: #fee2e2;
     color: #991b1b;
+}
+
+/* Variantes adicionales para estados que no son un simple activo/inactivo
+   (ej. publicaciones.php: publicado/borrador/programado). */
+.status-badge--neutral {
+    background-color: #f3f4f6;
+    color: #4b5563;
+}
+
+.status-badge--info {
+    background-color: #fef3c7;
+    color: #92400e;
 }
 
 /* =========================================================

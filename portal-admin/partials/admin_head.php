@@ -126,8 +126,13 @@ $cssSectionMap = [
     'multimedia' =>
     ['/assets/css/multimedia_admin.css', '/assets/css/gestion_colegiado/mantenimientos.css'],
 
+    // Publicaciones también reutiliza el sistema maintenance-* (mismo pedido
+    // del docente: quedarse con categorias.php como plantilla base).
+    // public.css queda con lo que aún comparte con nueva_publicacion.php
+    // (cselect, modal-overlay); publicaciones_admin.css tiene solo lo
+    // específico de esta página (chip de tipo, avatar, barra de selección).
     'publicaciones' =>
-    '/assets/css/public.css',
+    ['/assets/css/public.css', '/assets/css/publicaciones_admin.css', '/assets/css/gestion_colegiado/mantenimientos.css'],
 
     'mesa_partes' =>
     '/assets/css/mesa_partes.css',

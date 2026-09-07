@@ -12,28 +12,29 @@ header('Content-Type: application/json; charset=utf-8');
 
 $action = $_REQUEST['action'] ?? '';
 
+// Validación de permisos para cada acción. Antes esto lanzaba una
+// Exception genérica dentro del try, pero el catch de más abajo solo
+// atrapa PDOException — cualquier intento sin permisos terminaba en un
+// error fatal sin capturar en vez de la respuesta JSON esperada. Se
+// corta aquí mismo con el mismo patrón usado en el resto de módulos.
+$accionesPorPermiso = [
+    'view' => ['listar'],
+    'create' => ['crear'],
+    'edit' => ['editar'],
+    'change_status' => ['cambiar_estado', 'cambiar_estado_multiple'],
+    'duplicate' => ['duplicar'],
+    'delete' => ['eliminar', 'eliminar_multiple'],
+];
+foreach ($accionesPorPermiso as $permiso => $acciones) {
+    if (in_array($action, $acciones, true) && !hasPermission('publicaciones', $permiso)) {
+        http_response_code(403);
+        echo json_encode(['ok' => false, 'msg' => 'No tienes permisos para realizar esta acción.']);
+        exit;
+    }
+}
+
 try {
     $pdo = DB::connect();
-
-    // Validación de permisos para cada acción
-    if ($action === 'listar' && !hasPermission('publicaciones', 'view')) {
-        throw new Exception('No tienes permisos para ver publicaciones');
-    }
-    if (in_array($action, ['crear'], true) && !hasPermission('publicaciones', 'create')) {
-        throw new Exception('No tienes permisos para crear publicaciones');
-    }
-    if (in_array($action, ['editar'], true) && !hasPermission('publicaciones', 'edit')) {
-        throw new Exception('No tienes permisos para editar publicaciones');
-    }
-    if (in_array($action, ['cambiar_estado'], true) && !hasPermission('publicaciones', 'change_status')) {
-        throw new Exception('No tienes permisos para cambiar estado');
-    }
-    if (in_array($action, ['duplicar'], true) && !hasPermission('publicaciones', 'duplicate')) {
-        throw new Exception('No tienes permisos para duplicar publicaciones');
-    }
-    if (in_array($action, ['eliminar', 'eliminar_multiple'], true) && !hasPermission('publicaciones', 'delete')) {
-        throw new Exception('No tienes permisos para eliminar publicaciones');
-    }
 
     switch ($action) {
 
@@ -656,8 +657,26 @@ try {
             $input  = json_decode(file_get_contents('php://input'), true) ?: $_POST;
             $pub_id = (int)($input['pub_id'] ?? 0);
             if (!$pub_id) { echo json_encode(['ok' => false, 'msg' => 'ID requerido']); break; }
+
+            $existe = $pdo->prepare("SELECT pub_id FROM publicacion WHERE pub_id = ?");
+            $existe->execute([$pub_id]);
+            if (!$existe->fetchColumn()) {
+                http_response_code(404);
+                echo json_encode(['ok' => false, 'msg' => 'La publicación no fue encontrada.']);
+                break;
+            }
+
             $pdo->beginTransaction();
-            $pdo->prepare("DELETE FROM publicacion WHERE pub_id = ?")->execute([$pub_id]);
+            $del = $pdo->prepare("DELETE FROM publicacion WHERE pub_id = ?");
+            $del->execute([$pub_id]);
+
+            if ($del->rowCount() !== 1) {
+                $pdo->rollBack();
+                http_response_code(409);
+                echo json_encode(['ok' => false, 'msg' => 'La publicación ya no existe; puede que haya sido eliminada por otra persona.']);
+                break;
+            }
+
             $pdo->commit();
             echo json_encode(['ok' => true, 'msg' => 'Publicación eliminada']);
             break;
@@ -668,34 +687,38 @@ try {
             $ids   = array_filter(array_map('intval', $input['ids'] ?? []), fn($v) => $v > 0);
             if (empty($ids)) { echo json_encode(['ok' => false, 'msg' => 'Sin IDs']); break; }
             $ph = implode(',', array_fill(0, count($ids), '?'));
-            $pdo->prepare("DELETE FROM publicacion WHERE pub_id IN ($ph)")->execute(array_values($ids));
-            echo json_encode(['ok' => true, 'msg' => count($ids) . ' publicaciones eliminadas']);
+            $del = $pdo->prepare("DELETE FROM publicacion WHERE pub_id IN ($ph)");
+            $del->execute(array_values($ids));
+            echo json_encode(['ok' => true, 'msg' => $del->rowCount() . ' publicación(es) eliminada(s)']);
+            break;
+
+        // ── POST: cambiar estado (uno o varios) ────────────
+        case 'cambiar_estado_multiple':
+            $body = json_decode(file_get_contents('php://input'), true);
+            $ids  = array_filter(array_map('intval', $body['ids'] ?? []));
+            $est  = in_array($body['estado'] ?? '', ['publicado','borrador','programado'])
+                    ? $body['estado'] : null;
+            if (!$ids || !$est) { echo json_encode(['ok'=>false,'msg'=>'Datos inválidos']); break; }
+
+            $placeholders = implode(',', array_fill(0, count($ids), '?'));
+            $stmt = $pdo->prepare(
+                "UPDATE publicacion SET pub_estado=?, pub_updated_at=NOW()
+                WHERE pub_id IN ($placeholders)"
+            );
+            $stmt->execute([$est, ...$ids]);
+            echo json_encode(['ok'=>true,'msg'=>$stmt->rowCount().' publicación(es) actualizadas']);
             break;
 
         default:
             echo json_encode(['ok' => false, 'msg' => 'Acción no reconocida']);
-
-        case 'cambiar_estado_multiple':
-            $body = json_decode(file_get_contents('php://input'), true);
-            $ids  = array_filter(array_map('intval', $body['ids'] ?? []));
-            $est  = in_array($body['estado'] ?? '', ['publicado','borrador','programado']) 
-                    ? $body['estado'] : null;
-            if (!$ids || !$est) { echo json_encode(['ok'=>false,'msg'=>'Datos inválidos']); break; }
-            
-            $placeholders = implode(',', array_fill(0, count($ids), '?'));
-            $stmt = $pdo->prepare(
-                "UPDATE publicacion SET pub_estado=?, pub_updated_at=NOW() 
-                WHERE pub_id IN ($placeholders)"
-            );
-            $stmt->execute([$est, ...$ids]);
-            echo json_encode(['ok'=>true,'msg'=>count($ids).' publicación(es) actualizadas']);
-        break;
+            break;
     }
 
 } catch (PDOException $e) {
     if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();
     http_response_code(500);
-    echo json_encode(['ok' => false, 'msg' => 'Error BD: ' . $e->getMessage()]);
+    error_log('api/publicaciones.php: ' . $e->getMessage());
+    echo json_encode(['ok' => false, 'msg' => 'Ocurrió un error al procesar la solicitud.']);
 }
 
 /* ── Helper: guardar campos personalizados ────────────────
