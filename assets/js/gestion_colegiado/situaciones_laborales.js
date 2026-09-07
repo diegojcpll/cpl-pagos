@@ -1191,6 +1191,8 @@ async function controlarEnvioTemporalFormulario(evento) {
             sl_id: Number(situacionLaboralId?.value ?? 0),
             sl_nombre: nombre
         });
+
+        return;
     }
 
     await crearSituacionLaboral({

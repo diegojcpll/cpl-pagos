@@ -935,49 +935,53 @@ function buscarDuplicadosNacionalidad(
     string $codigo,
     ?string $excluirNombre
 ): array {
-    $sql = '
-        SELECT nac_id, nac_nombre
-        FROM NACIONALIDAD
-        WHERE (
-            LOWER(TRIM(nac_nombre)) = LOWER(?)
-            OR nac_id = ?
-        )
-    ';
-
-    $parametros = [$nombre, $codigo];
-
-    if ($excluirNombre !== null) {
-        $sql .= ' AND nac_nombre <> ?';
-        $parametros[] = $excluirNombre;
-    }
-
-    $sql .= ' LIMIT 1';
-
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute($parametros);
-
-    $duplicado = $stmt->fetch(PDO::FETCH_ASSOC);
-
-    if (!$duplicado) {
-        return [];
-    }
-
+    // Se revisan nombre y código con dos consultas independientes: si
+    // coinciden con filas distintas, un único LIMIT 1 combinado con OR
+    // solo detectaba la primera fila que encontrara y podía dejar pasar
+    // el otro duplicado.
     $errores = [];
 
-    $nombreDuplicado = mb_strtolower(
-        trim((string) ($duplicado['nac_nombre'] ?? '')),
-        'UTF-8'
-    ) === mb_strtolower($nombre, 'UTF-8');
+    $sqlNombre = '
+        SELECT nac_id
+        FROM NACIONALIDAD
+        WHERE LOWER(TRIM(nac_nombre)) = LOWER(?)
+    ';
+    $parametrosNombre = [$nombre];
 
-    $codigoDuplicado = trim((string) ($duplicado['nac_id'] ?? '')) === $codigo;
+    if ($excluirNombre !== null) {
+        $sqlNombre .= ' AND nac_nombre <> ?';
+        $parametrosNombre[] = $excluirNombre;
+    }
 
-    if ($nombreDuplicado) {
+    $sqlNombre .= ' LIMIT 1';
+
+    $stmtNombre = $pdo->prepare($sqlNombre);
+    $stmtNombre->execute($parametrosNombre);
+
+    if ($stmtNombre->fetch(PDO::FETCH_ASSOC)) {
         $errores['nac_nombre'] = $excluirNombre === null
             ? 'Ya existe una nacionalidad con este nombre.'
             : 'Ya existe otra nacionalidad con este nombre.';
     }
 
-    if ($codigoDuplicado) {
+    $sqlCodigo = '
+        SELECT nac_id
+        FROM NACIONALIDAD
+        WHERE nac_id = ?
+    ';
+    $parametrosCodigo = [$codigo];
+
+    if ($excluirNombre !== null) {
+        $sqlCodigo .= ' AND nac_nombre <> ?';
+        $parametrosCodigo[] = $excluirNombre;
+    }
+
+    $sqlCodigo .= ' LIMIT 1';
+
+    $stmtCodigo = $pdo->prepare($sqlCodigo);
+    $stmtCodigo->execute($parametrosCodigo);
+
+    if ($stmtCodigo->fetch(PDO::FETCH_ASSOC)) {
         $errores['nac_id'] = $excluirNombre === null
             ? 'Ya existe una nacionalidad con este código.'
             : 'Ya existe otra nacionalidad con este código.';

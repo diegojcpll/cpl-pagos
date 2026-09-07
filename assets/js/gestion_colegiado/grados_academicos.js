@@ -1191,6 +1191,8 @@ async function controlarEnvioTemporalFormulario(evento) {
             ga_id: Number(gradoAcademicoId?.value ?? 0),
             ga_nombre: nombre
         });
+
+        return;
     }
 
     await crearGradoAcademico({

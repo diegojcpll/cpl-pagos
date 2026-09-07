@@ -184,6 +184,10 @@ const descripcionModalEliminarInformacionLaboral = document.getElementById(
     'descripcionModalEliminarInformacionLaboral'
 );
 
+const mensajeEliminarInformacionLaboral = document.getElementById(
+    'mensajeEliminarInformacionLaboral'
+);
+
 /*
 |--------------------------------------------------------------------------
 | Inicialización
@@ -1450,6 +1454,8 @@ function abrirModalEliminarInformacionLaboral(registro) {
             + `"${registro.centro_laboral}"?`;
     }
 
+    limpiarMensajeEliminarInformacionLaboral();
+
     modalEliminarInformacionLaboral.hidden = false;
 
     document.body.classList.add(
@@ -1464,6 +1470,8 @@ function cerrarModalEliminarInformacionLaboral() {
 
     modalEliminarInformacionLaboral.hidden = true;
 
+    limpiarMensajeEliminarInformacionLaboral();
+
     if (informacionLaboralEliminarId) {
         informacionLaboralEliminarId.value = '';
     }
@@ -1471,6 +1479,24 @@ function cerrarModalEliminarInformacionLaboral() {
     document.body.classList.remove(
         'maintenance-modal-open'
     );
+}
+
+function mostrarMensajeEliminarInformacionLaboral(mensaje) {
+    if (!mensajeEliminarInformacionLaboral) {
+        return;
+    }
+
+    mensajeEliminarInformacionLaboral.textContent = mensaje;
+    mensajeEliminarInformacionLaboral.hidden = false;
+}
+
+function limpiarMensajeEliminarInformacionLaboral() {
+    if (!mensajeEliminarInformacionLaboral) {
+        return;
+    }
+
+    mensajeEliminarInformacionLaboral.textContent = '';
+    mensajeEliminarInformacionLaboral.hidden = true;
 }
 
 function controlarClickModalEliminar(evento) {
@@ -1489,8 +1515,14 @@ async function mostrarEliminacionPendiente() {
     );
 
     if (id <= 0) {
+        mostrarMensajeEliminarInformacionLaboral(
+            'No se pudo identificar el registro.'
+        );
+
         return;
     }
+
+    limpiarMensajeEliminarInformacionLaboral();
 
     btnConfirmarEliminarInformacionLaboral?.setAttribute(
         'disabled',
@@ -1530,6 +1562,11 @@ async function mostrarEliminacionPendiente() {
         console.error(
             'Error al eliminar información laboral:',
             error
+        );
+
+        mostrarMensajeEliminarInformacionLaboral(
+            error.message
+            || 'No se pudo eliminar el registro.'
         );
 
     } finally {
