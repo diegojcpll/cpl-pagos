@@ -412,7 +412,7 @@ function crearFilaMed(archivo) {
         .join('');
 
     const thumb = archivo.med_tipo === 'img'
-        ? `<img src="${escaparHtml(archivo.med_ruta)}" alt="${escaparHtml(archivo.med_nombre)}" onerror="this.classList.add('is-broken')">
+        ? `<img src="${escaparHtml(archivo.med_ruta)}" alt="${escaparHtml(archivo.med_nombre)}" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')">
            <span class="med-thumb-fallback">${iconoSvgMed(archivo.med_tipo)}</span>`
         : iconoSvgMed(archivo.med_tipo);
 
@@ -462,7 +462,7 @@ function crearTarjetaMed(archivo) {
     const puedeEliminar = PERMISOS_MULTIMEDIA.delete;
 
     const thumb = archivo.med_tipo === 'img'
-        ? `<img src="${escaparHtml(archivo.med_ruta)}" alt="${escaparHtml(archivo.med_nombre)}" onerror="this.classList.add('is-broken')">
+        ? `<img src="${escaparHtml(archivo.med_ruta)}" alt="${escaparHtml(archivo.med_nombre)}" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')">
            <span class="med-thumb-fallback">${iconoSvgMed(archivo.med_tipo, true)}</span>`
         : iconoSvgMed(archivo.med_tipo, true);
 
