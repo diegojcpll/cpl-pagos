@@ -87,6 +87,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         applyFiltersBtn: $('applyFiltersBtn'),
         clearBtn: $('clearSelectedDate'),
+        clearFiltersBtn: $('agendaClearFiltersBtn'),
 
         prevBtn: $('calNavPrev'),
         nextBtn: $('calNavNext'),
@@ -1823,6 +1824,27 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    function setupClearFilters() {
+        if (!els.clearFiltersBtn) return;
+
+        els.clearFiltersBtn.addEventListener('click', () => {
+            if (els.searchInput) {
+                els.searchInput.value = '';
+                els.searchInput.parentElement?.classList.remove('has-value');
+            }
+
+            state.filters.search = '';
+            state.filters.type = '';
+            state.filters.status = '';
+            state.currentPage = 1;
+
+            setTypeFilter('', 'Seleccionar tipo');
+            clearActiveStatCards();
+
+            refreshUI();
+        });
+    }
+
     function renderCalendar() {
         const year = state.currentYear;
         const month = state.currentMonth;
@@ -2937,6 +2959,7 @@ document.addEventListener('DOMContentLoaded', () => {
         setupCustomSelect();
         setupSearchClear();
         setupStatCards();
+        setupClearFilters();
 
         cargarTiposAgendaPorCategoria();
         bindCategoriaAgenda();

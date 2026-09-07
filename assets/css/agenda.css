@@ -54,6 +54,15 @@
     background: var(--agenda-bg);
 }
 
+/* .admin-breadcrumb (admin.css) ya trae su propio margin-bottom:16px;
+   dentro de este contenedor flex con gap:16px eso se sumaba al gap y
+   dejaba el doble de espacio entre el breadcrumb y el título — el único
+   salto de altura notorio al entrar a Agenda comparado con Categorías/
+   Comisiones/Documentos/Multimedia (que no usan flex+gap aquí). */
+.admin-page.page > .admin-breadcrumb {
+    margin-bottom: 0;
+}
+
 .panel,
 .agenda-toolbar,
 .calendar-panel {
@@ -156,7 +165,8 @@
 .table-action,
 .icon-btn,
 .view-switch__item,
-.modal__close {
+.modal__close,
+.agenda-clear-btn {
     min-height: 34px;
     height: 34px;
     display: inline-flex;
@@ -192,7 +202,8 @@
 .modal__close,
 .table-action,
 .icon-btn,
-.view-switch__item {
+.view-switch__item,
+.agenda-clear-btn {
     background: var(--agenda-white);
     border-color: var(--agenda-border-strong);
     color: var(--agenda-text-soft);
@@ -204,7 +215,8 @@
 .modal__close:hover,
 .table-action:hover,
 .icon-btn:hover,
-.view-switch__item:hover {
+.view-switch__item:hover,
+.agenda-clear-btn:hover {
     background: var(--agenda-secondary);
     border-color: var(--agenda-secondary);
     color: var(--agenda-white);

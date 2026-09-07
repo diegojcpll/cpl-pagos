@@ -507,6 +507,11 @@ $adminSidebar = __DIR__ . '/partials/admin_sidebar.php';
                                 </div>
                             </div>
 
+                            <button type="button" class="agenda-clear-btn" id="agendaClearFiltersBtn">
+                                <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                                <span>Limpiar</span>
+                            </button>
+
                         </div>
                     </div>
                 </section>
