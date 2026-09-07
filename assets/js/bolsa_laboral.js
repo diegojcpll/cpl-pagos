@@ -666,6 +666,19 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    // Los filtros de esta página (búsqueda, estado, tipo) viajan por GET y
+    // recalculan el listado + la paginación en el servidor, así que "Limpiar"
+    // simplemente recarga la página sin query string en vez de manipular el
+    // DOM (a diferencia de las páginas de mantenimiento, que filtran 100% en
+    // el cliente).
+    const btnLimpiarFiltrosBolsa = document.getElementById('btnLimpiarFiltrosBolsa');
+
+    if (btnLimpiarFiltrosBolsa) {
+        btnLimpiarFiltrosBolsa.addEventListener('click', function () {
+            window.location.href = window.location.pathname;
+        });
+    }
+
     document.querySelectorAll('.js-ver-oferta').forEach((boton) => {
         boton.addEventListener('click', function () {
             const oferta = parseJSON(this.getAttribute('data-oferta'));

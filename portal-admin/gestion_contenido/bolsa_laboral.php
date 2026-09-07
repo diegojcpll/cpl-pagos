@@ -463,6 +463,10 @@ $adminSidebar = dirname(__DIR__) . '/partials/admin_sidebar.php';
                         </select>
                     </div>
 
+                    <button type="button" class="bolsa-btn-secondary bolsa-btn-secondary--filter bolsa-clear-btn" id="btnLimpiarFiltrosBolsa">
+                        <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                        <span>Limpiar</span>
+                    </button>
                 </form>
 
                 <?php if ($busqueda !== '' || $filtroEstado !== '' || $filtroTipo !== ''): ?>

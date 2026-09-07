@@ -5,8 +5,19 @@
     padding-bottom: 32px;
 }
 
+/* .bolsa-page es flex column con gap:24px entre secciones, así que el
+   margin-bottom del breadcrumb (definido de forma centralizada en
+   admin.css) se suma a ese gap en vez de colapsar (los márgenes no
+   colapsan dentro de flex) — igual que en agenda.css. Se anula ese
+   margin y se compensa con margin-top en el header para que el
+   espacio breadcrumb→título quede en 16px, igual que en el resto de
+   páginas del panel (categorias, comisiones, documentos, etc.). */
+.bolsa-page > .admin-breadcrumb {
+    margin-bottom: 0;
+}
+
 .bolsa-page .page__header {
-    margin-top: -18px;
+    margin-top: -8px;
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
@@ -116,7 +127,7 @@
 
 .bolsa-filters {
     display: grid;
-    grid-template-columns: minmax(230px, 1fr) 180px 220px;
+    grid-template-columns: minmax(230px, 1fr) 180px 220px auto;
     gap: 12px;
     align-items: center;
     background: #ffffff;
@@ -295,6 +306,17 @@
     height: 44px;
     padding: 0 14px;
     flex-shrink: 0;
+}
+
+.bolsa-clear-btn {
+    border-radius: 8px;
+    white-space: nowrap;
+}
+
+.bolsa-clear-btn:hover {
+    background: #ffffff;
+    color: #C90000;
+    border-color: #C90000;
 }
 
 .bolsa-resultados-info {
@@ -1325,7 +1347,7 @@
     }
 
     .bolsa-filters {
-        grid-template-columns: minmax(230px, 1fr) 160px 220px;
+        grid-template-columns: minmax(230px, 1fr) 160px 220px auto;
     }
 }
 
