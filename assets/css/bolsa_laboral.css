@@ -48,6 +48,11 @@
     margin: 0 0 6px;
     font-size: 2rem;
     font-weight: 800;
+    /* Sin esto el h1 hereda el line-height "normal" de la tipografía
+       (Inter ≈ 1.5, ~48px de caja de línea), que empuja el texto ~5px
+       más abajo dentro del header frente a categorias/comisiones/etc.
+       (mantenimientos.css sí trae line-height:1.2 explícito). */
+    line-height: 1.2;
     color: #111827;
 }
 
