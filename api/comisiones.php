@@ -3,16 +3,55 @@
 // Acciones: listar | obtener | crear | editar | cambiar_estado | eliminar
 
 require_once __DIR__ . '/../core/db.php';
+require_once __DIR__ . '/auth.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
+/*
+ * Este endpoint no tenía absolutamente ninguna verificación de sesión
+ * ni de permisos — cualquiera que conociera la URL podía crear, editar,
+ * cambiar el estado o eliminar comisiones directamente por fetch(),
+ * sin pasar por la página ni tener sesión. El guard de la página
+ * (requirePermission('comisiones', 'view') en comisiones.php) solo
+ * protege la carga del HTML, no este endpoint AJAX. Mismo patrón ya
+ * corregido en api/banners_accesos.php.
+ */
+if (!isLoggedIn()) {
+    http_response_code(401);
+    echo json_encode(['ok' => false, 'msg' => 'Sesión no iniciada o expirada.']);
+    exit;
+}
+
+$action = $_REQUEST['action'] ?? '';
+
+if (in_array($action, ['listar', 'obtener'], true) && !hasPermission('comisiones', 'view')) {
+    http_response_code(403);
+    echo json_encode(['ok' => false, 'msg' => 'No tienes permiso para ver comisiones.']);
+    exit;
+}
+
+if ($action === 'crear' && !hasPermission('comisiones', 'create')) {
+    http_response_code(403);
+    echo json_encode(['ok' => false, 'msg' => 'No tienes permiso para crear comisiones.']);
+    exit;
+}
+
+if (in_array($action, ['editar', 'cambiar_estado'], true) && !hasPermission('comisiones', 'edit')) {
+    http_response_code(403);
+    echo json_encode(['ok' => false, 'msg' => 'No tienes permiso para editar comisiones.']);
+    exit;
+}
+
+if ($action === 'eliminar' && !hasPermission('comisiones', 'delete')) {
+    http_response_code(403);
+    echo json_encode(['ok' => false, 'msg' => 'No tienes permiso para eliminar comisiones.']);
+    exit;
+}
 
 // Crear carpeta si no existe
 if (!is_dir(DOCS_UPLOAD_DIR)) {
     mkdir(DOCS_UPLOAD_DIR, 0755, true);
 }
-$action = $_REQUEST['action'] ?? '';
-
 
 try {
     $pdo = DB::connect();
@@ -208,6 +247,7 @@ try {
 
 } catch (PDOException $e) {
     if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();
+    error_log('Error de base de datos en comisiones.php: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['ok' => false, 'msg' => 'Error BD: ' . $e->getMessage()]);
+    echo json_encode(['ok' => false, 'msg' => 'Ocurrió un error al procesar la comisión. Intenta nuevamente.']);
 }

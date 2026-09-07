@@ -4,6 +4,24 @@ Basada en [GUIA_DISENO_INTRANET.md](GUIA_DISENO_INTRANET.md). Revisión hecha po
 
 ---
 
+## M. `comisiones.php` (Contenido) — revisión adicional de bugs/seguridad (completado)
+
+La limpieza de estilos inline de esta página ya se había hecho en D-bis; esta pasada fue una revisión de bugs/seguridad más profunda contra `categorias.php`, sin tocar su arquitectura de modales `.com-modal-overlay`/`onclick` inline (consistente con sus hermanos reales de "Contenido", igual razonamiento que en Bolsa Laboral).
+
+**Seguridad (corregido):**
+- [x] **`api/comisiones.php` no tenía absolutamente ninguna verificación de sesión ni de permisos** — a diferencia de la página (`comisiones.php`, que sí exige `requirePermission('comisiones','view')` para cargar), el endpoint AJAX real que crea/edita/cambia estado/elimina comisiones no comprobaba nada. Cualquiera que conociera la URL, con o sin sesión, podía borrar o modificar comisiones directamente por `fetch()`. Mismo patrón crítico ya corregido antes en `api/banners_accesos.php`, `guardar_home_config.php` y `api/etiquetas.php`. Se agregó `isLoggedIn()` + `hasPermission('comisiones', 'view'/'create'/'edit'/'delete')` por acción. **Probado en vivo:** una petición `action=eliminar` sin cookie de sesión ahora responde 401 sin tocar la base de datos (antes habría borrado el registro).
+- [x] **XSS almacenado real vía el campo "Descripción general"**: `comisiones.js` insertaba `c.desc` (texto libre guardado en la BD) directo en el `innerHTML` de la tabla sin escapar — un `<img src=x onerror=...>` guardado como descripción de una comisión se habría ejecutado en el navegador de **cualquier otro admin** que abriera la lista. Se envolvió con la función de escape que el archivo ya usa en los demás campos (`_comEsc`). **Probado en vivo:** se creó una comisión de prueba con ese payload exacto — ya no se ejecuta, se muestra como texto literal.
+- [x] **XSS vía comilla simple sin escapar en un `onclick` inline**: la función de escape del archivo (`_comEsc`) no escapa comillas simples; el botón "Eliminar" del menú de tres puntos insertaba el título de la comisión directo dentro de un `onclick="comPedirEliminar(id,'TÍTULO')"` — un título con una comilla simple rompía el string de JavaScript y permitía inyectar código que se ejecutaba con el clic de cualquier admin. Se cambió para que `comPedirEliminar(id)` busque el título en memoria (mismo patrón que ya usa `comVerDetalle`) en vez de recibirlo como argumento del `onclick`. **Probado en vivo:** con un título con comilla simple y un payload de prueba, el modal de confirmación muestra el texto correcto sin ejecutar nada.
+- [x] **Mensaje de error crudo al cliente** (`'Error BD: ' . $e->getMessage()`) — mismo patrón de otros módulos, reemplazado por mensaje genérico + `error_log()`.
+
+**Bug de permisos (corregido):** `window._comPermisos.view` en la página tomaba el valor de `$canEditComision` (copy-paste) en vez de un permiso de "ver" real — un hipotético rol con permiso de ver pero no de editar habría perdido la opción "Ver detalle" del menú. Se agregó `$canViewComision = true` (ya se exige `requirePermission('comisiones','view')` para llegar a cargar la página) y se corrigió la referencia.
+
+**Sin tocar (evaluado, riesgo visual real):** `<main class="flex-1 p-8">` usa 32px de padding (Tailwind `p-8`); la clase estándar `.admin-page` de `admin.css` solo define 16px — cambiarla habría reducido el padding visible a la mitad. No es un bug, es solo una diferencia real de valor, así que se dejó tal cual.
+
+Verificado en vivo: carga normal de la página (5 comisiones reales), `php -l`/`node --check` sin errores, prueba de creación/eliminación con payloads maliciosos (título y descripción) limpiada al final sin dejar datos de prueba.
+
+---
+
 ## L. `bolsa_laboral.php` (Contenido) — bugs de seguridad y limpieza (completado)
 
 A diferencia de los módulos de "Gestión de colegiado", Bolsa Laboral es una lista de tarjetas (ofertas laborales con imagen, PDF y enlace externo) con filtros por `GET` y recarga de página — mismo patrón que sus hermanos reales de la sección "Contenido" (Comisiones, Documentos, Publicaciones, Mesa de partes, Tickets, Trámites, ya auditados en D-bis/D-ter/D-quater), no el de `categorias.php`. No se tocó su arquitectura de tarjetas/modales `.modal-overlay` porque es consistente con esos hermanos — convertirla a tabla+`.maintenance-modal` la desalinearía de su propia familia real.

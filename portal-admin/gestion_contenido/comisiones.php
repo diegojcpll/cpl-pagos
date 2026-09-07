@@ -8,6 +8,8 @@ require_once __DIR__ . '/../../includes/public/components/render-components.php'
 $currentSection = 'contenido';
 $currentSubsection = 'comisiones';
 
+// Llegar aquí ya exigió 'view' vía requirePermission() arriba.
+$canViewComision = true;
 $canCreateComision = hasPermission('comisiones', 'create');
 $canEditComision = hasPermission('comisiones', 'edit');
 $canDeleteComision = hasPermission('comisiones', 'delete');
@@ -421,7 +423,7 @@ $adminHead = __DIR__ . '/../partials/admin_head.php';
     <script src="<?php echo $basePath; ?>/assets/js/comisiones.js?v=<?php echo filemtime(__DIR__ . '/../../assets/js/comisiones.js'); ?>"></script>
     <script>
         window._comPermisos = {
-            view: <?php echo json_encode($canEditComision); ?>,
+            view: <?php echo json_encode($canViewComision); ?>,
             edit: <?php echo json_encode($canEditComision); ?>,
             create: <?php echo json_encode($canCreateComision); ?>,
             delete: <?php echo json_encode($canDeleteComision); ?>

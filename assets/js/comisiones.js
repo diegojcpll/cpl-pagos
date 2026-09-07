@@ -3,7 +3,7 @@
 const COM_API = '../../api/comisiones.php';
 
 /* ── Estado ─────────────────────────────────────── */
-let _comData = [];   // datos en memoria (reemplazar con fetch real)
+let _comData = [];   // datos en memoria, poblados desde la BD real por comCargarTabla()
 let _comNextId = 1;
 let _comDelId = null;
 let _comFiltroEstado = '';
@@ -336,7 +336,15 @@ async function comGuardar() {
 }
 
 /* ── Eliminar ───────────────────────────────────── */
-function comPedirEliminar(id, titulo) {
+function comPedirEliminar(id) {
+    // El título se busca en memoria (igual que comVerDetalle) en vez de
+    // pasarlo como argumento del onclick: _comEsc() no escapaba comillas
+    // simples, así que un título con una comilla dentro rompía el string
+    // de JavaScript del atributo onclick y permitía inyectar código
+    // arbitrario que se ejecutaba con el clic de cualquier admin.
+    const com = _comData.find(c => Number(c.id) === Number(id));
+    const titulo = (com && com.titulo) || '';
+
     _comDelId = id;
     const txt = document.getElementById('com-del-txt');
     if (txt) txt.textContent = `¿Eliminar la comisión "${titulo}"?`;
@@ -513,7 +521,7 @@ function comRenderTabla() {
 
         const numFunc = (c.funciones || []).length;
         const descCorta = c.desc
-            ? (c.desc.length > 70 ? c.desc.substring(0, 70) + '…' : c.desc)
+            ? _comEsc(c.desc.length > 70 ? c.desc.substring(0, 70) + '…' : c.desc)
             : '<span style="color:#d1d5db;font-style:italic">Sin descripción</span>';
         const hasAnyAction = _comHasPermission('view') || _comHasPermission('edit') || _comHasPermission('delete');
 
@@ -552,7 +560,7 @@ function comRenderTabla() {
                         <div class="com-dd-sep"></div>
                         ` : ''}
                         ${_comHasPermission('delete') ? `
-                        <div class="com-dd-item red" onclick="comPedirEliminar(${c.id},'${_comEsc(c.titulo)}')">
+                        <div class="com-dd-item red" onclick="comPedirEliminar(${c.id})">
                             <span>Eliminar</span>
                             <svg xmlns="http://www.w3.org/2000/svg" style="width:14px;height:14px" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                         </div>
