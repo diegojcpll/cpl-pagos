@@ -1267,10 +1267,16 @@ body {
    "altas" (agenda, listados largos) sí la muestran y quedan más
    angostas. Al navegar entre una y otra el layout se corre esos px de
    golpe, sensación de "salto" reportada entre Agenda/Bolsa
-   Laboral/Comisiones. scrollbar-gutter:stable reserva ese espacio
-   siempre, haya o no scroll, para que el ancho sea idéntico en
-   cualquier página del panel. */
+   Laboral/Comisiones.
+   `overflow-y: scroll` obliga a que la barra de scroll (o su espacio
+   reservado, en sistemas con scrollbar superpuesta) esté SIEMPRE
+   presente, haya o no contenido para scrollear, así el ancho es
+   idéntico en cualquier página del panel de forma determinística en
+   cualquier navegador. Se deja también `scrollbar-gutter: stable` como
+   refuerzo para navegadores que lo soportan (en pruebas, por sí solo
+   resultó inconsistente según el alto del contenido de cada página). */
 html {
+  overflow-y: scroll;
   scrollbar-gutter: stable;
 }
 
