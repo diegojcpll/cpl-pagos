@@ -2,17 +2,261 @@
 
 declare(strict_types=1);
 
-/**
- * Mantenimiento del módulo Colegiado.
- *
- * Tabla relacionada: REQUISITO
- * Responsable: Pendiente de asignación
- *
- * Operaciones previstas:
- * - Listar registros.
- * - Buscar y filtrar.
- * - Registrar.
- * - Editar.
- * - Activar o desactivar.
- */
+require_once __DIR__ . '/../../config/basePath.php';
+require_once __DIR__ . '/../../api/auth.php';
 
+date_default_timezone_set('America/Lima');
+
+requireLogin('/login_admin.php');
+
+$pageTitle = 'Gestión de requisitos';
+$currentSection = 'gestion_colegiado';
+$currentSubsection = 'requisitos';
+
+/*
+|--------------------------------------------------------------------------
+| Permisos temporales
+|--------------------------------------------------------------------------
+|
+| Más adelante se reemplazará por hasPermission(), igual que el resto
+| de mantenimientos de este módulo (ver categorias.php).
+*/
+
+$canCreateRequisito = true;
+
+$adminHead = __DIR__ . '/../partials/admin_head.php';
+$adminTopbar = __DIR__ . '/../partials/admin_topbar.php';
+$adminSidebar = __DIR__ . '/../partials/admin_sidebar.php';
+
+if (!is_file($adminHead) || !is_file($adminTopbar) || !is_file($adminSidebar)) {
+    exit('Faltan componentes administrativos.');
+}
+
+if (!function_exists('e')) {
+    function e(mixed $value): string
+    {
+        return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+    }
+}
+?>
+<?php require $adminHead; ?>
+
+<?php require $adminTopbar; ?>
+
+<div class="admin-layout" id="adminLayout">
+
+    <?php require $adminSidebar; ?>
+
+    <section class="admin-content">
+        <main class="admin-page page">
+
+            <nav class="admin-breadcrumb" aria-label="Ruta de navegación">
+                <a href="<?= e($basePath . '/portal-admin/dashboard.php'); ?>">Dashboard</a>
+                <span class="admin-breadcrumb__separator">&gt;</span>
+                <span>Colegiado</span>
+                <span class="admin-breadcrumb__separator">&gt;</span>
+                <span class="admin-breadcrumb__current" aria-current="page">Requisitos</span>
+            </nav>
+
+            <div class="maintenance-header">
+                <div class="maintenance-header__content">
+                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Gestión de requisitos</h1>
+                    <p>Administra los requisitos documentarios para la colegiatura y trámites del colegio.</p>
+                </div>
+
+                <?php if ($canCreateRequisito): ?>
+                <button type="button" class="maintenance-primary-button" id="btnNuevoRequisito">
+                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                    <span>Nuevo requisito</span>
+                </button>
+                <?php endif; ?>
+            </div>
+
+            <!-- Filtros -->
+            <section class="maintenance-filter-bar">
+                <div class="maintenance-search">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    <input type="search" id="buscarRequisito" placeholder="Buscar por nombre, app o abreviatura..." autocomplete="off">
+                </div>
+                <div class="maintenance-filter">
+                    <label for="filtrarEstadoRequisito">Estado</label>
+                    <select id="filtrarEstadoRequisito">
+                        <option value="">Todos los estados</option>
+                        <option value="1">Activo</option>
+                        <option value="0">Inactivo</option>
+                    </select>
+                </div>
+            </section>
+
+            <!-- Listado -->
+            <section class="maintenance-list-card">
+                <header class="maintenance-list-card__header">
+                    <div>
+                        <h2><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Requisitos registrados</h2>
+                        <p id="totalRequisitos">Consultando requisitos...</p>
+                    </div>
+                </header>
+
+                <div class="maintenance-table-wrapper">
+                    <table class="maintenance-data-table maintenance-data-table--requisitos">
+                        <thead>
+                            <tr>
+                                <th scope="col" class="column-id">ID</th>
+                                <th scope="col">Nombre web</th>
+                                <th scope="col">Nombre app</th>
+                                <th scope="col">Abreviatura</th>
+                                <th scope="col">Estado</th>
+                                <th scope="col" class="column-actions">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaRequisitosBody">
+                            <tr>
+                                <td colspan="6" class="maintenance-table-empty">
+                                    <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+                                    <span>Cargando requisitos...</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <footer class="maintenance-list-card__footer">
+                    <span id="resumenRequisitos" class="maintenance-list-summary">Cargando registros...</span>
+                    <div class="maintenance-pagination" id="paginacionRequisitos">
+                        <button type="button" class="maintenance-pagination__button" id="btnReqPrev">
+                            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                        </button>
+                        <span class="maintenance-pagination__info" id="infoPaginaReq">Página 1 de 1</span>
+                        <button type="button" class="maintenance-pagination__button" id="btnReqNext">
+                            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </footer>
+            </section>
+
+        </main>
+    </section>
+</div>
+
+<!-- Modal Formulario -->
+<div class="maintenance-modal" id="modalRequisito" role="dialog" aria-modal="true" aria-labelledby="tituloModalRequisito" hidden>
+    <div class="maintenance-modal__backdrop" data-close-modal="requisito"></div>
+    <div class="maintenance-modal__dialog">
+        <header class="maintenance-modal__header">
+            <div>
+                <h2 id="tituloModalRequisito">Nuevo requisito</h2>
+                <p>Ingresa la información del requisito documental.</p>
+            </div>
+            <button type="button" class="maintenance-modal__close" id="btnCerrarModalRequisito" aria-label="Cerrar formulario">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+        </header>
+
+        <form id="formRequisito" class="maintenance-form" novalidate>
+            <input type="hidden" id="modoFormularioRequisito" value="crear">
+            <input type="hidden" id="requisitoId" value="">
+
+            <div class="maintenance-modal__body">
+
+                <div id="mensajeFormularioRequisito" class="maintenance-form-message" role="alert" aria-live="assertive" hidden></div>
+
+                <div class="maintenance-form__group">
+                    <label for="requisitoNombreWeb">Nombre web (descripción completa) <span class="maintenance-form__required">*</span></label>
+                    <input type="text" id="requisitoNombreWeb" name="req_nombre_web" maxlength="255" placeholder="Ej: Título original y copia legalizada..." autocomplete="off" required>
+                    <small class="maintenance-form__error" id="errorRequisitoNombreWeb" aria-live="polite"></small>
+                </div>
+
+                <div class="maintenance-form__group">
+                    <label for="requisitoNombreApp">Nombre app (resumen corto)</label>
+                    <input type="text" id="requisitoNombreApp" name="req_nombre_app" maxlength="255" placeholder="Ej: Título Profesional" autocomplete="off">
+                </div>
+
+                <div class="maintenance-form__group">
+                    <label for="requisitoAbreviatura">Abreviatura / código <span class="maintenance-form__required">*</span></label>
+                    <input type="text" id="requisitoAbreviatura" name="req_abreviatura" maxlength="12" placeholder="Ej: TITULO-PROFE" autocomplete="off" required>
+                    <small class="maintenance-form__error" id="errorRequisitoAbreviatura" aria-live="polite"></small>
+                </div>
+
+            </div>
+
+            <footer class="maintenance-modal__footer">
+                <button type="button" class="maintenance-secondary-button" id="btnCancelarRequisito">Cancelar</button>
+                <button type="submit" class="maintenance-primary-button" id="btnGuardarRequisito">
+                    <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+                    <span id="textoBtnGuardarRequisito">Guardar requisito</span>
+                </button>
+            </footer>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Cambiar Estado -->
+<div class="maintenance-modal" id="modalEstadoRequisito" role="dialog" aria-modal="true" aria-labelledby="tituloModalEstadoRequisito" hidden>
+    <div class="maintenance-modal__backdrop" data-close-modal="estado-requisito"></div>
+    <div class="maintenance-modal__dialog maintenance-modal__dialog--confirmation">
+        <header class="maintenance-modal__header">
+            <h2 id="tituloModalEstadoRequisito">Cambiar estado</h2>
+            <button type="button" class="maintenance-modal__close" id="btnCerrarModalEstadoRequisito" aria-label="Cerrar confirmación">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+        </header>
+        <div class="maintenance-modal__body">
+            <div class="maintenance-confirmation-icon" id="iconoModalEstadoRequisito">
+                <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+            </div>
+            <div class="maintenance-confirmation-content">
+                <p class="maintenance-confirmation-message" id="descripcionModalEstadoRequisito">
+                    ¿Deseas cambiar el estado de este requisito?
+                </p>
+            </div>
+            <input type="hidden" id="requisitoEstadoId" value="">
+            <div class="maintenance-form-message" id="mensajeEstadoRequisito" role="alert" aria-live="assertive" hidden></div>
+        </div>
+        <footer class="maintenance-modal__footer">
+            <button type="button" class="maintenance-secondary-button" id="btnCancelarEstadoRequisito">Cancelar</button>
+            <button type="button" class="maintenance-primary-button" id="btnConfirmarEstadoRequisito">
+                <i class="fa-solid fa-power-off" aria-hidden="true"></i>
+                <span id="textoBtnConfirmarEstadoRequisito">Confirmar</span>
+            </button>
+        </footer>
+    </div>
+</div>
+
+<!-- Modal Eliminar -->
+<div class="maintenance-modal" id="modalEliminarRequisito" role="dialog" aria-modal="true" aria-labelledby="tituloModalEliminarRequisito" hidden>
+    <div class="maintenance-modal__backdrop" data-close-modal="eliminar-requisito"></div>
+    <div class="maintenance-modal__dialog maintenance-modal__dialog--confirmation">
+        <header class="maintenance-modal__header">
+            <h2 id="tituloModalEliminarRequisito">Eliminar requisito</h2>
+            <button type="button" class="maintenance-modal__close" id="btnCerrarModalEliminarRequisito" aria-label="Cerrar confirmación">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+        </header>
+        <div class="maintenance-modal__body">
+            <div class="maintenance-confirmation-icon maintenance-confirmation-icon--delete">
+                <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+            </div>
+            <div class="maintenance-confirmation-content">
+                <p class="maintenance-confirmation-message" id="descripcionModalEliminarRequisito">¿Deseas eliminar este requisito de la lista?</p>
+                <p class="maintenance-confirmation-help">La operación solo se realizará si no está asignado a ningún colegiado. Esta acción no se puede deshacer.</p>
+            </div>
+            <input type="hidden" id="requisitoEliminarId" value="">
+            <div class="maintenance-form-message" id="mensajeEliminarRequisito" role="alert" aria-live="assertive" hidden></div>
+        </div>
+        <footer class="maintenance-modal__footer">
+            <button type="button" class="maintenance-secondary-button" id="btnCancelarEliminarRequisito">Cancelar</button>
+            <button type="button" class="maintenance-primary-button maintenance-primary-button--delete" id="btnConfirmarEliminarRequisito">
+                <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                <span id="textoBtnConfirmarEliminarRequisito">Eliminar</span>
+            </button>
+        </footer>
+    </div>
+</div>
+
+<script>
+    window.basePath = <?= json_encode($basePath, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
+</script>
+<script src="<?= e($basePath); ?>/assets/js/admin-menu.js"></script>
+<script src="<?= e($basePath); ?>/assets/js/gestion_colegiado/requisitos.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/gestion_colegiado/requisitos.js'); ?>"></script>
+</body>
+</html>
