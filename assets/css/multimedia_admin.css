@@ -1,0 +1,564 @@
+/* multimedia_admin.css
+   Biblioteca multimedia (portal-admin/gestion_contenido/multimedia.php).
+   Header, breadcrumb, buscador+filtro, tarjeta de listado, paginación y
+   modales reutilizan el sistema maintenance-* de mantenimientos.css (mismo
+   pedido del docente: quedarse con categorias.php como plantilla base).
+   Esta hoja cubre solo lo específico de Multimedia: es una biblioteca de
+   solo lectura con dos vistas (lista/tarjetas), filtro por etiqueta y
+   selección múltiple — funcionalidad real sin equivalente en categorias.php. */
+
+/* ── Filtro por etiquetas ────────────────────────────────────── */
+.med-tag-filter {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+
+.med-tag-filter__label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #6b7280;
+    margin-right: 2px;
+}
+
+.med-tag-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1.5px solid transparent;
+    background: #e5e7eb;
+    color: #374151;
+    cursor: pointer;
+    transition: background-color .15s, color .15s, border-color .15s;
+}
+
+.med-tag-chip:hover {
+    background: #f3f4f6;
+    border-color: #c90000;
+    color: #c90000;
+}
+
+.med-tag-chip.is-active {
+    background: #c90000;
+    border-color: #c90000;
+    color: #fff;
+}
+
+/* ── Barra de herramientas (selección + vista), a la derecha del filtro ── */
+.med-toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+    flex-wrap: wrap;
+}
+
+.med-sel-count {
+    font-size: 12px;
+    font-weight: 600;
+    color: #0369a1;
+    background: #e0f2fe;
+    padding: 5px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.med-btn-sm {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 999px;
+    background: #fff;
+    color: #374151;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color .12s, border-color .12s, color .12s;
+}
+
+.med-btn-sm:hover {
+    background: #f3f4f6;
+}
+
+.med-btn-sm--danger {
+    border-color: #fca5a5;
+    color: #dc2626;
+}
+
+.med-btn-sm--danger:hover {
+    background: #fee2e2;
+}
+
+.med-view-toggle {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    padding: 3px;
+}
+
+.med-view-toggle__btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 7px;
+    border: none;
+    background: transparent;
+    color: #9ca3af;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color .15s, color .15s;
+}
+
+.med-view-toggle__btn:hover {
+    color: #6b7280;
+}
+
+.med-view-toggle__btn.is-active {
+    background: #fef2f2;
+    color: #c90000;
+}
+
+/* ── Vista lista ──────────────────────────────────────────────── */
+.med-list {
+    width: 100%;
+}
+
+.med-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 20px;
+    border-bottom: 1px solid #f3f4f6;
+    transition: background-color .1s;
+}
+
+.med-row:last-child {
+    border-bottom: none;
+}
+
+.med-row:hover {
+    background: #f9fafb;
+}
+
+.med-row.is-selected {
+    background: #eff6ff;
+}
+
+.med-row__chk {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    accent-color: #c90000;
+    cursor: pointer;
+}
+
+.med-row__thumb {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    background: #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.med-row__thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Si la imagen no carga (archivo movido/eliminado del disco), se oculta y
+   se muestra el ícono de reemplazo — sin manipular estilos inline desde JS. */
+.med-thumb-fallback {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    color: #9ca3af;
+}
+
+.med-row__thumb img.is-broken,
+.med-card__thumb img.is-broken,
+.med-detail-thumb img.is-broken {
+    display: none;
+}
+
+.med-row__thumb img.is-broken + .med-thumb-fallback,
+.med-card__thumb img.is-broken + .med-thumb-fallback,
+.med-detail-thumb img.is-broken + .med-thumb-fallback {
+    display: flex;
+}
+
+.med-row__info {
+    flex: 1;
+    min-width: 0;
+    cursor: pointer;
+}
+
+.med-row__name {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: #1f2937;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.med-row__meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 3px;
+}
+
+.med-row__date {
+    font-size: 12px;
+    color: #9ca3af;
+}
+
+.med-row__size {
+    flex-shrink: 0;
+    width: 72px;
+    text-align: right;
+    font-size: 13px;
+    color: #6b7280;
+    cursor: pointer;
+}
+
+.med-row__used {
+    flex-shrink: 0;
+    font-size: 11px;
+    font-weight: 500;
+    color: #6b7280;
+    background: #f3f4f6;
+    padding: 3px 9px;
+    border-radius: 6px;
+    white-space: nowrap;
+}
+
+.eti-tag-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #e0f2fe;
+    color: #0369a1;
+}
+
+/* ── Menú "···" por fila ─────────────────────────────────────── */
+.med-row__menu {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.med-row__menu-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    border: none;
+    background: #f3f4f6;
+    color: #6b7280;
+    font-size: 16px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color .12s;
+}
+
+.med-row__menu-btn:hover {
+    background: #e5e7eb;
+}
+
+.med-dropdown {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 4px);
+    min-width: 170px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .15);
+    padding: 6px;
+    z-index: 20;
+}
+
+.med-dropdown.is-open {
+    display: block;
+}
+
+.med-dropdown__item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 7px;
+    font-size: 13px;
+    color: #374151;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color .12s;
+}
+
+.med-dropdown__item:hover {
+    background: #f3f4f6;
+}
+
+.med-dropdown__item--danger {
+    color: #dc2626;
+}
+
+.med-dropdown__item--danger:hover {
+    background: #fee2e2;
+}
+
+.med-dropdown__sep {
+    height: 1px;
+    background: #f3f4f6;
+    margin: 4px 0;
+}
+
+/* ── Vista tarjetas ──────────────────────────────────────────── */
+.med-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 12px;
+    padding: 20px;
+}
+
+.med-card {
+    position: relative;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 12px;
+    background: #fff;
+    overflow: hidden;
+    transition: box-shadow .15s, border-color .15s, background-color .15s;
+}
+
+.med-card:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, .08);
+    border-color: #d1d5db;
+}
+
+.med-card.is-selected {
+    border-color: #c90000;
+    box-shadow: 0 0 0 3px rgba(201, 0, 0, .15);
+    background-color: #fef2f2;
+}
+
+.med-card__thumb {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f1f5f9;
+    position: relative;
+    overflow: hidden;
+}
+
+.med-card__thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.med-card__chk {
+    position: absolute;
+    top: .6rem;
+    left: .6rem;
+    width: 1.1rem;
+    height: 1.1rem;
+    accent-color: #c90000;
+    border-radius: .4rem;
+    background: rgba(255, 255, 255, .92);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .08);
+    cursor: pointer;
+}
+
+.med-card__body {
+    padding: 10px;
+    cursor: pointer;
+}
+
+.med-card__name {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 500;
+    color: #1f2937;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.med-card__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 5px;
+}
+
+.med-card__size {
+    font-size: 11px;
+    color: #9ca3af;
+}
+
+.med-card__type {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: #6b7280;
+    background: #f3f4f6;
+    padding: 2px 7px;
+    border-radius: 999px;
+}
+
+/* ── Modal de detalle ────────────────────────────────────────── */
+.med-detail-thumb {
+    width: 100%;
+    height: 240px;
+    border-radius: 12px;
+    background: #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.med-detail-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.med-detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.med-detail-field p:first-child {
+    margin: 0 0 2px;
+    font-size: 11px;
+    color: #9ca3af;
+}
+
+.med-detail-field p:last-child {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 500;
+    color: #374151;
+}
+
+.med-detail-label {
+    margin: 0 0 8px;
+    font-size: 11px;
+    color: #9ca3af;
+}
+
+.med-detail-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.med-detail-pubs {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.med-detail-pubs a {
+    font-size: 12px;
+    color: #0088ff;
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.med-detail-pubs a:hover {
+    text-decoration: underline;
+}
+
+.med-detail-empty {
+    font-size: 12px;
+    color: #9ca3af;
+    font-style: italic;
+}
+
+.med-detail-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 8px 12px;
+}
+
+.med-detail-link span {
+    flex: 1;
+    min-width: 0;
+    font-size: 12px;
+    color: #6b7280;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.med-detail-link button {
+    flex-shrink: 0;
+    background: none;
+    border: none;
+    color: #0088ff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+}
+
+.med-detail-link button:hover {
+    color: #1a54c0;
+}
+
+/* ── Responsive ──────────────────────────────────────────────── */
+@media (max-width: 768px) {
+    .med-row__used,
+    .med-row__size {
+        display: none;
+    }
+
+    .med-toolbar-actions {
+        margin-left: 0;
+        width: 100%;
+    }
+
+    .med-detail-grid {
+        grid-template-columns: 1fr;
+    }
+}

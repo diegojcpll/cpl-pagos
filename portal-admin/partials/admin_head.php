@@ -119,6 +119,13 @@ $cssSectionMap = [
     'documentos' =>
     ['/assets/css/documentos.css', '/assets/css/gestion_colegiado/mantenimientos.css'],
 
+    // Multimedia (biblioteca de solo lectura) también reutiliza el sistema
+    // maintenance-* — su CSS/JS vivían enteros dentro del .php; ahora
+    // multimedia_admin.css queda solo con lo específico de esta página
+    // (vista lista/tarjetas, chips de etiqueta, selección múltiple).
+    'multimedia' =>
+    ['/assets/css/multimedia_admin.css', '/assets/css/gestion_colegiado/mantenimientos.css'],
+
     'publicaciones' =>
     '/assets/css/public.css',
 

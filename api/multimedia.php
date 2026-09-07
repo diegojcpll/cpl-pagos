@@ -34,6 +34,18 @@ try {
         exit;
     }
 
+    if ($action === 'subir' && !hasPermission('multimedia', 'create')) {
+        http_response_code(403);
+        echo json_encode(['ok' => false, 'msg' => 'No tienes permisos para subir archivos multimedia']);
+        exit;
+    }
+
+    if (in_array($action, ['vincular', 'desvincular'], true) && !hasPermission('multimedia', 'edit')) {
+        http_response_code(403);
+        echo json_encode(['ok' => false, 'msg' => 'No tienes permisos para editar multimedia']);
+        exit;
+    }
+
     switch ($action) {
 
         // ── listar ────────────────────────────────────────
@@ -160,7 +172,42 @@ try {
                 'pdf'=>'doc','doc'=>'doc','docx'=>'doc','xls'=>'doc','xlsx'=>'doc',
                 'mp3'=>'aud','wav'=>'aud','ogg'=>'aud',
             ];
-            $tipo = $tipoMap[$ext] ?? 'other';
+
+            // Solo se acepta subir extensiones ya reconocidas (imagen, video,
+            // documento o audio). Antes, cualquier extensión no listada caía
+            // en el tipo "other" y el archivo se guardaba igual, sin ninguna
+            // restricción: cualquiera con sesión activa podía subir un .php,
+            // .phtml, .exe, .htaccess, etc. directamente a uploads/multimedia/
+            // — un archivo ejecutable ahí es una vía directa de RCE. Ahora se
+            // rechaza cualquier extensión fuera de la lista blanca.
+            if (!isset($tipoMap[$ext])) {
+                echo json_encode(['ok' => false, 'msg' => 'Tipo de archivo no permitido. Solo se aceptan imágenes, videos, documentos (PDF/Word/Excel) o audio.']);
+                break;
+            }
+            $tipo = $tipoMap[$ext];
+
+            // Defensa adicional: el MIME real del archivo (detectado por el
+            // servidor, no por el nombre) debe corresponder a la categoría
+            // de la extensión — evita que un archivo renombrado con doble
+            // extensión (ej. "foto.jpg" que en realidad es un script) pase
+            // la validación solo por el nombre.
+            $mimePrefijosPermitidos = [
+                'img' => ['image/'],
+                'vid' => ['video/'],
+                'aud' => ['audio/'],
+                'doc' => ['application/pdf', 'application/msword', 'application/vnd.', 'text/plain'],
+            ];
+            $mimeValido = false;
+            foreach ($mimePrefijosPermitidos[$tipo] as $prefijo) {
+                if (str_starts_with((string) $mime, $prefijo)) {
+                    $mimeValido = true;
+                    break;
+                }
+            }
+            if (!$mimeValido) {
+                echo json_encode(['ok' => false, 'msg' => 'El contenido del archivo no coincide con su extensión.']);
+                break;
+            }
 
             $nombreLimpio  = preg_replace('/[^a-zA-Z0-9_-]/', '_', pathinfo($file['name'], PATHINFO_FILENAME));
             $nombreArchivo = date('Ymd_His') . '_' . $nombreLimpio . '.' . $ext;
@@ -299,5 +346,6 @@ try {
 } catch (PDOException $e) {
     if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();
     http_response_code(500);
-    echo json_encode(['ok' => false, 'msg' => 'Error BD: ' . $e->getMessage()]);
+    error_log('api/multimedia.php: ' . $e->getMessage());
+    echo json_encode(['ok' => false, 'msg' => 'Ocurrió un error al procesar la solicitud.']);
 }
