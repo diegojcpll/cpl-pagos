@@ -109,8 +109,12 @@ $cssSectionMap = [
     'comisiones' =>
     ['/assets/css/comisiones.css', '/assets/css/comisiones_admin.css'],
 
+    // Documentos ahora reutiliza el sistema de tabla/paginación/modales
+    // "maintenance-*" (mismo pedido del docente: quedarse con categorias.php
+    // como plantilla base) — documentos.css queda solo con lo específico
+    // de esta página (zona de subida de PDF, chips de categoría, etc.).
     'documentos' =>
-    '/assets/css/documentos.css',
+    ['/assets/css/documentos.css', '/assets/css/gestion_colegiado/mantenimientos.css'],
 
     'publicaciones' =>
     '/assets/css/public.css',

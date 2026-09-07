@@ -1,10 +1,15 @@
 <?php
+
+declare(strict_types=1);
+
 require_once __DIR__ . '/../../config/basePath.php';
 require_once __DIR__ . '/../../api/auth.php';
+
 requireLogin('/login_admin.php');
+
+$pageTitle = 'Documentos institucionales';
 $currentSection = 'contenido';
 $currentSubsection = 'documentos';
-require_once __DIR__ . '/../../includes/public/components/render-components.php';
 
 // Permisos
 $canViewDocumento = hasPermission('documentos', 'view');
@@ -13,402 +18,337 @@ $canEditDocumento = hasPermission('documentos', 'edit');
 $canDeleteDocumento = hasPermission('documentos', 'delete');
 $canDownloadDocumento = hasPermission('documentos', 'download');
 
-$pageTitle = 'Documentos Institucionales';
 $adminHead = __DIR__ . '/../partials/admin_head.php';
+$adminTopbar = __DIR__ . '/../partials/admin_topbar.php';
+$adminSidebar = __DIR__ . '/../partials/admin_sidebar.php';
 
+if (!is_file($adminHead) || !is_file($adminTopbar) || !is_file($adminSidebar)) {
+    exit('Faltan componentes administrativos.');
+}
+
+if (!function_exists('e')) {
+    function e(mixed $value): string
+    {
+        return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+    }
+}
 ?>
+<?php require $adminHead; ?>
 
-<!DOCTYPE html>
-<html lang="es">
+<?php require $adminTopbar; ?>
 
-<?php require_once $adminHead; ?>
+<div class="admin-layout" id="adminLayout">
 
-<body class="bg-gray-50 min-h-screen">
-    <?php require_once __DIR__ . '/../partials/admin_topbar.php'; ?>
-    <div class="admin-layout" id="adminLayout">
-        <?php require_once __DIR__ . '/../partials/admin_sidebar.php'; ?>
-        <section class="admin-content">
+    <?php require $adminSidebar; ?>
 
-            <main class="flex-1 p-8">
+    <section class="admin-content">
+        <main class="admin-page page">
 
-                <!-- Breadcrumb -->
-                <nav class="admin-breadcrumb" aria-label="Breadcrumb">
-                    <a href="<?php echo BASE_PATH; ?>/portal-admin/dashboard.php">Dashboard</a>
-                    <span class="admin-breadcrumb__separator">&gt;</span>
-                    <span>Contenido</span>
-                    <span class="admin-breadcrumb__separator">&gt;</span>
-                    <span class="admin-breadcrumb__current">Documentos</span>
-                </nav>
+            <nav class="admin-breadcrumb" aria-label="Ruta de navegación">
+                <a href="<?= e($basePath . '/portal-admin/dashboard.php'); ?>">Dashboard</a>
+                <span class="admin-breadcrumb__separator">&gt;</span>
+                <span>Contenido</span>
+                <span class="admin-breadcrumb__separator">&gt;</span>
+                <span class="admin-breadcrumb__current" aria-current="page">Documentos</span>
+            </nav>
 
-                <div class="flex items-start justify-between mb-6">
+            <div class="maintenance-header">
+                <div class="maintenance-header__content">
+                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Documentos institucionales</h1>
+                    <p>Administra los documentos oficiales del portal: estatutos, reglamentos, actas y formatos descargables.</p>
+                </div>
+
+                <?php if ($canCreateDocumento): ?>
+                <button type="button" class="maintenance-primary-button" id="btnNuevoDocumento">
+                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                    <span>Nuevo documento</span>
+                </button>
+                <?php endif; ?>
+            </div>
+
+            <!-- Filtros -->
+            <section class="maintenance-filter-bar" aria-label="Búsqueda y filtros de documentos">
+                <div class="maintenance-search">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    <input type="search" id="buscarDocumento" placeholder="Buscar por nombre..." autocomplete="off" aria-label="Buscar documentos">
+                </div>
+
+                <div class="maintenance-filter">
+                    <label for="filtrarCategoriaDocumento">Categoría</label>
+                    <select id="filtrarCategoriaDocumento" name="filtrarCategoriaDocumento">
+                        <option value="">Todas las categorías</option>
+                        <option value="Normativa">Normativa</option>
+                        <option value="Actas">Actas</option>
+                        <option value="Formatos">Formatos</option>
+                        <option value="Memorias">Memorias</option>
+                        <option value="Convenios">Convenios</option>
+                        <option value="Estatutos">Estatutos</option>
+                        <option value="Sesion">Sesión</option>
+                        <option value="Tribunal">Tribunal</option>
+                        <option value="Otros">Otros</option>
+                    </select>
+                </div>
+
+                <div class="maintenance-filter">
+                    <label for="filtrarEstadoDocumento">Estado</label>
+                    <select id="filtrarEstadoDocumento" name="filtrarEstadoDocumento">
+                        <option value="">Todos los estados</option>
+                        <option value="publicado">Publicado</option>
+                        <option value="borrador">Borrador</option>
+                    </select>
+                </div>
+            </section>
+
+            <!-- Listado -->
+            <section class="maintenance-list-card">
+                <header class="maintenance-list-card__header">
+
                     <div>
-                        <h1 class="flex items-center gap-2 text-[32px] font-bold text-gray-900">
-                            <i class="fa-solid <?php echo htmlspecialchars($moduleIcon, ENT_QUOTES, 'UTF-8'); ?> text-[#c90000] text-[24px]" aria-hidden="true"></i>
-                            Documentos institucionales
-                        </h1>
-                        <p class="text-sm text-gray-500 mt-1">Gestiona los documentos oficiales del portal: estatutos,
-                            reglamentos, actas y formatos descargables.</p>
+                        <h2><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Documentos registrados</h2>
+                        <p id="totalDocumentos">Consultando documentos...</p>
                     </div>
-                    <div class="shrink-0">
-                        <?php if ($canCreateDocumento): ?>
-                            <?php renderBotonPrincipal([
-                                'id'             => 'btnNuevoDocumento',
-                                'tag'            => 'button',
-                                'type'           => 'button',
-                                'onclick'        => 'abrirModal()',
-                                'icon'           => $basePath . '/assets/img/plus_app.svg',
-                                'slot'           => 'Nuevo documento',
-                                'bgColor'        => '#C90000',
-                                'textColor'      => '#FFFFFF',
-                                'borderColor'    => '#C90000',
-                                'hoverBgColor'   => '#FFFFFF',
-                                'hoverTextColor' => '#C90000',
-                                'iconColor'      => '#FFFFFF',
-                                'iconHoverColor' => '#C90000',
-                                'extraClass'     => 'rounded-[8px] doc-btn-nuevo-44',
-                            ]); ?>
-                        <?php endif; ?>
+
+                    <div class="maintenance-list-controls">
+
+                        <div
+                            class="maintenance-pagination"
+                            id="paginacionDocumentosSuperior"
+                            aria-label="Paginación superior de documentos">
+                        </div>
+
+                        <div class="maintenance-page-size">
+                            <label for="registrosPorPaginaDocumentos">Mostrar</label>
+                            <select id="registrosPorPaginaDocumentos" name="registrosPorPaginaDocumentos">
+                                <option value="todos">Todos</option>
+                                <option value="5">5</option>
+                                <option value="10">10</option>
+                                <option value="15">15</option>
+                            </select>
+                            <span class="maintenance-page-size__suffix">por página</span>
+                        </div>
+
                     </div>
+
+                </header>
+
+                <div class="maintenance-table-wrapper">
+                    <table class="maintenance-data-table maintenance-data-table--documentos">
+                        <thead>
+                            <tr>
+                                <th scope="col">Documento</th>
+                                <th scope="col">Categoría</th>
+                                <th scope="col">Páginas</th>
+                                <th scope="col">Descargas</th>
+                                <th scope="col">Estado</th>
+                                <th scope="col" class="column-actions">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaDocumentosBody">
+                            <tr>
+                                <td colspan="6" class="maintenance-table-empty">
+                                    <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+                                    <span>Cargando documentos...</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
 
-                <!-- ===== CHIPS DE CATEGORÍA ===== -->
-                <div class="bg-white rounded-xl border border-gray-200 shadow-sm px-4 py-3 mb-4">
-                    <div class="flex items-center gap-2 flex-wrap">
+                <footer class="maintenance-list-card__footer">
 
-                        <!-- Todas -->
-                        <button class="cat-chip active" onclick="filtrarCategoria(this, '')" data-cat="">
-                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16m-7 6h7"/>
-                            </svg>
-                            Todas
-                        </button>
+                    <span id="resumenDocumentos" class="maintenance-list-summary">Cargando registros...</span>
 
-                        <!-- Normativa -->
-                        <button class="cat-chip" onclick="filtrarCategoria(this, 'Normativa')" data-cat="Normativa">
-                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
-                            </svg>
-                            Normativa
-                        </button>
+                    <div class="maintenance-list-controls maintenance-list-controls--bottom">
 
-                        <!-- Actas -->
-                        <button class="cat-chip" onclick="filtrarCategoria(this, 'Actas')" data-cat="Actas">
-                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
-                            </svg>
-                            Actas
-                        </button>
+                        <div class="maintenance-page-size">
+                            <label for="registrosPorPaginaDocumentosInferior">Mostrar</label>
+                            <select id="registrosPorPaginaDocumentosInferior" name="registrosPorPaginaDocumentosInferior">
+                                <option value="todos">Todos</option>
+                                <option value="5">5</option>
+                                <option value="10">10</option>
+                                <option value="15">15</option>
+                            </select>
+                            <span class="maintenance-page-size__suffix">por página</span>
+                        </div>
 
-                        <!-- Formatos -->
-                        <button class="cat-chip" onclick="filtrarCategoria(this, 'Formatos')" data-cat="Formatos">
-                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"/>
-                            </svg>
-                            Formatos
-                        </button>
-
-                        <!-- Memorias -->
-                        <button class="cat-chip" onclick="filtrarCategoria(this, 'Memorias')" data-cat="Memorias">
-                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
-                            </svg>
-                            Memorias
-                        </button>
-
-                        <!-- Convenios -->
-                        <button class="cat-chip" onclick="filtrarCategoria(this, 'Convenios')" data-cat="Convenios">
-                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
-                            </svg>
-                            Convenios
-                        </button>
-
-                        <!-- Estatutos — ícono de balanza/justicia -->
-                        <button class="cat-chip cat-chip--estatutos" onclick="filtrarCategoria(this, 'Estatutos')" data-cat="Estatutos">
-                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 6l9-3 9 3M3 6v12l9 3m-9-15l9 3m9-3v12l-9 3m9-15l-9 3M12 9v12"/>
-                            </svg>
-                            Estatutos
-                        </button>
-
-                        <!-- Sesión — ícono de personas/reunión -->
-                        <button class="cat-chip cat-chip--sesion" onclick="filtrarCategoria(this, 'Sesion')" data-cat="Sesion">
-                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10a3 3 0 11-6 0 3 3 0 016 0zM2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                            </svg>
-                            Sesión
-                        </button>
-
-                        <!-- Tribunal — ícono de tribunal/justicia -->
-                        <button class="cat-chip cat-chip--tribunal" onclick="filtrarCategoria(this, 'Tribunal')" data-cat="Tribunal">
-                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-5 0h5"/>
-                            </svg>
-                            Tribunal
-                        </button>
+                        <div
+                            class="maintenance-pagination"
+                            id="paginacionDocumentosInferior"
+                            aria-label="Paginación inferior de documentos">
+                        </div>
 
                     </div>
-                </div>
 
-                <!-- ===== TABLA DOCUMENTOS ===== -->
-                <div class="bg-white rounded-xl border border-gray-200 shadow-sm">
-                    <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100 gap-3">
-                        <div>
-                            <h3 class="font-semibold text-gray-800 text-sm">Documentos</h3>
-                            <p class="text-xs text-gray-400">Todos los documentos del repositorio</p>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <div class="doc-search-wrap">
-                                <input type="text" id="doc-search" oninput="buscarDocumentos()"
-                                    placeholder="Buscar documento..." class="doc-search-input"/>
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
-                                    stroke="currentColor" stroke-width="2">
-                                    <circle cx="11" cy="11" r="8"/>
-                                    <path stroke-linecap="round" d="M21 21l-4.35-4.35"/>
-                                </svg>
-                            </div>
-                            <button id="btn-orden" onclick="toggleOrden()" class="doc-orden-btn">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
-                                    stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h18M7 12h10M11 20h2"/>
-                                </svg>
-                                <span id="orden-label">A–Z</span>
-                            </button>
-                        </div>
-                    </div>
+                </footer>
+            </section>
 
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-sm" id="docs-table">
-                            <thead>
-                                <tr class="border-b border-gray-100">
-                                    <th class="text-left px-5 py-3 text-gray-500 font-medium text-xs">Documento</th>
-                                    <th class="text-center px-3 py-3 text-gray-500 font-medium text-xs">Categoría</th>
-                                    <th class="text-center px-3 py-3 text-gray-500 font-medium text-xs">Páginas</th>
-                                    <th class="text-center px-3 py-3 text-gray-500 font-medium text-xs">Descargas</th>
-                                    <th class="text-center px-3 py-3 text-gray-500 font-medium text-xs">Estado</th>
-                                    <th class="px-3 py-3"></th>
-                                </tr>
-                            </thead>
-                            <tbody id="docs-tbody">
-                                <tr>
-                                    <td colspan="6" class="doc-table-loading">Cargando...</td>
-                                </tr>
-                            </tbody>
-                        </table>
+        </main>
+    </section>
+</div>
 
-                        <div id="docs-empty" class="hidden py-14 text-center text-gray-400">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 mx-auto mb-3 text-gray-200"
-                                fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                            </svg>
-                            <p class="text-sm font-medium">Sin resultados</p>
-                            <p class="text-xs mt-1">Intenta con otra búsqueda o categoría</p>
-                        </div>
-                    </div>
-                </div>
-
-            </main>
-        </section>
-    </div>
-
-
-    <!-- ===== MODAL: Crear / Editar Documento ===== -->
-    <div id="modal-doc" class="doc-modal-overlay" onclick="cerrarModalFuera(event)">
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-y-auto doc-modal-box" id="modal-doc-box">
-
-            <button onclick="cerrarModal()"
-                class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 z-10 doc-icon-btn-reset">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
-                    stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-                </svg>
+<!-- Modal Crear / Editar -->
+<div class="maintenance-modal" id="modalDocumento" role="dialog" aria-modal="true" aria-labelledby="tituloModalDocumento" hidden>
+    <div class="maintenance-modal__backdrop" data-close-modal="documento"></div>
+    <div class="maintenance-modal__dialog">
+        <header class="maintenance-modal__header">
+            <div>
+                <h2 id="tituloModalDocumento">Nuevo documento</h2>
+                <p id="descripcionModalDocumento">Agrega un nuevo documento al repositorio institucional.</p>
+            </div>
+            <button type="button" class="maintenance-modal__close" id="btnCerrarModalDocumento" aria-label="Cerrar formulario" title="Cerrar">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
             </button>
+        </header>
 
-            <div class="px-6 pt-6 pb-4 border-b border-gray-100">
-                <h2 class="text-lg font-bold text-gray-900" id="modal-doc-titulo">Crear documento</h2>
-                <p class="text-sm text-gray-400 mt-0.5" id="modal-doc-subtitulo">Agrega un nuevo documento al
-                    repositorio institucional</p>
-            </div>
+        <form id="formDocumento" class="maintenance-form" novalidate>
+            <input type="hidden" id="modoFormularioDocumento" value="crear">
+            <input type="hidden" id="documentoId" value="">
 
-            <div class="px-6 py-5 space-y-4">
+            <div class="maintenance-modal__body">
 
-                <div>
-                    <label class="doc-label">Nombre del documento</label>
-                    <?php renderInputPrincipal([
-                        'type'        => 'text',
-                        'name'        => 'nombre_documento',
-                        'id'          => 'modal-nombre-doc',
-                        'placeholder' => 'Ej: Estatuto del CPL',
-                        'textColor'   => '#374151',
-                    ]); ?>
+                <div id="mensajeFormularioDocumento" class="maintenance-form-message" role="alert" aria-live="assertive" hidden></div>
+
+                <div class="maintenance-form__group">
+                    <label for="documentoNombre">Nombre del documento <span class="maintenance-form__required">*</span></label>
+                    <input type="text" id="documentoNombre" name="di_nombre" maxlength="255" placeholder="Ej: Estatuto del CPL" autocomplete="off" required>
+                    <small class="maintenance-form__error" id="errorDocumentoNombre" aria-live="polite"></small>
                 </div>
 
-                <div>
-                    <label class="doc-label">Descripción</label>
-                    <?php renderInputPrincipal([
-                        'tag'         => 'textarea',
-                        'name'        => 'descripcion_documento',
-                        'id'          => 'modal-desc-doc',
-                        'placeholder' => 'Breve descripción del documento',
-                        'textColor'   => '#374151',
-                        'attributes'  => ['rows' => '3'],
-                    ]); ?>
+                <div class="maintenance-form__group">
+                    <label for="documentoDescripcion">Descripción</label>
+                    <textarea id="documentoDescripcion" name="di_descripcion" rows="3" maxlength="500" placeholder="Breve descripción del documento"></textarea>
                 </div>
 
-                <div class="grid grid-cols-2 gap-4">
-                    <div>
-                        <label class="doc-label">Categoría</label>
-                        <?php renderSelectPrincipal([
-                            'id'         => 'modal-cat-doc',
-                            'name'       => 'categoria_documento',
-                            'selected'   => 'Normativa',
-                            'options'    => [
-                                'Normativa' => 'Normativa',
-                                'Actas'     => 'Actas',
-                                'Formatos'  => 'Formatos',
-                                'Memorias'  => 'Memorias',
-                                'Convenios' => 'Convenios',
-                                'Estatutos' => 'Estatutos',
-                                'Sesion'    => 'Sesión',
-                                'Tribunal'  => 'Tribunal',
-                                'Otros'     => 'Otros',
-                            ],
-                            'textColor'  => '#374151',
-                            'extraClass' => 'w-full',
-                        ]); ?>
-                    </div>
-                    <div>
-                        <label class="doc-label">Orden de visualización</label>
-                        <?php renderInputPrincipal([
-                            'type'       => 'number',
-                            'name'       => 'orden_documento',
-                            'id'         => 'modal-orden-doc',
-                            'inputValue' => '1',
-                            'textColor'  => '#374151',
-                            'attributes' => ['min' => '1'],
-                        ]); ?>
-                    </div>
+                <div class="maintenance-form__group">
+                    <label for="documentoCategoria">Categoría <span class="maintenance-form__required">*</span></label>
+                    <select id="documentoCategoria" name="di_categoria" required>
+                        <option value="Normativa">Normativa</option>
+                        <option value="Actas">Actas</option>
+                        <option value="Formatos">Formatos</option>
+                        <option value="Memorias">Memorias</option>
+                        <option value="Convenios">Convenios</option>
+                        <option value="Estatutos">Estatutos</option>
+                        <option value="Sesion">Sesión</option>
+                        <option value="Tribunal">Tribunal</option>
+                        <option value="Otros">Otros</option>
+                    </select>
                 </div>
 
-                <!-- Zona upload -->
-                <div id="modal-upload-section">
-                    <label class="doc-label">Archivo PDF</label>
-                    <div class="upload-zone-doc" onclick="document.getElementById('pdf-input').click()">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-9 h-9 text-blue-300" fill="none"
-                            viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.3">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>
-                        </svg>
-                        <p class="text-sm font-medium text-blue-500">Seleccionar o arrastrar archivo PDF</p>
-                        <p class="text-xs text-gray-400">PDF · máx. 50 MB</p>
-                        <input type="file" id="pdf-input" accept=".pdf" class="hidden"
-                            onclick="event.stopPropagation()"/>
-                    </div>
-                </div>
-
-                <div class="space-y-3 pt-1">
-                    <div class="flex items-center justify-between gap-4">
-                        <div>
-                            <p class="text-sm font-medium text-gray-700">Publicar documento</p>
-                            <p class="text-xs text-gray-400">Debe estar activo para mostrarse en el portal publico.</p>
+                <div class="maintenance-form__group" id="grupoArchivoDocumento">
+                    <label for="documentoArchivo">Archivo PDF <span class="maintenance-form__required">*</span></label>
+                    <div class="doc-upload-zone" id="documentoDropZone">
+                        <input type="file" id="documentoArchivo" name="pdf" accept=".pdf" hidden>
+                        <div class="doc-upload-zone__preview" id="documentoArchivoPreview">
+                            <i class="fa-regular fa-file-pdf" aria-hidden="true"></i>
+                            <p><span>Selecciona</span> o arrastra tu archivo PDF</p>
+                            <small>PDF · máx. 50 MB</small>
                         </div>
-                        <input type="checkbox" id="modal-doc-publicar" checked class="sr-only toggle-input" />
-                        <label for="modal-doc-publicar"
-                            class="toggle-label relative w-10 h-5 bg-gray-300 rounded-full transition-colors duration-200 shrink-0 cursor-pointer">
-                            <span class="toggle-dot absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform duration-200"></span>
-                        </label>
                     </div>
+                    <small class="maintenance-form__error" id="errorDocumentoArchivo" aria-live="polite"></small>
+                </div>
 
-                    <div class="flex items-center justify-between gap-4">
-                        <div>
-                            <p class="text-sm font-medium text-gray-700">Permitir descarga</p>
-                            <p class="text-xs text-gray-400">Muestra el boton de descarga junto al PDF.</p>
-                        </div>
-                        <input type="checkbox" id="modal-doc-descarga" checked class="sr-only toggle-input" />
-                        <label for="modal-doc-descarga"
-                            class="toggle-label relative w-10 h-5 bg-gray-300 rounded-full transition-colors duration-200 shrink-0 cursor-pointer">
-                            <span class="toggle-dot absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform duration-200"></span>
-                        </label>
+                <div class="maintenance-form__group">
+                    <div class="maintenance-form__checkbox">
+                        <input type="checkbox" id="documentoPublicar" checked>
+                        <label for="documentoPublicar">Publicar documento (visible en el portal público)</label>
                     </div>
                 </div>
-            </div>
 
-            <!-- Footer -->
-            <div class="px-6 pb-6 flex justify-end gap-3 pt-2">
-                <?php renderBotonSecundario([
-                    'id'             => 'btnCancelarDocumento',
-                    'tag'            => 'button',
-                    'type'           => 'button',
-                    'slot'           => 'X Cancelar',
-                    'onclick'        => 'cerrarModal()',
-                    'bgColor'        => '#858585',
-                    'textColor'      => '#FFFFFF',
-                    'borderColor'    => '#858585',
-                    'hoverBgColor'   => '#FFFFFF',
-                    'hoverTextColor' => '#858585',
-                    'extraClass'     => 'h-[42px] px-5 rounded-[8px] text-[14px] font-semibold justify-center',
-                ]); ?>
-                <?php renderBotonSecundario([
-                    'id'             => 'modal-doc-btn-guardar',
-                    'tag'            => 'button',
-                    'type'           => 'button',
-                    'slot'           => '✓ Aceptar',
-                    'onclick'        => 'guardarDocumento()',
-                    'bgColor'        => '#C90000',
-                    'textColor'      => '#FFFFFF',
-                    'borderColor'    => '#C90000',
-                    'hoverBgColor'   => '#FFFFFF',
-                    'hoverTextColor' => '#C90000',
-                    'extraClass'     => 'h-[42px] px-[18px] rounded-[8px] text-[14px] font-semibold justify-center',
-                ]); ?>
-            </div>
-        </div>
-    </div>
-
-    <!-- MODAL ELIMINAR DOCUMENTO -->
-    <div id="modal-eliminar-doc" class="modal-overlay hidden fixed inset-0 bg-black/40 z-[999] flex items-center justify-center p-4" onclick="if(event.target===this)docCerrarEliminar()">
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 p-6 relative">
-            <div class="flex items-center gap-3 mb-4">
-                <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center shrink-0">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-red-500" fill="none"
-                        viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round"
-                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                    </svg>
+                <div class="maintenance-form__group">
+                    <div class="maintenance-form__checkbox">
+                        <input type="checkbox" id="documentoPermitirDescarga" checked>
+                        <label for="documentoPermitirDescarga">Permitir descarga del archivo</label>
+                    </div>
                 </div>
-                <div>
-                    <h3 class="font-bold text-gray-900">Eliminar documento</h3>
-                    <p class="text-sm text-gray-500">¿Estás seguro?</p>
-                </div>
+
             </div>
-            <p class="text-sm text-gray-500 mb-5">Esta acción eliminará permanentemente el documento y su archivo adjunto.</p>
-            <div class="flex justify-end gap-3">
-                <button onclick="docCerrarEliminar()"
-                    class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors">
-                    Cancelar
+
+            <footer class="maintenance-modal__footer">
+                <button type="button" class="maintenance-secondary-button" id="btnCancelarDocumento">Cancelar</button>
+                <button type="submit" class="maintenance-primary-button" id="btnGuardarDocumento">
+                    <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+                    <span id="textoBtnGuardarDocumento">Guardar documento</span>
                 </button>
-                <button id="btn-confirmar-eliminar-doc"
-                    class="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 transition-colors">
-                    Eliminar
-                </button>
-            </div>
-        </div>
+            </footer>
+        </form>
     </div>
+</div>
 
-    <script src="<?php echo BASE_PATH; ?>/assets/js/admin-menu.js"></script>
+<!-- Modal Cambiar Estado -->
+<div class="maintenance-modal" id="modalEstadoDocumento" role="dialog" aria-modal="true" aria-labelledby="tituloModalEstadoDocumento" hidden>
+    <div class="maintenance-modal__backdrop" data-close-modal="estado-documento"></div>
+    <div class="maintenance-modal__dialog maintenance-modal__dialog--confirmation">
+        <header class="maintenance-modal__header">
+            <h2 id="tituloModalEstadoDocumento">Cambiar estado</h2>
+            <button type="button" class="maintenance-modal__close" id="btnCerrarModalEstadoDocumento" aria-label="Cerrar confirmación">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+        </header>
+        <div class="maintenance-modal__body">
+            <div class="maintenance-confirmation-icon" id="iconoModalEstadoDocumento">
+                <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+            </div>
+            <div class="maintenance-confirmation-content">
+                <p class="maintenance-confirmation-message" id="descripcionModalEstadoDocumento">
+                    ¿Deseas cambiar el estado de este documento?
+                </p>
+            </div>
+            <input type="hidden" id="documentoEstadoId" value="">
+            <div class="maintenance-form-message" id="mensajeEstadoDocumento" role="alert" aria-live="assertive" hidden></div>
+        </div>
+        <footer class="maintenance-modal__footer">
+            <button type="button" class="maintenance-secondary-button" id="btnCancelarEstadoDocumento">Cancelar</button>
+            <button type="button" class="maintenance-primary-button" id="btnConfirmarEstadoDocumento">
+                <i class="fa-solid fa-power-off" aria-hidden="true"></i>
+                <span id="textoBtnConfirmarEstadoDocumento">Confirmar</span>
+            </button>
+        </footer>
+    </div>
+</div>
 
-    <script>
-        // Permisos para documentos
-        const PERMISOS_DOCUMENTOS = {
-            view: <?php echo json_encode($canViewDocumento); ?>,
-            create: <?php echo json_encode($canCreateDocumento); ?>,
-            edit: <?php echo json_encode($canEditDocumento); ?>,
-            delete: <?php echo json_encode($canDeleteDocumento); ?>,
-            download: <?php echo json_encode($canDownloadDocumento); ?>
-        };
-    </script>
-    
-    <script src="<?php echo BASE_PATH; ?>/assets/js/documentos.js?v=<?php echo filemtime(__DIR__ . '/../../assets/js/documentos.js'); ?>"></script>
+<!-- Modal Eliminar -->
+<div class="maintenance-modal" id="modalEliminarDocumento" role="dialog" aria-modal="true" aria-labelledby="tituloModalEliminarDocumento" hidden>
+    <div class="maintenance-modal__backdrop" data-close-modal="eliminar-documento"></div>
+    <div class="maintenance-modal__dialog maintenance-modal__dialog--confirmation">
+        <header class="maintenance-modal__header">
+            <h2 id="tituloModalEliminarDocumento">Eliminar documento</h2>
+            <button type="button" class="maintenance-modal__close" id="btnCerrarModalEliminarDocumento" aria-label="Cerrar confirmación">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+        </header>
+        <div class="maintenance-modal__body">
+            <div class="maintenance-confirmation-icon maintenance-confirmation-icon--delete">
+                <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+            </div>
+            <div class="maintenance-confirmation-content">
+                <p class="maintenance-confirmation-message" id="descripcionModalEliminarDocumento">¿Deseas eliminar este documento?</p>
+                <p class="maintenance-confirmation-help">Esta acción eliminará también el archivo PDF y no se puede deshacer.</p>
+            </div>
+            <input type="hidden" id="documentoEliminarId" value="">
+            <div class="maintenance-form-message" id="mensajeEliminarDocumento" role="alert" aria-live="assertive" hidden></div>
+        </div>
+        <footer class="maintenance-modal__footer">
+            <button type="button" class="maintenance-secondary-button" id="btnCancelarEliminarDocumento">Cancelar</button>
+            <button type="button" class="maintenance-primary-button maintenance-primary-button--delete" id="btnConfirmarEliminarDocumento">
+                <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                <span id="textoBtnConfirmarEliminarDocumento">Eliminar</span>
+            </button>
+        </footer>
+    </div>
+</div>
+
+<script>
+    window.basePath = <?= json_encode($basePath, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
+    window.__PERMISOS_DOCUMENTOS = {
+        view: <?= json_encode($canViewDocumento); ?>,
+        create: <?= json_encode($canCreateDocumento); ?>,
+        edit: <?= json_encode($canEditDocumento); ?>,
+        delete: <?= json_encode($canDeleteDocumento); ?>,
+        download: <?= json_encode($canDownloadDocumento); ?>
+    };
+</script>
+<script src="<?= e($basePath); ?>/assets/js/admin-menu.js"></script>
+<script src="<?= e($basePath); ?>/assets/js/documentos.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/documentos.js'); ?>"></script>
 
 </body>
 </html>

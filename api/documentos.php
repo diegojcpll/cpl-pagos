@@ -5,6 +5,15 @@
 require_once __DIR__ . '/../core/db.php';
 require_once __DIR__ . '/auth.php';
 
+// Única fuente de verdad de categorías válidas — el <select> del
+// formulario ya restringe esto en el cliente, pero nada impedía antes
+// que una petición directa a la API guardara cualquier texto arbitrario
+// en di_categoria.
+const CATEGORIAS_VALIDAS = [
+    'Normativa', 'Actas', 'Formatos', 'Memorias',
+    'Convenios', 'Estatutos', 'Sesion', 'Tribunal', 'Otros',
+];
+
 header('Content-Type: application/json; charset=utf-8');
 
 /*
@@ -166,6 +175,11 @@ try {
                 break;
             }
 
+            if (!in_array($categoria, CATEGORIAS_VALIDAS, true)) {
+                echo json_encode(['ok' => false, 'msg' => 'Categoría no válida.']);
+                break;
+            }
+
             // Verificar que se subió un PDF
             if (!isset($_FILES['pdf']) || $_FILES['pdf']['error'] === UPLOAD_ERR_NO_FILE) {
                 echo json_encode(['ok' => false, 'msg' => 'Debe adjuntar un archivo PDF']);
@@ -256,7 +270,6 @@ try {
             $nombre    = trim($input['di_nombre']         ?? '');
             $desc      = trim($input['di_descripcion']    ?? '');
             $categoria = trim($input['di_categoria']      ?? 'Otros');
-            $orden     = (int)($input['di_orden'] ?? 1);
             $estado    = !empty($input['di_publicar']) ? 'publicado' : 'borrador';
             $descarga  = !empty($input['di_permitir_descarga']) ? 1 : 0;
 
@@ -265,12 +278,32 @@ try {
                 break;
             }
 
+            if (!in_array($categoria, CATEGORIAS_VALIDAS, true)) {
+                echo json_encode(['ok' => false, 'msg' => 'Categoría no válida.']);
+                break;
+            }
+
+            // Confirmar que el documento exista antes de actualizar — si ya
+            // fue borrado por otra persona, el UPDATE no debe reportar éxito.
+            $stmtExiste = $pdo->prepare('SELECT di_id FROM documento_institucional WHERE di_id = ? LIMIT 1');
+            $stmtExiste->execute([$id]);
+
+            if (!$stmtExiste->fetch(PDO::FETCH_ASSOC)) {
+                http_response_code(404);
+                echo json_encode(['ok' => false, 'msg' => 'El documento no fue encontrado.']);
+                break;
+            }
+
+            // di_orden no se toca aquí a propósito: el formulario ya no lo
+            // pide (se simplificó siguiendo la plantilla de categorias.php),
+            // así que reescribirlo con un valor por defecto en cada edición
+            // habría descolocado el orden manual ya guardado.
             $pdo->prepare('
                 UPDATE documento_institucional
                 SET di_nombre = ?, di_descripcion = ?, di_categoria = ?,
-                    di_orden  = ?, di_estado = ?, di_permitir_descarga = ?
+                    di_estado = ?, di_permitir_descarga = ?
                 WHERE di_id = ?
-            ')->execute([$nombre, $desc, $categoria, $orden, $estado, $descarga, $id]);
+            ')->execute([$nombre, $desc, $categoria, $estado, $descarga, $id]);
 
             echo json_encode(['ok' => true, 'msg' => 'Documento actualizado']);
             break;
@@ -285,7 +318,14 @@ try {
             $stmt = $pdo->prepare('SELECT di_estado FROM documento_institucional WHERE di_id = ?');
             $stmt->execute([$id]);
             $actual = $stmt->fetchColumn();
-            $nuevo  = $actual === 'publicado' ? 'borrador' : 'publicado';
+
+            if ($actual === false) {
+                http_response_code(404);
+                echo json_encode(['ok' => false, 'msg' => 'El documento no fue encontrado.']);
+                break;
+            }
+
+            $nuevo = $actual === 'publicado' ? 'borrador' : 'publicado';
 
             $pdo->prepare('UPDATE documento_institucional SET di_estado = ? WHERE di_id = ?')->execute([$nuevo, $id]);
             echo json_encode(['ok' => true, 'estado' => $nuevo]);
@@ -312,7 +352,24 @@ try {
             // Recuperar ruta del archivo antes de borrar el registro
             $stmt = $pdo->prepare('SELECT di_ruta_pdf FROM documento_institucional WHERE di_id = ?');
             $stmt->execute([$id]);
-            $ruta = $stmt->fetchColumn();
+            $fila = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            if (!$fila) {
+                http_response_code(404);
+                echo json_encode(['ok' => false, 'msg' => 'El documento no fue encontrado.']);
+                break;
+            }
+
+            $ruta = $fila['di_ruta_pdf'];
+
+            $stmtEliminar = $pdo->prepare('DELETE FROM documento_institucional WHERE di_id = ?');
+            $stmtEliminar->execute([$id]);
+
+            if ($stmtEliminar->rowCount() !== 1) {
+                http_response_code(409);
+                echo json_encode(['ok' => false, 'msg' => 'El documento ya no existe; puede que haya sido eliminado por otra persona.']);
+                break;
+            }
 
             if ($ruta) {
                 $rutaFisica = str_replace(DOCS_UPLOAD_URL, DOCS_UPLOAD_DIR, $ruta);
@@ -321,7 +378,6 @@ try {
                 }
             }
 
-            $pdo->prepare('DELETE FROM documento_institucional WHERE di_id = ?')->execute([$id]);
             echo json_encode(['ok' => true, 'msg' => 'Documento eliminado']);
             break;
 

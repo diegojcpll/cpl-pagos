@@ -4,6 +4,27 @@ Basada en [GUIA_DISENO_INTRANET.md](GUIA_DISENO_INTRANET.md). Revisión hecha po
 
 ---
 
+## O. `documentos.php` — conversión estructural completa a la arquitectura de `categorias.php` (completado)
+
+A diferencia de la revisión de la sección N (solo bugs/seguridad), esta pasada convierte `documentos.php` a la **misma arquitectura exacta** de `categorias.php` — instrucción explícita del usuario: "siempre se va a hacer como categorias.php ya que es nuestra plantilla base". Bolsa Laboral y Comisiones se dejaron tal cual (su tabla/tarjetas son legítimamente distintas y comparten familia con sus hermanos reales de Contenido) — este cambio es específico de Documentos.
+
+**Qué cambió:**
+- `documentos.php` reescrito por completo: header (`.maintenance-header`), barra de filtros (`.maintenance-filter-bar` con búsqueda + 2 `<select>`: Categoría y Estado, reemplazando la fila de 9 chips de categoría), listado (`.maintenance-list-card` con paginación numerada arriba y abajo + selector "Mostrar X por página", igual que Categorías), tabla (`.maintenance-data-table--documentos`, con su propio ancho de columnas registrado en `mantenimientos.css`), y 3 modales `.maintenance-modal` (crear/editar, cambiar estado, eliminar) en vez de `.doc-modal-overlay`.
+- `documentos.js` reescrito por completo con el mismo motor de paginación ya usado en `centros_estudio.js`/`requisitos.js`, delegación de clics vía `data-action`/`data-id` (en vez de `onclick="..."` inline con strings interpolados — cierra de raíz la misma clase de XSS que se encontró y corrigió en `comisiones.js`), y `escaparHtml()` que sí escapa comillas simples (copiado de `categorias.js`, más estricto que el `_docEsc`/`_comEsc` usado en otros módulos de Contenido).
+- Acciones por fila: de un menú "···" desplegable con 5 opciones se pasó a 4 íconos en línea (`.row-actions-button`) — Editar, Descargar (si tiene permiso y archivo), Cambiar estado, Eliminar — mismo patrón visual que Categorías. Se dejó fuera "Copiar enlace" (era la opción menos usada) para no saturar la fila; confirmar con el usuario si se necesita de vuelta.
+- `documentos.css` reducido a solo lo específico de esta página (colores de categoría, chips de estado, zona de subida de PDF con drag-and-drop real) — todo lo demás (botones, selects, dropdown, chips de filtro, modal) se eliminó por quedar reemplazado por las clases `maintenance-*` compartidas.
+- `$cssSectionMap['documentos']` en `admin_head.php` ahora carga `mantenimientos.css` además de `documentos.css` (mismo patrón ya usado por `comisiones`/`ambientes` para reutilizar 2 hojas de estilo).
+
+**Mejoras de calidad aplicadas de paso en `api/documentos.php` (mismo rigor que el resto de módulos esta sesión):**
+- [x] Lista blanca de categorías válidas ahora también se valida en el servidor (`crear` y `editar`) — antes solo la restringía el `<select>` del cliente; una petición directa a la API podía guardar cualquier texto en `di_categoria`.
+- [x] `editar`: se agregó verificación de existencia antes del `UPDATE` (mismo patrón que otros módulos) y se dejó de sobrescribir `di_orden` a un valor por defecto en cada edición (el nuevo formulario, como el de Categorías, no pide ese campo — antes lo reseteaba a 1 sin querer en cada guardado).
+- [x] `cambiar_estado`: ahora responde 404 si el documento no existe, en vez de "éxito" silencioso sobre 0 filas.
+- [x] `eliminar`: se agregó verificación de `rowCount()` tras el `DELETE` (mismo patrón ya aplicado en `centros_estudio.php`/`requisitos.php`/`formaciones_profesionales.php`) para no reportar "eliminado" si otra persona ya lo había borrado.
+
+Verificado en vivo con datos reales (2 documentos existentes intactos): creación de un documento de prueba con arrastrar-y-soltar de un PDF real, edición, cambio de estado, eliminación completa (registro + archivo físico) sin dejar rastro; filtros por categoría y por estado; cambio de tamaño de página sincronizado entre ambos selectores; `php -l`/`node --check` sin errores; grep confirmando que ninguna clase CSS eliminada de `documentos.css` era usada por otra página.
+
+---
+
 ## N. `documentos.php` (Contenido) — revisión adicional de bugs/seguridad (completado)
 
 Mismo alcance que la sección M (Comisiones): revisión de bugs/seguridad contra `categorias.php`, sin migrar su arquitectura de tarjetas/tabla propia (`documentos.css`) al `.maintenance-data-table` de `mantenimientos.css` — pertenece a la familia real de "Contenido" (mismo criterio ya aplicado a Bolsa Laboral y Comisiones).

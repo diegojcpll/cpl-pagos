@@ -1,773 +1,1064 @@
-/* ============== DOCUMENTOS INSTITUCIONALES — documentos.js ============================== */
-/*
- * Ruta absoluta (sin basePath): solo "funcionaba" en este equipo porque
- * existe un symlink local (htdocs/api -> htdocs/CPL/api) que nadie
- * documentó. En cualquier otra máquina o despliegue donde el sitio no
- * viva en la raíz del dominio, esta ruta da 404 y la página completa
- * deja de cargar documentos. Se usa window.basePath, igual que el
- * resto del panel.
- */
-const DOC_API = `${window.basePath}/api/documentos.php`;
+'use strict';
 
-let ordenAscendente = true;
-let categoriaActiva = '';
-let _docsData = [];
+/*
+|--------------------------------------------------------------------------
+| Documentos institucionales — reescrito para usar la misma arquitectura
+| AJAX/maintenance-* que categorias.php (plantilla base del proyecto):
+| fetch() con acciones listar/crear/editar/cambiar_estado/eliminar,
+| paginación numerada con elipsis, acciones en línea (sin menú "···"),
+| y modales .maintenance-modal en vez de .doc-modal-overlay.
+|--------------------------------------------------------------------------
+*/
+
+const API_URL = `${window.basePath}/api/documentos.php`;
+
+let listadoDocumentos = [];
+let filtradosDocumentos = [];
+let paginaActualDoc = 1;
+let registrosPorPaginaDoc = 'todos';
 let _selectedPdfFile = null;
 
-/* ======= INIT ============================== */
-document.addEventListener('DOMContentLoaded', function () {
+/*
+|--------------------------------------------------------------------------
+| Elementos de la interfaz
+|--------------------------------------------------------------------------
+*/
 
-    document.addEventListener('change', function (e) {
-        if (e.target.classList.contains('toggle-input')) {
-            const lbl = e.target.nextElementSibling;
-            if (lbl) lbl.style.backgroundColor = e.target.checked ? '#C90000' : '#d1d5db';
-        }
-    });
-    document.querySelectorAll('.toggle-input:checked').forEach(inp => {
-        const lbl = inp.nextElementSibling;
-        if (lbl) lbl.style.backgroundColor = '#C90000';
-    });
+const tablaDocumentosBody = document.getElementById('tablaDocumentosBody');
+const totalDocumentos = document.getElementById('totalDocumentos');
+const resumenDocumentos = document.getElementById('resumenDocumentos');
+const buscarDocumentoInput = document.getElementById('buscarDocumento');
+const filtrarCategoriaDocumentoSelect = document.getElementById('filtrarCategoriaDocumento');
+const filtrarEstadoDocumentoSelect = document.getElementById('filtrarEstadoDocumento');
 
-    document.addEventListener('click', function (e) {
-        if (!e.target.closest('.doc-dropdown') && !e.target.closest('.doc-dots-btn')) {
-            cerrarDocDropdowns();
-        }
-    });
+const registrosPorPaginaDocumentosSelect = document.getElementById('registrosPorPaginaDocumentos');
+const registrosPorPaginaDocumentosInferiorSelect = document.getElementById('registrosPorPaginaDocumentosInferior');
 
-    _bindPdfInput();
+const modalDocumento = document.getElementById('modalDocumento');
+const formDocumento = document.getElementById('formDocumento');
+const modoFormularioDocumento = document.getElementById('modoFormularioDocumento');
+const documentoId = document.getElementById('documentoId');
+const documentoNombre = document.getElementById('documentoNombre');
+const documentoDescripcion = document.getElementById('documentoDescripcion');
+const documentoCategoria = document.getElementById('documentoCategoria');
+const grupoArchivoDocumento = document.getElementById('grupoArchivoDocumento');
+const documentoArchivo = document.getElementById('documentoArchivo');
+const documentoDropZone = document.getElementById('documentoDropZone');
+const documentoArchivoPreview = document.getElementById('documentoArchivoPreview');
+const documentoPublicar = document.getElementById('documentoPublicar');
+const documentoPermitirDescarga = document.getElementById('documentoPermitirDescarga');
+const tituloModalDocumento = document.getElementById('tituloModalDocumento');
+const descripcionModalDocumento = document.getElementById('descripcionModalDocumento');
+const textoBtnGuardarDocumento = document.getElementById('textoBtnGuardarDocumento');
+const btnGuardarDocumento = document.getElementById('btnGuardarDocumento');
+const mensajeFormularioDocumento = document.getElementById('mensajeFormularioDocumento');
+const errorDocumentoNombre = document.getElementById('errorDocumentoNombre');
+const errorDocumentoArchivo = document.getElementById('errorDocumentoArchivo');
 
-    _bindDragDrop();
+let elementoConFocoAntesDelModal = null;
 
-    docCargarTabla();
-});
+const modalEstadoDocumento = document.getElementById('modalEstadoDocumento');
+const documentoEstadoId = document.getElementById('documentoEstadoId');
+const descripcionModalEstadoDocumento = document.getElementById('descripcionModalEstadoDocumento');
+const mensajeEstadoDocumento = document.getElementById('mensajeEstadoDocumento');
+const btnConfirmarEstadoDocumento = document.getElementById('btnConfirmarEstadoDocumento');
+const textoBtnConfirmarEstadoDocumento = document.getElementById('textoBtnConfirmarEstadoDocumento');
 
-/* =======ESCAPE HTML =================================== */
-function _docEsc(s) {
-    return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const modalEliminarDocumento = document.getElementById('modalEliminarDocumento');
+const documentoEliminarId = document.getElementById('documentoEliminarId');
+const descripcionModalEliminarDocumento = document.getElementById('descripcionModalEliminarDocumento');
+const mensajeEliminarDocumento = document.getElementById('mensajeEliminarDocumento');
+const btnConfirmarEliminarDocumento = document.getElementById('btnConfirmarEliminarDocumento');
+const textoBtnConfirmarEliminarDocumento = document.getElementById('textoBtnConfirmarEliminarDocumento');
+
+const PERMISOS_DOCUMENTOS = window.__PERMISOS_DOCUMENTOS || {};
+
+/*
+|--------------------------------------------------------------------------
+| Inicialización
+|--------------------------------------------------------------------------
+*/
+
+iniciarDocumentos();
+
+async function iniciarDocumentos() {
+    configurarEventos();
+    await cargarListado();
 }
 
-function _bindPdfInput() {
-    const pdfInput = document.getElementById('pdf-input');
-    if (!pdfInput) return;
-
-    pdfInput.addEventListener('change', _onPdfFileChange);
-    pdfInput.addEventListener('click', e => e.stopPropagation());
-}
-
-function _onPdfFileChange() {
-    const zone = document.querySelector('.upload-zone-doc');
-    if (!zone) return;
-    if (this.files && this.files[0]) {
-        const f = this.files[0];
-
-        _selectedPdfFile = f;
-
-        const kb = f.size > 1024 * 1024
-            ? (f.size / (1024 * 1024)).toFixed(1) + ' MB'
-            : Math.round(f.size / 1024) + ' KB';
-
-        zone.innerHTML = `
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-9 h-9 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.3">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-            </svg>
-            <p class="text-sm font-medium text-gray-700">${_docEsc(f.name)}</p>
-            <p class="text-xs text-gray-400">${kb} · PDF listo para subir</p>
-            <p class="text-xs text-green-500 font-medium mt-1">&#10003; Archivo listo</p>
-            <input type="file" id="pdf-input" accept=".pdf" class="hidden" />`;
-
-        const newInput = document.getElementById('pdf-input');
-        if (newInput) {
-            newInput.addEventListener('change', _onPdfFileChange);
-            newInput.addEventListener('click', e => e.stopPropagation());
-        }
-    }
-}
-
-function _bindDragDrop() {
-    const zone = document.querySelector('.upload-zone-doc');
-    const pdfInput = document.getElementById('pdf-input');
-    if (!zone || !pdfInput) return;
-
-    zone.addEventListener('dragover', e => {
-        e.preventDefault();
-        zone.style.borderColor = '#0088ff';
-        zone.style.background = '#f0f7ff';
+function configurarEventos() {
+    buscarDocumentoInput?.addEventListener('input', () => {
+        paginaActualDoc = 1;
+        filtrarTabla();
     });
-    zone.addEventListener('dragleave', () => {
-        zone.style.borderColor = '';
-        zone.style.background = '';
+
+    filtrarCategoriaDocumentoSelect?.addEventListener('change', () => {
+        paginaActualDoc = 1;
+        filtrarTabla();
     });
-    zone.addEventListener('drop', e => {
-        e.preventDefault();
-        zone.style.borderColor = '';
-        zone.style.background = '';
-        const file = e.dataTransfer.files[0];
-        if (file && file.type === 'application/pdf') {
-            _selectedPdfFile = file;
-            _onPdfFileChange.call({ files: [file] });
-        } else if (file) {
-            _docToast('Solo se aceptan archivos PDF', false);
+
+    filtrarEstadoDocumentoSelect?.addEventListener('change', () => {
+        paginaActualDoc = 1;
+        filtrarTabla();
+    });
+
+    registrosPorPaginaDocumentosSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaDoc);
+    registrosPorPaginaDocumentosInferiorSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaDoc);
+
+    document.getElementById('btnNuevoDocumento')?.addEventListener('click', abrirModalCrear);
+    document.getElementById('btnCerrarModalDocumento')?.addEventListener('click', cerrarModalFormulario);
+    document.getElementById('btnCancelarDocumento')?.addEventListener('click', cerrarModalFormulario);
+    modalDocumento?.addEventListener('click', (evento) => {
+        if (evento.target.closest('[data-close-modal="documento"]')) {
+            cerrarModalFormulario();
         }
     });
+
+    documentoNombre?.addEventListener('input', () => {
+        documentoNombre.classList.remove('is-invalid');
+        if (errorDocumentoNombre) errorDocumentoNombre.textContent = '';
+    });
+
+    formDocumento?.addEventListener('submit', guardarDocumento);
+
+    _configurarSubidaPdf();
+
+    document.getElementById('btnCerrarModalEstadoDocumento')?.addEventListener('click', cerrarModalEstado);
+    document.getElementById('btnCancelarEstadoDocumento')?.addEventListener('click', cerrarModalEstado);
+    modalEstadoDocumento?.addEventListener('click', (evento) => {
+        if (evento.target.closest('[data-close-modal="estado-documento"]')) {
+            cerrarModalEstado();
+        }
+    });
+    btnConfirmarEstadoDocumento?.addEventListener('click', ejecutarCambioEstado);
+
+    document.getElementById('btnCerrarModalEliminarDocumento')?.addEventListener('click', cerrarModalEliminar);
+    document.getElementById('btnCancelarEliminarDocumento')?.addEventListener('click', cerrarModalEliminar);
+    modalEliminarDocumento?.addEventListener('click', (evento) => {
+        if (evento.target.closest('[data-close-modal="eliminar-documento"]')) {
+            cerrarModalEliminar();
+        }
+    });
+    btnConfirmarEliminarDocumento?.addEventListener('click', ejecutarEliminacion);
+
+    document.addEventListener('click', controlarClickDocumentoGeneral);
+
+    document.addEventListener('keydown', (evento) => {
+        if (evento.key !== 'Escape') return;
+
+        if (modalEliminarDocumento && !modalEliminarDocumento.hidden) {
+            cerrarModalEliminar();
+            return;
+        }
+
+        if (modalEstadoDocumento && !modalEstadoDocumento.hidden) {
+            cerrarModalEstado();
+            return;
+        }
+
+        if (modalDocumento && !modalDocumento.hidden) {
+            cerrarModalFormulario();
+        }
+    });
 }
 
-/* ========CARGAR TABLA DESDE API====================================== */
-async function docCargarTabla() {
-    const tbody = document.getElementById('docs-tbody');
-    if (!tbody) return;
+function normalizarTexto(valor) {
+    return String(valor ?? '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim();
+}
 
-    tbody.innerHTML = `<tr><td colspan="6" style="padding:40px;text-align:center;color:#9ca3af;font-size:13px">Cargando...</td></tr>`;
+function escaparHtml(valor) {
+    return String(valor ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+}
+
+/*
+|--------------------------------------------------------------------------
+| Consultar documentos
+|--------------------------------------------------------------------------
+*/
+
+async function cargarListado() {
+    mostrarEstadoCarga();
 
     try {
-        const params = new URLSearchParams({ action: 'listar' });
-        if (categoriaActiva) params.set('categoria', categoriaActiva);
+        const respuesta = await fetch(`${API_URL}?action=listar`, {
+            headers: { Accept: 'application/json' },
+            credentials: 'same-origin'
+        });
 
-        const res = await fetch(DOC_API + '?' + params.toString());
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const json = await res.json();
-        if (!json.ok) throw new Error(json.msg || 'Error al cargar');
+        const resultado = await respuesta.json();
 
-        _docsData = json.data || [];
+        if (!respuesta.ok || !resultado.ok) {
+            throw new Error(resultado.msg || 'No se pudieron cargar los documentos.');
+        }
 
-        _alertarCategoriasInvalidas(_docsData);
-
-        docRenderTabla(_docsData);
-
-    } catch (e) {
-        tbody.innerHTML = `<tr><td colspan="6" style="padding:40px;text-align:center;color:#ef4444;font-size:13px">Error al conectar con la API: ${_docEsc(e.message)}</td></tr>`;
-        console.error('docCargarTabla:', e);
+        listadoDocumentos = Array.isArray(resultado.data) ? resultado.data : [];
+        filtrarTabla();
+    } catch (error) {
+        console.error('Error al cargar documentos:', error);
+        mostrarEstadoError(error.message || 'No se pudieron cargar los documentos.');
     }
 }
 
-/* ── Categorías válidas (únicas fuente de verdad en el frontend) ── */
-// const CATEGORIAS_VALIDAS = ['Normativa','Actas','Formatos','Memorias','Convenios','Estatutos','Sesion','Otros'];
-const CATEGORIAS_VALIDAS = ['Normativa', 'Actas', 'Formatos', 'Memorias', 'Convenios', 'Estatutos', 'Sesion', 'Sesión', 'Tribunal', 'Otros'];
+function filtrarTabla() {
+    const textoBusqueda = normalizarTexto(buscarDocumentoInput?.value ?? '');
+    const categoriaSeleccionada = String(filtrarCategoriaDocumentoSelect?.value ?? '');
+    const estadoSeleccionado = String(filtrarEstadoDocumentoSelect?.value ?? '');
 
+    filtradosDocumentos = listadoDocumentos.filter((item) => {
+        const nombre = normalizarTexto(item.di_nombre);
+        const descripcion = normalizarTexto(item.di_descripcion);
 
-function _alertarCategoriasInvalidas(docs) {
-    const invalidos = docs.filter(d => !CATEGORIAS_VALIDAS.includes(d.di_categoria));
-    if (invalidos.length === 0) return;
+        const coincideBusqueda = textoBusqueda === '' || nombre.includes(textoBusqueda) || descripcion.includes(textoBusqueda);
+        const coincideCategoria = categoriaSeleccionada === '' || item.di_categoria === categoriaSeleccionada;
+        const coincideEstado = estadoSeleccionado === '' || item.di_estado === estadoSeleccionado;
 
-    const nombres = invalidos.map(d => `"${d.di_nombre}" (categoría: ${d.di_categoria})`).join(', ');
-    console.warn('[Documentos] Categorías inválidas detectadas:', nombres);
-
-    /* Banner de advertencia visible en el panel */
-    let banner = document.getElementById('doc-cat-warning');
-    if (!banner) {
-        banner = document.createElement('div');
-        banner.id = 'doc-cat-warning';
-        banner.style.cssText = `
-            background:#fffbeb;border:1px solid #fbbf24;color:#92400e;
-            border-radius:10px;padding:10px 16px;font-size:13px;
-            display:flex;align-items:flex-start;gap:10px;margin-bottom:12px;`;
-        banner.innerHTML = `
-            <svg xmlns="http://www.w3.org/2000/svg" style="width:18px;height:18px;flex-shrink:0;margin-top:1px" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
-            </svg>
-            <div>
-                <strong>Categorías no reconocidas detectadas.</strong>
-                Estos documentos tienen categorías que no existen en el sistema y no aparecerán en ningún filtro:
-                <br><span id="doc-cat-warning-list" style="font-style:italic"></span>
-                <br><small>Éditalos y asígnales una categoría válida.</small>
-            </div>
-            <button onclick="this.parentElement.remove()" style="margin-left:auto;background:none;border:none;cursor:pointer;color:#92400e;font-size:18px;line-height:1">×</button>`;
-
-        const main = document.querySelector('main') || document.body;
-        const tabla = document.querySelector('.bg-white.rounded-xl.border');
-        if (tabla) tabla.parentElement.insertBefore(banner, tabla);
-        else main.prepend(banner);
-    }
-    document.getElementById('doc-cat-warning-list').textContent = invalidos
-        .map(d => `"${d.di_nombre}" → categoría "${d.di_categoria}"`).join(' · ');
-}
-
-/* =====RENDER TABLA (local, sin recargar)======================================= */
-function docRenderTabla(docs) {
-    const tbody = document.getElementById('docs-tbody');
-    const empty = document.getElementById('docs-empty');
-    if (!tbody) return;
-
-    const q = (document.getElementById('doc-search')?.value || '').toLowerCase().trim();
-
-    const filtrados = docs.filter(d => {
-        const matchCat = !categoriaActiva || d.di_categoria === categoriaActiva;
-        const matchQ = !q || (d.di_nombre || '').toLowerCase().includes(q);
-        return matchCat && matchQ;
+        return coincideBusqueda && coincideCategoria && coincideEstado;
     });
 
-    if (filtrados.length === 0) {
-        tbody.innerHTML = '';
-        if (empty) empty.classList.remove('hidden');
-        return;
+    renderizarPaginaDoc();
+}
+
+/*
+|--------------------------------------------------------------------------
+| Paginación (mismo motor que categorias.js)
+|--------------------------------------------------------------------------
+*/
+
+function controlarCambioRegistrosPorPaginaDoc(evento) {
+    const valor = String(evento?.target?.value ?? registrosPorPaginaDocumentosSelect?.value ?? 'todos');
+
+    registrosPorPaginaDoc = valor === 'todos' ? 'todos' : Number(valor);
+
+    if (registrosPorPaginaDocumentosSelect) registrosPorPaginaDocumentosSelect.value = valor;
+    if (registrosPorPaginaDocumentosInferiorSelect) registrosPorPaginaDocumentosInferiorSelect.value = valor;
+
+    paginaActualDoc = 1;
+    renderizarPaginaDoc();
+}
+
+function renderizarPaginaDoc() {
+    const totalResultados = filtradosDocumentos.length;
+    const totalPaginas = obtenerTotalPaginasDoc();
+
+    if (paginaActualDoc > totalPaginas) {
+        paginaActualDoc = Math.max(totalPaginas, 1);
     }
-    if (empty) empty.classList.add('hidden');
 
-    const estIconos = {
-        publicado: `<svg xmlns="http://www.w3.org/2000/svg" style="width:12px;height:12px" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>`,
-        borrador: `<svg xmlns="http://www.w3.org/2000/svg" style="width:12px;height:12px" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>`,
-        programado: `<svg xmlns="http://www.w3.org/2000/svg" style="width:12px;height:12px" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
-    };
-    const estLabels = { publicado: 'Publicado', borrador: 'Borrador', programado: 'Programado' };
+    let registrosPagina = filtradosDocumentos;
 
-    tbody.innerHTML = filtrados.map(d => {
-        const est = d.di_estado || 'borrador';
-        const catLower = (d.di_categoria || 'otros').toLowerCase().replace(/ /g, '-');
-        const sizeStr = d.di_tamanio
-            ? (d.di_tamanio > 1024 * 1024
-                ? (d.di_tamanio / (1024 * 1024)).toFixed(1) + ' MB'
-                : Math.round(d.di_tamanio / 1024) + ' KB')
-            : '—';
-        const rutaPdf = d.di_ruta_pdf || '';
+    if (registrosPorPaginaDoc !== 'todos') {
+        const limite = Number(registrosPorPaginaDoc);
+        const inicio = (paginaActualDoc - 1) * limite;
+        registrosPagina = filtradosDocumentos.slice(inicio, inicio + limite);
+    }
 
-        /* Badge de categoría inválida */
-        const catInvalida = !CATEGORIAS_VALIDAS.includes(d.di_categoria);
-        const catBadge = catInvalida
-            ? `<span title="Categoría no reconocida — edita este documento" style="
-                display:inline-flex;align-items:center;gap:3px;
-                background:#fef3c7;color:#92400e;border:1px solid #fbbf24;
-                border-radius:6px;font-size:10px;padding:1px 6px;font-weight:600">
-                ⚠ ${_docEsc(d.di_categoria)}
-               </span>`
-            : `<span class="doc-cat-chip doc-cat-${catLower}">${_docEsc(d.di_categoria)}</span>`;
+    renderizarDocumentos(registrosPagina);
+    actualizarContadoresPaginadosDoc(totalResultados, listadoDocumentos.length);
+    renderizarPaginacionDoc(totalPaginas);
+}
+
+function obtenerTotalPaginasDoc() {
+    if (registrosPorPaginaDoc === 'todos') return 1;
+
+    const limite = Number(registrosPorPaginaDoc);
+    if (limite <= 0) return 1;
+
+    return Math.max(1, Math.ceil(filtradosDocumentos.length / limite));
+}
+
+function cambiarPaginaDoc(pagina) {
+    const totalPaginas = obtenerTotalPaginasDoc();
+
+    if (pagina < 1 || pagina > totalPaginas || pagina === paginaActualDoc) return;
+
+    paginaActualDoc = pagina;
+    renderizarPaginaDoc();
+
+    document.querySelector('.maintenance-list-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderizarPaginacionDoc(totalPaginas) {
+    const contenedorSuperior = document.getElementById('paginacionDocumentosSuperior');
+    const contenedorInferior = document.getElementById('paginacionDocumentosInferior');
+    const html = crearControlesPaginacionDoc(totalPaginas);
+
+    [contenedorSuperior, contenedorInferior].forEach((contenedor) => {
+        if (!contenedor) return;
+        contenedor.innerHTML = html;
+        contenedor.style.display = 'flex';
+    });
+}
+
+function crearControlesPaginacionDoc(totalPaginas) {
+    const paginasDisponibles = Math.max(Number(totalPaginas) || 1, 1);
+    const paginasVisibles = obtenerPaginasVisiblesDoc(paginasDisponibles);
+
+    const botones = paginasVisibles.map((pagina) => {
+        if (pagina === '...') {
+            return '<span class="maintenance-pagination__ellipsis" aria-hidden="true">...</span>';
+        }
+
+        const activa = Number(pagina) === paginaActualDoc;
 
         return `
-        <tr class="doc-row border-b border-gray-50 hover:bg-gray-50 transition-colors"
-            data-id="${d.di_id}"
-            data-cat="${_docEsc(d.di_categoria)}"
-            data-nombre="${_docEsc((d.di_nombre || '').toLowerCase())}"
-            data-ruta="${_docEsc(rutaPdf)}">
-            <td class="px-5 py-4">
-                <div class="flex items-start gap-3">
-                    <div class="w-9 h-9 bg-red-50 rounded-lg flex items-center justify-center shrink-0 mt-0.5">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <p class="font-medium text-gray-800 leading-snug">${_docEsc(d.di_nombre)}</p>
-                        <p class="text-xs text-gray-400 mt-0.5">${_docEsc(d.di_descripcion || '')}</p>
-                        <p class="text-xs text-gray-300 mt-0.5">${rutaPdf ? rutaPdf.split('/').pop() : 'Sin archivo'}&nbsp;·&nbsp;${sizeStr}</p>
-                    </div>
-                </div>
-            </td>
-            <td class="px-3 py-4 text-center">${catBadge}</td>
-            <td class="px-3 py-4 text-center text-gray-600 text-sm">${d.di_paginas || '—'}</td>
-            <td class="px-3 py-4 text-center text-gray-600 text-sm">${d.di_descargas || 0}</td>
-            <td class="px-3 py-4 text-center">
-                <span class="chip-estado chip-${est}">
-                    ${estIconos[est] || ''}
-                    ${estLabels[est] || est}
-                </span>
-            </td>
-            <td class="px-3 py-4">
-                <div class="relative inline-block">
-                    <button onclick="toggleDocDropdown(this)" class="doc-dots-btn">···</button>
-                    <div class="doc-dropdown">
-                        ${PERMISOS_DOCUMENTOS.edit ? `
-                        <div class="doc-dd-item" onclick="editarDocumento(${d.di_id})">
-                            <span>Editar</span>
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                        </div>` : ''}
-                        ${PERMISOS_DOCUMENTOS.download ? `
-                        <div class="doc-dd-item" onclick="descargarDocumento(${d.di_id}, '${_docEsc(rutaPdf)}')">
-                            <span>Descargar</span>
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                        </div>` : ''}
-                        ${PERMISOS_DOCUMENTOS.view ? `
-                        <div class="doc-dd-item" onclick="copiarEnlaceDocumento('${_docEsc(rutaPdf)}')">
-                            <span>Copiar enlace</span>
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
-                        </div>` : ''}
-                        ${PERMISOS_DOCUMENTOS.edit ? `
-                        <div class="doc-dd-item" onclick="cambiarEstadoDocumento(${d.di_id})">
-                            <span>${est === 'publicado' ? 'Pasar a borrador' : 'Publicar'}</span>
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
-                        </div>` : ''}
-                        ${PERMISOS_DOCUMENTOS.delete ? `
-                        <div class="doc-dd-item doc-dd-danger" onclick="eliminarDocumento(${d.di_id})">
-                            <span>Eliminar</span>
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                        </div>` : ''}
-                    </div>
-                </div>
-            </td>
-        </tr>`;
+            <button
+                type="button"
+                class="maintenance-pagination__button ${activa ? 'is-active' : ''}"
+                data-pagination-page="${pagina}"
+                aria-label="Ir a la página ${pagina}"
+                ${activa ? 'aria-current="page"' : ''}
+            >${pagina}</button>
+        `;
     }).join('');
+
+    return `
+        <button
+            type="button"
+            class="maintenance-pagination__button"
+            data-pagination-page="${paginaActualDoc - 1}"
+            aria-label="Página anterior"
+            title="Página anterior"
+            ${paginaActualDoc <= 1 ? 'disabled' : ''}
+        ><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+
+        ${botones}
+
+        <button
+            type="button"
+            class="maintenance-pagination__button"
+            data-pagination-page="${paginaActualDoc + 1}"
+            aria-label="Página siguiente"
+            title="Página siguiente"
+            ${paginaActualDoc >= paginasDisponibles ? 'disabled' : ''}
+        ><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+    `;
 }
 
-/* =======FILTRO POR CATEGORÍA ========================================== */
-function filtrarCategoria(btn, cat) {
-    document.querySelectorAll('.cat-chip').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    categoriaActiva = cat;
-    docRenderTabla(_docsData);
+function obtenerPaginasVisiblesDoc(totalPaginas) {
+    if (totalPaginas <= 5) {
+        return Array.from({ length: totalPaginas }, (_, indice) => indice + 1);
+    }
+
+    if (paginaActualDoc <= 3) {
+        return [1, 2, 3, '...', totalPaginas];
+    }
+
+    if (paginaActualDoc >= totalPaginas - 2) {
+        return [1, '...', totalPaginas - 2, totalPaginas - 1, totalPaginas];
+    }
+
+    return [1, '...', paginaActualDoc, '...', totalPaginas];
 }
 
-/* =======BÚSQUEDA================================== */
-function buscarDocumentos() {
-    docRenderTabla(_docsData);
-}
+function actualizarContadoresPaginadosDoc(cantidadFiltrada, cantidadTotal) {
+    if (totalDocumentos) {
+        totalDocumentos.textContent = cantidadFiltrada === 1
+            ? 'Se encontró 1 documento.'
+            : `Se encontraron ${cantidadFiltrada} documentos.`;
+    }
 
-/* ====== ORDENAR A-Z / Z-A==================================== */
-function toggleOrden() {
-    ordenAscendente = !ordenAscendente;
-    const lbl = document.getElementById('orden-label');
-    if (lbl) lbl.textContent = ordenAscendente ? 'A–Z' : 'Z–A';
+    if (!resumenDocumentos) return;
 
-    _docsData.sort((a, b) => {
-        const na = (a.di_nombre || '').toLowerCase();
-        const nb = (b.di_nombre || '').toLowerCase();
-        return ordenAscendente ? na.localeCompare(nb) : nb.localeCompare(na);
-    });
-    docRenderTabla(_docsData);
-}
-
-/* =======DROPDOWN TRES PUNTOS=============================== */
-function toggleDocDropdown(btn) {
-    const menu = btn.nextElementSibling;
-    const estaAbierto = menu.classList.contains('open');
-
-    cerrarDocDropdowns();
-    if (estaAbierto) return;
-
-    const rect = btn.getBoundingClientRect();
-
-    menu.style.top = (rect.bottom + 4) + 'px';
-    menu.style.left = 'auto';
-    menu.style.right = (window.innerWidth - rect.right) + 'px';
-
-    menu.classList.add('open');
-}
-
-function cerrarDocDropdowns() {
-    document.querySelectorAll('.doc-dropdown.open').forEach(d => d.classList.remove('open'));
-}
-
-/* =======DESCARGAR DOCUMENTO====================================== */
-async function descargarDocumento(id, ruta) {
-    if (!PERMISOS_DOCUMENTOS.download) {
-        _docToast('No tienes permiso para descargar documentos', false);
+    if (cantidadFiltrada === 0) {
+        resumenDocumentos.textContent = `Mostrando 0 de ${cantidadTotal} registros`;
         return;
     }
 
-    cerrarDocDropdowns();
-
-    if (!ruta) {
-        _docToast('Este documento no tiene archivo adjunto', false);
+    if (registrosPorPaginaDoc === 'todos') {
+        resumenDocumentos.textContent = `Mostrando 1 a ${cantidadFiltrada} de ${cantidadFiltrada} registros`;
         return;
     }
+
+    const limite = Number(registrosPorPaginaDoc);
+    const inicio = (paginaActualDoc - 1) * limite + 1;
+    const fin = Math.min(paginaActualDoc * limite, cantidadFiltrada);
+
+    resumenDocumentos.textContent = `Mostrando ${inicio} a ${fin} de ${cantidadFiltrada} registros`;
+}
+
+function controlarClickDocumentoGeneral(evento) {
+    const botonPaginacion = evento.target.closest('[data-pagination-page]');
+    if (botonPaginacion && !botonPaginacion.disabled) {
+        cambiarPaginaDoc(Number(botonPaginacion.dataset.paginationPage));
+        return;
+    }
+
+    const elementoAccion = evento.target.closest('[data-action]');
+    if (!elementoAccion) return;
+
+    const accion = elementoAccion.dataset.action;
+    const id = Number(elementoAccion.dataset.id);
+
+    if (accion === 'editar') {
+        abrirModalEditar(id);
+        return;
+    }
+
+    if (accion === 'descargar') {
+        descargarDocumento(id);
+        return;
+    }
+
+    if (accion === 'cambiar-estado') {
+        abrirModalEstado(id);
+        return;
+    }
+
+    if (accion === 'eliminar') {
+        abrirModalEliminar(id);
+    }
+}
+
+/*
+|--------------------------------------------------------------------------
+| Render tabla
+|--------------------------------------------------------------------------
+*/
+
+const CATEGORIA_A_CLASE = {
+    Normativa: 'doc-cat-normativa',
+    Actas: 'doc-cat-actas',
+    Formatos: 'doc-cat-formatos',
+    Memorias: 'doc-cat-memorias',
+    Convenios: 'doc-cat-convenios',
+    Estatutos: 'doc-cat-estatutos',
+    Sesion: 'doc-cat-sesion',
+    Tribunal: 'doc-cat-tribunal',
+    Otros: 'doc-cat-otros'
+};
+
+function renderizarDocumentos(registros) {
+    if (!tablaDocumentosBody) return;
+
+    if (registros.length === 0) {
+        tablaDocumentosBody.innerHTML = `
+            <tr>
+                <td colspan="6" class="maintenance-table-empty">
+                    <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
+                    <span>No se encontraron documentos.</span>
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    tablaDocumentosBody.innerHTML = registros.map(crearFilaDocumento).join('');
+}
+
+function crearFilaDocumento(doc) {
+    const estaPublicado = doc.di_estado === 'publicado';
+    const claseEstado = estaPublicado ? 'chip-publicado' : 'chip-borrador';
+    const textoEstado = estaPublicado ? 'Publicado' : 'Borrador';
+    const accionEstado = estaPublicado ? 'Pasar a borrador' : 'Publicar';
+    const iconoEstado = estaPublicado ? 'fa-solid fa-arrow-rotate-left' : 'fa-solid fa-upload';
+
+    const id = doc.di_id;
+    const nombre = escaparHtml(doc.di_nombre);
+    const descripcion = escaparHtml(doc.di_descripcion || '');
+    const claseCategoria = CATEGORIA_A_CLASE[doc.di_categoria] || 'doc-cat-otros';
+    const categoria = escaparHtml(doc.di_categoria || 'Otros');
+    const rutaPdf = doc.di_ruta_pdf || '';
+    const nombreArchivo = rutaPdf ? rutaPdf.split('/').pop() : 'Sin archivo';
+    const tamanio = formatearTamanio(doc.di_tamanio);
+
+    const puedeDescargar = PERMISOS_DOCUMENTOS.download && !!rutaPdf;
+
+    return `
+        <tr>
+            <td class="category-name">
+                <p class="doc-nombre">${nombre}</p>
+                ${descripcion ? `<p class="doc-descripcion">${descripcion}</p>` : ''}
+                <p class="doc-archivo-info">${escaparHtml(nombreArchivo)} · ${tamanio}</p>
+            </td>
+            <td>
+                <span class="doc-cat-chip ${claseCategoria}">${categoria}</span>
+            </td>
+            <td>${doc.di_paginas || '—'}</td>
+            <td>${doc.di_descargas || 0}</td>
+            <td>
+                <span class="chip-estado ${claseEstado}">${textoEstado}</span>
+            </td>
+            <td class="column-actions">
+                <div class="row-actions row-actions--inline">
+                    ${PERMISOS_DOCUMENTOS.edit ? `
+                    <button type="button" class="row-actions-button" data-action="editar" data-id="${id}" title="Editar" aria-label="Editar ${nombre}">
+                        <i class="fa-regular fa-pen-to-square" aria-hidden="true"></i>
+                    </button>` : ''}
+                    ${puedeDescargar ? `
+                    <button type="button" class="row-actions-button" data-action="descargar" data-id="${id}" title="Descargar" aria-label="Descargar ${nombre}">
+                        <i class="fa-solid fa-download" aria-hidden="true"></i>
+                    </button>` : ''}
+                    ${PERMISOS_DOCUMENTOS.edit ? `
+                    <button type="button" class="row-actions-button ${estaPublicado ? 'row-actions-button--deactivate' : 'row-actions-button--activate'}" data-action="cambiar-estado" data-id="${id}" title="${accionEstado}" aria-label="${accionEstado} ${nombre}">
+                        <i class="${iconoEstado}" aria-hidden="true"></i>
+                    </button>` : ''}
+                    ${PERMISOS_DOCUMENTOS.delete ? `
+                    <button type="button" class="row-actions-button row-actions-button--danger" data-action="eliminar" data-id="${id}" title="Eliminar" aria-label="Eliminar ${nombre}">
+                        <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                    </button>` : ''}
+                </div>
+            </td>
+        </tr>
+    `;
+}
+
+function formatearTamanio(bytes) {
+    const valor = Number(bytes) || 0;
+    if (valor <= 0) return '—';
+
+    return valor > 1024 * 1024
+        ? `${(valor / (1024 * 1024)).toFixed(1)} MB`
+        : `${Math.round(valor / 1024)} KB`;
+}
+
+function mostrarEstadoCarga() {
+    if (tablaDocumentosBody) {
+        tablaDocumentosBody.innerHTML = `
+            <tr>
+                <td colspan="6" class="maintenance-table-empty">
+                    <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+                    <span>Cargando documentos...</span>
+                </td>
+            </tr>
+        `;
+    }
+
+    if (totalDocumentos) totalDocumentos.textContent = 'Consultando documentos...';
+    if (resumenDocumentos) resumenDocumentos.textContent = 'Cargando registros...';
+}
+
+function mostrarEstadoError(mensaje) {
+    if (tablaDocumentosBody) {
+        tablaDocumentosBody.innerHTML = `
+            <tr>
+                <td colspan="6" class="maintenance-table-empty">
+                    <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                    <span>${escaparHtml(mensaje)}</span>
+                </td>
+            </tr>
+        `;
+    }
+}
+
+/*
+|--------------------------------------------------------------------------
+| Descargar documento
+|--------------------------------------------------------------------------
+*/
+
+async function descargarDocumento(id) {
+    const doc = listadoDocumentos.find((item) => Number(item.di_id) === id);
+    if (!doc || !doc.di_ruta_pdf) return;
 
     try {
-        await fetch(DOC_API + '?action=descarga', {
+        await fetch(`${API_URL}?action=descarga`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            credentials: 'same-origin',
             body: JSON.stringify({ di_id: id })
         });
-        const doc = _docsData.find(d => d.di_id == id);
-        if (doc) doc.di_descargas = (doc.di_descargas || 0) + 1;
-        docRenderTabla(_docsData);
-    } catch (_) { }
 
-    const a = document.createElement('a');
-    a.href = ruta;
-    a.target = '_blank';
-    a.download = ruta.split('/').pop();
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+        doc.di_descargas = (doc.di_descargas || 0) + 1;
+        renderizarPaginaDoc();
+    } catch (error) {
+        console.error('Error al registrar la descarga:', error);
+    }
+
+    const enlace = document.createElement('a');
+    enlace.href = doc.di_ruta_pdf;
+    enlace.target = '_blank';
+    enlace.rel = 'noopener noreferrer';
+    enlace.download = doc.di_ruta_pdf.split('/').pop();
+    document.body.appendChild(enlace);
+    enlace.click();
+    document.body.removeChild(enlace);
 }
 
-/* ==========COPIAR ENLACE==================================== */
-function copiarEnlaceDocumento(ruta) {
-    if (!PERMISOS_DOCUMENTOS.view) {
-        _docToast('No tienes permiso para copiar enlaces de documentos', false);
-        return;
-    }
-    cerrarDocDropdowns();
+/*
+|--------------------------------------------------------------------------
+| Modal crear/editar
+|--------------------------------------------------------------------------
+*/
 
-    if (!ruta) {
-        _docToast('Este documento no tiene archivo adjunto', false);
-        return;
-    }
+function abrirModalCrear() {
+    if (!modalDocumento || !formDocumento) return;
 
-    const url = window.location.origin + ruta;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url)
-            .then(() => _docToast('Enlace copiado al portapapeles'))
-            .catch(() => _docToastFallback(url));
-    } else {
-        _docToastFallback(url);
-    }
-}
+    elementoConFocoAntesDelModal = document.activeElement;
 
-function _docToastFallback(url) {
-    const ta = document.createElement('textarea');
-    ta.value = url;
-    ta.style.cssText = 'position:fixed;opacity:0;pointer-events:none';
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand('copy');
-    document.body.removeChild(ta);
-    _docToast('Enlace copiado al portapapeles');
-}
+    formDocumento.reset();
+    limpiarErroresFormulario();
 
-/* ==============CAMBIAR ESTADO (publicado ↔ borrador)=================================== */
-async function cambiarEstadoDocumento(id) {
-    if (!PERMISOS_DOCUMENTOS.edit) {
-        _docToast('No tienes permiso para cambiar el estado de documentos', false);
-        return;
-    }
-    cerrarDocDropdowns();
-    try {
-        const res = await fetch(DOC_API + '?action=cambiar_estado', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ di_id: id })
-        });
-        const json = await res.json();
-        if (!json.ok) throw new Error(json.msg || 'Error');
-
-        const doc = _docsData.find(d => d.di_id == id);
-        if (doc) doc.di_estado = json.estado;
-        docRenderTabla(_docsData);
-        _docToast(json.estado === 'publicado' ? 'Documento publicado' : 'Pasado a borrador');
-    } catch (e) {
-        _docToast('Error: ' + e.message, false);
-    }
-}
-
-/* ========ELIMINAR DOCUMENTO============================= */
-let _docIdAEliminar = null;
-function eliminarDocumento(id) {
-    if (!PERMISOS_DOCUMENTOS.delete) {
-        _docToast('No tienes permiso para eliminar documentos', false);
-        return;
-    }
-    cerrarDocDropdowns();
-    _docIdAEliminar = id;
-
-    const modal = document.getElementById('modal-eliminar-doc');
-    modal.classList.remove('hidden');
-
-    document.getElementById('btn-confirmar-eliminar-doc').onclick = async function () {
-        if (!_docIdAEliminar) return;
-
-        const btn = this;
-        const originalText = btn.innerHTML;
-        btn.disabled = true;
-        btn.innerHTML = `<svg class="animate-spin w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path></svg> Eliminando...`;
-
-        try {
-            const res = await fetch(DOC_API + '?action=eliminar', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ di_id: _docIdAEliminar })
-            });
-            const json = await res.json();
-            if (!json.ok) throw new Error(json.msg || 'Error al eliminar');
-
-            _docsData = _docsData.filter(d => d.di_id != _docIdAEliminar);
-            docRenderTabla(_docsData);
-            _docToast('Documento eliminado');
-            docCerrarEliminar();
-        } catch (e) {
-            _docToast('Error: ' + e.message, false);
-            btn.disabled = false;
-            btn.innerHTML = originalText;
-        }
-    };
-}
-
-function docCerrarEliminar() {
-    const modal = document.getElementById('modal-eliminar-doc');
-    if (modal) modal.classList.add('hidden');
-    _docIdAEliminar = null;
-    const btn = document.getElementById('btn-confirmar-eliminar-doc');
-    if (btn) {
-        btn.disabled = false;
-        btn.textContent = 'Eliminar';
-    }
-}
-
-/* =============MODAL: CREAR DOCUMENTO================================= */
-let _docEditId = null;
-
-function abrirModal() {
-    _docEditId = null;
-    _setField('modal-nombre-doc', '');
-    _setField('modal-desc-doc', '');
-    _setField('modal-orden-doc', '1');
-
-    /* ── Preseleccionar la categoría activa (o Normativa por defecto) ── */
-    const catParaModal = (categoriaActiva && CATEGORIAS_VALIDAS.includes(categoriaActiva))
-        ? categoriaActiva
-        : 'Normativa';
-    _preseleccionarCategoria(catParaModal);
-
+    modoFormularioDocumento.value = 'crear';
+    documentoId.value = '';
     _selectedPdfFile = null;
-    _resetUploadZone();
+    _resetVistaPreviaArchivo();
 
-    const uploadSec = document.getElementById('modal-upload-section');
-    if (uploadSec) uploadSec.style.display = '';
+    if (grupoArchivoDocumento) grupoArchivoDocumento.hidden = false;
+    if (documentoArchivo) documentoArchivo.required = true;
 
-    _setTexto('modal-doc-titulo', 'Crear documento');
-    _setTexto('modal-doc-subtitulo', 'Agrega un nuevo documento al repositorio institucional');
+    documentoPublicar.checked = true;
+    documentoPermitirDescarga.checked = true;
 
-    _setBtnGuardar(false);
+    tituloModalDocumento.textContent = 'Nuevo documento';
+    descripcionModalDocumento.textContent = 'Agrega un nuevo documento al repositorio institucional.';
+    textoBtnGuardarDocumento.textContent = 'Guardar documento';
 
-    /* Reset toggles */
-    document.querySelectorAll('#modal-doc-box .toggle-input').forEach(inp => {
-        inp.checked = true;
-        const lbl = inp.nextElementSibling;
-        if (lbl) lbl.style.backgroundColor = '#c90000';
-    });
-
-    document.getElementById('modal-doc').classList.add('active');
-    document.body.style.overflow = 'hidden';
+    mostrarModalFormulario();
 }
 
-/* =======MODAL: EDITAR DOCUMENTO========================================== */
-async function editarDocumento(id) {
-    if (!PERMISOS_DOCUMENTOS.edit) {
-        _docToast('No tienes permiso para editar documentos', false);
-        return;
-    }
+async function abrirModalEditar(id) {
+    if (!modalDocumento || !formDocumento) return;
 
-    cerrarDocDropdowns();
+    elementoConFocoAntesDelModal = document.activeElement;
 
     try {
-        const res = await fetch(DOC_API + `?action=obtener&id=${id}`);
-        const json = await res.json();
-        if (!json.ok) throw new Error(json.msg || 'No encontrado');
+        const respuesta = await fetch(`${API_URL}?action=obtener&id=${id}`, {
+            headers: { Accept: 'application/json' },
+            credentials: 'same-origin'
+        });
 
-        const d = json.data;
-        _docEditId = id;
+        const resultado = await respuesta.json();
 
-        _setField('modal-nombre-doc', d.di_nombre || '');
-        _setField('modal-desc-doc', d.di_descripcion || '');
-        _setField('modal-orden-doc', d.di_orden || 1);
-        _preseleccionarCategoria(d.di_categoria || 'Normativa');
-
-        const uploadSec = document.getElementById('modal-upload-section');
-        if (uploadSec) uploadSec.style.display = 'none';
-
-        _setTexto('modal-doc-titulo', 'Editar documento');
-        _setTexto('modal-doc-subtitulo', 'Modifica los datos del documento seleccionado');
-
-        _setBtnGuardar(true);
-
-        const toggles = document.querySelectorAll('#modal-doc-box .toggle-input');
-        if (toggles[0]) {
-            toggles[0].checked = d.di_estado === 'publicado';
-            const lbl0 = toggles[0].nextElementSibling;
-            if (lbl0) lbl0.style.backgroundColor = toggles[0].checked ? '#C90000' : '#d1d5db';
-        }
-        if (toggles[1]) {
-            toggles[1].checked = d.di_permitir_descarga == 1;
-            const lbl1 = toggles[1].nextElementSibling;
-            if (lbl1) lbl1.style.backgroundColor = toggles[1].checked ? '#C90000' : '#d1d5db';
+        if (!respuesta.ok || !resultado.ok) {
+            throw new Error(resultado.msg || 'No se pudo obtener el documento.');
         }
 
-        document.getElementById('modal-doc').classList.add('active');
-        document.body.style.overflow = 'hidden';
+        const doc = resultado.data;
 
-    } catch (e) {
-        _docToast('Error al cargar: ' + e.message, false);
+        formDocumento.reset();
+        limpiarErroresFormulario();
+
+        modoFormularioDocumento.value = 'editar';
+        documentoId.value = doc.di_id;
+        documentoNombre.value = doc.di_nombre || '';
+        documentoDescripcion.value = doc.di_descripcion || '';
+        documentoCategoria.value = doc.di_categoria || 'Normativa';
+        documentoPublicar.checked = doc.di_estado === 'publicado';
+        documentoPermitirDescarga.checked = String(doc.di_permitir_descarga) === '1';
+
+        // El PDF no se reemplaza al editar (mismo comportamiento que la
+        // versión anterior) — se oculta la zona de subida.
+        _selectedPdfFile = null;
+        if (grupoArchivoDocumento) grupoArchivoDocumento.hidden = true;
+        if (documentoArchivo) documentoArchivo.required = false;
+
+        tituloModalDocumento.textContent = 'Editar documento';
+        descripcionModalDocumento.textContent = 'Modifica los datos del documento seleccionado.';
+        textoBtnGuardarDocumento.textContent = 'Guardar cambios';
+
+        mostrarModalFormulario();
+    } catch (error) {
+        console.error('Error al obtener el documento:', error);
+        mostrarMensajeFormulario(error.message || 'No se pudo obtener el documento.');
     }
 }
 
-/* ============= HELPER: Actualizar texto e ícono del botón guardar=================================== */
-function _setBtnGuardar(esEdicion) {
-    const btn = document.getElementById('modal-doc-btn-guardar');
-    if (!btn) return;
-    const texto = esEdicion ? 'Guardar cambios' : 'Aceptar';
-    btn.innerHTML = `
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-        </svg>
-        ${texto}`;
-    btn.disabled = false;
+function mostrarModalFormulario() {
+    modalDocumento.hidden = false;
+    document.body.classList.add('maintenance-modal-open');
+    window.setTimeout(() => documentoNombre?.focus(), 0);
 }
 
-/* ==========GUARDAR (crear o editar) — el botón llama a esta función =============================== */
-async function guardarDocumento() {
-    if (!_docEditId && !PERMISOS_DOCUMENTOS.create) {
-        _docToast('No tienes permiso para crear documentos', false);
-        return;
-    }
+function cerrarModalFormulario() {
+    if (!modalDocumento) return;
 
-    if (_docEditId && !PERMISOS_DOCUMENTOS.edit) {
-        _docToast('No tienes permiso para editar documentos', false);
-        return;
-    }
+    modalDocumento.hidden = true;
+    document.body.classList.remove('maintenance-modal-open');
+    _selectedPdfFile = null;
 
-    const nombre = document.getElementById('modal-nombre-doc')?.value.trim();
+    if (
+        elementoConFocoAntesDelModal instanceof HTMLElement
+        && document.body.contains(elementoConFocoAntesDelModal)
+    ) {
+        elementoConFocoAntesDelModal.focus();
+    }
+}
+
+async function guardarDocumento(evento) {
+    evento.preventDefault();
+    limpiarErroresFormulario();
+
+    const nombre = documentoNombre?.value.trim() || '';
+    const esEdicion = modoFormularioDocumento.value === 'editar';
+
+    let formularioValido = true;
+
     if (!nombre) {
-        document.getElementById('modal-nombre-doc')?.focus();
-        _docToast('El nombre del documento es requerido', false);
+        mostrarErrorCampo(documentoNombre, errorDocumentoNombre, 'El nombre del documento es obligatorio.');
+        formularioValido = false;
+    }
+
+    if (!esEdicion && !_selectedPdfFile) {
+        if (errorDocumentoArchivo) errorDocumentoArchivo.textContent = 'Debes seleccionar un archivo PDF.';
+        formularioValido = false;
+    }
+
+    if (!formularioValido) {
+        mostrarMensajeFormulario('Revisa los campos señalados.');
         return;
     }
 
-    const toggles = document.querySelectorAll('#modal-doc-box .toggle-input');
-    const publicar = toggles[0]?.checked ? '1' : '0';
-    const descargable = toggles[1]?.checked ? '1' : '0';
-    const cat = (document.getElementById('modal-cat-doc')?.value || 'Normativa')
-        .replace('Sesión', 'Sesion').trim();
-    const orden = document.getElementById('modal-orden-doc')?.value || '1';
-    const desc = document.getElementById('modal-desc-doc')?.value.trim() || '';
-
-    /* Validar categoría en el frontend también */
-    if (!CATEGORIAS_VALIDAS.includes(cat)) {
-        _docToast(`Categoría "${cat}" no es válida`, false);
-        return;
-    }
-
-    const btn = document.getElementById('modal-doc-btn-guardar');
-    if (btn) {
-        btn.disabled = true;
-        btn.innerHTML = `<svg class="animate-spin w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path></svg> Guardando...`;
-    }
+    cambiarEstadoBotonGuardar(true);
 
     try {
-        let resJson;
+        let respuesta;
 
-        if (_docEditId) {
+        if (esEdicion) {
             const payload = {
-                di_id: _docEditId,
+                di_id: documentoId.value,
                 di_nombre: nombre,
-                di_descripcion: desc,
-                di_categoria: cat,
-                di_orden: parseInt(orden),
-                di_publicar: publicar === '1' ? 1 : 0,
-                di_permitir_descarga: descargable === '1' ? 1 : 0,
+                di_descripcion: documentoDescripcion?.value.trim() || '',
+                di_categoria: documentoCategoria?.value || 'Normativa',
+                di_publicar: documentoPublicar?.checked ? 1 : 0,
+                di_permitir_descarga: documentoPermitirDescarga?.checked ? 1 : 0
             };
-            const res = await fetch(DOC_API + '?action=editar', {
+
+            respuesta = await fetch(`${API_URL}?action=editar`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(payload),
+                headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify(payload)
             });
-            resJson = await res.json();
-
         } else {
-            if (!_selectedPdfFile) {
-                _docToast('Debes seleccionar un archivo PDF', false);
-                _setBtnGuardar(false);
-                return;
-            }
-
             const formData = new FormData();
             formData.append('di_nombre', nombre);
-            formData.append('di_descripcion', desc);
-            formData.append('di_categoria', cat);
-            formData.append('di_orden', orden);
-            formData.append('di_publicar', publicar);
-            formData.append('di_permitir_descarga', descargable);
+            formData.append('di_descripcion', documentoDescripcion?.value.trim() || '');
+            formData.append('di_categoria', documentoCategoria?.value || 'Normativa');
+            formData.append('di_publicar', documentoPublicar?.checked ? '1' : '0');
+            formData.append('di_permitir_descarga', documentoPermitirDescarga?.checked ? '1' : '0');
             formData.append('pdf', _selectedPdfFile);
 
-            const res = await fetch(DOC_API + '?action=crear', {
+            respuesta = await fetch(`${API_URL}?action=crear`, {
                 method: 'POST',
-                body: formData,
+                headers: { Accept: 'application/json' },
+                credentials: 'same-origin',
+                body: formData
             });
-            resJson = await res.json();
         }
 
-        if (!resJson.ok) throw new Error(resJson.msg || 'Error al guardar');
+        const resultado = await respuesta.json();
 
-        _docToast(_docEditId ? 'Documento actualizado ✓' : 'Documento creado ✓');
-        cerrarModal();
+        if (!respuesta.ok || !resultado.ok) {
+            throw new Error(resultado.msg || 'No se pudo guardar el documento.');
+        }
 
-        categoriaActiva = '';
-        document.querySelectorAll('.cat-chip').forEach(b => b.classList.remove('active'));
-        document.querySelector('.cat-chip[data-cat=""]')?.classList.add('active');
-
-        docCargarTabla();
-    } catch (e) {
-        _docToast('Error: ' + e.message, false);
-        console.error('guardarDocumento:', e);
+        cerrarModalFormulario();
+        await cargarListado();
+    } catch (error) {
+        console.error('Error al guardar el documento:', error);
+        mostrarMensajeFormulario(error.message || 'No se pudo guardar el documento.');
     } finally {
-        _setBtnGuardar(!!_docEditId);
+        cambiarEstadoBotonGuardar(false);
     }
 }
 
-/* ===========CERRAR MODAL================================== */
-function cerrarModal() {
-    document.getElementById('modal-doc')?.classList.remove('active');
-    document.body.style.overflow = '';
-    _docEditId = null;
-    _selectedPdfFile = null;
+function mostrarErrorCampo(input, contenedorError, mensaje) {
+    input?.classList.add('is-invalid');
+    if (contenedorError) contenedorError.textContent = mensaje;
 }
 
-function cerrarModalFuera(e) {
-    if (e.target === document.getElementById('modal-doc')) cerrarModal();
+function limpiarErroresFormulario() {
+    documentoNombre?.classList.remove('is-invalid');
+    if (errorDocumentoNombre) errorDocumentoNombre.textContent = '';
+    if (errorDocumentoArchivo) errorDocumentoArchivo.textContent = '';
+
+    if (mensajeFormularioDocumento) {
+        mensajeFormularioDocumento.textContent = '';
+        mensajeFormularioDocumento.hidden = true;
+    }
 }
 
-document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarModal(); });
-
-/* ===========HELPERS =================================== */
-function _setField(id, val) {
-    const el = document.getElementById(id);
-    if (el) el.value = val;
-}
-function _setTexto(id, txt) {
-    const el = document.getElementById(id);
-    if (el) el.textContent = txt;
+function mostrarMensajeFormulario(mensaje) {
+    if (!mensajeFormularioDocumento) return;
+    mensajeFormularioDocumento.textContent = mensaje;
+    mensajeFormularioDocumento.hidden = false;
 }
 
-function _resetUploadZone() {
-    const zone = document.querySelector('.upload-zone-doc');
-    if (zone) {
-        zone.style.borderColor = '';
-        zone.style.background = '';
-        zone.innerHTML = `
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-9 h-9 text-blue-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.3">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>
-            </svg>
-            <p class="text-sm font-medium text-blue-500">Seleccionar o arrastrar archivo PDF</p>
-            <p class="text-xs text-gray-400">PDF · máx. 50 MB</p>
-            <input type="file" id="pdf-input" accept=".pdf" class="hidden" />`;
+function cambiarEstadoBotonGuardar(guardando) {
+    if (!btnGuardarDocumento) return;
+    btnGuardarDocumento.disabled = guardando;
+    btnGuardarDocumento.classList.toggle('is-loading', guardando);
+}
 
-        const newInput = document.getElementById('pdf-input');
-        if (newInput) {
-            newInput.addEventListener('change', _onPdfFileChange);
-            newInput.addEventListener('click', e => e.stopPropagation());
+/*
+|--------------------------------------------------------------------------
+| Subida de PDF (selección + arrastrar y soltar)
+|--------------------------------------------------------------------------
+*/
+
+function _configurarSubidaPdf() {
+    if (!documentoDropZone || !documentoArchivo) return;
+
+    documentoDropZone.addEventListener('click', () => documentoArchivo.click());
+
+    documentoArchivo.addEventListener('change', () => {
+        const archivo = documentoArchivo.files?.[0];
+        _procesarArchivoSeleccionado(archivo);
+    });
+
+    ['dragenter', 'dragover'].forEach((tipoEvento) => {
+        documentoDropZone.addEventListener(tipoEvento, (evento) => {
+            evento.preventDefault();
+            documentoDropZone.classList.add('is-dragover');
+        });
+    });
+
+    ['dragleave', 'dragend'].forEach((tipoEvento) => {
+        documentoDropZone.addEventListener(tipoEvento, (evento) => {
+            evento.preventDefault();
+            documentoDropZone.classList.remove('is-dragover');
+        });
+    });
+
+    documentoDropZone.addEventListener('drop', (evento) => {
+        evento.preventDefault();
+        documentoDropZone.classList.remove('is-dragover');
+
+        const archivo = evento.dataTransfer?.files?.[0];
+        if (!archivo) return;
+
+        if (archivo.type !== 'application/pdf') {
+            if (errorDocumentoArchivo) errorDocumentoArchivo.textContent = 'Solo se aceptan archivos PDF.';
+            return;
         }
-        _bindDragDrop();
-    }
+
+        const transferencia = new DataTransfer();
+        transferencia.items.add(archivo);
+        documentoArchivo.files = transferencia.files;
+
+        _procesarArchivoSeleccionado(archivo);
+    });
 }
 
-/* =============== PRESELECCIONAR CATEGORÍA EN EL MODAL=========================== */
-function _preseleccionarCategoria(cat) {
-    if (!cat) return;
-    const catNorm = cat.replace('Sesión', 'Sesion');
+function _procesarArchivoSeleccionado(archivo) {
+    if (errorDocumentoArchivo) errorDocumentoArchivo.textContent = '';
 
-    // Si existe la función cselectSetValue, usarla para actualizar el componente UI
-    if (typeof cselectSetValue === 'function' && document.getElementById('cs-modal-cat-doc')) {
-        cselectSetValue('cs-modal-cat-doc', catNorm);
+    if (!archivo) {
+        _resetVistaPreviaArchivo();
         return;
     }
 
-    const select = document.getElementById('modal-cat-doc');
-    if (select) {
-        select.value = catNorm;
-        // Si no se asignó correctamente, intentar con la original
-        if (select.value !== catNorm) {
-            select.value = cat;
-        }
+    if (archivo.type !== 'application/pdf') {
+        if (errorDocumentoArchivo) errorDocumentoArchivo.textContent = 'Solo se aceptan archivos PDF.';
+        _selectedPdfFile = null;
+        return;
+    }
+
+    if (archivo.size > 50 * 1024 * 1024) {
+        if (errorDocumentoArchivo) errorDocumentoArchivo.textContent = 'El archivo supera el límite de 50 MB.';
+        _selectedPdfFile = null;
+        return;
+    }
+
+    _selectedPdfFile = archivo;
+
+    if (documentoArchivoPreview) {
+        const tamanio = formatearTamanio(archivo.size);
+        documentoArchivoPreview.innerHTML = `
+            <i class="fa-solid fa-file-circle-check" aria-hidden="true"></i>
+            <p>${escaparHtml(archivo.name)}</p>
+            <small>${tamanio} · listo para subir</small>
+        `;
     }
 }
 
-/* ===========TOAST================================ */
-function _docToast(msg, ok = true) {
-    if (typeof mostrarToast === 'function') {
-        mostrarToast(msg, ok ? 'success' : 'danger');
-        return;
+function _resetVistaPreviaArchivo() {
+    if (!documentoArchivoPreview) return;
+
+    documentoArchivoPreview.innerHTML = `
+        <i class="fa-regular fa-file-pdf" aria-hidden="true"></i>
+        <p><span>Selecciona</span> o arrastra tu archivo PDF</p>
+        <small>PDF · máx. 50 MB</small>
+    `;
+}
+
+/*
+|--------------------------------------------------------------------------
+| Cambiar estado (publicado ↔ borrador)
+|--------------------------------------------------------------------------
+*/
+
+function abrirModalEstado(id) {
+    const doc = listadoDocumentos.find((item) => Number(item.di_id) === id);
+    if (!doc || !modalEstadoDocumento) return;
+
+    elementoConFocoAntesDelModal = document.activeElement;
+
+    const estaPublicado = doc.di_estado === 'publicado';
+    const accion = estaPublicado ? 'pasar a borrador' : 'publicar';
+
+    documentoEstadoId.value = id;
+    descripcionModalEstadoDocumento.textContent = `¿Deseas ${accion} el documento "${doc.di_nombre}"?`;
+    textoBtnConfirmarEstadoDocumento.textContent = estaPublicado ? 'Pasar a borrador' : 'Publicar';
+
+    limpiarMensajeEstado();
+
+    modalEstadoDocumento.hidden = false;
+    document.body.classList.add('maintenance-modal-open');
+
+    window.setTimeout(() => btnConfirmarEstadoDocumento?.focus(), 0);
+}
+
+function cerrarModalEstado() {
+    if (!modalEstadoDocumento) return;
+
+    modalEstadoDocumento.hidden = true;
+    document.body.classList.remove('maintenance-modal-open');
+    limpiarMensajeEstado();
+    documentoEstadoId.value = '';
+
+    if (
+        elementoConFocoAntesDelModal instanceof HTMLElement
+        && document.body.contains(elementoConFocoAntesDelModal)
+    ) {
+        elementoConFocoAntesDelModal.focus();
     }
-    const t = document.createElement('div');
-    t.style.cssText = `position:fixed;bottom:24px;right:24px;background:${ok ? '#22c55e' : '#ef4444'};color:#fff;padding:10px 18px;border-radius:10px;font-size:13px;font-weight:500;z-index:99999;box-shadow:0 4px 16px rgba(0,0,0,.15);transition:opacity .3s;display:flex;align-items:center;gap:8px`;
-    t.innerHTML = (ok
-        ? `<svg xmlns="http://www.w3.org/2000/svg" style="width:16px;height:16px;flex-shrink:0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`
-        : `<svg xmlns="http://www.w3.org/2000/svg" style="width:16px;height:16px;flex-shrink:0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>`)
-        + `<span>${_docEsc(msg)}</span>`;
-    document.body.appendChild(t);
-    setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 3000);
+}
+
+async function ejecutarCambioEstado() {
+    const id = Number(documentoEstadoId.value);
+    if (!id) return;
+
+    limpiarMensajeEstado();
+    cambiarEstadoBotonConfirmarEstado(true);
+
+    try {
+        const respuesta = await fetch(`${API_URL}?action=cambiar_estado`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({ di_id: id })
+        });
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok || !resultado.ok) {
+            throw new Error(resultado.msg || 'No se pudo cambiar el estado.');
+        }
+
+        const doc = listadoDocumentos.find((item) => Number(item.di_id) === id);
+        if (doc) doc.di_estado = resultado.estado;
+
+        cerrarModalEstado();
+        filtrarTabla();
+    } catch (error) {
+        console.error('Error al cambiar el estado del documento:', error);
+        mostrarMensajeEstado(error.message || 'No se pudo cambiar el estado.');
+    } finally {
+        cambiarEstadoBotonConfirmarEstado(false);
+    }
+}
+
+function mostrarMensajeEstado(mensaje) {
+    if (!mensajeEstadoDocumento) return;
+    mensajeEstadoDocumento.textContent = mensaje;
+    mensajeEstadoDocumento.hidden = false;
+}
+
+function limpiarMensajeEstado() {
+    if (!mensajeEstadoDocumento) return;
+    mensajeEstadoDocumento.textContent = '';
+    mensajeEstadoDocumento.hidden = true;
+}
+
+function cambiarEstadoBotonConfirmarEstado(procesando) {
+    if (!btnConfirmarEstadoDocumento) return;
+    btnConfirmarEstadoDocumento.disabled = procesando;
+}
+
+/*
+|--------------------------------------------------------------------------
+| Eliminar documento
+|--------------------------------------------------------------------------
+*/
+
+function abrirModalEliminar(id) {
+    const doc = listadoDocumentos.find((item) => Number(item.di_id) === id);
+    if (!doc || !modalEliminarDocumento) return;
+
+    elementoConFocoAntesDelModal = document.activeElement;
+
+    documentoEliminarId.value = id;
+    descripcionModalEliminarDocumento.textContent = `¿Deseas eliminar el documento "${doc.di_nombre}"?`;
+
+    limpiarMensajeEliminar();
+
+    modalEliminarDocumento.hidden = false;
+    document.body.classList.add('maintenance-modal-open');
+
+    window.setTimeout(() => btnConfirmarEliminarDocumento?.focus(), 0);
+}
+
+function cerrarModalEliminar() {
+    if (btnConfirmarEliminarDocumento?.disabled) return;
+    if (!modalEliminarDocumento) return;
+
+    modalEliminarDocumento.hidden = true;
+    document.body.classList.remove('maintenance-modal-open');
+    limpiarMensajeEliminar();
+    documentoEliminarId.value = '';
+
+    if (
+        elementoConFocoAntesDelModal instanceof HTMLElement
+        && document.body.contains(elementoConFocoAntesDelModal)
+    ) {
+        elementoConFocoAntesDelModal.focus();
+    }
+}
+
+async function ejecutarEliminacion() {
+    const id = Number(documentoEliminarId.value);
+    if (!id) return;
+
+    limpiarMensajeEliminar();
+    cambiarEstadoBotonEliminar(true);
+
+    try {
+        const respuesta = await fetch(`${API_URL}?action=eliminar`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({ di_id: id })
+        });
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok || !resultado.ok) {
+            throw new Error(resultado.msg || 'No se pudo eliminar el documento.');
+        }
+
+        cerrarModalEliminar();
+        await cargarListado();
+    } catch (error) {
+        console.error('Error al eliminar el documento:', error);
+        mostrarMensajeEliminar(error.message || 'No se pudo eliminar el documento.');
+    } finally {
+        cambiarEstadoBotonEliminar(false);
+    }
+}
+
+function mostrarMensajeEliminar(mensaje) {
+    if (!mensajeEliminarDocumento) return;
+    mensajeEliminarDocumento.textContent = mensaje;
+    mensajeEliminarDocumento.hidden = false;
+}
+
+function limpiarMensajeEliminar() {
+    if (!mensajeEliminarDocumento) return;
+    mensajeEliminarDocumento.textContent = '';
+    mensajeEliminarDocumento.hidden = true;
+}
+
+function cambiarEstadoBotonEliminar(procesando) {
+    if (!btnConfirmarEliminarDocumento) return;
+    btnConfirmarEliminarDocumento.disabled = procesando;
 }
