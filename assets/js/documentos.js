@@ -30,6 +30,7 @@ const resumenDocumentos = document.getElementById('resumenDocumentos');
 const buscarDocumentoInput = document.getElementById('buscarDocumento');
 const filtrarCategoriaDocumentoSelect = document.getElementById('filtrarCategoriaDocumento');
 const filtrarEstadoDocumentoSelect = document.getElementById('filtrarEstadoDocumento');
+const btnLimpiarFiltrosDocumento = document.getElementById('btnLimpiarFiltrosDocumento');
 
 const registrosPorPaginaDocumentosSelect = document.getElementById('registrosPorPaginaDocumentos');
 const registrosPorPaginaDocumentosInferiorSelect = document.getElementById('registrosPorPaginaDocumentosInferior');
@@ -101,6 +102,8 @@ function configurarEventos() {
         paginaActualDoc = 1;
         filtrarTabla();
     });
+
+    btnLimpiarFiltrosDocumento?.addEventListener('click', limpiarFiltrosDoc);
 
     registrosPorPaginaDocumentosSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaDoc);
     registrosPorPaginaDocumentosInferiorSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaDoc);
@@ -225,6 +228,15 @@ function filtrarTabla() {
     });
 
     renderizarPaginaDoc();
+}
+
+function limpiarFiltrosDoc() {
+    if (buscarDocumentoInput) buscarDocumentoInput.value = '';
+    if (filtrarCategoriaDocumentoSelect) filtrarCategoriaDocumentoSelect.value = '';
+    if (filtrarEstadoDocumentoSelect) filtrarEstadoDocumentoSelect.value = '';
+
+    paginaActualDoc = 1;
+    filtrarTabla();
 }
 
 /*

@@ -100,6 +100,11 @@ if (!function_exists('e')) {
                         <option value="vistas-desc">Más vistas</option>
                     </select>
                 </div>
+
+                <button type="button" class="maintenance-secondary-button" id="btnLimpiarFiltrosPub">
+                    <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                    <span>Limpiar filtros</span>
+                </button>
             </section>
 
             <!-- Barra de selección múltiple -->

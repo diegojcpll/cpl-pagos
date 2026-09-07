@@ -97,6 +97,11 @@ if (!function_exists('e')) {
                         <option value="borrador">Borrador</option>
                     </select>
                 </div>
+
+                <button type="button" class="maintenance-secondary-button" id="btnLimpiarFiltrosDocumento">
+                    <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                    <span>Limpiar filtros</span>
+                </button>
             </section>
 
             <!-- Listado -->

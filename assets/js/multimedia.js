@@ -38,6 +38,7 @@ const medTotalBadge = document.getElementById('medTotalBadge');
 const medTagChipsWrap = document.getElementById('medTagChipsWrap');
 const medSearchInput = document.getElementById('medSearch');
 const medFiltroTipoSelect = document.getElementById('medFiltroTipo');
+const btnLimpiarFiltrosMed = document.getElementById('btnLimpiarFiltrosMed');
 
 const medSelInfo = document.getElementById('medSelInfo');
 const medBtnSelAll = document.getElementById('medBtnSelAll');
@@ -109,6 +110,8 @@ function configurarEventosMed() {
         paginaActualMed = 1;
         aplicarFiltrosMed();
     });
+
+    btnLimpiarFiltrosMed?.addEventListener('click', limpiarFiltrosMed);
 
     medRegistrosPorPaginaSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaMed);
     medRegistrosPorPaginaInferiorSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaMed);
@@ -240,6 +243,19 @@ function aplicarFiltrosMed() {
     }
 
     renderizarPaginaMed();
+}
+
+function limpiarFiltrosMed() {
+    if (medSearchInput) medSearchInput.value = '';
+    if (medFiltroTipoSelect) medFiltroTipoSelect.value = '';
+    etiquetaActivaMed = '';
+
+    document.querySelectorAll('[data-tag-filter]').forEach((boton) => {
+        boton.classList.toggle('is-active', (boton.dataset.tagFilter || '') === '');
+    });
+
+    paginaActualMed = 1;
+    aplicarFiltrosMed();
 }
 
 function filtrarPorEtiquetaMed(nombre) {

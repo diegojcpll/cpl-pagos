@@ -85,6 +85,7 @@ const pubSearchInput = document.getElementById('pubSearch');
 const pubFiltroTipoSelect = document.getElementById('pubFiltroTipo');
 const pubFiltroEstadoSelect = document.getElementById('pubFiltroEstado');
 const pubOrdenSelect = document.getElementById('pubOrden');
+const btnLimpiarFiltrosPub = document.getElementById('btnLimpiarFiltrosPub');
 
 const pubSelBar = document.getElementById('pubSelBar');
 const pubSelCount = document.getElementById('pubSelCount');
@@ -149,6 +150,8 @@ function configurarEventosPub() {
         aplicarFiltrosPub();
     });
     pubOrdenSelect?.addEventListener('change', () => aplicarFiltrosPub());
+
+    btnLimpiarFiltrosPub?.addEventListener('click', limpiarFiltrosPub);
 
     registrosPorPaginaPubSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaPub);
     registrosPorPaginaPubInferiorSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaPub);
@@ -254,6 +257,16 @@ function aplicarFiltrosPub() {
     if (paginaActualPub > totalPaginas) paginaActualPub = Math.max(totalPaginas, 1);
 
     renderizarPaginaPub();
+}
+
+function limpiarFiltrosPub() {
+    if (pubSearchInput) pubSearchInput.value = '';
+    if (pubFiltroTipoSelect) pubFiltroTipoSelect.value = '';
+    if (pubFiltroEstadoSelect) pubFiltroEstadoSelect.value = '';
+    if (pubOrdenSelect) pubOrdenSelect.value = 'fecha-desc';
+
+    paginaActualPub = 1;
+    aplicarFiltrosPub();
 }
 
 /*

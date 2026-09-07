@@ -45,6 +45,7 @@ const MESA_ACCION_TEXTOS = {
 */
 
 const mesaSearchInput = document.getElementById('mesaSearch');
+const btnLimpiarFiltrosMesa = document.getElementById('btnLimpiarFiltrosMesa');
 
 const totalMesaPartes = document.getElementById('totalMesaPartes');
 const resumenMesaPartes = document.getElementById('resumenMesaPartes');
@@ -90,6 +91,8 @@ function configurarEventosMesa() {
         paginaActualMesa = 1;
         aplicarFiltrosMesa();
     });
+
+    btnLimpiarFiltrosMesa?.addEventListener('click', limpiarFiltrosMesa);
 
     registrosPorPaginaMesaSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaMesa);
     registrosPorPaginaMesaInferiorSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaMesa);
@@ -193,6 +196,12 @@ function filtrarPorTipoMesa(tipo) {
     });
 
     aplicarFiltrosMesa();
+}
+
+function limpiarFiltrosMesa() {
+    if (mesaSearchInput) mesaSearchInput.value = '';
+
+    filtrarPorTipoMesa('');
 }
 
 /*

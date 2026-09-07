@@ -83,6 +83,11 @@ if (!function_exists('e')) {
                     </select>
                 </div>
 
+                <button type="button" class="maintenance-secondary-button" id="btnLimpiarFiltrosMed">
+                    <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                    <span>Limpiar filtros</span>
+                </button>
+
                 <div class="med-toolbar-actions">
 
                     <?php if ($canDeleteMultimedia): ?>

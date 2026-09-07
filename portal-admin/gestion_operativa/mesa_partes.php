@@ -98,6 +98,11 @@ if (!function_exists('e')) {
                     <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
                     <input type="search" id="mesaSearch" placeholder="Buscar por ID, solicitante, tipo persona, asunto o estado..." autocomplete="off" aria-label="Buscar solicitudes">
                 </div>
+
+                <button type="button" class="maintenance-secondary-button" id="btnLimpiarFiltrosMesa">
+                    <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                    <span>Limpiar filtros</span>
+                </button>
             </section>
 
             <!-- Listado -->

@@ -29,6 +29,7 @@ const totalComisiones = document.getElementById('totalComisiones');
 const resumenComisiones = document.getElementById('resumenComisiones');
 const buscarComisionInput = document.getElementById('buscarComision');
 const filtrarEstadoComisionSelect = document.getElementById('filtrarEstadoComision');
+const btnLimpiarFiltrosComision = document.getElementById('btnLimpiarFiltrosComision');
 
 const registrosPorPaginaComisionesSelect = document.getElementById('registrosPorPaginaComisiones');
 const registrosPorPaginaComisionesInferiorSelect = document.getElementById('registrosPorPaginaComisionesInferior');
@@ -104,6 +105,8 @@ function configurarEventos() {
         paginaActualCom = 1;
         filtrarTabla();
     });
+
+    btnLimpiarFiltrosComision?.addEventListener('click', limpiarFiltrosCom);
 
     registrosPorPaginaComisionesSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaCom);
     registrosPorPaginaComisionesInferiorSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaCom);
@@ -241,6 +244,14 @@ function filtrarTabla() {
     });
 
     renderizarPaginaCom();
+}
+
+function limpiarFiltrosCom() {
+    if (buscarComisionInput) buscarComisionInput.value = '';
+    if (filtrarEstadoComisionSelect) filtrarEstadoComisionSelect.value = '';
+
+    paginaActualCom = 1;
+    filtrarTabla();
 }
 
 /*

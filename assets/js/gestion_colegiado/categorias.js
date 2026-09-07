@@ -37,6 +37,10 @@ const filtrarEstadoCategoriaSelect = document.getElementById(
     'filtrarEstadoCategoria'
 );
 
+const btnLimpiarFiltrosCategoria = document.getElementById(
+    'btnLimpiarFiltrosCategoria'
+);
+
 const registrosPorPaginaCategoriasSelect =
     document.getElementById(
         'registrosPorPaginaCategorias'
@@ -274,6 +278,11 @@ function configurarEventos() {
         }
     );
 
+    btnLimpiarFiltrosCategoria?.addEventListener(
+        'click',
+        limpiarFiltrosCategoria
+    );
+
     registrosPorPaginaCategoriasSelect?.addEventListener(
         'change',
         controlarCambioRegistrosPorPagina
@@ -491,6 +500,26 @@ function aplicarFiltros() {
     }
 
     renderizarPaginaCategorias();
+}
+
+/*
+|--------------------------------------------------------------------------
+| Limpiar filtros
+|--------------------------------------------------------------------------
+*/
+
+function limpiarFiltrosCategoria() {
+    if (buscarCategoriaInput) {
+        buscarCategoriaInput.value = '';
+    }
+
+    if (filtrarEstadoCategoriaSelect) {
+        filtrarEstadoCategoriaSelect.value = '';
+    }
+
+    paginaActualCategorias = 1;
+
+    aplicarFiltros();
 }
 
 /*
