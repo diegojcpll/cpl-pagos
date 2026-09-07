@@ -65,7 +65,7 @@ $adminHead = __DIR__ . '/../partials/admin_head.php';
                                 'hoverTextColor' => '#C90000',
                                 'iconColor'      => '#FFFFFF',
                                 'iconHoverColor' => '#C90000',
-                                'extraClass'     => 'rounded-[8px] doc-btn-primary--filter doc-btn-nuevo-44',
+                                'extraClass'     => 'rounded-[8px] doc-btn-nuevo-44',
                             ]); ?>
                         <?php endif; ?>
                     </div>
@@ -364,62 +364,6 @@ $adminHead = __DIR__ . '/../partials/admin_head.php';
             </div>
         </div>
     </div>
-
-    <!-- Script cselect inline (si tu renderSelectPrincipal genera un cselect custom) -->
-    <script>
-        function toggleCselect(id) {
-            const dropdown = document.getElementById('csel-cat-dropdown');
-            const arrow    = document.getElementById('csel-cat-arrow');
-            const btn      = document.getElementById('csel-cat-btn');
-            if (!dropdown) return;
-            const isOpen = dropdown.style.display === 'block';
-            if (isOpen) {
-                dropdown.style.display = 'none';
-                if (arrow) arrow.style.transform = 'rotate(0deg)';
-                if (btn) { btn.style.borderColor = '#e5e7eb'; btn.style.boxShadow = 'none'; btn.style.borderBottomLeftRadius = '12px'; btn.style.borderBottomRightRadius = '12px'; }
-            } else {
-                dropdown.style.display = 'block';
-                if (arrow) arrow.style.transform = 'rotate(180deg)';
-                if (btn) { btn.style.borderColor = '#0088ff'; btn.style.boxShadow = '0 0 0 3px rgba(0,136,255,.12)'; btn.style.borderBottomLeftRadius = '0'; btn.style.borderBottomRightRadius = '0'; }
-            }
-        }
-
-        function setCselect(id, val, optEl) {
-            const valSpan = document.getElementById('csel-cat-val');
-            if (valSpan) valSpan.textContent = val;
-            document.querySelectorAll('#csel-cat-dropdown div').forEach(o => {
-                o.classList.remove('selected');
-                o.style.background  = '#fff';
-                o.style.color       = '#374151';
-                o.style.fontWeight  = '400';
-            });
-            optEl.classList.add('selected');
-            optEl.style.background  = '#eff6ff';
-            optEl.style.color       = '#C90000';
-            optEl.style.fontWeight  = '500';
-            const dropdown = document.getElementById('csel-cat-dropdown');
-            if (dropdown) dropdown.style.display = 'none';
-            const arrow = document.getElementById('csel-cat-arrow');
-            if (arrow) arrow.style.transform = 'rotate(0deg)';
-            const btn = document.getElementById('csel-cat-btn');
-            if (btn) { btn.style.borderColor = '#e5e7eb'; btn.style.boxShadow = 'none'; btn.style.borderBottomLeftRadius = '12px'; btn.style.borderBottomRightRadius = '12px'; }
-            const hidden = document.getElementById('modal-cat-doc');
-            if (hidden) hidden.value = val;
-        }
-
-        document.addEventListener('click', function (e) {
-            if (!e.target.closest('#csel-cat') && !e.target.closest('#csel-cat-btn')) {
-                const dropdown = document.getElementById('csel-cat-dropdown');
-                if (dropdown && dropdown.style.display === 'block') {
-                    dropdown.style.display = 'none';
-                    const arrow = document.getElementById('csel-cat-arrow');
-                    if (arrow) arrow.style.transform = 'rotate(0deg)';
-                    const btn = document.getElementById('csel-cat-btn');
-                    if (btn) { btn.style.borderColor = '#e5e7eb'; btn.style.boxShadow = 'none'; btn.style.borderBottomLeftRadius = '12px'; btn.style.borderBottomRightRadius = '12px'; }
-                }
-        }
-        });
-    </script>
 
     <!-- MODAL ELIMINAR DOCUMENTO -->
     <div id="modal-eliminar-doc" class="modal-overlay hidden fixed inset-0 bg-black/40 z-[999] flex items-center justify-center p-4" onclick="if(event.target===this)docCerrarEliminar()">

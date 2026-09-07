@@ -451,15 +451,18 @@ body { font-family: 'Inter', sans-serif; }
 
 /* El componente compartido boton-principal.php genera botones de 48px
    por defecto (clase Tailwind h-[48px]); forzamos 44px de forma
-   confiable con !important en vez de hacerlo por JavaScript. */
+   confiable con !important en vez de hacerlo por JavaScript.
+   (El font-size:16px/font-weight:450 que traía esta regla no tenía
+   relación con la altura — hacía que "Nuevo documento" se viera más
+   grande y con otro peso de fuente que el resto de botones "Nuevo/a X"
+   del panel. Quitados; el botón cae al text-[15px] font-medium que ya
+   trae el propio componente compartido.) */
 .doc-btn-nuevo-44 {
     height: 44px !important;
     min-height: 44px !important;
     max-height: 44px !important;
     padding-top: 0 !important;
     padding-bottom: 0 !important;
-    font-size: 16px !important;
-    font-weight: 450 !important;
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;

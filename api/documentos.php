@@ -3,9 +3,54 @@
 // Acciones: listar | obtener | crear | editar | cambiar_estado | descarga | eliminar
 
 require_once __DIR__ . '/../core/db.php';
+require_once __DIR__ . '/auth.php';
+
 header('Content-Type: application/json; charset=utf-8');
 
+/*
+ * Este endpoint no tenía absolutamente ninguna verificación de sesión
+ * ni de permisos — cualquiera que conociera la URL, con o sin sesión,
+ * podía crear/editar/eliminar documentos y subir archivos PDF
+ * directamente por fetch(). Mismo patrón crítico ya corregido antes en
+ * api/comisiones.php, api/banners_accesos.php, api/etiquetas.php.
+ */
+if (!isLoggedIn()) {
+    http_response_code(401);
+    echo json_encode(['ok' => false, 'msg' => 'Sesión no iniciada o expirada.']);
+    exit;
+}
+
 $action = $_REQUEST['action'] ?? '';
+
+if (in_array($action, ['listar', 'obtener'], true) && !hasPermission('documentos', 'view')) {
+    http_response_code(403);
+    echo json_encode(['ok' => false, 'msg' => 'No tienes permiso para ver documentos.']);
+    exit;
+}
+
+if ($action === 'crear' && !hasPermission('documentos', 'create')) {
+    http_response_code(403);
+    echo json_encode(['ok' => false, 'msg' => 'No tienes permiso para crear documentos.']);
+    exit;
+}
+
+if (in_array($action, ['editar', 'cambiar_estado'], true) && !hasPermission('documentos', 'edit')) {
+    http_response_code(403);
+    echo json_encode(['ok' => false, 'msg' => 'No tienes permiso para editar documentos.']);
+    exit;
+}
+
+if ($action === 'descarga' && !hasPermission('documentos', 'download')) {
+    http_response_code(403);
+    echo json_encode(['ok' => false, 'msg' => 'No tienes permiso para descargar documentos.']);
+    exit;
+}
+
+if ($action === 'eliminar' && !hasPermission('documentos', 'delete')) {
+    http_response_code(403);
+    echo json_encode(['ok' => false, 'msg' => 'No tienes permiso para eliminar documentos.']);
+    exit;
+}
 
 // Crear carpeta si no existe
 if (!is_dir(DOCS_UPLOAD_DIR)) {
@@ -286,9 +331,11 @@ try {
     }
 
 } catch (PDOException $e) {
+    error_log('Error de base de datos en documentos.php: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['ok' => false, 'msg' => 'Error de base de datos: ' . $e->getMessage()]);
+    echo json_encode(['ok' => false, 'msg' => 'Ocurrió un error al procesar el documento. Intenta nuevamente.']);
 } catch (Throwable $e) {
+    error_log('Error inesperado en documentos.php: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['ok' => false, 'msg' => 'Error inesperado: ' . $e->getMessage()]);
+    echo json_encode(['ok' => false, 'msg' => 'Ocurrió un error inesperado. Intenta nuevamente.']);
 }

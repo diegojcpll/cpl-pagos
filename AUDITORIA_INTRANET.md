@@ -4,6 +4,27 @@ Basada en [GUIA_DISENO_INTRANET.md](GUIA_DISENO_INTRANET.md). Revisión hecha po
 
 ---
 
+## N. `documentos.php` (Contenido) — revisión adicional de bugs/seguridad (completado)
+
+Mismo alcance que la sección M (Comisiones): revisión de bugs/seguridad contra `categorias.php`, sin migrar su arquitectura de tarjetas/tabla propia (`documentos.css`) al `.maintenance-data-table` de `mantenimientos.css` — pertenece a la familia real de "Contenido" (mismo criterio ya aplicado a Bolsa Laboral y Comisiones).
+
+**Seguridad (corregido):**
+- [x] **`api/documentos.php` no tenía absolutamente ninguna verificación de sesión ni de permisos** — igual que se encontró en `api/comisiones.php` y `api/bolsa_laboral_api.php`. Cualquiera, con o sin sesión, podía crear/editar/eliminar documentos y **subir archivos PDF de hasta 50 MB directamente al servidor** por `fetch()`. Se agregó `isLoggedIn()` + `hasPermission('documentos', 'view'/'create'/'edit'/'delete'/'download')` por acción. **Probado en vivo:** una petición `action=eliminar` sin cookie de sesión ahora responde 401 sin tocar la base de datos ni el archivo.
+- [x] Mensajes de error crudos al cliente (`'Error de base de datos: ' . $e->getMessage()` / `'Error inesperado: ' . $e->getMessage()`) → mensaje genérico + `error_log()`.
+
+**Bug funcional real, de portabilidad (corregido):** `documentos.js` definía `const DOC_API = '/api/documentos.php'` — una ruta **absoluta sin `basePath`**. En este equipo "funcionaba" solo porque existe un symlink local no documentado (`htdocs/api -> htdocs/CPL/api`, confirmado con `readlink`); en cualquier otra máquina o servidor donde el sitio no viva en la raíz del dominio (como toda la config real: `BASE_PATH=/CPL`), esta ruta da 404 y la página **completa** deja de poder listar/crear/editar/eliminar documentos. Se cambió a `` `${window.basePath}/api/documentos.php` ``, igual que el resto del panel. Esto probablemente explica fallos que un compañero sin ese symlink ya habría visto en esta página específica.
+
+**Limpieza:**
+- [x] Clase `doc-btn-primary--filter` en el botón "Nuevo documento" — no tiene **ninguna** definición en `documentos.css` ni en ningún otro archivo del repo (confirmado por grep); se quitó del `extraClass` por ser una referencia fantasma que no hace nada y confunde a quien la lea después.
+- [x] Mismo bug de `.com-btn-nuevo-44` encontrado en Comisiones, aquí en `.doc-btn-nuevo-44`: traía `font-size:16px !important; font-weight:450 !important` sin relación con su propósito real (forzar 44px de alto), pisando el `text-[15px] font-medium` que ya trae el componente compartido `boton-principal.php`. Quitadas ambas líneas — el botón "Nuevo documento" ahora mide 15px/500/44px (antes 16px/450/44px), muy cerca del patrón de Categorías (14px/600) igual que quedó Comisiones (13px/500).
+- [x] Bloque `<script>` completo (~54 líneas: `toggleCselect()`/`setCselect()`) que operaba sobre ids (`csel-cat-dropdown`, `csel-cat-btn`, `csel-cat-val`, etc.) que **no existen en ningún lado del HTML actual** — confirmado por grep: la categoría del modal usa el componente real `renderSelectPrincipal()` (un `<select>` normal), no el dropdown personalizado que este script asumía. Código muerto de un rediseño anterior del modal, eliminado. Probado en vivo: el modal "Nuevo documento" sigue abriendo con la categoría correcta preseleccionada.
+
+**Revisado y sin hallazgos:** subida de PDF valida extensión **y** MIME real (`mime_content_type()`, no solo la extensión), nombre de archivo saneado con regex antes de guardarlo (sin riesgo de path traversal), todas las consultas SQL parametrizadas (incluida la búsqueda `MATCH...AGAINST`). El escape de HTML en la tabla (`_docEsc`) sí se aplica de forma consistente a todos los campos de texto libre (a diferencia de lo que se encontró en Comisiones) — no se encontró XSS almacenado aquí. El modal de eliminar usa una clase distinta (`modal-overlay`/Tailwind directo) a la del modal de crear/editar (`doc-modal-overlay`) — es una implementación diferente pero funcional, verificada en vivo, no un bug.
+
+Verificado en vivo: carga normal de la página (2 documentos reales), `php -l`/`node --check` sin errores, petición sin sesión bloqueada con 401, apertura de los 3 modales sin regresión.
+
+---
+
 ## M. `comisiones.php` (Contenido) — revisión adicional de bugs/seguridad (completado)
 
 La limpieza de estilos inline de esta página ya se había hecho en D-bis; esta pasada fue una revisión de bugs/seguridad más profunda contra `categorias.php`, sin tocar su arquitectura de modales `.com-modal-overlay`/`onclick` inline (consistente con sus hermanos reales de "Contenido", igual razonamiento que en Bolsa Laboral).

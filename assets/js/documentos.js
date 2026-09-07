@@ -1,5 +1,13 @@
 /* ============== DOCUMENTOS INSTITUCIONALES — documentos.js ============================== */
-const DOC_API = '/api/documentos.php';
+/*
+ * Ruta absoluta (sin basePath): solo "funcionaba" en este equipo porque
+ * existe un symlink local (htdocs/api -> htdocs/CPL/api) que nadie
+ * documentó. En cualquier otra máquina o despliegue donde el sitio no
+ * viva en la raíz del dominio, esta ruta da 404 y la página completa
+ * deja de cargar documentos. Se usa window.basePath, igual que el
+ * resto del panel.
+ */
+const DOC_API = `${window.basePath}/api/documentos.php`;
 
 let ordenAscendente = true;
 let categoriaActiva = '';
