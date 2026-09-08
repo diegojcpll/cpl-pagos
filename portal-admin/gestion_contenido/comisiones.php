@@ -109,7 +109,7 @@ if (!function_exists('e')) {
 
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaComisiones">Mostrar</label>
-                            <select id="registrosPorPaginaComisiones" name="registrosPorPaginaComisiones">
+                            <select id="registrosPorPaginaComisiones" name="registrosPorPaginaComisiones" data-cs-select>
                                 <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
@@ -154,7 +154,7 @@ if (!function_exists('e')) {
 
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaComisionesInferior">Mostrar</label>
-                            <select id="registrosPorPaginaComisionesInferior" name="registrosPorPaginaComisionesInferior">
+                            <select id="registrosPorPaginaComisionesInferior" name="registrosPorPaginaComisionesInferior" data-cs-select>
                                 <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>

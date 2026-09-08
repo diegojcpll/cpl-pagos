@@ -650,7 +650,7 @@ $adminSidebar = __DIR__ . '/partials/admin_sidebar.php';
                                         <div class="form-field">
                                             <label for="nuevoCategoriaAgenda">Tipo <span
                                                     class="field-required">*</span></label>
-                                            <select id="nuevoCategoriaAgenda">
+                                            <select id="nuevoCategoriaAgenda" data-cs-select>
                                                 <option value="E">Evento</option>
                                                 <option value="C">Curso</option>
                                             </select>
@@ -660,7 +660,7 @@ $adminSidebar = __DIR__ . '/partials/admin_sidebar.php';
 
                                         <div class="form-field">
                                             <label for="nuevoTipo">Categoría <span class="field-required">*</span></label>
-                                            <select id="nuevoTipo">
+                                            <select id="nuevoTipo" data-cs-select>
                                                 <option value="">Seleccionar categoría</option>
                                             </select>
                                             <div class="field-error" id="nuevoTipoError"></div>
@@ -782,7 +782,7 @@ $adminSidebar = __DIR__ . '/partials/admin_sidebar.php';
 
                                 <div class="form-field">
                                     <label for="nuevoEstado">Estado</label>
-                                    <select id="nuevoEstado">
+                                    <select id="nuevoEstado" data-cs-select>
                                         <option value="1">Activo</option>
                                         <option value="0">Inactivo</option>
                                     </select>
@@ -800,7 +800,7 @@ $adminSidebar = __DIR__ . '/partials/admin_sidebar.php';
                                     <span>Seleccionar Ambiente</span>
                                 </div>
 
-                                <select id="nuevoAmbiente">
+                                <select id="nuevoAmbiente" data-cs-select>
                                     <option value="">Selecciona un ambiente</option>
                                     <?php foreach ($ambientesAgenda as $ambiente): ?>
                                         <option value="<?php echo (int) $ambiente['id']; ?>">
@@ -882,7 +882,7 @@ $adminSidebar = __DIR__ . '/partials/admin_sidebar.php';
                                     <div class="agenda-row agenda-row--3">
                                         <div class="form-field">
                                             <label for="editTipo">Categoría <span class="field-required">*</span></label>
-                                            <select id="editTipo">
+                                            <select id="editTipo" data-cs-select>
                                                 <option value="">Seleccionar categoría</option>
                                                 <?php foreach ($tiposAgenda as $tipo): ?>
                                                     <option value="<?php echo (int) $tipo['id']; ?>">
@@ -1002,7 +1002,7 @@ $adminSidebar = __DIR__ . '/partials/admin_sidebar.php';
                                 </div>
                                 <div class="form-field">
                                     <label for="editEstado">Estado</label>
-                                    <select id="editEstado">
+                                    <select id="editEstado" data-cs-select>
                                         <option value="1">Activo</option>
                                         <option value="0">Inactivo</option>
                                     </select>
@@ -1018,7 +1018,7 @@ $adminSidebar = __DIR__ . '/partials/admin_sidebar.php';
                                     <span>Seleccionar Ambiente</span>
                                 </div>
 
-                                <select id="editAmbiente">
+                                <select id="editAmbiente" data-cs-select>
                                     <option value="">Selecciona un ambiente</option>
                                     <?php foreach ($ambientesAgenda as $ambiente): ?>
                                         <option value="<?php echo (int) $ambiente['id']; ?>">

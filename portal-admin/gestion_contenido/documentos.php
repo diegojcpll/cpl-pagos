@@ -123,7 +123,7 @@ if (!function_exists('e')) {
 
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaDocumentos">Mostrar</label>
-                            <select id="registrosPorPaginaDocumentos" name="registrosPorPaginaDocumentos">
+                            <select id="registrosPorPaginaDocumentos" name="registrosPorPaginaDocumentos" data-cs-select>
                                 <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
@@ -167,7 +167,7 @@ if (!function_exists('e')) {
 
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaDocumentosInferior">Mostrar</label>
-                            <select id="registrosPorPaginaDocumentosInferior" name="registrosPorPaginaDocumentosInferior">
+                            <select id="registrosPorPaginaDocumentosInferior" name="registrosPorPaginaDocumentosInferior" data-cs-select>
                                 <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
@@ -226,7 +226,7 @@ if (!function_exists('e')) {
 
                 <div class="maintenance-form__group">
                     <label for="documentoCategoria">Categoría <span class="maintenance-form__required">*</span></label>
-                    <select id="documentoCategoria" name="di_categoria" required>
+                    <select id="documentoCategoria" name="di_categoria" required data-cs-select>
                         <option value="Normativa">Normativa</option>
                         <option value="Actas">Actas</option>
                         <option value="Formatos">Formatos</option>

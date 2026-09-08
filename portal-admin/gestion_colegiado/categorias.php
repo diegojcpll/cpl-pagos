@@ -232,7 +232,7 @@ if (!function_exists('e')) {
 
                             <select
                                 id="registrosPorPaginaCategorias"
-                                name="registrosPorPaginaCategorias">
+                                name="registrosPorPaginaCategorias" data-cs-select>
 
                                 <option value="todos">
                                     Todos
@@ -326,7 +326,7 @@ if (!function_exists('e')) {
 
                             <select
                                 id="registrosPorPaginaCategoriasInferior"
-                                name="registrosPorPaginaCategoriasInferior">
+                                name="registrosPorPaginaCategoriasInferior" data-cs-select>
 
                                 <option value="todos">Todos</option>
                                 <option value="5">5</option>

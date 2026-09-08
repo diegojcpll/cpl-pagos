@@ -124,7 +124,7 @@ if (!function_exists('e')) {
 
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaMesaPartes">Mostrar</label>
-                            <select id="registrosPorPaginaMesaPartes" name="registrosPorPaginaMesaPartes">
+                            <select id="registrosPorPaginaMesaPartes" name="registrosPorPaginaMesaPartes" data-cs-select>
                                 <option value="todos">Todos</option>
                                 <option value="10">10</option>
                                 <option value="20">20</option>
@@ -169,7 +169,7 @@ if (!function_exists('e')) {
 
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaMesaPartesInferior">Mostrar</label>
-                            <select id="registrosPorPaginaMesaPartesInferior" name="registrosPorPaginaMesaPartesInferior">
+                            <select id="registrosPorPaginaMesaPartesInferior" name="registrosPorPaginaMesaPartesInferior" data-cs-select>
                                 <option value="todos">Todos</option>
                                 <option value="10">10</option>
                                 <option value="20">20</option>
@@ -256,7 +256,7 @@ if (!function_exists('e')) {
 
             <div class="maintenance-form__group" id="campoAreaDestinoMesa" hidden>
                 <label for="gestionarMesaAreaDestino">Área destino</label>
-                <select id="gestionarMesaAreaDestino">
+                <select id="gestionarMesaAreaDestino" data-cs-select>
                     <option value="">Seleccione un área</option>
                     <option value="Decanato">Decanato</option>
                     <option value="Secretaría">Secretaría</option>

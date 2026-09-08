@@ -143,7 +143,7 @@ if (!function_exists('e')) {
 
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaPublicaciones">Mostrar</label>
-                            <select id="registrosPorPaginaPublicaciones" name="registrosPorPaginaPublicaciones">
+                            <select id="registrosPorPaginaPublicaciones" name="registrosPorPaginaPublicaciones" data-cs-select>
                                 <option value="todos">Todos</option>
                                 <option value="10">10</option>
                                 <option value="20">20</option>
@@ -189,7 +189,7 @@ if (!function_exists('e')) {
 
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaPublicacionesInferior">Mostrar</label>
-                            <select id="registrosPorPaginaPublicacionesInferior" name="registrosPorPaginaPublicacionesInferior">
+                            <select id="registrosPorPaginaPublicacionesInferior" name="registrosPorPaginaPublicacionesInferior" data-cs-select>
                                 <option value="todos">Todos</option>
                                 <option value="10">10</option>
                                 <option value="20">20</option>
@@ -228,7 +228,7 @@ if (!function_exists('e')) {
 
             <div class="maintenance-form__group">
                 <label for="selectNuevoEstadoPublicacion">Nuevo estado</label>
-                <select id="selectNuevoEstadoPublicacion">
+                <select id="selectNuevoEstadoPublicacion" data-cs-select>
                     <option value="publicado">Publicado</option>
                     <option value="borrador">Borrador</option>
                     <option value="programado" disabled>Programado (próximamente)</option>
