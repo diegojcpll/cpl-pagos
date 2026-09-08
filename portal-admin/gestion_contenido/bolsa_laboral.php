@@ -444,7 +444,7 @@ $adminSidebar = dirname(__DIR__) . '/partials/admin_sidebar.php';
                     </div>
 
                     <div class="bolsa-select-wrap">
-                        <select name="estado" id="selectEstado" class="bolsa-select">
+                        <select name="estado" id="selectEstado" class="bolsa-select" data-cs-select>
                             <option value="">Todos los estados</option>
                             <option value="Activa" <?php echo ($filtroEstado ?? '') === 'Activa' ? 'selected' : ''; ?>>Activa</option>
                             <option value="Inactiva" <?php echo ($filtroEstado ?? '') === 'Inactiva' ? 'selected' : ''; ?>>Inactiva</option>
@@ -453,7 +453,7 @@ $adminSidebar = dirname(__DIR__) . '/partials/admin_sidebar.php';
                     </div>
 
                     <div class="bolsa-select-wrap">
-                        <select name="tipo" id="selectTipo" class="bolsa-select">
+                        <select name="tipo" id="selectTipo" class="bolsa-select" data-cs-select>
                             <option value="">Todos los tipos</option>
                             <option value="Tiempo Completo" <?php echo ($filtroTipo ?? '') === 'Tiempo Completo' ? 'selected' : ''; ?>>Tiempo Completo</option>
                             <option value="Medio Tiempo" <?php echo ($filtroTipo ?? '') === 'Medio Tiempo' ? 'selected' : ''; ?>>Medio Tiempo</option>

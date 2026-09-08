@@ -177,7 +177,8 @@ if (!function_exists('e')) {
 
                     <select
                         id="filtrarEstadoCategoria"
-                        name="filtrarEstadoCategoria">
+                        name="filtrarEstadoCategoria"
+                        data-cs-select>
                         <option value="">
                             Todos los estados
                         </option>

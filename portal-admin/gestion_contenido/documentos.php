@@ -75,7 +75,7 @@ if (!function_exists('e')) {
 
                 <div class="maintenance-filter">
                     <label for="filtrarCategoriaDocumento">Categoría</label>
-                    <select id="filtrarCategoriaDocumento" name="filtrarCategoriaDocumento">
+                    <select id="filtrarCategoriaDocumento" name="filtrarCategoriaDocumento" data-cs-select>
                         <option value="">Todas las categorías</option>
                         <option value="Normativa">Normativa</option>
                         <option value="Actas">Actas</option>
@@ -91,7 +91,7 @@ if (!function_exists('e')) {
 
                 <div class="maintenance-filter">
                     <label for="filtrarEstadoDocumento">Estado</label>
-                    <select id="filtrarEstadoDocumento" name="filtrarEstadoDocumento">
+                    <select id="filtrarEstadoDocumento" name="filtrarEstadoDocumento" data-cs-select>
                         <option value="">Todos los estados</option>
                         <option value="publicado">Publicado</option>
                         <option value="borrador">Borrador</option>

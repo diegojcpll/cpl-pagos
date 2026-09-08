@@ -74,7 +74,7 @@ if (!function_exists('e')) {
 
                 <div class="maintenance-filter">
                     <label for="medFiltroTipo">Tipo</label>
-                    <select id="medFiltroTipo" name="medFiltroTipo">
+                    <select id="medFiltroTipo" name="medFiltroTipo" data-cs-select>
                         <option value="">Todos los tipos</option>
                         <option value="img">Imágenes</option>
                         <option value="doc">Documentos</option>

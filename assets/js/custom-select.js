@@ -1,0 +1,146 @@
+/**
+ * Envuelve cada <select data-cs-select> en un combo box visual propio
+ * (ver assets/css/custom-select.css), para no depender del estilo
+ * nativo del navegador/sistema operativo al desplegar las opciones.
+ *
+ * El <select> original NUNCA se quita del DOM: se oculta visualmente
+ * (clase .cs-select__native) pero sigue siendo el que manda — se le
+ * actualiza .value y se le dispara 'change' al elegir una opción, así
+ * que el JS de filtrado/paginación de cada página (que ya escucha ese
+ * evento) sigue funcionando exactamente igual, sin tocarlo.
+ */
+(function () {
+    function crearCombo(select) {
+        if (select.dataset.csListo === '1') return;
+        select.dataset.csListo = '1';
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'cs-select';
+
+        const trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.className = 'cs-select__trigger';
+        trigger.setAttribute('role', 'combobox');
+        trigger.setAttribute('aria-haspopup', 'listbox');
+        trigger.setAttribute('aria-expanded', 'false');
+
+        const texto = document.createElement('span');
+        const flecha = document.createElement('i');
+        flecha.className = 'fa-solid fa-chevron-down';
+        flecha.setAttribute('aria-hidden', 'true');
+        trigger.append(texto, flecha);
+
+        const menu = document.createElement('div');
+        menu.className = 'cs-select__menu';
+        menu.setAttribute('role', 'listbox');
+
+        function cerrar() {
+            wrapper.classList.remove('is-open');
+            trigger.setAttribute('aria-expanded', 'false');
+        }
+
+        function abrir() {
+            if (wrapper.classList.contains('is-disabled')) return;
+            wrapper.classList.add('is-open');
+            trigger.setAttribute('aria-expanded', 'true');
+        }
+
+        // Reconstruye las opciones visuales a partir de las <option>
+        // reales. Se vuelve a llamar cada vez que el <select> cambia
+        // (ver el MutationObserver más abajo) — algunas páginas, como
+        // publicaciones.php, llenan sus <option> por AJAX después de
+        // cargar la página.
+        function sincronizarOpciones() {
+            menu.innerHTML = '';
+            Array.from(select.options).forEach((opcion) => {
+                const item = document.createElement('button');
+                item.type = 'button';
+                item.className = 'cs-select__option';
+                // .trim(): algunas páginas escriben las <option> en
+                // varias líneas con sangría, y eso queda dentro de
+                // textContent tal cual.
+                item.textContent = opcion.textContent.trim();
+                item.setAttribute('role', 'option');
+                if (opcion.value === select.value) {
+                    item.classList.add('is-active');
+                }
+                item.addEventListener('click', () => {
+                    select.value = opcion.value;
+                    select.dispatchEvent(new Event('change', { bubbles: true }));
+                    cerrar();
+                    trigger.focus();
+                });
+                menu.appendChild(item);
+            });
+            sincronizarTextoYEstado();
+        }
+
+        // Refleja en el trigger visual el valor/estado actual del
+        // <select> real, sin importar quién lo haya cambiado (un click
+        // en una opción del combo, o código de la página como
+        // "Limpiar filtros" que hace select.value = '').
+        function sincronizarTextoYEstado() {
+            const opcionActual = select.options[select.selectedIndex];
+            texto.textContent = opcionActual ? opcionActual.textContent.trim() : '';
+            menu.querySelectorAll('.cs-select__option').forEach((item, indice) => {
+                item.classList.toggle('is-active', select.options[indice] === opcionActual);
+            });
+            wrapper.classList.toggle('is-disabled', select.disabled);
+        }
+
+        trigger.addEventListener('click', () => {
+            wrapper.classList.contains('is-open') ? cerrar() : abrir();
+        });
+
+        document.addEventListener('click', (evento) => {
+            if (!wrapper.contains(evento.target)) cerrar();
+        });
+
+        document.addEventListener('keydown', (evento) => {
+            if (evento.key === 'Escape') cerrar();
+        });
+
+        // El <select> sigue siendo la fuente de verdad: si algo externo
+        // lo cambia (no solo un click en el combo), el trigger visual
+        // se actualiza igual.
+        select.addEventListener('change', sincronizarTextoYEstado);
+
+        // Ojo: asignar select.value = '' en JS (como hacen los botones
+        // "Limpiar" de cada página) NO dispara 'change' por sí solo —
+        // es el comportamiento normal del DOM, no un descuido de esas
+        // páginas. Para no tener que tocar el JS de cada una,
+        // interceptamos aquí el setter nativo de .value: así cualquier
+        // asignación directa (presente o futura, en cualquier página)
+        // sincroniza el combo visual sin que nadie tenga que acordarse.
+        const descriptorNativo = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+        Object.defineProperty(select, 'value', {
+            configurable: true,
+            get() {
+                return descriptorNativo.get.call(select);
+            },
+            set(nuevoValor) {
+                descriptorNativo.set.call(select, nuevoValor);
+                sincronizarTextoYEstado();
+            },
+        });
+
+        // Cubre el caso de opciones cargadas por AJAX después del load.
+        new MutationObserver(sincronizarOpciones).observe(select, { childList: true });
+
+        select.insertAdjacentElement('afterend', wrapper);
+        wrapper.append(trigger, menu);
+        select.classList.add('cs-select__native');
+
+        sincronizarOpciones();
+    }
+
+    function inicializar() {
+        document.querySelectorAll('select[data-cs-select]').forEach(crearCombo);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', inicializar);
+    } else {
+        inicializar();
+    }
+})();

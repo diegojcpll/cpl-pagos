@@ -1,0 +1,148 @@
+/* ============================================================
+   COMBO BOX PERSONALIZADO (reemplazo visual de <select>)
+   ============================================================
+   Un <select> nativo deja que el sistema operativo dibuje sus
+   opciones al desplegarlas — por eso Windows las resaltaba con SU
+   azul de acento, sin relación con los colores del CPL, y ningún CSS
+   puede cambiar eso mientras siga siendo un <select> nativo.
+
+   Este archivo estiliza un combo "hecho a mano" (mismo look que ya
+   tenía agenda.php) que assets/js/custom-select.js arma automáticamente
+   alrededor de cualquier <select data-cs-select>. El <select> original
+   NO se borra: queda oculto pero funcional (accesible y con su .value
+   sincronizado), así que el JS de cada página sigue escuchando su
+   evento 'change' sin cambios.
+
+   Se carga en $cssBase (admin_head.php) → un solo archivo para las
+   9 barras de filtro que lo usan (categorías, comisiones, documentos,
+   multimedia, bolsa laboral, publicaciones). Usa el mismo
+   --color-institucional definido en admin.css para el resaltado. */
+
+.cs-select__native {
+    /* Patrón "sr-only": oculto visualmente, pero sigue en el DOM,
+       sigue siendo tabulable/leíble por lectores de pantalla y sigue
+       siendo el <select> real que cada página consulta. */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.cs-select {
+    position: relative;
+    width: 100%;
+}
+
+.cs-select__trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+
+    width: 100%;
+    height: 44px;
+    padding: 0 14px;
+
+    border: 1px solid #d1d5db;
+    border-radius: 12px;
+    outline: none;
+
+    background-color: #ffffff;
+    color: #111827;
+
+    font-family: inherit;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cs-select__trigger span {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cs-select__trigger i {
+    flex-shrink: 0;
+    color: #6b7280;
+    font-size: 12px;
+    transition: transform 0.18s ease;
+}
+
+.cs-select__trigger:focus-visible,
+.cs-select.is-open .cs-select__trigger {
+    border-color: var(--color-institucional, #C90000);
+    box-shadow: 0 0 0 3px rgba(201, 0, 0, 0.1);
+}
+
+.cs-select.is-open .cs-select__trigger i {
+    transform: rotate(180deg);
+}
+
+.cs-select.is-disabled .cs-select__trigger {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.cs-select__menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    z-index: 40;
+
+    display: none;
+    max-height: 260px;
+    padding: 6px;
+    overflow-y: auto;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
+}
+
+.cs-select.is-open .cs-select__menu {
+    display: block;
+}
+
+.cs-select__option {
+    display: block;
+    width: 100%;
+    padding: 9px 12px;
+
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #111827;
+
+    font-family: inherit;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+}
+
+/* El rojo institucional (mismo token que el hover de "Limpiar" y las
+   opciones del combo de agenda.php) reemplaza el azul nativo. */
+.cs-select__option:hover,
+.cs-select__option.is-active {
+    background: var(--color-institucional, #C90000);
+    color: #ffffff;
+}
+
+.cs-select__menu::-webkit-scrollbar {
+    width: 6px;
+}
+
+.cs-select__menu::-webkit-scrollbar-thumb {
+    background: #d1d5db;
+    border-radius: 999px;
+}

@@ -77,7 +77,7 @@ if (!function_exists('e')) {
 
                 <div class="maintenance-filter">
                     <label for="filtrarEstadoComision">Estado</label>
-                    <select id="filtrarEstadoComision" name="filtrarEstadoComision">
+                    <select id="filtrarEstadoComision" name="filtrarEstadoComision" data-cs-select>
                         <option value="">Todos los estados</option>
                         <option value="1">Activo</option>
                         <option value="0">Inactivo</option>

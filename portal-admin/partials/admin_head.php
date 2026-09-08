@@ -15,6 +15,7 @@ $cssBase = [
     '/assets/css/global.css',
     '/assets/css/components.css',
     '/assets/css/admin.css',
+    '/assets/css/custom-select.css',
 ];
 
 $cssSectionMap = [
@@ -288,4 +289,9 @@ if (class_exists('DB')) {
     <!-- Script de monitoreo de permisos -->
     <script src="<?php echo $basePath; ?>/assets/js/permissions-monitor.js?v=<?php echo assetVersion($projectRoot . '/assets/js/permissions-monitor.js'); ?>"></script>
     <script src="<?php echo $basePath; ?>/assets/js/admin-session-tabs.js?v=<?php echo assetVersion($projectRoot . '/assets/js/admin-session-tabs.js'); ?>"></script>
+
+    <!-- Combo box personalizado (assets/css/custom-select.css): reemplaza
+         visualmente cualquier <select data-cs-select> para que el color de
+         la opción resaltada sea el institucional, no el del navegador. -->
+    <script src="<?php echo $basePath; ?>/assets/js/custom-select.js?v=<?php echo assetVersion($projectRoot . '/assets/js/custom-select.js'); ?>"></script>
 </head>

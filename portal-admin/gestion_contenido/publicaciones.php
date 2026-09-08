@@ -75,14 +75,14 @@ if (!function_exists('e')) {
 
                 <div class="maintenance-filter">
                     <label for="pubFiltroTipo">Tipo</label>
-                    <select id="pubFiltroTipo" name="pubFiltroTipo">
+                    <select id="pubFiltroTipo" name="pubFiltroTipo" data-cs-select>
                         <option value="">Todos los tipos</option>
                     </select>
                 </div>
 
                 <div class="maintenance-filter">
                     <label for="pubFiltroEstado">Estado</label>
-                    <select id="pubFiltroEstado" name="pubFiltroEstado">
+                    <select id="pubFiltroEstado" name="pubFiltroEstado" data-cs-select>
                         <option value="">Todos los estados</option>
                         <option value="publicado">Publicado</option>
                         <option value="borrador">Borrador</option>
@@ -92,7 +92,7 @@ if (!function_exists('e')) {
 
                 <div class="maintenance-filter">
                     <label for="pubOrden">Ordenar por</label>
-                    <select id="pubOrden" name="pubOrden">
+                    <select id="pubOrden" name="pubOrden" data-cs-select>
                         <option value="fecha-desc">Fecha (recientes primero)</option>
                         <option value="fecha-asc">Fecha (antiguas primero)</option>
                         <option value="titulo-asc">Título (A-Z)</option>
