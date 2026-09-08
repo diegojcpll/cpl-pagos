@@ -712,11 +712,17 @@
     z-index: 40;
     display: none;
     padding: 0;
-    border: 1px solid var(--agenda-secondary-hover);
-    border-radius: 0;
+    /* Mismo look que el combo box de las demás páginas (custom-select.css):
+       borde gris claro y esquinas redondeadas, no el gris casi negro de
+       --agenda-secondary-hover. max-height + overflow-y da el scroll que
+       antes faltaba — con muchos tipos de evento la lista se salía de la
+       pantalla sin forma de verla completa. */
+    max-height: 260px;
+    overflow-y: auto;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
     background: var(--agenda-white);
-    box-shadow: none;
-    overflow: hidden;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
 }
 
 .custom-select.is-open .custom-select__menu {
