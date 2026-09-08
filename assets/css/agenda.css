@@ -3646,7 +3646,10 @@
     transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
-.agenda-pagination__page:hover {
+/* :not(.is-active): la página actual ya está pintada de rojo sólido
+   (ver .is-active abajo) — no debe reaccionar al pasar el mouse por
+   encima, como si "estás aquí" fuera una acción disponible. */
+.agenda-pagination__page:hover:not(.is-active) {
     background: #F3F4F6;
     border-color: #C90000;
     color: #C90000;

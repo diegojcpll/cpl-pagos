@@ -1229,7 +1229,12 @@ CONTROLES Y PAGINACIÓN DEL LISTADO
         color 0.15s ease;
 }
 
-.maintenance-pagination__button:hover:not(:disabled) {
+/* :not(.is-active): el número de la página actual ya está pintado de
+   rojo sólido (ver .is-active más abajo) — sin este :not(), el hover
+   le pisaba el color de texto a rojo también, quedando texto rojo
+   sobre fondo rojo. No tiene sentido que "la página en la que ya
+   estás" reaccione al pasar el mouse por encima. */
+.maintenance-pagination__button:hover:not(:disabled):not(.is-active) {
     border-color: #c90000;
     color: #c90000;
 }

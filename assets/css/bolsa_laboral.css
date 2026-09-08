@@ -593,8 +593,10 @@
     justify-content: center;
 }
 
+/* :not(.is-active) en __page: la página actual ya está en rojo sólido
+   (ver .is-active abajo) y no debe reaccionar al pasar el mouse. */
 .bolsa-pagination__btn:hover,
-.bolsa-pagination__page:hover {
+.bolsa-pagination__page:hover:not(.is-active) {
     background: #f8fafc;
 }
 
