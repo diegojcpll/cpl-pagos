@@ -95,16 +95,28 @@ document.addEventListener('DOMContentLoaded', function () {
 
       const isOpen = group.classList.contains('is-open');
 
-      document.querySelectorAll('.admin-sidebar__group').forEach(function (item) {
-        if (item !== group) {
+      /*
+       * Menú de 3 niveles (Colegiado/Colegiatura > Administrar/etc. >
+       * ítem, ver admin_sidebar.php): solo se cierran los grupos
+       * "hermanos" (mismo contenedor padre) — nunca los ancestros, o un
+       * subgrupo se cerraría a sí mismo (y a su padre) justo al abrirse.
+       * El padre de un grupo de nivel superior es <nav>; el de un
+       * subgrupo es el <div class="admin-sidebar__submenu"> del grupo
+       * que lo contiene — en ambos casos, "hermanos" son los
+       * .admin-sidebar__group que son hijos directos de ese mismo padre.
+       */
+      Array.from(group.parentElement.children)
+        .filter(function (item) {
+          return item !== group && item.classList.contains('admin-sidebar__group');
+        })
+        .forEach(function (item) {
           item.classList.remove('is-open');
 
-          const otherButton = item.querySelector('[data-toggle-menu]');
+          const otherButton = item.querySelector(':scope > [data-toggle-menu]');
           if (otherButton) {
             otherButton.setAttribute('aria-expanded', 'false');
           }
-        }
-      });
+        });
 
       if (isOpen) {
         group.classList.remove('is-open');
@@ -125,22 +137,23 @@ document.addEventListener('DOMContentLoaded', function () {
         document.querySelectorAll('.admin-sidebar__group').forEach(function (group) {
           group.classList.remove('is-open');
 
-          const button = group.querySelector('[data-toggle-menu]');
+          const button = group.querySelector(':scope > [data-toggle-menu]');
           if (button) {
             button.setAttribute('aria-expanded', 'false');
           }
         });
       } else {
-        const activeGroup = document.querySelector('.admin-sidebar__group.has-active');
-
-        if (activeGroup) {
+        // Con 3 niveles puede haber un grupo activo Y un subgrupo activo
+        // dentro de él (ver admin_sidebar.php) — se reabren todos, no
+        // solo el primero que aparece en el documento.
+        document.querySelectorAll('.admin-sidebar__group.has-active').forEach(function (activeGroup) {
           activeGroup.classList.add('is-open');
 
-          const activeButton = activeGroup.querySelector('[data-toggle-menu]');
+          const activeButton = activeGroup.querySelector(':scope > [data-toggle-menu]');
           if (activeButton) {
             activeButton.setAttribute('aria-expanded', 'true');
           }
-        }
+        });
       }
     });
   }

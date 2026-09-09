@@ -534,21 +534,21 @@ body {
   border-radius: 10px;
 }
 
-/* Subtítulo de grupo dentro de un submenú de 3 niveles (Colegiado/
-   Colegiatura, ver admin_menu.php: "Administrar", "Información del
-   colegiado", etc.) — solo texto, no es un enlace ni se puede clickear. */
-.admin-sidebar__subheading {
-  margin-top: 10px;
-  padding: 0 10px 4px;
-  color: rgba(255, 255, 255, 0.45);
-  font-size: 10.5px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+/* Subgrupo dentro de un submenú de 3 niveles (Colegiado/Colegiatura,
+   ver admin_menu.php: "Administrar", "Información del colegiado",
+   etc.) — es un acordeón anidado más (mismo .admin-sidebar__group que
+   el nivel de arriba), con su propio botón que se abre/cierra. */
+.admin-sidebar__group--sub {
+  margin-top: 2px;
 }
 
-.admin-sidebar__subheading:first-child {
-  margin-top: 0;
+.admin-sidebar__sublink--toggle {
+  justify-content: space-between;
+  cursor: pointer;
+}
+
+.admin-sidebar__chevron--sub {
+  font-size: 10px;
 }
 
 /* Ítem "Próximamente": el docente pidió ver la estructura completa del
@@ -590,7 +590,11 @@ body {
   flex-shrink: 0;
 }
 
-.admin-sidebar__group.is-open .admin-sidebar__chevron {
+/* Con nesting (subgrupos dentro de subgrupos), un descendiente ".is-open
+   .admin-sidebar__chevron" rotaría también los chevrons de los
+   subgrupos hijos aunque estén cerrados — se limita a ">[data-toggle-menu]"
+   (hijo directo del grupo) para que cada grupo solo rote su propio ícono. */
+.admin-sidebar__group.is-open > [data-toggle-menu] .admin-sidebar__chevron {
   transform: rotate(180deg);
 }
 
