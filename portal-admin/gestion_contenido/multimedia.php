@@ -136,9 +136,9 @@ if (!function_exists('e')) {
                             <label for="medRegistrosPorPagina">Mostrar</label>
                             <select id="medRegistrosPorPagina" name="medRegistrosPorPagina" data-cs-select>
                                 <option value="todos" selected>Todos</option>
-                                <option value="12">12</option>
-                                <option value="24">24</option>
-                                <option value="48">48</option>
+                                <option value="5">5</option>
+                                <option value="10">10</option>
+                                <option value="15">15</option>
                             </select>
                             <span class="maintenance-page-size__suffix">por página</span>
                         </div>
@@ -171,9 +171,9 @@ if (!function_exists('e')) {
                             <label for="medRegistrosPorPaginaInferior">Mostrar</label>
                             <select id="medRegistrosPorPaginaInferior" name="medRegistrosPorPaginaInferior" data-cs-select>
                                 <option value="todos" selected>Todos</option>
-                                <option value="12">12</option>
-                                <option value="24">24</option>
-                                <option value="48">48</option>
+                                <option value="5">5</option>
+                                <option value="10">10</option>
+                                <option value="15">15</option>
                             </select>
                             <span class="maintenance-page-size__suffix">por página</span>
                         </div>
