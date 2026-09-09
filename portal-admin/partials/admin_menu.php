@@ -368,27 +368,49 @@ $adminMenu = [
 |--------------------------------------------------------------------------
 */
 
+    /*
+    | Reordenado según "Reoordenar Intranet.docx" (pedido del docente,
+    | misma técnica ya usada en Colegiatura: 'groups' en vez de
+    | 'children' plano, para el subgrupo "Eventos"/"Asamblea General").
+    | Ningún ítem del documento tiene página construida todavía — se
+    | marcan 'disabled' => true (badge "Pronto" en el sidebar) en vez de
+    | enlazar a algo roto. Tipo de Evento/Regiones no están en el
+    | documento — se conservan en "Otros catálogos" para no perder acceso.
+    */
     [
         'area' => 'eventos',
         'key' => 'eventos',
         'label' => 'Eventos',
         'icon' => 'fa-solid fa-calendar-days',
-        'children' => [
+        'groups' => [
             [
-                'key' => 'tipo_evento',
-                'label' => 'Tipo de Evento',
-                'icon' => 'fa-solid fa-list',
-                'url' => $basePath
-                    . '/portal-admin/eventos/'
-                    . 'tipo_evento.php',
+                'label' => 'Eventos',
+                'items' => [
+                    ['key' => 'gestionar_eventos', 'label' => 'Gestionar eventos', 'icon' => 'fa-solid fa-calendar-check', 'disabled' => true],
+                    ['key' => 'inscripcion_eventos', 'label' => 'Inscripción', 'icon' => 'fa-solid fa-user-plus', 'disabled' => true],
+                    ['key' => 'reportes_eventos', 'label' => 'Reportes', 'icon' => 'fa-solid fa-chart-column', 'disabled' => true],
+                ],
             ],
             [
-                'key' => 'regiones',
-                'label' => 'Regiones',
-                'icon' => 'fa-solid fa-map-location-dot',
-                'url' => $basePath
-                    . '/portal-admin/eventos/'
-                    . 'regiones.php',
+                'label' => 'Asamblea General',
+                'items' => [
+                    ['key' => 'convocatoria_asamblea', 'label' => 'Convocatoria', 'icon' => 'fa-solid fa-bullhorn', 'disabled' => true],
+                    ['key' => 'asistencias_asamblea', 'label' => 'Asistencias', 'icon' => 'fa-solid fa-clipboard-check', 'disabled' => true],
+                    ['key' => 'reportes_asamblea', 'label' => 'Reportes', 'icon' => 'fa-solid fa-chart-column', 'disabled' => true],
+                ],
+            ],
+            [
+                'label' => null,
+                'items' => [
+                    ['key' => 'reportes_estadisticas_eventos', 'label' => 'Reportes y estadísticas', 'icon' => 'fa-solid fa-chart-line', 'disabled' => true],
+                ],
+            ],
+            [
+                'label' => 'Otros catálogos',
+                'items' => [
+                    ['key' => 'tipo_evento', 'label' => 'Tipo de Evento', 'icon' => 'fa-solid fa-list', 'url' => $basePath . '/portal-admin/eventos/tipo_evento.php'],
+                    ['key' => 'regiones', 'label' => 'Regiones', 'icon' => 'fa-solid fa-map-location-dot', 'url' => $basePath . '/portal-admin/eventos/regiones.php'],
+                ],
             ],
         ],
     ],
