@@ -1,1415 +1,450 @@
 <?php
+
 declare(strict_types=1);
 
-require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../config/basePath.php';
-require_once dirname(__DIR__) . '/includes/public/components/render-components.php';
-// Autenticación: iniciar sesión y verificar permisos antes de emitir cualquier salida
 require_once __DIR__ . '/../api/auth.php';
+
 requireLogin('/login_admin.php');
 requirePermission('tramites', 'view');
 
-date_default_timezone_set('America/Lima');
-
-$canViewTramites = hasPermission('tramites', 'view');
 $canReviewTramites = hasPermission('tramites', 'review');
 $canApproveTramites = hasPermission('tramites', 'approve');
 $canRejectTramites = hasPermission('tramites', 'reject');
 $canObserveTramites = hasPermission('tramites', 'observe');
 $canDeleteTramites = hasPermission('tramites', 'delete');
-$hasAnyTramiteAction = $canReviewTramites || $canApproveTramites || $canRejectTramites || $canObserveTramites || $canDeleteTramites;
 
-$pageTitle = 'Administración de Trámites';
 $currentSection = 'gestion_operativa';
 $currentSubsection = 'tramites';
 
-function e(string $value): string
-{
-    return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+$pageTitle = 'Administración de Trámites';
+$adminHead = __DIR__ . '/partials/admin_head.php';
+$adminTopbar = __DIR__ . '/partials/admin_topbar.php';
+$adminSidebar = __DIR__ . '/partials/admin_sidebar.php';
+
+if (!is_file($adminHead) || !is_file($adminTopbar) || !is_file($adminSidebar)) {
+    exit('Faltan componentes administrativos.');
 }
 
-function db(): mysqli
-{
-    if (!function_exists('getConnection')) {
-        throw new RuntimeException('No se encontró la función getConnection().');
-    }
-
-    return getConnection();
-}
-
-function formatearFecha(?string $fecha): string
-{
-    return $fecha ? date('d/m/Y H:i', strtotime($fecha)) : '-';
-}
-
-function estadoChipClass(string $estado): string
-{
-    return match ($estado) {
-        'Aprobados', 'Aprobado' => 'tramite-chip--aprobado',
-        'Rechazados', 'Rechazado' => 'tramite-chip--rechazado',
-        'Observados', 'Observado' => 'tramite-chip--observado',
-        'En revisión', 'En revision' => 'tramite-chip--revision',
-        'Pendiente', 'Pendientes' => 'tramite-chip--pendiente',
-        default => 'tramite-chip--pendiente',
-    };
-}
-
-$db = db();
-
-// ============================================================
-// AJAX ENDPOINT: Obtener detalle único y específico de un trámite por ID
-// ============================================================
-if (isset($_GET['action']) && $_GET['action'] === 'obtener_detalle') {
-    header('Content-Type: application/json; charset=utf-8');
-    $traId = isset($_GET['id']) ? (int)$_GET['id'] : 0;
-    
-    if ($traId <= 0) {
-        echo json_encode(['success' => false, 'error' => 'ID de trámite inválido']);
-        exit;
-    }
-    
-    // 1. Obtener la cabecera general del trámite
-    $stmtT = $db->prepare("
-        SELECT 
-            t.tra_id,
-            t.tra_usuario_id,
-            t.tra_tipo_tramite_id,
-            t.tra_titulo,
-            t.tra_descripcion AS asunto,
-            t.tra_estado,
-            t.tra_costo,
-            t.tra_archivo_path,
-            t.tra_comentarios,
-            t.tra_fecha_creacion,
-            t.tra_fecha_actualizacion,
-            DATE_ADD(t.tra_fecha_creacion, INTERVAL 7 DAY) AS fecha_limite,
-            COALESCE(tt.tit_nombre, CONCAT('Tipo #', t.tra_tipo_tramite_id)) AS tipo_tramite,
-            tt.tit_grupo,
-            tt.tit_monto
-        FROM tramite t
-        LEFT JOIN tipo_tramite tt ON tt.tit_id = t.tra_tipo_tramite_id
-        WHERE t.tra_id = ?
-        LIMIT 1
-    ");
-    $stmtT->bind_param('i', $traId);
-    $stmtT->execute();
-    $resT = $stmtT->get_result();
-    $tramite = $resT ? $resT->fetch_assoc() : null;
-    
-    if (!$tramite) {
-        echo json_encode(['success' => false, 'error' => 'Trámite no encontrado']);
-        exit;
-    }
-    
-    $usuarioId = (int)($tramite['tra_usuario_id'] ?? 0);
-    $archivoPathGeneral = $tramite['tra_archivo_path'] ?? '';
-    
-    // 2. Buscar si tiene detalle en TRAMITE_COLEGIATURA (Coincidencia específica por tra_id o por rutas_pdf)
-    $stmtCol = $db->prepare("
-        SELECT 
-            tc.tc_id,
-            tc.tipo_dociden_id,
-            tc.per_nro_dociden,
-            tc.per_nombres,
-            tc.per_ape_paterno,
-            tc.per_ape_materno,
-            tc.per_email,
-            tc.per_telefono,
-            tc.per_celular,
-            tc.per_direccion,
-            tc.per_genero,
-            tc.per_estciv,
-            tc.per_num_hijos,
-            tc.per_fecnac,
-            tc.nac_nombre,
-            tc.rutas_pdf,
-            COALESCE(ga.ga_nombre, tc.ga_id) AS grado_academico,
-            COALESCE(aseg.aseg_nombre, tc.aseg_id) AS aseguradora,
-            COALESCE(sl.sl_nombre, tc.sl_id) AS situacion_laboral,
-            NULLIF(TRIM(CONCAT(COALESCE(u.ubigeo_dep,''), ' - ', COALESCE(u.ubigeo_prov,''), ' - ', COALESCE(u.ubigeo_dis,''))), ' -  - ') AS ubicacion
-        FROM TRAMITE_COLEGIATURA tc
-        LEFT JOIN GRADO_ACADEMICO ga ON ga.ga_id = tc.ga_id
-        LEFT JOIN ASEGURADORA aseg ON aseg.aseg_id = tc.aseg_id
-        LEFT JOIN SITUACION_LABORAL sl ON sl.sl_id = tc.sl_id
-        LEFT JOIN UBIGEO u ON u.ubigeo_id = tc.per_ubigeo
-        WHERE tc.tra_id = ? OR (tc.rutas_pdf IS NOT NULL AND tc.rutas_pdf != '' AND tc.rutas_pdf = ?)
-        ORDER BY tc.tc_id DESC
-        LIMIT 1
-    ");
-    $stmtCol->bind_param('is', $traId, $archivoPathGeneral);
-    $stmtCol->execute();
-    $resCol = $stmtCol->get_result();
-    $colegiatura = $resCol ? $resCol->fetch_assoc() : null;
-    $esColegiatura = ($colegiatura !== null);
-    
-    // 3. Buscar datos del Colegiado/Cliente registrado solo si NO es un trámite de colegiatura y tiene usuarioId > 0
-    $colegiado = null;
-    if (!$esColegiatura && $usuarioId > 0) {
-        $stmtUsr = $db->prepare("
-            SELECT 
-                u.usu_id,
-                p.per_nro_dociden,
-                CONCAT(COALESCE(p.per_nombres,''), ' ', COALESCE(p.per_ape_paterno,''), ' ', COALESCE(p.per_ape_materno,'')) AS solicitante,
-                p.per_email,
-                p.per_celular,
-                p.per_telefono,
-                p.per_direccion,
-                NULLIF(TRIM(CONCAT(COALESCE(ub.ubigeo_dep,''), ' - ', COALESCE(ub.ubigeo_prov,''), ' - ', COALESCE(ub.ubigeo_dis,''))), ' -  - ') AS ubicacion
-            FROM usuario u
-            INNER JOIN PERSONA p ON p.per_id = u.per_id
-            LEFT JOIN UBIGEO ub ON ub.ubigeo_id = p.ubigeo_id
-            WHERE u.usu_id = ?
-            LIMIT 1
-        ");
-        $stmtUsr->bind_param('i', $usuarioId);
-        $stmtUsr->execute();
-        $resUsr = $stmtUsr->get_result();
-        $colegiado = $resUsr ? $resUsr->fetch_assoc() : null;
-        
-        if (!$colegiado) {
-            $stmtCli = $db->prepare("
-                SELECT 
-                    c.cli_id,
-                    c.cli_nro_dociden,
-                    c.cli_razon_social AS solicitante,
-                    c.cli_direccion,
-                    NULLIF(TRIM(CONCAT(COALESCE(ub.ubigeo_dep,''), ' - ', COALESCE(ub.ubigeo_prov,''), ' - ', COALESCE(ub.ubigeo_dis,''))), ' -  - ') AS ubicacion
-                FROM CLIENTE c
-                LEFT JOIN UBIGEO ub ON ub.ubigeo_id = c.ubigeo_id
-                WHERE c.cli_id = ?
-                LIMIT 1
-            ");
-            $stmtCli->bind_param('i', $usuarioId);
-            $stmtCli->execute();
-            $resCli = $stmtCli->get_result();
-            $colegiado = $resCli ? $resCli->fetch_assoc() : null;
-        }
-    }
-
-    $esColegiatura = ($colegiatura !== null);
-    
-    $solicitanteNombre = 'Postulante Público';
-    $docIdentidad = '-';
-    $direccionGen = '-';
-    
-    if ($esColegiatura) {
-        $nombreComp = trim(($colegiatura['per_nombres'] ?? '') . ' ' . ($colegiatura['per_ape_paterno'] ?? '') . ' ' . ($colegiatura['per_ape_materno'] ?? ''));
-        if (!empty($nombreComp)) $solicitanteNombre = $nombreComp;
-        $docIdentidad = $colegiatura['per_nro_dociden'] ?? '-';
-        $direccionGen = $colegiatura['per_direccion'] ?? '-';
-    } elseif ($colegiado) {
-        $solicitanteNombre = !empty(trim($colegiado['solicitante'] ?? '')) ? $colegiado['solicitante'] : 'Cliente #' . $usuarioId;
-        $docIdentidad = $colegiado['per_nro_dociden'] ?? $colegiado['cli_nro_dociden'] ?? '-';
-        $direccionGen = $colegiado['per_direccion'] ?? $colegiado['cli_direccion'] ?? '-';
-    }
-
-    $costoFmt = !empty($tramite['tra_costo']) && (float)$tramite['tra_costo'] > 0
-        ? number_format((float)$tramite['tra_costo'], 2, '.', '')
-        : ($esColegiatura || str_contains(strtolower($tramite['tipo_tramite'] ?? ''), 'colegiatura') ? '1000.00' : number_format((float)($tramite['tit_monto'] ?? 0), 2, '.', ''));
-
-    echo json_encode([
-        'success' => true,
-        'data' => [
-            'id' => (int)$tramite['tra_id'],
-            'solicitante' => $solicitanteNombre,
-            'documento_identidad' => $docIdentidad,
-            'direccion' => $direccionGen,
-            'titulo' => $tramite['tra_titulo'] ?? '',
-            'tipo_tramite' => $tramite['tipo_tramite'] ?? '',
-            'asunto' => $tramite['asunto'] ?? '',
-            'grupo' => $tramite['tit_grupo'] ?? '',
-            'estado' => $tramite['tra_estado'] ?? 'Pendiente',
-            'costo' => $costoFmt,
-            'fecha_creacion_fmt' => !empty($tramite['tra_fecha_creacion']) ? date('d/m/Y H:i', strtotime($tramite['tra_fecha_creacion'])) : '',
-            'fecha_actualizacion_fmt' => !empty($tramite['tra_fecha_actualizacion']) ? date('d/m/Y H:i', strtotime($tramite['tra_fecha_actualizacion'])) : '',
-            'fecha_limite_fmt' => !empty($tramite['fecha_limite']) ? date('d/m/Y H:i', strtotime($tramite['fecha_limite'])) : '',
-            'comentarios' => $tramite['tra_comentarios'] ?? '',
-            'archivo_path' => $tramite['tra_archivo_path'] ?? '',
-            'es_colegiatura' => $esColegiatura,
-            'colegiatura_detalle' => $esColegiatura ? [
-                'email' => !empty($colegiatura['per_email']) ? $colegiatura['per_email'] : '-',
-                'celular' => !empty($colegiatura['per_celular']) ? $colegiatura['per_celular'] : '-',
-                'telefono' => !empty($colegiatura['per_telefono']) ? $colegiatura['per_telefono'] : '-',
-                'direccion' => !empty($colegiatura['per_direccion']) ? $colegiatura['per_direccion'] : '-',
-                'ubicacion' => !empty($colegiatura['ubicacion']) ? $colegiatura['ubicacion'] : '-',
-                'genero' => ($colegiatura['per_genero'] ?? '') === 'M' ? 'Masculino' : (($colegiatura['per_genero'] ?? '') === 'F' ? 'Femenino' : (!empty($colegiatura['per_genero']) ? $colegiatura['per_genero'] : '-')),
-                'estado_civil' => match($colegiatura['per_estciv'] ?? '') {
-                    'S' => 'Soltero(a)',
-                    'C' => 'Casado(a)',
-                    'D' => 'Divorciado(a)',
-                    'V' => 'Viudo(a)',
-                    default => (!empty($colegiatura['per_estciv']) ? $colegiatura['per_estciv'] : '-'),
-                },
-                'num_hijos' => (isset($colegiatura['per_num_hijos']) && $colegiatura['per_num_hijos'] !== '') ? $colegiatura['per_num_hijos'] : '-',
-                'fecha_nacimiento' => (!empty($colegiatura['per_fecnac']) && $colegiatura['per_fecnac'] !== '0000-00-00') ? date('d/m/Y', strtotime($colegiatura['per_fecnac'])) : '-',
-                'nacionalidad' => !empty($colegiatura['nac_nombre']) ? $colegiatura['nac_nombre'] : '-',
-                'grado_academico' => !empty($colegiatura['grado_academico']) ? $colegiatura['grado_academico'] : '-',
-                'aseguradora' => !empty($colegiatura['aseguradora']) ? $colegiatura['aseguradora'] : '-',
-                'situacion_laboral' => !empty($colegiatura['situacion_laboral']) ? $colegiatura['situacion_laboral'] : '-',
-                'rutas_pdf' => $colegiatura['rutas_pdf'] ?? '',
-            ] : null,
-            'colegiado_datos' => ($colegiado && !$esColegiatura) ? [
-                'solicitante' => $colegiado['solicitante'] ?? '-',
-                'documento' => $colegiado['per_nro_dociden'] ?? $colegiado['cli_nro_dociden'] ?? '-',
-                'email' => !empty($colegiado['per_email']) ? $colegiado['per_email'] : '-',
-                'celular' => !empty($colegiado['per_celular']) ? $colegiado['per_celular'] : '-',
-                'telefono' => !empty($colegiado['per_telefono']) ? $colegiado['per_telefono'] : '-',
-                'ubicacion' => !empty($colegiado['ubicacion']) ? $colegiado['ubicacion'] : '-',
-                'direccion' => !empty($colegiado['per_direccion']) ? $colegiado['per_direccion'] : (!empty($colegiado['cli_direccion']) ? $colegiado['cli_direccion'] : '-'),
-            ] : null,
-        ]
-    ]);
-    exit;
-}
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $accion = $_POST['accion'] ?? '';
-    $traId = (int) ($_POST['tra_id'] ?? 0);
-    $comentario = trim((string) ($_POST['comentario'] ?? ''));
-
-    if ($traId > 0) {
-        if ($accion === 'eliminar') {
-            if (!$canDeleteTramites) {
-                http_response_code(403);
-                die('No tienes permiso para eliminar trámites.');
-            }
-
-            // 1. Buscar si hay archivos vinculados en TRAMITE_COLEGIATURA
-            $rutasColegiatura = [];
-            $stmtColSel = $db->prepare("SELECT rutas_pdf FROM TRAMITE_COLEGIATURA WHERE tra_id = ?");
-            if ($stmtColSel) {
-                $stmtColSel->bind_param('i', $traId);
-                $stmtColSel->execute();
-                $resColSel = $stmtColSel->get_result();
-                while ($rowColSel = $resColSel->fetch_assoc()) {
-                    $rutasStr = trim((string)($rowColSel['rutas_pdf'] ?? ''));
-                    if ($rutasStr !== '') {
-                        $rutasColegiatura = array_merge($rutasColegiatura, array_map('trim', explode(',', $rutasStr)));
-                    }
-                }
-                $stmtColSel->close();
-            }
-
-            // 2. Obtener la ruta del archivo adjunto general en tramite
-            $filesToDelete = [];
-            $stmtSel = $db->prepare("SELECT tra_archivo_path FROM tramite WHERE tra_id = ?");
-            $stmtSel->bind_param('i', $traId);
-            $stmtSel->execute();
-            $resSel = $stmtSel->get_result();
-
-            if ($rowSel = $resSel->fetch_assoc()) {
-                $filePath = trim((string) ($rowSel['tra_archivo_path'] ?? ''));
-                if ($filePath !== '') {
-                    $jsonFiles = json_decode($filePath, true);
-                    $filesToDelete = is_array($jsonFiles) ? $jsonFiles : array_map('trim', explode(',', $filePath));
-                }
-            }
-            $stmtSel->close();
-
-            // Combinar y eliminar todos los archivos físicos del servidor
-            $allFiles = array_unique(array_merge($filesToDelete, $rutasColegiatura));
-            $projectRoot = dirname(__DIR__);
-            foreach ($allFiles as $f) {
-                $f = trim((string) $f);
-                if ($f === '' || preg_match('/^https?:\/\//i', $f)) continue;
-
-                $fullPath = $projectRoot . '/' . ltrim($f, '/');
-                if (file_exists($fullPath) && is_file($fullPath)) {
-                    @unlink($fullPath);
-                }
-            }
-
-            // 3. Eliminar registro hijo de TRAMITE_COLEGIATURA si existe
-            $stmtDelCol = $db->prepare("DELETE FROM TRAMITE_COLEGIATURA WHERE tra_id = ?");
-            if ($stmtDelCol) {
-                $stmtDelCol->bind_param('i', $traId);
-                $stmtDelCol->execute();
-                $stmtDelCol->close();
-            }
-
-            // 4. Eliminar el registro padre de tramite
-            $stmtDel = $db->prepare("DELETE FROM tramite WHERE tra_id = ?");
-            $stmtDel->bind_param('i', $traId);
-            $stmtDel->execute();
-            $stmtDel->close();
-        }
-
-        if ($accion === 'en_revision') {
-            if (!$canReviewTramites) {
-                http_response_code(403);
-                die('No tienes permiso para poner trámites en revisión.');
-            }
-            $estadoFinal = 'En revisión';
-            $comentarioFinal = $comentario !== '' ? $comentario : 'Trámite puesto en revisión.';
-
-            $stmt = $db->prepare("
-                UPDATE tramite
-                SET tra_estado = ?,
-                    tra_comentarios = ?,
-                    tra_fecha_actualizacion = NOW()
-                WHERE tra_id = ?
-            ");
-            $stmt->bind_param('ssi', $estadoFinal, $comentarioFinal, $traId);
-            $stmt->execute();
-            $stmt->close();
-        }
-
-        if ($accion === 'aceptar') {
-            if (!$canApproveTramites) {
-                http_response_code(403);
-                die('No tienes permiso para aceptar trámites.');
-            }
-            $estadoFinal = 'Aprobados';
-            $comentarioFinal = $comentario !== '' ? $comentario : 'Trámite aceptado.';
-
-            $stmt = $db->prepare("
-                UPDATE tramite
-                SET tra_estado = ?,
-                    tra_comentarios = ?,
-                    tra_fecha_actualizacion = NOW()
-                WHERE tra_id = ?
-            ");
-            $stmt->bind_param('ssi', $estadoFinal, $comentarioFinal, $traId);
-            $stmt->execute();
-            $stmt->close();
-        }
-
-        if ($accion === 'rechazar') {
-            if (!$canRejectTramites) {
-                http_response_code(403);
-                die('No tienes permiso para rechazar trámites.');
-            }
-            $estadoFinal = 'Rechazados';
-            $comentarioFinal = $comentario !== '' ? $comentario : 'Trámite rechazado.';
-
-            $stmt = $db->prepare("
-                UPDATE tramite
-                SET tra_estado = ?,
-                    tra_comentarios = ?,
-                    tra_fecha_actualizacion = NOW()
-                WHERE tra_id = ?
-            ");
-            $stmt->bind_param('ssi', $estadoFinal, $comentarioFinal, $traId);
-            $stmt->execute();
-            $stmt->close();
-        }
-
-        if ($accion === 'observar') {
-            if (!$canObserveTramites) {
-                http_response_code(403);
-                die('No tienes permiso para observar trámites.');
-            }
-            $estadoFinal = 'Observados';
-            $comentarioFinal = $comentario !== '' ? $comentario : 'Trámite observado.';
-
-            $stmt = $db->prepare("
-                UPDATE tramite
-                SET tra_estado = ?,
-                    tra_comentarios = ?,
-                    tra_fecha_actualizacion = NOW()
-                WHERE tra_id = ?
-            ");
-            $stmt->bind_param('ssi', $estadoFinal, $comentarioFinal, $traId);
-            $stmt->execute();
-            $stmt->close();
-        }
-    }
-
-    header('Location: ' . ($_SERVER['PHP_SELF'] ?? 'tramites.php'));
-    exit;
-}
-
-$db->query("
-    UPDATE tramite
-    SET tra_estado = 'Observados',
-        tra_comentarios = 'Trámite observado automáticamente por superar el plazo máximo de 10 días.',
-        tra_fecha_actualizacion = NOW()
-    WHERE tra_estado IN ('Pendiente', 'En revisión')
-      AND tra_fecha_creacion < DATE_SUB(NOW(), INTERVAL 10 DAY)
-");
-
-$resultado = $db->query("
-    SELECT
-        t.tra_id,
-        t.tra_usuario_id,
-        t.tra_tipo_tramite_id,
-        t.tra_titulo,
-        t.tra_descripcion AS asunto,
-        t.tra_estado,
-        t.tra_costo,
-        t.tra_archivo_path,
-        t.tra_comentarios,
-        t.tra_fecha_creacion,
-        t.tra_fecha_actualizacion,
-        DATE_ADD(t.tra_fecha_creacion, INTERVAL 7 DAY) AS fecha_limite,
-        COALESCE(
-            NULLIF(TRIM(CONCAT(COALESCE(tc.per_nombres,''), ' ', COALESCE(tc.per_ape_paterno,''), ' ', COALESCE(tc.per_ape_materno,''))), ''),
-            NULLIF(TRIM(CONCAT(COALESCE(p.per_nombres,''), ' ', COALESCE(p.per_ape_paterno,''), ' ', COALESCE(p.per_ape_materno,''))), ''),
-            c.cli_razon_social,
-            IF(t.tra_usuario_id IS NOT NULL AND t.tra_usuario_id > 0, CONCAT('Cliente #', t.tra_usuario_id), 'Postulante Público')
-        ) AS solicitante,
-        COALESCE(tc.per_nro_dociden, p.per_nro_dociden, c.cli_nro_dociden, '-') AS cli_nro_dociden,
-        COALESCE(tc.per_direccion, p.per_direccion, c.cli_direccion, '-') AS cli_direccion,
-        COALESCE(tt.tit_nombre, CONCAT('Tipo #', t.tra_tipo_tramite_id)) AS tipo_tramite,
-        tt.tit_grupo,
-        tt.tit_monto
-    FROM tramite t
-    LEFT JOIN usuario u ON u.usu_id = t.tra_usuario_id
-    LEFT JOIN PERSONA p ON p.per_id = u.per_id
-    LEFT JOIN CLIENTE c ON c.cli_id = t.tra_usuario_id
-    LEFT JOIN TRAMITE_COLEGIATURA tc ON tc.tra_id = t.tra_id
-    LEFT JOIN tipo_tramite tt ON tt.tit_id = t.tra_tipo_tramite_id
-    ORDER BY t.tra_fecha_creacion DESC
-");
-
-$tramites = $resultado ? $resultado->fetch_all(MYSQLI_ASSOC) : [];
-
-$estadisticas = [
-    'Pendiente' => 0,
-    'En revisión' => 0,
-    'Observados' => 0,
-    'Rechazados' => 0,
-    'Aprobados' => 0,
-];
-
-foreach ($tramites as $tramite) {
-    $estado = $tramite['tra_estado'] ?? 'Pendiente';
-
-    if (isset($estadisticas[$estado])) {
-        $estadisticas[$estado]++;
+if (!function_exists('e')) {
+    function e(mixed $value): string
+    {
+        return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
     }
 }
 ?>
+<?php require $adminHead; ?>
 
-<!DOCTYPE html>
-<html lang="es">
-
-<?php require_once __DIR__ . '/partials/admin_head.php'; ?>
-
-<body>
-
-<?php require_once __DIR__ . '/partials/admin_topbar.php'; ?>
+<?php require $adminTopbar; ?>
 
 <div class="admin-layout" id="adminLayout">
 
-    <?php require_once __DIR__ . '/partials/admin_sidebar.php'; ?>
+    <?php require $adminSidebar; ?>
 
     <section class="admin-content">
-        <main class="admin-page tramites-page">
+        <main class="admin-page page">
 
-            <nav class="admin-breadcrumb">
-                <a href="<?= e($basePath) ?>/portal-admin/dashboard.php">Dashboard</a>
-                <span class="admin-breadcrumb__separator">></span>
+            <nav class="admin-breadcrumb" aria-label="Ruta de navegación">
+                <a href="<?= e($basePath . '/portal-admin/dashboard.php'); ?>">Dashboard</a>
+                <span class="admin-breadcrumb__separator">&gt;</span>
                 <span>Gestión Operativa</span>
-                <span class="admin-breadcrumb__separator">></span>
-                <span class="admin-breadcrumb__current">Trámites</span>
+                <span class="admin-breadcrumb__separator">&gt;</span>
+                <span class="admin-breadcrumb__current" aria-current="page">Trámites</span>
             </nav>
 
-            <header class="page__header">
-                <div>
-                    <h1><i class="fa-solid <?= e($moduleIcon) ?>"></i> Administración de Trámites</h1>
+            <div class="maintenance-header">
+                <div class="maintenance-header__content">
+                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Administración de Trámites</h1>
                     <p>Gestiona los trámites registrados en el sistema.</p>
                 </div>
-            </header>
+            </div>
 
-            <section class="tramites-stats">
-                <button type="button" class="tramite-stat-card is-active" data-estado="Pendiente">
-                    <div class="tramite-stat-card__icon tramite-stat-card__icon--pendiente">
-                        <i class="fa-solid fa-clock"></i>
+            <!-- Indicadores -->
+            <section class="tramites-stats" aria-label="Indicadores de trámites">
+                <button type="button" class="tramite-stat-card is-active" data-estado="">
+                    <div class="tramite-stat-card__icon tramite-stat-card__icon--total">
+                        <i class="fa-solid fa-folder-open" aria-hidden="true"></i>
                     </div>
                     <div class="tramite-stat-card__content">
-                        <strong><?= (int) ($estadisticas['Pendiente'] ?? 0) ?></strong>
+                        <strong id="tramitesStatTotal">0</strong>
+                        <span>Total trámites</span>
+                    </div>
+                </button>
+
+                <button type="button" class="tramite-stat-card" data-estado="Pendiente">
+                    <div class="tramite-stat-card__icon tramite-stat-card__icon--pendiente">
+                        <i class="fa-solid fa-clock" aria-hidden="true"></i>
+                    </div>
+                    <div class="tramite-stat-card__content">
+                        <strong id="tramitesStatPendientes">0</strong>
                         <span>Pendientes</span>
                     </div>
                 </button>
 
                 <button type="button" class="tramite-stat-card" data-estado="En revisión">
-                    <div class="tramite-stat-card__icon tramite-stat-card__icon--pendiente">
-                        <i class="fa-solid fa-spinner"></i>
+                    <div class="tramite-stat-card__icon tramite-stat-card__icon--revision">
+                        <i class="fa-solid fa-spinner" aria-hidden="true"></i>
                     </div>
                     <div class="tramite-stat-card__content">
-                        <strong><?= (int) ($estadisticas['En revisión'] ?? 0) ?></strong>
+                        <strong id="tramitesStatEnRevision">0</strong>
                         <span>En revisión</span>
                     </div>
                 </button>
 
                 <button type="button" class="tramite-stat-card" data-estado="Observados">
                     <div class="tramite-stat-card__icon tramite-stat-card__icon--observado">
-                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
                     </div>
                     <div class="tramite-stat-card__content">
-                        <strong><?= (int) ($estadisticas['Observados'] ?? 0) ?></strong>
+                        <strong id="tramitesStatObservados">0</strong>
                         <span>Observados</span>
                     </div>
                 </button>
 
                 <button type="button" class="tramite-stat-card" data-estado="Rechazados">
                     <div class="tramite-stat-card__icon tramite-stat-card__icon--rechazado">
-                        <i class="fa-solid fa-circle-xmark"></i>
+                        <i class="fa-solid fa-circle-xmark" aria-hidden="true"></i>
                     </div>
                     <div class="tramite-stat-card__content">
-                        <strong><?= (int) ($estadisticas['Rechazados'] ?? 0) ?></strong>
+                        <strong id="tramitesStatRechazados">0</strong>
                         <span>Rechazados</span>
                     </div>
                 </button>
 
                 <button type="button" class="tramite-stat-card" data-estado="Aprobados">
                     <div class="tramite-stat-card__icon tramite-stat-card__icon--aprobado">
-                        <i class="fa-solid fa-circle-check"></i>
+                        <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
                     </div>
                     <div class="tramite-stat-card__content">
-                        <strong><?= (int) ($estadisticas['Aprobados'] ?? 0) ?></strong>
+                        <strong id="tramitesStatAprobados">0</strong>
                         <span>Aprobados</span>
                     </div>
                 </button>
             </section>
 
-            <section class="admin-panel tramites-filters-panel">
-                <div class="tramites-filters">
-                    <div class="tramites-search">
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                        <input
-                            type="text"
-                            id="tramitesSearchInput"
-                            placeholder="Buscar por ID, solicitante, tipo, título o asunto..."
-                            autocomplete="off"
-                        >
-                    </div>
+            <!-- Filtros -->
+            <section class="maintenance-filter-bar" aria-label="Búsqueda y filtros de trámites">
+                <div class="maintenance-search">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    <input type="search" id="tramitesSearch" placeholder="Buscar por ID, solicitante, tipo, título o asunto..." autocomplete="off" aria-label="Buscar trámites">
+                </div>
 
-                    <select id="estadoFilter">
-                        <option value="Todos">Todos los estados</option>
+                <div class="maintenance-filter">
+                    <label for="tramitesFiltroEstado">Estado</label>
+                    <select id="tramitesFiltroEstado" name="tramitesFiltroEstado" data-cs-select>
+                        <option value="">Todos los estados</option>
                         <option value="Pendiente">Pendiente</option>
                         <option value="En revisión">En revisión</option>
                         <option value="Observados">Observados</option>
                         <option value="Rechazados">Rechazados</option>
                         <option value="Aprobados">Aprobados</option>
                     </select>
-
-                    <button type="button" class="btn btn-secondary-outline tramites-clear-btn" id="limpiarFiltrosBtn">
-                        <i class="fa-solid fa-rotate-left"></i>
-                        <span>Limpiar</span>
-                    </button>
                 </div>
+
+                <button type="button" class="maintenance-secondary-button" id="btnLimpiarFiltrosTramites">
+                    <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                    <span>Limpiar</span>
+                </button>
             </section>
 
-            <section class="admin-panel">
-                <div class="admin-panel__header">
-                    <div>
-                        <h2>Lista de Trámites</h2>
-                        <p><span id="tramitesCount"><?= count($tramites) ?></span> trámite(s) encontrado(s)</p>
-                    </div>
-                </div>
+            <!-- Listado -->
+            <section class="maintenance-list-card">
+                <header class="maintenance-list-card__header">
 
-                <div class="tramites-table-wrapper">
-                    <table class="tramites-table">
+                    <div>
+                        <h2><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Trámites registrados</h2>
+                        <p id="totalTramites">Consultando trámites...</p>
+                    </div>
+
+                    <div class="maintenance-list-controls">
+
+                        <div
+                            class="maintenance-pagination"
+                            id="paginacionTramitesSuperior"
+                            aria-label="Paginación superior de trámites">
+                        </div>
+
+                        <div class="maintenance-page-size">
+                            <label for="registrosPorPaginaTramites">Mostrar</label>
+                            <select id="registrosPorPaginaTramites" name="registrosPorPaginaTramites" data-cs-select>
+                                <option value="todos">Todos</option>
+                                <option value="5">5</option>
+                                <option value="10">10</option>
+                                <option value="15">15</option>
+                            </select>
+                            <span class="maintenance-page-size__suffix">por página</span>
+                        </div>
+
+                    </div>
+
+                </header>
+
+                <div class="maintenance-table-wrapper">
+                    <table class="maintenance-data-table maintenance-data-table--tramites">
                         <thead>
                             <tr>
-                                <th>ID</th>
-                                <th>Solicitante</th>
-                                <th>Tipo de Trámite</th>
-                                <th>Título</th>
-                                <th>Asunto</th>
-                                <th>Estado</th>
-                                <th>Fecha límite</th>
-                                <th>Acciones</th>
+                                <th scope="col">ID</th>
+                                <th scope="col">Solicitante</th>
+                                <th scope="col">Tipo de Trámite</th>
+                                <th scope="col">Título</th>
+                                <th scope="col">Asunto</th>
+                                <th scope="col">Estado</th>
+                                <th scope="col">Fecha límite</th>
+                                <th scope="col" class="column-actions">Acciones</th>
                             </tr>
                         </thead>
-
-                        <tbody id="tramitesTableBody">
-                            <?php foreach ($tramites as $t): ?>
-                                <?php
-                                $id = (int) $t['tra_id'];
-                                $usuarioId = (int) $t['tra_usuario_id'];
-                                $solicitante = trim((string) ($t['solicitante'] ?? ''));
-                                $tipoTramite = trim((string) ($t['tipo_tramite'] ?? ''));
-                                $titulo = (string) ($t['tra_titulo'] ?? '');
-                                $asunto = (string) ($t['asunto'] ?? '');
-                                $estado = (string) ($t['tra_estado'] ?? 'Pendiente');
-                                $fechaLimite = (string) ($t['fecha_limite'] ?? '');
-                                $archivoPath = (string) ($t['tra_archivo_path'] ?? '');
-
-                                $searchText = mb_strtolower(
-                                    $id . ' ' .
-                                    $solicitante . ' ' .
-                                    $tipoTramite . ' ' .
-                                    $titulo . ' ' .
-                                    $asunto . ' ' .
-                                    $estado
-                                );
-                                ?>
-
-                                <tr
-                                    class="tramite-row"
-                                    data-id="<?= $id ?>"
-                                    data-estado="<?= e($estado) ?>"
-                                    data-search="<?= e($searchText) ?>"
-                                >
-                                    <td><?= $id ?></td>
-
-                                    <td>
-                                        <div class="tramite-user">
-                                            <strong><?= e($solicitante) ?></strong>
-                                            <?php if ($usuarioId > 0): ?>
-                                                <span>ID Cliente: <?= $usuarioId ?></span>
-                                            <?php elseif (!empty($t['tc_id'])): ?>
-                                                <span>Anónimo (Postulante)</span>
-                                            <?php else: ?>
-                                                <span>Anónimo</span>
-                                            <?php endif; ?>
-                                        </div>
-                                    </td>
-
-                                    <td><?= e($tipoTramite) ?></td>
-                                    <td><?= e($titulo) ?></td>
-                                    <td class="tramite-asunto"><?= e($asunto) ?></td>
-
-                                    <td>
-                                        <span class="tramite-chip <?= e(estadoChipClass($estado)) ?>">
-                                            <?= e($estado) ?>
-                                        </span>
-                                    </td>
-
-                                    <td>
-                                        <div class="tramite-fecha-limite">
-                                            <strong><?= e(formatearFecha($fechaLimite)) ?></strong>
-                                            <span><?= in_array($estado, ['Observados', 'Aprobados'], true) ? 'Finalizado' : 'Máximo 10 días' ?></span>
-                                        </div>
-                                    </td>
-
-                                    <td>
-                                        <div class="tramites-actions">
-                                            <?php if ($canViewTramites): ?>
-                                            <button
-                                                type="button"
-                                                class="table-action"
-                                                title="Ver detalle"
-                                                onclick="abrirModalDetalle(<?= $id ?>)"
-                                            >
-                                                <i class="fa-regular fa-eye"></i>
-                                            </button>
-                                            <?php endif; ?>
-
-                                            <?php if ($hasAnyTramiteAction): ?>
-                                            <div class="actions-menu">
-                                                <button
-                                                    type="button"
-                                                    class="table-action actions-menu__btn"
-                                                    title="Más acciones"
-                                                    onclick="toggleTramiteMenu(event, <?= $id ?>)"
-                                                >
-                                                    <i class="fa-solid fa-ellipsis"></i>
-                                                </button>
-
-                                                <div class="actions-menu__dropdown" id="tramiteMenu<?= $id ?>">
-                                                     <?php if ($canReviewTramites): ?>
-                                                     <button type="button" onclick='abrirModalAccion("en_revision", <?= $id ?>, <?= json_encode($titulo, JSON_UNESCAPED_UNICODE | JSON_HEX_APOS | JSON_HEX_QUOT) ?>)'>
-                                                         <i class="fa-solid fa-spinner"></i>
-                                                         Poner en revisión
-                                                     </button>
-                                                     <?php endif; ?>
-
-                                                     <?php if ($canApproveTramites): ?>
-                                                     <button type="button" onclick='abrirModalAccion("aceptar", <?= $id ?>, <?= json_encode($titulo, JSON_UNESCAPED_UNICODE | JSON_HEX_APOS | JSON_HEX_QUOT) ?>)'>
-                                                         <i class="fa-solid fa-check"></i>
-                                                         Aceptar
-                                                     </button>
-                                                     <?php endif; ?>
-
-                                                    <?php if ($canObserveTramites): ?>
-                                                    <button type="button" onclick='abrirModalAccion("observar", <?= $id ?>, <?= json_encode($titulo, JSON_UNESCAPED_UNICODE | JSON_HEX_APOS | JSON_HEX_QUOT) ?>)'>
-                                                        <i class="fa-solid fa-comment-dots"></i>
-                                                        Enviar observación
-                                                    </button>
-                                                    <?php endif; ?>
-
-                                                    <?php if ($canRejectTramites): ?>
-                                                    <button type="button" onclick='abrirModalAccion("rechazar", <?= $id ?>, <?= json_encode($titulo, JSON_UNESCAPED_UNICODE | JSON_HEX_APOS | JSON_HEX_QUOT) ?>)'>
-                                                        <i class="fa-solid fa-xmark"></i>
-                                                        Rechazar
-                                                    </button>
-                                                    <?php endif; ?>
-
-                                                    <?php 
-                                                     $rutasArray = [];
-                                                     $rawPaths = !empty($t['rutas_pdf']) ? $t['rutas_pdf'] : $archivoPath;
-                                                     if (!empty($rawPaths)) {
-                                                         $jsonDec = json_decode($rawPaths, true);
-                                                         $rutasArray = is_array($jsonDec) ? $jsonDec : array_map('trim', explode(',', $rawPaths));
-                                                     }
-                                                     $rutasArray = array_values(array_filter($rutasArray));
-                                                     ?>
-                                                     <?php foreach ($rutasArray as $idx => $rPath): ?>
-                                                         <?php if ($rPath !== ''): ?>
-                                                             <a href="<?= e($basePath . '/' . ltrim($rPath, '/')) ?>" target="_blank">
-                                                                 <i class="fa-regular fa-file-pdf text-danger-tra"></i>
-                                                                 <?= count($rutasArray) > 1 ? ('Ver archivo #' . ($idx + 1)) : 'Ver archivo' ?>
-                                                             </a>
-                                                         <?php endif; ?>
-                                                     <?php endforeach; ?>
-
-                                                    <?php if ($canDeleteTramites): ?>
-                                                    <button type="button" class="text-danger-tra"
-                                                        data-id="<?= $id ?>"
-                                                        data-titulo="<?= e($titulo) ?>"
-                                                        onclick="confirmarEliminarTramiteBtn(this)">
-                                                        <i class="fa-solid fa-trash-can text-danger-tra"></i>
-                                                        Eliminar trámite
-                                                    </button>
-                                                    <?php endif; ?>
-                                                </div>
-                                            </div>
-                                            <?php endif; ?>
-                                        </div>
-                                    </td>
-                                </tr>
-                            <?php endforeach; ?>
-
-                            <?php if (empty($tramites)): ?>
-                                <tr>
-                                    <td colspan="8" class="tramites-empty">
-                                        No hay trámites registrados.
-                                    </td>
-                                </tr>
-                            <?php endif; ?>
+                        <tbody id="tablaTramitesBody">
+                            <tr>
+                                <td colspan="8" class="maintenance-table-empty">
+                                    <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+                                    <span>Cargando trámites...</span>
+                                </td>
+                            </tr>
                         </tbody>
                     </table>
                 </div>
+
+                <footer class="maintenance-list-card__footer">
+
+                    <span id="resumenTramites" class="maintenance-list-summary">Cargando registros...</span>
+
+                    <div class="maintenance-list-controls maintenance-list-controls--bottom">
+
+                        <div class="maintenance-page-size">
+                            <label for="registrosPorPaginaTramitesInferior">Mostrar</label>
+                            <select id="registrosPorPaginaTramitesInferior" name="registrosPorPaginaTramitesInferior" data-cs-select>
+                                <option value="todos">Todos</option>
+                                <option value="5">5</option>
+                                <option value="10">10</option>
+                                <option value="15">15</option>
+                            </select>
+                            <span class="maintenance-page-size__suffix">por página</span>
+                        </div>
+
+                        <div
+                            class="maintenance-pagination"
+                            id="paginacionTramitesInferior"
+                            aria-label="Paginación inferior de trámites">
+                        </div>
+
+                    </div>
+
+                </footer>
             </section>
 
         </main>
     </section>
 </div>
 
-<div class="modal-backdrop" id="detalleTramiteModal" hidden>
-    <div class="modal modal--compact">
-        <div class="modal__header">
+<!-- Modal Ver Detalle -->
+<div class="maintenance-modal" id="modalVerTramite" role="dialog" aria-modal="true" aria-labelledby="tituloModalVerTramite" hidden>
+    <div class="maintenance-modal__backdrop" data-close-modal="ver-tramite"></div>
+    <div class="maintenance-modal__dialog maintenance-modal__dialog--wide">
+        <header class="maintenance-modal__header">
             <div>
-                <h2>Detalle del trámite</h2>
+                <h2 id="tituloModalVerTramite">Detalle del trámite</h2>
                 <p>Resumen completo del trámite seleccionado.</p>
             </div>
-
-            <button type="button" class="modal__close" onclick="cerrarModalDetalle()">
-                <i class="fa-solid fa-xmark"></i>
+            <button type="button" class="maintenance-modal__close" id="btnCerrarModalVerTramite" aria-label="Cerrar">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
             </button>
-        </div>
+        </header>
+        <div class="maintenance-modal__body">
 
-        <div class="modal__body">
-            <!-- Spinner / Loader aislado de pantalla entera del modal -->
-            <div id="detalleModalLoader" class="tramite-detalle-loader">
-                <span class="tramite-detalle-loader__text">Cargando información del trámite...</span>
+            <div id="verTramiteLoader" class="tramite-detalle-loader">
+                <span>Cargando información del trámite...</span>
             </div>
 
-            <!-- Contenido real que permanece 100% oculto mientras se procesa el AJAX -->
-            <div id="detalleModalContent" class="field-hidden">
+            <div id="verTramiteContenido" class="field-hidden">
                 <div class="tramite-resumen-card">
                     <div class="tramite-resumen-card__header">
                         <h3>Resumen del trámite</h3>
                         <p>Información general registrada para este trámite.</p>
                     </div>
 
-                    <div class="tramite-detail-grid tramite-detail-grid--principal">
-                        <div><span>ID</span><strong id="detalleId">-</strong></div>
-                        <div><span>Solicitante</span><strong id="detalleSolicitante">-</strong></div>
-                        <div><span>Documento</span><strong id="detalleDocumentoIdentidad">-</strong></div>
-                        <div><span>Dirección</span><strong id="detalleDireccion">-</strong></div>
-                        <div><span>Título</span><strong id="detalleTitulo">-</strong></div>
-                        <div><span>Tipo de trámite</span><strong id="detalleTipo">-</strong></div>
-                        <div><span>Asunto</span><strong id="detalleAsunto">-</strong></div>
-                        <div><span>Grupo</span><strong id="detalleGrupo">-</strong></div>
-                        <div><span>Estado</span><strong id="detalleEstado">-</strong></div>
-                        <div><span>Costo</span><strong id="detalleCosto">-</strong></div>
-                        <div><span>Fecha ingreso</span><strong id="detalleFechaCreacion">-</strong></div>
-                        <div><span>Fecha límite</span><strong id="detalleFechaLimite">-</strong></div>
-                        <div><span>Última actualización</span><strong id="detalleFechaActualizacion">-</strong></div>
+                    <div class="maintenance-detail-grid">
+                        <div class="maintenance-detail-field"><p>ID</p><p id="verTramiteId">-</p></div>
+                        <div class="maintenance-detail-field"><p>Solicitante</p><p id="verTramiteSolicitante">-</p></div>
+                        <div class="maintenance-detail-field"><p>Documento</p><p id="verTramiteDocumento">-</p></div>
+                        <div class="maintenance-detail-field"><p>Dirección</p><p id="verTramiteDireccion">-</p></div>
+                        <div class="maintenance-detail-field"><p>Título</p><p id="verTramiteTitulo">-</p></div>
+                        <div class="maintenance-detail-field"><p>Tipo de trámite</p><p id="verTramiteTipo">-</p></div>
+                        <div class="maintenance-detail-field"><p>Asunto</p><p id="verTramiteAsunto">-</p></div>
+                        <div class="maintenance-detail-field"><p>Grupo</p><p id="verTramiteGrupo">-</p></div>
+                        <div class="maintenance-detail-field"><p>Estado</p><p id="verTramiteEstado">-</p></div>
+                        <div class="maintenance-detail-field"><p>Costo</p><p id="verTramiteCosto">-</p></div>
+                        <div class="maintenance-detail-field"><p>Fecha ingreso</p><p id="verTramiteFechaCreacion">-</p></div>
+                        <div class="maintenance-detail-field"><p>Fecha límite</p><p id="verTramiteFechaLimite">-</p></div>
+                        <div class="maintenance-detail-field"><p>Última actualización</p><p id="verTramiteFechaActualizacion">-</p></div>
                     </div>
                 </div>
 
-                <div class="tramite-resumen-card tramite-resumen-card--colegiatura field-hidden" id="colegiaturaDetalleCard">
+                <div class="tramite-resumen-card tramite-resumen-card--colegiatura field-hidden" id="verTramiteColegiaturaCard">
                     <div class="tramite-resumen-card__header">
-                        <h3><i class="fa-solid fa-graduation-cap"></i> Detalles de Colegiatura (Postulante)</h3>
+                        <h3><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> Detalles de Colegiatura (Postulante)</h3>
                         <p>Información específica registrada por el postulante en el formulario de colegiatura.</p>
                     </div>
 
-                    <div class="tramite-detail-grid tramite-detail-grid--principal">
-                        <div><span>Email</span><strong id="colEmail">-</strong></div>
-                        <div><span>Teléfono / Celular</span><strong id="colContacto">-</strong></div>
-                        <div><span>Ubicación (Dep-Prov-Dis)</span><strong id="colUbicacion">-</strong></div>
-                        <div><span>Dirección</span><strong id="colDireccion">-</strong></div>
-                        <div><span>Grado Académico</span><strong id="colGrado">-</strong></div>
-                        <div><span>Situación Laboral</span><strong id="colSituacionLaboral">-</strong></div>
-                        <div><span>Aseguradora</span><strong id="colAseguradora">-</strong></div>
-                        <div><span>Nacionalidad</span><strong id="colNacionalidad">-</strong></div>
-                        <div><span>Género</span><strong id="colGenero">-</strong></div>
-                        <div><span>Estado Civil</span><strong id="colEstadoCivil">-</strong></div>
-                        <div><span>N° Hijos</span><strong id="colHijos">-</strong></div>
-                        <div><span>Fecha Nacimiento</span><strong id="colFecnac">-</strong></div>
+                    <div class="maintenance-detail-grid">
+                        <div class="maintenance-detail-field"><p>Email</p><p id="colEmail">-</p></div>
+                        <div class="maintenance-detail-field"><p>Teléfono / Celular</p><p id="colContacto">-</p></div>
+                        <div class="maintenance-detail-field"><p>Ubicación (Dep-Prov-Dis)</p><p id="colUbicacion">-</p></div>
+                        <div class="maintenance-detail-field"><p>Dirección</p><p id="colDireccion">-</p></div>
+                        <div class="maintenance-detail-field"><p>Grado Académico</p><p id="colGrado">-</p></div>
+                        <div class="maintenance-detail-field"><p>Situación Laboral</p><p id="colSituacionLaboral">-</p></div>
+                        <div class="maintenance-detail-field"><p>Aseguradora</p><p id="colAseguradora">-</p></div>
+                        <div class="maintenance-detail-field"><p>Nacionalidad</p><p id="colNacionalidad">-</p></div>
+                        <div class="maintenance-detail-field"><p>Género</p><p id="colGenero">-</p></div>
+                        <div class="maintenance-detail-field"><p>Estado Civil</p><p id="colEstadoCivil">-</p></div>
+                        <div class="maintenance-detail-field"><p>N° Hijos</p><p id="colHijos">-</p></div>
+                        <div class="maintenance-detail-field"><p>Fecha Nacimiento</p><p id="colFecnac">-</p></div>
                     </div>
                 </div>
 
-                <div class="tramite-resumen-card tramite-resumen-card--colegiado field-hidden" id="colegiadoDatosCard">
+                <div class="tramite-resumen-card tramite-resumen-card--colegiado field-hidden" id="verTramiteColegiadoCard">
                     <div class="tramite-resumen-card__header">
-                        <h3><i class="fa-solid fa-id-card"></i> Datos del Colegiado</h3>
+                        <h3><i class="fa-solid fa-id-card" aria-hidden="true"></i> Datos del Colegiado</h3>
                         <p>Información del colegiado registrada en la base de datos del sistema.</p>
                     </div>
 
-                    <div class="tramite-detail-grid tramite-detail-grid--principal">
-                        <div><span>Solicitante</span><strong id="colgNombre">-</strong></div>
-                        <div><span>N° Documento</span><strong id="colgDocumento">-</strong></div>
-                        <div><span>Email</span><strong id="colgEmail">-</strong></div>
-                        <div><span>Teléfono / Celular</span><strong id="colgContacto">-</strong></div>
-                        <div><span>Ubicación (Dep-Prov-Dis)</span><strong id="colgUbicacion">-</strong></div>
-                        <div><span>Dirección</span><strong id="colgDireccion">-</strong></div>
+                    <div class="maintenance-detail-grid">
+                        <div class="maintenance-detail-field"><p>Solicitante</p><p id="colgNombre">-</p></div>
+                        <div class="maintenance-detail-field"><p>N° Documento</p><p id="colgDocumento">-</p></div>
+                        <div class="maintenance-detail-field"><p>Email</p><p id="colgEmail">-</p></div>
+                        <div class="maintenance-detail-field"><p>Teléfono / Celular</p><p id="colgContacto">-</p></div>
+                        <div class="maintenance-detail-field"><p>Ubicación (Dep-Prov-Dis)</p><p id="colgUbicacion">-</p></div>
+                        <div class="maintenance-detail-field"><p>Dirección</p><p id="colgDireccion">-</p></div>
                     </div>
                 </div>
 
                 <div class="tramite-resumen-card">
                     <div class="tramite-resumen-card__header">
-                        <h3><i class="fa-solid fa-comment-dots icon-muted"></i> Comentario / Observación</h3>
+                        <h3><i class="fa-solid fa-comment-dots" aria-hidden="true"></i> Comentario / Observación</h3>
                     </div>
-                    <div class="tramite-resumen-card__content">
-                        <p id="detalleComentarios" class="tramite-comentario-text">Sin comentarios.</p>
-                    </div>
+                    <p id="verTramiteComentarios" class="tramite-comentario-text">Sin comentarios.</p>
                 </div>
 
                 <div class="tramite-resumen-card">
                     <div class="tramite-resumen-card__header">
-                        <h3><i class="fa-solid fa-folder-open icon-muted"></i> Documentos / Archivos Adjuntos</h3>
+                        <h3><i class="fa-solid fa-folder-open" aria-hidden="true"></i> Documentos / Archivos Adjuntos</h3>
                     </div>
-                    <div class="tramite-resumen-card__content">
-                        <div id="detalleDocumento" class="tramite-document-box">
-                            Sin documento adjunto.
-                        </div>
+                    <div id="verTramiteDocumentos" class="tramite-document-box">
+                        Sin documento adjunto.
                     </div>
                 </div>
             </div>
-        </div>
 
-        <div class="modal__footer">
-            <div class="modal__footer-actions">
+        </div>
+        <footer class="maintenance-modal__footer">
+            <div class="maintenance-modal__footer-actions">
                 <?php if ($canReviewTramites): ?>
-                <button type="button" class="detalle-action-btn detalle-action-btn--revision" onclick="accionDesdeDetalle('en_revision')">
-                    <i class="fa-solid fa-spinner"></i> En revisión
+                <button type="button" class="maintenance-secondary-button" id="btnEnRevisionDesdeDetalle">
+                    <i class="fa-solid fa-spinner" aria-hidden="true"></i> En revisión
                 </button>
                 <?php endif; ?>
 
                 <?php if ($canApproveTramites): ?>
-                <button type="button" class="detalle-action-btn detalle-action-btn--aprobar" onclick="accionDesdeDetalle('aceptar')">
-                    <i class="fa-solid fa-check"></i> Aprobar
+                <button type="button" class="maintenance-secondary-button" id="btnAceptarDesdeDetalle">
+                    <i class="fa-solid fa-check" aria-hidden="true"></i> Aprobar
                 </button>
                 <?php endif; ?>
 
                 <?php if ($canObserveTramites): ?>
-                <button type="button" class="detalle-action-btn detalle-action-btn--observar" onclick="accionDesdeDetalle('observar')">
-                    <i class="fa-solid fa-comment-dots"></i> Observar
+                <button type="button" class="maintenance-secondary-button" id="btnObservarDesdeDetalle">
+                    <i class="fa-solid fa-comment-dots" aria-hidden="true"></i> Observar
                 </button>
                 <?php endif; ?>
 
                 <?php if ($canRejectTramites): ?>
-                <button type="button" class="detalle-action-btn detalle-action-btn--rechazar" onclick="accionDesdeDetalle('rechazar')">
-                    <i class="fa-solid fa-xmark"></i> Rechazar
+                <button type="button" class="maintenance-secondary-button" id="btnRechazarDesdeDetalle">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i> Rechazar
                 </button>
                 <?php endif; ?>
 
                 <?php if ($canDeleteTramites): ?>
-                <button type="button" class="detalle-action-btn detalle-action-btn--eliminar" onclick="eliminarDesdeDetalle()">
-                    <i class="fa-solid fa-trash-can"></i> Eliminar
+                <button type="button" class="maintenance-primary-button maintenance-primary-button--delete" id="btnEliminarDesdeDetalle">
+                    <i class="fa-solid fa-trash-can" aria-hidden="true"></i> Eliminar
                 </button>
                 <?php endif; ?>
-
-                <button type="button" class="detalle-cancel-btn" onclick="cerrarModalDetalle()">
-                    Cancelar
-                </button>
             </div>
+
+            <button type="button" class="maintenance-secondary-button" id="btnCerrarVerTramite">Cerrar</button>
+        </footer>
+    </div>
+</div>
+
+<!-- Modal Gestionar (en_revision / aceptar / rechazar / observar) -->
+<div class="maintenance-modal" id="modalGestionarTramite" role="dialog" aria-modal="true" aria-labelledby="tituloModalGestionarTramite" hidden>
+    <div class="maintenance-modal__backdrop" data-close-modal="gestionar-tramite"></div>
+    <div class="maintenance-modal__dialog">
+        <header class="maintenance-modal__header">
+            <h2 id="tituloModalGestionarTramite">Gestionar trámite</h2>
+            <button type="button" class="maintenance-modal__close" id="btnCerrarModalGestionarTramite" aria-label="Cerrar">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+        </header>
+        <div class="maintenance-modal__body">
+            <p class="maintenance-confirmation-message" id="descripcionModalGestionarTramite">Confirma la acción seleccionada.</p>
+
+            <div class="maintenance-form__group">
+                <label for="gestionarTramiteComentario">Comentario / Observación</label>
+                <textarea id="gestionarTramiteComentario" rows="4" placeholder="Escribe un comentario para el trámite..."></textarea>
+            </div>
+
+            <div class="maintenance-form-message" id="mensajeGestionarTramite" role="alert" aria-live="assertive" hidden></div>
         </div>
+        <footer class="maintenance-modal__footer">
+            <button type="button" class="maintenance-secondary-button" id="btnCancelarGestionarTramite">Cancelar</button>
+            <button type="button" class="maintenance-primary-button" id="btnConfirmarGestionarTramite">
+                <span id="textoBtnConfirmarGestionarTramite">Confirmar</span>
+            </button>
+        </footer>
     </div>
 </div>
 
-<div class="modal-backdrop" id="accionTramiteModal" hidden>
-    <div class="modal modal--compact">
-        <form method="POST" id="accionTramiteForm">
-            <input type="hidden" name="tra_id" id="accionTraId">
-            <input type="hidden" name="accion" id="accionTipo">
-
-            <div class="modal__header">
-                <div>
-                    <h2 id="accionTitulo">Gestionar trámite</h2>
-                    <p id="accionSubtitulo"></p>
-                </div>
-
-                <button type="button" class="modal__close" onclick="cerrarModalAccion()">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
+<!-- Modal Eliminar -->
+<div class="maintenance-modal" id="modalEliminarTramite" role="dialog" aria-modal="true" aria-labelledby="tituloModalEliminarTramite" hidden>
+    <div class="maintenance-modal__backdrop" data-close-modal="eliminar-tramite"></div>
+    <div class="maintenance-modal__dialog maintenance-modal__dialog--confirmation">
+        <header class="maintenance-modal__header">
+            <h2 id="tituloModalEliminarTramite">Eliminar trámite</h2>
+            <button type="button" class="maintenance-modal__close" id="btnCerrarModalEliminarTramite" aria-label="Cerrar confirmación">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+        </header>
+        <div class="maintenance-modal__body">
+            <div class="maintenance-confirmation-icon maintenance-confirmation-icon--delete">
+                <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
             </div>
-
-            <div class="modal__body">
-                <div class="form-field">
-                    <label for="accionComentario">
-                        Comentario / Observación
-                    </label>
-                    <textarea
-                        name="comentario"
-                        id="accionComentario"
-                        rows="4"
-                        placeholder="Escribe un comentario para el trámite..."
-                    ></textarea>
-                </div>
+            <div class="maintenance-confirmation-content">
+                <p class="maintenance-confirmation-message" id="descripcionModalEliminarTramite">¿Deseas eliminar este trámite?</p>
+                <p class="maintenance-confirmation-help">Esta acción eliminará permanentemente el trámite y todos sus archivos adjuntos asociados en el servidor.</p>
             </div>
-
-            <div class="modal__footer">
-                <button type="button" class="btn btn-secondary-outline" onclick="cerrarModalAccion()">
-                    Cancelar
-                </button>
-
-                <button type="submit" class="btn btn-primary" id="accionSubmitBtn">
-                    Confirmar
-                </button>
-            </div>
-        </form>
-    </div>
-</div>
-
-<div class="modal-backdrop" id="eliminarTramiteModal" hidden>
-    <div class="modal modal--compact">
-        <form method="POST" id="eliminarTramiteForm">
-            <input type="hidden" name="tra_id" id="eliminarTraId">
-            <input type="hidden" name="accion" value="eliminar">
-
-            <div class="modal__header">
-                <div>
-                    <h2 class="text-danger-tra">Eliminar Trámite</h2>
-                    <p>Confirma la eliminación permanente de este registro.</p>
-                </div>
-
-                <button type="button" class="modal__close" onclick="cerrarModalEliminar()">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-
-            <div class="modal__body">
-                <div class="alert-box-danger">
-                    <i class="fa-solid fa-triangle-exclamation alert-box-danger__icon"></i>
-                    <div class="alert-box-danger__text">
-                        ¿Estás seguro de que deseas eliminar el trámite <strong id="eliminarTituloTramite"></strong>?
-                        <br><br>
-                        <span class="alert-box-danger__emphasis">Esta acción eliminará permanentemente el trámite y todos sus archivos adjuntos asociados en el servidor.</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="modal__footer">
-                <button type="button" class="btn btn-secondary-outline" onclick="cerrarModalEliminar()">
-                    Cancelar
-                </button>
-
-                <button type="submit" class="btn btn-danger-solid">
-                    Sí, eliminar
-                </button>
-            </div>
-        </form>
+            <div class="maintenance-form-message" id="mensajeEliminarTramite" role="alert" aria-live="assertive" hidden></div>
+        </div>
+        <footer class="maintenance-modal__footer">
+            <button type="button" class="maintenance-secondary-button" id="btnCancelarEliminarTramite">Cancelar</button>
+            <button type="button" class="maintenance-primary-button maintenance-primary-button--delete" id="btnConfirmarEliminarTramite">
+                <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                Eliminar
+            </button>
+        </footer>
     </div>
 </div>
 
 <script>
-window.basePath = <?= json_encode($basePath, JSON_UNESCAPED_SLASHES) ?>;
-
-window.tramitesData = <?= json_encode(
-    array_map(function (array $t): array {
-        return [
-            'id' => (int) $t['tra_id'],
-            'usuario_id' => (int) $t['tra_usuario_id'],
-            'tipo_tramite_id' => (int) $t['tra_tipo_tramite_id'],
-            'solicitante' => $t['solicitante'] ?? '',
-            'documento_identidad' => $t['cli_nro_dociden'] ?? '',
-            'direccion' => $t['cli_direccion'] ?? '',
-            'tipo_tramite' => $t['tipo_tramite'] ?? '',
-            'grupo' => $t['tit_grupo'] ?? '',
-            'titulo' => $t['tra_titulo'] ?? '',
-            'asunto' => $t['asunto'] ?? '',
-            'estado' => $t['tra_estado'] ?? 'Pendiente',
-            'costo' => !empty($t['tra_costo']) && (float)$t['tra_costo'] > 0 
-                ? number_format((float)$t['tra_costo'], 2, '.', '') 
-                : (str_contains(strtolower($t['tipo_tramite'] ?? ''), 'colegiatura') ? '1000.00' : number_format((float)($t['tit_monto'] ?? 0), 2, '.', '')),
-            'archivo_path' => $t['tra_archivo_path'] ?? '',
-            'comentarios' => $t['tra_comentarios'] ?? '',
-            'fecha_creacion_fmt' => !empty($t['tra_fecha_creacion']) ? date('d/m/Y H:i', strtotime($t['tra_fecha_creacion'])) : '',
-            'fecha_actualizacion_fmt' => !empty($t['tra_fecha_actualizacion']) ? date('d/m/Y H:i', strtotime($t['tra_fecha_actualizacion'])) : '',
-            'fecha_limite_fmt' => !empty($t['fecha_limite']) ? date('d/m/Y H:i', strtotime($t['fecha_limite'])) : '',
-        ];
-    }, $tramites),
-    JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
-) ?>;
-
-let tramiteDetalleSeleccionado = null;
-
-function normalizeText(text) {
-    return String(text || '')
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .trim();
-}
-
-function aplicarFiltros() {
-    const searchInput = document.getElementById('tramitesSearchInput');
-    const estadoFilter = document.getElementById('estadoFilter');
-    const countEl = document.getElementById('tramitesCount');
-
-    const search = normalizeText(searchInput ? searchInput.value : '');
-    const estado = estadoFilter ? estadoFilter.value : 'Todos';
-
-    let visibles = 0;
-
-    document.querySelectorAll('.tramite-row').forEach(row => {
-        const rowSearch = normalizeText(row.dataset.search || '');
-        const rowEstado = row.dataset.estado || '';
-
-        const visible = (search === '' || rowSearch.includes(search)) &&
-            (estado === 'Todos' || rowEstado === estado);
-
-        row.style.display = visible ? '' : 'none';
-
-        if (visible) {
-            visibles++;
-        }
-    });
-
-    if (countEl) {
-        countEl.textContent = `${visibles} trámite(s) encontrado(s)`;
-    }
-
-    document.querySelectorAll('.tramite-stat-card').forEach(card => {
-        card.classList.toggle('is-active', card.dataset.estado === estado);
-    });
-}
-
-function limpiarFiltros() {
-    const searchInput = document.getElementById('tramitesSearchInput');
-    const estadoFilter = document.getElementById('estadoFilter');
-
-    if (searchInput) searchInput.value = '';
-    if (estadoFilter) estadoFilter.value = 'Todos';
-
-    aplicarFiltros();
-}
-
-function toggleTramiteMenu(event, id) {
-    event.stopPropagation();
-
-    document.querySelectorAll('.actions-menu__dropdown').forEach(menu => {
-        if (menu.id !== 'tramiteMenu' + id) {
-            menu.classList.remove('is-open');
-        }
-    });
-
-    const menu = document.getElementById('tramiteMenu' + id);
-
-    if (menu) {
-        menu.classList.toggle('is-open');
-    }
-}
-
-window.abrirModalDetalle = function(id) {
-    const loader = document.getElementById('detalleModalLoader');
-    const content = document.getElementById('detalleModalContent');
-    const colCard = document.getElementById('colegiaturaDetalleCard');
-    const colgCard = document.getElementById('colegiadoDatosCard');
-    const documentoBox = document.getElementById('detalleDocumento');
-
-    // 1. Mostrar spinner limpio de pantalla entera del modal y ocultar TODO el contenido
-    if (loader) loader.classList.remove('field-hidden');
-    if (content) content.classList.add('field-hidden');
-    if (colCard) colCard.classList.add('field-hidden');
-    if (colgCard) colgCard.classList.add('field-hidden');
-
-    const modal = document.getElementById('detalleTramiteModal');
-    if (modal) modal.hidden = false;
-
-    const basePath = window.basePath || '';
-    fetch(`${basePath}/portal-admin/tramites.php?action=obtener_detalle&id=${id}`)
-        .then(res => res.json())
-        .then(response => {
-            if (!response.success || !response.data) {
-                if (loader) loader.classList.add('field-hidden');
-                if (content) content.classList.remove('field-hidden');
-                if (documentoBox) documentoBox.textContent = 'Error al cargar los detalles del trámite.';
-                return;
-            }
-
-            const tramite = response.data;
-            tramiteDetalleSeleccionado = tramite;
-
-            document.getElementById('detalleId').textContent = tramite.id || '-';
-            document.getElementById('detalleSolicitante').textContent = tramite.solicitante || '-';
-            document.getElementById('detalleDocumentoIdentidad').textContent = tramite.documento_identidad || '-';
-            document.getElementById('detalleDireccion').textContent = tramite.direccion || '-';
-            document.getElementById('detalleTitulo').textContent = tramite.titulo || '-';
-            document.getElementById('detalleTipo').textContent = tramite.tipo_tramite || '-';
-            document.getElementById('detalleAsunto').textContent = tramite.asunto || '-';
-            document.getElementById('detalleGrupo').textContent = tramite.grupo || '-';
-            document.getElementById('detalleEstado').textContent = tramite.estado || '-';
-            document.getElementById('detalleCosto').textContent = tramite.costo ? 'S/ ' + tramite.costo : '-';
-            document.getElementById('detalleFechaCreacion').textContent = tramite.fecha_creacion_fmt || '-';
-            document.getElementById('detalleFechaLimite').textContent = tramite.fecha_limite_fmt || '-';
-            document.getElementById('detalleFechaActualizacion').textContent = tramite.fecha_actualizacion_fmt || '-';
-            document.getElementById('detalleComentarios').textContent = tramite.comentarios || 'Sin comentarios.';
-
-            // SEGMENTACIÓN EXCLUSIVA DE TARJETAS:
-            // CASO A: Postulante (Colegiatura) -> Mostrar SOLO Detalles de Colegiatura, Ocultar Datos del Colegiado
-            if (tramite.es_colegiatura && tramite.colegiatura_detalle && colCard) {
-                const cd = tramite.colegiatura_detalle;
-                document.getElementById('colEmail').textContent = cd.email || '-';
-                document.getElementById('colContacto').textContent = `${cd.celular || '-'} / ${cd.telefono || '-'}`;
-                document.getElementById('colUbicacion').textContent = cd.ubicacion || '-';
-                document.getElementById('colDireccion').textContent = cd.direccion || '-';
-                document.getElementById('colGrado').textContent = cd.grado_academico || '-';
-                document.getElementById('colSituacionLaboral').textContent = cd.situacion_laboral || '-';
-                document.getElementById('colAseguradora').textContent = cd.aseguradora || '-';
-                document.getElementById('colNacionalidad').textContent = cd.nacionalidad || '-';
-                document.getElementById('colGenero').textContent = cd.genero || '-';
-                document.getElementById('colEstadoCivil').textContent = cd.estado_civil || '-';
-                document.getElementById('colHijos').textContent = cd.num_hijos ?? '-';
-                document.getElementById('colFecnac').textContent = cd.fecha_nacimiento || '-';
-                colCard.classList.remove('field-hidden');
-                if (colgCard) colgCard.classList.add('field-hidden');
-            }
-            // CASO B: Colegiado Registrado -> Mostrar SOLO Datos del Colegiado, Ocultar Detalles de Colegiatura
-            else if (tramite.colegiado_datos && colgCard) {
-                const cg = tramite.colegiado_datos;
-                document.getElementById('colgNombre').textContent = cg.solicitante || tramite.solicitante || '-';
-                document.getElementById('colgDocumento').textContent = cg.documento || tramite.documento_identidad || '-';
-                document.getElementById('colgEmail').textContent = cg.email || '-';
-                document.getElementById('colgContacto').textContent = `${cg.celular || '-'} / ${cg.telefono || '-'}`;
-                document.getElementById('colgUbicacion').textContent = cg.ubicacion || '-';
-                document.getElementById('colgDireccion').textContent = cg.direccion || tramite.direccion || '-';
-                colgCard.classList.remove('field-hidden');
-                if (colCard) colCard.classList.add('field-hidden');
-            }
-            else {
-                if (colCard) colCard.classList.add('field-hidden');
-                if (colgCard) colgCard.classList.add('field-hidden');
-            }
-
-            // MULTI-FILE ATTACHMENTS RENDERING
-            const setRutas = new Set();
-
-            if (tramite.colegiatura_detalle && tramite.colegiatura_detalle.rutas_pdf) {
-                String(tramite.colegiatura_detalle.rutas_pdf).split(',').forEach(r => {
-                    if (r.trim()) setRutas.add(r.trim());
-                });
-            }
-
-            if (tramite.archivo_path) {
-                let jsonFiles = null;
-                try { jsonFiles = JSON.parse(tramite.archivo_path); } catch (e) { jsonFiles = null; }
-                const list = Array.isArray(jsonFiles) ? jsonFiles : String(tramite.archivo_path).split(',');
-                list.forEach(r => {
-                    if (String(r).trim()) setRutas.add(String(r).trim());
-                });
-            }
-
-            const archivos = Array.from(setRutas);
-
-            if (archivos.length > 0) {
-                let htmlArchivos = '';
-                archivos.forEach((path, idx) => {
-                    const url = `${window.basePath}/${String(path).replace(/^\/+/, '')}`;
-                    const filename = path.split('/').pop();
-                    htmlArchivos += `
-                        <a href="${url}" target="_blank" class="tramite-document-link">
-                            <i class="fa-regular fa-file-pdf tramite-document-link__icon"></i>
-                            <span>Ver documento #${idx + 1} (${filename})</span>
-                        </a>
-                    `;
-                });
-                if (documentoBox) documentoBox.innerHTML = htmlArchivos;
-            } else {
-                if (documentoBox) documentoBox.textContent = 'Sin documento adjunto.';
-            }
-
-            // 2. Ocultar loader y revelar el contenido limpio ya poblado
-            if (loader) loader.classList.add('field-hidden');
-            if (content) content.classList.remove('field-hidden');
-        })
-        .catch(err => {
-            console.error(err);
-            if (loader) loader.classList.add('field-hidden');
-            if (content) content.classList.remove('field-hidden');
-            if (documentoBox) documentoBox.textContent = 'Error al cargar información del servidor.';
-        });
-};
-
-function cerrarModalDetalle() {
-    const modal = document.getElementById('detalleTramiteModal');
-    if (modal) modal.hidden = true;
-}
-
-function abrirModalAccion(accion, id, titulo) {
-    document.querySelectorAll('.actions-menu__dropdown').forEach(menu => {
-        menu.classList.remove('is-open');
-    });
-
-    const modal = document.getElementById('accionTramiteModal');
-    const accionInput = document.getElementById('accionTipo');
-    const idInput = document.getElementById('accionTraId');
-    const title = document.getElementById('accionTitulo');
-    const subtitle = document.getElementById('accionSubtitulo');
-    const submitBtn = document.getElementById('accionSubmitBtn');
-    const comentario = document.getElementById('accionComentario');
-
-    if (!modal || !accionInput || !idInput || !title || !subtitle || !submitBtn || !comentario) {
-        return;
-    }
-
-    accionInput.value = accion;
-    idInput.value = id;
-    comentario.value = '';
-
-    if (accion === 'en_revision') {
-        title.textContent = 'Poner en revisión';
-        subtitle.textContent = 'El trámite cambiará a estado "En revisión": ' + titulo;
-        submitBtn.textContent = 'Poner en revisión';
-    }
-
-    if (accion === 'aceptar') {
-        title.textContent = 'Aceptar trámite';
-        subtitle.textContent = 'Se aprobará el trámite: ' + titulo;
-        submitBtn.textContent = 'Aceptar';
-    }
-
-    if (accion === 'rechazar') {
-        title.textContent = 'Rechazar trámite';
-        subtitle.textContent = 'Se rechazará el trámite: ' + titulo;
-        submitBtn.textContent = 'Rechazar';
-    }
-
-    if (accion === 'observar') {
-        title.textContent = 'Enviar observación';
-        subtitle.textContent = 'Se registrará una observación para: ' + titulo;
-        submitBtn.textContent = 'Enviar observación';
-    }
-
-    modal.hidden = false;
-}
-
-function cerrarModalAccion() {
-    const modal = document.getElementById('accionTramiteModal');
-    if (modal) modal.hidden = true;
-}
-
-function accionDesdeDetalle(accion) {
-    const id = document.getElementById('detalleId')?.textContent?.trim();
-    const titulo = document.getElementById('detalleTitulo')?.textContent?.trim();
-
-    if (!id || id === '-') {
-        return;
-    }
-
-    cerrarModalDetalle();
-    abrirModalAccion(accion, id, titulo || 'Trámite');
-}
-
-function eliminarDesdeDetalle() {
-    const id = document.getElementById('detalleId')?.textContent?.trim();
-    const titulo = document.getElementById('detalleTitulo')?.textContent?.trim();
-
-    if (!id || id === '-') {
-        return;
-    }
-
-    cerrarModalDetalle();
-    confirmarEliminarTramite(id, titulo || 'Trámite');
-}
-
-function confirmarEliminarTramiteBtn(btn) {
-    if (!btn) return;
-    const id = btn.dataset.id;
-    const titulo = btn.dataset.titulo || 'Trámite';
-    confirmarEliminarTramite(id, titulo);
-}
-
-function confirmarEliminarTramite(id, titulo) {
-    document.querySelectorAll('.actions-menu__dropdown').forEach(menu => {
-        menu.classList.remove('is-open');
-    });
-
-    const modal = document.getElementById('eliminarTramiteModal');
-    const idInput = document.getElementById('eliminarTraId');
-    const titleEl = document.getElementById('eliminarTituloTramite');
-
-    if (!modal || !idInput || !titleEl) return;
-
-    idInput.value = id;
-    titleEl.textContent = '"' + titulo + '" (ID: ' + id + ')';
-    modal.hidden = false;
-}
-
-function cerrarModalEliminar() {
-    const modal = document.getElementById('eliminarTramiteModal');
-    if (modal) modal.hidden = true;
-}
-
-document.addEventListener('DOMContentLoaded', function () {
-    document.getElementById('tramitesSearchInput')?.addEventListener('input', aplicarFiltros);
-    document.getElementById('estadoFilter')?.addEventListener('change', aplicarFiltros);
-    document.getElementById('limpiarFiltrosBtn')?.addEventListener('click', limpiarFiltros);
-
-    document.querySelectorAll('.tramite-stat-card').forEach(card => {
-        card.addEventListener('click', function () {
-            const estadoFilter = document.getElementById('estadoFilter');
-
-            if (estadoFilter) {
-                estadoFilter.value = this.dataset.estado || 'Todos';
-            }
-
-            aplicarFiltros();
-        });
-    });
-
-    document.addEventListener('click', function () {
-        document.querySelectorAll('.actions-menu__dropdown').forEach(menu => {
-            menu.classList.remove('is-open');
-        });
-    });
-
-    document.getElementById('detalleTramiteModal')?.addEventListener('click', function (event) {
-        if (event.target.id === 'detalleTramiteModal') {
-            cerrarModalDetalle();
-        }
-    });
-
-    document.getElementById('accionTramiteModal')?.addEventListener('click', function (event) {
-        if (event.target.id === 'accionTramiteModal') {
-            cerrarModalAccion();
-        }
-    });
-
-    document.getElementById('eliminarTramiteModal')?.addEventListener('click', function (event) {
-        if (event.target.id === 'eliminarTramiteModal') {
-            cerrarModalEliminar();
-        }
-    });
-
-    document.getElementById('accionTramiteForm')?.addEventListener('submit', function () {
-        const btn = document.getElementById('accionSubmitBtn');
-        if (btn) {
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Procesando...';
-        }
-    });
-
-    document.getElementById('eliminarTramiteForm')?.addEventListener('submit', function (e) {
-        const btn = e.target.querySelector('button[type="submit"]');
-        if (btn) {
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Eliminando...';
-        }
-    });
-
-    aplicarFiltros();
-});
+    window.basePath = <?= json_encode($basePath, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
+    window.__PERMISOS_TRAMITES = {
+        view: true,
+        review: <?= json_encode($canReviewTramites); ?>,
+        approve: <?= json_encode($canApproveTramites); ?>,
+        reject: <?= json_encode($canRejectTramites); ?>,
+        observe: <?= json_encode($canObserveTramites); ?>,
+        delete: <?= json_encode($canDeleteTramites); ?>
+    };
 </script>
-
-<script src="<?= e($basePath) ?>/assets/js/admin-menu.js"></script>
+<script src="<?= e($basePath); ?>/assets/js/admin-menu.js"></script>
+<script src="<?= e($basePath); ?>/assets/js/tramites.js?v=<?= assetVersion(dirname(__DIR__, 1) . '/assets/js/tramites.js'); ?>"></script>
 
 </body>
 </html>

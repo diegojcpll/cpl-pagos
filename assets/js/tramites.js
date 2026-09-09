@@ -1,200 +1,879 @@
 'use strict';
 
-window.abrirModalDetalle = function (id) {
-    const colCard = document.getElementById('colegiaturaDetalleCard');
-    const colgCard = document.getElementById('colegiadoDatosCard');
-    const documentoBox = document.getElementById('detalleDocumento');
+/*
+|--------------------------------------------------------------------------
+| Estado local
+|--------------------------------------------------------------------------
+*/
 
-    // Ocultar ambas tarjetas de forma estricta al iniciar
-    if (colCard) colCard.style.setProperty('display', 'none', 'important');
-    if (colgCard) colgCard.style.setProperty('display', 'none', 'important');
+let listadoTramites = [];
+let filtradosTramites = [];
+let paginaActualTramites = 1;
+let registrosPorPaginaTramites = 'todos';
 
-    // Banner de Carga (Feedback visual para latencia Aiven DB)
-    let loadingBanner = document.getElementById('detalleLoadingBanner');
-    if (!loadingBanner) {
-        loadingBanner = document.createElement('div');
-        loadingBanner.id = 'detalleLoadingBanner';
-        loadingBanner.style.cssText = 'background: #f0f9ff; border: 1px solid #bae6fd; color: #0369a1; padding: 14px 20px; border-radius: 10px; text-align: center; font-weight: 600; font-size: 14px; margin-bottom: 16px; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.02);';
-        loadingBanner.innerHTML = '<i class="fa-solid fa-spinner fa-spin" style="font-size: 18px; color: #0284c7;"></i> <span>Cargando datos del trámite desde la base de datos... por favor espere</span>';
-        const modalBody = document.querySelector('#detalleTramiteModal .modal__body');
-        if (modalBody) modalBody.insertBefore(loadingBanner, modalBody.firstChild);
-    } else {
-        loadingBanner.style.display = 'flex';
-    }
+let elementoConFocoAntesDelModal = null;
+let idAEliminarTramites = null;
+let idAGestionarTramites = null;
 
-    document.getElementById('detalleId').textContent = id || '-';
-    document.getElementById('detalleSolicitante').textContent = 'Cargando datos...';
-    document.getElementById('detalleDocumentoIdentidad').textContent = 'Cargando...';
-    document.getElementById('detalleDireccion').textContent = 'Cargando...';
-    document.getElementById('detalleTitulo').textContent = 'Cargando...';
-    document.getElementById('detalleTipo').textContent = 'Cargando...';
-    document.getElementById('detalleAsunto').textContent = 'Cargando...';
-    document.getElementById('detalleGrupo').textContent = 'Cargando...';
-    document.getElementById('detalleEstado').textContent = 'Cargando...';
-    document.getElementById('detalleCosto').textContent = 'Cargando...';
-    document.getElementById('detalleFechaCreacion').textContent = 'Cargando...';
-    document.getElementById('detalleFechaLimite').textContent = 'Cargando...';
-    document.getElementById('detalleFechaActualizacion').textContent = 'Cargando...';
-    document.getElementById('detalleComentarios').textContent = 'Cargando...';
+const API_URL = `${window.basePath}/api/tramites.php`;
 
-    if (documentoBox) {
-        documentoBox.innerHTML = '<span style="color: #64748b; font-size: 13px;"><i class="fa-solid fa-spinner fa-spin"></i> Obteniendo documentos adjuntos...</span>';
-    }
-
-    const modal = document.getElementById('detalleTramiteModal');
-    if (modal) modal.hidden = false;
-
-    const basePath = window.basePath || '';
-    fetch(`${basePath}/portal-admin/tramites.php?action=obtener_detalle&id=${id}`)
-        .then(res => res.json())
-        .then(response => {
-            if (loadingBanner) loadingBanner.style.display = 'none';
-
-            if (!response.success || !response.data) {
-                if (documentoBox) documentoBox.textContent = 'Error al cargar los detalles del trámite.';
-                return;
-            }
-
-            const tramite = response.data;
-
-            document.getElementById('detalleId').textContent = tramite.id || '-';
-            document.getElementById('detalleSolicitante').textContent = tramite.solicitante || '-';
-            document.getElementById('detalleDocumentoIdentidad').textContent = tramite.documento_identidad || '-';
-            document.getElementById('detalleDireccion').textContent = tramite.direccion || '-';
-            document.getElementById('detalleTitulo').textContent = tramite.titulo || '-';
-            document.getElementById('detalleTipo').textContent = tramite.tipo_tramite || '-';
-            document.getElementById('detalleAsunto').textContent = tramite.asunto || '-';
-            document.getElementById('detalleGrupo').textContent = tramite.grupo || '-';
-            document.getElementById('detalleEstado').textContent = tramite.estado || '-';
-            document.getElementById('detalleCosto').textContent = tramite.costo ? 'S/ ' + tramite.costo : '-';
-            document.getElementById('detalleFechaCreacion').textContent = tramite.fecha_creacion_fmt || '-';
-            document.getElementById('detalleFechaLimite').textContent = tramite.fecha_limite_fmt || '-';
-            document.getElementById('detalleFechaActualizacion').textContent = tramite.fecha_actualizacion_fmt || '-';
-            document.getElementById('detalleComentarios').textContent = tramite.comentarios || 'Sin comentarios.';
-
-            // CASO A: Postulante (Colegiatura) -> Mostrar SOLO Detalles de Colegiatura, Ocultar Datos del Colegiado
-            if (tramite.es_colegiatura && tramite.colegiatura_detalle && colCard) {
-                const cd = tramite.colegiatura_detalle;
-                document.getElementById('colEmail').textContent = cd.email || '-';
-                document.getElementById('colContacto').textContent = `${cd.celular || '-'} / ${cd.telefono || '-'}`;
-                document.getElementById('colUbicacion').textContent = cd.ubicacion || '-';
-                document.getElementById('colDireccion').textContent = cd.direccion || '-';
-                document.getElementById('colGrado').textContent = cd.grado_academico || '-';
-                document.getElementById('colSituacionLaboral').textContent = cd.situacion_laboral || '-';
-                document.getElementById('colAseguradora').textContent = cd.aseguradora || '-';
-                document.getElementById('colNacionalidad').textContent = cd.nacionalidad || '-';
-                document.getElementById('colGenero').textContent = cd.genero || '-';
-                document.getElementById('colEstadoCivil').textContent = cd.estado_civil || '-';
-                document.getElementById('colHijos').textContent = cd.num_hijos ?? '-';
-                document.getElementById('colFecnac').textContent = cd.fecha_nacimiento || '-';
-                colCard.style.setProperty('display', 'block', 'important');
-                if (colgCard) colgCard.style.setProperty('display', 'none', 'important');
-            }
-            // CASO B: Colegiado Registrado -> Mostrar SOLO Datos del Colegiado, Ocultar Detalles de Colegiatura
-            else if (tramite.colegiado_datos && colgCard) {
-                const cg = tramite.colegiado_datos;
-                document.getElementById('colgNombre').textContent = cg.solicitante || tramite.solicitante || '-';
-                document.getElementById('colgDocumento').textContent = cg.documento || tramite.documento_identidad || '-';
-                document.getElementById('colgEmail').textContent = cg.email || '-';
-                document.getElementById('colgContacto').textContent = `${cg.celular || '-'} / ${cg.telefono || '-'}`;
-                document.getElementById('colgUbicacion').textContent = cg.ubicacion || '-';
-                document.getElementById('colgDireccion').textContent = cg.direccion || tramite.direccion || '-';
-                colgCard.style.setProperty('display', 'block', 'important');
-                if (colCard) colCard.style.setProperty('display', 'none', 'important');
-            }
-            else {
-                if (colCard) colCard.style.setProperty('display', 'none', 'important');
-                if (colgCard) colgCard.style.setProperty('display', 'none', 'important');
-            }
-
-            // MULTI-FILE ATTACHMENTS RENDERING
-            const setRutas = new Set();
-
-            if (tramite.colegiatura_detalle && tramite.colegiatura_detalle.rutas_pdf) {
-                String(tramite.colegiatura_detalle.rutas_pdf).split(',').forEach(r => {
-                    if (r.trim()) setRutas.add(r.trim());
-                });
-            }
-
-            if (tramite.archivo_path) {
-                let jsonFiles = null;
-                try { jsonFiles = JSON.parse(tramite.archivo_path); } catch (e) { jsonFiles = null; }
-                const list = Array.isArray(jsonFiles) ? jsonFiles : String(tramite.archivo_path).split(',');
-                list.forEach(r => {
-                    if (String(r).trim()) setRutas.add(String(r).trim());
-                });
-            }
-
-            const archivos = Array.from(setRutas);
-
-            if (archivos.length > 0) {
-                let htmlArchivos = '';
-                archivos.forEach((path, idx) => {
-                    const url = `${basePath}/${String(path).replace(/^\/+/, '')}`;
-                    const filename = path.split('/').pop();
-                    htmlArchivos += `
-                        <a href="${url}" target="_blank" class="tramite-document-link" style="display: inline-flex; align-items: center; gap: 8px; background: #f8fafc; border: 1px solid #cbd5e1; padding: 10px 16px; border-radius: 8px; text-decoration: none; color: #0f172a; font-weight: 600; font-size: 13px;">
-                            <i class="fa-regular fa-file-pdf" style="color: #dc2626; font-size: 20px;"></i>
-                            <!--<span>Ver documento #${idx + 1} (${filename})</span>-->
-                            <span>Ver documento #${idx + 1}</span>
-                        </a>
-                    `;
-                });
-                if (documentoBox) documentoBox.innerHTML = htmlArchivos;
-            } else {
-                if (documentoBox) documentoBox.textContent = 'Sin documento adjunto.';
-            }
-        })
-        .catch(err => {
-            console.error(err);
-            if (loadingBanner) loadingBanner.style.display = 'none';
-            if (documentoBox) documentoBox.textContent = 'Error al cargar información del servidor.';
-        });
+const PERMISOS_TRAMITES = window.__PERMISOS_TRAMITES || {
+    view: true, review: false, approve: false, reject: false, observe: false, delete: false
 };
 
-window.cerrarModalDetalle = function () {
-    const modal = document.getElementById('detalleTramiteModal');
-    if (modal) modal.hidden = true;
+const TRAMITE_ESTADO_BADGE = {
+    Pendiente: 'status-badge--neutral',
+    'En revisión': 'status-badge--info',
+    Observados: 'status-badge--info',
+    Aprobados: 'status-badge--active',
+    Rechazados: 'status-badge--inactive',
 };
 
-window.abrirModalAccion = function (accion, id, titulo) {
-    document.querySelectorAll('.actions-menu__dropdown').forEach(menu => {
-        menu.classList.remove('is-open');
+const TRAMITE_ACCION_TEXTOS = {
+    en_revision: { titulo: 'Poner en revisión', descripcion: 'El trámite pasará al estado En revisión.', boton: 'Poner en revisión' },
+    aceptar: { titulo: 'Aceptar trámite', descripcion: 'El trámite pasará al estado Aprobados.', boton: 'Aceptar' },
+    rechazar: { titulo: 'Rechazar trámite', descripcion: 'El trámite pasará al estado Rechazados.', boton: 'Rechazar' },
+    observar: { titulo: 'Enviar observación', descripcion: 'El trámite pasará al estado Observados.', boton: 'Enviar observación' },
+};
+
+/*
+|--------------------------------------------------------------------------
+| Elementos de la interfaz
+|--------------------------------------------------------------------------
+*/
+
+const tramitesSearchInput = document.getElementById('tramitesSearch');
+const tramitesEstadoSelect = document.getElementById('tramitesFiltroEstado');
+const btnLimpiarFiltrosTramites = document.getElementById('btnLimpiarFiltrosTramites');
+
+const totalTramitesEl = document.getElementById('totalTramites');
+const resumenTramitesEl = document.getElementById('resumenTramites');
+const tablaTramitesBody = document.getElementById('tablaTramitesBody');
+
+const registrosPorPaginaTramitesSelect = document.getElementById('registrosPorPaginaTramites');
+const registrosPorPaginaTramitesInferiorSelect = document.getElementById('registrosPorPaginaTramitesInferior');
+const paginacionTramitesSuperior = document.getElementById('paginacionTramitesSuperior');
+const paginacionTramitesInferior = document.getElementById('paginacionTramitesInferior');
+
+const statTotalTramites = document.getElementById('tramitesStatTotal');
+const statPendientesTramites = document.getElementById('tramitesStatPendientes');
+const statEnRevisionTramites = document.getElementById('tramitesStatEnRevision');
+const statObservadosTramites = document.getElementById('tramitesStatObservados');
+const statRechazadosTramites = document.getElementById('tramitesStatRechazados');
+const statAprobadosTramites = document.getElementById('tramitesStatAprobados');
+
+const modalVerTramites = document.getElementById('modalVerTramite');
+const modalGestionarTramites = document.getElementById('modalGestionarTramite');
+const modalEliminarTramites = document.getElementById('modalEliminarTramite');
+
+/*
+|--------------------------------------------------------------------------
+| Iniciar
+|--------------------------------------------------------------------------
+*/
+
+iniciarTramites();
+
+async function iniciarTramites() {
+    configurarEventosTramites();
+    await cargarTramites();
+}
+
+/*
+|--------------------------------------------------------------------------
+| Configurar eventos
+|--------------------------------------------------------------------------
+*/
+
+function configurarEventosTramites() {
+    document.addEventListener('click', controlarClickPaginacionTramites);
+    document.addEventListener('click', controlarClickDocumentoTramites);
+
+    tramitesSearchInput?.addEventListener('input', () => {
+        paginaActualTramites = 1;
+        aplicarFiltrosTramites();
     });
 
-    const modal = document.getElementById('accionTramiteModal');
-    const accionInput = document.getElementById('accionTipo');
-    const idInput = document.getElementById('accionTraId');
-    const title = document.getElementById('accionTitulo');
-    const subtitle = document.getElementById('accionSubtitulo');
-    const submitBtn = document.getElementById('accionSubmitBtn');
-    const comentario = document.getElementById('accionComentario');
+    tramitesEstadoSelect?.addEventListener('change', () => {
+        paginaActualTramites = 1;
+        sincronizarTarjetaActivaTramites(tramitesEstadoSelect.value);
+        aplicarFiltrosTramites();
+    });
 
-    if (!modal || !accionInput || !idInput || !title || !subtitle || !submitBtn || !comentario) {
+    btnLimpiarFiltrosTramites?.addEventListener('click', limpiarFiltrosTramites);
+
+    registrosPorPaginaTramitesSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaTramites);
+    registrosPorPaginaTramitesInferiorSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaTramites);
+
+    // Las tarjetas son un atajo visual sobre el mismo filtro que el select
+    // "Estado" — fijan su valor y disparan 'change' para que el combo
+    // (custom-select.js) se sincronice también.
+    document.querySelectorAll('.tramite-stat-card').forEach((card) => {
+        card.addEventListener('click', () => {
+            if (!tramitesEstadoSelect) return;
+            tramitesEstadoSelect.value = card.dataset.estado || '';
+            tramitesEstadoSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+    });
+
+    document.getElementById('btnCerrarModalVerTramite')?.addEventListener('click', cerrarModalVerTramites);
+    document.getElementById('btnCerrarVerTramite')?.addEventListener('click', cerrarModalVerTramites);
+    modalVerTramites?.addEventListener('click', (evento) => {
+        if (evento.target.closest('[data-close-modal="ver-tramite"]')) cerrarModalVerTramites();
+    });
+
+    document.getElementById('btnEnRevisionDesdeDetalle')?.addEventListener('click', () => accionDesdeDetalleTramites('en_revision'));
+    document.getElementById('btnAceptarDesdeDetalle')?.addEventListener('click', () => accionDesdeDetalleTramites('aceptar'));
+    document.getElementById('btnObservarDesdeDetalle')?.addEventListener('click', () => accionDesdeDetalleTramites('observar'));
+    document.getElementById('btnRechazarDesdeDetalle')?.addEventListener('click', () => accionDesdeDetalleTramites('rechazar'));
+    document.getElementById('btnEliminarDesdeDetalle')?.addEventListener('click', eliminarDesdeDetalleTramites);
+
+    document.getElementById('btnCerrarModalGestionarTramite')?.addEventListener('click', () => cerrarModalGestionarTramites());
+    document.getElementById('btnCancelarGestionarTramite')?.addEventListener('click', () => cerrarModalGestionarTramites());
+    modalGestionarTramites?.addEventListener('click', (evento) => {
+        if (evento.target.closest('[data-close-modal="gestionar-tramite"]')) cerrarModalGestionarTramites();
+    });
+    document.getElementById('btnConfirmarGestionarTramite')?.addEventListener('click', ejecutarGestionTramites);
+
+    document.getElementById('btnCerrarModalEliminarTramite')?.addEventListener('click', () => cerrarModalEliminarTramites());
+    document.getElementById('btnCancelarEliminarTramite')?.addEventListener('click', () => cerrarModalEliminarTramites());
+    modalEliminarTramites?.addEventListener('click', (evento) => {
+        if (evento.target.closest('[data-close-modal="eliminar-tramite"]')) cerrarModalEliminarTramites();
+    });
+    document.getElementById('btnConfirmarEliminarTramite')?.addEventListener('click', ejecutarEliminacionTramites);
+
+    document.addEventListener('keydown', (evento) => {
+        if (evento.key !== 'Escape') return;
+        if (modalEliminarTramites && !modalEliminarTramites.hidden) { cerrarModalEliminarTramites(); return; }
+        if (modalGestionarTramites && !modalGestionarTramites.hidden) { cerrarModalGestionarTramites(); return; }
+        if (modalVerTramites && !modalVerTramites.hidden) cerrarModalVerTramites();
+    });
+}
+
+function sincronizarTarjetaActivaTramites(estado) {
+    document.querySelectorAll('.tramite-stat-card').forEach((card) => {
+        card.classList.toggle('is-active', (card.dataset.estado || '') === estado);
+    });
+}
+
+/*
+|--------------------------------------------------------------------------
+| Consultar trámites
+|--------------------------------------------------------------------------
+*/
+
+async function cargarTramites() {
+    mostrarEstadoCargaTramites();
+
+    try {
+        const respuesta = await fetch(`${API_URL}?action=listar`, {
+            headers: { Accept: 'application/json' }, credentials: 'same-origin'
+        });
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok || !resultado.ok) {
+            throw new Error(resultado.msg || 'No se pudieron cargar los trámites.');
+        }
+
+        listadoTramites = Array.isArray(resultado.data) ? resultado.data : [];
+
+        const stats = resultado.stats || {};
+        if (statTotalTramites) statTotalTramites.textContent = stats.total ?? listadoTramites.length;
+        if (statPendientesTramites) statPendientesTramites.textContent = stats.pendientes ?? 0;
+        if (statEnRevisionTramites) statEnRevisionTramites.textContent = stats.en_revision ?? 0;
+        if (statObservadosTramites) statObservadosTramites.textContent = stats.observados ?? 0;
+        if (statRechazadosTramites) statRechazadosTramites.textContent = stats.rechazados ?? 0;
+        if (statAprobadosTramites) statAprobadosTramites.textContent = stats.aprobados ?? 0;
+
+        aplicarFiltrosTramites();
+    } catch (error) {
+        console.error('Error al cargar trámites:', error);
+        mostrarEstadoErrorTramites(error.message || 'No se pudieron cargar los trámites.');
+    }
+}
+
+/*
+|--------------------------------------------------------------------------
+| Filtrar
+|--------------------------------------------------------------------------
+*/
+
+function aplicarFiltrosTramites() {
+    const textoBusqueda = normalizarTexto(tramitesSearchInput?.value ?? '');
+    const estado = tramitesEstadoSelect?.value ?? '';
+
+    filtradosTramites = listadoTramites.filter((item) => {
+        const coincideEstado = estado === '' || item.estado === estado;
+
+        const coincideBusqueda = textoBusqueda === '' || normalizarTexto([
+            item.id, item.solicitante, item.tipo_tramite, item.titulo, item.asunto, item.estado,
+        ].join(' ')).includes(textoBusqueda);
+
+        return coincideEstado && coincideBusqueda;
+    });
+
+    const totalPaginas = obtenerTotalPaginasTramites();
+    if (paginaActualTramites > totalPaginas) paginaActualTramites = Math.max(totalPaginas, 1);
+
+    renderizarPaginaTramites();
+}
+
+function limpiarFiltrosTramites() {
+    if (tramitesSearchInput) tramitesSearchInput.value = '';
+    if (tramitesEstadoSelect) tramitesEstadoSelect.value = '';
+
+    sincronizarTarjetaActivaTramites('');
+    paginaActualTramites = 1;
+    aplicarFiltrosTramites();
+}
+
+/*
+|--------------------------------------------------------------------------
+| Paginación (mismo motor reutilizado en categorias.js / tickets.js)
+|--------------------------------------------------------------------------
+*/
+
+function controlarCambioRegistrosPorPaginaTramites(evento) {
+    const valor = String(evento?.target?.value ?? registrosPorPaginaTramitesSelect?.value ?? 'todos');
+
+    registrosPorPaginaTramites = valor === 'todos' ? 'todos' : Number(valor);
+
+    if (registrosPorPaginaTramitesSelect) registrosPorPaginaTramitesSelect.value = valor;
+    if (registrosPorPaginaTramitesInferiorSelect) registrosPorPaginaTramitesInferiorSelect.value = valor;
+
+    paginaActualTramites = 1;
+    renderizarPaginaTramites();
+}
+
+function renderizarPaginaTramites() {
+    const totalResultados = filtradosTramites.length;
+    const totalPaginas = obtenerTotalPaginasTramites();
+
+    if (paginaActualTramites > totalPaginas) paginaActualTramites = Math.max(totalPaginas, 1);
+
+    let registrosPagina = filtradosTramites;
+    if (registrosPorPaginaTramites !== 'todos') {
+        const limite = Number(registrosPorPaginaTramites);
+        const inicio = (paginaActualTramites - 1) * limite;
+        registrosPagina = filtradosTramites.slice(inicio, inicio + limite);
+    }
+
+    renderizarTablaTramites(registrosPagina);
+    actualizarContadoresPaginadosTramites(totalResultados, listadoTramites.length);
+    renderizarPaginacionTramites(totalPaginas);
+}
+
+function obtenerTotalPaginasTramites() {
+    if (registrosPorPaginaTramites === 'todos') return 1;
+    const limite = Number(registrosPorPaginaTramites);
+    if (limite <= 0) return 1;
+    return Math.max(1, Math.ceil(filtradosTramites.length / limite));
+}
+
+function cambiarPaginaTramites(pagina) {
+    const totalPaginas = obtenerTotalPaginasTramites();
+    if (pagina < 1 || pagina > totalPaginas || pagina === paginaActualTramites) return;
+
+    paginaActualTramites = pagina;
+    renderizarPaginaTramites();
+
+    document.querySelector('.maintenance-list-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderizarPaginacionTramites(totalPaginas) {
+    const html = crearControlesPaginacionTramites(totalPaginas);
+    [paginacionTramitesSuperior, paginacionTramitesInferior].forEach((contenedor) => {
+        if (contenedor) contenedor.innerHTML = html;
+    });
+}
+
+function crearControlesPaginacionTramites(totalPaginas) {
+    const paginasDisponibles = Math.max(Number(totalPaginas) || 1, 1);
+    const paginasVisibles = obtenerPaginasVisiblesTramites(paginasDisponibles);
+
+    const botones = paginasVisibles.map((pagina) => {
+        if (pagina === '...') {
+            return `<span class="maintenance-pagination__ellipsis" aria-hidden="true">...</span>`;
+        }
+        const activa = Number(pagina) === paginaActualTramites;
+        return `
+            <button type="button" class="maintenance-pagination__button ${activa ? 'is-active' : ''}"
+                data-pagination-page="${pagina}" aria-label="Ir a la página ${pagina}" ${activa ? 'aria-current="page"' : ''}>
+                ${pagina}
+            </button>
+        `;
+    }).join('');
+
+    return `
+        <button type="button" class="maintenance-pagination__button" data-pagination-page="${paginaActualTramites - 1}"
+            aria-label="Página anterior" title="Página anterior" ${paginaActualTramites <= 1 ? 'disabled' : ''}>
+            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+        </button>
+        ${botones}
+        <button type="button" class="maintenance-pagination__button" data-pagination-page="${paginaActualTramites + 1}"
+            aria-label="Página siguiente" title="Página siguiente" ${paginaActualTramites >= paginasDisponibles ? 'disabled' : ''}>
+            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        </button>
+    `;
+}
+
+function obtenerPaginasVisiblesTramites(totalPaginas) {
+    if (totalPaginas <= 5) return Array.from({ length: totalPaginas }, (_, indice) => indice + 1);
+    if (paginaActualTramites <= 3) return [1, 2, 3, '...', totalPaginas];
+    if (paginaActualTramites >= totalPaginas - 2) return [1, '...', totalPaginas - 2, totalPaginas - 1, totalPaginas];
+    return [1, '...', paginaActualTramites, '...', totalPaginas];
+}
+
+function controlarClickPaginacionTramites(evento) {
+    const boton = evento.target.closest('[data-pagination-page]');
+    if (!boton || boton.disabled) return;
+    cambiarPaginaTramites(Number(boton.dataset.paginationPage));
+}
+
+/*
+|--------------------------------------------------------------------------
+| Renderizar tabla
+|--------------------------------------------------------------------------
+*/
+
+function renderizarTablaTramites(registros) {
+    if (!tablaTramitesBody) return;
+
+    if (registros.length === 0) {
+        tablaTramitesBody.innerHTML = `
+            <tr>
+                <td colspan="8" class="maintenance-table-empty">
+                    <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
+                    <span>Sin trámites que coincidan con los filtros.</span>
+                </td>
+            </tr>
+        `;
         return;
     }
 
-    accionInput.value = accion;
-    idInput.value = id;
-    comentario.value = '';
+    tablaTramitesBody.innerHTML = registros.map((item) => crearFilaTramites(item)).join('');
+}
 
-    if (accion === 'aceptar') {
-        title.textContent = 'Aceptar trámite';
-        subtitle.textContent = 'Se aprobará el trámite: ' + titulo;
-        submitBtn.textContent = 'Aceptar';
+function crearFilaTramites(item) {
+    const estado = item.estado || 'Pendiente';
+    const badge = TRAMITE_ESTADO_BADGE[estado] || 'status-badge--neutral';
+    const fechaLimite = formatearFechaTramites(item.fecha_limite);
+
+    const acciones = [
+        `<button type="button" class="row-actions-button" data-action="ver" data-id="${item.id}" title="Ver detalle" aria-label="Ver detalle del trámite ${item.id}"><i class="fa-regular fa-eye" aria-hidden="true"></i></button>`,
+    ];
+
+    if (PERMISOS_TRAMITES.review) {
+        acciones.push(`<button type="button" class="row-actions-button" data-action="en_revision" data-id="${item.id}" title="Poner en revisión" aria-label="Poner en revisión el trámite ${item.id}"><i class="fa-solid fa-spinner" aria-hidden="true"></i></button>`);
+    }
+    if (PERMISOS_TRAMITES.approve) {
+        acciones.push(`<button type="button" class="row-actions-button row-actions-button--activate" data-action="aceptar" data-id="${item.id}" title="Aceptar" aria-label="Aceptar trámite ${item.id}"><i class="fa-solid fa-check" aria-hidden="true"></i></button>`);
+    }
+    if (PERMISOS_TRAMITES.observe) {
+        acciones.push(`<button type="button" class="row-actions-button" data-action="observar" data-id="${item.id}" title="Observar" aria-label="Observar trámite ${item.id}"><i class="fa-solid fa-comment-dots" aria-hidden="true"></i></button>`);
+    }
+    if (PERMISOS_TRAMITES.reject) {
+        acciones.push(`<button type="button" class="row-actions-button row-actions-button--deactivate" data-action="rechazar" data-id="${item.id}" title="Rechazar" aria-label="Rechazar trámite ${item.id}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>`);
+    }
+    if (PERMISOS_TRAMITES.delete) {
+        acciones.push(`<button type="button" class="row-actions-button row-actions-button--danger" data-action="eliminar" data-id="${item.id}" title="Eliminar" aria-label="Eliminar trámite ${item.id}"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>`);
     }
 
-    if (accion === 'rechazar') {
-        title.textContent = 'Rechazar trámite';
-        subtitle.textContent = 'Se rechazará el trámite: ' + titulo;
-        submitBtn.textContent = 'Rechazar';
+    return `
+        <tr data-id="${item.id}">
+            <td>${item.id}</td>
+            <td>${escaparHtml(item.solicitante) || '—'}</td>
+            <td><span class="status-badge status-badge--neutral">${escaparHtml(item.tipo_tramite) || 'Sin tipo'}</span></td>
+            <td>${escaparHtml(item.titulo) || '—'}</td>
+            <td class="tramite-asunto-cell"><span title="${escaparHtml(item.asunto)}">${escaparHtml(item.asunto) || '—'}</span></td>
+            <td><span class="status-badge ${badge}">${escaparHtml(estado)}</span></td>
+            <td>${fechaLimite}</td>
+            <td>
+                <div class="row-actions row-actions--inline">${acciones.join('')}</div>
+            </td>
+        </tr>
+    `;
+}
+
+function formatearFechaTramites(iso) {
+    if (!iso) return '—';
+    const fecha = new Date(iso.replace(' ', 'T'));
+    return isNaN(fecha) ? '—' : fecha.toLocaleDateString('es-PE', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+/*
+|--------------------------------------------------------------------------
+| Delegación de clics (fila, paginación, tarjetas de indicadores)
+|--------------------------------------------------------------------------
+*/
+
+function controlarClickDocumentoTramites(evento) {
+    const elementoAccion = evento.target.closest('[data-action]');
+    if (!elementoAccion) return;
+
+    const accion = elementoAccion.dataset.action;
+    const id = Number(elementoAccion.dataset.id);
+
+    if (accion === 'ver') {
+        abrirModalVerTramites(id);
+        return;
+    }
+    if (['en_revision', 'aceptar', 'observar', 'rechazar'].includes(accion)) {
+        abrirModalGestionarTramites(accion, id);
+        return;
+    }
+    if (accion === 'eliminar') {
+        abrirModalEliminarTramites(id);
+    }
+}
+
+/*
+|--------------------------------------------------------------------------
+| Modal "Ver detalle" (solo lectura) — trae el detalle completo por AJAX,
+| igual que hacía el endpoint embebido original en tramites.php.
+|--------------------------------------------------------------------------
+*/
+
+let tramiteDetalleSeleccionado = null;
+
+async function abrirModalVerTramites(id) {
+    if (!modalVerTramites) return;
+
+    elementoConFocoAntesDelModal = document.activeElement;
+    tramiteDetalleSeleccionado = null;
+
+    const loader = document.getElementById('verTramiteLoader');
+    const contenido = document.getElementById('verTramiteContenido');
+    const colCard = document.getElementById('verTramiteColegiaturaCard');
+    const colgCard = document.getElementById('verTramiteColegiadoCard');
+
+    loader?.classList.remove('field-hidden');
+    contenido?.classList.add('field-hidden');
+    colCard?.classList.add('field-hidden');
+    colgCard?.classList.add('field-hidden');
+
+    modalVerTramites.hidden = false;
+    document.body.classList.add('maintenance-modal-open');
+
+    try {
+        const respuesta = await fetch(`${API_URL}?action=detalle&id=${id}`, {
+            headers: { Accept: 'application/json' }, credentials: 'same-origin'
+        });
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok || !resultado.ok || !resultado.data) {
+            throw new Error(resultado.msg || 'No se pudo cargar el detalle del trámite.');
+        }
+
+        const tramite = resultado.data;
+        tramiteDetalleSeleccionado = tramite;
+
+        const set = (elId, valor) => {
+            const el = document.getElementById(elId);
+            if (el) el.textContent = valor || '—';
+        };
+
+        set('verTramiteId', tramite.id);
+        set('verTramiteSolicitante', tramite.solicitante);
+        set('verTramiteDocumento', tramite.documento_identidad);
+        set('verTramiteDireccion', tramite.direccion);
+        set('verTramiteTitulo', tramite.titulo);
+        set('verTramiteTipo', tramite.tipo_tramite);
+        set('verTramiteAsunto', tramite.asunto);
+        set('verTramiteGrupo', tramite.grupo);
+        set('verTramiteEstado', tramite.estado);
+        set('verTramiteCosto', tramite.costo ? 'S/ ' + tramite.costo : '—');
+        set('verTramiteFechaCreacion', tramite.fecha_creacion_fmt);
+        set('verTramiteFechaLimite', tramite.fecha_limite_fmt);
+        set('verTramiteFechaActualizacion', tramite.fecha_actualizacion_fmt);
+        set('verTramiteComentarios', tramite.comentarios || 'Sin comentarios.');
+
+        // Tarjetas condicionales: colegiatura (postulante público) o
+        // colegiado registrado, mutuamente excluyentes.
+        if (tramite.es_colegiatura && tramite.colegiatura_detalle && colCard) {
+            const cd = tramite.colegiatura_detalle;
+            const setCol = (elId, valor) => { const el = document.getElementById(elId); if (el) el.textContent = valor || '—'; };
+            setCol('colEmail', cd.email);
+            setCol('colContacto', `${cd.celular || '—'} / ${cd.telefono || '—'}`);
+            setCol('colUbicacion', cd.ubicacion);
+            setCol('colDireccion', cd.direccion);
+            setCol('colGrado', cd.grado_academico);
+            setCol('colSituacionLaboral', cd.situacion_laboral);
+            setCol('colAseguradora', cd.aseguradora);
+            setCol('colNacionalidad', cd.nacionalidad);
+            setCol('colGenero', cd.genero);
+            setCol('colEstadoCivil', cd.estado_civil);
+            setCol('colHijos', cd.num_hijos);
+            setCol('colFecnac', cd.fecha_nacimiento);
+            colCard.classList.remove('field-hidden');
+            colgCard?.classList.add('field-hidden');
+        } else if (tramite.colegiado_datos && colgCard) {
+            const cg = tramite.colegiado_datos;
+            const setColg = (elId, valor) => { const el = document.getElementById(elId); if (el) el.textContent = valor || '—'; };
+            setColg('colgNombre', cg.solicitante || tramite.solicitante);
+            setColg('colgDocumento', cg.documento || tramite.documento_identidad);
+            setColg('colgEmail', cg.email);
+            setColg('colgContacto', `${cg.celular || '—'} / ${cg.telefono || '—'}`);
+            setColg('colgUbicacion', cg.ubicacion);
+            setColg('colgDireccion', cg.direccion || tramite.direccion);
+            colgCard.classList.remove('field-hidden');
+            colCard?.classList.add('field-hidden');
+        } else {
+            colCard?.classList.add('field-hidden');
+            colgCard?.classList.add('field-hidden');
+        }
+
+        // Archivos adjuntos: puede haber varios, combinando el archivo
+        // general del trámite y los de TRAMITE_COLEGIATURA (rutas_pdf puede
+        // traer varias rutas separadas por coma). escaparHtml() en el
+        // nombre visible es defensa en profundidad — el nombre ya se
+        // sanitiza al subirlo (ver colegiatura_formulario.php), pero un
+        // registro antiguo previo a esa corrección no debe poder inyectar
+        // HTML en este modal.
+        const rutasUnicas = new Set();
+        if (tramite.colegiatura_detalle?.rutas_pdf) {
+            String(tramite.colegiatura_detalle.rutas_pdf).split(',').forEach((r) => {
+                if (r.trim()) rutasUnicas.add(r.trim());
+            });
+        }
+        if (tramite.archivo_path) {
+            let jsonFiles = null;
+            try { jsonFiles = JSON.parse(tramite.archivo_path); } catch { jsonFiles = null; }
+            const lista = Array.isArray(jsonFiles) ? jsonFiles : String(tramite.archivo_path).split(',');
+            lista.forEach((r) => { if (String(r).trim()) rutasUnicas.add(String(r).trim()); });
+        }
+
+        const documentoBox = document.getElementById('verTramiteDocumentos');
+        const archivos = Array.from(rutasUnicas);
+        if (documentoBox) {
+            if (archivos.length > 0) {
+                documentoBox.innerHTML = archivos.map((ruta, indice) => {
+                    const url = `${window.basePath}/${String(ruta).replace(/^\/+/, '')}`;
+                    const nombreArchivo = escaparHtml(String(ruta).split('/').pop());
+                    return `
+                        <a href="${escaparHtml(url)}" target="_blank" rel="noopener" class="tramite-document-link">
+                            <i class="fa-regular fa-file-pdf tramite-document-link__icon" aria-hidden="true"></i>
+                            <span>Ver documento #${indice + 1} (${nombreArchivo})</span>
+                        </a>
+                    `;
+                }).join('');
+            } else {
+                documentoBox.textContent = 'Sin documento adjunto.';
+            }
+        }
+
+        loader?.classList.add('field-hidden');
+        contenido?.classList.remove('field-hidden');
+        window.setTimeout(() => document.getElementById('btnCerrarModalVerTramite')?.focus(), 0);
+    } catch (error) {
+        console.error('Error al cargar el detalle del trámite:', error);
+        loader?.classList.add('field-hidden');
+        contenido?.classList.remove('field-hidden');
+        const documentoBox = document.getElementById('verTramiteDocumentos');
+        if (documentoBox) documentoBox.textContent = 'Error al cargar el detalle del trámite.';
+    }
+}
+
+function cerrarModalVerTramites() {
+    if (!modalVerTramites) return;
+
+    modalVerTramites.hidden = true;
+    document.body.classList.remove('maintenance-modal-open');
+
+    if (elementoConFocoAntesDelModal instanceof HTMLElement && document.body.contains(elementoConFocoAntesDelModal)) {
+        elementoConFocoAntesDelModal.focus();
+    }
+    elementoConFocoAntesDelModal = null;
+}
+
+function accionDesdeDetalleTramites(accion) {
+    if (!tramiteDetalleSeleccionado) return;
+    cerrarModalVerTramites();
+    abrirModalGestionarTramites(accion, tramiteDetalleSeleccionado.id);
+}
+
+function eliminarDesdeDetalleTramites() {
+    if (!tramiteDetalleSeleccionado) return;
+    cerrarModalVerTramites();
+    abrirModalEliminarTramites(tramiteDetalleSeleccionado.id);
+}
+
+/*
+|--------------------------------------------------------------------------
+| Modal "Gestionar" (en_revision/aceptar/rechazar/observar, unificados)
+|--------------------------------------------------------------------------
+*/
+
+function abrirModalGestionarTramites(accion, id) {
+    if (!modalGestionarTramites) return;
+
+    elementoConFocoAntesDelModal = document.activeElement;
+
+    idAGestionarTramites = { accion, id };
+
+    const textos = TRAMITE_ACCION_TEXTOS[accion] || { titulo: 'Gestionar trámite', descripcion: '', boton: 'Confirmar' };
+
+    document.getElementById('tituloModalGestionarTramite').textContent = textos.titulo;
+    document.getElementById('descripcionModalGestionarTramite').textContent = textos.descripcion;
+    document.getElementById('textoBtnConfirmarGestionarTramite').textContent = textos.boton;
+
+    const campoComentario = document.getElementById('gestionarTramiteComentario');
+    if (campoComentario) campoComentario.value = '';
+
+    limpiarMensajeGestionarTramites();
+
+    modalGestionarTramites.hidden = false;
+    document.body.classList.add('maintenance-modal-open');
+
+    window.setTimeout(() => campoComentario?.focus(), 0);
+}
+
+function cerrarModalGestionarTramites(forzarCierre = false) {
+    const boton = document.getElementById('btnConfirmarGestionarTramite');
+    if (boton?.disabled && !forzarCierre) return;
+    if (!modalGestionarTramites) return;
+
+    modalGestionarTramites.hidden = true;
+    document.body.classList.remove('maintenance-modal-open');
+    limpiarMensajeGestionarTramites();
+    idAGestionarTramites = null;
+
+    if (elementoConFocoAntesDelModal instanceof HTMLElement && document.body.contains(elementoConFocoAntesDelModal)) {
+        elementoConFocoAntesDelModal.focus();
+    }
+    elementoConFocoAntesDelModal = null;
+}
+
+async function ejecutarGestionTramites() {
+    if (!idAGestionarTramites) return;
+
+    const comentario = document.getElementById('gestionarTramiteComentario')?.value.trim() ?? '';
+
+    limpiarMensajeGestionarTramites();
+    cambiarEstadoBotonGestionarTramites(true);
+
+    try {
+        const respuesta = await fetch(`${API_URL}?action=gestionar`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({
+                tra_id: idAGestionarTramites.id,
+                accion: idAGestionarTramites.accion,
+                comentario,
+            })
+        });
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok || !resultado.ok) {
+            throw new Error(resultado.msg || 'No se pudo actualizar el trámite.');
+        }
+
+        cerrarModalGestionarTramites(true);
+        await cargarTramites();
+    } catch (error) {
+        console.error('Error al gestionar el trámite:', error);
+        mostrarMensajeGestionarTramites(error.message || 'No se pudo actualizar el trámite.');
+    } finally {
+        cambiarEstadoBotonGestionarTramites(false);
+    }
+}
+
+function mostrarMensajeGestionarTramites(mensaje) {
+    const el = document.getElementById('mensajeGestionarTramite');
+    if (!el) return;
+    el.textContent = mensaje;
+    el.hidden = false;
+}
+
+function limpiarMensajeGestionarTramites() {
+    const el = document.getElementById('mensajeGestionarTramite');
+    if (!el) return;
+    el.textContent = '';
+    el.hidden = true;
+}
+
+function cambiarEstadoBotonGestionarTramites(procesando) {
+    const boton = document.getElementById('btnConfirmarGestionarTramite');
+    if (!boton) return;
+    boton.disabled = procesando;
+}
+
+/*
+|--------------------------------------------------------------------------
+| Modal "Eliminar"
+|--------------------------------------------------------------------------
+*/
+
+function abrirModalEliminarTramites(id) {
+    if (!modalEliminarTramites) return;
+
+    const item = listadoTramites.find((row) => Number(row.id) === id);
+
+    elementoConFocoAntesDelModal = document.activeElement;
+    idAEliminarTramites = id;
+
+    const descripcion = document.getElementById('descripcionModalEliminarTramite');
+    if (descripcion) {
+        descripcion.textContent = item
+            ? `¿Deseas eliminar permanentemente el trámite "${item.titulo || 'sin título'}" (ID: ${id})?`
+            : `¿Deseas eliminar permanentemente el trámite ID: ${id}?`;
     }
 
-    if (accion === 'observar') {
-        title.textContent = 'Enviar observación';
-        subtitle.textContent = 'Se registrará una observación para: ' + titulo;
-        submitBtn.textContent = 'Enviar observación';
+    limpiarMensajeEliminarTramites();
+
+    modalEliminarTramites.hidden = false;
+    document.body.classList.add('maintenance-modal-open');
+
+    window.setTimeout(() => document.getElementById('btnConfirmarEliminarTramite')?.focus(), 0);
+}
+
+function cerrarModalEliminarTramites(forzarCierre = false) {
+    const boton = document.getElementById('btnConfirmarEliminarTramite');
+    if (boton?.disabled && !forzarCierre) return;
+    if (!modalEliminarTramites) return;
+
+    modalEliminarTramites.hidden = true;
+    document.body.classList.remove('maintenance-modal-open');
+    limpiarMensajeEliminarTramites();
+    idAEliminarTramites = null;
+
+    if (elementoConFocoAntesDelModal instanceof HTMLElement && document.body.contains(elementoConFocoAntesDelModal)) {
+        elementoConFocoAntesDelModal.focus();
+    }
+    elementoConFocoAntesDelModal = null;
+}
+
+async function ejecutarEliminacionTramites() {
+    if (!idAEliminarTramites) return;
+
+    limpiarMensajeEliminarTramites();
+    cambiarEstadoBotonEliminarTramites(true);
+
+    try {
+        const respuesta = await fetch(`${API_URL}?action=eliminar`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({ tra_id: idAEliminarTramites })
+        });
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok || !resultado.ok) {
+            throw new Error(resultado.msg || 'No se pudo eliminar el trámite.');
+        }
+
+        cerrarModalEliminarTramites(true);
+        await cargarTramites();
+    } catch (error) {
+        console.error('Error al eliminar el trámite:', error);
+        mostrarMensajeEliminarTramites(error.message || 'No se pudo eliminar el trámite.');
+    } finally {
+        cambiarEstadoBotonEliminarTramites(false);
+    }
+}
+
+function mostrarMensajeEliminarTramites(mensaje) {
+    const el = document.getElementById('mensajeEliminarTramite');
+    if (!el) return;
+    el.textContent = mensaje;
+    el.hidden = false;
+}
+
+function limpiarMensajeEliminarTramites() {
+    const el = document.getElementById('mensajeEliminarTramite');
+    if (!el) return;
+    el.textContent = '';
+    el.hidden = true;
+}
+
+function cambiarEstadoBotonEliminarTramites(procesando) {
+    const boton = document.getElementById('btnConfirmarEliminarTramite');
+    if (!boton) return;
+    boton.disabled = procesando;
+}
+
+/*
+|--------------------------------------------------------------------------
+| Estados visuales
+|--------------------------------------------------------------------------
+*/
+
+function mostrarEstadoCargaTramites() {
+    if (tablaTramitesBody) {
+        tablaTramitesBody.innerHTML = `
+            <tr>
+                <td colspan="8" class="maintenance-table-empty">
+                    <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+                    <span>Cargando trámites...</span>
+                </td>
+            </tr>
+        `;
+    }
+    if (totalTramitesEl) totalTramitesEl.textContent = 'Consultando trámites...';
+    if (resumenTramitesEl) resumenTramitesEl.textContent = 'Cargando registros...';
+}
+
+function mostrarEstadoErrorTramites(mensaje) {
+    if (tablaTramitesBody) {
+        tablaTramitesBody.innerHTML = `
+            <tr>
+                <td colspan="8" class="maintenance-table-empty">
+                    <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                    <span>${escaparHtml(mensaje)}</span>
+                </td>
+            </tr>
+        `;
+    }
+    if (totalTramitesEl) totalTramitesEl.textContent = 'No se pudieron consultar los trámites.';
+    if (resumenTramitesEl) resumenTramitesEl.textContent = 'No hay información disponible.';
+}
+
+function actualizarContadoresPaginadosTramites(cantidadFiltrada, cantidadTotal) {
+    if (totalTramitesEl) {
+        totalTramitesEl.textContent = cantidadFiltrada === 1
+            ? 'Se encontró 1 trámite.'
+            : `Se encontraron ${cantidadFiltrada} trámites.`;
     }
 
-    modal.hidden = false;
-};
+    if (!resumenTramitesEl) return;
+
+    if (cantidadFiltrada === 0) {
+        resumenTramitesEl.textContent = `Mostrando 0 de ${cantidadTotal} registros`;
+        return;
+    }
+
+    if (registrosPorPaginaTramites === 'todos') {
+        resumenTramitesEl.textContent = `Mostrando 1 a ${cantidadFiltrada} de ${cantidadFiltrada} registros`;
+        return;
+    }
+
+    const limite = Number(registrosPorPaginaTramites);
+    const inicio = (paginaActualTramites - 1) * limite + 1;
+    const fin = Math.min(paginaActualTramites * limite, cantidadFiltrada);
+
+    resumenTramitesEl.textContent = `Mostrando ${inicio} a ${fin} de ${cantidadFiltrada} registros`;
+}
+
+/*
+|--------------------------------------------------------------------------
+| Utilidades
+|--------------------------------------------------------------------------
+*/
+
+function normalizarTexto(valor) {
+    return String(valor ?? '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim()
+        .toLowerCase();
+}
+
+function escaparHtml(valor) {
+    return String(valor ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+}

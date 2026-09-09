@@ -124,9 +124,36 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         continue;
                     }
 
-                    $nombreLimpio = str_replace(' ', '_', basename($nombreOriginal));
-                    $nuevoNombre = $prefijoUnico . "_" . $nombreLimpio;
-                    
+                    // Antes no se validaba ninguna extensión ni tipo MIME —
+                    // cualquier visitante sin cuenta podía subir un .php (u
+                    // otro ejecutable) directo a uploads/tramites/, una carpeta
+                    // servible por URL: acceso directo a ese archivo = RCE.
+                    // Mismo patrón de whitelist + verificación MIME cruzada ya
+                    // usado en api/multimedia.php. Los documentos que pide este
+                    // formulario (título profesional, DNI, solicitud, foto,
+                    // comprobante de pago) son siempre imagen o PDF.
+                    $extension = strtolower((string) pathinfo((string) $nombreOriginal, PATHINFO_EXTENSION));
+                    $extensionesPermitidas = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf'];
+                    if (!in_array($extension, $extensionesPermitidas, true)) {
+                        continue;
+                    }
+
+                    $mime = mime_content_type($tmpName);
+                    $mimeValido = str_starts_with((string) $mime, 'image/') || $mime === 'application/pdf';
+                    if (!$mimeValido) {
+                        continue;
+                    }
+
+                    // También se limpia el nombre en sí (antes solo se
+                    // reemplazaban espacios y se llamaba basename() — quita la
+                    // ruta, pero no caracteres HTML/JS). Un nombre de archivo
+                    // como '"><img src=x onerror=alert(1)>.pdf' quedaba guardado
+                    // tal cual en rutas_pdf y se insertaba sin escapar en el
+                    // detalle del panel admin (innerHTML) — XSS almacenado, mismo
+                    // patrón ya corregido en insert_mesapartes.php.
+                    $nombreLimpio = preg_replace('/[^a-zA-Z0-9_-]/', '_', pathinfo((string) $nombreOriginal, PATHINFO_FILENAME));
+                    $nuevoNombre = $prefijoUnico . "_" . $nombreLimpio . '.' . $extension;
+
                     $rutaFisica = $directorioDestino . $nuevoNombre;
                     $rutaParaBD = 'uploads/tramites/' . $nuevoNombre;
 

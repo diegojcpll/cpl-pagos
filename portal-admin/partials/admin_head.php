@@ -22,7 +22,12 @@ $cssSectionMap = [
     'dashboard'      => '/assets/css/dashboard.css',
     'agenda'         => '/assets/css/agenda.css',
     'bolsa_laboral'  => '/assets/css/bolsa_laboral.css',
-    'tramites'       => '/assets/css/tramites.css',
+    // tramites.php se convirtió por completo a maintenance-* (mismo
+    // criterio que mesa_partes.php/tickets.php). El tramites.css viejo
+    // NO se toca ni se elimina — tipo_tramites.php lo sigue necesitando
+    // completo (confirmado por grep: comparte .tramites-page/
+    // .tramite-chip/.modal-backdrop/etc. con la arquitectura original).
+    'tramites'       => ['/assets/css/tramites_admin.css', '/assets/css/gestion_colegiado/mantenimientos.css'],
     'importante'     => '/assets/css/importante.css',
     'tipo_tramites'  => ['/assets/css/tramites.css', '/assets/css/tipo_tramites.css'],
 
