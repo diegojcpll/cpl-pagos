@@ -1399,7 +1399,16 @@ CONTROLES Y PAGINACIÓN DEL LISTADO
 .maintenance-modal {
     position: fixed;
     inset: 0;
-    z-index: 1000;
+    /* Antes 1000: el header (.admin-topbar, z-index 1200) y el sidebar
+       (.admin-sidebar, z-index 1100) son fixed y quedaban POR ENCIMA del
+       modal. Con un modal corto no se nota (su borde superior nunca
+       llega tan arriba), pero uno con muchos campos, centrado en todo
+       el viewport, sí puede necesitar espacio por encima de esos 1100 y
+       1200px de alto — y esa parte quedaba tapada detrás del header en
+       vez de superpuesta, dando la sensación de que el modal "se pega"
+       al encabezado. Se sube por encima de ambos para que el modal
+       siempre quede completamente visible sin importar su alto. */
+    z-index: 1300;
 
     display: flex;
     align-items: center;
