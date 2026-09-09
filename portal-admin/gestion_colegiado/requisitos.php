@@ -10,7 +10,7 @@ date_default_timezone_set('America/Lima');
 requireLogin('/login_admin.php');
 
 $pageTitle = 'Gestión de requisitos';
-$currentSection = 'gestion_colegiado';
+$currentSection = 'colegiatura';
 $currentSubsection = 'requisitos';
 
 /*
@@ -53,7 +53,7 @@ if (!function_exists('e')) {
             <nav class="admin-breadcrumb" aria-label="Ruta de navegación">
                 <a href="<?= e($basePath . '/portal-admin/dashboard.php'); ?>">Dashboard</a>
                 <span class="admin-breadcrumb__separator">&gt;</span>
-                <span>Colegiado</span>
+                <span>Colegiatura</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span class="admin-breadcrumb__current" aria-current="page">Requisitos</span>
             </nav>

@@ -17,7 +17,7 @@ requireLogin('/login_admin.php');
 
 $pageTitle = 'Gestión de situaciones laborales';
 
-$currentSection = 'gestion_colegiado';
+$currentSection = 'colegiado';
 $currentSubsection = 'situaciones_laborales';
 
 /*

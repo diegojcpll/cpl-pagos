@@ -10,7 +10,7 @@ date_default_timezone_set('America/Lima');
 requireLogin('/login_admin.php');
 
 $pageTitle = 'Formación profesional';
-$currentSection = 'gestion_colegiado';
+$currentSection = 'colegiado';
 $currentSubsection = 'formaciones_profesionales';
 
 /*

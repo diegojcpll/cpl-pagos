@@ -17,7 +17,7 @@ requireLogin('/login_admin.php');
 
 $pageTitle = 'Gestión de grados académicos';
 
-$currentSection = 'gestion_colegiado';
+$currentSection = 'colegiado';
 $currentSubsection = 'grados_academicos';
 
 /*

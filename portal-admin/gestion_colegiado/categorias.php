@@ -19,7 +19,7 @@ $pageTitle = 'Gestión de categorías';
 
 /** @var string $moduleIcon Definida en admin_head.php a partir de $moduleIconMap */
 
-$currentSection = 'gestion_colegiado';
+$currentSection = 'colegiatura';
 $currentSubsection = 'categorias';
 
 /*
@@ -105,7 +105,7 @@ if (!function_exists('e')) {
                 </span>
 
                 <span>
-                    Colegiado
+                    Colegiatura
                 </span>
 
                 <span class="admin-breadcrumb__separator">

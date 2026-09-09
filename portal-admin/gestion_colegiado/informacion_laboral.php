@@ -16,7 +16,7 @@ requireLogin('/login_admin.php');
 */
 
 $pageTitle = 'Gestión de información laboral';
-$currentSection = 'gestion_colegiado';
+$currentSection = 'colegiado';
 $currentSubsection = 'informacion_laboral';
 
 /*

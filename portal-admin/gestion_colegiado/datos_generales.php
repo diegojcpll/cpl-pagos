@@ -10,7 +10,7 @@ date_default_timezone_set('America/Lima');
 requireLogin('/login_admin.php');
 
 $pageTitle = 'Gestión de datos generales';
-$currentSection = 'gestion_colegiado';
+$currentSection = 'colegiado';
 $currentSubsection = 'datos_generales';
 
 $canCreateRegistro = true;

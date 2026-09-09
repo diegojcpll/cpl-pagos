@@ -17,7 +17,7 @@ requireLogin('/login_admin.php');
 
 $pageTitle = 'Gestión de estados de habilitación';
 
-$currentSection = 'gestion_colegiado';
+$currentSection = 'colegiatura';
 $currentSubsection = 'estados_habilitacion';
 
 /*
@@ -103,7 +103,7 @@ if (!function_exists('e')) {
                 </span>
 
                 <span>
-                    Colegiado
+                    Colegiatura
                 </span>
 
                 <span class="admin-breadcrumb__separator">

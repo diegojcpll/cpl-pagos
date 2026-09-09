@@ -252,31 +252,112 @@ $adminMenu = [
 
     /*
 |--------------------------------------------------------------------------
-| Módulo Colegiatura
+| Módulo Colegiatura: Colegiado / Colegiatura
 |--------------------------------------------------------------------------
+|
+| Reordenado según "Reoordenar Intranet.docx" (pedido del docente): lo que
+| antes era un solo submenú plano ("Gestión de colegiado") se separa en 2
+| ramas — datos/perfil del colegiado (key 'colegiado') vs. el proceso de
+| colegiatura en sí (key 'colegiatura') — cada una con sus propios
+| subgrupos (Administrar / Información del colegiado / Requisitos / etc.),
+| vía la clave 'groups' (en vez de 'children' plano). Los ítems con
+| 'disabled' => true son funcionalidad que pide el documento pero que
+| todavía no tiene página construida (Sanciones, Expediente, Constancias,
+| etc.) — se muestran deshabilitados ("Próximamente") para reflejar la
+| estructura completa que pidió el docente sin enlazar a nada roto.
+| Ubigeo/Aseguradora no aparecen en el documento — se conservan en un
+| grupo aparte ("Otros catálogos") para no perder acceso a ellas.
 */
+
+    [
+        'area' => 'colegiatura',
+        'key' => 'colegiado',
+        'label' => 'Colegiado',
+        'icon' => 'fa-solid fa-address-card',
+        'groups' => [
+            [
+                'label' => 'Administrar',
+                'items' => [
+                    ['key' => 'grados_academicos', 'label' => 'Tipo de grado académico', 'icon' => 'fa-solid fa-graduation-cap', 'url' => $basePath . '/portal-admin/gestion_colegiado/grados_academicos.php'],
+                    ['key' => 'vinculo_familiar', 'label' => 'Tipo de vínculo familiar', 'icon' => 'fa-solid fa-link', 'url' => $basePath . '/portal-admin/gestion_colegiado/vinculo_familiar.php'],
+                    ['key' => 'situaciones_laborales', 'label' => 'Tipo de situación laboral', 'icon' => 'fa-solid fa-briefcase', 'url' => $basePath . '/portal-admin/gestion_colegiado/situaciones_laborales.php'],
+                ],
+            ],
+            [
+                'label' => 'Información del colegiado',
+                'items' => [
+                    ['key' => 'datos_generales', 'label' => 'Datos del colegiado', 'icon' => 'fa-solid fa-user-gear', 'url' => $basePath . '/portal-admin/gestion_colegiado/datos_generales.php'],
+                    ['key' => 'formaciones_profesionales', 'label' => 'Formación profesional', 'icon' => 'fa-solid fa-user-graduate', 'url' => $basePath . '/portal-admin/gestion_colegiado/formaciones_profesionales.php'],
+                    ['key' => 'centros_estudio', 'label' => 'Centros de estudios', 'icon' => 'fa-solid fa-school', 'url' => $basePath . '/portal-admin/gestion_colegiado/centros_estudio.php'],
+                    ['key' => 'familiar', 'label' => 'Familiares', 'icon' => 'fa-solid fa-people-roof', 'url' => $basePath . '/portal-admin/gestion_colegiado/familiar.php'],
+                    ['key' => 'centro_laboral', 'label' => 'Centro laboral', 'icon' => 'fa-solid fa-building', 'disabled' => true],
+                    ['key' => 'informacion_laboral', 'label' => 'Información laboral', 'icon' => 'fa-solid fa-building-user', 'url' => $basePath . '/portal-admin/gestion_colegiado/informacion_laboral.php'],
+                ],
+            ],
+            [
+                'label' => null,
+                'items' => [
+                    ['key' => 'sanciones', 'label' => 'Sanciones', 'icon' => 'fa-solid fa-gavel', 'disabled' => true],
+                    ['key' => 'miembros_vitalicios', 'label' => 'Miembros vitalicios', 'icon' => 'fa-solid fa-user-clock', 'disabled' => true],
+                    ['key' => 'reportes_colegiado', 'label' => 'Reportes', 'icon' => 'fa-solid fa-chart-column', 'disabled' => true],
+                ],
+            ],
+        ],
+    ],
 
     [
         'area' => 'colegiatura',
         'key' => 'colegiatura',
         'label' => 'Colegiatura',
         'icon' => 'fa-solid fa-id-card-clip',
-        'children' => [
+        'groups' => [
             [
-                'key' => 'ubigeo',
-                'label' => 'Ubigeo',
-                'icon' => 'fa-solid fa-location-dot',
-                'url' => $basePath
-                    . '/portal-admin/colegiatura/'
-                    . 'ubigeo.php',
+                'label' => 'Administrar',
+                'items' => [
+                    ['key' => 'requisitos', 'label' => 'Requisitos', 'icon' => 'fa-solid fa-clipboard-check', 'url' => $basePath . '/portal-admin/gestion_colegiado/requisitos.php'],
+                    ['key' => 'categorias', 'label' => 'Categorías', 'icon' => 'fa-solid fa-tags', 'url' => $basePath . '/portal-admin/gestion_colegiado/categorias.php'],
+                    ['key' => 'estados_habilitacion', 'label' => 'Estado de habilitación', 'icon' => 'fa-solid fa-user-check', 'url' => $basePath . '/portal-admin/gestion_colegiado/estados_habilitacion.php'],
+                    ['key' => 'nacionalidades', 'label' => 'Nacionalidades', 'icon' => 'fa-solid fa-flag', 'url' => $basePath . '/portal-admin/gestion_colegiado/nacionalidades.php'],
+                    ['key' => 'config_constancias', 'label' => 'Configuración de constancias', 'icon' => 'fa-solid fa-file-signature', 'disabled' => true],
+                ],
             ],
             [
-                'key' => 'aseguradora',
-                'label' => 'Aseguradora',
-                'icon' => 'fa-solid fa-shield-halved',
-                'url' => $basePath
-                    . '/portal-admin/colegiatura/'
-                    . 'aseguradora.php',
+                'label' => 'Requisitos',
+                'items' => [
+                    ['key' => 'establecer_requisitos', 'label' => 'Establecer requisitos', 'icon' => 'fa-solid fa-square-check', 'disabled' => true],
+                    ['key' => 'ver_requisitos', 'label' => 'Ver requisitos', 'icon' => 'fa-solid fa-eye', 'disabled' => true],
+                ],
+            ],
+            [
+                'label' => 'Expediente del colegiado',
+                'items' => [
+                    ['key' => 'expediente', 'label' => 'Expediente', 'icon' => 'fa-solid fa-folder-open', 'disabled' => true],
+                ],
+            ],
+            [
+                'label' => 'Incorporación',
+                'items' => [
+                    ['key' => 'incorporar_colegiados', 'label' => 'Incorporar colegiados', 'icon' => 'fa-solid fa-user-plus', 'disabled' => true],
+                ],
+            ],
+            [
+                'label' => 'Constancias',
+                'items' => [
+                    ['key' => 'generar_constancias', 'label' => 'Generar constancias', 'icon' => 'fa-solid fa-file-invoice', 'disabled' => true],
+                ],
+            ],
+            [
+                'label' => null,
+                'items' => [
+                    ['key' => 'reportes_colegiatura', 'label' => 'Reportes', 'icon' => 'fa-solid fa-chart-column', 'disabled' => true],
+                ],
+            ],
+            [
+                'label' => 'Otros catálogos',
+                'items' => [
+                    ['key' => 'ubigeo', 'label' => 'Ubigeo', 'icon' => 'fa-solid fa-location-dot', 'url' => $basePath . '/portal-admin/colegiatura/ubigeo.php'],
+                    ['key' => 'aseguradora', 'label' => 'Aseguradora', 'icon' => 'fa-solid fa-shield-halved', 'url' => $basePath . '/portal-admin/colegiatura/aseguradora.php'],
+                ],
             ],
         ],
     ],
@@ -383,128 +464,6 @@ $adminMenu = [
         ],
     ],
 
-
-
-    /*
-|--------------------------------------------------------------------------
-| Módulo Gestión de Colegiado
-|--------------------------------------------------------------------------
-*/
-
-    [
-        'area' => 'colegiatura',
-        'key' => 'gestion_colegiado',
-        'label' => 'Gestión de colegiado',
-        'icon' => 'fa-solid fa-address-card',
-        'children' => [
-            [
-                'key' => 'categorias',
-                'label' => 'Categorías',
-                'icon' => 'fa-solid fa-tags',
-                'url' => $basePath
-                    . '/portal-admin/gestion_colegiado/categorias.php',
-            ],
-
-            [
-                'key' => 'estados_habilitacion',
-                'label' => 'Estados de habilitación',
-                'icon' => 'fa-solid fa-user-check',
-                'url' => $basePath
-                    . '/portal-admin/gestion_colegiado/'
-                    . 'estados_habilitacion.php',
-            ],
-
-            [
-                'key' => 'grados_academicos',
-                'label' => 'Grados académicos',
-                'icon' => 'fa-solid fa-graduation-cap',
-                'url' => $basePath
-                    . '/portal-admin/gestion_colegiado/'
-                    . 'grados_academicos.php',
-            ],
-
-            [
-                'key' => 'situaciones_laborales',
-                'label' => 'Situaciones laborales',
-                'icon' => 'fa-solid fa-briefcase',
-                'url' => $basePath
-                    . '/portal-admin/gestion_colegiado/'
-                    . 'situaciones_laborales.php',
-            ],
-
-            [
-                'key' => 'datos_generales',
-                'label' => 'Datos generales',
-                'icon' => 'fa-solid fa-user-gear',
-                'url' => $basePath
-                    . '/portal-admin/gestion_colegiado/'
-                    . 'datos_generales.php',
-            ],
-
-            [
-                'key' => 'familiar',
-                'label' => 'Familiar',
-                'icon' => 'fa-solid fa-people-roof',
-                'url' => $basePath
-                    . '/portal-admin/gestion_colegiado/'
-                    . 'familiar.php',
-            ],
-
-            [
-                'key' => 'vinculo_familiar',
-                'label' => 'Vínculo familiar',
-                'icon' => 'fa-solid fa-link',
-                'url' => $basePath
-                    . '/portal-admin/gestion_colegiado/'
-                    . 'vinculo_familiar.php',
-            ],
-
-            [
-                'key' => 'informacion_laboral',
-                'label' => 'Información laboral',
-                'icon' => 'fa-solid fa-building-user',
-                'url' => $basePath
-                    . '/portal-admin/gestion_colegiado/'
-                    . 'informacion_laboral.php',
-            ],
-
-            [
-                'key' => 'nacionalidades',
-                'label' => 'Nacionalidades',
-                'icon' => 'fa-solid fa-flag',
-                'url' => $basePath
-                    . '/portal-admin/gestion_colegiado/'
-                    . 'nacionalidades.php',
-            ],
-
-            [
-                'key' => 'centros_estudio',
-                'label' => 'Centros de estudio',
-                'icon' => 'fa-solid fa-school',
-                'url' => $basePath
-                    . '/portal-admin/gestion_colegiado/'
-                    . 'centros_estudio.php',
-            ],
-
-            [
-                'key' => 'formaciones_profesionales',
-                'label' => 'Formación profesional',
-                'icon' => 'fa-solid fa-user-graduate',
-                'url' => $basePath
-                    . '/portal-admin/gestion_colegiado/'
-                    . 'formaciones_profesionales.php',
-            ],
-
-            [
-                'key' => 'requisitos',
-                'label' => 'Requisitos',
-                'icon' => 'fa-solid fa-clipboard-check',
-                'url' => $basePath
-                    . '/portal-admin/gestion_colegiado/'
-                    . 'requisitos.php',
-            ],
-        ],
-    ],
 
 
 

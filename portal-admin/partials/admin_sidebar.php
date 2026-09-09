@@ -25,7 +25,7 @@ $adminAreaPorSeccion = [
     'estructura' => 'portal_web',
     'ambientes' => 'portal_web',
     'colegiatura' => 'colegiatura',
-    'gestion_colegiado' => 'colegiatura',
+    'colegiado' => 'colegiatura',
     'eventos' => 'eventos',
     'pagos' => 'pagos',
 ];
@@ -36,6 +36,26 @@ function adminMenuItemVisible(array $item): bool
 {
     if (!empty($item['permission'])) {
         return hasPermission($item['permission']['mod'], $item['permission']['perm']);
+    }
+
+    // Ítem "Próximamente" (sin url todavía, ver admin_menu.php): se
+    // muestra siempre, deshabilitado — no depende de permisos porque no
+    // hay página real que proteger.
+    if (!empty($item['disabled'])) {
+        return true;
+    }
+
+    // Submenú de 3 niveles (Colegiado/Colegiatura, ver admin_menu.php):
+    // visible si algún ítem de algún grupo es visible.
+    if (!empty($item['groups'])) {
+        foreach ($item['groups'] as $group) {
+            foreach ($group['items'] as $groupItem) {
+                if (adminMenuItemVisible($groupItem)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     if (!empty($item['children'])) {
@@ -59,7 +79,17 @@ foreach ($adminMenu as $item) {
         continue;
     }
 
-    if (!empty($item['children'])) {
+    if (!empty($item['groups'])) {
+        foreach ($item['groups'] as $groupIndex => $group) {
+            $item['groups'][$groupIndex]['items'] = array_values(array_filter($group['items'], 'adminMenuItemVisible'));
+        }
+        // Un grupo sin ítems visibles (todos ocultos por permiso) no se
+        // muestra ni con su subtítulo.
+        $item['groups'] = array_values(array_filter(
+            $item['groups'],
+            static fn(array $group): bool => $group['items'] !== []
+        ));
+    } elseif (!empty($item['children'])) {
         $item['children'] = array_values(array_filter($item['children'], 'adminMenuItemVisible'));
     }
 
@@ -92,11 +122,25 @@ foreach ($adminMenu as $item) {
         <nav class="admin-sidebar__nav">
             <?php foreach ($visibleAdminMenu as $item): ?>
                 <?php
+                $hasGroups = isset($item['groups']);
                 $hasChildren = isset($item['children']);
                 $isParentActive = $currentSection === $item['key'];
                 $hasActiveChild = false;
 
-                if ($hasChildren) {
+                if ($hasGroups) {
+                    // Recorre los 3 niveles (Colegiado/Colegiatura, ver
+                    // admin_menu.php) solo para saber si hay que abrir el
+                    // grupo — los "Próximamente" (disabled) nunca están
+                    // activos, no tienen url que comparar.
+                    foreach ($item['groups'] as $group) {
+                        foreach ($group['items'] as $groupItem) {
+                            if (empty($groupItem['disabled']) && $currentSubsection === $groupItem['key']) {
+                                $hasActiveChild = true;
+                                break 2;
+                            }
+                        }
+                    }
+                } elseif ($hasChildren) {
                     foreach ($item['children'] as $child) {
                         if ($currentSubsection === $child['key']) {
                             $hasActiveChild = true;
@@ -109,7 +153,7 @@ foreach ($adminMenu as $item) {
                 ?>
 
                 <div class="admin-sidebar__group <?php echo $groupClass; ?>">
-                    <?php if ($hasChildren): ?>
+                    <?php if ($hasGroups || $hasChildren): ?>
                         <button
                             type="button"
                             class="admin-sidebar__link admin-sidebar__link--toggle <?php echo ($isParentActive || $hasActiveChild) ? 'is-active' : ''; ?>"
@@ -124,15 +168,40 @@ foreach ($adminMenu as $item) {
                         </button>
 
                         <div class="admin-sidebar__submenu">
-                            <?php foreach ($item['children'] as $child): ?>
-                                <a
-                                    href="<?php echo htmlspecialchars($child['url']); ?>"
-                                    class="admin-sidebar__sublink <?php echo $currentSubsection === $child['key'] ? 'is-active' : ''; ?>"
-                                >
-                                    <i class="<?php echo htmlspecialchars($child['icon']); ?>"></i>
-                                    <span class="admin-sidebar__link-text"><?php echo htmlspecialchars($child['label']); ?></span>
-                                </a>
-                            <?php endforeach; ?>
+                            <?php if ($hasGroups): ?>
+                                <?php foreach ($item['groups'] as $group): ?>
+                                    <?php if (!empty($group['label'])): ?>
+                                        <div class="admin-sidebar__subheading"><?php echo htmlspecialchars($group['label']); ?></div>
+                                    <?php endif; ?>
+                                    <?php foreach ($group['items'] as $groupItem): ?>
+                                        <?php if (!empty($groupItem['disabled'])): ?>
+                                            <span class="admin-sidebar__sublink admin-sidebar__sublink--disabled" title="Próximamente">
+                                                <i class="<?php echo htmlspecialchars($groupItem['icon']); ?>"></i>
+                                                <span class="admin-sidebar__link-text"><?php echo htmlspecialchars($groupItem['label']); ?></span>
+                                                <span class="admin-sidebar__soon-badge">Pronto</span>
+                                            </span>
+                                        <?php else: ?>
+                                            <a
+                                                href="<?php echo htmlspecialchars($groupItem['url']); ?>"
+                                                class="admin-sidebar__sublink <?php echo $currentSubsection === $groupItem['key'] ? 'is-active' : ''; ?>"
+                                            >
+                                                <i class="<?php echo htmlspecialchars($groupItem['icon']); ?>"></i>
+                                                <span class="admin-sidebar__link-text"><?php echo htmlspecialchars($groupItem['label']); ?></span>
+                                            </a>
+                                        <?php endif; ?>
+                                    <?php endforeach; ?>
+                                <?php endforeach; ?>
+                            <?php else: ?>
+                                <?php foreach ($item['children'] as $child): ?>
+                                    <a
+                                        href="<?php echo htmlspecialchars($child['url']); ?>"
+                                        class="admin-sidebar__sublink <?php echo $currentSubsection === $child['key'] ? 'is-active' : ''; ?>"
+                                    >
+                                        <i class="<?php echo htmlspecialchars($child['icon']); ?>"></i>
+                                        <span class="admin-sidebar__link-text"><?php echo htmlspecialchars($child['label']); ?></span>
+                                    </a>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
                         </div>
                     <?php else: ?>
                         <a

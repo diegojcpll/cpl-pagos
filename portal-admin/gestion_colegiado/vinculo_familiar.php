@@ -10,7 +10,7 @@ date_default_timezone_set('America/Lima');
 requireLogin('/login_admin.php');
 
 $pageTitle = 'Gestión de vínculos familiares';
-$currentSection = 'gestion_colegiado';
+$currentSection = 'colegiado';
 $currentSubsection = 'vinculo_familiar';
 
 $canCreateRegistro = true;
