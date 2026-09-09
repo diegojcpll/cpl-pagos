@@ -1907,7 +1907,7 @@ $currentSubsection = 'identidad_visual';
         }
     </script>
 
-    <script src="<?php echo $basePath; ?>/assets/js/admin-menu.js"></script>
+    <script src="<?php echo $basePath; ?>/assets/js/admin-menu.js?v=<?php echo assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
 
     <div id="toast-container"></div>
 

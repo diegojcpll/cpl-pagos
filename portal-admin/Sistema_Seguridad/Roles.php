@@ -192,7 +192,7 @@ $canDelete = hasPermission('gestion_cargos', 'delete');
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="<?php echo BASE_PATH; ?>/assets/js/admin-menu.js"></script>
+    <script src="<?php echo BASE_PATH; ?>/assets/js/admin-menu.js?v=<?php echo assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
 
     <div id="toast-container"></div>
 

@@ -583,7 +583,7 @@ if ($resultAmbientes) {
         };
     </script>
 
-    <script src="<?php echo e($basePath); ?>/assets/js/admin-menu.js"></script>
+    <script src="<?php echo e($basePath); ?>/assets/js/admin-menu.js?v=<?php echo assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
     <script src="<?php echo e($basePath); ?>/assets/js/ambiente.js?v=<?php echo assetVersion($projectRoot . '/assets/js/ambiente.js'); ?>"></script>
 </body>
 

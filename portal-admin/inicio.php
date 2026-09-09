@@ -214,7 +214,7 @@ if (!function_exists('e')) {
         </section>
 
     </main>
-    <script src="<?= e($basePath); ?>/assets/js/admin-menu.js"></script>
+    <script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
 </body>
 
 </html>

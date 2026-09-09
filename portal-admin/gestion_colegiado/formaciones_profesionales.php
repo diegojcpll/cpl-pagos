@@ -358,7 +358,7 @@ if (!function_exists('e')) {
 <script>
     window.basePath = <?= json_encode($basePath, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
 </script>
-<script src="<?= e($basePath); ?>/assets/js/admin-menu.js"></script>
+<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
 <script src="<?= e($basePath); ?>/assets/js/gestion_colegiado/formaciones_profesionales.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/gestion_colegiado/formaciones_profesionales.js'); ?>"></script>
 </body>
 </html>

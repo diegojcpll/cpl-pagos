@@ -173,7 +173,7 @@ $currentSubsection = 'gestion_permisos';
         </section>
     </div>
 
-    <script src="<?php echo $basePath; ?>/assets/js/admin-menu.js"></script>
+    <script src="<?php echo $basePath; ?>/assets/js/admin-menu.js?v=<?php echo assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
     <script>
         // ── Permisos de edición ─────────────────────────────────────────────────────
         const CAN_EDIT = <?php echo json_encode($canEditPermisos); ?>;

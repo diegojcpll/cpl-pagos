@@ -352,7 +352,7 @@ if (!function_exists('e')) {
         download: <?= json_encode($canDownloadDocumento); ?>
     };
 </script>
-<script src="<?= e($basePath); ?>/assets/js/admin-menu.js"></script>
+<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
 <script src="<?= e($basePath); ?>/assets/js/documentos.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/documentos.js'); ?>"></script>
 
 </body>

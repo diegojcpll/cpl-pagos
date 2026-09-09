@@ -376,7 +376,7 @@ if (!function_exists('e')) {
         delete: <?= json_encode($canDeleteComision); ?>
     };
 </script>
-<script src="<?= e($basePath); ?>/assets/js/admin-menu.js"></script>
+<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
 <script src="<?= e($basePath); ?>/assets/js/comisiones.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/comisiones.js'); ?>"></script>
 
 </body>

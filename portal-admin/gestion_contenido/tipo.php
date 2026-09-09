@@ -326,7 +326,7 @@ $canAnyAction = $canCreateTipo || $canEditTipo || $canDeleteTipo;
     </div>
 
     <script src="../../assets/js/contenido.js?v=<?php echo time(); ?>"></script>
-    <script src="<?php echo $basePath; ?>/assets/js/admin-menu.js"></script>
+    <script src="<?php echo $basePath; ?>/assets/js/admin-menu.js?v=<?php echo assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
 
     <script>
         window.tipoPermisos = {

@@ -443,7 +443,7 @@ if (!function_exists('e')) {
         delete: <?= json_encode($canDeleteTramites); ?>
     };
 </script>
-<script src="<?= e($basePath); ?>/assets/js/admin-menu.js"></script>
+<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
 <script src="<?= e($basePath); ?>/assets/js/tramites.js?v=<?= assetVersion(dirname(__DIR__, 1) . '/assets/js/tramites.js'); ?>"></script>
 
 </body>

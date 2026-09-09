@@ -1119,7 +1119,7 @@ $currentSubsection = 'gestion_usuarios';
             </div>
         </div>
     </div>
-    <script src="<?php echo $basePath; ?>/assets/js/admin-menu.js"></script>
+    <script src="<?php echo $basePath; ?>/assets/js/admin-menu.js?v=<?php echo assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
     <script src="<?php echo $basePath; ?>/assets/js/usuarios.js?v=<?php echo assetVersion($projectRoot . '/assets/js/usuarios.js'); ?>"></script>
 </body>
 

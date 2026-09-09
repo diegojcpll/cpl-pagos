@@ -794,7 +794,7 @@ if (!function_exists('e')) {
                         ); ?>;
 </script>
 
-<script src="<?= e($basePath); ?>/assets/js/admin-menu.js"></script>
+<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
 
 <script src="<?= e($basePath); ?>/assets/js/gestion_colegiado/nacionalidades.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/gestion_colegiado/nacionalidades.js'); ?>"></script>
 

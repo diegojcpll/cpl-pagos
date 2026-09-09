@@ -288,7 +288,7 @@ if (!function_exists('e')) {
         delete: <?= json_encode($canDeletePublicacion); ?>
     };
 </script>
-<script src="<?= e($basePath); ?>/assets/js/admin-menu.js"></script>
+<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
 <script src="<?= e($basePath); ?>/assets/js/publicaciones.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/publicaciones.js'); ?>"></script>
 
 </body>

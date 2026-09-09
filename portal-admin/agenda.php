@@ -1248,7 +1248,7 @@ $adminSidebar = __DIR__ . '/partials/admin_sidebar.php';
         };
     </script>
 
-    <script src="<?php echo e($basePath); ?>/assets/js/admin-menu.js"></script>
+    <script src="<?php echo e($basePath); ?>/assets/js/admin-menu.js?v=<?php echo assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
     <script src="<?php echo e($basePath); ?>/assets/js/agenda.js?v=<?php echo assetVersion($projectRoot . '/assets/js/agenda.js'); ?>"></script>
 
 </body>

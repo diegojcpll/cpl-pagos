@@ -388,7 +388,7 @@ if ($resCategorias) {
         delete: <?= json_encode($canDeleteTickets); ?>
     };
 </script>
-<script src="<?= e($basePath); ?>/assets/js/admin-menu.js"></script>
+<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
 <script src="<?= e($basePath); ?>/assets/js/tickets.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/tickets.js'); ?>"></script>
 
 </body>

@@ -131,7 +131,7 @@ $currentSubsection = 'concepto_cobro';
                         $basePath . '/assets/js/admin-menu.js',
                         ENT_QUOTES,
                         'UTF-8'
-                    ); ?>"></script>
+                    ); ?>?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
 
 </body>
 

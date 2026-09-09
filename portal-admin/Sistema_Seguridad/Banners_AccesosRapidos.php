@@ -359,7 +359,7 @@ $currentSubsection = 'accesos_rapidos';
     </div>
 
     <script src="../../assets/js/Banners_AccesosRapidos.js?v=<?php echo filemtime(__DIR__ . '/../../assets/js/Banners_AccesosRapidos.js'); ?>"></script>
-    <script src="<?php echo $basePath; ?>/assets/js/admin-menu.js"></script>
+    <script src="<?php echo $basePath; ?>/assets/js/admin-menu.js?v=<?php echo assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
 </body>
 
 </html>

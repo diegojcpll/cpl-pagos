@@ -284,7 +284,7 @@ $canDeleteEtiqueta = hasPermission('etiquetas', 'delete');
     </div>
 
     <script src="../../assets/js/contenido.js"></script>
-    <script src="<?php echo $basePath; ?>/assets/js/admin-menu.js"></script>
+    <script src="<?php echo $basePath; ?>/assets/js/admin-menu.js?v=<?php echo assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
 
     <script>
         window.tipoPermisos = {

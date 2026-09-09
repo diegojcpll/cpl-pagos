@@ -1291,7 +1291,7 @@ $currentSubsection = 'nueva_publicacion';
         </div>
     </div>
     <script>window.APP_BASE = '<?php echo rtrim(BASE_PATH, '/'); ?>';</script>
-    <script src="<?php echo $basePath; ?>/assets/js/admin-menu.js"></script>
+    <script src="<?php echo $basePath; ?>/assets/js/admin-menu.js?v=<?php echo assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
     <script src="<?php echo BASE_PATH; ?>/assets/js/contenido.js?v=<?php echo time(); ?>"></script>
     <script src="<?php echo BASE_PATH; ?>/assets/js/nueva_publicacion_api.js?v=<?php echo time(); ?>"></script>
     <script>

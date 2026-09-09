@@ -461,7 +461,7 @@ $totalInactivos = $totalTipos - $totalActivos;
         </div>
     </div>
 
-    <script src="<?= e($basePath) ?>/assets/js/admin-menu.js"></script>
+    <script src="<?= e($basePath) ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
     <script src="<?= e($basePath) ?>/assets/js/tipo_tramites.js?v=<?= assetVersion($projectRoot . '/assets/js/tipo_tramites.js') ?>"></script>
 
 </body>
