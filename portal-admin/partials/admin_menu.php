@@ -421,67 +421,57 @@ $adminMenu = [
 |--------------------------------------------------------------------------
 */
 
+    /*
+    | Reordenado según "Reoordenar Intranet.docx" (mismo criterio ya
+    | usado en Colegiatura/Eventos: 'groups' en vez de 'children' plano).
+    | 3 de los 7 ítems del documento ("Gestionar pagos del colegiado",
+    | "Gestionar medio de pagos", "Gestionar concepto de cobro") ya
+    | tienen página — son, por nombre y propósito, las mismas páginas
+    | "Colegiado"/"Forma de Pago"/"Concepto de Cobro" que ya existían
+    | (todas siguen siendo placeholders "Módulo pendiente de
+    | implementación", igual que Tipo de Evento en Eventos — se enlazan
+    | igual, no se marcan 'disabled'). El resto ("Reportes" x2,
+    | "Contabilidad", "Gestionar pagos de eventos") no tiene página
+    | todavía. Persona/Cliente/Tipo de Comprobante de Pago/Tipo de
+    | Documento de Identidad no están en el documento — se conservan en
+    | "Otros catálogos" para no perder acceso.
+    */
     [
         'area' => 'pagos',
         'key' => 'pagos',
         'label' => 'Pagos',
         'icon' => 'fa-solid fa-money-check-dollar',
-        'children' => [
+        'groups' => [
             [
-                'key' => 'persona',
-                'label' => 'Persona',
-                'icon' => 'fa-solid fa-user',
-                'url' => $basePath
-                    . '/portal-admin/pagos/'
-                    . 'personas.php',
-            ],
-            [
-                'key' => 'cliente',
-                'label' => 'Cliente',
-                'icon' => 'fa-solid fa-user-tie',
-                'url' => $basePath
-                    . '/portal-admin/pagos/'
-                    . 'clientes.php',
-            ],
-            [
-                'key' => 'colegiado_pago',
                 'label' => 'Colegiado',
-                'icon' => 'fa-solid fa-address-card',
-                'url' => $basePath
-                    . '/portal-admin/pagos/'
-                    . 'colegiados.php',
+                'items' => [
+                    ['key' => 'colegiado_pago', 'label' => 'Gestionar pagos del colegiado', 'icon' => 'fa-solid fa-address-card', 'url' => $basePath . '/portal-admin/pagos/colegiados.php'],
+                    ['key' => 'reportes_pagos_colegiado', 'label' => 'Reportes', 'icon' => 'fa-solid fa-chart-column', 'disabled' => true],
+                ],
             ],
             [
-                'key' => 'concepto_cobro',
-                'label' => 'Concepto de Cobro',
-                'icon' => 'fa-solid fa-file-invoice-dollar',
-                'url' => $basePath
-                    . '/portal-admin/pagos/'
-                    . 'conceptos_cobro.php',
+                'label' => 'Eventos',
+                'items' => [
+                    ['key' => 'gestionar_pagos_eventos', 'label' => 'Gestionar pagos de eventos', 'icon' => 'fa-solid fa-calendar-days', 'disabled' => true],
+                    ['key' => 'reportes_pagos_eventos', 'label' => 'Reportes', 'icon' => 'fa-solid fa-chart-column', 'disabled' => true],
+                ],
             ],
             [
-                'key' => 'forma_pago',
-                'label' => 'Forma de Pago',
-                'icon' => 'fa-solid fa-credit-card',
-                'url' => $basePath
-                    . '/portal-admin/pagos/'
-                    . 'formas_pago.php',
+                'label' => null,
+                'items' => [
+                    ['key' => 'contabilidad', 'label' => 'Contabilidad', 'icon' => 'fa-solid fa-calculator', 'disabled' => true],
+                    ['key' => 'forma_pago', 'label' => 'Gestionar medio de pagos', 'icon' => 'fa-solid fa-credit-card', 'url' => $basePath . '/portal-admin/pagos/formas_pago.php'],
+                    ['key' => 'concepto_cobro', 'label' => 'Gestionar concepto de cobro', 'icon' => 'fa-solid fa-file-invoice-dollar', 'url' => $basePath . '/portal-admin/pagos/conceptos_cobro.php'],
+                ],
             ],
             [
-                'key' => 'tipo_comprobante_pago',
-                'label' => 'Tipo de Comprobante de Pago',
-                'icon' => 'fa-solid fa-receipt',
-                'url' => $basePath
-                    . '/portal-admin/pagos/'
-                    . 'tipos_comprobante.php',
-            ],
-            [
-                'key' => 'tipo_documento_identidad',
-                'label' => 'Tipo de Documento de Identidad',
-                'icon' => 'fa-solid fa-id-badge',
-                'url' => $basePath
-                    . '/portal-admin/pagos/'
-                    . 'tipos_documento_identidad.php',
+                'label' => 'Otros catálogos',
+                'items' => [
+                    ['key' => 'persona', 'label' => 'Persona', 'icon' => 'fa-solid fa-user', 'url' => $basePath . '/portal-admin/pagos/personas.php'],
+                    ['key' => 'cliente', 'label' => 'Cliente', 'icon' => 'fa-solid fa-user-tie', 'url' => $basePath . '/portal-admin/pagos/clientes.php'],
+                    ['key' => 'tipo_comprobante_pago', 'label' => 'Tipo de Comprobante de Pago', 'icon' => 'fa-solid fa-receipt', 'url' => $basePath . '/portal-admin/pagos/tipos_comprobante.php'],
+                    ['key' => 'tipo_documento_identidad', 'label' => 'Tipo de Documento de Identidad', 'icon' => 'fa-solid fa-id-badge', 'url' => $basePath . '/portal-admin/pagos/tipos_documento_identidad.php'],
+                ],
             ],
         ],
     ],
