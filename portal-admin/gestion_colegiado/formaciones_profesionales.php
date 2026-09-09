@@ -92,7 +92,7 @@ if (!function_exists('e')) {
 
                             <div class="maintenance-page-size">
                                 <label for="registrosPorPaginaColegiados">Mostrar</label>
-                                <select id="registrosPorPaginaColegiados" name="registrosPorPaginaColegiados">
+                                <select id="registrosPorPaginaColegiados" name="registrosPorPaginaColegiados" data-cs-select>
                                     <option value="todos">Todos</option>
                                     <option value="5">5</option>
                                     <option value="10">10</option>
@@ -133,7 +133,7 @@ if (!function_exists('e')) {
 
                             <div class="maintenance-page-size">
                                 <label for="registrosPorPaginaColegiadosInferior">Mostrar</label>
-                                <select id="registrosPorPaginaColegiadosInferior" name="registrosPorPaginaColegiadosInferior">
+                                <select id="registrosPorPaginaColegiadosInferior" name="registrosPorPaginaColegiadosInferior" data-cs-select>
                                     <option value="todos">Todos</option>
                                     <option value="5">5</option>
                                     <option value="10">10</option>
@@ -193,7 +193,7 @@ if (!function_exists('e')) {
 
                             <div class="maintenance-page-size">
                                 <label for="registrosPorPaginaFormaciones">Mostrar</label>
-                                <select id="registrosPorPaginaFormaciones" name="registrosPorPaginaFormaciones">
+                                <select id="registrosPorPaginaFormaciones" name="registrosPorPaginaFormaciones" data-cs-select>
                                     <option value="todos">Todos</option>
                                     <option value="5">5</option>
                                     <option value="10">10</option>
@@ -236,7 +236,7 @@ if (!function_exists('e')) {
 
                             <div class="maintenance-page-size">
                                 <label for="registrosPorPaginaFormacionesInferior">Mostrar</label>
-                                <select id="registrosPorPaginaFormacionesInferior" name="registrosPorPaginaFormacionesInferior">
+                                <select id="registrosPorPaginaFormacionesInferior" name="registrosPorPaginaFormacionesInferior" data-cs-select>
                                     <option value="todos">Todos</option>
                                     <option value="5">5</option>
                                     <option value="10">10</option>
@@ -285,7 +285,7 @@ if (!function_exists('e')) {
 
                 <div class="maintenance-form__group">
                     <label for="formacionCentro">Universidad / centro de estudios <span class="maintenance-form__required">*</span></label>
-                    <select id="formacionCentro" name="ceu_id" required>
+                    <select id="formacionCentro" name="ceu_id" required data-cs-select>
                         <option value="">Selecciona la universidad</option>
                     </select>
                     <small class="maintenance-form__error" id="errorFormacionCentro" aria-live="polite"></small>
@@ -293,7 +293,7 @@ if (!function_exists('e')) {
 
                 <div class="maintenance-form__group">
                     <label for="formacionGrado">Grado académico <span class="maintenance-form__required">*</span></label>
-                    <select id="formacionGrado" name="ga_id" required>
+                    <select id="formacionGrado" name="ga_id" required data-cs-select>
                         <option value="">Selecciona el grado</option>
                     </select>
                     <small class="maintenance-form__error" id="errorFormacionGrado" aria-live="polite"></small>

@@ -175,7 +175,7 @@ if (!function_exists('e')) {
 
                     <select
                         id="filtrarSituacionLaboral"
-                        name="filtrarSituacionLaboral">
+                        name="filtrarSituacionLaboral" data-cs-select>
                         <option value="">
                             Todos los estados
                         </option>
@@ -221,7 +221,7 @@ if (!function_exists('e')) {
 
                             <select
                                 id="registrosPorPaginaSituacionesLaborales"
-                                name="registrosPorPaginaSituacionesLaborales">
+                                name="registrosPorPaginaSituacionesLaborales" data-cs-select>
 
                                 <option value="todos">Todos</option>
                                 <option value="5">5</option>
@@ -300,7 +300,7 @@ if (!function_exists('e')) {
 
                             <select
                                 id="registrosPorPaginaSituacionesLaboralesInferior"
-                                name="registrosPorPaginaSituacionesLaboralesInferior">
+                                name="registrosPorPaginaSituacionesLaboralesInferior" data-cs-select>
 
                                 <option value="todos">Todos</option>
                                 <option value="5">5</option>

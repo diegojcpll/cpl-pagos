@@ -76,7 +76,7 @@ if (!function_exists('e')) {
 
                 <div class="maintenance-filter">
                     <label for="filtrarEstadoVinculoFamiliar">Estado</label>
-                    <select id="filtrarEstadoVinculoFamiliar" name="filtrarEstadoVinculoFamiliar">
+                    <select id="filtrarEstadoVinculoFamiliar" name="filtrarEstadoVinculoFamiliar" data-cs-select>
                         <option value="">Todos los estados</option>
                         <option value="1">Activo</option>
                         <option value="0">Inactivo</option>
@@ -97,7 +97,7 @@ if (!function_exists('e')) {
 
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaVinculosFamiliares">Mostrar</label>
-                            <select id="registrosPorPaginaVinculosFamiliares" name="registrosPorPaginaVinculosFamiliares">
+                            <select id="registrosPorPaginaVinculosFamiliares" name="registrosPorPaginaVinculosFamiliares" data-cs-select>
                                 <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
@@ -137,7 +137,7 @@ if (!function_exists('e')) {
 
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaVinculosFamiliaresInferior">Mostrar</label>
-                            <select id="registrosPorPaginaVinculosFamiliaresInferior" name="registrosPorPaginaVinculosFamiliaresInferior">
+                            <select id="registrosPorPaginaVinculosFamiliaresInferior" name="registrosPorPaginaVinculosFamiliaresInferior" data-cs-select>
                                 <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>

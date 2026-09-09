@@ -80,7 +80,7 @@ if (!function_exists('e')) {
                 </div>
                 <div class="maintenance-filter">
                     <label for="filtrarEstadoCentroEstudio">Estado</label>
-                    <select id="filtrarEstadoCentroEstudio">
+                    <select id="filtrarEstadoCentroEstudio" data-cs-select>
                         <option value="">Todos los estados</option>
                         <option value="1">Activo</option>
                         <option value="0">Inactivo</option>
@@ -107,7 +107,7 @@ if (!function_exists('e')) {
 
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaCentros">Mostrar</label>
-                            <select id="registrosPorPaginaCentros" name="registrosPorPaginaCentros">
+                            <select id="registrosPorPaginaCentros" name="registrosPorPaginaCentros" data-cs-select>
                                 <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
@@ -152,7 +152,7 @@ if (!function_exists('e')) {
 
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaCentrosInferior">Mostrar</label>
-                            <select id="registrosPorPaginaCentrosInferior" name="registrosPorPaginaCentrosInferior">
+                            <select id="registrosPorPaginaCentrosInferior" name="registrosPorPaginaCentrosInferior" data-cs-select>
                                 <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
@@ -206,7 +206,7 @@ if (!function_exists('e')) {
 
                 <div class="maintenance-form__group">
                     <label for="centroEstudioTipo">Tipo de centro <span class="maintenance-form__required">*</span></label>
-                    <select id="centroEstudioTipo" name="ceu_tipo" required>
+                    <select id="centroEstudioTipo" name="ceu_tipo" required data-cs-select>
                         <option value="Universidad">Universidad</option>
                         <option value="Escuela de Posgrado">Escuela de Posgrado</option>
                         <option value="Instituto">Instituto</option>
@@ -215,7 +215,7 @@ if (!function_exists('e')) {
 
                 <div class="maintenance-form__group">
                     <label for="centroEstudioGestion">Tipo de gestión <span class="maintenance-form__required">*</span></label>
-                    <select id="centroEstudioGestion" name="ceu_tipo_gestion" required>
+                    <select id="centroEstudioGestion" name="ceu_tipo_gestion" required data-cs-select>
                         <option value="Pública">Pública</option>
                         <option value="Privada">Privada</option>
                     </select>

@@ -177,7 +177,7 @@ if (!function_exists('e')) {
 
                     <select
                         id="filtrarEstadoNacionalidad"
-                        name="filtrarEstadoNacionalidad">
+                        name="filtrarEstadoNacionalidad" data-cs-select>
                         <option value="">
                             Todos los estados
                         </option>
@@ -223,7 +223,7 @@ if (!function_exists('e')) {
 
                             <select
                                 id="registrosPorPaginaNacionalidades"
-                                name="registrosPorPaginaNacionalidades">
+                                name="registrosPorPaginaNacionalidades" data-cs-select>
 
                                 <option value="todos">
                                     Todos
@@ -321,7 +321,7 @@ if (!function_exists('e')) {
 
                             <select
                                 id="registrosPorPaginaNacionalidadesInferior"
-                                name="registrosPorPaginaNacionalidadesInferior">
+                                name="registrosPorPaginaNacionalidadesInferior" data-cs-select>
 
                                 <option value="todos">Todos</option>
                                 <option value="5">5</option>

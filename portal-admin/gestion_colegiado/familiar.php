@@ -76,7 +76,7 @@ if (!function_exists('e')) {
 
                 <div class="maintenance-filter">
                     <label for="filtrarEstadoFamiliar">Estado</label>
-                    <select id="filtrarEstadoFamiliar" name="filtrarEstadoFamiliar">
+                    <select id="filtrarEstadoFamiliar" name="filtrarEstadoFamiliar" data-cs-select>
                         <option value="">Todos los estados</option>
                         <option value="1">Activo</option>
                         <option value="0">Inactivo</option>
@@ -97,7 +97,7 @@ if (!function_exists('e')) {
 
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaFamiliares">Mostrar</label>
-                            <select id="registrosPorPaginaFamiliares" name="registrosPorPaginaFamiliares">
+                            <select id="registrosPorPaginaFamiliares" name="registrosPorPaginaFamiliares" data-cs-select>
                                 <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
@@ -138,7 +138,7 @@ if (!function_exists('e')) {
 
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaFamiliaresInferior">Mostrar</label>
-                            <select id="registrosPorPaginaFamiliaresInferior" name="registrosPorPaginaFamiliaresInferior">
+                            <select id="registrosPorPaginaFamiliaresInferior" name="registrosPorPaginaFamiliaresInferior" data-cs-select>
                                 <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
@@ -183,7 +183,7 @@ if (!function_exists('e')) {
 
                             <div class="maintenance-form__group">
                                 <label for="familiarVinculo">Vínculo <span class="maintenance-form__required" aria-hidden="true">*</span></label>
-                                <select id="familiarVinculo" name="vf_id" required>
+                                <select id="familiarVinculo" name="vf_id" required data-cs-select>
                                     <option value="">Seleccione un vínculo</option>
                                     <option value="1">Padre</option>
                                     <option value="2">Madre</option>

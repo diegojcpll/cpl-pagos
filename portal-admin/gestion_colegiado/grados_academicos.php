@@ -175,7 +175,7 @@ if (!function_exists('e')) {
 
                     <select
                         id="filtrarGradoAcademico"
-                        name="filtrarGradoAcademico">
+                        name="filtrarGradoAcademico" data-cs-select>
                         <option value="">
                             Todos los estados
                         </option>
@@ -221,7 +221,7 @@ if (!function_exists('e')) {
 
                             <select
                                 id="registrosPorPaginaGradosAcademicos"
-                                name="registrosPorPaginaGradosAcademicos">
+                                name="registrosPorPaginaGradosAcademicos" data-cs-select>
 
                                 <option value="todos">Todos</option>
                                 <option value="5">5</option>
@@ -300,7 +300,7 @@ if (!function_exists('e')) {
 
                             <select
                                 id="registrosPorPaginaGradosAcademicosInferior"
-                                name="registrosPorPaginaGradosAcademicosInferior">
+                                name="registrosPorPaginaGradosAcademicosInferior" data-cs-select>
 
                                 <option value="todos">Todos</option>
                                 <option value="5">5</option>

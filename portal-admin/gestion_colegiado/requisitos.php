@@ -80,7 +80,7 @@ if (!function_exists('e')) {
                 </div>
                 <div class="maintenance-filter">
                     <label for="filtrarEstadoRequisito">Estado</label>
-                    <select id="filtrarEstadoRequisito">
+                    <select id="filtrarEstadoRequisito" data-cs-select>
                         <option value="">Todos los estados</option>
                         <option value="1">Activo</option>
                         <option value="0">Inactivo</option>
@@ -107,7 +107,7 @@ if (!function_exists('e')) {
 
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaRequisitos">Mostrar</label>
-                            <select id="registrosPorPaginaRequisitos" name="registrosPorPaginaRequisitos">
+                            <select id="registrosPorPaginaRequisitos" name="registrosPorPaginaRequisitos" data-cs-select>
                                 <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
@@ -151,7 +151,7 @@ if (!function_exists('e')) {
 
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaRequisitosInferior">Mostrar</label>
-                            <select id="registrosPorPaginaRequisitosInferior" name="registrosPorPaginaRequisitosInferior">
+                            <select id="registrosPorPaginaRequisitosInferior" name="registrosPorPaginaRequisitosInferior" data-cs-select>
                                 <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>

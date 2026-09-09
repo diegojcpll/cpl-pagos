@@ -76,7 +76,7 @@ if (!function_exists('e')) {
 
                 <div class="maintenance-filter">
                     <label for="filtrarEstadoDatosGenerales">Estado</label>
-                    <select id="filtrarEstadoDatosGenerales" name="filtrarEstadoDatosGenerales">
+                    <select id="filtrarEstadoDatosGenerales" name="filtrarEstadoDatosGenerales" data-cs-select>
                         <option value="">Todos los estados</option>
                         <option value="1">Activo</option>
                         <option value="0">Inactivo</option>
@@ -97,7 +97,7 @@ if (!function_exists('e')) {
 
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaDatosGenerales">Mostrar</label>
-                            <select id="registrosPorPaginaDatosGenerales" name="registrosPorPaginaDatosGenerales">
+                            <select id="registrosPorPaginaDatosGenerales" name="registrosPorPaginaDatosGenerales" data-cs-select>
                                 <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
@@ -139,7 +139,7 @@ if (!function_exists('e')) {
 
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaDatosGeneralesInferior">Mostrar</label>
-                            <select id="registrosPorPaginaDatosGeneralesInferior" name="registrosPorPaginaDatosGeneralesInferior">
+                            <select id="registrosPorPaginaDatosGeneralesInferior" name="registrosPorPaginaDatosGeneralesInferior" data-cs-select>
                                 <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>

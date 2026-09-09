@@ -201,7 +201,7 @@ if (!function_exists('e')) {
 
                             <select
                                 id="registrosPorPaginaInformacionLaboral"
-                                name="registrosPorPaginaInformacionLaboral">
+                                name="registrosPorPaginaInformacionLaboral" data-cs-select>
 
                                 <option value="todos">Todos</option>
                                 <option value="5">5</option>
@@ -305,7 +305,7 @@ if (!function_exists('e')) {
 
                             <select
                                 id="registrosPorPaginaInformacionLaboralInferior"
-                                name="registrosPorPaginaInformacionLaboralInferior">
+                                name="registrosPorPaginaInformacionLaboralInferior" data-cs-select>
 
                                 <option value="todos">Todos</option>
                                 <option value="5">5</option>
@@ -424,7 +424,7 @@ if (!function_exists('e')) {
                                     <select
                                         id="informacionLaboralColegiado"
                                         name="col_id"
-                                        required>
+                                        required data-cs-select>
                                         <option value="">
                                             Selecciona un colegiado
                                         </option>
@@ -594,7 +594,7 @@ if (!function_exists('e')) {
 
                                     <select
                                         id="informacionLaboralDepartamento"
-                                        name="departamento_id">
+                                        name="departamento_id" data-cs-select>
                                         <option value="">
                                             Selecciona un departamento
                                         </option>

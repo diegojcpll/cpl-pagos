@@ -175,7 +175,7 @@ if (!function_exists('e')) {
 
                     <select
                         id="filtrarEstadoHabilitacion"
-                        name="filtrarEstadoHabilitacion">
+                        name="filtrarEstadoHabilitacion" data-cs-select>
                         <option value="">
                             Todos los estados
                         </option>
@@ -221,7 +221,7 @@ if (!function_exists('e')) {
 
                             <select
                                 id="registrosPorPaginaEstadosHabilitacion"
-                                name="registrosPorPaginaEstadosHabilitacion">
+                                name="registrosPorPaginaEstadosHabilitacion" data-cs-select>
 
                                 <option value="todos">Todos</option>
                                 <option value="5">5</option>
@@ -304,7 +304,7 @@ if (!function_exists('e')) {
 
                             <select
                                 id="registrosPorPaginaEstadosHabilitacionInferior"
-                                name="registrosPorPaginaEstadosHabilitacionInferior">
+                                name="registrosPorPaginaEstadosHabilitacionInferior" data-cs-select>
 
                                 <option value="todos">Todos</option>
                                 <option value="5">5</option>
