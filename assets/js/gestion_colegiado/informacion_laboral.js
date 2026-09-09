@@ -36,6 +36,10 @@ const buscarInformacionLaboral = document.getElementById(
     'buscarInformacionLaboral'
 );
 
+const btnLimpiarFiltrosInformacionLaboral = document.getElementById(
+    'btnLimpiarFiltrosInformacionLaboral'
+);
+
 const btnNuevaInformacionLaboral = document.getElementById(
     'btnNuevaInformacionLaboral'
 );
@@ -223,6 +227,11 @@ function configurarEventos() {
             paginaActualInformacionLaboral = 1;
             aplicarFiltroInformacionLaboral();
         }
+    );
+
+    btnLimpiarFiltrosInformacionLaboral?.addEventListener(
+        'click',
+        limpiarFiltrosInformacionLaboral
     );
 
     registrosPorPaginaInformacionLaboralSelect?.addEventListener(
@@ -422,6 +431,13 @@ async function cargarCatalogos() {
 | Filtrar registros
 |--------------------------------------------------------------------------
 */
+
+function limpiarFiltrosInformacionLaboral() {
+    if (buscarInformacionLaboral) buscarInformacionLaboral.value = '';
+
+    paginaActualInformacionLaboral = 1;
+    aplicarFiltroInformacionLaboral();
+}
 
 function aplicarFiltroInformacionLaboral() {
     cerrarMenusAcciones();

@@ -38,6 +38,10 @@ const filtrarEstadoHabilitacionSelect = document.getElementById(
     'filtrarEstadoHabilitacion'
 );
 
+const btnLimpiarFiltrosEstadosHabilitacion = document.getElementById(
+    'btnLimpiarFiltrosEstadosHabilitacion'
+);
+
 const registrosPorPaginaEstadosHabilitacionSelect =
     document.getElementById(
         'registrosPorPaginaEstadosHabilitacion'
@@ -274,6 +278,11 @@ function configurarEventos() {
         }
     );
 
+    btnLimpiarFiltrosEstadosHabilitacion?.addEventListener(
+        'click',
+        limpiarFiltrosEstadosHabilitacion
+    );
+
     registrosPorPaginaEstadosHabilitacionSelect?.addEventListener(
         'change',
         controlarCambioRegistrosPorPaginaEstadosHabilitacion
@@ -446,6 +455,14 @@ async function cargarEstadosHabilitacion() {
 | Aplicar búsqueda y filtro
 |--------------------------------------------------------------------------
 */
+
+function limpiarFiltrosEstadosHabilitacion() {
+    if (buscarEstadoHabilitacionInput) buscarEstadoHabilitacionInput.value = '';
+    if (filtrarEstadoHabilitacionSelect) filtrarEstadoHabilitacionSelect.value = '';
+
+    paginaActualEstadosHabilitacion = 1;
+    aplicarFiltros();
+}
 
 function aplicarFiltros() {
     cerrarMenusAcciones();

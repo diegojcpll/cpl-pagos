@@ -58,6 +58,10 @@ const filtrarSituacionLaboralSelect = document.getElementById(
     'filtrarSituacionLaboral'
 );
 
+const btnLimpiarFiltrosSituacionesLaborales = document.getElementById(
+    'btnLimpiarFiltrosSituacionesLaborales'
+);
+
 /*
 |--------------------------------------------------------------------------
 | Elementos del formulario de situación laboral
@@ -269,6 +273,11 @@ function configurarEventos() {
         }
     );
 
+    btnLimpiarFiltrosSituacionesLaborales?.addEventListener(
+        'click',
+        limpiarFiltrosSituacionesLaborales
+    );
+
     registrosPorPaginaSituacionesLaboralesSelect?.addEventListener(
         'change',
         controlarCambioRegistrosPorPaginaSituacionesLaborales
@@ -428,6 +437,14 @@ async function cargarSituacionesLaborales() {
 | Aplicar búsqueda y filtro
 |--------------------------------------------------------------------------
 */
+
+function limpiarFiltrosSituacionesLaborales() {
+    if (buscarSituacionLaboralInput) buscarSituacionLaboralInput.value = '';
+    if (filtrarSituacionLaboralSelect) filtrarSituacionLaboralSelect.value = '';
+
+    paginaActualSituacionesLaborales = 1;
+    aplicarFiltros();
+}
 
 function aplicarFiltros() {
     cerrarMenusAcciones();

@@ -58,6 +58,10 @@ const filtrarGradoAcademicoSelect = document.getElementById(
     'filtrarGradoAcademico'
 );
 
+const btnLimpiarFiltrosGradosAcademicos = document.getElementById(
+    'btnLimpiarFiltrosGradosAcademicos'
+);
+
 /*
 |--------------------------------------------------------------------------
 | Elementos del formulario de grado académico
@@ -269,6 +273,11 @@ function configurarEventos() {
         }
     );
 
+    btnLimpiarFiltrosGradosAcademicos?.addEventListener(
+        'click',
+        limpiarFiltrosGradosAcademicos
+    );
+
     registrosPorPaginaGradosAcademicosSelect?.addEventListener(
         'change',
         controlarCambioRegistrosPorPaginaGradosAcademicos
@@ -428,6 +437,14 @@ async function cargarGradosAcademicos() {
 | Aplicar búsqueda y filtro
 |--------------------------------------------------------------------------
 */
+
+function limpiarFiltrosGradosAcademicos() {
+    if (buscarGradoAcademicoInput) buscarGradoAcademicoInput.value = '';
+    if (filtrarGradoAcademicoSelect) filtrarGradoAcademicoSelect.value = '';
+
+    paginaActualGradosAcademicos = 1;
+    aplicarFiltros();
+}
 
 function aplicarFiltros() {
     cerrarMenusAcciones();

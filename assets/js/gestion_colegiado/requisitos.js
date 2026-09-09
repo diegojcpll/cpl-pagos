@@ -24,6 +24,7 @@ const totalRequisitos = document.getElementById('totalRequisitos');
 const resumenRequisitos = document.getElementById('resumenRequisitos');
 const buscarRequisitoInput = document.getElementById('buscarRequisito');
 const filtrarEstadoRequisitoSelect = document.getElementById('filtrarEstadoRequisito');
+const btnLimpiarFiltrosRequisito = document.getElementById('btnLimpiarFiltrosRequisito');
 
 const registrosPorPaginaRequisitosSelect = document.getElementById('registrosPorPaginaRequisitos');
 const registrosPorPaginaRequisitosInferiorSelect = document.getElementById('registrosPorPaginaRequisitosInferior');
@@ -81,6 +82,8 @@ function configurarEventos() {
         paginaActualReq = 1;
         filtrarTabla();
     });
+
+    btnLimpiarFiltrosRequisito?.addEventListener('click', limpiarFiltrosRequisito);
 
     registrosPorPaginaRequisitosSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaReq);
     registrosPorPaginaRequisitosInferiorSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaReq);
@@ -221,6 +224,14 @@ async function cargarListado() {
         console.error('Error al cargar requisitos:', error);
         mostrarEstadoError(error.message || 'No se pudieron cargar los requisitos.');
     }
+}
+
+function limpiarFiltrosRequisito() {
+    if (buscarRequisitoInput) buscarRequisitoInput.value = '';
+    if (filtrarEstadoRequisitoSelect) filtrarEstadoRequisitoSelect.value = '';
+
+    paginaActualReq = 1;
+    filtrarTabla();
 }
 
 function filtrarTabla() {

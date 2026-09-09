@@ -24,6 +24,7 @@ const totalCentrosEstudio = document.getElementById('totalCentrosEstudio');
 const resumenCentrosEstudio = document.getElementById('resumenCentrosEstudio');
 const buscarCentroEstudioInput = document.getElementById('buscarCentroEstudio');
 const filtrarEstadoCentroEstudioSelect = document.getElementById('filtrarEstadoCentroEstudio');
+const btnLimpiarFiltrosCentroEstudio = document.getElementById('btnLimpiarFiltrosCentroEstudio');
 
 const registrosPorPaginaCentrosSelect = document.getElementById('registrosPorPaginaCentros');
 const registrosPorPaginaCentrosInferiorSelect = document.getElementById('registrosPorPaginaCentrosInferior');
@@ -82,6 +83,8 @@ function configurarEventos() {
         paginaActualCeu = 1;
         filtrarTabla();
     });
+
+    btnLimpiarFiltrosCentroEstudio?.addEventListener('click', limpiarFiltrosCeu);
 
     registrosPorPaginaCentrosSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaCeu);
     registrosPorPaginaCentrosInferiorSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaCeu);
@@ -219,6 +222,14 @@ async function cargarListado() {
         console.error('Error al cargar centros de estudio:', error);
         mostrarEstadoError(error.message || 'No se pudieron cargar los centros de estudio.');
     }
+}
+
+function limpiarFiltrosCeu() {
+    if (buscarCentroEstudioInput) buscarCentroEstudioInput.value = '';
+    if (filtrarEstadoCentroEstudioSelect) filtrarEstadoCentroEstudioSelect.value = '';
+
+    paginaActualCeu = 1;
+    filtrarTabla();
 }
 
 function filtrarTabla() {

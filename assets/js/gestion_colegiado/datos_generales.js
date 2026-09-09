@@ -11,6 +11,7 @@ const totalDatosGenerales = document.getElementById('totalDatosGenerales');
 const resumenDatosGenerales = document.getElementById('resumenDatosGenerales');
 const buscarDatosGeneralesInput = document.getElementById('buscarDatosGenerales');
 const filtrarEstadoDatosGeneralesSelect = document.getElementById('filtrarEstadoDatosGenerales');
+const btnLimpiarFiltrosDatosGenerales = document.getElementById('btnLimpiarFiltrosDatosGenerales');
 const registrosPorPaginaDatosGeneralesSelect = document.getElementById('registrosPorPaginaDatosGenerales');
 const registrosPorPaginaDatosGeneralesInferiorSelect = document.getElementById('registrosPorPaginaDatosGeneralesInferior');
 const paginacionDatosGeneralesSuperior = document.getElementById('paginacionDatosGeneralesSuperior');
@@ -74,6 +75,7 @@ function configurarEventos() {
         paginaActualDatosGenerales = 1;
         aplicarFiltros();
     });
+    btnLimpiarFiltrosDatosGenerales?.addEventListener('click', limpiarFiltrosDatosGenerales);
     registrosPorPaginaDatosGeneralesSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaDatosGenerales);
     registrosPorPaginaDatosGeneralesInferiorSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaDatosGenerales);
     btnNuevaDatosGenerales?.addEventListener('click', abrirModalNuevaDatosGenerales);
@@ -163,6 +165,14 @@ async function cargarDatosGenerales() {
         totalDatosGenerales.textContent = 'Error al consultar registros';
         resumenDatosGenerales.textContent = 'No se pudo cargar la información.';
     }
+}
+
+function limpiarFiltrosDatosGenerales() {
+    if (buscarDatosGeneralesInput) buscarDatosGeneralesInput.value = '';
+    if (filtrarEstadoDatosGeneralesSelect) filtrarEstadoDatosGeneralesSelect.value = '';
+
+    paginaActualDatosGenerales = 1;
+    aplicarFiltros();
 }
 
 function aplicarFiltros() {

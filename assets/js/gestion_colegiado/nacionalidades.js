@@ -38,6 +38,10 @@ const filtrarEstadoNacionalidadSelect = document.getElementById(
     'filtrarEstadoNacionalidad'
 );
 
+const btnLimpiarFiltrosNacionalidad = document.getElementById(
+    'btnLimpiarFiltrosNacionalidad'
+);
+
 const registrosPorPaginaNacionalidadesSelect =
     document.getElementById(
         'registrosPorPaginaNacionalidades'
@@ -277,6 +281,11 @@ function configurarEventos() {
         }
     );
 
+    btnLimpiarFiltrosNacionalidad?.addEventListener(
+        'click',
+        limpiarFiltrosNacionalidad
+    );
+
     registrosPorPaginaNacionalidadesSelect?.addEventListener(
         'change',
         controlarCambioRegistrosPorPagina
@@ -452,6 +461,14 @@ async function cargarNacionalidades() {
 | Aplicar búsqueda y filtro
 |--------------------------------------------------------------------------
 */
+
+function limpiarFiltrosNacionalidad() {
+    if (buscarNacionalidadInput) buscarNacionalidadInput.value = '';
+    if (filtrarEstadoNacionalidadSelect) filtrarEstadoNacionalidadSelect.value = '';
+
+    paginaActualNacionalidades = 1;
+    aplicarFiltros();
+}
 
 function aplicarFiltros() {
     cerrarMenusAcciones();

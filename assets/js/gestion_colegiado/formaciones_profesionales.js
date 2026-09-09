@@ -44,6 +44,7 @@ const tablaColegiadosBody = document.getElementById('tablaColegiadosBody');
 const totalColegiados = document.getElementById('totalColegiados');
 const resumenColegiados = document.getElementById('resumenColegiados');
 const buscarColegiadoInput = document.getElementById('buscarColegiado');
+const btnLimpiarFiltrosColegiado = document.getElementById('btnLimpiarFiltrosColegiado');
 
 const registrosPorPaginaColegiadosSelect = document.getElementById('registrosPorPaginaColegiados');
 const registrosPorPaginaColegiadosInferiorSelect = document.getElementById('registrosPorPaginaColegiadosInferior');
@@ -113,6 +114,8 @@ function configurarEventos() {
         paginaActualCol = 1;
         filtrarColegiados();
     });
+
+    btnLimpiarFiltrosColegiado?.addEventListener('click', limpiarFiltrosColegiado);
 
     registrosPorPaginaColegiadosSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaCol);
     registrosPorPaginaColegiadosInferiorSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaCol);
@@ -230,6 +233,13 @@ async function cargarColegiados() {
         console.error('Error al cargar colegiados:', error);
         mostrarEstadoErrorColegiados(error.message || 'No se pudieron cargar los colegiados.');
     }
+}
+
+function limpiarFiltrosColegiado() {
+    if (buscarColegiadoInput) buscarColegiadoInput.value = '';
+
+    paginaActualCol = 1;
+    filtrarColegiados();
 }
 
 function filtrarColegiados() {

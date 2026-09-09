@@ -170,6 +170,11 @@ if (!function_exists('e')) {
 
                 </div>
 
+                <button type="button" class="maintenance-secondary-button" id="btnLimpiarFiltrosInformacionLaboral">
+                    <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                    <span>Limpiar</span>
+                </button>
+
             </section>
 
             <!-- Listado de información laboral -->

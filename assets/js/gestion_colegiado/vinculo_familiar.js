@@ -11,6 +11,7 @@ const totalVinculosFamiliares = document.getElementById('totalVinculosFamiliares
 const resumenVinculosFamiliares = document.getElementById('resumenVinculosFamiliares');
 const buscarVinculoFamiliarInput = document.getElementById('buscarVinculoFamiliar');
 const filtrarEstadoVinculoFamiliarSelect = document.getElementById('filtrarEstadoVinculoFamiliar');
+const btnLimpiarFiltrosVinculoFamiliar = document.getElementById('btnLimpiarFiltrosVinculoFamiliar');
 const registrosPorPaginaVinculosFamiliaresSelect = document.getElementById('registrosPorPaginaVinculosFamiliares');
 const registrosPorPaginaVinculosFamiliaresInferiorSelect = document.getElementById('registrosPorPaginaVinculosFamiliaresInferior');
 const paginacionVinculosFamiliaresSuperior = document.getElementById('paginacionVinculosFamiliaresSuperior');
@@ -72,6 +73,7 @@ function configurarEventosVinculoFamiliar() {
         paginaActualVinculosFamiliares = 1;
         aplicarFiltrosVinculoFamiliar();
     });
+    btnLimpiarFiltrosVinculoFamiliar?.addEventListener('click', limpiarFiltrosVinculoFamiliar);
     registrosPorPaginaVinculosFamiliaresSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaVinculosFamiliares);
     registrosPorPaginaVinculosFamiliaresInferiorSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaVinculosFamiliares);
     btnNuevoVinculoFamiliar?.addEventListener('click', abrirModalNuevoVinculoFamiliar);
@@ -151,6 +153,14 @@ async function cargarVinculosFamiliares() {
         totalVinculosFamiliares.textContent = 'Error al consultar vínculos';
         resumenVinculosFamiliares.textContent = 'No se pudo cargar la información.';
     }
+}
+
+function limpiarFiltrosVinculoFamiliar() {
+    if (buscarVinculoFamiliarInput) buscarVinculoFamiliarInput.value = '';
+    if (filtrarEstadoVinculoFamiliarSelect) filtrarEstadoVinculoFamiliarSelect.value = '';
+
+    paginaActualVinculosFamiliares = 1;
+    aplicarFiltrosVinculoFamiliar();
 }
 
 function aplicarFiltrosVinculoFamiliar() {

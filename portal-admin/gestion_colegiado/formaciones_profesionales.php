@@ -72,6 +72,10 @@ if (!function_exists('e')) {
                         <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
                         <input type="search" id="buscarColegiado" placeholder="Buscar por Nº de colegiatura o nombres..." autocomplete="off">
                     </div>
+                    <button type="button" class="maintenance-secondary-button" id="btnLimpiarFiltrosColegiado">
+                        <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                        <span>Limpiar</span>
+                    </button>
                 </section>
 
                 <section class="maintenance-list-card">

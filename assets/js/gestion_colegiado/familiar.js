@@ -11,6 +11,7 @@ const totalFamiliares = document.getElementById('totalFamiliares');
 const resumenFamiliares = document.getElementById('resumenFamiliares');
 const buscarFamiliarInput = document.getElementById('buscarFamiliar');
 const filtrarEstadoFamiliarSelect = document.getElementById('filtrarEstadoFamiliar');
+const btnLimpiarFiltrosFamiliar = document.getElementById('btnLimpiarFiltrosFamiliar');
 const registrosPorPaginaFamiliaresSelect = document.getElementById('registrosPorPaginaFamiliares');
 const registrosPorPaginaFamiliaresInferiorSelect = document.getElementById('registrosPorPaginaFamiliaresInferior');
 const paginacionFamiliaresSuperior = document.getElementById('paginacionFamiliaresSuperior');
@@ -74,6 +75,7 @@ function configurarEventosFamiliar() {
         paginaActualFamiliares = 1;
         aplicarFiltrosFamiliar();
     });
+    btnLimpiarFiltrosFamiliar?.addEventListener('click', limpiarFiltrosFamiliar);
     registrosPorPaginaFamiliaresSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaFamiliares);
     registrosPorPaginaFamiliaresInferiorSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaFamiliares);
     btnNuevoFamiliar?.addEventListener('click', abrirModalNuevoFamiliar);
@@ -157,6 +159,14 @@ async function cargarFamiliares() {
         totalFamiliares.textContent = 'Error al consultar familiares';
         resumenFamiliares.textContent = 'No se pudo cargar la información.';
     }
+}
+
+function limpiarFiltrosFamiliar() {
+    if (buscarFamiliarInput) buscarFamiliarInput.value = '';
+    if (filtrarEstadoFamiliarSelect) filtrarEstadoFamiliarSelect.value = '';
+
+    paginaActualFamiliares = 1;
+    aplicarFiltrosFamiliar();
 }
 
 function aplicarFiltrosFamiliar() {

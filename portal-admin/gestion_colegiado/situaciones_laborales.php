@@ -190,6 +190,11 @@ if (!function_exists('e')) {
                     </select>
 
                 </div>
+
+                <button type="button" class="maintenance-secondary-button" id="btnLimpiarFiltrosSituacionesLaborales">
+                    <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                    <span>Limpiar</span>
+                </button>
             </section>
 
             <!-- Listado de categorías -->
