@@ -115,17 +115,35 @@
 .maintenance-data-table--tramites th:nth-child(8),
 .maintenance-data-table--tramites td:nth-child(8) { width: 10%; }
 
-.tramite-asunto-cell {
+/* Solicitante/Tipo/Título/Asunto pueden traer texto largo ("Certificado
+   de habilidad", "Administrador Sistema Admin", etc.) — sin esto se
+   veían truncados por wrap a 2 líneas en vez de por elipsis, agrandando
+   toda la fila a 52px en vez de los 39px estándar del resto de tablas
+   del sistema. Mismo patrón ya usado en
+   .maintenance-data-table--publicaciones/--mesa-partes. */
+.tramite-truncate-cell {
     max-width: 0;
     overflow: hidden;
 }
 
-.tramite-asunto-cell span {
+.tramite-truncate-cell > span {
     display: block;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
     min-width: 0;
+}
+
+/* El texto del badge de "Tipo de trámite" necesita su propio truncado
+   — el badge en sí es inline-flex con padding fijo, así que el span
+   interno es quien realmente corta el texto largo. */
+.tramite-badge-text {
+    display: inline-block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    vertical-align: bottom;
 }
 
 /* ── Modal "Ver detalle" ─────────────────────────────────────── */

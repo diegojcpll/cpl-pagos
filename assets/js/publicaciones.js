@@ -471,7 +471,9 @@ function inicialesPub(nombre) {
 function formatearFechaPub(iso) {
     if (!iso) return '—';
     const fecha = new Date(iso);
-    return isNaN(fecha) ? '—' : fecha.toLocaleDateString('es-PE', { day: '2-digit', month: 'short', year: 'numeric' });
+    // Formato numérico dd/mm/aaaa — ver mesa_partes.js:formatearFechaMesa
+    // para el detalle del bug (wrap a 2 líneas con el formato 'short').
+    return isNaN(fecha) ? '—' : fecha.toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
 /*

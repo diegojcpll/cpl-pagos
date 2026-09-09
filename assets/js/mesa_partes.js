@@ -378,7 +378,12 @@ function crearFilaMesa(item) {
 function formatearFechaMesa(iso) {
     if (!iso) return '—';
     const fecha = new Date(iso);
-    return isNaN(fecha) ? '—' : fecha.toLocaleDateString('es-PE', { day: '2-digit', month: 'short', year: 'numeric' });
+    // Formato numérico dd/mm/aaaa (antes 'short' con nombre de mes, ej.
+    // "27 ago. 2026" — no cabía en una línea dentro de la columna Fecha
+    // (10% de ancho) y forzaba el wrap a 2 líneas, agrandando toda la
+    // fila de 39px a 52px. Mismo ajuste replicado en tickets.js,
+    // tramites.js y publicaciones.js — bug compartido por las 4 tablas.
+    return isNaN(fecha) ? '—' : fecha.toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
 /*

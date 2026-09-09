@@ -382,10 +382,10 @@ function crearFilaTramites(item) {
     return `
         <tr data-id="${item.id}">
             <td>${item.id}</td>
-            <td>${escaparHtml(item.solicitante) || '—'}</td>
-            <td><span class="status-badge status-badge--neutral">${escaparHtml(item.tipo_tramite) || 'Sin tipo'}</span></td>
-            <td>${escaparHtml(item.titulo) || '—'}</td>
-            <td class="tramite-asunto-cell"><span title="${escaparHtml(item.asunto)}">${escaparHtml(item.asunto) || '—'}</span></td>
+            <td class="tramite-truncate-cell"><span title="${escaparHtml(item.solicitante)}">${escaparHtml(item.solicitante) || '—'}</span></td>
+            <td class="tramite-truncate-cell"><span class="status-badge status-badge--neutral" title="${escaparHtml(item.tipo_tramite)}"><span class="tramite-badge-text">${escaparHtml(item.tipo_tramite) || 'Sin tipo'}</span></span></td>
+            <td class="tramite-truncate-cell"><span title="${escaparHtml(item.titulo)}">${escaparHtml(item.titulo) || '—'}</span></td>
+            <td class="tramite-truncate-cell"><span title="${escaparHtml(item.asunto)}">${escaparHtml(item.asunto) || '—'}</span></td>
             <td><span class="status-badge ${badge}">${escaparHtml(estado)}</span></td>
             <td>${fechaLimite}</td>
             <td>
@@ -398,7 +398,9 @@ function crearFilaTramites(item) {
 function formatearFechaTramites(iso) {
     if (!iso) return '—';
     const fecha = new Date(iso.replace(' ', 'T'));
-    return isNaN(fecha) ? '—' : fecha.toLocaleDateString('es-PE', { day: '2-digit', month: 'short', year: 'numeric' });
+    // Formato numérico dd/mm/aaaa — ver mesa_partes.js:formatearFechaMesa
+    // para el detalle del bug (wrap a 2 líneas con el formato 'short').
+    return isNaN(fecha) ? '—' : fecha.toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
 /*
