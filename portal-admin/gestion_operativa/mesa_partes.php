@@ -208,29 +208,29 @@ if (!function_exists('e')) {
         </header>
         <div class="maintenance-modal__body">
 
-            <div class="mesa-detail-grid">
-                <div class="mesa-detail-field"><p>ID</p><p id="verMesaId">-</p></div>
-                <div class="mesa-detail-field"><p>Tipo persona</p><p id="verMesaTipoPersona">-</p></div>
-                <div class="mesa-detail-field"><p>Solicitante</p><p id="verMesaSolicitante">-</p></div>
-                <div class="mesa-detail-field"><p>Doc. identidad</p><p id="verMesaDocumento">-</p></div>
-                <div class="mesa-detail-field"><p>Correo</p><p id="verMesaCorreo">-</p></div>
-                <div class="mesa-detail-field"><p>Teléfono</p><p id="verMesaTelefono">-</p></div>
-                <div class="mesa-detail-field"><p>Dirección</p><p id="verMesaDireccion">-</p></div>
-                <div class="mesa-detail-field"><p>Asunto</p><p id="verMesaAsunto">-</p></div>
-                <div class="mesa-detail-field"><p>Estado</p><p id="verMesaEstado">-</p></div>
-                <div class="mesa-detail-field"><p>Fecha límite</p><p id="verMesaFechaLimite">-</p></div>
-                <div class="mesa-detail-field"><p>Observación</p><p id="verMesaObservacion">-</p></div>
+            <div class="maintenance-detail-grid">
+                <div class="maintenance-detail-field"><p>ID</p><p id="verMesaId">-</p></div>
+                <div class="maintenance-detail-field"><p>Tipo persona</p><p id="verMesaTipoPersona">-</p></div>
+                <div class="maintenance-detail-field"><p>Solicitante</p><p id="verMesaSolicitante">-</p></div>
+                <div class="maintenance-detail-field"><p>Doc. identidad</p><p id="verMesaDocumento">-</p></div>
+                <div class="maintenance-detail-field"><p>Correo</p><p id="verMesaCorreo">-</p></div>
+                <div class="maintenance-detail-field"><p>Teléfono</p><p id="verMesaTelefono">-</p></div>
+                <div class="maintenance-detail-field"><p>Dirección</p><p id="verMesaDireccion">-</p></div>
+                <div class="maintenance-detail-field"><p>Asunto</p><p id="verMesaAsunto">-</p></div>
+                <div class="maintenance-detail-field"><p>Estado</p><p id="verMesaEstado">-</p></div>
+                <div class="maintenance-detail-field"><p>Fecha límite</p><p id="verMesaFechaLimite">-</p></div>
+                <div class="maintenance-detail-field"><p>Observación</p><p id="verMesaObservacion">-</p></div>
             </div>
 
             <div>
-                <p class="mesa-detail-label">Mensaje</p>
+                <p class="maintenance-detail-label">Mensaje</p>
                 <p id="verMesaMensaje">Sin mensaje.</p>
             </div>
 
             <div>
-                <p class="mesa-detail-label">Archivos adjuntos PDF</p>
+                <p class="maintenance-detail-label">Archivos adjuntos PDF</p>
                 <div id="verMesaPdfContent" class="mesa-pdf-box">
-                    <p class="mesa-detail-label">No hay archivo PDF adjunto.</p>
+                    <p class="maintenance-detail-label">No hay archivo PDF adjunto.</p>
                 </div>
             </div>
 

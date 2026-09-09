@@ -74,38 +74,10 @@
     color: #334155;
 }
 
-/* ── Modal "Ver detalle" ─────────────────────────────────────── */
-.mesa-detail-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px 28px;
-}
-
-.mesa-detail-field p:first-child {
-    margin: 0 0 2px;
-    font-size: 11px;
-    font-weight: 700;
-    color: #6b7280;
-    text-transform: uppercase;
-    letter-spacing: .02em;
-}
-
-.mesa-detail-field p:last-child {
-    margin: 0;
-    font-size: 13px;
-    font-weight: 500;
-    color: #374151;
-    word-break: break-word;
-}
-
-.mesa-detail-label {
-    margin: 0 0 8px;
-    font-size: 12px;
-    font-weight: 700;
-    color: #6b7280;
-    text-transform: uppercase;
-    letter-spacing: .02em;
-}
+/* La grilla clave-valor del modal "Ver detalle" (antes .mesa-detail-*)
+   ahora vive en mantenimientos.css como .maintenance-detail-* — es
+   genérica, no específica de Mesa de Partes (tickets.php ya la
+   reutiliza también). No redefinir acá. */
 
 /* ── Visor de archivos PDF adjuntos ──────────────────────────── */
 .mesa-pdf-box {
@@ -179,10 +151,6 @@
 /* ── Responsive ──────────────────────────────────────────────── */
 @media (max-width: 768px) {
     .mesa-stats {
-        grid-template-columns: 1fr;
-    }
-
-    .mesa-detail-grid {
         grid-template-columns: 1fr;
     }
 }

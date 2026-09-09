@@ -144,8 +144,13 @@ $cssSectionMap = [
     'mesa_partes' =>
     ['/assets/css/mesa_partes_admin.css', '/assets/css/gestion_colegiado/mantenimientos.css'],
 
+    // Tickets también convertido al sistema maintenance-* (mismo pedido del
+    // docente: categorias.php como plantilla base, ya extendido a
+    // comisiones/documentos/publicaciones/multimedia/mesa_partes). El viejo
+    // tickets.css se reemplazó por tickets_admin.css, con solo lo específico
+    // que sigue vivo: las 6 tarjetas de indicadores de arriba.
     'gestion_tickets' =>
-    '/assets/css/tickets.css',
+    ['/assets/css/tickets_admin.css', '/assets/css/gestion_colegiado/mantenimientos.css'],
 
     'accesos_rapidos' =>
     '/assets/css/Banners_AccesosRapidos.css',

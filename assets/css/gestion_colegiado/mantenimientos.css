@@ -1708,6 +1708,52 @@ CONTROLES Y PAGINACIÓN DEL LISTADO
 }
 
 /* =========================================================
+   GRILLA CLAVE-VALOR DEL MODAL "VER DETALLE"
+   Nació en mesa_partes_admin.css (como .mesa-detail-*), se sube acá
+   porque es genérica — cualquier modal de solo-lectura con varios
+   campos (mesa de partes, tickets, y lo que se agregue después) la
+   reutiliza en vez de redefinirla por página.
+   ========================================================= */
+
+.maintenance-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 28px;
+}
+
+.maintenance-detail-field p:first-child {
+    margin: 0 0 2px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: .02em;
+}
+
+.maintenance-detail-field p:last-child {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 500;
+    color: #374151;
+    word-break: break-word;
+}
+
+.maintenance-detail-label {
+    margin: 0 0 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: .02em;
+}
+
+@media (max-width: 768px) {
+    .maintenance-detail-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =========================================================
    PIE DEL MODAL
    ========================================================= */
 
