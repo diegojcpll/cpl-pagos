@@ -300,10 +300,18 @@
     color: #6a6a6a;
 }
 
+/* auto-fit + un máximo fijo (320px) en vez de 1fr: con 1fr las columnas
+   siempre ocupan el 100% del ancho disponible sin importar cuántas
+   tarjetas haya, así que "justify-content: center" no tenía nada que
+   centrar (con 1 sola tarjeta, esta caía en la primera columna y el
+   resto quedaba vacío a la derecha). Con auto-fit, las columnas sin
+   tarjeta se colapsan: 1 tarjeta ocupa 1 columna centrada, 2 tarjetas se
+   centran en pareja, y a medida que se agregan más se acomodan solas
+   (hasta 4 por fila en pantallas de escritorio) sin tocar nada más. */
 .convenios-grid,
 .reconocimientos-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(280px, 320px));
     justify-content: center;
     gap: 20px;
 }
@@ -903,7 +911,11 @@
 @media (max-width: 1180px) {
     .convenios-grid,
     .reconocimientos-grid {
-        grid-template-columns: repeat(2, minmax(0, 320px));
+        /* Mismo motivo que la regla base: auto-fit en vez de un
+           "repeat(2, ...)" fijo, para que 1 sola tarjeta también quede
+           centrada en este ancho intermedio y no reserve una segunda
+           columna vacía a su derecha. */
+        grid-template-columns: repeat(auto-fit, minmax(260px, 320px));
     }
 }
 
