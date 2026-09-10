@@ -954,6 +954,13 @@ $currentSubsection = 'identidad_visual';
                     }
                 }
             });
+            // 'default' no siempre pinta el botón cuando Pickr.create() se
+            // llama en este punto del ciclo de vida de la página (a
+            // diferencia de los selectores de la pestaña "Colores", que se
+            // crean todos juntos en DOMContentLoaded y sí funcionan) — se
+            // fuerza el color explícitamente para que el botón coincida
+            // con el valor real desde el primer render.
+            pickr.setColor(input.value || '#ffffff');
 
             pickr.on('change', (color) => {
                 const hex = color.toHEXA().toString();
@@ -1364,6 +1371,13 @@ $currentSubsection = 'identidad_visual';
                         }
                     }
                 });
+                // 'default' no siempre pinta el botón cuando Pickr.create()
+                // se llama en este punto del ciclo de vida de la página —
+                // ver el mismo comentario en addSimbologiaColorRow(). Sin
+                // esto, los colores de simbología (cargados por AJAX) se
+                // ven todos como si tuvieran seleccionado negro/transparente
+                // aunque el valor real (input y BD) sea el correcto.
+                pickr.setColor(input.value || '#ffffff');
 
                 pickr.on('change', (color) => {
                     const hex = color.toHEXA().toString();
