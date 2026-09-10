@@ -41,7 +41,7 @@ $currentSubsection = 'accesos_rapidos';
         <?php require_once __DIR__ . '/../partials/admin_sidebar.php'; ?>
         <section class="admin-content">
 
-            <main class="admin-page">
+            <main class="admin-page page">
                 <nav class="admin-breadcrumb" aria-label="Breadcrumb">
                     <a href="<?php echo BASE_PATH; ?>/portal-admin/dashboard.php">Dashboard</a>
                     <span class="admin-breadcrumb__separator">&gt;</span>

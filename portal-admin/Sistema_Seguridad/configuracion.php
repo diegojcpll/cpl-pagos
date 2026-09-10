@@ -52,7 +52,7 @@ $currentSubsection = 'identidad_visual';
         <section class="admin-content">
 
 
-            <main class="admin-page">
+            <main class="admin-page page">
                 <!-- Breadcrumb -->
                 <nav class="admin-breadcrumb" aria-label="Breadcrumb">
                     <a href="<?php echo BASE_PATH; ?>/portal-admin/dashboard.php">Dashboard</a>

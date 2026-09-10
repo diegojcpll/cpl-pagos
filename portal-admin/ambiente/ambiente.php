@@ -57,7 +57,7 @@ function e($value): string
         <?php require_once __DIR__ . '/../partials/admin_sidebar.php'; ?>
 
         <section class="admin-content">
-            <main class="admin-page">
+            <main class="admin-page page">
 
                 <!-- Breadcrumb -->
                 <nav class="admin-breadcrumb" aria-label="Breadcrumb">
