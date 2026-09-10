@@ -30,7 +30,20 @@ $currentSubsection = 'identidad_visual';
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@simonwep/pickr/dist/themes/monolith.min.css" />
 
 
-<body class="bg-gray-50 min-h-screen font-sans<?php echo $canEditVisual ? '' : ' no-edit'; ?>">
+<?php
+/*
+ * Sin "font-sans": esa clase de Tailwind, sin personalizar
+ * tailwind.config (a diferencia de Banners_AccesosRapidos.php, que sí
+ * lo hace), aplica la fuente por defecto de Tailwind
+ * (ui-sans-serif/system-ui) — con más especificidad que el
+ * "body { font-family: var(--font-primary) }" de global.css, así que
+ * pisaba la tipografía institucional (Inter) en TODA la página,
+ * incluido el topbar/sidebar compartidos. Sin la clase, body vuelve a
+ * heredar la regla correcta de global.css, igual que el resto de
+ * páginas ya unificadas.
+ */
+?>
+<body class="bg-gray-50 min-h-screen<?php echo $canEditVisual ? '' : ' no-edit'; ?>">
     <?php require_once __DIR__ . '/../partials/admin_topbar.php'; ?>
     <div class="admin-layout" id="adminLayout">
         <?php require_once __DIR__ . '/../partials/admin_sidebar.php'; ?>

@@ -39,7 +39,11 @@ $currentSubsection = 'gestion_usuarios';
 </script>
 
 
-<body class="bg-gray-50 min-h-screen text-gray-800 font-sans">
+<!-- Sin "font-sans": ver el comentario en Sistema_Seguridad/configuracion.php
+     -- esa clase, sin tailwind.config personalizado, pisaba la tipografía
+     institucional (Inter) de global.css en toda la página, topbar/sidebar
+     incluidos. -->
+<body class="bg-gray-50 min-h-screen text-gray-800">
     <?php require_once __DIR__ . '/../partials/admin_topbar.php'; ?>
     <div class="admin-layout" id="adminLayout">
         <?php require_once __DIR__ . '/../partials/admin_sidebar.php'; ?>

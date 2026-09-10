@@ -176,7 +176,11 @@
 }
 
 body {
-    font-family: 'Inter', sans-serif;
+    /* var(--font-primary) definida en global.css ('Inter', 'Roboto',
+       sans-serif) -- antes decía 'Inter', sans-serif a secas (sin
+       Roboto de respaldo); misma especificidad que el body de
+       global.css, pero esta hoja se carga después y ganaba. */
+    font-family: var(--font-primary);
     background-color: var(--ics-bg-main);
     color: var(--ics-text-main);
 }
