@@ -284,9 +284,8 @@ $currentSubsection = 'identidad_visual';
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <!-- ════════════════════════════
+                    <!-- ════════════════════════════
                          TAB: COLORES
                          ════════════════════════════ -->
                 <div class="tab-content hidden" id="colores-content">
@@ -551,7 +550,6 @@ $currentSubsection = 'identidad_visual';
                     </div>
                 </div>
 
-    </div>
     </main>
     </section>
     </div>
