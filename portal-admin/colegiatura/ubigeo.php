@@ -219,36 +219,40 @@ if (!function_exists('e')) {
                                 </div>
                             </div>
 
-                            <div class="maintenance-form__group">
-                                <label for="ubigeoDepartamento">
-                                    Departamento
-                                    <span class="maintenance-form__required" aria-hidden="true">*</span>
-                                </label>
-                                <input type="text" id="ubigeoDepartamento" name="ubigeo_dep" maxlength="255" placeholder="Ej: LAMBAYEQUE" autocomplete="off" required>
-                                <small class="maintenance-form__error" id="errorUbigeoDepartamento" aria-live="polite"></small>
+                            <div class="maintenance-form__grid">
+                                <div class="maintenance-form__group">
+                                    <label for="ubigeoDepartamento">
+                                        Departamento
+                                        <span class="maintenance-form__required" aria-hidden="true">*</span>
+                                    </label>
+                                    <input type="text" id="ubigeoDepartamento" name="ubigeo_dep" maxlength="255" placeholder="Ej: LAMBAYEQUE" autocomplete="off" required>
+                                    <small class="maintenance-form__error" id="errorUbigeoDepartamento" aria-live="polite"></small>
+                                </div>
+
+                                <div class="maintenance-form__group">
+                                    <label for="ubigeoProvincia">
+                                        Provincia
+                                        <span class="maintenance-form__required" aria-hidden="true">*</span>
+                                    </label>
+                                    <input type="text" id="ubigeoProvincia" name="ubigeo_prov" maxlength="255" placeholder="Ej: CHICLAYO" autocomplete="off" required>
+                                    <small class="maintenance-form__error" id="errorUbigeoProvincia" aria-live="polite"></small>
+                                </div>
                             </div>
 
-                            <div class="maintenance-form__group">
-                                <label for="ubigeoProvincia">
-                                    Provincia
-                                    <span class="maintenance-form__required" aria-hidden="true">*</span>
-                                </label>
-                                <input type="text" id="ubigeoProvincia" name="ubigeo_prov" maxlength="255" placeholder="Ej: CHICLAYO" autocomplete="off" required>
-                                <small class="maintenance-form__error" id="errorUbigeoProvincia" aria-live="polite"></small>
-                            </div>
+                            <div class="maintenance-form__grid">
+                                <div class="maintenance-form__group">
+                                    <label for="ubigeoDistrito">
+                                        Distrito
+                                        <span class="maintenance-form__required" aria-hidden="true">*</span>
+                                    </label>
+                                    <input type="text" id="ubigeoDistrito" name="ubigeo_dis" maxlength="255" placeholder="Ej: CHICLAYO" autocomplete="off" required>
+                                    <small class="maintenance-form__error" id="errorUbigeoDistrito" aria-live="polite"></small>
+                                </div>
 
-                            <div class="maintenance-form__group">
-                                <label for="ubigeoDistrito">
-                                    Distrito
-                                    <span class="maintenance-form__required" aria-hidden="true">*</span>
-                                </label>
-                                <input type="text" id="ubigeoDistrito" name="ubigeo_dis" maxlength="255" placeholder="Ej: CHICLAYO" autocomplete="off" required>
-                                <small class="maintenance-form__error" id="errorUbigeoDistrito" aria-live="polite"></small>
-                            </div>
-
-                            <div class="maintenance-form__group">
-                                <label for="ubigeoCapital">Capital legal</label>
-                                <input type="text" id="ubigeoCapital" name="ubigeo_nomcapitallegal" maxlength="255" placeholder="Ej: Chiclayo" autocomplete="off">
+                                <div class="maintenance-form__group">
+                                    <label for="ubigeoCapital">Capital legal</label>
+                                    <input type="text" id="ubigeoCapital" name="ubigeo_nomcapitallegal" maxlength="255" placeholder="Ej: Chiclayo" autocomplete="off">
+                                </div>
                             </div>
                         </div>
 
