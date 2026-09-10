@@ -114,15 +114,15 @@ if ($resultAmbientes) {
                     <span class="admin-breadcrumb__current">Ambientes</span>
                 </nav>
 
-                <!-- Encabezado -->
-                <div class="flex items-start justify-between mb-6">
-                    <div>
-                        <h1 class="text-2xl font-bold text-gray-900 flex items-center gap-3"><i class="fa-solid <?php echo e($moduleIcon); ?> text-[0.8em] text-[#C90000]"></i> Gestión de Ambientes</h1>
-                        <p class="text-sm text-gray-500 mt-1">
-                            Administra los espacios disponibles para alquiler y sus tarifas
-                        </p>
+                <!-- Encabezado: mismo patrón .maintenance-header que categorias.php
+                     y el resto de páginas unificadas (mismo motivo que Permisos.php,
+                     Banners_AccesosRapidos.php, pagina_inicio.php e Identidad Visual).
+                     Sin botón: "Nuevo Ambiente" vive junto al buscador/filtro, no aquí. -->
+                <div class="maintenance-header">
+                    <div class="maintenance-header__content">
+                        <h1><i class="fa-solid <?php echo e($moduleIcon); ?>" aria-hidden="true"></i> Gestión de Ambientes</h1>
+                        <p>Administra los espacios disponibles para alquiler y sus tarifas</p>
                     </div>
-
                 </div>
 
                 <!-- Tabla de Ambientes -->
