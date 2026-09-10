@@ -31,8 +31,13 @@ $cssSectionMap = [
     'importante'     => '/assets/css/importante.css',
     'tipo_tramites'  => ['/assets/css/tramites.css', '/assets/css/tipo_tramites.css'],
 
+    // Permisos.php solo usaba gestion_permisos.css (su matriz de roles x
+    // permisos, que sigue siendo exclusiva de esta página) — el
+    // encabezado (breadcrumb > título > subtítulo > botón) nunca cargó
+    // mantenimientos.css, por eso no compartía el mismo tamaño/espaciado
+    // de .maintenance-header que el resto de páginas ya convertidas.
     'gestion_permisos' =>
-    '/assets/css/gestion_permisos.css',
+    ['/assets/css/gestion_permisos.css', '/assets/css/gestion_colegiado/mantenimientos.css'],
 
     //mantenimiento de gestión de colegiado
     'categorias' =>

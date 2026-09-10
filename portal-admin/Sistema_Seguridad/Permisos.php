@@ -36,32 +36,21 @@ $currentSubsection = 'gestion_permisos';
                 </nav>
 
 
-                <!-- ── Header ── -->
-                <div class="flex items-end justify-between mb-8">
-                    <div class="flex flex-col gap-1">
-                        <h1 class="text-[32px] font-bold text-black flex items-center gap-3"><i class="fa-solid <?php echo htmlspecialchars($moduleIcon); ?> text-[0.8em] text-[#C90000]"></i> Permisos por cargo</h1>
-                        <!-- Cuerpo de texto 14px 400 -->
-                        <p class="text-body text-gray-500 mt-0.5">
-                            Define qué acciones puede realizar cada cargo en cada módulo del sistema
-                        </p>
+                <!-- Encabezado: mismo patrón .maintenance-header que categorias.php
+                     y el resto de páginas ya unificadas (antes esta página usaba
+                     clases Tailwind sueltas -- text-[32px], mb-8, etc. -- con un
+                     título más grande y más separado del resto, de ahí el "salto"
+                     visual al llegar desde otra página del panel). -->
+                <div class="maintenance-header">
+                    <div class="maintenance-header__content">
+                        <h1><i class="fa-solid <?php echo htmlspecialchars($moduleIcon); ?>" aria-hidden="true"></i> Permisos por cargo</h1>
+                        <p>Define qué acciones puede realizar cada cargo en cada módulo del sistema</p>
                     </div>
                     <?php if ($canEditPermisos): ?>
-                        <?php renderBotonPrincipal([
-                            'id' => 'btnGuardarPermisos',
-                            'tag' => 'button',
-                            'type' => 'button',
-                            'onclick' => 'guardarPermisos()',
-                            'icon' => $basePath . '/assets/img/save_app.svg',
-                            'slot' => 'Guardar permisos',
-                            'bgColor' => '#C90000',
-                            'textColor' => '#FFFFFF',
-                            'borderColor' => '#C90000',
-                            'hoverBgColor' => '#FFFFFF',
-                            'hoverTextColor' => '#C90000',
-                            'iconColor' => '#FFFFFF',
-                            'iconHoverColor' => '#C90000',
-                            'extraClass' => 'rounded-[8px]',
-                        ]); ?>
+                        <button type="button" class="maintenance-primary-button" id="btnGuardarPermisos" onclick="guardarPermisos()">
+                            <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+                            <span>Guardar permisos</span>
+                        </button>
                     <?php endif; ?>
                 </div>
 
