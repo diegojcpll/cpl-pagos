@@ -150,6 +150,12 @@ $adminMenu = [
                 'label' => 'Información del colegiado',
                 'items' => [
                     ['key' => 'datos_generales', 'label' => 'Datos del colegiado', 'icon' => 'fa-solid fa-user-gear', 'url' => $basePath . '/portal-admin/gestion_colegiado/datos_generales.php'],
+                    // Nuevo: enlaces reales del colegio a cada red social
+                    // del catálogo (llegó de un teammate ubicado en
+                    // Eventos). FK cdl_id -> CDL_DATOS_GENERALES, la misma
+                    // tabla de "Datos del colegiado" -- se ubica justo
+                    // debajo por eso.
+                    ['key' => 'cdl_redes_sociales', 'label' => 'Redes sociales del colegio', 'icon' => 'fa-solid fa-link', 'url' => $basePath . '/portal-admin/gestion_colegiado/cdl_redes_sociales.php'],
                     ['key' => 'formaciones_profesionales', 'label' => 'Formación profesional', 'icon' => 'fa-solid fa-user-graduate', 'url' => $basePath . '/portal-admin/gestion_colegiado/formaciones_profesionales.php'],
                     ['key' => 'centros_estudio', 'label' => 'Centros de estudios', 'icon' => 'fa-solid fa-school', 'url' => $basePath . '/portal-admin/gestion_colegiado/centros_estudio.php'],
                     ['key' => 'familiar', 'label' => 'Familiares', 'icon' => 'fa-solid fa-people-roof', 'url' => $basePath . '/portal-admin/gestion_colegiado/familiar.php'],

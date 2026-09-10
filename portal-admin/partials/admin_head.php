@@ -77,6 +77,11 @@ $cssSectionMap = [
     'datos_generales' =>
     ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/datos_generales.css'],
 
+    // Tabla propia de 6 columnas (ID/Colegio/Red social/Enlace/Estado/
+    // Acciones) -- no coincide con ninguna forma existente.
+    'cdl_redes_sociales' =>
+    ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/cdl_redes_sociales.css'],
+
     'familiar' =>
     ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/familiar.css'],
 
@@ -299,6 +304,7 @@ $moduleIconMap = [
     'ubigeo'                   => 'fa-location-dot',
     'aseguradora'              => 'fa-shield-halved',
     'redes_sociales'           => 'fa-share-nodes',
+    'cdl_redes_sociales'       => 'fa-link',
     'tipo_evento'              => 'fa-list',
     'regiones'                 => 'fa-map-location-dot',
     'persona'                  => 'fa-user',
