@@ -90,11 +90,13 @@ if (!function_exists('e')) {
             <!-- Opciones principales -->
             <div class="module-selection__grid">
 
-                <!-- Portal web -->
+                <!-- Administración (antes "Portal web" -- ahora "Portal
+                     web" es un ítem dentro de este módulo, ver
+                     admin_menu.php) -->
                 <a
                     class="module-card"
                     href="<?= e($basePath . '/portal-admin/dashboard.php'); ?>"
-                    aria-label="Ingresar al módulo del Portal Web">
+                    aria-label="Ingresar al módulo de Administración">
                     <div class="module-card__visual">
 
                         <!-- Imagen provisional -->
@@ -102,17 +104,17 @@ if (!function_exists('e')) {
                             <img
                                 class="module-card__image"
                                 src="<?= e($basePath); ?>/assets/img/inicio-admin/Portal_Web.png"
-                                alt="Portal web">
+                                alt="Administración">
                         </div>
 
                     </div>
 
                     <div class="module-card__content">
 
-                        <h2>PORTAL WEB</h2>
+                        <h2>ADMINISTRACIÓN</h2>
 
                         <p>
-                            Accede a la configuración del portal institucional.
+                            Accede al portal web, contenido, configuración y ajustes del sistema.
                         </p>
 
                     </div>

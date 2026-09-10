@@ -28,7 +28,11 @@ requireLogin('/login_admin.php');
 $pageTitle = 'Regiones';
 $basePath = BASE_PATH;
 
-$currentSection = 'eventos';
+// Reubicado de Eventos -> Pagos (Administrar), según "Arquitectura del
+// software CPL.docx" -- currentSection debe coincidir con la clave del
+// ítem padre en admin_menu.php para que el acordeón correcto se
+// abra/resalte en el sidebar.
+$currentSection = 'pagos';
 $currentSubsection = 'regiones';
 
 ?>
@@ -61,7 +65,7 @@ $currentSubsection = 'regiones';
 
                     <span class="admin-breadcrumb__separator">&gt;</span>
 
-                    <span>Eventos</span>
+                    <span>Pagos</span>
 
                     <span class="admin-breadcrumb__separator">&gt;</span>
 

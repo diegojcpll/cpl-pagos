@@ -2,272 +2,122 @@
 
 /** @var string $basePath */
 
-$adminMenu = [
-    [
-        'key' => 'dashboard',
-        'label' => 'Dashboard',
-        'icon' => 'fa-solid fa-table-cells-large',
-        'url' => $basePath . '/portal-admin/dashboard.php',
-        'permission' => ['mod' => 'dashboard', 'perm' => 'view'],
-        'area' => 'portal_web',
-    ],
-    [
-        'area' => 'portal_web',
-        'key' => 'contenido',
-        'label' => 'Contenido',
-        'icon' => 'fa-regular fa-file-lines',
-        'children' => [
-            [
-                'key' => 'agenda',
-                'label' => 'Agenda',
-                'icon' => 'fa-regular fa-calendar',
-                'url' => $basePath
-                    . '/portal-admin/agenda.php',
-                'permission' => [
-                    'mod' => 'agenda',
-                    'perm' => 'view',
-                ],
-            ],
-            [
-                'key' => 'bolsa_laboral',
-                'label' => 'Bolsa laboral',
-                'icon' => 'fa-solid fa-briefcase',
-                'url' => $basePath
-                    . '/portal-admin/gestion_contenido/'
-                    . 'bolsa_laboral.php',
-                'permission' => [
-                    'mod' => 'bolsa_laboral',
-                    'perm' => 'view',
-                ],
-            ],
-            [
-                'key' => 'comisiones',
-                'label' => 'Comisiones',
-                'icon' => 'fa-regular fa-rectangle-list',
-                'url' => $basePath
-                    . '/portal-admin/gestion_contenido/'
-                    . 'comisiones.php',
-                'permission' => [
-                    'mod' => 'comisiones',
-                    'perm' => 'view',
-                ],
-            ],
-            [
-                'key' => 'documentos',
-                'label' => 'Documentos institucionales',
-                'icon' => 'fa-regular fa-folder',
-                'url' => $basePath
-                    . '/portal-admin/gestion_contenido/'
-                    . 'documentos.php',
-                'permission' => [
-                    'mod' => 'documentos',
-                    'perm' => 'view',
-                ],
-            ],
-            [
-                'key' => 'multimedia',
-                'label' => 'Multimedia',
-                'icon' => 'fa-regular fa-image',
-                'url' => $basePath
-                    . '/portal-admin/gestion_contenido/'
-                    . 'multimedia.php',
-                'permission' => [
-                    'mod' => 'multimedia',
-                    'perm' => 'view',
-                ],
-            ],
-            [
-                'key' => 'publicaciones',
-                'label' => 'Publicaciones',
-                'icon' => 'fa-regular fa-newspaper',
-                'url' => $basePath
-                    . '/portal-admin/gestion_contenido/'
-                    . 'publicaciones.php',
-                'permission' => [
-                    'mod' => 'publicaciones',
-                    'perm' => 'view',
-                ],
-            ],
-
-
-        ],
-
-    ],
-
-    [
-        'area' => 'portal_web',
-        'key' => 'gestion_operativa',
-        'label' => 'Gestión operativa',
-        'icon' => 'fa-solid fa-clipboard-list',
-        'children' => [
-
-            [
-                'key' => 'mesa_partes',
-                'label' => 'Mesa de partes',
-                'icon' => 'fa-solid fa-inbox',
-                'url' => $basePath . '/portal-admin/gestion_operativa/mesa_partes.php',
-                'permission' => ['mod' => 'mesa_partes', 'perm' => 'view'],
-            ],
-
-            [
-                'key' => 'gestion_tickets',
-                'label' => 'Tickets',
-                'icon' => 'fa-solid fa-ticket',
-                'url' => $basePath . '/portal-admin/gestion_operativa/tickets.php',
-                'permission' => ['mod' => 'gestion_tickets', 'perm' => 'view'],
-            ],
-
-            [
-                'key' => 'tramites',
-                'label' => 'Trámites',
-                'icon' => 'fa-regular fa-rectangle-list',
-                'url' => $basePath . '/portal-admin/tramites.php',
-                'permission' => ['mod' => 'tramites', 'perm' => 'view'],
-            ],
-
-        ],
-    ],
-
-    [
-        'area' => 'portal_web',
-        'key' => 'configuracion',
-        'label' => 'Configuración',
-        'icon' => 'fa-solid fa-sliders',
-        'children' => [
-            [
-                'key' => 'accesos_rapidos',
-                'label' => 'Banners y accesos rápidos',
-                'icon' => 'fa-solid fa-images',
-                'url' => $basePath
-                    . '/portal-admin/Sistema_Seguridad/'
-                    . 'Banners_AccesosRapidos.php',
-                'permission' => [
-                    'mod' => 'accesos_rapidos',
-                    'perm' => 'view',
-                ],
-            ],
-            [
-                'key' => 'pagina_inicio',
-                'label' => 'Página de Inicio',
-                'icon' => 'fa-solid fa-house',
-                'url' => $basePath
-                    . '/portal-admin/estructura/'
-                    . 'pagina_inicio.php',
-                'permission' => [
-                    'mod' => 'pagina_inicio',
-                    'perm' => 'view',
-                ],
-            ],
-            [
-                'key' => 'identidad_visual',
-                'label' => 'Identidad visual',
-                'icon' => 'fa-solid fa-palette',
-                'url' => $basePath
-                    . '/portal-admin/Sistema_Seguridad/'
-                    . 'configuracion.php',
-                'permission' => [
-                    'mod' => 'identidad_visual',
-                    'perm' => 'view',
-                ],
-            ],
-            [
-                'key' => 'ambientes',
-                'label' => 'Ambientes',
-                'icon' => 'fa-solid fa-building',
-                'url' => $basePath
-                    . '/portal-admin/ambiente/'
-                    . 'ambiente.php',
-                'permission' => [
-                    'mod' => 'ambientes',
-                    'perm' => 'view',
-                ],
-            ],
-            [
-                'key' => 'gestion_cargos',
-                'label' => 'Cargos',
-                'icon' => 'fa-solid fa-user-tag',
-                'url' => $basePath
-                    . '/portal-admin/Sistema_Seguridad/'
-                    . 'Roles.php',
-                'permission' => [
-                    'mod' => 'gestion_cargos',
-                    'perm' => 'view',
-                ],
-            ],
-            [
-                'key' => 'etiquetas',
-                'label' => 'Etiquetas',
-                'icon' => 'fa-solid fa-tags',
-                'url' => $basePath
-                    . '/portal-admin/gestion_contenido/'
-                    . 'etiquetas.php',
-                'permission' => [
-                    'mod' => 'etiquetas',
-                    'perm' => 'view',
-                ],
-            ],
-            [
-                'key' => 'tipo_tramites',
-                'label' => 'Tipo de trámites',
-                'icon' => 'fa-solid fa-list-check',
-                'url' => $basePath
-                    . '/portal-admin/gestion_operativa/'
-                    . 'tipo_tramites.php',
-                'permission' => [
-                    'mod' => 'tipo_tramites',
-                    'perm' => 'view',
-                ],
-            ],
-            [
-                'key' => 'gestion_usuarios',
-                'label' => 'Usuarios',
-                'icon' => 'fa-solid fa-users',
-                'url' => $basePath
-                    . '/portal-admin/Sistema_Seguridad/'
-                    . 'Usuarios.php',
-                'permission' => [
-                    'mod' => 'gestion_usuarios',
-                    'perm' => 'view',
-                ],
-            ],
-            [
-                'key' => 'gestion_permisos',
-                'label' => 'Asignar permisos',
-                'icon' => 'fa-solid fa-key',
-                'url' => $basePath
-                    . '/portal-admin/Sistema_Seguridad/'
-                    . 'Permisos.php',
-                'permission' => [
-                    'mod' => 'gestion_permisos',
-                    'perm' => 'view',
-                ],
-            ],
-        ],
-    ],
-
-
-
-
-
-
-    /*
+/*
 |--------------------------------------------------------------------------
-| Módulo Colegiatura: Colegiado / Colegiatura
+| Menú administrativo -- reordenado según "Arquitectura del software
+| CPL.docx" (versión final confirmada por el docente)
 |--------------------------------------------------------------------------
 |
-| Reordenado según "Reoordenar Intranet.docx" (pedido del docente): lo que
-| antes era un solo submenú plano ("Gestión de colegiado") se separa en 2
-| ramas — datos/perfil del colegiado (key 'colegiado') vs. el proceso de
-| colegiatura en sí (key 'colegiatura') — cada una con sus propios
-| subgrupos (Administrar / Información del colegiado / Requisitos / etc.),
-| vía la clave 'groups' (en vez de 'children' plano). Los ítems con
-| 'disabled' => true son funcionalidad que pide el documento pero que
-| todavía no tiene página construida (Sanciones, Expediente, Constancias,
-| etc.) — se muestran deshabilitados ("Próximamente") para reflejar la
-| estructura completa que pidió el docente sin enlazar a nada roto.
-| Ubigeo/Aseguradora no aparecen en el documento — se conservan en un
-| grupo aparte ("Otros catálogos") para no perder acceso a ellas.
+| Los 4 módulos de nivel superior (tarjetas de inicio.php) ahora son:
+| Administración / Colegiatura / Eventos / Pagos. Antes "Portal web" ERA
+| el módulo de nivel superior (area 'portal_web', con Dashboard/
+| Contenido/Gestión operativa/Configuración como ítems planos); ahora
+| "Administración" es el módulo, y "Portal web" pasa a ser un ítem con
+| 'groups' DENTRO de él (mismo patrón ya usado en Colegiado/Colegiatura),
+| agrupando exactamente esos mismos 4 bloques. Ver admin_sidebar.php:
+| $adminAreaPorSeccion ahora mapea esas mismas secciones a 'administracion'
+| en vez de 'portal_web'.
+|
+| Reubicaciones que pide el documento (mismos ítems, nuevo lugar):
+| - Aseguradora y Ubigeo: antes en Colegiatura > "Otros catálogos" ahora
+|   en Colegiado > Administrar (currentSection de aseguradora.php/
+|   ubigeo.php actualizado de 'colegiatura' a 'colegiado').
+| - Tipo de Evento: antes en Eventos > "Otros catálogos" (junto con
+|   Regiones), ahora en su propio grupo Eventos > Administrar.
+| - Regiones: antes en Eventos > "Otros catálogos", ahora en
+|   Pagos > Administrar (currentSection de regiones.php actualizado de
+|   'eventos' a 'pagos').
+| - Persona ("Datos generales de personas" en el documento), Concepto de
+|   cobro y Forma de pago: antes sueltos/en otro grupo de Pagos, ahora
+|   los 3 junto con Regiones/Tipo de comprobante/Tipo de documento de
+|   identidad en Pagos > Administrar.
+|
+| Ítems nuevos que pide el documento pero que todavía no tienen la
+| información/campos definitivos (el docente los pasará después): se
+| crean las páginas YA, pero solo como "cascarón" -- sidebar + encabezado,
+| igual que categorias.php, sin tabla/formulario todavía:
+| - Estado civil (Colegiado > Administrar).
+| - Gestionar datos generales del colegio (Portal web > Configuración).
+|
+| "Cliente" no aparece en el documento (tampoco aparecía en la versión
+| anterior) -- se conserva en un grupo aparte dentro de Pagos para no
+| perder acceso a una página que ya existe y funciona.
+|
+| Los ítems con 'disabled' => true siguen siendo funcionalidad que pide
+| el documento pero que aún no tiene página construida -- se muestran
+| deshabilitados ("Próximamente").
 */
+
+$adminMenu = [
+
+    /*
+    |----------------------------------------------------------------
+    | Módulo Administración (antes "Portal web" a secas)
+    |----------------------------------------------------------------
+    */
+
+    [
+        'area' => 'administracion',
+        'key' => 'portal_web',
+        'label' => 'Portal web',
+        'icon' => 'fa-solid fa-globe',
+        'groups' => [
+            [
+                'label' => null,
+                'items' => [
+                    [
+                        'key' => 'dashboard',
+                        'label' => 'Dashboard',
+                        'icon' => 'fa-solid fa-table-cells-large',
+                        'url' => $basePath . '/portal-admin/dashboard.php',
+                        'permission' => ['mod' => 'dashboard', 'perm' => 'view'],
+                    ],
+                ],
+            ],
+            [
+                'label' => 'Contenido',
+                'items' => [
+                    ['key' => 'agenda', 'label' => 'Agenda', 'icon' => 'fa-regular fa-calendar', 'url' => $basePath . '/portal-admin/agenda.php', 'permission' => ['mod' => 'agenda', 'perm' => 'view']],
+                    ['key' => 'bolsa_laboral', 'label' => 'Bolsa laboral', 'icon' => 'fa-solid fa-briefcase', 'url' => $basePath . '/portal-admin/gestion_contenido/bolsa_laboral.php', 'permission' => ['mod' => 'bolsa_laboral', 'perm' => 'view']],
+                    ['key' => 'comisiones', 'label' => 'Comisiones', 'icon' => 'fa-regular fa-rectangle-list', 'url' => $basePath . '/portal-admin/gestion_contenido/comisiones.php', 'permission' => ['mod' => 'comisiones', 'perm' => 'view']],
+                    ['key' => 'documentos', 'label' => 'Documentos institucionales', 'icon' => 'fa-regular fa-folder', 'url' => $basePath . '/portal-admin/gestion_contenido/documentos.php', 'permission' => ['mod' => 'documentos', 'perm' => 'view']],
+                    ['key' => 'multimedia', 'label' => 'Multimedia', 'icon' => 'fa-regular fa-image', 'url' => $basePath . '/portal-admin/gestion_contenido/multimedia.php', 'permission' => ['mod' => 'multimedia', 'perm' => 'view']],
+                    ['key' => 'publicaciones', 'label' => 'Publicaciones', 'icon' => 'fa-regular fa-newspaper', 'url' => $basePath . '/portal-admin/gestion_contenido/publicaciones.php', 'permission' => ['mod' => 'publicaciones', 'perm' => 'view']],
+                ],
+            ],
+            [
+                'label' => 'Gestión operativa',
+                'items' => [
+                    ['key' => 'mesa_partes', 'label' => 'Mesa de partes', 'icon' => 'fa-solid fa-inbox', 'url' => $basePath . '/portal-admin/gestion_operativa/mesa_partes.php', 'permission' => ['mod' => 'mesa_partes', 'perm' => 'view']],
+                    ['key' => 'gestion_tickets', 'label' => 'Tickets', 'icon' => 'fa-solid fa-ticket', 'url' => $basePath . '/portal-admin/gestion_operativa/tickets.php', 'permission' => ['mod' => 'gestion_tickets', 'perm' => 'view']],
+                    ['key' => 'tramites', 'label' => 'Trámites', 'icon' => 'fa-regular fa-rectangle-list', 'url' => $basePath . '/portal-admin/tramites.php', 'permission' => ['mod' => 'tramites', 'perm' => 'view']],
+                ],
+            ],
+            [
+                'label' => 'Configuración',
+                'items' => [
+                    ['key' => 'accesos_rapidos', 'label' => 'Banners y accesos rápidos', 'icon' => 'fa-solid fa-images', 'url' => $basePath . '/portal-admin/Sistema_Seguridad/Banners_AccesosRapidos.php', 'permission' => ['mod' => 'accesos_rapidos', 'perm' => 'view']],
+                    ['key' => 'pagina_inicio', 'label' => 'Página de Inicio', 'icon' => 'fa-solid fa-house', 'url' => $basePath . '/portal-admin/estructura/pagina_inicio.php', 'permission' => ['mod' => 'pagina_inicio', 'perm' => 'view']],
+                    ['key' => 'identidad_visual', 'label' => 'Identidad visual', 'icon' => 'fa-solid fa-palette', 'url' => $basePath . '/portal-admin/Sistema_Seguridad/configuracion.php', 'permission' => ['mod' => 'identidad_visual', 'perm' => 'view']],
+                    ['key' => 'ambientes', 'label' => 'Ambientes', 'icon' => 'fa-solid fa-building', 'url' => $basePath . '/portal-admin/ambiente/ambiente.php', 'permission' => ['mod' => 'ambientes', 'perm' => 'view']],
+                    ['key' => 'gestion_cargos', 'label' => 'Cargos', 'icon' => 'fa-solid fa-user-tag', 'url' => $basePath . '/portal-admin/Sistema_Seguridad/Roles.php', 'permission' => ['mod' => 'gestion_cargos', 'perm' => 'view']],
+                    ['key' => 'etiquetas', 'label' => 'Etiquetas', 'icon' => 'fa-solid fa-tags', 'url' => $basePath . '/portal-admin/gestion_contenido/etiquetas.php', 'permission' => ['mod' => 'etiquetas', 'perm' => 'view']],
+                    ['key' => 'tipo_tramites', 'label' => 'Tipo de trámites', 'icon' => 'fa-solid fa-list-check', 'url' => $basePath . '/portal-admin/gestion_operativa/tipo_tramites.php', 'permission' => ['mod' => 'tipo_tramites', 'perm' => 'view']],
+                    ['key' => 'gestion_usuarios', 'label' => 'Usuarios', 'icon' => 'fa-solid fa-users', 'url' => $basePath . '/portal-admin/Sistema_Seguridad/Usuarios.php', 'permission' => ['mod' => 'gestion_usuarios', 'perm' => 'view']],
+                    ['key' => 'gestion_permisos', 'label' => 'Asignar permisos', 'icon' => 'fa-solid fa-key', 'url' => $basePath . '/portal-admin/Sistema_Seguridad/Permisos.php', 'permission' => ['mod' => 'gestion_permisos', 'perm' => 'view']],
+                    // Nuevo: solo cascarón (sidebar + encabezado) hasta que
+                    // el docente pase los campos definitivos.
+                    ['key' => 'datos_generales_colegio', 'label' => 'Gestionar datos generales del colegio', 'icon' => 'fa-solid fa-landmark', 'url' => $basePath . '/portal-admin/Sistema_Seguridad/datos_generales_colegio.php'],
+                ],
+            ],
+        ],
+    ],
+
+    /*
+    |----------------------------------------------------------------
+    | Módulo Colegiatura: Colegiado / Colegiatura
+    |----------------------------------------------------------------
+    */
 
     [
         'area' => 'colegiatura',
@@ -278,9 +128,14 @@ $adminMenu = [
             [
                 'label' => 'Administrar',
                 'items' => [
+                    ['key' => 'aseguradora', 'label' => 'Aseguradora', 'icon' => 'fa-solid fa-shield-halved', 'url' => $basePath . '/portal-admin/colegiatura/aseguradora.php'],
+                    // Nuevo: solo cascarón hasta que el docente pase los
+                    // campos definitivos.
+                    ['key' => 'estado_civil', 'label' => 'Estado civil', 'icon' => 'fa-solid fa-people-arrows', 'url' => $basePath . '/portal-admin/gestion_colegiado/estado_civil.php'],
                     ['key' => 'grados_academicos', 'label' => 'Tipo de grado académico', 'icon' => 'fa-solid fa-graduation-cap', 'url' => $basePath . '/portal-admin/gestion_colegiado/grados_academicos.php'],
                     ['key' => 'vinculo_familiar', 'label' => 'Tipo de vínculo familiar', 'icon' => 'fa-solid fa-link', 'url' => $basePath . '/portal-admin/gestion_colegiado/vinculo_familiar.php'],
                     ['key' => 'situaciones_laborales', 'label' => 'Tipo de situación laboral', 'icon' => 'fa-solid fa-briefcase', 'url' => $basePath . '/portal-admin/gestion_colegiado/situaciones_laborales.php'],
+                    ['key' => 'ubigeo', 'label' => 'Ubigeo', 'icon' => 'fa-solid fa-location-dot', 'url' => $basePath . '/portal-admin/colegiatura/ubigeo.php'],
                 ],
             ],
             [
@@ -361,37 +216,27 @@ $adminMenu = [
                     ['key' => 'reportes_colegiatura', 'label' => 'Reportes', 'icon' => 'fa-solid fa-chart-column', 'disabled' => true],
                 ],
             ],
-            [
-                'label' => 'Otros catálogos',
-                'items' => [
-                    ['key' => 'ubigeo', 'label' => 'Ubigeo', 'icon' => 'fa-solid fa-location-dot', 'url' => $basePath . '/portal-admin/colegiatura/ubigeo.php'],
-                    ['key' => 'aseguradora', 'label' => 'Aseguradora', 'icon' => 'fa-solid fa-shield-halved', 'url' => $basePath . '/portal-admin/colegiatura/aseguradora.php'],
-                ],
-            ],
         ],
     ],
 
     /*
-|--------------------------------------------------------------------------
-| Módulo Eventos
-|--------------------------------------------------------------------------
-*/
-
-    /*
-    | Reordenado según "Reoordenar Intranet.docx" (pedido del docente,
-    | misma técnica ya usada en Colegiatura: 'groups' en vez de
-    | 'children' plano, para el subgrupo "Eventos"/"Asamblea General").
-    | Ningún ítem del documento tiene página construida todavía — se
-    | marcan 'disabled' => true (badge "Pronto" en el sidebar) en vez de
-    | enlazar a algo roto. Tipo de Evento/Regiones no están en el
-    | documento — se conservan en "Otros catálogos" para no perder acceso.
+    |----------------------------------------------------------------
+    | Módulo Eventos
+    |----------------------------------------------------------------
     */
+
     [
         'area' => 'eventos',
         'key' => 'eventos',
         'label' => 'Eventos',
         'icon' => 'fa-solid fa-calendar-days',
         'groups' => [
+            [
+                'label' => 'Administrar',
+                'items' => [
+                    ['key' => 'tipo_evento', 'label' => 'Tipo de Evento', 'icon' => 'fa-solid fa-list', 'url' => $basePath . '/portal-admin/eventos/tipo_evento.php'],
+                ],
+            ],
             [
                 'label' => 'Eventos',
                 'items' => [
@@ -414,43 +259,32 @@ $adminMenu = [
                     ['key' => 'reportes_estadisticas_eventos', 'label' => 'Reportes y estadísticas', 'icon' => 'fa-solid fa-chart-line', 'disabled' => true],
                 ],
             ],
-            [
-                'label' => 'Otros catálogos',
-                'items' => [
-                    ['key' => 'tipo_evento', 'label' => 'Tipo de Evento', 'icon' => 'fa-solid fa-list', 'url' => $basePath . '/portal-admin/eventos/tipo_evento.php'],
-                    ['key' => 'regiones', 'label' => 'Regiones', 'icon' => 'fa-solid fa-map-location-dot', 'url' => $basePath . '/portal-admin/eventos/regiones.php'],
-                ],
-            ],
         ],
     ],
 
     /*
-|--------------------------------------------------------------------------
-| Módulo Pagos
-|--------------------------------------------------------------------------
-*/
-
-    /*
-    | Reordenado según "Reoordenar Intranet.docx" (mismo criterio ya
-    | usado en Colegiatura/Eventos: 'groups' en vez de 'children' plano).
-    | 3 de los 7 ítems del documento ("Gestionar pagos del colegiado",
-    | "Gestionar medio de pagos", "Gestionar concepto de cobro") ya
-    | tienen página — son, por nombre y propósito, las mismas páginas
-    | "Colegiado"/"Forma de Pago"/"Concepto de Cobro" que ya existían
-    | (todas siguen siendo placeholders "Módulo pendiente de
-    | implementación", igual que Tipo de Evento en Eventos — se enlazan
-    | igual, no se marcan 'disabled'). El resto ("Reportes" x2,
-    | "Contabilidad", "Gestionar pagos de eventos") no tiene página
-    | todavía. Persona/Cliente/Tipo de Comprobante de Pago/Tipo de
-    | Documento de Identidad no están en el documento — se conservan en
-    | "Otros catálogos" para no perder acceso.
+    |----------------------------------------------------------------
+    | Módulo Pagos
+    |----------------------------------------------------------------
     */
+
     [
         'area' => 'pagos',
         'key' => 'pagos',
         'label' => 'Pagos',
         'icon' => 'fa-solid fa-money-check-dollar',
         'groups' => [
+            [
+                'label' => 'Administrar',
+                'items' => [
+                    ['key' => 'persona', 'label' => 'Datos generales de personas', 'icon' => 'fa-solid fa-user', 'url' => $basePath . '/portal-admin/pagos/personas.php'],
+                    ['key' => 'concepto_cobro', 'label' => 'Concepto de cobro', 'icon' => 'fa-solid fa-file-invoice-dollar', 'url' => $basePath . '/portal-admin/pagos/conceptos_cobro.php'],
+                    ['key' => 'forma_pago', 'label' => 'Formas de pago', 'icon' => 'fa-solid fa-credit-card', 'url' => $basePath . '/portal-admin/pagos/formas_pago.php'],
+                    ['key' => 'regiones', 'label' => 'Regiones', 'icon' => 'fa-solid fa-map-location-dot', 'url' => $basePath . '/portal-admin/eventos/regiones.php'],
+                    ['key' => 'tipo_comprobante_pago', 'label' => 'Tipo de Comprobante de Pago', 'icon' => 'fa-solid fa-receipt', 'url' => $basePath . '/portal-admin/pagos/tipos_comprobante.php'],
+                    ['key' => 'tipo_documento_identidad', 'label' => 'Tipo de Documento de Identidad', 'icon' => 'fa-solid fa-id-badge', 'url' => $basePath . '/portal-admin/pagos/tipos_documento_identidad.php'],
+                ],
+            ],
             [
                 'label' => 'Colegiado',
                 'items' => [
@@ -469,30 +303,18 @@ $adminMenu = [
                 'label' => null,
                 'items' => [
                     ['key' => 'contabilidad', 'label' => 'Contabilidad', 'icon' => 'fa-solid fa-calculator', 'disabled' => true],
-                    ['key' => 'forma_pago', 'label' => 'Gestionar medio de pagos', 'icon' => 'fa-solid fa-credit-card', 'url' => $basePath . '/portal-admin/pagos/formas_pago.php'],
-                    ['key' => 'concepto_cobro', 'label' => 'Gestionar concepto de cobro', 'icon' => 'fa-solid fa-file-invoice-dollar', 'url' => $basePath . '/portal-admin/pagos/conceptos_cobro.php'],
                 ],
             ],
             [
+                // "Cliente" no aparece en el documento (tampoco aparecía en
+                // la versión anterior) -- se conserva aparte para no perder
+                // acceso a una página que ya existe y funciona.
                 'label' => 'Otros catálogos',
                 'items' => [
-                    ['key' => 'persona', 'label' => 'Persona', 'icon' => 'fa-solid fa-user', 'url' => $basePath . '/portal-admin/pagos/personas.php'],
                     ['key' => 'cliente', 'label' => 'Cliente', 'icon' => 'fa-solid fa-user-tie', 'url' => $basePath . '/portal-admin/pagos/clientes.php'],
-                    ['key' => 'tipo_comprobante_pago', 'label' => 'Tipo de Comprobante de Pago', 'icon' => 'fa-solid fa-receipt', 'url' => $basePath . '/portal-admin/pagos/tipos_comprobante.php'],
-                    ['key' => 'tipo_documento_identidad', 'label' => 'Tipo de Documento de Identidad', 'icon' => 'fa-solid fa-id-badge', 'url' => $basePath . '/portal-admin/pagos/tipos_documento_identidad.php'],
                 ],
             ],
         ],
     ],
-
-
-
-
-
-
-
-
-
-
 
 ];

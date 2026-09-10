@@ -28,7 +28,11 @@ requireLogin('/login_admin.php');
 $pageTitle = 'Ubigeo';
 $basePath = BASE_PATH;
 
-$currentSection = 'colegiatura';
+// Reubicado de Colegiatura -> Colegiado (Administrar), según
+// "Arquitectura del software CPL.docx" -- currentSection debe coincidir
+// con la clave del ítem padre en admin_menu.php para que el acordeón
+// correcto se abra/resalte en el sidebar.
+$currentSection = 'colegiado';
 $currentSubsection = 'ubigeo';
 
 ?>
@@ -61,7 +65,7 @@ $currentSubsection = 'ubigeo';
 
                     <span class="admin-breadcrumb__separator">&gt;</span>
 
-                    <span>Colegiatura</span>
+                    <span>Colegiado</span>
 
                     <span class="admin-breadcrumb__separator">&gt;</span>
 

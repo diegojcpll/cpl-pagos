@@ -371,6 +371,54 @@ function hasAnyPermission(array $permissions): bool
     return false;
 }
 
+/**
+ * Busca, en un ítem del menú (o en sus hijos/grupos anidados), la primera
+ * url a la que el usuario tenga permiso de acceder.
+ *
+ * Recorre los 2 formatos de submenú que usa admin_menu.php:
+ * - 'children': submenú plano de 1 nivel (Contenido/Gestión operativa/
+ *   Configuración dentro de Portal web).
+ * - 'groups': submenú de "grupo con nombre" -> ítems (Colegiado/
+ *   Colegiatura/Eventos/Pagos), donde cada grupo puede o no tener label.
+ *
+ * Antes esta función solo miraba el nivel superior de $adminMenu y
+ * 'children' de 1 nivel -- cualquier permiso que solo existiera dentro de
+ * un 'groups' (p. ej. "miembros_vitalicios", o ahora "dashboard" al pasar
+ * a vivir dentro de "Portal web") nunca se encontraba, y un usuario cuyo
+ * único permiso cayera ahí veía "Su cuenta no cuenta con permisos..." al
+ * iniciar sesión aunque sí tuviera acceso a algo.
+ */
+function buscarPrimeraUrlAccesible(array $item): ?string
+{
+    if (!empty($item['permission']) && is_array($item['permission'])) {
+        if (!empty($item['permission']['mod']) && !empty($item['permission']['perm']) && hasPermission($item['permission']['mod'], $item['permission']['perm'])) {
+            return $item['url'] ?? null;
+        }
+    }
+
+    if (!empty($item['children']) && is_array($item['children'])) {
+        foreach ($item['children'] as $child) {
+            $url = buscarPrimeraUrlAccesible($child);
+            if ($url !== null) {
+                return $url;
+            }
+        }
+    }
+
+    if (!empty($item['groups']) && is_array($item['groups'])) {
+        foreach ($item['groups'] as $group) {
+            foreach (($group['items'] ?? []) as $groupItem) {
+                $url = buscarPrimeraUrlAccesible($groupItem);
+                if ($url !== null) {
+                    return $url;
+                }
+            }
+        }
+    }
+
+    return null;
+}
+
 function getFirstAccessibleAdminRoute(): ?string
 {
     $permissions = getUserPermissions();
@@ -386,20 +434,9 @@ function getFirstAccessibleAdminRoute(): ?string
     }
 
     foreach ($adminMenu as $item) {
-        if (!empty($item['permission']) && is_array($item['permission'])) {
-            if (!empty($item['permission']['mod']) && !empty($item['permission']['perm']) && hasPermission($item['permission']['mod'], $item['permission']['perm'])) {
-                return $item['url'] ?? BASE_PATH . '/portal-admin/dashboard.php';
-            }
-        }
-
-        if (!empty($item['children']) && is_array($item['children'])) {
-            foreach ($item['children'] as $child) {
-                if (!empty($child['permission']) && is_array($child['permission'])) {
-                    if (!empty($child['permission']['mod']) && !empty($child['permission']['perm']) && hasPermission($child['permission']['mod'], $child['permission']['perm'])) {
-                        return $child['url'] ?? BASE_PATH . '/portal-admin/dashboard.php';
-                    }
-                }
-            }
+        $url = buscarPrimeraUrlAccesible($item);
+        if ($url !== null) {
+            return $url;
         }
     }
 

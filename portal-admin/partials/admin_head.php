@@ -48,6 +48,14 @@ $cssSectionMap = [
     'categorias' =>
     '/assets/css/gestion_colegiado/mantenimientos.css',
 
+    // Nuevos según "Arquitectura del software CPL.docx" -- por ahora solo
+    // cascarón (sidebar + encabezado), sin tabla/formulario todavía.
+    'estado_civil' =>
+    '/assets/css/gestion_colegiado/mantenimientos.css',
+
+    'datos_generales_colegio' =>
+    '/assets/css/gestion_colegiado/mantenimientos.css',
+
     'miembros_vitalicios' =>
     '/assets/css/gestion_colegiado/mantenimientos.css',
 
@@ -260,6 +268,8 @@ $moduleIconMap = [
     'gestion_permisos'          => 'fa-key',
     'gestion_usuarios'          => 'fa-users',
     'categorias'                => 'fa-tags',
+    'estado_civil'              => 'fa-people-arrows',
+    'datos_generales_colegio'   => 'fa-landmark',
     'miembros_vitalicios'       => 'fa-user-clock',
     'datos_generales'           => 'fa-user',
     'familiar'                  => 'fa-people-roof',

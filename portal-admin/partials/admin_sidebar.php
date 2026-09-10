@@ -17,20 +17,23 @@ $currentSubsection = $currentSubsection ?? null;
 */
 
 $adminAreaPorSeccion = [
-    'dashboard' => 'portal_web',
-    'contenido' => 'portal_web',
-    'gestion_operativa' => 'portal_web',
-    'configuracion' => 'portal_web',
-    'sistema' => 'portal_web',
-    'estructura' => 'portal_web',
-    'ambientes' => 'portal_web',
+    // "Portal web" ya no es el módulo de nivel superior -- ahora vive
+    // DENTRO de "Administración" (ver admin_menu.php). Estas mismas
+    // secciones ahora resuelven al área 'administracion'.
+    'dashboard' => 'administracion',
+    'contenido' => 'administracion',
+    'gestion_operativa' => 'administracion',
+    'configuracion' => 'administracion',
+    'sistema' => 'administracion',
+    'estructura' => 'administracion',
+    'ambientes' => 'administracion',
     'colegiatura' => 'colegiatura',
     'colegiado' => 'colegiatura',
     'eventos' => 'eventos',
     'pagos' => 'pagos',
 ];
 
-$currentArea = $adminAreaPorSeccion[$currentSection] ?? 'portal_web';
+$currentArea = $adminAreaPorSeccion[$currentSection] ?? 'administracion';
 
 function adminMenuItemVisible(array $item): bool
 {
@@ -71,7 +74,7 @@ function adminMenuItemVisible(array $item): bool
 
 $visibleAdminMenu = [];
 foreach ($adminMenu as $item) {
-    if (($item['area'] ?? 'portal_web') !== $currentArea) {
+    if (($item['area'] ?? 'administracion') !== $currentArea) {
         continue;
     }
 

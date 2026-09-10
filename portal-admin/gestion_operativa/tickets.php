@@ -61,7 +61,7 @@ if ($resCategorias) {
             <nav class="admin-breadcrumb" aria-label="Ruta de navegación">
                 <a href="<?= e($basePath . '/portal-admin/dashboard.php'); ?>">Dashboard</a>
                 <span class="admin-breadcrumb__separator">&gt;</span>
-                <span>Gestión Operativa</span>
+                <span>Portal web</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span class="admin-breadcrumb__current" aria-current="page">Tickets</span>
             </nav>

@@ -369,7 +369,10 @@ $adminSidebar = __DIR__ . '/partials/admin_sidebar.php';
                 <nav class="admin-breadcrumb" aria-label="Breadcrumb">
                     <a href="<?php echo e($basePath); ?>/portal-admin/dashboard.php">Dashboard</a>
                     <span class="admin-breadcrumb__separator">&gt;</span>
+                    <span>Portal web</span>
+                    <span class="admin-breadcrumb__separator">&gt;</span>
                     <span class="admin-breadcrumb__current">Agenda</span>
+
                 </nav>
 
                 <div class="page__header">

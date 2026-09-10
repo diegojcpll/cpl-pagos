@@ -100,6 +100,10 @@ try {
 
 $pageTitle = 'Dashboard Admin';
 $currentSection = 'dashboard';
+// Dashboard ahora vive dentro del ítem "Portal web" (ver admin_menu.php)
+// en vez de ser un ítem de nivel superior -- sin currentSubsection el
+// acordeón "Portal web" no se abría solo al entrar aquí.
+$currentSubsection = 'dashboard';
 
 $metricas = [
     [

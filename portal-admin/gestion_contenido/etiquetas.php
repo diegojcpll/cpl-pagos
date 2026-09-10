@@ -28,7 +28,7 @@ $canDeleteEtiqueta = hasPermission('etiquetas', 'delete');
                 <nav class="admin-breadcrumb" aria-label="Breadcrumb">
                     <a href="<?php echo BASE_PATH; ?>/portal-admin/dashboard.php">Dashboard</a>
                     <span class="admin-breadcrumb__separator">&gt;</span>
-                    <span>Configuración</span>
+                    <span>Portal web</span>
                     <span class="admin-breadcrumb__separator">&gt;</span>
                     <span class="admin-breadcrumb__current">Etiquetas</span>
                 </nav>
