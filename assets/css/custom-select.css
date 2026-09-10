@@ -21,16 +21,24 @@
 .cs-select__native {
     /* Patrón "sr-only": oculto visualmente, pero sigue en el DOM,
        sigue siendo tabulable/leíble por lectores de pantalla y sigue
-       siendo el <select> real que cada página consulta. */
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
+       siendo el <select> real que cada página consulta.
+
+       !important es necesario aquí: selectores como
+       ".maintenance-form__group select" (dos clases) tienen más
+       especificidad que ".cs-select__native" (una clase) y, al
+       cargarse después en admin_head.php, le ganaban el width:100% —
+       el <select> oculto quedaba position:absolute con ese ancho y
+       desbordaba el modal horizontalmente. Esta clase utilitaria debe
+       ganar siempre, sin importar qué la siga en la cascada. */
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
 }
 
 .cs-select {
