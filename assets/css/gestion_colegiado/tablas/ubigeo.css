@@ -1,0 +1,42 @@
+/* ============================================================
+   Ubigeo (portal-admin/colegiatura/ubigeo.php)
+   ------------------------------------------------------------
+   Anchos y alineación de columnas de ESTA tabla -- extraído de
+   mantenimientos.css porque es contenido exclusivo de esta página
+   (no se reutiliza en ninguna otra). Los componentes compartidos
+   (modal, paginación, switch, status-badge, etc.) siguen viviendo
+   en mantenimientos.css, que esta página sigue cargando también.
+   ============================================================ */
+
+/* Código 10% / Departamento 18% / Provincia 18% / Distrito 18% / Región natural 18% / Acciones 18% */
+.maintenance-data-table--ubigeo th:nth-child(1),
+.maintenance-data-table--ubigeo td:nth-child(1) {
+    width: 10%;
+    text-align: center;
+}
+
+.maintenance-data-table--ubigeo th:nth-child(2),
+.maintenance-data-table--ubigeo td:nth-child(2) {
+    width: 18%;
+}
+
+.maintenance-data-table--ubigeo th:nth-child(3),
+.maintenance-data-table--ubigeo td:nth-child(3) {
+    width: 18%;
+}
+
+.maintenance-data-table--ubigeo th:nth-child(4),
+.maintenance-data-table--ubigeo td:nth-child(4) {
+    width: 18%;
+}
+
+.maintenance-data-table--ubigeo th:nth-child(5),
+.maintenance-data-table--ubigeo td:nth-child(5) {
+    width: 18%;
+}
+
+.maintenance-data-table--ubigeo th:nth-child(6),
+.maintenance-data-table--ubigeo td:nth-child(6) {
+    width: 18%;
+    text-align: center;
+}

@@ -34,7 +34,7 @@ $cssSectionMap = [
     // criterio que categorias.php/tramites.php). tramites.css y
     // tipo_tramites.css quedaron sin ningún otro consumidor (confirmado
     // por grep) y se eliminaron del repositorio.
-    'tipo_tramites'  => '/assets/css/gestion_colegiado/mantenimientos.css',
+    'tipo_tramites'  => ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/tipo_tramites.css'],
 
     // Permisos.php solo usaba gestion_permisos.css (su matriz de roles x
     // permisos, que sigue siendo exclusiva de esta página) — el
@@ -46,7 +46,7 @@ $cssSectionMap = [
 
     //mantenimiento de gestión de colegiado
     'categorias' =>
-    '/assets/css/gestion_colegiado/mantenimientos.css',
+    ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/categorias.css'],
 
     // Nuevos según "Arquitectura del software CPL.docx" -- por ahora solo
     // cascarón (sidebar + encabezado), sin tabla/formulario todavía.
@@ -57,47 +57,47 @@ $cssSectionMap = [
     '/assets/css/gestion_colegiado/mantenimientos.css',
 
     'miembros_vitalicios' =>
-    '/assets/css/gestion_colegiado/mantenimientos.css',
+    ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/miembros_vitalicios.css'],
 
     'estados_habilitacion' =>
-    '/assets/css/gestion_colegiado/mantenimientos.css',
+    ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/estados_habilitacion.css'],
 
     'grados_academicos' =>
-    '/assets/css/gestion_colegiado/mantenimientos.css',
+    ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/grados_academicos.css'],
 
     'situaciones_laborales' =>
-    '/assets/css/gestion_colegiado/mantenimientos.css',
+    ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/situaciones_laborales.css'],
 
     'informacion_laboral' =>
-    '/assets/css/gestion_colegiado/mantenimientos.css',
+    ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/informacion_laboral.css'],
 
     'mantenimientos' =>
     '/assets/css/gestion_colegiado/mantenimientos.css',
 
     'datos_generales' =>
-    '/assets/css/gestion_colegiado/mantenimientos.css',
+    ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/datos_generales.css'],
 
     'familiar' =>
-    '/assets/css/gestion_colegiado/mantenimientos.css',
+    ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/familiar.css'],
 
     'vinculo_familiar' =>
-    '/assets/css/gestion_colegiado/mantenimientos.css',
+    ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/vinculo_familiar.css'],
 
     'nacionalidades' =>
-    '/assets/css/gestion_colegiado/mantenimientos.css',
+    ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/nacionalidades.css'],
 
     'centros_estudio' =>
-    '/assets/css/gestion_colegiado/mantenimientos.css',
+    ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/centros_estudio.css'],
 
     'formaciones_profesionales' =>
-    '/assets/css/gestion_colegiado/mantenimientos.css',
+    ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/formaciones_profesionales.css'],
 
     'requisitos' =>
-    '/assets/css/gestion_colegiado/mantenimientos.css',
+    ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/requisitos.css'],
 
     //mantenimientos de colegiatura, eventos y pagos (mismo patrón de listado)
     'ubigeo' =>
-    '/assets/css/gestion_colegiado/mantenimientos.css',
+    ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/ubigeo.css'],
 
     'aseguradora' =>
     '/assets/css/gestion_colegiado/mantenimientos.css',
@@ -137,14 +137,14 @@ $cssSectionMap = [
     // comisiones.css/comisiones_admin.css quedan solo con lo específico de
     // esta página (icono, funciones dinámicas).
     'comisiones' =>
-    ['/assets/css/comisiones.css', '/assets/css/comisiones_admin.css', '/assets/css/gestion_colegiado/mantenimientos.css'],
+    ['/assets/css/comisiones.css', '/assets/css/comisiones_admin.css', '/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/comisiones.css'],
 
     // Documentos ahora reutiliza el sistema de tabla/paginación/modales
     // "maintenance-*" (mismo pedido del docente: quedarse con categorias.php
     // como plantilla base) — documentos.css queda solo con lo específico
     // de esta página (zona de subida de PDF, chips de categoría, etc.).
     'documentos' =>
-    ['/assets/css/documentos.css', '/assets/css/gestion_colegiado/mantenimientos.css'],
+    ['/assets/css/documentos.css', '/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/documentos.css'],
 
     // Multimedia (biblioteca de solo lectura) también reutiliza el sistema
     // maintenance-* — su CSS/JS vivían enteros dentro del .php; ahora
@@ -159,7 +159,7 @@ $cssSectionMap = [
     // (cselect, modal-overlay); publicaciones_admin.css tiene solo lo
     // específico de esta página (chip de tipo, avatar, barra de selección).
     'publicaciones' =>
-    ['/assets/css/public.css', '/assets/css/publicaciones_admin.css', '/assets/css/gestion_colegiado/mantenimientos.css'],
+    ['/assets/css/public.css', '/assets/css/publicaciones_admin.css', '/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/publicaciones.css'],
 
     // Mesa de Partes también reutiliza el sistema maintenance-* (mismo
     // pedido del docente: quedarse con categorias.php como plantilla base).
@@ -168,7 +168,7 @@ $cssSectionMap = [
     // que sigue vivo: las 3 tarjetas de indicadores de arriba y el visor
     // de PDFs adjuntos.
     'mesa_partes' =>
-    ['/assets/css/mesa_partes_admin.css', '/assets/css/gestion_colegiado/mantenimientos.css'],
+    ['/assets/css/mesa_partes_admin.css', '/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/mesa_partes.css'],
 
     // Tickets también convertido al sistema maintenance-* (mismo pedido del
     // docente: categorias.php como plantilla base, ya extendido a
@@ -206,7 +206,7 @@ $cssSectionMap = [
     // siendo su propia implementación (.ambiente-modal, .ambiente-toast,
     // .chip-estado), sin convertir todavía.
     'ambientes' =>
-    ['/assets/css/usuarios.css', '/assets/css/ambiente.css', '/assets/css/gestion_colegiado/mantenimientos.css'],
+    ['/assets/css/usuarios.css', '/assets/css/ambiente.css', '/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/ambientes.css'],
 
     // Roles.php (Gestión de Cargos) solo agrega mantenimientos.css por
     // .maintenance-header -- el resto de la página (panel de cargos, tabla
@@ -223,7 +223,7 @@ $cssSectionMap = [
     // sigue siendo su propia implementación, no convertida al sistema
     // maintenance-* todavía.
     'etiquetas' =>
-    ['/assets/css/contenido.css', '/assets/css/etiquetas.css', '/assets/css/gestion_colegiado/mantenimientos.css'],
+    ['/assets/css/contenido.css', '/assets/css/etiquetas.css', '/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/etiquetas.css'],
 
     // Usuarios.php se convierte a la arquitectura maintenance-* (mismo
     // patrón que categorias.php: encabezado, filtros, tabla, paginación y
@@ -233,7 +233,7 @@ $cssSectionMap = [
     // esta página conserva sus tarjetas resumen (.usuarios-stats) y su
     // sistema de toasts, que no forman parte del patrón base.
     'gestion_usuarios' =>
-    ['/assets/css/usuarios.css', '/assets/css/gestion_colegiado/mantenimientos.css'],
+    ['/assets/css/usuarios.css', '/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/usuarios.css'],
 ];
 
 $cssFiles = $cssBase;

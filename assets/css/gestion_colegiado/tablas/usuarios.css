@@ -1,0 +1,45 @@
+/* ============================================================
+   Usuarios -- solo columnas de la tabla (portal-admin/Sistema_Seguridad/Usuarios.php)
+   ------------------------------------------------------------
+   Anchos y alineación de columnas de ESTA tabla -- extraído de
+   mantenimientos.css porque es contenido exclusivo de esta página
+   (no se reutiliza en ninguna otra). Los componentes compartidos
+   (modal, paginación, switch, status-badge, etc.) siguen viviendo
+   en mantenimientos.css, que esta página sigue cargando también.
+   ============================================================ */
+
+/* Usuario 34% / DNI-DOC 11% / Rol 15% / Estado 14% / Último acceso 14% / Acciones 12% */
+.maintenance-data-table--usuarios th:nth-child(1),
+.maintenance-data-table--usuarios td:nth-child(1) {
+    width: 34%;
+}
+
+.maintenance-data-table--usuarios th:nth-child(2),
+.maintenance-data-table--usuarios td:nth-child(2) {
+    width: 11%;
+    text-align: center;
+}
+
+.maintenance-data-table--usuarios th:nth-child(3),
+.maintenance-data-table--usuarios td:nth-child(3) {
+    width: 15%;
+    text-align: center;
+}
+
+.maintenance-data-table--usuarios th:nth-child(4),
+.maintenance-data-table--usuarios td:nth-child(4) {
+    width: 14%;
+    text-align: center;
+}
+
+.maintenance-data-table--usuarios th:nth-child(5),
+.maintenance-data-table--usuarios td:nth-child(5) {
+    width: 14%;
+    text-align: center;
+}
+
+.maintenance-data-table--usuarios th:nth-child(6),
+.maintenance-data-table--usuarios td:nth-child(6) {
+    width: 12%;
+    text-align: center;
+}
