@@ -50,11 +50,13 @@ $currentSubsection = 'accesos_rapidos';
                     <span class="admin-breadcrumb__current">Banners y accesos rápidos</span>
                 </nav>
 
-                <div class="flex items-end justify-between mb-10">
-                    <div class="flex flex-col gap-1">
-                        <h1 class="text-[32px] font-bold text-black flex items-center gap-3"><i class="fa-solid <?php echo htmlspecialchars($moduleIcon); ?> text-[0.8em] text-[#C90000]"></i> Banners y accesos rápidos</h1>
-                        <p class="text-body text-gray-500 mt-0.5">Gestiona los espacios publicitarios y accesos rápidos
-                            del portal web.</p>
+                <!-- Encabezado: mismo patrón .maintenance-header que categorias.php
+                     y el resto de páginas unificadas (ver también Permisos.php,
+                     donde se hizo el mismo cambio por el mismo motivo). -->
+                <div class="maintenance-header">
+                    <div class="maintenance-header__content">
+                        <h1><i class="fa-solid <?php echo htmlspecialchars($moduleIcon); ?>" aria-hidden="true"></i> Banners y accesos rápidos</h1>
+                        <p>Gestiona los espacios publicitarios y accesos rápidos del portal web.</p>
                     </div>
                 </div>
 

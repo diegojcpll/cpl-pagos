@@ -162,8 +162,13 @@ $cssSectionMap = [
     'gestion_tickets' =>
     ['/assets/css/tickets_admin.css', '/assets/css/gestion_colegiado/mantenimientos.css'],
 
+    // El encabezado (breadcrumb > título > subtítulo) usaba clases
+    // Tailwind sueltas en vez de .maintenance-header (mismo caso que
+    // gestion_permisos) — se agrega mantenimientos.css solo para eso;
+    // el resto de la página (pestañas, grids, modales) sigue siendo
+    // exclusivo de Banners_AccesosRapidos.css.
     'accesos_rapidos' =>
-    '/assets/css/Banners_AccesosRapidos.css',
+    ['/assets/css/Banners_AccesosRapidos.css', '/assets/css/gestion_colegiado/mantenimientos.css'],
 
     'pagina_inicio' =>
     '/assets/css/pagina_inicio.css',
