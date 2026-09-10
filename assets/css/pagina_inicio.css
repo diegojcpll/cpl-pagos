@@ -4,34 +4,10 @@
    ver AUDITORIA_INTRANET.md
    ========================================================= */
 
-.pi-page-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    margin-bottom: 28px;
-    gap: 16px;
-}
-
-.pi-page-header__title {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 32px;
-    font-weight: 700;
-    color: #111;
-    margin: 0 0 4px;
-}
-
-.pi-page-header__title i {
-    color: #C90000;
-    font-size: 0.8em;
-}
-
-.pi-page-header__subtitle {
-    font-size: 14px;
-    color: #6b7280;
-    margin: 0;
-}
+/* .pi-page-header/.pi-page-header__title/__subtitle se quitaron: el
+   encabezado ahora usa .maintenance-header (mantenimientos.css), igual
+   que el resto de páginas ya unificadas — confirmado por grep que
+   ningún otro archivo referenciaba estas 3 clases. */
 
 .pi-two-column {
     display: grid;

@@ -170,8 +170,12 @@ $cssSectionMap = [
     'accesos_rapidos' =>
     ['/assets/css/Banners_AccesosRapidos.css', '/assets/css/gestion_colegiado/mantenimientos.css'],
 
+    // Mismo caso que gestion_permisos/accesos_rapidos: el encabezado
+    // tenía sus propias clases (.pi-page-header*) con tamaño/espaciado
+    // parecido pero no idéntico a .maintenance-header — se agrega
+    // mantenimientos.css solo para eso.
     'pagina_inicio' =>
-    '/assets/css/pagina_inicio.css',
+    ['/assets/css/pagina_inicio.css', '/assets/css/gestion_colegiado/mantenimientos.css'],
 
     'identidad_visual' =>
     '/assets/css/identidad_visual.css',

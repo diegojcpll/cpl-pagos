@@ -146,30 +146,20 @@ foreach ($selections as $sel) {
                     <span class="admin-breadcrumb__current">Página de inicio</span>
                 </nav>
 
-                <div class="pi-page-header">
-                    <div class="pi-page-header__left">
-                        <h1 class="pi-page-header__title"><i class="fa-solid <?php echo htmlspecialchars($moduleIcon); ?>"></i> Configuración de inicio</h1>
-                        <p class="pi-page-header__subtitle">Personaliza las secciones y el contenido que se muestra en
-                            la página de inicio del portal.</p>
+                <!-- Encabezado: mismo patrón .maintenance-header que categorias.php
+                     y el resto de páginas unificadas (mismo motivo que Permisos.php
+                     y Banners_AccesosRapidos.php). -->
+                <div class="maintenance-header">
+                    <div class="maintenance-header__content">
+                        <h1><i class="fa-solid <?php echo htmlspecialchars($moduleIcon); ?>" aria-hidden="true"></i> Configuración de inicio</h1>
+                        <p>Personaliza las secciones y el contenido que se muestra en la página de inicio del portal.</p>
                     </div>
-                        <?php if ($canEditHome): ?>
-                            <?php renderBotonPrincipal([
-                                'id' => 'btnGuardarHome',
-                                'tag' => 'button',
-                                'type' => 'button',
-                                'onclick' => 'saveHomeConfig()',
-                                'icon' => $basePath . '/assets/img/save_app.svg',
-                                'slot' => 'Guardar',
-                                'bgColor' => '#C90000',
-                                'textColor' => '#FFFFFF',
-                                'borderColor' => '#C90000',
-                                'hoverBgColor' => '#FFFFFF',
-                                'hoverTextColor' => '#C90000',
-                                'iconColor' => '#FFFFFF',
-                                'iconHoverColor' => '#C90000',
-                                'extraClass' => 'h-11 min-h-11 px-4 py-0 rounded-lg text-sm font-semibold shrink-0',
-                            ]); ?>
-                        <?php endif; ?>
+                    <?php if ($canEditHome): ?>
+                        <button type="button" class="maintenance-primary-button" id="btnGuardarHome" onclick="saveHomeConfig()">
+                            <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+                            <span>Guardar</span>
+                        </button>
+                    <?php endif; ?>
                 </div>
 
                 <div class="pi-two-column">
