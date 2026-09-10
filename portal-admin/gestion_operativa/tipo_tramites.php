@@ -228,7 +228,7 @@ $totalInactivos = $totalTipos - $totalActivos;
                 <nav class="admin-breadcrumb">
                     <a href="<?= e($basePath) ?>/portal-admin/dashboard.php">Dashboard</a>
                     <span class="admin-breadcrumb__separator">></span>
-                    <span>Gestión Operativa</span>
+                    <span>Configuración</span>
                     <span class="admin-breadcrumb__separator">></span>
                     <span class="admin-breadcrumb__current">Tipo de trámites</span>
                 </nav>

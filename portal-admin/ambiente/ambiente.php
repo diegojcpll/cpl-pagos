@@ -63,7 +63,7 @@ function e($value): string
                 <nav class="admin-breadcrumb" aria-label="Breadcrumb">
                     <a href="<?php echo e($basePath); ?>/portal-admin/dashboard.php">Dashboard</a>
                     <span class="admin-breadcrumb__separator">&gt;</span>
-                    <span>Sistema</span>
+                    <span>Configuración</span>
                     <span class="admin-breadcrumb__separator">&gt;</span>
                     <span class="admin-breadcrumb__current">Ambientes</span>
                 </nav>

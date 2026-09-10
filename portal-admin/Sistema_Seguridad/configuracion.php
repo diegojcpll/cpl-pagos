@@ -58,7 +58,7 @@ $currentSubsection = 'identidad_visual';
                     <a href="<?php echo BASE_PATH; ?>/portal-admin/dashboard.php">Dashboard</a>
                     <span class="admin-breadcrumb__separator">&gt;</span>
 
-                    <span>Estructura</span>
+                    <span>Configuración</span>
                     <span class="admin-breadcrumb__separator">&gt;</span>
 
                     <span class="admin-breadcrumb__current">Identidad visual</span>

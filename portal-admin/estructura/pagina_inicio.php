@@ -140,7 +140,7 @@ foreach ($selections as $sel) {
                     <a href="<?php echo BASE_PATH; ?>/portal-admin/dashboard.php">Dashboard</a>
                     <span class="admin-breadcrumb__separator">&gt;</span>
 
-                    <span>Estructura</span>
+                    <span>Configuración</span>
                     <span class="admin-breadcrumb__separator">&gt;</span>
 
                     <span class="admin-breadcrumb__current">Página de inicio</span>
