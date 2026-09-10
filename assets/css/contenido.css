@@ -610,56 +610,9 @@
     text-align: center !important;
 }
 
-/* css de etiquetas administrador */
-/* =====================================================
-   ETIQUETAS — agregar al final de contenido.css
-   ===================================================== */
-
-/* ── Dropdown etiquetas ──────────────────────────── */
-.eti-dropdown {
-    display: none;
-    position: absolute;
-    right: 0;
-    top: calc(100% + 4px);
-    background: #fff;
-    border: 1px solid #e5e7eb;
-    border-radius: 12px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, .12);
-    min-width: 170px;
-    z-index: 200;
-    padding: 4px;
-}
-
-.eti-dropdown.open {
-    display: block;
-}
-
-.eti-dd-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 8px 12px;
-    border-radius: 8px;
-    font-size: 13px;
-    color: #374151;
-    cursor: pointer;
-    transition: background .1s;
-    gap: 8px;
-    white-space: nowrap;
-}
-
-.eti-dd-item:hover {
-    background: #f3f4f6;
-}
-
-.eti-dd-item.eti-dd-danger {
-    color: #dc2626;
-}
-
-.eti-dd-item.eti-dd-danger:hover {
-    background: #fee2e2;
-}
-
+/* El menú "···" (.eti-dropdown/.eti-dd-item) de etiquetas.php se reemplazó
+   por row-actions--inline (mismo patrón que categorias.php/ambiente.php);
+   esas reglas ya no las usa nada, ver AUDITORIA_INTRANET.md. */
 
 /* =========================
    BREADCRUMB ADMIN

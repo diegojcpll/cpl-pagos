@@ -659,9 +659,10 @@ document.addEventListener('DOMContentLoaded', async function () {
         cargarTabla();
         initToggles();
     }
-    if (document.getElementById('eti-tbody')) {
-        etiCargarTabla();
-    }
+    // La carga de #eti-tbody (etiquetas.php) vive en su propio
+    // DOMContentLoaded más abajo, junto con el resto de listeners de
+    // filtro/paginación de esa página -- aquí duplicaba el fetch a
+    // api/etiquetas.php en cada carga (2 peticiones "listar" por visita).
 
 }); /* fin DOMContentLoaded */
 /* ===============ACCIONES TOOLBAR QUILL============================== */
@@ -2210,16 +2211,22 @@ if (document.getElementById('reconocimiento-galeria')) {
    etiqueta (eti_id, eti_nombre, eti_estado, eti_configurable, eti_created_at, eti_updated_at)
    eti_configurable = 0 → Sistema (no se puede eliminar)
    eti_configurable = 1 → Usuario (creadas por el admin)
+
+   La tabla usa el mismo motor de filtro/paginación que categorias.js
+   (paginaActualEtiquetas, registrosPorPaginaEtiquetas, etc.) y el mismo
+   patrón row-actions--inline con delegación por data-action, en vez del
+   menú "···" que tenía antes.
    ===================================================== */
 
 const ETI_API = '../../api/etiquetas.php';
 
 /* ── Estado ─────────────────────────────────────── */
 let _etiData = [];      // Array de etiquetas cargadas
-let _etiCurrentPage = 1;
-const _etiPerPage = 10;
 let _etiDelId = null;    // ID pendiente de eliminar
-let _etiBuscar = '';      // Texto de búsqueda activo
+
+let etiquetasFiltradasActuales = [];
+let paginaActualEtiquetas = 1;
+let registrosPorPaginaEtiquetas = 10;
 
 /* ── Escape HTML ────────────────────────────────── */
 function _etiEsc(s) {
@@ -2243,165 +2250,327 @@ function _etiNormalizarTexto(valor) {
 async function etiCargarTabla() {
     const tbody = document.getElementById('eti-tbody');
     if (!tbody) return;
-    tbody.innerHTML = '<tr><td colspan="4" class="px-6 py-10 text-center text-gray-400 text-sm">Cargando...</td></tr>';
+
+    mostrarEstadoCargaEtiquetas();
+
     try {
         const res = await fetch(ETI_API + '?action=listar');
         const json = await res.json();
         if (!json.ok) throw new Error(json.msg);
         _etiData = json.data;
-        etiRenderTabla();
+        etiAplicarFiltros();
     } catch (e) {
-        tbody.innerHTML = `<tr><td colspan="4" class="px-6 py-8 text-center text-red-400 text-sm">Error: ${e.message}</td></tr>`;
+        mostrarEstadoErrorEtiquetas(e.message || 'No se pudieron cargar las etiquetas.');
     }
 }
 
-/* ── Filtrar búsqueda ───────────────────────────── */
+/* ── Aplicar búsqueda y filtro de estado ─────────── */
+function etiAplicarFiltros() {
+    const textoBusqueda = _etiNormalizarTexto(document.getElementById('eti-search')?.value ?? '');
+    const estadoSeleccionado = String(document.getElementById('eti-filtro-estado')?.value ?? '');
+
+    etiquetasFiltradasActuales = _etiData.filter((e) => {
+        const coincideBusqueda = textoBusqueda === '' || _etiNormalizarTexto(e.eti_nombre).includes(textoBusqueda);
+        const coincideEstado = estadoSeleccionado === '' || String(e.eti_estado) === estadoSeleccionado;
+        return coincideBusqueda && coincideEstado;
+    });
+
+    const totalPaginas = etiObtenerTotalPaginas();
+    if (paginaActualEtiquetas > totalPaginas) {
+        paginaActualEtiquetas = Math.max(totalPaginas, 1);
+    }
+
+    etiRenderizarPagina();
+}
+
 function etiFiltrar() {
-    _etiBuscar = _etiNormalizarTexto(document.getElementById('eti-search')?.value || '');
-    etiRenderTabla();
+    paginaActualEtiquetas = 1;
+    etiAplicarFiltros();
+}
+
+function etiLimpiarFiltros() {
+    const buscador = document.getElementById('eti-search');
+    const filtroEstado = document.getElementById('eti-filtro-estado');
+    if (buscador) buscador.value = '';
+    if (filtroEstado) filtroEstado.value = '';
+    paginaActualEtiquetas = 1;
+    etiAplicarFiltros();
+}
+
+/* ── Paginación ───────────────────────────────────── */
+function etiControlarCambioRegistrosPorPagina(evento) {
+    const valor = String(evento?.target?.value ?? 'todos');
+    registrosPorPaginaEtiquetas = valor === 'todos' ? 'todos' : Number(valor);
+
+    ['eti-registros-por-pagina', 'eti-registros-por-pagina-inferior'].forEach((id) => {
+        const select = document.getElementById(id);
+        if (select) select.value = valor;
+    });
+
+    paginaActualEtiquetas = 1;
+    etiRenderizarPagina();
+}
+
+function etiRenderizarPagina() {
+    const totalResultados = etiquetasFiltradasActuales.length;
+    const totalPaginas = etiObtenerTotalPaginas();
+
+    if (paginaActualEtiquetas > totalPaginas) {
+        paginaActualEtiquetas = Math.max(totalPaginas, 1);
+    }
+
+    let registrosPagina = etiquetasFiltradasActuales;
+
+    if (registrosPorPaginaEtiquetas !== 'todos') {
+        const limite = Number(registrosPorPaginaEtiquetas);
+        const inicio = (paginaActualEtiquetas - 1) * limite;
+        registrosPagina = etiquetasFiltradasActuales.slice(inicio, inicio + limite);
+    }
+
+    etiRenderTabla(registrosPagina);
+    etiActualizarContadores(totalResultados, _etiData.length);
+    etiRenderizarPaginacion(totalPaginas);
+}
+
+function etiObtenerTotalPaginas() {
+    if (registrosPorPaginaEtiquetas === 'todos') return 1;
+    const limite = Number(registrosPorPaginaEtiquetas);
+    if (limite <= 0) return 1;
+    return Math.max(1, Math.ceil(etiquetasFiltradasActuales.length / limite));
+}
+
+function etiCambiarPagina(pagina) {
+    const totalPaginas = etiObtenerTotalPaginas();
+    if (pagina < 1 || pagina > totalPaginas || pagina === paginaActualEtiquetas) return;
+    paginaActualEtiquetas = pagina;
+    etiRenderizarPagina();
+    document.querySelector('.maintenance-list-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function etiRenderizarPaginacion(totalPaginas) {
+    const html = etiCrearControlesPaginacion(totalPaginas);
+    ['eti-paginacion-superior', 'eti-paginacion-inferior'].forEach((id) => {
+        const contenedor = document.getElementById(id);
+        if (!contenedor) return;
+        contenedor.innerHTML = html;
+        contenedor.style.display = 'flex';
+    });
+}
+
+function etiCrearControlesPaginacion(totalPaginas) {
+    const paginasDisponibles = Math.max(Number(totalPaginas) || 1, 1);
+    const paginasVisibles = etiObtenerPaginasVisibles(paginasDisponibles);
+
+    const botones = paginasVisibles.map((pagina) => {
+        if (pagina === '...') {
+            return `<span class="maintenance-pagination__ellipsis" aria-hidden="true">...</span>`;
+        }
+        const activa = Number(pagina) === paginaActualEtiquetas;
+        return `
+            <button type="button" class="maintenance-pagination__button ${activa ? 'is-active' : ''}"
+                data-pagination-page="${pagina}" aria-label="Ir a la página ${pagina}" ${activa ? 'aria-current="page"' : ''}>
+                ${pagina}
+            </button>
+        `;
+    }).join('');
+
+    return `
+        <button type="button" class="maintenance-pagination__button" data-pagination-page="${paginaActualEtiquetas - 1}"
+            aria-label="Página anterior" title="Página anterior" ${paginaActualEtiquetas <= 1 ? 'disabled' : ''}>
+            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+        </button>
+        ${botones}
+        <button type="button" class="maintenance-pagination__button" data-pagination-page="${paginaActualEtiquetas + 1}"
+            aria-label="Página siguiente" title="Página siguiente" ${paginaActualEtiquetas >= paginasDisponibles ? 'disabled' : ''}>
+            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        </button>
+    `;
+}
+
+function etiObtenerPaginasVisibles(totalPaginas) {
+    if (totalPaginas <= 5) return Array.from({ length: totalPaginas }, (_, i) => i + 1);
+    if (paginaActualEtiquetas <= 3) return [1, 2, 3, '...', totalPaginas];
+    if (paginaActualEtiquetas >= totalPaginas - 2) return [1, '...', totalPaginas - 2, totalPaginas - 1, totalPaginas];
+    return [1, '...', paginaActualEtiquetas, '...', totalPaginas];
+}
+
+function etiControlarClickPaginacion(evento) {
+    const boton = evento.target.closest('[data-pagination-page]');
+    if (!boton || boton.disabled) return;
+    etiCambiarPagina(Number(boton.dataset.paginationPage));
+}
+
+/* ── Contadores / estados visuales ────────────────── */
+function etiActualizarContadores(cantidadFiltrada, cantidadTotal) {
+    const total = document.getElementById('eti-total');
+    const resumen = document.getElementById('eti-resumen');
+
+    if (total) {
+        total.textContent = cantidadFiltrada === 1
+            ? 'Se encontró 1 etiqueta.'
+            : `Se encontraron ${cantidadFiltrada} etiquetas.`;
+    }
+
+    if (!resumen) return;
+
+    if (cantidadFiltrada === 0) {
+        resumen.textContent = `Mostrando 0 de ${cantidadTotal} registros`;
+        return;
+    }
+
+    if (registrosPorPaginaEtiquetas === 'todos') {
+        resumen.textContent = `Mostrando 1 a ${cantidadFiltrada} de ${cantidadFiltrada} registros`;
+        return;
+    }
+
+    const limite = Number(registrosPorPaginaEtiquetas);
+    const inicio = (paginaActualEtiquetas - 1) * limite + 1;
+    const fin = Math.min(paginaActualEtiquetas * limite, cantidadFiltrada);
+    resumen.textContent = `Mostrando ${inicio} a ${fin} de ${cantidadFiltrada} registros`;
+}
+
+function mostrarEstadoCargaEtiquetas() {
+    const tbody = document.getElementById('eti-tbody');
+    if (tbody) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="4" class="maintenance-table-empty">
+                    <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+                    <span>Cargando etiquetas...</span>
+                </td>
+            </tr>
+        `;
+    }
+    const total = document.getElementById('eti-total');
+    const resumen = document.getElementById('eti-resumen');
+    if (total) total.textContent = 'Consultando etiquetas...';
+    if (resumen) resumen.textContent = 'Cargando registros...';
+}
+
+function mostrarEstadoErrorEtiquetas(mensaje) {
+    const tbody = document.getElementById('eti-tbody');
+    if (tbody) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="4" class="maintenance-table-empty">
+                    <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                    <span>${_etiEsc(mensaje)}</span>
+                </td>
+            </tr>
+        `;
+    }
+    const total = document.getElementById('eti-total');
+    const resumen = document.getElementById('eti-resumen');
+    if (total) total.textContent = 'No se pudieron consultar las etiquetas.';
+    if (resumen) resumen.textContent = 'No hay información disponible.';
 }
 
 /* ── Render tabla ───────────────────────────────── */
-function etiRenderTabla() {
+function etiRenderTabla(registros) {
     const tbody = document.getElementById('eti-tbody');
-    const empty = document.getElementById('eti-empty');
     if (!tbody) return;
 
+    if (registros.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="4" class="maintenance-table-empty">
+                    <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
+                    <span>No se encontraron etiquetas.</span>
+                </td>
+            </tr>
+        `;
+        return;
+    }
+
+    tbody.innerHTML = registros.map(etiCrearFila).join('');
+}
+
+function etiCrearFila(e) {
     const permisos = window.tipoPermisos || {};
     const canEdit = Boolean(permisos.etiCanEdit);
     const canDelete = Boolean(permisos.etiCanDelete);
-    const canCreate = Boolean(permisos.etiCanCreate);
 
-    const btnNueva = document.getElementById('btnNuevaEtiqueta');
-    if (btnNueva) {
-        btnNueva.style.display = canCreate ? '' : 'none';
+    const esSistema = e.eti_configurable == 0;
+    const activo = e.eti_estado == 1;
+    const id = e.eti_id;
+    const nombre = _etiEsc(e.eti_nombre);
+
+    const chipTipo = esSistema
+        ? `<span class="status-badge status-badge--info"><i class="fa-solid fa-lock" aria-hidden="true"></i> Sistema</span>`
+        : `<span class="status-badge status-badge--neutral">Usuario</span>`;
+
+    const chipEstado = activo
+        ? `<span class="status-badge status-badge--active">Activo</span>`
+        : `<span class="status-badge status-badge--inactive">Inactiva</span>`;
+
+    const botones = [];
+
+    if (canEdit && !esSistema) {
+        botones.push(`
+            <button type="button" class="row-actions-button" data-action="editar" data-id="${id}"
+                title="Editar etiqueta" aria-label="Editar ${nombre}">
+                <i class="fa-regular fa-pen-to-square" aria-hidden="true"></i>
+            </button>
+        `);
     }
 
-    const filtradas = _etiData.filter(e =>
-        !_etiBuscar || _etiNormalizarTexto(e.eti_nombre || '').includes(_etiBuscar)
-    );
-
-    if (filtradas.length === 0) {
-        tbody.innerHTML = '';
-        if (empty) empty.classList.remove('hidden');
-        renderEtiPagination(0);
-        return;
+    if (canEdit) {
+        botones.push(`
+            <button type="button" class="row-actions-button ${activo ? 'row-actions-button--deactivate' : 'row-actions-button--activate'}"
+                data-action="cambiar-estado" data-id="${id}"
+                title="${activo ? 'Desactivar' : 'Activar'}" aria-label="${activo ? 'Desactivar' : 'Activar'} ${nombre}">
+                <i class="${activo ? 'fa-solid fa-ban' : 'fa-solid fa-check'}" aria-hidden="true"></i>
+            </button>
+        `);
     }
-    if (empty) empty.classList.add('hidden');
 
-    const start = (_etiCurrentPage - 1) * _etiPerPage;
-    const end = start + _etiPerPage;
-    const pageData = filtradas.slice(start, end);
+    if (canDelete && !esSistema) {
+        botones.push(`
+            <button type="button" class="row-actions-button row-actions-button--danger" data-action="eliminar" data-id="${id}"
+                title="Eliminar etiqueta" aria-label="Eliminar ${nombre}">
+                <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+            </button>
+        `);
+    }
 
-    tbody.innerHTML = pageData.map(e => {
-        const esSistema = e.eti_configurable == 0;
-        const activo = e.eti_estado == 1;
-
-        const chipTipo = esSistema
-            ? `<span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;padding:2px 10px;border-radius:999px;background:#fef3c7;color:#92400e">
-                   <svg xmlns="http://www.w3.org/2000/svg" style="width:10px;height:10px" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                   Sistema
-               </span>`
-            : `<span style="font-size:11px;font-weight:500;padding:2px 10px;border-radius:999px;background:#f0fdf4;color:#166534">Usuario</span>`;
-
-        const chipEstado = activo
-            ? `<span style="display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;padding:3px 10px;border-radius:999px;background:#dcfce7;color:#15803d">
-                   <svg xmlns="http://www.w3.org/2000/svg" style="width:10px;height:10px" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                   Activo
-               </span>`
-            : `<span style="font-size:11px;font-weight:500;padding:3px 10px;border-radius:999px;background:#f3f4f6;color:#6b7280">Inactiva</span>`;
-
-        const tagPreview = `<span style="display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;padding:3px 10px;border-radius:999px;background:#e0f2fe;color:#0369a1">
-            <svg xmlns="http://www.w3.org/2000/svg" style="width:11px;height:11px" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
-            ${_etiEsc(e.eti_nombre)}
-        </span>`;
-
-        const menuItems = [];
-        if (canEdit) {
-            if (esSistema) {
-                menuItems.push(`<div class="eti-dd-item" onclick="etiCambiarEstado(${e.eti_id})">
-                   <span>Cambiar estado</span>
-                   <svg xmlns="http://www.w3.org/2000/svg" style="width:14px;height:14px;color:#9ca3af" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21 3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/></svg>
-               </div>`);
-            } else {
-                menuItems.push(`<div class="eti-dd-item" onclick="etiAbrirModal(${e.eti_id});etiCerrarDropdowns()">
-                   <span>Editar</span>
-                   <svg xmlns="http://www.w3.org/2000/svg" style="width:14px;height:14px;color:#9ca3af" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487z"/></svg>
-               </div>`);
-                menuItems.push(`<div class="eti-dd-item" onclick="etiCambiarEstado(${e.eti_id})">
-                   <span>Cambiar estado</span>
-                   <svg xmlns="http://www.w3.org/2000/svg" style="width:14px;height:14px;color:#9ca3af" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21 3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/></svg>
-               </div>`);
-            }
-        }
-        if (canDelete && !esSistema) {
-            menuItems.push(`<div style="height:1px;background:#f3f4f6;margin:3px 0"></div><div class="eti-dd-item eti-dd-danger" onclick="etiPedirEliminar(${e.eti_id},'${_etiEsc(e.eti_nombre)}')">
-                   <span>Eliminar</span>
-                   <svg xmlns="http://www.w3.org/2000/svg" style="width:14px;height:14px" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-               </div>`);
-        }
-
-        const hasActions = menuItems.length > 0;
-
-        return `
-        <tr style="border-bottom:1px solid #f9fafb;transition:background .1s" onmouseover="this.style.background='#f9fafb'" onmouseout="this.style.background=''">
-            <td style="padding:12px 24px">
-                <div style="display:flex;align-items:center;gap:10px">
-                    ${tagPreview}
-                    ${esSistema ? '<span style="font-size:10px;color:#9ca3af;font-style:italic">· Protegida</span>' : ''}
+    return `
+        <tr>
+            <td>
+                <div class="eti-tag-preview-row">
+                    <span class="eti-tag-preview">
+                        <i class="fa-solid fa-tag" aria-hidden="true"></i>
+                        ${nombre}
+                    </span>
+                    ${esSistema ? '<span class="eti-protegida-label">· Protegida</span>' : ''}
                 </div>
             </td>
-            <td style="padding:12px 24px;text-align:center">${chipTipo}</td>
-            <td style="padding:12px 24px;text-align:center">${chipEstado}</td>
-            <td style="padding:12px 24px">
-                ${hasActions ? `<div style="position:relative;display:inline-block">
-                    <button onclick="etiToggleDropdown(this,${e.eti_id})"
-                        style="width:32px;height:32px;border-radius:50%;background:#f3f4f6;border:none;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;color:#6b7280;letter-spacing:1px;transition:background .12s"
-                        onmouseover="this.style.background='#e5e7eb'" onmouseout="this.style.background='#f3f4f6'">···</button>
-                    <div class="eti-dropdown" id="eti-dd-${e.eti_id}">
-                        ${menuItems.join('')}
-                    </div>
-                </div>` : ''}
+            <td>${chipTipo}</td>
+            <td>${chipEstado}</td>
+            <td class="column-actions">
+                ${botones.length > 0 ? `<div class="row-actions row-actions--inline">${botones.join('')}</div>` : ''}
             </td>
-        </tr>`;
-    }).join('');
-
-    renderEtiPagination(filtradas.length);
+        </tr>
+    `;
 }
 
-function renderEtiPagination(totalItems) {
-    const container = document.getElementById('paginacion-etiquetas');
-    if (!container) return;
+/* ── Delegación de clics de acciones por fila ────── */
+function etiControlarClickDocumento(evento) {
+    const elementoAccion = evento.target.closest('[data-action]');
+    if (!elementoAccion) return;
 
-    const totalPages = Math.ceil(totalItems / _etiPerPage);
+    const accion = elementoAccion.dataset.action;
+    const id = Number(elementoAccion.dataset.id);
 
-    if (totalPages <= 1) {
-        container.innerHTML = '';
-        return;
+    if (accion === 'editar') {
+        etiAbrirModal(id);
+    } else if (accion === 'cambiar-estado') {
+        etiCambiarEstado(id);
+    } else if (accion === 'eliminar') {
+        const eti = _etiData.find((e) => e.eti_id == id);
+        etiPedirEliminar(id, eti?.eti_nombre || '');
     }
-
-    let html = `<div class="flex items-center gap-2 mt-6 justify-end">`;
-
-    // Ant button
-    html += `<button onclick="_etiCurrentPage--; etiRenderTabla()" 
-                class="px-3 py-1.5 rounded-lg border border-gray-200 text-sm font-medium hover:bg-gray-50 transition-colors ${_etiCurrentPage === 1 ? 'opacity-50 cursor-not-allowed pointer-events-none' : 'text-gray-700'}" 
-                ${_etiCurrentPage === 1 ? 'disabled' : ''}>Anterior</button>`;
-
-    for (let i = 1; i <= totalPages; i++) {
-        const isCurrent = (i === _etiCurrentPage);
-        html += `<button onclick="_etiCurrentPage = ${i}; etiRenderTabla()" 
-                    class="w-8 h-8 flex items-center justify-center rounded-lg text-sm font-medium transition-colors 
-                    ${isCurrent ? 'bg-[#c90000] text-white' : 'text-gray-600 hover:bg-gray-100'}">${i}</button>`;
-    }
-
-    // Sig button
-    html += `<button onclick="_etiCurrentPage++; etiRenderTabla()" 
-                class="px-3 py-1.5 rounded-lg border border-gray-200 text-sm font-medium hover:bg-gray-50 transition-colors ${_etiCurrentPage === totalPages ? 'opacity-50 cursor-not-allowed pointer-events-none' : 'text-gray-700'}" 
-                ${_etiCurrentPage === totalPages ? 'disabled' : ''}>Siguiente</button>`;
-
-    html += `</div>`;
-    container.innerHTML = html;
 }
+
 /* ── Modal abrir / cerrar ───────────────────────── */
 function etiAbrirModal(id) {
     const permisos = window.tipoPermisos || {};
@@ -2454,7 +2623,6 @@ function etiAbrirModal(id) {
     modal.classList.add('active');
     document.body.style.overflow = 'hidden';
     setTimeout(() => inp?.focus(), 100);
-    etiCerrarDropdowns();
 }
 
 function etiCerrarModal() {
@@ -2513,7 +2681,6 @@ async function etiCambiarEstado(id) {
         toast('No tienes permisos para cambiar el estado de etiquetas.', false);
         return;
     }
-    etiCerrarDropdowns();
     try {
         const res = await fetch(ETI_API + '?action=cambiar_estado', {
             method: 'POST',
@@ -2541,7 +2708,6 @@ function etiPedirEliminar(id, nombre) {
     if (txt) txt.textContent = `¿Eliminar la etiqueta "${nombre}"?`;
     document.getElementById('eti-modal-del')?.classList.add('active');
     document.body.style.overflow = 'hidden';
-    etiCerrarDropdowns();
 }
 function etiCerrarDel() {
     document.getElementById('eti-modal-del')?.classList.remove('active');
@@ -2550,11 +2716,20 @@ function etiCerrarDel() {
 }
 
 document.addEventListener('DOMContentLoaded', function () {
-    const btnNueva = document.getElementById('btnNuevaEtiqueta');
-    const permisos = window.tipoPermisos || {};
-    if (btnNueva) {
-        btnNueva.style.display = Boolean(permisos.etiCanCreate) ? '' : 'none';
-    }
+    // "Nueva etiqueta" ya no se muestra/oculta por JS -- ahora el propio
+    // PHP solo la imprime cuando $canCreateEtiqueta es true, igual que el
+    // resto de páginas unificadas (categorias.php, ambiente.php).
+    document.getElementById('btnNuevaEtiqueta')?.addEventListener('click', () => etiAbrirModal());
+
+    document.getElementById('eti-search')?.addEventListener('input', etiFiltrar);
+    document.getElementById('eti-filtro-estado')?.addEventListener('change', etiFiltrar);
+    document.getElementById('eti-btn-limpiar')?.addEventListener('click', etiLimpiarFiltros);
+
+    document.getElementById('eti-registros-por-pagina')?.addEventListener('change', etiControlarCambioRegistrosPorPagina);
+    document.getElementById('eti-registros-por-pagina-inferior')?.addEventListener('change', etiControlarCambioRegistrosPorPagina);
+
+    document.addEventListener('click', etiControlarClickDocumento);
+    document.addEventListener('click', etiControlarClickPaginacion);
 
     const btnDelEti = document.getElementById('eti-btn-confirmar-del');
     if (btnDelEti) {
@@ -2580,23 +2755,6 @@ document.addEventListener('DOMContentLoaded', function () {
     // Cargar tabla si existe en la página
     if (document.getElementById('eti-tbody')) {
         etiCargarTabla();
-    }
-});
-
-/* ── Dropdown ───────────────────────────────────── */
-function etiToggleDropdown(btn, id) {
-    const dd = document.getElementById('eti-dd-' + id);
-    if (!dd) return;
-    const isOpen = dd.classList.contains('open');
-    etiCerrarDropdowns();
-    if (!isOpen) dd.classList.add('open');
-}
-function etiCerrarDropdowns() {
-    document.querySelectorAll('.eti-dropdown.open').forEach(d => d.classList.remove('open'));
-}
-document.addEventListener('click', function (e) {
-    if (!e.target.closest('.eti-dropdown') && !e.target.closest('[onclick*="etiToggleDropdown"]')) {
-        etiCerrarDropdowns();
     }
 });
 

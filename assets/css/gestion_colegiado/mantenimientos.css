@@ -1124,6 +1124,30 @@
     font-weight: 600;
 }
 
+/* Etiquetas: Nombre 46% / Tipo 18% / Estado 18% / Acciones 18% */
+.maintenance-data-table--etiquetas th:nth-child(1),
+.maintenance-data-table--etiquetas td:nth-child(1) {
+    width: 46%;
+}
+
+.maintenance-data-table--etiquetas th:nth-child(2),
+.maintenance-data-table--etiquetas td:nth-child(2) {
+    width: 18%;
+    text-align: center;
+}
+
+.maintenance-data-table--etiquetas th:nth-child(3),
+.maintenance-data-table--etiquetas td:nth-child(3) {
+    width: 18%;
+    text-align: center;
+}
+
+.maintenance-data-table--etiquetas th:nth-child(4),
+.maintenance-data-table--etiquetas td:nth-child(4) {
+    width: 18%;
+    text-align: center;
+}
+
 .maintenance-data-table .category-name {
     color: #111827;
 
@@ -1147,6 +1171,14 @@
     font-size: 12px;
     font-weight: 700;
     line-height: 1.2;
+}
+
+/* Espacio para un ícono opcional dentro del badge (ej. "Sistema" en
+   etiquetas.php) -- las variantes sin ícono no lo tienen y no se ven
+   afectadas. */
+.status-badge i {
+    margin-right: 4px;
+    font-size: 0.85em;
 }
 
 .status-badge--active {

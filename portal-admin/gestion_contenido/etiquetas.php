@@ -34,16 +34,19 @@ $canDeleteEtiqueta = hasPermission('etiquetas', 'delete');
                 </nav>
 
                 <!-- Encabezado: mismo patrón .maintenance-header que categorias.php
-                     y el resto de páginas unificadas. Sin botón: "Nueva etiqueta"
-                     vive junto al buscador de la tabla, no aquí (mismo criterio que
-                     ambiente.php antes de moverlo -- ver commit de Roles.php para
-                     el precedente de dejarlo donde ya estaba cuando no es un botón
-                     de alcance general de la página). -->
+                     y el resto de páginas unificadas. -->
                 <div class="maintenance-header">
                     <div class="maintenance-header__content">
                         <h1><i class="fa-solid <?php echo htmlspecialchars($moduleIcon); ?>" aria-hidden="true"></i> Etiquetas predeterminadas</h1>
                         <p>Las etiquetas marcadas como <strong>Sistema</strong> no se pueden eliminar.</p>
                     </div>
+
+                    <?php if ($canCreateEtiqueta): ?>
+                        <button type="button" class="maintenance-primary-button" id="btnNuevaEtiqueta">
+                            <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                            <span>Nueva etiqueta</span>
+                        </button>
+                    <?php endif; ?>
                 </div>
 
                 <!-- Toast -->
@@ -52,83 +55,98 @@ $canDeleteEtiqueta = hasPermission('etiquetas', 'delete');
                     <span id="toast-msg"></span>
                 </div>
 
-                <!-- Tabla etiquetas -->
-                <div class="bg-white rounded-xl border border-gray-200 shadow-sm">
-                    <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-                        <div>
-                            <h3 class="font-semibold text-gray-800 text-sm">Lista de etiquetas</h3>
-                            <p class="text-xs text-gray-400 mt-0.5">Se muestran al crear o editar publicaciones</p>
-                        </div>
-                        <!-- Buscador + Botón Nuevo -->
-                        <div class="flex items-center gap-3">
-
-                            <!-- Buscador -->
-                            <div class="relative eti-search-wrap">
-                                <svg xmlns="http://www.w3.org/2000/svg"
-                                    class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" fill="none"
-                                    viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <circle cx="11" cy="11" r="8" />
-                                    <path stroke-linecap="round" d="M21 21l-4.35-4.35" />
-                                </svg>
-
-                                <input type="text" id="eti-search" oninput="etiFiltrar()"
-                                    placeholder="Buscar etiqueta..." class="eti-search-input" />
-                            </div>
-
-                            <?php if ($canCreateEtiqueta): ?>
-                                <?php renderBotonPrincipal([
-                                    'id' => 'btnNuevaEtiqueta',
-                                    'tag' => 'button',
-                                    'type' => 'button',
-                                    'onclick' => 'etiAbrirModal()',
-                                    'icon' => $basePath . '/assets/img/plus_app.svg',
-                                    'slot' => 'Nueva etiqueta',
-                                    'bgColor' => '#C90000',
-                                    'textColor' => '#F1F1F1',
-                                    'borderColor' => '#C90000',
-                                    'hoverBgColor' => '#FFFFFF',
-                                    'hoverTextColor' => '#C90000',
-                                    'iconColor' => '#F1F1F1',
-                                    'iconHoverColor' => '#C90000',
-                                    'extraClass' => 'rounded-[8px] h-[44px] px-[18px] text-[15px] font-semibold shrink-0',
-                                ]); ?>
-                            <?php endif; ?>
-
-                        </div>
+                <!-- Barra de búsqueda y filtros -->
+                <section class="maintenance-filter-bar" aria-label="Búsqueda y filtros de etiquetas">
+                    <div class="maintenance-search">
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                        <input type="search" id="eti-search" name="eti-search"
+                            placeholder="Buscar etiqueta..." autocomplete="off" aria-label="Buscar etiquetas">
                     </div>
 
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-sm" id="eti-table">
+                    <div class="maintenance-filter">
+                        <label for="eti-filtro-estado">Estado</label>
+                        <select id="eti-filtro-estado" name="eti-filtro-estado" data-cs-select>
+                            <option value="">Todos los estados</option>
+                            <option value="1">Activo</option>
+                            <option value="0">Inactiva</option>
+                        </select>
+                    </div>
+
+                    <button type="button" class="maintenance-secondary-button" id="eti-btn-limpiar">
+                        <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                        <span>Limpiar</span>
+                    </button>
+                </section>
+
+                <!-- Listado de etiquetas -->
+                <section class="maintenance-list-card">
+
+                    <header class="maintenance-list-card__header">
+                        <div>
+                            <h2><i class="fa-solid <?php echo htmlspecialchars($moduleIcon); ?>" aria-hidden="true"></i> Etiquetas registradas</h2>
+                            <p id="eti-total">Consultando etiquetas...</p>
+                        </div>
+
+                        <div class="maintenance-list-controls">
+                            <div class="maintenance-pagination" id="eti-paginacion-superior"
+                                aria-label="Paginación superior de etiquetas"></div>
+
+                            <div class="maintenance-page-size">
+                                <label for="eti-registros-por-pagina">Mostrar</label>
+                                <select id="eti-registros-por-pagina" name="eti-registros-por-pagina" data-cs-select>
+                                    <option value="todos">Todos</option>
+                                    <option value="5">5</option>
+                                    <option value="10" selected>10</option>
+                                    <option value="15">15</option>
+                                </select>
+                                <span class="maintenance-page-size__suffix">por página</span>
+                            </div>
+                        </div>
+                    </header>
+
+                    <div class="maintenance-table-wrapper">
+                        <table class="maintenance-data-table maintenance-data-table--etiquetas" id="eti-table">
                             <thead>
-                                <tr class="border-b border-gray-100 bg-gray-50/50">
-                                    <th class="text-left px-6 py-3 text-gray-500 font-medium text-xs">Nombre</th>
-                                    <th class="text-center px-6 py-3 text-gray-500 font-medium text-xs w-32">Tipo</th>
-                                    <th class="text-center px-6 py-3 text-gray-500 font-medium text-xs w-28">Estado</th>
-                                    <th class="px-6 py-3 w-12"></th>
+                                <tr>
+                                    <th scope="col">Nombre</th>
+                                    <th scope="col">Tipo</th>
+                                    <th scope="col">Estado</th>
+                                    <th scope="col" class="column-actions">Acciones</th>
                                 </tr>
                             </thead>
+
                             <tbody id="eti-tbody">
                                 <tr>
-                                    <td colspan="4" class="px-6 py-10 text-center text-gray-400 text-sm">Cargando...
+                                    <td colspan="4" class="maintenance-table-empty">
+                                        <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+                                        <span>Cargando etiquetas...</span>
                                     </td>
                                 </tr>
                             </tbody>
                         </table>
                     </div>
 
-                    <!-- Sin resultados -->
-                    <div id="eti-empty" class="hidden py-12 text-center text-gray-400">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 mx-auto mb-2 text-gray-200" fill="none"
-                            viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
-                        </svg>
-                        <p class="text-sm font-medium">Sin etiquetas</p>
-                        <p class="text-xs mt-1">Crea la primera con el botón "Nuevo"</p>
-                    </div>
+                    <footer class="maintenance-list-card__footer">
+                        <span id="eti-resumen" class="maintenance-list-summary">Cargando registros...</span>
 
-                    <div id="paginacion-etiquetas"></div>
-                </div>
+                        <div class="maintenance-list-controls maintenance-list-controls--bottom">
+                            <div class="maintenance-page-size">
+                                <label for="eti-registros-por-pagina-inferior">Mostrar</label>
+                                <select id="eti-registros-por-pagina-inferior" name="eti-registros-por-pagina-inferior" data-cs-select>
+                                    <option value="todos">Todos</option>
+                                    <option value="5">5</option>
+                                    <option value="10" selected>10</option>
+                                    <option value="15">15</option>
+                                </select>
+                                <span class="maintenance-page-size__suffix">por página</span>
+                            </div>
+
+                            <div class="maintenance-pagination" id="eti-paginacion-inferior"
+                                aria-label="Paginación inferior de etiquetas"></div>
+                        </div>
+                    </footer>
+
+                </section>
 
 
                 <!-- =====================================================
@@ -303,103 +321,17 @@ $canDeleteEtiqueta = hasPermission('etiquetas', 'delete');
             etiCanDelete: <?php echo json_encode($canDeleteEtiqueta); ?>
         };
 
-        window._renderEtiqueta = function(e) {
-            function escHtml(s) {
-                return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-            }
-
-            const canEdit = window.tipoPermisos?.etiCanEdit;
-            const canDelete = window.tipoPermisos?.etiCanDelete;
-            const esSistema = e.eti_configurable == 0;
-            const activo = e.eti_estado == 1;
-
-            const chipTipo = esSistema ?
-                `<span class="eti-chip eti-chip--sistema">
-                       <svg xmlns="http://www.w3.org/2000/svg" class="eti-chip-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                       Sistema
-                   </span>` :
-                `<span class="eti-chip eti-chip--usuario">Usuario</span>`;
-
-            const chipEstado = activo ?
-                `<span class="eti-chip eti-chip--activo">
-                       <svg xmlns="http://www.w3.org/2000/svg" class="eti-chip-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                       Activo
-                   </span>` :
-                `<span class="eti-chip eti-chip--inactivo">Inactiva</span>`;
-
-            const tagPreview = `<span class="eti-tag-preview">
-                <svg xmlns="http://www.w3.org/2000/svg" class="eti-tag-preview-icon" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
-                ${escHtml(e.eti_nombre)}
-            </span>`;
-
-            const menuItems = [];
-            if (canEdit) {
-                if (esSistema) {
-                    menuItems.push(`
-                        <div class="eti-dd-item" onclick="etiCambiarEstado(${e.eti_id})">
-                            <span>Cambiar estado</span>
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21 3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/></svg>
-                        </div>`);
-                } else {
-                    menuItems.push(`
-                        <div class="eti-dd-item" onclick="etiAbrirModal(${e.eti_id});etiCerrarDropdowns()">
-                            <span>Editar</span>
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487z"/></svg>
-                        </div>
-                        <div class="eti-dd-item" onclick="etiCambiarEstado(${e.eti_id})">
-                            <span>Cambiar estado</span>
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21 3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/></svg>
-                        </div>`);
-                }
-            }
-            if (canDelete && !esSistema) {
-                menuItems.push(`
-                    <div class="eti-dd-separator"></div>
-                    <div class="eti-dd-item eti-dd-danger" onclick="etiPedirEliminar(${e.eti_id},'${escHtml(e.eti_nombre)}')">
-                        <span>Eliminar</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                    </div>`);
-            }
-
-            const hasActions = menuItems.length > 0;
-            return `
-            <tr class="eti-table-row">
-                <td class="eti-td">
-                    <div class="eti-tag-preview-row">
-                        ${tagPreview}
-                        ${esSistema ? '<span class="eti-protegida-label">· Protegida</span>' : ''}
-                    </div>
-                </td>
-                <td class="eti-td eti-td--center">${chipTipo}</td>
-                <td class="eti-td eti-td--center">${chipEstado}</td>
-                <td class="eti-td">
-                    ${hasActions ? `
-                    <div class="eti-actions-wrap">
-                        <button onclick="etiToggleDropdown(this,${e.eti_id})" class="eti-actions-toggle">···</button>
-                        <div class="eti-dropdown" id="eti-dd-${e.eti_id}">
-                            ${menuItems.join('')}
-                        </div>
-                    </div>
-                    ` : ''}
-                </td>
-            </tr>`;
-        };
-
-        // Arrancar solo etiquetas
+        // La carga inicial de la tabla ya la dispara el propio
+        // DOMContentLoaded de contenido.js (ve que exista #eti-tbody y llama
+        // etiCargarTabla()) -- llamarla también aquí duplicaba el fetch a
+        // api/etiquetas.php en cada carga de la página. initToggles() sí
+        // hace falta aquí para pintar bien el switch "Estado activo" del
+        // modal apenas carga el documento.
         if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', function() {
-                etiCargarTabla();
-                initToggles();
-            });
+            document.addEventListener('DOMContentLoaded', initToggles);
         } else {
-            etiCargarTabla();
             initToggles();
         }
-    </script>
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            document.getElementById('btnNuevaEtiqueta')?.classList.add('etq-btn-nueva-44');
-        });
     </script>
 </body>
 
