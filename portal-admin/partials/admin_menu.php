@@ -129,6 +129,14 @@ $adminMenu = [
                 'label' => 'Administrar',
                 'items' => [
                     ['key' => 'aseguradora', 'label' => 'Aseguradora', 'icon' => 'fa-solid fa-shield-halved', 'url' => $basePath . '/portal-admin/colegiatura/aseguradora.php'],
+                    // Nuevo: catálogo de redes sociales (llegó de un
+                    // teammate ubicado en Eventos, pero es un catálogo sin
+                    // relación con ese módulo -- la tabla que realmente lo
+                    // usa es CDL_REDES_SOCIALES, que referencia
+                    // CDL_DATOS_GENERALES, la misma tabla de "Datos del
+                    // colegiado" más abajo. Se ubica junto al resto de
+                    // catálogos de Colegiado > Administrar.
+                    ['key' => 'redes_sociales', 'label' => 'Redes sociales', 'icon' => 'fa-solid fa-share-nodes', 'url' => $basePath . '/portal-admin/gestion_colegiado/redes_sociales.php'],
                     // Nuevo: solo cascarón hasta que el docente pase los
                     // campos definitivos.
                     ['key' => 'estado_civil', 'label' => 'Estado civil', 'icon' => 'fa-solid fa-people-arrows', 'url' => $basePath . '/portal-admin/gestion_colegiado/estado_civil.php'],

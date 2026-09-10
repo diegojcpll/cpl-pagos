@@ -112,6 +112,11 @@ $cssSectionMap = [
     'regiones' =>
     ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/regiones.css'],
 
+    // Tabla propia de 6 columnas (ID/Nombre/Abreviatura/Uso/Estado/Acciones)
+    // -- no coincide con ninguna forma existente.
+    'redes_sociales' =>
+    ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/redes_sociales.css'],
+
     'persona' =>
     '/assets/css/gestion_colegiado/mantenimientos.css',
 
@@ -293,6 +298,7 @@ $moduleIconMap = [
     // Colegiatura / Eventos / Pagos (mismo ícono que ya usa admin_menu.php)
     'ubigeo'                   => 'fa-location-dot',
     'aseguradora'              => 'fa-shield-halved',
+    'redes_sociales'           => 'fa-share-nodes',
     'tipo_evento'              => 'fa-list',
     'regiones'                 => 'fa-map-location-dot',
     'persona'                  => 'fa-user',
