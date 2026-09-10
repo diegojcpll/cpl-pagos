@@ -48,10 +48,10 @@ $cssSectionMap = [
     'categorias' =>
     ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/categorias.css'],
 
-    // Nuevos según "Arquitectura del software CPL.docx" -- por ahora solo
-    // cascarón (sidebar + encabezado), sin tabla/formulario todavía.
+    // También reutiliza el bloque de columnas de categorias.php (misma
+    // forma de 5 columnas: ID/Nombre/Abreviatura/Estado/Acciones).
     'estado_civil' =>
-    '/assets/css/gestion_colegiado/mantenimientos.css',
+    ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/categorias.css'],
 
     'datos_generales_colegio' =>
     '/assets/css/gestion_colegiado/mantenimientos.css',
@@ -99,8 +99,10 @@ $cssSectionMap = [
     'ubigeo' =>
     ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/ubigeo.css'],
 
+    // Reutiliza el mismo bloque de columnas que categorias.php (5
+    // columnas: ID/Nombre/Abreviatura/Estado/Acciones, misma forma exacta).
     'aseguradora' =>
-    '/assets/css/gestion_colegiado/mantenimientos.css',
+    ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/categorias.css'],
 
     'tipo_evento' =>
     '/assets/css/gestion_colegiado/mantenimientos.css',
