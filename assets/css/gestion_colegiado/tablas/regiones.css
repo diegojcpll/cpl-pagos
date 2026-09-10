@@ -1,0 +1,44 @@
+/* ============================================================
+   Regiones (portal-admin/eventos/regiones.php)
+   ------------------------------------------------------------
+   Anchos y alineación de columnas de ESTA tabla -- extraído de
+   mantenimientos.css porque es contenido exclusivo de esta página
+   (no se reutiliza en ninguna otra). Los componentes compartidos
+   (modal, paginación, status-badge, etc.) siguen viviendo en
+   mantenimientos.css, que esta página sigue cargando también.
+
+   REGION_NATURAL no tiene columna de estado (solo id/nombre/
+   abreviatura) -- por eso esta tabla tiene 4 columnas en vez de 5,
+   a diferencia del resto de catálogos del sistema.
+   ============================================================ */
+
+/* ID 10% / Nombre 40% / Abreviatura 26% / Acciones 24% -- "Nombre" es
+   texto libre (puede variar de largo), por eso solo el encabezado va
+   centrado y el dato se deja a la izquierda, igual que el resto de
+   columnas "Nombre" del sistema. */
+.maintenance-data-table--regiones th:nth-child(1),
+.maintenance-data-table--regiones td:nth-child(1) {
+    width: 10%;
+    text-align: center;
+}
+
+.maintenance-data-table--regiones th:nth-child(2) {
+    width: 40%;
+    text-align: center;
+}
+
+.maintenance-data-table--regiones td:nth-child(2) {
+    width: 40%;
+}
+
+.maintenance-data-table--regiones th:nth-child(3),
+.maintenance-data-table--regiones td:nth-child(3) {
+    width: 26%;
+    text-align: center;
+}
+
+.maintenance-data-table--regiones th:nth-child(4),
+.maintenance-data-table--regiones td:nth-child(4) {
+    width: 24%;
+    text-align: center;
+}

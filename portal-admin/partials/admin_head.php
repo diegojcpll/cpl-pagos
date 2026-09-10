@@ -110,7 +110,7 @@ $cssSectionMap = [
     ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/categorias.css'],
 
     'regiones' =>
-    '/assets/css/gestion_colegiado/mantenimientos.css',
+    ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/regiones.css'],
 
     'persona' =>
     '/assets/css/gestion_colegiado/mantenimientos.css',
