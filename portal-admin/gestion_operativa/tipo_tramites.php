@@ -3,13 +3,12 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../../config/basePath.php';
-require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../api/auth.php';
+
+date_default_timezone_set('America/Lima');
 
 requireLogin('/login_admin.php');
 requirePermission('tipo_tramites', 'view');
-
-date_default_timezone_set('America/Lima');
 
 $pageTitle = 'Tipo de Trámites';
 $currentSection = 'configuracion';
@@ -19,451 +18,305 @@ $canCreateTipoTramite = hasPermission('tipo_tramites', 'create');
 $canEditTipoTramite = hasPermission('tipo_tramites', 'edit');
 $canDisableTipoTramite = hasPermission('tipo_tramites', 'disable');
 $canDeleteTipoTramite = hasPermission('tipo_tramites', 'delete');
-$hasAnyTipoTramiteAction = $canEditTipoTramite || $canDisableTipoTramite || $canDeleteTipoTramite;
 
-function e(string $value): string
-{
-    return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+$adminHead = __DIR__ . '/../partials/admin_head.php';
+$adminTopbar = __DIR__ . '/../partials/admin_topbar.php';
+$adminSidebar = __DIR__ . '/../partials/admin_sidebar.php';
+
+if (!is_file($adminHead) || !is_file($adminTopbar) || !is_file($adminSidebar)) {
+    exit('Faltan componentes administrativos.');
 }
 
-function db(): mysqli
-{
-    return getConnection();
-}
-
-function moneyFormat($value): string
-{
-    return 'S/ ' . number_format((float) $value, 2);
-}
-
-$db = db();
-
-$mensaje = $_GET['msg'] ?? '';
-$tipoMensaje = $_GET['type'] ?? '';
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $accion = $_POST['accion'] ?? '';
-
-    try {
-        if ($accion === 'crear' && !$canCreateTipoTramite) {
-            http_response_code(403);
-            die('No tienes permiso para crear tipos de trámite.');
-        }
-
-        if ($accion === 'actualizar' && !$canEditTipoTramite) {
-            http_response_code(403);
-            die('No tienes permiso para editar tipos de trámite.');
-        }
-
-        if ($accion === 'crear' || $accion === 'actualizar') {
-            $titId = (int) ($_POST['tit_id'] ?? 0);
-            $titGrupo = trim((string) ($_POST['tit_grupo'] ?? ''));
-            $titNombre = trim((string) ($_POST['tit_nombre'] ?? ''));
-            $titMonto = (float) ($_POST['tit_monto'] ?? 0);
-            $titActivo = isset($_POST['tit_activo']) ? 1 : 0;
-            $titEstado = isset($_POST['tit_estado']) ? 1 : 0;
-
-            if ($titNombre === '') {
-                throw new RuntimeException('El nombre del trámite es obligatorio.');
-            }
-
-            if ($titMonto < 0) {
-                throw new RuntimeException('El monto no puede ser negativo.');
-            }
-
-            if ($accion === 'crear') {
-                $stmt = $db->prepare("
-                    INSERT INTO tipo_tramite (
-                        tit_grupo,
-                        tit_nombre,
-                        tit_monto,
-                        tit_activo,
-                        tit_estado
-                    )
-                    VALUES (?, ?, ?, ?, ?)
-                ");
-
-                $stmt->bind_param('ssdii', $titGrupo, $titNombre, $titMonto, $titActivo, $titEstado);
-                $stmt->execute();
-                $stmt->close();
-
-                header('Location: ' . $_SERVER['PHP_SELF'] . '?msg=' . urlencode('Tipo de trámite registrado correctamente.') . '&type=success');
-                exit;
-            }
-
-            if ($accion === 'actualizar') {
-                if ($titId <= 0) {
-                    throw new RuntimeException('ID inválido.');
-                }
-
-                $stmt = $db->prepare("
-                    UPDATE tipo_tramite
-                    SET tit_grupo = ?,
-                        tit_nombre = ?,
-                        tit_monto = ?,
-                        tit_activo = ?,
-                        tit_estado = ?
-                    WHERE tit_id = ?
-                ");
-
-                $stmt->bind_param('ssdiii', $titGrupo, $titNombre, $titMonto, $titActivo, $titEstado, $titId);
-                $stmt->execute();
-                $stmt->close();
-
-                header('Location: ' . $_SERVER['PHP_SELF'] . '?msg=' . urlencode('Tipo de trámite actualizado correctamente.') . '&type=success');
-                exit;
-            }
-        }
-
-        if ($accion === 'cambiar_estado') {
-            if (!$canDisableTipoTramite) {
-                http_response_code(403);
-                die('No tienes permiso para cambiar el estado de tipos de trámite.');
-            }
-
-            $titId = (int) ($_POST['tit_id'] ?? 0);
-            $nuevoEstado = (int) ($_POST['nuevo_estado'] ?? 0);
-
-            if ($titId <= 0) {
-                throw new RuntimeException('ID inválido.');
-            }
-
-            $stmt = $db->prepare("
-                UPDATE tipo_tramite
-                SET tit_estado = ?,
-                    tit_activo = ?
-                WHERE tit_id = ?
-            ");
-
-            $stmt->bind_param('iii', $nuevoEstado, $nuevoEstado, $titId);
-            $stmt->execute();
-            $stmt->close();
-
-            $msg = $nuevoEstado === 1
-                ? 'Tipo de trámite activado correctamente.'
-                : 'Tipo de trámite desactivado correctamente.';
-
-            header('Location: ' . $_SERVER['PHP_SELF'] . '?msg=' . urlencode($msg) . '&type=success');
-            exit;
-        }
-
-        if ($accion === 'eliminar') {
-            if (!$canDeleteTipoTramite) {
-                http_response_code(403);
-                die('No tienes permiso para eliminar tipos de trámite.');
-            }
-
-            $titId = (int) ($_POST['tit_id'] ?? 0);
-
-            if ($titId <= 0) {
-                throw new RuntimeException('ID inválido.');
-            }
-
-            try {
-                $stmt = $db->prepare("DELETE FROM tipo_tramite WHERE tit_id = ?");
-                $stmt->bind_param('i', $titId);
-                $stmt->execute();
-                $stmt->close();
-
-                header('Location: ' . $_SERVER['PHP_SELF'] . '?msg=' . urlencode('Tipo de trámite eliminado correctamente.') . '&type=success');
-                exit;
-            } catch (mysqli_sql_exception $e) {
-                $stmt = $db->prepare("
-                    UPDATE tipo_tramite
-                    SET tit_estado = 0,
-                        tit_activo = 0
-                    WHERE tit_id = ?
-                ");
-
-                $stmt->bind_param('i', $titId);
-                $stmt->execute();
-                $stmt->close();
-
-                header('Location: ' . $_SERVER['PHP_SELF'] . '?msg=' . urlencode('El tipo de trámite ya está en uso. Se desactivó correctamente.') . '&type=warning');
-                exit;
-            }
-        }
-    } catch (Throwable $e) {
-        header('Location: ' . $_SERVER['PHP_SELF'] . '?msg=' . urlencode($e->getMessage()) . '&type=error');
-        exit;
+if (!function_exists('e')) {
+    function e(mixed $value): string
+    {
+        return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
     }
 }
-
-$resultado = $db->query("
-    SELECT
-        tit_id,
-        tit_grupo,
-        tit_nombre,
-        tit_monto,
-        tit_activo,
-        tit_estado,
-        tit_fecha_creacion
-    FROM tipo_tramite
-    ORDER BY tit_id DESC
-");
-
-$tipos = $resultado ? $resultado->fetch_all(MYSQLI_ASSOC) : [];
-
-$totalTipos = count($tipos);
-$totalActivos = count(array_filter($tipos, fn($t) => (int) $t['tit_estado'] === 1));
-$totalInactivos = $totalTipos - $totalActivos;
 ?>
+<?php require $adminHead; ?>
 
-<!DOCTYPE html>
-<html lang="es">
+<?php require $adminTopbar; ?>
 
-<?php require_once __DIR__ . '/../partials/admin_head.php'; ?>
+<div class="admin-layout" id="adminLayout">
 
-<body>
+    <?php require $adminSidebar; ?>
 
-    <?php require_once __DIR__ . '/../partials/admin_topbar.php'; ?>
+    <section class="admin-content">
+        <main class="admin-page page">
 
-    <div class="admin-layout" id="adminLayout">
+            <nav class="admin-breadcrumb" aria-label="Ruta de navegación">
+                <a href="<?= e($basePath . '/portal-admin/dashboard.php'); ?>">Dashboard</a>
+                <span class="admin-breadcrumb__separator">&gt;</span>
+                <span>Configuración</span>
+                <span class="admin-breadcrumb__separator">&gt;</span>
+                <span class="admin-breadcrumb__current" aria-current="page">Tipo de trámites</span>
+            </nav>
 
-        <?php require_once __DIR__ . '/../partials/admin_sidebar.php'; ?>
+            <!-- Encabezado: mismo patrón .maintenance-header que categorias.php -->
+            <div class="maintenance-header">
+                <div class="maintenance-header__content">
+                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Tipo de Trámites</h1>
+                    <p>Administra los tipos de trámite disponibles para los usuarios.</p>
+                </div>
 
-        <section class="admin-content">
-            <main class="admin-page tramites-page">
+                <?php if ($canCreateTipoTramite): ?>
+                    <button type="button" class="maintenance-primary-button" id="btnNuevoTipoTramite">
+                        <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                        <span>Nuevo tipo</span>
+                    </button>
+                <?php endif; ?>
+            </div>
 
-                <nav class="admin-breadcrumb">
-                    <a href="<?= e($basePath) ?>/portal-admin/dashboard.php">Dashboard</a>
-                    <span class="admin-breadcrumb__separator">></span>
-                    <span>Configuración</span>
-                    <span class="admin-breadcrumb__separator">></span>
-                    <span class="admin-breadcrumb__current">Tipo de trámites</span>
-                </nav>
+            <!-- Barra de búsqueda y filtros -->
+            <section class="maintenance-filter-bar" aria-label="Búsqueda y filtros de tipos de trámite">
+                <div class="maintenance-search">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    <input type="search" id="buscarTipoTramite" name="buscarTipoTramite" placeholder="Buscar por grupo o nombre del trámite..." autocomplete="off" aria-label="Buscar tipos de trámite">
+                </div>
 
-                <header class="page__header">
+                <div class="maintenance-filter">
+                    <label for="filtrarEstadoTipoTramite">Estado</label>
+                    <select id="filtrarEstadoTipoTramite" name="filtrarEstadoTipoTramite" data-cs-select>
+                        <option value="">Todos los estados</option>
+                        <option value="1">Activo</option>
+                        <option value="0">Inactivo</option>
+                    </select>
+                </div>
+
+                <button type="button" class="maintenance-secondary-button" id="btnLimpiarFiltrosTipoTramite">
+                    <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                    <span>Limpiar</span>
+                </button>
+            </section>
+
+            <!-- Listado de tipos de trámite -->
+            <section class="maintenance-list-card">
+
+                <header class="maintenance-list-card__header">
                     <div>
-                        <h1><i class="fa-solid <?= e($moduleIcon) ?>"></i> Tipo de Trámites</h1>
-                        <p>Administra los tipos de trámite disponibles para los usuarios.</p>
+                        <h2><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Tipos de trámite registrados</h2>
+                        <p id="totalTiposTramite">Consultando tipos de trámite...</p>
+                    </div>
+
+                    <div class="maintenance-list-controls">
+                        <div class="maintenance-pagination" id="paginacionTiposTramiteSuperior" aria-label="Paginación superior de tipos de trámite"></div>
+
+                        <div class="maintenance-page-size">
+                            <label for="registrosPorPaginaTiposTramite">Mostrar</label>
+                            <select id="registrosPorPaginaTiposTramite" name="registrosPorPaginaTiposTramite" data-cs-select>
+                                <option value="todos">Todos</option>
+                                <option value="5">5</option>
+                                <option value="10">10</option>
+                                <option value="15">15</option>
+                            </select>
+                            <span class="maintenance-page-size__suffix">por página</span>
+                        </div>
                     </div>
                 </header>
 
-                <?php if ($mensaje !== ''): ?>
-                    <div class="crud-alert crud-alert--<?= e($tipoMensaje) ?>">
-                        <?= e($mensaje) ?>
+                <div class="maintenance-table-wrapper">
+                    <table class="maintenance-data-table maintenance-data-table--tipo-tramites">
+                        <thead>
+                            <tr>
+                                <th scope="col" class="column-id">ID</th>
+                                <th scope="col">Grupo</th>
+                                <th scope="col">Nombre</th>
+                                <th scope="col">Monto</th>
+                                <th scope="col">Estado</th>
+                                <th scope="col">Fecha creación</th>
+                                <th scope="col" class="column-actions">Acciones</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="tablaTiposTramiteBody">
+                            <tr>
+                                <td colspan="7" class="maintenance-table-empty">
+                                    <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+                                    <span>Cargando tipos de trámite...</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <footer class="maintenance-list-card__footer">
+                    <span id="resumenTiposTramite" class="maintenance-list-summary">Cargando registros...</span>
+
+                    <div class="maintenance-list-controls maintenance-list-controls--bottom">
+                        <div class="maintenance-page-size">
+                            <label for="registrosPorPaginaTiposTramiteInferior">Mostrar</label>
+                            <select id="registrosPorPaginaTiposTramiteInferior" name="registrosPorPaginaTiposTramiteInferior" data-cs-select>
+                                <option value="todos">Todos</option>
+                                <option value="5">5</option>
+                                <option value="10">10</option>
+                                <option value="15">15</option>
+                            </select>
+                            <span class="maintenance-page-size__suffix">por página</span>
+                        </div>
+
+                        <div class="maintenance-pagination" id="paginacionTiposTramiteInferior" aria-label="Paginación inferior de tipos de trámite"></div>
                     </div>
-                <?php endif; ?>
+                </footer>
 
-                <section class="tramites-stats">
-                    <div class="tramite-stat-card" data-estado="Pendiente">
-                        <div class="tramite-stat-card__icon">
-                            <i class="fa-solid fa-folder-open"></i>
-                        </div>
-                        <div class="tramite-stat-card__content">
-                            <strong><?= $totalTipos ?></strong>
-                            <span>Total tipos</span>
-                        </div>
-                    </div>
+            </section>
 
-                    <div class="tramite-stat-card" data-estado="Aprobados">
-                        <div class="tramite-stat-card__icon">
-                            <i class="fa-solid fa-check"></i>
-                        </div>
-                        <div class="tramite-stat-card__content">
-                            <strong><?= $totalActivos ?></strong>
-                            <span>Activos</span>
-                        </div>
-                    </div>
+            <!-- Modal para crear y editar tipos de trámite -->
+            <div class="maintenance-modal" id="modalTipoTramite" role="dialog" aria-modal="true" aria-labelledby="tituloModalTipoTramite" hidden>
+                <div class="maintenance-modal__backdrop" data-close-modal="tipo-tramite"></div>
 
-                    <div class="tramite-stat-card" data-estado="Observados">
-                        <div class="tramite-stat-card__icon">
-                            <i class="fa-solid fa-xmark"></i>
-                        </div>
-                        <div class="tramite-stat-card__content">
-                            <strong><?= $totalInactivos ?></strong>
-                            <span>Inactivos</span>
-                        </div>
-                    </div>
-                </section>
-
-                <section class="admin-panel tramites-filters-panel">
-                    <div class="tramites-filters">
-                        <div class="tramites-search">
-                            <i class="fa-solid fa-magnifying-glass"></i>
-                            <input type="text" id="buscarTipoInput" placeholder="Buscar por grupo o nombre del trámite..." autocomplete="off">
-                        </div>
-
-                        <select id="estadoTipoFilter">
-                            <option value="Todos">Todos los estados</option>
-                            <option value="Activo">Activos</option>
-                            <option value="Inactivo">Inactivos</option>
-                        </select>
-
-                        <button type="button" class="btn btn-secondary-outline" onclick="limpiarFiltros()">
-                            <i class="fa-solid fa-rotate-left"></i>
-                            Limpiar
-                        </button>
-
-                        <?php if ($canCreateTipoTramite): ?>
-                            <button type="button" class="btn btn-primary" onclick="abrirModalCrear()">
-                                <i class="fa-solid fa-plus"></i>
-                                Nuevo tipo
-                            </button>
-                        <?php endif; ?>
-                    </div>
-                </section>
-
-                <section class="admin-panel">
-                    <div class="admin-panel__header">
+                <div class="maintenance-modal__dialog">
+                    <header class="maintenance-modal__header">
                         <div>
-                            <h2>Lista de tipos de trámite</h2>
-                            <p><span id="tiposCount"><?= count($tipos) ?></span> registro(s) encontrado(s)</p>
+                            <h2 id="tituloModalTipoTramite">Nuevo tipo de trámite</h2>
+                            <p id="descripcionModalTipoTramite">Completa los datos del tipo de trámite.</p>
                         </div>
-                    </div>
 
-                    <div class="tramites-table-wrapper">
-                        <table class="tramites-table">
-                            <thead>
-                                <tr>
-                                    <th>ID</th>
-                                    <th>Grupo</th>
-                                    <th>Nombre</th>
-                                    <th>Monto</th>
-                                    <th>Estado</th>
-                                    <th>Fecha creación</th>
-                                    <?php if ($hasAnyTipoTramiteAction): ?>
-                                        <th>Acciones</th>
-                                    <?php endif; ?>
-                                </tr>
-                            </thead>
+                        <button type="button" class="maintenance-modal__close" id="btnCerrarModalTipoTramite" aria-label="Cerrar formulario" title="Cerrar">
+                            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                        </button>
+                    </header>
 
-                            <tbody id="tipoTramitesBody">
-                                <?php foreach ($tipos as $tipo): ?>
-                                    <?php
-                                    $id = (int) $tipo['tit_id'];
-                                    $grupo = (string) ($tipo['tit_grupo'] ?? '');
-                                    $nombre = (string) ($tipo['tit_nombre'] ?? '');
-                                    $monto = (float) ($tipo['tit_monto'] ?? 0);
-                                    $estado = (int) ($tipo['tit_estado'] ?? 0);
-                                    $fechaCreacion = (string) ($tipo['tit_fecha_creacion'] ?? '');
-                                    $estadoTexto = $estado === 1 ? 'Activo' : 'Inactivo';
-                                    $searchText = mb_strtolower($id . ' ' . $grupo . ' ' . $nombre . ' ' . $estadoTexto);
-                                    ?>
+                    <form id="formTipoTramite" class="maintenance-form" novalidate>
+                        <input type="hidden" id="modoFormularioTipoTramite" name="modo" value="crear">
+                        <input type="hidden" id="tipoTramiteId" name="tit_id" value="">
 
-                                    <tr class="tipo-row" data-search="<?= e($searchText) ?>" data-estado="<?= e($estadoTexto) ?>">
-                                        <td><?= $id ?></td>
-                                        <td><?= e($grupo !== '' ? $grupo : '-') ?></td>
-                                        <td><strong><?= e($nombre) ?></strong></td>
-                                        <td><?= e(moneyFormat($monto)) ?></td>
-                                        <td>
-                                            <span class="tramite-chip <?= $estado === 1 ? 'tramite-chip--aprobado' : 'tramite-chip--rechazado' ?>">
-                                                <?= e($estadoTexto) ?>
-                                            </span>
-                                        </td>
-                                        <td><?= $fechaCreacion ? e(date('d/m/Y H:i', strtotime($fechaCreacion))) : '-' ?></td>
-                                        <?php if ($hasAnyTipoTramiteAction): ?>
-                                            <td>
-                                                <div class="tramites-actions">
-                                                    <?php if ($canEditTipoTramite): ?>
-                                                        <button type="button" class="table-action" title="Editar"
-                                                            onclick='abrirModalEditar(<?= json_encode($tipo, JSON_UNESCAPED_UNICODE | JSON_HEX_APOS | JSON_HEX_QUOT) ?>)'>
-                                                            <i class="fa-regular fa-pen-to-square"></i>
-                                                        </button>
-                                                    <?php endif; ?>
+                        <div class="maintenance-modal__body">
+                            <div id="mensajeFormularioTipoTramite" class="maintenance-form-message" role="alert" aria-live="assertive" hidden></div>
 
-                                                    <?php if ($canDisableTipoTramite): ?>
-                                                        <form method="POST" class="inline-form">
-                                                            <input type="hidden" name="accion" value="cambiar_estado">
-                                                            <input type="hidden" name="tit_id" value="<?= $id ?>">
-                                                            <input type="hidden" name="nuevo_estado" value="<?= $estado === 1 ? 0 : 1 ?>">
-                                                            <button type="submit" class="table-action" title="<?= $estado === 1 ? 'Desactivar' : 'Activar' ?>">
-                                                                <i class="fa-solid <?= $estado === 1 ? 'fa-ban' : 'fa-check' ?>"></i>
-                                                            </button>
-                                                        </form>
-                                                    <?php endif; ?>
+                            <div class="maintenance-form__group">
+                                <label for="tipoTramiteNombre">
+                                    Nombre del trámite
+                                    <span class="maintenance-form__required" aria-hidden="true">*</span>
+                                </label>
+                                <input type="text" id="tipoTramiteNombre" name="tit_nombre" maxlength="255" placeholder="Ejemplo: Certificado de habilidad" autocomplete="off" required>
+                                <small class="maintenance-form__error" id="errorTipoTramiteNombre" aria-live="polite"></small>
+                            </div>
 
-                                                    <?php if ($canDeleteTipoTramite): ?>
-                                                        <form method="POST" class="inline-form" onsubmit="return confirm('¿Deseas eliminar este tipo de trámite?');">
-                                                            <input type="hidden" name="accion" value="eliminar">
-                                                            <input type="hidden" name="tit_id" value="<?= $id ?>">
-                                                            <button type="submit" class="table-action table-action--danger" title="Eliminar">
-                                                                <i class="fa-regular fa-trash-can"></i>
-                                                            </button>
-                                                        </form>
-                                                    <?php endif; ?>
-                                                </div>
-                                            </td>
-                                        <?php endif; ?>
-                                    </tr>
-                                <?php endforeach; ?>
+                            <div class="maintenance-form__grid">
+                                <div class="maintenance-form__group">
+                                    <label for="tipoTramiteGrupo">Grupo</label>
+                                    <input type="text" id="tipoTramiteGrupo" name="tit_grupo" maxlength="50" placeholder="Ejemplo: tramites" autocomplete="off">
+                                    <small class="maintenance-form__error" id="errorTipoTramiteGrupo" aria-live="polite"></small>
+                                </div>
 
-                                <?php if (empty($tipos)): ?>
-                                    <tr>
-                                        <td colspan="<?= $hasAnyTipoTramiteAction ? 7 : 6 ?>" class="tramites-empty">
-                                            No hay tipos de trámite registrados.
-                                        </td>
-                                    </tr>
-                                <?php endif; ?>
-                            </tbody>
-                        </table>
-                    </div>
-                </section>
+                                <div class="maintenance-form__group">
+                                    <label for="tipoTramiteMonto">Monto (S/)</label>
+                                    <input type="number" id="tipoTramiteMonto" name="tit_monto" min="0" step="0.01" value="0.00">
+                                    <small class="maintenance-form__error" id="errorTipoTramiteMonto" aria-live="polite"></small>
+                                </div>
+                            </div>
+                        </div>
 
-            </main>
-        </section>
-    </div>
-
-    <div class="modal-backdrop" id="tipoTramiteModal" hidden>
-        <div class="modal modal--compact">
-            <form method="POST" id="tipoTramiteForm">
-                <input type="hidden" name="accion" id="formAccion" value="crear">
-                <input type="hidden" name="tit_id" id="titId">
-
-                <div class="modal__header">
-                    <div>
-                        <h2 id="modalTitulo">Nuevo tipo de trámite</h2>
-                        <p>Define los datos principales del tipo de trámite.</p>
-                    </div>
-
-                    <button type="button" class="modal__close" onclick="cerrarModal()">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
+                        <footer class="maintenance-modal__footer">
+                            <button type="button" class="maintenance-secondary-button" id="btnCancelarTipoTramite">Cancelar</button>
+                            <button type="submit" class="maintenance-primary-button" id="btnGuardarTipoTramite">
+                                <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+                                <span id="textoBtnGuardarTipoTramite">Guardar tipo de trámite</span>
+                            </button>
+                        </footer>
+                    </form>
                 </div>
+            </div>
 
-                <div class="modal__body">
-                    <div class="form-grid">
-                        <div class="form-field">
-                            <label for="titGrupo">Grupo</label>
-                            <input type="text" name="tit_grupo" id="titGrupo" maxlength="50" placeholder="Ej: tramites">
+            <!-- Modal de confirmación para cambiar estado -->
+            <div class="maintenance-modal" id="modalEstadoTipoTramite" role="dialog" aria-modal="true" aria-labelledby="tituloModalEstadoTipoTramite" aria-describedby="descripcionModalEstadoTipoTramite" hidden>
+                <div class="maintenance-modal__backdrop" data-close-modal="estado-tipo-tramite"></div>
+
+                <div class="maintenance-modal__dialog maintenance-modal__dialog--confirmation">
+                    <header class="maintenance-modal__header">
+                        <div>
+                            <h2 id="tituloModalEstadoTipoTramite">Cambiar estado</h2>
+                            <p>Confirma la operación seleccionada.</p>
                         </div>
 
-                        <div class="form-field">
-                            <label for="titNombre">Nombre del trámite *</label>
-                            <input type="text" name="tit_nombre" id="titNombre" maxlength="255" required>
+                        <button type="button" class="maintenance-modal__close" id="btnCerrarModalEstadoTipoTramite" aria-label="Cerrar confirmación" title="Cerrar">
+                            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                        </button>
+                    </header>
+
+                    <div class="maintenance-modal__body">
+                        <div class="maintenance-confirmation-icon" id="iconoModalEstadoTipoTramite" aria-hidden="true">
+                            <i class="fa-solid fa-circle-exclamation"></i>
                         </div>
 
-                        <div class="form-field">
-                            <label for="titMonto">Monto</label>
-                            <input type="number" name="tit_monto" id="titMonto" min="0" step="0.01" value="0.00">
+                        <div class="maintenance-confirmation-content">
+                            <p class="maintenance-confirmation-message" id="descripcionModalEstadoTipoTramite">¿Deseas cambiar el estado de este tipo de trámite?</p>
+                            <p class="maintenance-confirmation-help" id="ayudaModalEstadoTipoTramite">El tipo de trámite conservará sus relaciones existentes.</p>
                         </div>
 
-                        <div class="form-field check-field">
-                            <label>
-                                <input type="checkbox" name="tit_activo" id="titActivo" checked>
-                                Disponible para usuarios
-                            </label>
+                        <input type="hidden" id="tipoTramiteEstadoId" value="">
+                        <input type="hidden" id="tipoTramiteNuevoEstado" value="">
 
-                            <label>
-                                <input type="checkbox" name="tit_estado" id="titEstado" checked>
-                                Estado activo
-                            </label>
-                        </div>
+                        <div class="maintenance-form-message" id="mensajeEstadoTipoTramite" role="alert" aria-live="assertive" hidden></div>
                     </div>
-                </div>
 
-                <div class="modal__footer">
-                    <button type="button" class="btn btn-secondary-outline" onclick="cerrarModal()">Cancelar</button>
-                    <button type="submit" class="btn btn-primary" id="submitBtn">Guardar</button>
+                    <footer class="maintenance-modal__footer">
+                        <button type="button" class="maintenance-secondary-button" id="btnCancelarEstadoTipoTramite">Cancelar</button>
+                        <button type="button" class="maintenance-primary-button" id="btnConfirmarEstadoTipoTramite">
+                            <i class="fa-solid fa-power-off" aria-hidden="true"></i>
+                            <span id="textoBtnConfirmarEstadoTipoTramite">Confirmar</span>
+                        </button>
+                    </footer>
                 </div>
-            </form>
-        </div>
-    </div>
+            </div>
 
-    <script src="<?= e($basePath) ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
-    <script src="<?= e($basePath) ?>/assets/js/tipo_tramites.js?v=<?= assetVersion($projectRoot . '/assets/js/tipo_tramites.js') ?>"></script>
+            <!-- Modal de confirmación para eliminar tipo de trámite -->
+            <div class="maintenance-modal" id="modalEliminarTipoTramite" role="dialog" aria-modal="true" aria-labelledby="tituloModalEliminarTipoTramite" aria-describedby="descripcionModalEliminarTipoTramite" hidden>
+                <div class="maintenance-modal__backdrop" data-close-modal="eliminar-tipo-tramite"></div>
+
+                <div class="maintenance-modal__dialog maintenance-modal__dialog--confirmation">
+                    <header class="maintenance-modal__header">
+                        <div>
+                            <h2 id="tituloModalEliminarTipoTramite">Eliminar tipo de trámite</h2>
+                            <p>Confirma la eliminación permanente.</p>
+                        </div>
+
+                        <button type="button" class="maintenance-modal__close" id="btnCerrarModalEliminarTipoTramite" aria-label="Cerrar confirmación" title="Cerrar">
+                            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                        </button>
+                    </header>
+
+                    <div class="maintenance-modal__body">
+                        <div class="maintenance-confirmation-icon maintenance-confirmation-icon--delete" aria-hidden="true">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </div>
+
+                        <div class="maintenance-confirmation-content">
+                            <p class="maintenance-confirmation-message" id="descripcionModalEliminarTipoTramite">¿Deseas eliminar permanentemente este tipo de trámite?</p>
+                            <p class="maintenance-confirmation-help">La operación solo se realizará si el tipo de trámite no tiene trámites registrados. Esta acción no se puede deshacer.</p>
+                        </div>
+
+                        <input type="hidden" id="tipoTramiteEliminarId" value="">
+
+                        <div class="maintenance-form-message" id="mensajeEliminarTipoTramite" role="alert" aria-live="assertive" hidden></div>
+                    </div>
+
+                    <footer class="maintenance-modal__footer">
+                        <button type="button" class="maintenance-secondary-button" id="btnCancelarEliminarTipoTramite">Cancelar</button>
+                        <button type="button" class="maintenance-primary-button maintenance-primary-button--delete" id="btnConfirmarEliminarTipoTramite">
+                            <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                            <span id="textoBtnConfirmarEliminarTipoTramite">Eliminar</span>
+                        </button>
+                    </footer>
+                </div>
+            </div>
+
+        </main>
+    </section>
+</div>
+
+<script>
+    window.basePath = <?= json_encode($basePath, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
+    window.tipoTramitesPermissions = {
+        canCreate: <?= json_encode($canCreateTipoTramite); ?>,
+        canEdit: <?= json_encode($canEditTipoTramite); ?>,
+        canDisable: <?= json_encode($canDisableTipoTramite); ?>,
+        canDelete: <?= json_encode($canDeleteTipoTramite); ?>
+    };
+</script>
+<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/tipo_tramites.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/tipo_tramites.js'); ?>"></script>
 
 </body>
-
 </html>

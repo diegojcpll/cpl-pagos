@@ -29,7 +29,12 @@ $cssSectionMap = [
     // .tramite-chip/.modal-backdrop/etc. con la arquitectura original).
     'tramites'       => ['/assets/css/tramites_admin.css', '/assets/css/gestion_colegiado/mantenimientos.css'],
     'importante'     => '/assets/css/importante.css',
-    'tipo_tramites'  => ['/assets/css/tramites.css', '/assets/css/tipo_tramites.css'],
+
+    // tipo_tramites.php se convirtió por completo a maintenance-* (mismo
+    // criterio que categorias.php/tramites.php). tramites.css y
+    // tipo_tramites.css quedaron sin ningún otro consumidor (confirmado
+    // por grep) y se eliminaron del repositorio.
+    'tipo_tramites'  => '/assets/css/gestion_colegiado/mantenimientos.css',
 
     // Permisos.php solo usaba gestion_permisos.css (su matriz de roles x
     // permisos, que sigue siendo exclusiva de esta página) — el
