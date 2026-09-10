@@ -298,7 +298,16 @@ $adminMenu = [
                 'label' => null,
                 'items' => [
                     ['key' => 'sanciones', 'label' => 'Sanciones', 'icon' => 'fa-solid fa-gavel', 'disabled' => true],
-                    ['key' => 'miembros_vitalicios', 'label' => 'Miembros vitalicios', 'icon' => 'fa-solid fa-user-clock', 'disabled' => true],
+                    [
+                        'key' => 'miembros_vitalicios',
+                        'label' => 'Miembros vitalicios',
+                        'icon' => 'fa-solid fa-user-clock',
+                        'url' => $basePath . '/portal-admin/gestion_colegiado/miembros_vitalicios.php',
+                        'permission' => [
+                            'mod' => 'miembros_vitalicios',
+                            'perm' => 'view',
+                        ],
+                    ],
                     ['key' => 'reportes_colegiado', 'label' => 'Reportes', 'icon' => 'fa-solid fa-chart-column', 'disabled' => true],
                 ],
             ],

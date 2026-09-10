@@ -1,0 +1,933 @@
+'use strict';
+
+/*
+|--------------------------------------------------------------------------
+| Estado local
+|--------------------------------------------------------------------------
+| Mismo motor de filtro/paginación que categorias.js. El "Estado" de cada
+| colegiado es su categoría real (Ordinario/Transitorio/Honorario/
+| Vitalicio) -- las opciones del filtro y del <select> del modal "Editar"
+| se arman dinámicamente a partir de las categorías que trae la API, para
+| no duplicar ese catálogo aquí.
+*/
+
+let colegiados = [];
+let categoriasDisponibles = []; // [{id, nombre}], deducidas de colegiados[]
+
+let colegiadosFiltradosActuales = [];
+let paginaActualColegiados = 1;
+let registrosPorPaginaColegiados = 10;
+
+const API_MIEMBROS_VITALICIOS = `${window.basePath}/api/gestion_colegiado/miembros_vitalicios.php`;
+
+/*
+|--------------------------------------------------------------------------
+| Elementos de la interfaz
+|--------------------------------------------------------------------------
+*/
+
+const tablaColegiadosBody = document.getElementById('tablaColegiadosBody');
+const totalColegiados = document.getElementById('totalColegiados');
+const resumenColegiados = document.getElementById('resumenColegiados');
+
+const buscarColegiadoInput = document.getElementById('buscarColegiado');
+const filtrarEstadoColegiadoSelect = document.getElementById('filtrarEstadoColegiado');
+const btnLimpiarFiltrosColegiado = document.getElementById('btnLimpiarFiltrosColegiado');
+const btnExportarColegiados = document.getElementById('btnExportarColegiados');
+
+const registrosPorPaginaColegiadosSelect = document.getElementById('registrosPorPaginaColegiados');
+const registrosPorPaginaColegiadosInferiorSelect = document.getElementById('registrosPorPaginaColegiadosInferior');
+
+const paginacionColegiadosSuperior = document.getElementById('paginacionColegiadosSuperior');
+const paginacionColegiadosInferior = document.getElementById('paginacionColegiadosInferior');
+
+/*
+|--------------------------------------------------------------------------
+| Elementos del modal "Ver"
+|--------------------------------------------------------------------------
+*/
+
+const modalVerColegiado = document.getElementById('modalVerColegiado');
+const tituloModalVerColegiado = document.getElementById('tituloModalVerColegiado');
+const verColegiadoContenido = document.getElementById('verColegiadoContenido');
+const btnCerrarModalVerColegiado = document.getElementById('btnCerrarModalVerColegiado');
+const btnCerrarVerColegiado2 = document.getElementById('btnCerrarVerColegiado2');
+
+let elementoConFocoAntesDelModalVer = null;
+
+/*
+|--------------------------------------------------------------------------
+| Elementos del modal "Editar"
+|--------------------------------------------------------------------------
+*/
+
+const modalEditarColegiado = document.getElementById('modalEditarColegiado');
+const formEditarColegiado = document.getElementById('formEditarColegiado');
+const editarColegiadoId = document.getElementById('editarColegiadoId');
+const editarColegiadoNombreDni = document.getElementById('editarColegiadoNombreDni');
+const editarColegiadoEstado = document.getElementById('editarColegiadoEstado');
+const errorEditarColegiadoEstado = document.getElementById('errorEditarColegiadoEstado');
+const editarColegiadoFechaNacimiento = document.getElementById('editarColegiadoFechaNacimiento');
+const ayudaEdadColegiado = document.getElementById('ayudaEdadColegiado');
+const errorEditarColegiadoFechaNacimiento = document.getElementById('errorEditarColegiadoFechaNacimiento');
+const bloqueRequisitosVitalicio = document.getElementById('bloqueRequisitosVitalicio');
+const listaRequisitosVitalicio = document.getElementById('listaRequisitosVitalicio');
+const editarColegiadoResolucion = document.getElementById('editarColegiadoResolucion');
+const errorEditarColegiadoResolucion = document.getElementById('errorEditarColegiadoResolucion');
+const editarColegiadoFechaVitalicio = document.getElementById('editarColegiadoFechaVitalicio');
+const btnCerrarModalEditarColegiado = document.getElementById('btnCerrarModalEditarColegiado');
+const btnCancelarEditarColegiado = document.getElementById('btnCancelarEditarColegiado');
+const btnGuardarEditarColegiado = document.getElementById('btnGuardarEditarColegiado');
+const textoBtnGuardarColegiado = document.getElementById('textoBtnGuardarColegiado');
+const mensajeFormularioColegiado = document.getElementById('mensajeFormularioColegiado');
+
+let elementoConFocoAntesDelModalEditar = null;
+
+/*
+|--------------------------------------------------------------------------
+| Inicialización
+|--------------------------------------------------------------------------
+*/
+
+iniciarMiembrosVitalicios();
+
+async function iniciarMiembrosVitalicios() {
+    configurarEventos();
+    await cargarColegiados();
+}
+
+function configurarEventos() {
+    document.addEventListener('click', controlarClickPaginacionColegiados);
+    document.addEventListener('click', controlarClickDocumentoColegiado);
+    document.addEventListener('keydown', controlarTecladoColegiado);
+
+    buscarColegiadoInput?.addEventListener('input', () => {
+        paginaActualColegiados = 1;
+        aplicarFiltrosColegiado();
+    });
+
+    filtrarEstadoColegiadoSelect?.addEventListener('change', () => {
+        paginaActualColegiados = 1;
+        aplicarFiltrosColegiado();
+    });
+
+    btnLimpiarFiltrosColegiado?.addEventListener('click', limpiarFiltrosColegiado);
+    btnExportarColegiados?.addEventListener('click', exportarColegiados);
+
+    registrosPorPaginaColegiadosSelect?.addEventListener('change', controlarCambioRegistrosPorPagina);
+    registrosPorPaginaColegiadosInferiorSelect?.addEventListener('change', controlarCambioRegistrosPorPagina);
+
+    btnCerrarModalVerColegiado?.addEventListener('click', cerrarModalVerColegiado);
+    btnCerrarVerColegiado2?.addEventListener('click', cerrarModalVerColegiado);
+    modalVerColegiado?.addEventListener('click', controlarClickModalVer);
+
+    btnCerrarModalEditarColegiado?.addEventListener('click', cerrarModalEditarColegiado);
+    btnCancelarEditarColegiado?.addEventListener('click', cerrarModalEditarColegiado);
+    modalEditarColegiado?.addEventListener('click', controlarClickModalEditar);
+
+    editarColegiadoEstado?.addEventListener('change', actualizarBloqueRequisitosVitalicio);
+    editarColegiadoFechaNacimiento?.addEventListener('input', actualizarBloqueRequisitosVitalicio);
+
+    formEditarColegiado?.addEventListener('submit', guardarEdicionColegiado);
+}
+
+function controlarTecladoColegiado(evento) {
+    if (evento.key !== 'Escape') {
+        return;
+    }
+
+    if (modalEditarColegiado && !modalEditarColegiado.hidden) {
+        cerrarModalEditarColegiado();
+        return;
+    }
+
+    if (modalVerColegiado && !modalVerColegiado.hidden) {
+        cerrarModalVerColegiado();
+    }
+}
+
+/*
+|--------------------------------------------------------------------------
+| Consultar colegiados
+|--------------------------------------------------------------------------
+*/
+
+async function cargarColegiados() {
+    mostrarEstadoCargaColegiados();
+
+    try {
+        const respuesta = await fetch(`${API_MIEMBROS_VITALICIOS}?action=listar`, {
+            method: 'GET',
+            headers: { Accept: 'application/json' },
+            credentials: 'same-origin',
+        });
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok || !resultado.ok) {
+            throw new Error(resultado.msg || 'No se pudieron cargar los colegiados.');
+        }
+
+        colegiados = Array.isArray(resultado.data) ? resultado.data : [];
+
+        actualizarCategoriasDisponibles();
+        aplicarFiltrosColegiado();
+    } catch (error) {
+        console.error('Error al cargar los colegiados:', error);
+        mostrarEstadoErrorColegiados(error.message || 'No se pudieron cargar los colegiados.');
+    }
+}
+
+// Arma la lista de categorías realmente presentes en los datos (evita
+// depender de un catálogo aparte) y llena el filtro + el <select> del
+// modal "Editar".
+function actualizarCategoriasDisponibles() {
+    const mapa = new Map();
+
+    colegiados.forEach((c) => {
+        if (c.cat_id) {
+            mapa.set(c.cat_id, c.categoria || `Categoría #${c.cat_id}`);
+        }
+    });
+
+    categoriasDisponibles = Array.from(mapa, ([id, nombre]) => ({ id, nombre }))
+        .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+
+    if (filtrarEstadoColegiadoSelect) {
+        const valorActual = filtrarEstadoColegiadoSelect.value;
+
+        filtrarEstadoColegiadoSelect.innerHTML = '<option value="">Todos los estados</option>'
+            + categoriasDisponibles.map((cat) => `<option value="${cat.id}">${escaparHtml(cat.nombre)}</option>`).join('');
+
+        filtrarEstadoColegiadoSelect.value = valorActual;
+    }
+
+    if (editarColegiadoEstado) {
+        editarColegiadoEstado.innerHTML = categoriasDisponibles
+            .map((cat) => `<option value="${cat.id}">${escaparHtml(cat.nombre)}</option>`)
+            .join('');
+    }
+}
+
+function obtenerColegiadoPorId(id) {
+    return colegiados.find((c) => Number(c.id) === Number(id)) || null;
+}
+
+/*
+|--------------------------------------------------------------------------
+| Aplicar búsqueda y filtro
+|--------------------------------------------------------------------------
+*/
+
+function aplicarFiltrosColegiado() {
+    const textoBusqueda = normalizarTexto(buscarColegiadoInput?.value ?? '');
+    const estadoSeleccionado = String(filtrarEstadoColegiadoSelect?.value ?? '');
+
+    colegiadosFiltradosActuales = colegiados.filter((c) => {
+        const nombre = normalizarTexto(c.nombre);
+        const dni = normalizarTexto(c.dni);
+
+        const coincideBusqueda = textoBusqueda === ''
+            || nombre.includes(textoBusqueda)
+            || dni.includes(textoBusqueda);
+
+        const coincideEstado = estadoSeleccionado === ''
+            || String(c.cat_id) === estadoSeleccionado;
+
+        return coincideBusqueda && coincideEstado;
+    });
+
+    const totalPaginas = obtenerTotalPaginasColegiados();
+
+    if (paginaActualColegiados > totalPaginas) {
+        paginaActualColegiados = Math.max(totalPaginas, 1);
+    }
+
+    renderizarPaginaColegiados();
+}
+
+function limpiarFiltrosColegiado() {
+    if (buscarColegiadoInput) buscarColegiadoInput.value = '';
+    if (filtrarEstadoColegiadoSelect) filtrarEstadoColegiadoSelect.value = '';
+
+    paginaActualColegiados = 1;
+    aplicarFiltrosColegiado();
+}
+
+/*
+|--------------------------------------------------------------------------
+| Exportar (respeta los filtros aplicados en la vista)
+|--------------------------------------------------------------------------
+*/
+
+function exportarColegiados() {
+    const q = buscarColegiadoInput?.value ?? '';
+    const estado = filtrarEstadoColegiadoSelect?.value ?? '';
+
+    window.location.href = `${API_MIEMBROS_VITALICIOS}?action=exportar&q=${encodeURIComponent(q)}&estado=${encodeURIComponent(estado)}`;
+}
+
+/*
+|--------------------------------------------------------------------------
+| Paginación (mismo motor que categorias.js / ambiente.js / etiquetas)
+|--------------------------------------------------------------------------
+*/
+
+function controlarCambioRegistrosPorPagina(evento) {
+    const valor = String(
+        evento?.target?.value ?? registrosPorPaginaColegiadosSelect?.value ?? 'todos'
+    );
+
+    registrosPorPaginaColegiados = valor === 'todos' ? 'todos' : Number(valor);
+
+    if (registrosPorPaginaColegiadosSelect) registrosPorPaginaColegiadosSelect.value = valor;
+    if (registrosPorPaginaColegiadosInferiorSelect) registrosPorPaginaColegiadosInferiorSelect.value = valor;
+
+    paginaActualColegiados = 1;
+    renderizarPaginaColegiados();
+}
+
+function renderizarPaginaColegiados() {
+    const totalResultados = colegiadosFiltradosActuales.length;
+    const totalPaginas = obtenerTotalPaginasColegiados();
+
+    if (paginaActualColegiados > totalPaginas) {
+        paginaActualColegiados = Math.max(totalPaginas, 1);
+    }
+
+    let registrosPagina = colegiadosFiltradosActuales;
+
+    if (registrosPorPaginaColegiados !== 'todos') {
+        const limite = Number(registrosPorPaginaColegiados);
+        const inicio = (paginaActualColegiados - 1) * limite;
+        registrosPagina = colegiadosFiltradosActuales.slice(inicio, inicio + limite);
+    }
+
+    renderizarColegiados(registrosPagina);
+    actualizarContadoresPaginadosColegiados(totalResultados, colegiados.length);
+    renderizarPaginacionColegiados(totalPaginas);
+}
+
+function obtenerTotalPaginasColegiados() {
+    if (registrosPorPaginaColegiados === 'todos') return 1;
+
+    const limite = Number(registrosPorPaginaColegiados);
+    if (limite <= 0) return 1;
+
+    return Math.max(1, Math.ceil(colegiadosFiltradosActuales.length / limite));
+}
+
+function cambiarPaginaColegiados(pagina) {
+    const totalPaginas = obtenerTotalPaginasColegiados();
+
+    if (pagina < 1 || pagina > totalPaginas || pagina === paginaActualColegiados) {
+        return;
+    }
+
+    paginaActualColegiados = pagina;
+    renderizarPaginaColegiados();
+
+    document.querySelector('.maintenance-list-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderizarPaginacionColegiados(totalPaginas) {
+    const html = crearControlesPaginacionColegiados(totalPaginas);
+
+    [paginacionColegiadosSuperior, paginacionColegiadosInferior].forEach((contenedor) => {
+        if (!contenedor) return;
+        contenedor.innerHTML = html;
+        contenedor.style.display = 'flex';
+    });
+}
+
+function crearControlesPaginacionColegiados(totalPaginas) {
+    const paginasDisponibles = Math.max(Number(totalPaginas) || 1, 1);
+    const paginasVisibles = obtenerPaginasVisiblesColegiados(paginasDisponibles);
+
+    const botones = paginasVisibles.map((pagina) => {
+        if (pagina === '...') {
+            return `<span class="maintenance-pagination__ellipsis" aria-hidden="true">...</span>`;
+        }
+
+        const activa = Number(pagina) === paginaActualColegiados;
+
+        return `
+            <button
+                type="button"
+                class="maintenance-pagination__button ${activa ? 'is-active' : ''}"
+                data-pagination-page="${pagina}"
+                aria-label="Ir a la página ${pagina}"
+                ${activa ? 'aria-current="page"' : ''}
+            >
+                ${pagina}
+            </button>
+        `;
+    }).join('');
+
+    return `
+        <button
+            type="button"
+            class="maintenance-pagination__button"
+            data-pagination-page="${paginaActualColegiados - 1}"
+            aria-label="Página anterior"
+            title="Página anterior"
+            ${paginaActualColegiados <= 1 ? 'disabled' : ''}
+        >
+            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+        </button>
+
+        ${botones}
+
+        <button
+            type="button"
+            class="maintenance-pagination__button"
+            data-pagination-page="${paginaActualColegiados + 1}"
+            aria-label="Página siguiente"
+            title="Página siguiente"
+            ${paginaActualColegiados >= paginasDisponibles ? 'disabled' : ''}
+        >
+            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+        </button>
+    `;
+}
+
+function obtenerPaginasVisiblesColegiados(totalPaginas) {
+    if (totalPaginas <= 5) {
+        return Array.from({ length: totalPaginas }, (_, indice) => indice + 1);
+    }
+
+    if (paginaActualColegiados <= 3) {
+        return [1, 2, 3, '...', totalPaginas];
+    }
+
+    if (paginaActualColegiados >= totalPaginas - 2) {
+        return [1, '...', totalPaginas - 2, totalPaginas - 1, totalPaginas];
+    }
+
+    return [1, '...', paginaActualColegiados, '...', totalPaginas];
+}
+
+function controlarClickPaginacionColegiados(evento) {
+    const boton = evento.target.closest('[data-pagination-page]');
+
+    if (!boton || boton.disabled) {
+        return;
+    }
+
+    cambiarPaginaColegiados(Number(boton.dataset.paginationPage));
+}
+
+/*
+|--------------------------------------------------------------------------
+| Renderizar tabla
+|--------------------------------------------------------------------------
+*/
+
+function renderizarColegiados(registros) {
+    if (!tablaColegiadosBody) return;
+
+    if (registros.length === 0) {
+        tablaColegiadosBody.innerHTML = `
+            <tr>
+                <td colspan="4" class="maintenance-table-empty">
+                    <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
+                    <span>No se encontraron colegiados.</span>
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    tablaColegiadosBody.innerHTML = registros.map(crearFilaColegiado).join('');
+}
+
+// Cada categoría tiene su propio color de status-badge -- Vitalicio se
+// distingue del resto a propósito (ver mantenimientos.css).
+function claseBadgeEstadoColegiado(categoria) {
+    const valor = normalizarTexto(categoria);
+
+    if (valor === 'vitalicio') return 'status-badge--vitalicio';
+    if (valor === 'ordinario') return 'status-badge--active';
+    if (valor === 'honorario') return 'status-badge--info';
+
+    return 'status-badge--neutral'; // Transitorio y cualquier otra
+}
+
+function crearFilaColegiado(colegiado) {
+    const id = escaparHtml(colegiado.id);
+    const nombre = escaparHtml(colegiado.nombre);
+    const dni = colegiado.dni ? escaparHtml(colegiado.dni) : '—';
+    const claseBadge = claseBadgeEstadoColegiado(colegiado.categoria);
+
+    return `
+        <tr>
+            <td class="category-name">${nombre}</td>
+            <td>${dni}</td>
+            <td>
+                <span class="status-badge ${claseBadge}">${escaparHtml(colegiado.categoria)}</span>
+            </td>
+            <td class="column-actions">
+                <div class="row-actions row-actions--inline">
+
+                    <button
+                        type="button"
+                        class="row-actions-button"
+                        data-action="ver"
+                        data-id="${id}"
+                        title="Ver ficha"
+                        aria-label="Ver ficha de ${nombre}"
+                    >
+                        <i class="fa-regular fa-eye" aria-hidden="true"></i>
+                    </button>
+
+                    ${window.miembrosVitaliciosPermissions?.canEdit ? `
+                    <button
+                        type="button"
+                        class="row-actions-button"
+                        data-action="editar"
+                        data-id="${id}"
+                        title="Editar estado"
+                        aria-label="Editar estado de ${nombre}"
+                    >
+                        <i class="fa-regular fa-pen-to-square" aria-hidden="true"></i>
+                    </button>
+                    ` : ''}
+
+                </div>
+            </td>
+        </tr>
+    `;
+}
+
+/*
+|--------------------------------------------------------------------------
+| Controlar clics de acciones por fila
+|--------------------------------------------------------------------------
+*/
+
+function controlarClickDocumentoColegiado(evento) {
+    const elementoAccion = evento.target.closest('[data-action]');
+
+    if (!elementoAccion) {
+        return;
+    }
+
+    const accion = elementoAccion.dataset.action;
+    const id = Number(elementoAccion.dataset.id);
+
+    if (accion === 'ver') {
+        abrirModalVerColegiado(id);
+    } else if (accion === 'editar') {
+        abrirModalEditarColegiado(id);
+    }
+}
+
+/*
+|--------------------------------------------------------------------------
+| Modal "Ver" (ficha de solo lectura)
+|--------------------------------------------------------------------------
+*/
+
+function abrirModalVerColegiado(id) {
+    const colegiado = obtenerColegiadoPorId(id);
+
+    if (!colegiado || !modalVerColegiado) {
+        return;
+    }
+
+    elementoConFocoAntesDelModalVer = document.activeElement;
+
+    if (tituloModalVerColegiado) {
+        tituloModalVerColegiado.textContent = colegiado.nombre;
+    }
+
+    const campo = (etiqueta, valor) => `
+        <div>
+            <dt>${escaparHtml(etiqueta)}</dt>
+            <dd>${valor !== null && valor !== undefined && valor !== '' ? escaparHtml(valor) : ''}</dd>
+        </div>
+    `;
+
+    const edadTexto = colegiado.edad !== null && colegiado.edad !== undefined
+        ? `${colegiado.edad} años`
+        : '';
+
+    let html = ''
+        + campo('Nombre completo', colegiado.nombre)
+        + campo('DNI / Documento', colegiado.dni)
+        + campo('N.º de registro CPP', colegiado.nro_registro_cpp)
+        + campo('Estado', colegiado.categoria)
+        + campo('Fecha de nacimiento', formatearFecha(colegiado.fecha_nacimiento))
+        + campo('Edad', edadTexto)
+        + campo('Email', colegiado.email)
+        + campo('Celular', colegiado.celular)
+        + campo('Teléfono', colegiado.telefono)
+        + campo('Al día en cotizaciones', colegiado.al_dia_cotizaciones ? 'Sí' : 'No');
+
+    if (colegiado.es_vitalicio) {
+        html += ''
+            + campo('Fecha de acreditación vitalicio', formatearFecha(colegiado.fecha_vitalicio))
+            + campo('N.º de resolución', colegiado.resolucion_vitalicio);
+    }
+
+    if (verColegiadoContenido) {
+        verColegiadoContenido.innerHTML = html;
+    }
+
+    modalVerColegiado.hidden = false;
+    document.body.classList.add('maintenance-modal-open');
+}
+
+function cerrarModalVerColegiado() {
+    if (!modalVerColegiado) return;
+
+    modalVerColegiado.hidden = true;
+    document.body.classList.remove('maintenance-modal-open');
+
+    if (elementoConFocoAntesDelModalVer instanceof HTMLElement) {
+        elementoConFocoAntesDelModalVer.focus();
+    }
+}
+
+function controlarClickModalVer(evento) {
+    if (evento.target.closest('[data-close-modal="ver-colegiado"]')) {
+        cerrarModalVerColegiado();
+    }
+}
+
+/*
+|--------------------------------------------------------------------------
+| Modal "Editar" (estado / categoría del colegiado)
+|--------------------------------------------------------------------------
+*/
+
+function abrirModalEditarColegiado(id) {
+    const colegiado = obtenerColegiadoPorId(id);
+
+    if (!colegiado || !modalEditarColegiado || !formEditarColegiado) {
+        return;
+    }
+
+    elementoConFocoAntesDelModalEditar = document.activeElement;
+
+    formEditarColegiado.reset();
+    limpiarErroresFormularioColegiado();
+
+    if (editarColegiadoId) editarColegiadoId.value = colegiado.id;
+
+    if (editarColegiadoNombreDni) {
+        editarColegiadoNombreDni.textContent = `${colegiado.nombre} · DNI ${colegiado.dni || 'no registrado'}`;
+    }
+
+    if (editarColegiadoEstado) editarColegiadoEstado.value = String(colegiado.cat_id);
+    if (editarColegiadoFechaNacimiento) editarColegiadoFechaNacimiento.value = colegiado.fecha_nacimiento || '';
+    if (editarColegiadoResolucion) editarColegiadoResolucion.value = colegiado.resolucion_vitalicio || '';
+    if (editarColegiadoFechaVitalicio) editarColegiadoFechaVitalicio.value = colegiado.fecha_vitalicio || '';
+
+    actualizarBloqueRequisitosVitalicio();
+
+    modalEditarColegiado.hidden = false;
+    document.body.classList.add('maintenance-modal-open');
+
+    window.setTimeout(() => editarColegiadoEstado?.focus(), 0);
+}
+
+function cerrarModalEditarColegiado() {
+    if (!modalEditarColegiado) return;
+
+    modalEditarColegiado.hidden = true;
+    document.body.classList.remove('maintenance-modal-open');
+
+    if (elementoConFocoAntesDelModalEditar instanceof HTMLElement) {
+        elementoConFocoAntesDelModalEditar.focus();
+    }
+}
+
+function controlarClickModalEditar(evento) {
+    if (evento.target.closest('[data-close-modal="editar-colegiado"]')) {
+        cerrarModalEditarColegiado();
+    }
+}
+
+// Determina si el <select> de Estado tiene seleccionada la categoría
+// "Vitalicio" comparando por nombre (no por id fijo, igual que la API).
+function estadoSeleccionadoEsVitalicio() {
+    const opcionSeleccionada = editarColegiadoEstado?.selectedOptions?.[0];
+    return normalizarTexto(opcionSeleccionada?.textContent ?? '') === 'vitalicio';
+}
+
+// Muestra/oculta el bloque del Art. 17 y recalcula en vivo si el
+// colegiado cumple los 2 requisitos (edad y cotizaciones al día) a
+// medida que el admin cambia el Estado o la fecha de nacimiento --
+// antes de intentar guardar, para que el mensaje de error del backend
+// no sea la primera vez que el admin se entera de que no cumple.
+function actualizarBloqueRequisitosVitalicio() {
+    if (!bloqueRequisitosVitalicio) return;
+
+    const esVitalicio = estadoSeleccionadoEsVitalicio();
+    bloqueRequisitosVitalicio.hidden = !esVitalicio;
+
+    if (!esVitalicio) return;
+
+    const colegiado = obtenerColegiadoPorId(Number(editarColegiadoId?.value ?? 0));
+    const fechaNacimiento = editarColegiadoFechaNacimiento?.value ?? '';
+    const edad = calcularEdadDesdeFecha(fechaNacimiento);
+    const alDia = colegiado?.al_dia_cotizaciones ?? null;
+
+    if (ayudaEdadColegiado) {
+        ayudaEdadColegiado.textContent = edad !== null
+            ? `Edad calculada a partir de la fecha de nacimiento: ${edad} años.`
+            : 'Ingresa la fecha de nacimiento para calcular la edad.';
+    }
+
+    const itemRequisito = (texto, cumple) => {
+        const clase = cumple === null ? 'is-unknown' : (cumple ? 'is-ok' : 'is-fail');
+        const icono = cumple === null ? 'fa-solid fa-circle-question' : (cumple ? 'fa-solid fa-circle-check' : 'fa-solid fa-circle-xmark');
+
+        return `<li class="${clase}"><i class="${icono}" aria-hidden="true"></i> ${escaparHtml(texto)}</li>`;
+    };
+
+    if (listaRequisitosVitalicio) {
+        listaRequisitosVitalicio.innerHTML = ''
+            + itemRequisito(
+                edad !== null ? `70 años cumplidos (tiene ${edad})` : '70 años cumplidos',
+                edad === null ? null : edad >= 70
+            )
+            + itemRequisito('Al día en el pago de cotizaciones mensuales', alDia);
+    }
+}
+
+function calcularEdadDesdeFecha(fechaTexto) {
+    if (!fechaTexto) return null;
+
+    const nacimiento = new Date(`${fechaTexto}T00:00:00`);
+
+    if (Number.isNaN(nacimiento.getTime())) return null;
+
+    const hoy = new Date();
+
+    if (nacimiento > hoy) return null;
+
+    let edad = hoy.getFullYear() - nacimiento.getFullYear();
+    const aunNoCumplioEsteAnio = (hoy.getMonth() < nacimiento.getMonth())
+        || (hoy.getMonth() === nacimiento.getMonth() && hoy.getDate() < nacimiento.getDate());
+
+    if (aunNoCumplioEsteAnio) edad -= 1;
+
+    return edad;
+}
+
+/*
+|--------------------------------------------------------------------------
+| Guardar edición
+|--------------------------------------------------------------------------
+*/
+
+async function guardarEdicionColegiado(evento) {
+    evento.preventDefault();
+
+    limpiarErroresFormularioColegiado();
+
+    const colId = Number(editarColegiadoId?.value ?? 0);
+
+    if (colId <= 0) {
+        mostrarMensajeFormularioColegiado('No se pudo identificar al colegiado seleccionado.');
+        return;
+    }
+
+    const payload = {
+        col_id: colId,
+        cat_id: Number(editarColegiadoEstado?.value ?? 0),
+        per_fecha_nacimiento: editarColegiadoFechaNacimiento?.value ?? '',
+        col_resolucion_vitalicio: editarColegiadoResolucion?.value ?? '',
+        col_fecha_vitalicio: editarColegiadoFechaVitalicio?.value ?? '',
+    };
+
+    cambiarEstadoBotonGuardarColegiado(true);
+
+    try {
+        const respuesta = await fetch(`${API_MIEMBROS_VITALICIOS}?action=actualizar`, {
+            method: 'POST',
+            headers: {
+                Accept: 'application/json',
+                'Content-Type': 'application/json',
+            },
+            credentials: 'same-origin',
+            body: JSON.stringify(payload),
+        });
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok || !resultado.ok) {
+            if (resultado.errors) {
+                mostrarErroresApiColegiado(resultado.errors);
+            }
+
+            mostrarMensajeFormularioColegiado(resultado.msg || 'No se pudo actualizar el colegiado.');
+            return;
+        }
+
+        cerrarModalEditarColegiado();
+        await cargarColegiados();
+    } catch (error) {
+        console.error('Error al actualizar el colegiado:', error);
+        mostrarMensajeFormularioColegiado('Error de conexión al guardar los cambios.');
+    } finally {
+        cambiarEstadoBotonGuardarColegiado(false);
+    }
+}
+
+function mostrarErroresApiColegiado(errors) {
+    if (errors.cat_id) {
+        mostrarErrorCampoColegiado(editarColegiadoEstado, errorEditarColegiadoEstado, errors.cat_id);
+    }
+
+    if (errors.per_fecha_nacimiento) {
+        mostrarErrorCampoColegiado(editarColegiadoFechaNacimiento, errorEditarColegiadoFechaNacimiento, errors.per_fecha_nacimiento);
+    }
+
+    if (errors.col_resolucion_vitalicio) {
+        mostrarErrorCampoColegiado(editarColegiadoResolucion, errorEditarColegiadoResolucion, errors.col_resolucion_vitalicio);
+    }
+}
+
+function mostrarErrorCampoColegiado(input, contenedorError, mensaje) {
+    input?.classList.add('is-invalid');
+
+    if (contenedorError) {
+        contenedorError.textContent = mensaje;
+    }
+}
+
+function limpiarErroresFormularioColegiado() {
+    editarColegiadoEstado?.classList.remove('is-invalid');
+    editarColegiadoFechaNacimiento?.classList.remove('is-invalid');
+    editarColegiadoResolucion?.classList.remove('is-invalid');
+
+    if (errorEditarColegiadoEstado) errorEditarColegiadoEstado.textContent = '';
+    if (errorEditarColegiadoFechaNacimiento) errorEditarColegiadoFechaNacimiento.textContent = '';
+    if (errorEditarColegiadoResolucion) errorEditarColegiadoResolucion.textContent = '';
+
+    if (mensajeFormularioColegiado) {
+        mensajeFormularioColegiado.textContent = '';
+        mensajeFormularioColegiado.hidden = true;
+    }
+}
+
+function mostrarMensajeFormularioColegiado(mensaje) {
+    if (!mensajeFormularioColegiado) return;
+
+    mensajeFormularioColegiado.textContent = mensaje;
+    mensajeFormularioColegiado.hidden = false;
+}
+
+function cambiarEstadoBotonGuardarColegiado(guardando) {
+    if (!btnGuardarEditarColegiado) return;
+
+    btnGuardarEditarColegiado.disabled = guardando;
+
+    if (textoBtnGuardarColegiado) {
+        textoBtnGuardarColegiado.textContent = guardando ? 'Guardando...' : 'Guardar cambios';
+    }
+}
+
+/*
+|--------------------------------------------------------------------------
+| Contadores / estados visuales
+|--------------------------------------------------------------------------
+*/
+
+function actualizarContadoresPaginadosColegiados(cantidadFiltrada, cantidadTotal) {
+    if (totalColegiados) {
+        totalColegiados.textContent = cantidadFiltrada === 1
+            ? 'Se encontró 1 colegiado.'
+            : `Se encontraron ${cantidadFiltrada} colegiados.`;
+    }
+
+    if (!resumenColegiados) return;
+
+    if (cantidadFiltrada === 0) {
+        resumenColegiados.textContent = `Mostrando 0 de ${cantidadTotal} registros`;
+        return;
+    }
+
+    if (registrosPorPaginaColegiados === 'todos') {
+        resumenColegiados.textContent = `Mostrando 1 a ${cantidadFiltrada} de ${cantidadFiltrada} registros`;
+        return;
+    }
+
+    const limite = Number(registrosPorPaginaColegiados);
+    const inicio = (paginaActualColegiados - 1) * limite + 1;
+    const fin = Math.min(paginaActualColegiados * limite, cantidadFiltrada);
+
+    resumenColegiados.textContent = `Mostrando ${inicio} a ${fin} de ${cantidadFiltrada} registros`;
+}
+
+function mostrarEstadoCargaColegiados() {
+    if (tablaColegiadosBody) {
+        tablaColegiadosBody.innerHTML = `
+            <tr>
+                <td colspan="4" class="maintenance-table-empty">
+                    <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+                    <span>Cargando colegiados...</span>
+                </td>
+            </tr>
+        `;
+    }
+
+    if (totalColegiados) totalColegiados.textContent = 'Consultando colegiados...';
+    if (resumenColegiados) resumenColegiados.textContent = 'Cargando registros...';
+}
+
+function mostrarEstadoErrorColegiados(mensaje) {
+    if (tablaColegiadosBody) {
+        tablaColegiadosBody.innerHTML = `
+            <tr>
+                <td colspan="4" class="maintenance-table-empty">
+                    <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                    <span>${escaparHtml(mensaje)}</span>
+                </td>
+            </tr>
+        `;
+    }
+
+    if (totalColegiados) totalColegiados.textContent = 'No se pudieron consultar los colegiados.';
+    if (resumenColegiados) resumenColegiados.textContent = 'No hay información disponible.';
+}
+
+/*
+|--------------------------------------------------------------------------
+| Utilidades
+|--------------------------------------------------------------------------
+*/
+
+function formatearFecha(valor) {
+    if (!valor) return '';
+
+    // Admite tanto "AAAA-MM-DD" como "AAAA-MM-DD HH:MM:SS" (datetime).
+    const soloFecha = String(valor).slice(0, 10);
+    const partes = soloFecha.split('-');
+
+    if (partes.length !== 3) return soloFecha;
+
+    const [anio, mes, dia] = partes;
+    return `${dia}/${mes}/${anio}`;
+}
+
+function normalizarTexto(valor) {
+    return String(valor ?? '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim()
+        .toLowerCase();
+}
+
+function escaparHtml(valor) {
+    return String(valor ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+}

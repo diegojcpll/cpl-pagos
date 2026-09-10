@@ -43,6 +43,9 @@ $cssSectionMap = [
     'categorias' =>
     '/assets/css/gestion_colegiado/mantenimientos.css',
 
+    'miembros_vitalicios' =>
+    '/assets/css/gestion_colegiado/mantenimientos.css',
+
     'estados_habilitacion' =>
     '/assets/css/gestion_colegiado/mantenimientos.css',
 
@@ -245,6 +248,7 @@ $moduleIconMap = [
     'gestion_permisos'          => 'fa-key',
     'gestion_usuarios'          => 'fa-users',
     'categorias'                => 'fa-tags',
+    'miembros_vitalicios'       => 'fa-user-clock',
     'datos_generales'           => 'fa-user',
     'familiar'                  => 'fa-people-roof',
     'vinculo_familiar'          => 'fa-link',

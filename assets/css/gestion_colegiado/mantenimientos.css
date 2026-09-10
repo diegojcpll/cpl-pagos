@@ -1148,6 +1148,30 @@
     text-align: center;
 }
 
+/* Miembros vitalicios: Colegiado 40% / DNI 20% / Estado 20% / Acciones 20% */
+.maintenance-data-table--miembros-vitalicios th:nth-child(1),
+.maintenance-data-table--miembros-vitalicios td:nth-child(1) {
+    width: 40%;
+}
+
+.maintenance-data-table--miembros-vitalicios th:nth-child(2),
+.maintenance-data-table--miembros-vitalicios td:nth-child(2) {
+    width: 20%;
+    text-align: center;
+}
+
+.maintenance-data-table--miembros-vitalicios th:nth-child(3),
+.maintenance-data-table--miembros-vitalicios td:nth-child(3) {
+    width: 20%;
+    text-align: center;
+}
+
+.maintenance-data-table--miembros-vitalicios th:nth-child(4),
+.maintenance-data-table--miembros-vitalicios td:nth-child(4) {
+    width: 20%;
+    text-align: center;
+}
+
 .maintenance-data-table .category-name {
     color: #111827;
 
@@ -1201,6 +1225,14 @@
 .status-badge--info {
     background-color: #fef3c7;
     color: #92400e;
+}
+
+/* Estado "Vitalicio" en miembros_vitalicios.php -- se distingue a
+   propósito del resto de categorías (Ordinario/Transitorio/Honorario),
+   ya que es la condición protagonista de esa página. */
+.status-badge--vitalicio {
+    background-color: #ede9fe;
+    color: #5b21b6;
 }
 
 /* =========================================================
@@ -1790,6 +1822,146 @@ CONTROLES Y PAGINACIÓN DEL LISTADO
 
     font-size: 12px;
     line-height: 1.4;
+}
+
+/* Valor de solo lectura dentro de un formulario (ej. nombre/DNI del
+   colegiado en el modal "Editar estado" de miembros_vitalicios.php --
+   se muestra el dato, pero no es un campo editable). */
+.maintenance-form__static {
+    margin: 0;
+    padding: 10px 13px;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+
+    background-color: #f9fafb;
+    color: #111827;
+
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* =========================================================
+   FICHA DE SOLO LECTURA (ej. modal "Ver" de miembros_vitalicios.php)
+   ========================================================= */
+
+.maintenance-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 20px;
+    margin: 0;
+}
+
+.maintenance-detail-grid > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.maintenance-detail-grid dt {
+    color: #6b7280;
+
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
+.maintenance-detail-grid dd {
+    margin: 0;
+
+    color: #111827;
+
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.maintenance-detail-grid dd:empty::before {
+    content: '—';
+    color: #9ca3af;
+}
+
+@media (max-width: 640px) {
+    .maintenance-detail-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =========================================================
+   BLOQUE DE REQUISITOS (ej. Art. 17 del Estatuto para acreditar
+   "Miembro Vitalicio" en miembros_vitalicios.php)
+   ========================================================= */
+
+.maintenance-requisitos {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    padding: 14px 16px;
+
+    border: 1px solid #fde68a;
+    border-radius: 10px;
+
+    background-color: #fffbeb;
+}
+
+.maintenance-requisitos__titulo {
+    margin: 0;
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    color: #92400e;
+
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.maintenance-requisitos__lista {
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.maintenance-requisitos__lista li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    color: #78350f;
+
+    font-size: 13px;
+}
+
+.maintenance-requisitos__lista li i {
+    width: 16px;
+    text-align: center;
+}
+
+.maintenance-requisitos__lista li.is-ok {
+    color: #166534;
+}
+
+.maintenance-requisitos__lista li.is-ok i {
+    color: #16a34a;
+}
+
+.maintenance-requisitos__lista li.is-fail {
+    color: #991b1b;
+}
+
+.maintenance-requisitos__lista li.is-fail i {
+    color: #dc2626;
+}
+
+.maintenance-requisitos__lista li.is-unknown i {
+    color: #9ca3af;
 }
 
 /* =========================================================
