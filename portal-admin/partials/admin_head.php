@@ -202,8 +202,12 @@ $cssSectionMap = [
     // etiquetas.php usa contenido.js (modal-overlay, toggle-label/dot, eti-dropdown)
     // pero nunca cargaba su hoja de estilos — causa real de varios "bugs" que
     // se venían parchando con estilos inline. Ver AUDITORIA_INTRANET.md.
+    // mantenimientos.css se agrega solo por .maintenance-header (mismo caso
+    // que gestion_cargos) -- el resto de la página (tabla, buscador, modales)
+    // sigue siendo su propia implementación, no convertida al sistema
+    // maintenance-* todavía.
     'etiquetas' =>
-    ['/assets/css/contenido.css', '/assets/css/etiquetas.css'],
+    ['/assets/css/contenido.css', '/assets/css/etiquetas.css', '/assets/css/gestion_colegiado/mantenimientos.css'],
 
     'gestion_usuarios' =>
     '/assets/css/usuarios.css',

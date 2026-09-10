@@ -2226,6 +2226,19 @@ function _etiEsc(s) {
     return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+/* ── Quitar tildes/diacríticos antes de comparar ──
+   Sin esto, buscar "educacion" no encuentra "Educación" (mismo bug real
+   encontrado y corregido en el buscador de Roles.php). Ninguna etiqueta
+   del ambiente de pruebas tiene tilde hoy, pero el bug se reproduce
+   igual con cualquier nombre acentuado que se cree a futuro. */
+function _etiNormalizarTexto(valor) {
+    return String(valor ?? '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim()
+        .toLowerCase();
+}
+
 /* ── Cargar tabla desde API ─────────────────────── */
 async function etiCargarTabla() {
     const tbody = document.getElementById('eti-tbody');
@@ -2244,7 +2257,7 @@ async function etiCargarTabla() {
 
 /* ── Filtrar búsqueda ───────────────────────────── */
 function etiFiltrar() {
-    _etiBuscar = (document.getElementById('eti-search')?.value || '').toLowerCase().trim();
+    _etiBuscar = _etiNormalizarTexto(document.getElementById('eti-search')?.value || '');
     etiRenderTabla();
 }
 
@@ -2265,7 +2278,7 @@ function etiRenderTabla() {
     }
 
     const filtradas = _etiData.filter(e =>
-        !_etiBuscar || (e.eti_nombre || '').toLowerCase().includes(_etiBuscar)
+        !_etiBuscar || _etiNormalizarTexto(e.eti_nombre || '').includes(_etiBuscar)
     );
 
     if (filtradas.length === 0) {

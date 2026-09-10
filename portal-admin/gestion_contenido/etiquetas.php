@@ -33,15 +33,17 @@ $canDeleteEtiqueta = hasPermission('etiquetas', 'delete');
                     <span class="admin-breadcrumb__current">Etiquetas</span>
                 </nav>
 
-                <!-- Encabezado -->
-                <div class="flex items-start justify-between mb-6">
-                    <div>
-                        <h1 class="text-[32px] font-bold text-gray-900 flex items-center gap-3"><i class="fa-solid <?php echo htmlspecialchars($moduleIcon); ?> text-[0.8em] text-[#C90000]"></i> Etiquetas predeterminadas</h1>
-                        <p class="text-sm text-gray-500 mt-1">
-                            Las etiquetas marcadas como <strong>Sistema</strong> no se pueden eliminar.
-                        </p>
+                <!-- Encabezado: mismo patrón .maintenance-header que categorias.php
+                     y el resto de páginas unificadas. Sin botón: "Nueva etiqueta"
+                     vive junto al buscador de la tabla, no aquí (mismo criterio que
+                     ambiente.php antes de moverlo -- ver commit de Roles.php para
+                     el precedente de dejarlo donde ya estaba cuando no es un botón
+                     de alcance general de la página). -->
+                <div class="maintenance-header">
+                    <div class="maintenance-header__content">
+                        <h1><i class="fa-solid <?php echo htmlspecialchars($moduleIcon); ?>" aria-hidden="true"></i> Etiquetas predeterminadas</h1>
+                        <p>Las etiquetas marcadas como <strong>Sistema</strong> no se pueden eliminar.</p>
                     </div>
-
                 </div>
 
                 <!-- Toast -->
@@ -212,7 +214,11 @@ $canDeleteEtiqueta = hasPermission('etiquetas', 'delete');
                                 'id' => 'btnCancelarEtiqueta',
                                 'tag' => 'button',
                                 'type' => 'button',
-                                'slot' => 'X Cancelar',
+                                // Antes decía "X Cancelar" -- mismo bug ya
+                                // encontrado y corregido en ambiente.php y
+                                // Roles.php (una "X" mayúscula suelta como
+                                // texto, no un ícono real).
+                                'slot' => 'Cancelar',
                                 'onclick' => 'etiCerrarModal()',
 
                                 'bgColor' => '#858585',
@@ -283,7 +289,11 @@ $canDeleteEtiqueta = hasPermission('etiquetas', 'delete');
         </section>
     </div>
 
-    <script src="../../assets/js/contenido.js"></script>
+    <!-- Sin "?v=..." este script quedaba pegado al cache del navegador --
+         cualquier cambio en contenido.js (usado también por etiFiltrar,
+         etiRenderTabla, etc.) no se reflejaba hasta un hard-refresh manual.
+         Mismo mecanismo de cache-busting que admin-menu.js abajo. -->
+    <script src="<?php echo $basePath; ?>/assets/js/contenido.js?v=<?php echo assetVersion($projectRoot . '/assets/js/contenido.js'); ?>"></script>
     <script src="<?php echo $basePath; ?>/assets/js/admin-menu.js?v=<?php echo assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
 
     <script>
