@@ -185,7 +185,7 @@ if (!function_exists('e')) {
                 <div class="maintenance-modal__dialog">
                     <header class="maintenance-modal__header">
                         <div>
-                            <h2 id="tituloModalUbigeo">Nuevo registro de Ubigeo</h2>
+                            <h2 id="tituloModalUbigeo">Nuevo registro de ubigeo</h2>
                             <p id="descripcionModalUbigeo">Código de ubicación geográfica del país.</p>
                         </div>
 

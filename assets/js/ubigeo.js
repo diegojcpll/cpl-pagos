@@ -636,7 +636,7 @@ function abrirModalNuevoUbigeo() {
         ubigeoCodigo.classList.remove('maintenance-form__group--readonly');
     }
     if (ubigeoRegion) ubigeoRegion.value = '';
-    if (tituloModalUbigeo) tituloModalUbigeo.textContent = 'Nuevo registro de Ubigeo';
+    if (tituloModalUbigeo) tituloModalUbigeo.textContent = 'Nuevo registro de ubigeo';
     if (descripcionModalUbigeo) descripcionModalUbigeo.textContent = 'Código de ubicación geográfica del país.';
     if (textoBtnGuardarUbigeo) textoBtnGuardarUbigeo.textContent = 'Guardar registro';
 
@@ -662,7 +662,7 @@ function abrirModalEditarUbigeo(ubigeo) {
     if (ubigeoDistrito) ubigeoDistrito.value = ubigeo.distrito ?? '';
     if (ubigeoCapital) ubigeoCapital.value = ubigeo.capital ?? '';
     if (ubigeoRegion) ubigeoRegion.value = ubigeo.region_id != null ? String(ubigeo.region_id) : '';
-    if (tituloModalUbigeo) tituloModalUbigeo.textContent = 'Editar registro de Ubigeo';
+    if (tituloModalUbigeo) tituloModalUbigeo.textContent = 'Editar registro de ubigeo';
     if (descripcionModalUbigeo) descripcionModalUbigeo.textContent = 'Actualiza los datos del registro seleccionado.';
     if (textoBtnGuardarUbigeo) textoBtnGuardarUbigeo.textContent = 'Guardar cambios';
 
