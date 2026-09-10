@@ -6,19 +6,23 @@
 |--------------------------------------------------------------------------
 | Mismo motor de filtro/paginación que categorias.js. El "Estado" de cada
 | colegiado es su categoría real (Ordinario/Transitorio/Honorario/
-| Vitalicio) -- las opciones del filtro y del <select> del modal "Editar"
-| se arman dinámicamente a partir de las categorías que trae la API, para
-| no duplicar ese catálogo aquí.
+| Vitalicio). Las opciones del filtro y del <select> del modal "Editar"
+| se arman a partir del catálogo COMPLETO de categorías (api/gestion_colegiado/
+| categorias.php) -- no solo de las que ya tiene algún colegiado en los
+| datos cargados, para que las 4 categorías del Estatuto aparezcan
+| siempre aunque hoy no haya, por ejemplo, ningún Transitorio u
+| Honorario registrado.
 */
 
 let colegiados = [];
-let categoriasDisponibles = []; // [{id, nombre}], deducidas de colegiados[]
+let categoriasDisponibles = []; // [{id, nombre}], catálogo completo de CATEGORIA
 
 let colegiadosFiltradosActuales = [];
 let paginaActualColegiados = 1;
-let registrosPorPaginaColegiados = 10;
+let registrosPorPaginaColegiados = 'todos';
 
 const API_MIEMBROS_VITALICIOS = `${window.basePath}/api/gestion_colegiado/miembros_vitalicios.php`;
+const API_CATEGORIAS = `${window.basePath}/api/gestion_colegiado/categorias.php`;
 
 /*
 |--------------------------------------------------------------------------
@@ -156,21 +160,39 @@ async function cargarColegiados() {
     mostrarEstadoCargaColegiados();
 
     try {
-        const respuesta = await fetch(`${API_MIEMBROS_VITALICIOS}?action=listar`, {
-            method: 'GET',
-            headers: { Accept: 'application/json' },
-            credentials: 'same-origin',
-        });
+        const [colegiadosRes, categoriasRes] = await Promise.all([
+            fetch(`${API_MIEMBROS_VITALICIOS}?action=listar`, {
+                method: 'GET',
+                headers: { Accept: 'application/json' },
+                credentials: 'same-origin',
+            }),
+            // Catálogo COMPLETO de categorías (Ordinario/Transitorio/Honorario/
+            // Vitalicio) -- se pide aparte para que las 4 aparezcan en el
+            // filtro y en el <select> de "Editar" aunque, como pasa hoy,
+            // ningún colegiado de prueba tenga todavía Transitorio ni
+            // Honorario asignado.
+            fetch(`${API_CATEGORIAS}?action=listar`, {
+                method: 'GET',
+                headers: { Accept: 'application/json' },
+                credentials: 'same-origin',
+            }),
+        ]);
 
-        const resultado = await respuesta.json();
+        const resultadoColegiados = await colegiadosRes.json();
 
-        if (!respuesta.ok || !resultado.ok) {
-            throw new Error(resultado.msg || 'No se pudieron cargar los colegiados.');
+        if (!colegiadosRes.ok || !resultadoColegiados.ok) {
+            throw new Error(resultadoColegiados.msg || 'No se pudieron cargar los colegiados.');
         }
 
-        colegiados = Array.isArray(resultado.data) ? resultado.data : [];
+        colegiados = Array.isArray(resultadoColegiados.data) ? resultadoColegiados.data : [];
 
-        actualizarCategoriasDisponibles();
+        const resultadoCategorias = await categoriasRes.json();
+
+        categoriasDisponibles = (categoriasRes.ok && resultadoCategorias.ok && Array.isArray(resultadoCategorias.data))
+            ? resultadoCategorias.data.map((cat) => ({ id: cat.id, nombre: cat.nombre }))
+            : deducirCategoriasDesdeColegiados(); // respaldo si el catálogo no responde
+
+        poblarSelectsDeCategorias();
         aplicarFiltrosColegiado();
     } catch (error) {
         console.error('Error al cargar los colegiados:', error);
@@ -178,10 +200,9 @@ async function cargarColegiados() {
     }
 }
 
-// Arma la lista de categorías realmente presentes en los datos (evita
-// depender de un catálogo aparte) y llena el filtro + el <select> del
-// modal "Editar".
-function actualizarCategoriasDisponibles() {
+// Respaldo: si api/categorias.php no responde por algún motivo, al menos
+// se arma el filtro con las categorías que sí trae cada colegiado.
+function deducirCategoriasDesdeColegiados() {
     const mapa = new Map();
 
     colegiados.forEach((c) => {
@@ -190,20 +211,24 @@ function actualizarCategoriasDisponibles() {
         }
     });
 
-    categoriasDisponibles = Array.from(mapa, ([id, nombre]) => ({ id, nombre }))
+    return Array.from(mapa, ([id, nombre]) => ({ id, nombre }));
+}
+
+function poblarSelectsDeCategorias() {
+    const categoriasOrdenadas = [...categoriasDisponibles]
         .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
 
     if (filtrarEstadoColegiadoSelect) {
         const valorActual = filtrarEstadoColegiadoSelect.value;
 
         filtrarEstadoColegiadoSelect.innerHTML = '<option value="">Todos los estados</option>'
-            + categoriasDisponibles.map((cat) => `<option value="${cat.id}">${escaparHtml(cat.nombre)}</option>`).join('');
+            + categoriasOrdenadas.map((cat) => `<option value="${cat.id}">${escaparHtml(cat.nombre)}</option>`).join('');
 
         filtrarEstadoColegiadoSelect.value = valorActual;
     }
 
     if (editarColegiadoEstado) {
-        editarColegiadoEstado.innerHTML = categoriasDisponibles
+        editarColegiadoEstado.innerHTML = categoriasOrdenadas
             .map((cat) => `<option value="${cat.id}">${escaparHtml(cat.nombre)}</option>`)
             .join('');
     }
@@ -429,7 +454,7 @@ function renderizarColegiados(registros) {
     if (registros.length === 0) {
         tablaColegiadosBody.innerHTML = `
             <tr>
-                <td colspan="4" class="maintenance-table-empty">
+                <td colspan="6" class="maintenance-table-empty">
                     <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
                     <span>No se encontraron colegiados.</span>
                 </td>
@@ -458,12 +483,15 @@ function crearFilaColegiado(colegiado) {
     const id = escaparHtml(colegiado.id);
     const nombre = escaparHtml(colegiado.nombre);
     const dni = colegiado.dni ? escaparHtml(colegiado.dni) : '—';
+    const edad = colegiado.edad !== null && colegiado.edad !== undefined ? colegiado.edad : '—';
     const claseBadge = claseBadgeEstadoColegiado(colegiado.categoria);
 
     return `
         <tr>
+            <td>${id}</td>
             <td class="category-name">${nombre}</td>
             <td>${dni}</td>
+            <td>${edad}</td>
             <td>
                 <span class="status-badge ${claseBadge}">${escaparHtml(colegiado.categoria)}</span>
             </td>
@@ -868,7 +896,7 @@ function mostrarEstadoCargaColegiados() {
     if (tablaColegiadosBody) {
         tablaColegiadosBody.innerHTML = `
             <tr>
-                <td colspan="4" class="maintenance-table-empty">
+                <td colspan="6" class="maintenance-table-empty">
                     <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
                     <span>Cargando colegiados...</span>
                 </td>
@@ -884,7 +912,7 @@ function mostrarEstadoErrorColegiados(mensaje) {
     if (tablaColegiadosBody) {
         tablaColegiadosBody.innerHTML = `
             <tr>
-                <td colspan="4" class="maintenance-table-empty">
+                <td colspan="6" class="maintenance-table-empty">
                     <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
                     <span>${escaparHtml(mensaje)}</span>
                 </td>

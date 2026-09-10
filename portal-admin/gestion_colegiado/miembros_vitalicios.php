@@ -164,10 +164,10 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaColegiados">Mostrar</label>
                             <select id="registrosPorPaginaColegiados" name="registrosPorPaginaColegiados" data-cs-select>
-                                <option value="todos">Todos</option>
-                                <option value="10" selected>10</option>
-                                <option value="25">25</option>
-                                <option value="50">50</option>
+                                <option value="todos" selected>Todos</option>
+                                <option value="5">5</option>
+                                <option value="10">10</option>
+                                <option value="15">15</option>
                             </select>
                             <span class="maintenance-page-size__suffix">por página</span>
                         </div>
@@ -178,8 +178,10 @@ if (!function_exists('e')) {
                     <table class="maintenance-data-table maintenance-data-table--miembros-vitalicios">
                         <thead>
                             <tr>
+                                <th scope="col" class="column-id">ID</th>
                                 <th scope="col">Colegiado</th>
                                 <th scope="col">DNI</th>
+                                <th scope="col">Edad</th>
                                 <th scope="col">Estado</th>
                                 <th scope="col" class="column-actions">Acciones</th>
                             </tr>
@@ -187,7 +189,7 @@ if (!function_exists('e')) {
 
                         <tbody id="tablaColegiadosBody">
                             <tr>
-                                <td colspan="4" class="maintenance-table-empty">
+                                <td colspan="6" class="maintenance-table-empty">
                                     <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
                                     <span>Cargando colegiados...</span>
                                 </td>
@@ -203,10 +205,10 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaColegiadosInferior">Mostrar</label>
                             <select id="registrosPorPaginaColegiadosInferior" name="registrosPorPaginaColegiadosInferior" data-cs-select>
-                                <option value="todos">Todos</option>
-                                <option value="10" selected>10</option>
-                                <option value="25">25</option>
-                                <option value="50">50</option>
+                                <option value="todos" selected>Todos</option>
+                                <option value="5">5</option>
+                                <option value="10">10</option>
+                                <option value="15">15</option>
                             </select>
                             <span class="maintenance-page-size__suffix">por página</span>
                         </div>
