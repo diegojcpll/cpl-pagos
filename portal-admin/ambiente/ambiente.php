@@ -446,7 +446,12 @@ if ($resultAmbientes) {
                     'tag' => 'button',
                     'type' => 'button',
                     'onclick' => 'cerrarModalNuevoAmbiente()',
-                    'slot' => 'X Cancelar',
+                    // Antes decía "X Cancelar" -- una "X" mayúscula suelta
+                    // (parece un intento fallido de símbolo "✗" a juego con
+                    // el "✓" de "Aceptar" de abajo) que quedó como texto
+                    // literal. El otro modal de esta página (Editar
+                    // Ambiente) usa "Cancelar" a secas, sin prefijo.
+                    'slot' => 'Cancelar',
                     'bgColor' => '#8E8E93',
                     'textColor' => '#FFFFFF',
                     'borderColor' => '#8E8E93',
