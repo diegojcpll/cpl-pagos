@@ -53,56 +53,29 @@ $currentSubsection = 'identidad_visual';
 
                 <div>
 
-                    <!-- ── Encabezado ── -->
-                    <div class="flex items-start justify-between mb-6">
-
-                        <!-- TEXTO -->
-                        <div class="flex-1">
-                            <h1 class="text-[32px] font-bold text-gray-900 flex items-center gap-3"><i class="fa-solid <?php echo htmlspecialchars($moduleIcon); ?> text-[0.8em] text-[#C90000]"></i> Identidad visual</h1>
-                            <p class="text-gray-500 whitespace-nowrap">
-                                Personaliza la apariencia del portal web del CPL
-                            </p>
+                    <!-- Encabezado: mismo patrón .maintenance-header que categorias.php
+                         y el resto de páginas unificadas (mismo motivo que Permisos.php,
+                         Banners_AccesosRapidos.php y pagina_inicio.php). Dos botones en
+                         el header -> .maintenance-header__actions, mismo patrón ya usado
+                         en formaciones_profesionales.php. -->
+                    <div class="maintenance-header">
+                        <div class="maintenance-header__content">
+                            <h1><i class="fa-solid <?php echo htmlspecialchars($moduleIcon); ?>" aria-hidden="true"></i> Identidad visual</h1>
+                            <p>Personaliza la apariencia del portal web del CPL</p>
                         </div>
 
-                        <!-- BOTONES -->
-                        <div class="flex justify-end gap-3">
-                            <?php if ($canEditVisual): ?>
-                                <?php renderBotonPrincipal([
-                                    'id' => 'btnCancelarIdentidad',
-                                    'tag' => 'button',
-                                    'type' => 'button',
-                                    'onclick' => 'cancelarCambios()',
-                                    'icon' => $basePath . '/assets/img/close_app.svg',
-                                    'slot' => 'Cancelar',
-                                    'bgColor' => '#8E8E93',
-                                    'textColor' => '#FFFFFF',
-                                    'borderColor' => '#8E8E93',
-                                    'hoverBgColor' => '#FFFFFF',
-                                    'hoverTextColor' => '#8E8E93',
-                                    'hoverBorderColor' => '#8E8E93',
-                                    'iconColor' => '#FFFFFF',
-                                    'iconHoverColor' => '#8E8E93',
-                                    'extraClass' => 'h-11 min-h-11 px-4 py-0 rounded-lg text-sm font-semibold shrink-0',
-                                ]); ?>
-
-                                <?php renderBotonPrincipal([
-                                    'id' => 'btnGuardar',
-                                    'tag' => 'button',
-                                    'type' => 'button',
-                                    'onclick' => 'guardarIdentidad()',
-                                    'icon' => $basePath . '/assets/img/save_app.svg',
-                                    'slot' => 'Guardar cambios',
-                                    'bgColor' => '#C90000',
-                                    'textColor' => '#FFFFFF',
-                                    'borderColor' => '#C90000',
-                                    'hoverBgColor' => '#FFFFFF',
-                                    'hoverTextColor' => '#C90000',
-                                    'iconColor' => '#FFFFFF',
-                                    'iconHoverColor' => '#C90000',
-                                    'extraClass' => 'h-11 min-h-11 px-4 py-0 rounded-lg text-sm font-semibold shrink-0',
-                                ]); ?>
-                            <?php endif; ?>
-                        </div>
+                        <?php if ($canEditVisual): ?>
+                            <div class="maintenance-header__actions">
+                                <button type="button" class="maintenance-secondary-button" id="btnCancelarIdentidad" onclick="cancelarCambios()">
+                                    <span>Cancelar</span>
+                                </button>
+                                <button type="button" class="maintenance-primary-button" id="btnGuardar" onclick="guardarIdentidad()">
+                                    <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+                                    <span>Guardar cambios</span>
+                                </button>
+                            </div>
+                        <?php endif; ?>
+                    </div>
 
                     </div>
 

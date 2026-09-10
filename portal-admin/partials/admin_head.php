@@ -177,8 +177,11 @@ $cssSectionMap = [
     'pagina_inicio' =>
     ['/assets/css/pagina_inicio.css', '/assets/css/gestion_colegiado/mantenimientos.css'],
 
+    // Mismo caso que gestion_permisos/accesos_rapidos/pagina_inicio: el
+    // encabezado usaba clases Tailwind sueltas en vez de
+    // .maintenance-header — se agrega mantenimientos.css solo para eso.
     'identidad_visual' =>
-    '/assets/css/identidad_visual.css',
+    ['/assets/css/identidad_visual.css', '/assets/css/gestion_colegiado/mantenimientos.css'],
 
     // ambiente.php reutiliza .chip-estado/.opcion-menu/.menu-opciones de usuarios.css
     // (pendiente moverlas a un archivo compartido, ver AUDITORIA_INTRANET.md)
