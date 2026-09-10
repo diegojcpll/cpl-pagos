@@ -192,8 +192,12 @@ $cssSectionMap = [
     'ambientes' =>
     ['/assets/css/usuarios.css', '/assets/css/ambiente.css', '/assets/css/gestion_colegiado/mantenimientos.css'],
 
+    // Roles.php (Gestión de Cargos) solo agrega mantenimientos.css por
+    // .maintenance-header -- el resto de la página (panel de cargos, tabla
+    // de personal, modales) sigue siendo su propia implementación en
+    // Tailwind, no convertida al sistema maintenance-* todavía.
     'gestion_cargos' =>
-    '/assets/css/gestion_cargos.css',
+    ['/assets/css/gestion_cargos.css', '/assets/css/gestion_colegiado/mantenimientos.css'],
 
     // etiquetas.php usa contenido.js (modal-overlay, toggle-label/dot, eti-dropdown)
     // pero nunca cargaba su hoja de estilos — causa real de varios "bugs" que

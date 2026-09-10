@@ -41,12 +41,15 @@ $canDelete = hasPermission('gestion_cargos', 'delete');
                 </nav>
 
 
-                <!-- ── Header ── -->
-                <div class="flex items-end justify-between mb-8">
-                    <div class="flex flex-col gap-1">
-                        <h1 class="text-[32px] font-bold text-black flex items-center gap-3"><i class="fa-solid <?php echo htmlspecialchars($moduleIcon); ?> text-[0.8em] text-[#C90000]"></i> Gestión de cargos</h1>
-                        <!-- Cuerpo de texto 14px 400 -->
-                        <p class="text-body text-gray-500 mt-0.5">Administra los roles del sistema y asignaciones al personal.</p>
+                <!-- Encabezado: mismo patrón .maintenance-header que categorias.php
+                     y el resto de páginas unificadas. Sin botón: "Nuevo cargo" vive
+                     dentro del panel "Lista de cargos" (mismo criterio que
+                     Banners_AccesosRapidos.php, donde "Nuevo banner"/"Nuevo acceso"
+                     viven en sus propias tabs, no en el header general). -->
+                <div class="maintenance-header">
+                    <div class="maintenance-header__content">
+                        <h1><i class="fa-solid <?php echo htmlspecialchars($moduleIcon); ?>" aria-hidden="true"></i> Gestión de cargos</h1>
+                        <p>Administra los roles del sistema y asignaciones al personal.</p>
                     </div>
                 </div>
 
@@ -155,7 +158,7 @@ $canDelete = hasPermission('gestion_cargos', 'delete');
                     <input type="text" id="inp-cargo-siglas" placeholder="Ej: DE" readonly class="w-full h-[44px] px-3 border border-gray-300 rounded-xl text-sm bg-gray-100 cursor-not-allowed focus:border-[#C90000] focus:ring-2 focus:ring-[#C90000]/10 outline-none transition-all">
                 </div>
                 <div class="px-0 pb-0 flex justify-end gap-3 pt-4">
-                    <button type="button" onclick="cargoCerrarModal()" class="h-[42px] px-5 rounded-[8px] text-[14px] font-semibold bg-[#858585] text-white hover:bg-white hover:text-[#858585] border border-[#858585] transition-all">X Cancelar</button>
+                    <button type="button" onclick="cargoCerrarModal()" class="h-[42px] px-5 rounded-[8px] text-[14px] font-semibold bg-[#858585] text-white hover:bg-white hover:text-[#858585] border border-[#858585] transition-all">Cancelar</button>
                     <button type="submit" class="h-[42px] px-[18px] rounded-[8px] text-[14px] font-semibold bg-[#C90000] text-white hover:bg-white hover:text-[#C90000] border border-[#C90000] transition-all">✓ Aceptar</button>
                 </div>
             </form>
@@ -184,7 +187,7 @@ $canDelete = hasPermission('gestion_cargos', 'delete');
             <div class="p-6 bg-gray-50 border-t border-gray-100 flex items-center justify-between">
                 <p class="text-xs text-gray-500 font-medium italic">* Los cambios se aplican al confirmar</p>
                 <div class="flex gap-3">
-                    <button onclick="asigCerrarModal()" class="h-[42px] px-5 rounded-[8px] text-[14px] font-semibold bg-[#858585] text-white hover:bg-white hover:text-[#858585] border border-[#858585] transition-all">X Cancelar</button>
+                    <button onclick="asigCerrarModal()" class="h-[42px] px-5 rounded-[8px] text-[14px] font-semibold bg-[#858585] text-white hover:bg-white hover:text-[#858585] border border-[#858585] transition-all">Cancelar</button>
                     <button onclick="asigConfirmar()" class="h-[42px] px-[18px] rounded-[8px] text-[14px] font-semibold bg-[#C90000] text-white hover:bg-white hover:text-[#C90000] border border-[#C90000] transition-all">✓ Actualizar</button>
                 </div>
             </div>
@@ -234,9 +237,21 @@ $canDelete = hasPermission('gestion_cargos', 'delete');
             }
         }
 
+        // Quita tildes/diacríticos antes de comparar -- sin esto, buscar
+        // "economia" no encontraba "Economía" ni "victor" a "Víctor" (bug
+        // real detectado en vivo). Mismo patrón que ya usan categorias.js,
+        // documentos.js, tickets.js, etc.
+        function normalizarTexto(valor) {
+            return String(valor ?? '')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .trim()
+                .toLowerCase();
+        }
+
         function cargoFiltrar() {
-            const search = document.getElementById('cargo-search').value.toLowerCase();
-            filteredCargos = allCargos.filter(c => c.cargo_nombre.toLowerCase().includes(search));
+            const search = normalizarTexto(document.getElementById('cargo-search').value);
+            filteredCargos = allCargos.filter(c => normalizarTexto(c.cargo_nombre).includes(search));
             cargoCurrentPage = 1;
             renderCargos();
         }
@@ -299,12 +314,12 @@ $canDelete = hasPermission('gestion_cargos', 'delete');
         }
 
         function userFiltrar() {
-            const search = document.getElementById('user-search').value.toLowerCase().trim();
+            const search = normalizarTexto(document.getElementById('user-search').value);
             filteredUsers = allUsers.filter(u => {
-                const nombreCompleto = `${u.per_nombres} ${u.per_ape_paterno} ${u.per_ape_materno}`.toLowerCase();
-                const email = (u.per_email || '').toLowerCase();
-                const dni = (u.per_nro_dociden || '').toLowerCase();
-                const rolesText = (u.rol || '').toLowerCase();
+                const nombreCompleto = normalizarTexto(`${u.per_nombres} ${u.per_ape_paterno} ${u.per_ape_materno}`);
+                const email = normalizarTexto(u.per_email || '');
+                const dni = normalizarTexto(u.per_nro_dociden || '');
+                const rolesText = normalizarTexto(u.rol || '');
                 return nombreCompleto.includes(search) || email.includes(search) || dni.includes(search) || rolesText.includes(search);
             });
             userCurrentPage = 1;
