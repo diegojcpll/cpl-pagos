@@ -2690,3 +2690,326 @@ SEPARACIÓN ENTRE ENCABEZADO Y FILTROS
     background-color: #fff7ed;
     color: #c2410c;
 }
+
+/* =========================================================
+   USUARIOS.PHP -- ELEMENTOS PROPIOS
+   =========================================================
+   Usuarios.php conserva sus propias tarjetas resumen
+   (.usuarios-stats / .usuario-stat-*, en usuarios.css -- distingue
+   Suspendido de Inactivo, algo que las demás páginas no necesitan) y sus
+   widgets especializados (selector de roles con checkboxes, cascada de
+   ubigeo, mostrar/ocultar contraseña, calculadora de suspensión), que no
+   tienen un patrón equivalente en categorias.php. Lo de abajo es lo
+   necesario para que esos widgets encajen dentro de la arquitectura
+   maintenance-* (modal/formulario/tabla) del resto del panel. */
+
+.row-actions-menu__item--danger {
+    color: #b91c1c;
+}
+
+.row-actions-menu__item--danger:hover,
+.row-actions-menu__item--danger:focus-visible {
+    background-color: #fef2f2;
+    color: #b91c1c;
+}
+
+.row-actions-menu__separator {
+    margin: 4px 2px;
+    border-top: 1px solid #f1f5f9;
+}
+
+.maintenance-form-section {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+
+    padding-top: 4px;
+}
+
+.maintenance-form-section + .maintenance-form-section {
+    margin-top: 6px;
+    padding-top: 18px;
+    border-top: 1px solid #f1f5f9;
+}
+
+.maintenance-form-section__title {
+    margin: 0;
+
+    color: #9ca3af;
+
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.maintenance-form__radio-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+
+    height: 44px;
+}
+
+.maintenance-form__radio {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    color: #374151;
+    font-size: 13px;
+
+    cursor: pointer;
+}
+
+.maintenance-form__radio input {
+    accent-color: #c90000;
+}
+
+.maintenance-form__group--roles {
+    position: relative;
+}
+
+.maintenance-roles-select {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 100%;
+    height: 44px;
+    padding: 0 13px;
+
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    background-color: #ffffff;
+    color: #111827;
+
+    font: inherit;
+    font-size: 14px;
+    text-align: left;
+
+    cursor: pointer;
+}
+
+.maintenance-roles-select i {
+    color: #9ca3af;
+    font-size: 12px;
+}
+
+.maintenance-roles-dropdown {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 20;
+
+    max-height: 160px;
+    padding: 4px;
+    overflow-y: auto;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background-color: #ffffff;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
+}
+
+.maintenance-form__group--password {
+    position: relative;
+}
+
+.maintenance-password-toggle {
+    position: absolute;
+    right: 12px;
+    top: 34px;
+
+    border: 0;
+    background: transparent;
+    color: #9ca3af;
+
+    cursor: pointer;
+}
+
+.maintenance-password-toggle:hover {
+    color: #6b7280;
+}
+
+.maintenance-suspension-duration {
+    margin-bottom: 4px;
+}
+
+.maintenance-suspension-summary {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+
+    padding: 12px;
+
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    background-color: #fee2e2;
+}
+
+.maintenance-suspension-summary i {
+    margin-top: 2px;
+    color: #dc2626;
+    font-size: 20px;
+}
+
+.maintenance-suspension-summary p:first-child {
+    margin: 0 0 2px;
+    color: #991b1b;
+    font-size: 12.5px;
+    font-weight: 700;
+}
+
+.maintenance-suspension-summary p:last-child {
+    margin: 0;
+    color: #991b1b;
+    font-size: 12.5px;
+}
+
+.maintenance-user-summary {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+
+    padding: 16px;
+
+    border: 1px solid #f1f5f9;
+    border-radius: 14px;
+    background-color: #f9fafb;
+}
+
+.maintenance-user-summary__avatar {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+
+    width: 64px;
+    height: 64px;
+
+    border-radius: 50%;
+    background-color: #e0f2fe;
+    color: #0284c7;
+
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.maintenance-user-summary__info {
+    min-width: 0;
+}
+
+.maintenance-user-summary__info h3 {
+    margin: 0;
+    color: #111827;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.maintenance-user-summary__info p {
+    margin: 2px 0 0;
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.maintenance-user-summary__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    margin-top: 8px;
+}
+
+.maintenance-status-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+}
+
+.maintenance-status-stack__hint {
+    color: #6b7280;
+    font-size: 11px;
+}
+
+.maintenance-user-cell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.maintenance-user-cell__avatar {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+
+    width: 38px;
+    height: 38px;
+
+    border-radius: 50%;
+    background-color: #e0f2fe;
+    color: #0284c7;
+
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.maintenance-user-cell__info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.maintenance-user-cell__name {
+    color: #111827;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.maintenance-user-cell__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+
+    color: #6b7280;
+    font-size: 12.5px;
+}
+
+.maintenance-user-cell__sep {
+    color: #d1d5db;
+}
+
+/* Usuario 34% / DNI-DOC 11% / Rol 15% / Estado 14% / Último acceso 14% / Acciones 12% */
+.maintenance-data-table--usuarios th:nth-child(1),
+.maintenance-data-table--usuarios td:nth-child(1) {
+    width: 34%;
+}
+
+.maintenance-data-table--usuarios th:nth-child(2),
+.maintenance-data-table--usuarios td:nth-child(2) {
+    width: 11%;
+}
+
+.maintenance-data-table--usuarios th:nth-child(3),
+.maintenance-data-table--usuarios td:nth-child(3) {
+    width: 15%;
+}
+
+.maintenance-data-table--usuarios th:nth-child(4),
+.maintenance-data-table--usuarios td:nth-child(4) {
+    width: 14%;
+}
+
+.maintenance-data-table--usuarios th:nth-child(5),
+.maintenance-data-table--usuarios td:nth-child(5) {
+    width: 14%;
+}
+
+.maintenance-data-table--usuarios th:nth-child(6),
+.maintenance-data-table--usuarios td:nth-child(6) {
+    width: 12%;
+}

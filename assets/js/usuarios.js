@@ -1,25 +1,96 @@
 // --- VARIABLES DE PAGINACIÓN DE USUARIOS ---
+// Mismo motor de paginación (con números de página y selector "por
+// página") que categorias.js -- reemplaza al anterior, que solo tenía
+// anterior/siguiente sin indicar cuántas páginas había ni permitir
+// saltar directamente a una.
 let usuariosData = [];
 let currentUsuariosPage = 1;
-const usuariosPerPage = 5; // x por página
+let registrosPorPaginaUsuarios = 5;
 
-// --- EVENTOS DE PAGINACIÓN ---
-document.addEventListener('DOMContentLoaded', () => {
-    document.getElementById('usuarios-prev-page')?.addEventListener('click', () => {
-        if (currentUsuariosPage > 1) {
-            currentUsuariosPage--;
-            renderUsuariosTabla();
-        }
-    });
+document.addEventListener('click', controlarClickPaginacionUsuarios);
 
-    document.getElementById('usuarios-next-page')?.addEventListener('click', () => {
-        const maxPages = Math.ceil(usuariosData.length / usuariosPerPage);
-        if (currentUsuariosPage < maxPages) {
-            currentUsuariosPage++;
-            renderUsuariosTabla();
-        }
+function controlarClickPaginacionUsuarios(evento) {
+    const boton = evento.target.closest('[data-pagination-page]');
+    if (!boton || boton.disabled) return;
+    cambiarPaginaUsuarios(Number(boton.dataset.paginationPage));
+}
+
+function obtenerTotalPaginasUsuarios() {
+    if (registrosPorPaginaUsuarios === 'todos') return 1;
+    const limite = Number(registrosPorPaginaUsuarios);
+    if (limite <= 0) return 1;
+    return Math.max(1, Math.ceil(usuariosData.length / limite));
+}
+
+function cambiarPaginaUsuarios(pagina) {
+    const totalPaginas = obtenerTotalPaginasUsuarios();
+    if (pagina < 1 || pagina > totalPaginas || pagina === currentUsuariosPage) return;
+    currentUsuariosPage = pagina;
+    renderUsuariosTabla();
+    document.querySelector('.maintenance-list-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function controlarCambioRegistrosPorPaginaUsuarios(evento) {
+    const selectSuperior = document.getElementById('registrosPorPaginaUsuarios');
+    const selectInferior = document.getElementById('registrosPorPaginaUsuariosInferior');
+    const valor = String(evento?.target?.value ?? selectSuperior?.value ?? 5);
+
+    registrosPorPaginaUsuarios = valor === 'todos' ? 'todos' : Number(valor);
+
+    if (selectSuperior) selectSuperior.value = valor;
+    if (selectInferior) selectInferior.value = valor;
+
+    currentUsuariosPage = 1;
+    renderUsuariosTabla();
+}
+
+function renderizarPaginacionUsuarios(totalPaginas) {
+    const contenedorSuperior = document.getElementById('paginacionUsuariosSuperior');
+    const contenedorInferior = document.getElementById('paginacionUsuariosInferior');
+    const html = crearControlesPaginacionUsuarios(totalPaginas);
+
+    [contenedorSuperior, contenedorInferior].forEach((contenedor) => {
+        if (!contenedor) return;
+        contenedor.innerHTML = html;
+        contenedor.style.display = 'flex';
     });
-});
+}
+
+function crearControlesPaginacionUsuarios(totalPaginas) {
+    const paginasDisponibles = Math.max(Number(totalPaginas) || 1, 1);
+    const paginasVisibles = obtenerPaginasVisiblesUsuarios(paginasDisponibles);
+
+    const botones = paginasVisibles.map((pagina) => {
+        if (pagina === '...') {
+            return '<span class="maintenance-pagination__ellipsis" aria-hidden="true">...</span>';
+        }
+        const activa = Number(pagina) === currentUsuariosPage;
+        return `
+            <button type="button" class="maintenance-pagination__button ${activa ? 'is-active' : ''}"
+                data-pagination-page="${pagina}" aria-label="Ir a la página ${pagina}" ${activa ? 'aria-current="page"' : ''}
+            >${pagina}</button>
+        `;
+    }).join('');
+
+    return `
+        <button type="button" class="maintenance-pagination__button" data-pagination-page="${currentUsuariosPage - 1}"
+            aria-label="Página anterior" title="Página anterior" ${currentUsuariosPage <= 1 ? 'disabled' : ''}
+        ><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+
+        ${botones}
+
+        <button type="button" class="maintenance-pagination__button" data-pagination-page="${currentUsuariosPage + 1}"
+            aria-label="Página siguiente" title="Página siguiente" ${currentUsuariosPage >= paginasDisponibles ? 'disabled' : ''}
+        ><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+    `;
+}
+
+function obtenerPaginasVisiblesUsuarios(totalPaginas) {
+    if (totalPaginas <= 5) return Array.from({ length: totalPaginas }, (_, i) => i + 1);
+    if (currentUsuariosPage <= 3) return [1, 2, 3, '...', totalPaginas];
+    if (currentUsuariosPage >= totalPaginas - 2) return [1, '...', totalPaginas - 2, totalPaginas - 1, totalPaginas];
+    return [1, '...', currentUsuariosPage, '...', totalPaginas];
+}
 
 
 // ─── LÓGICA DE NOTIFICACIONES TOAST ───
@@ -103,100 +174,64 @@ function showConfirmAction(message, onConfirmCallback) {
 }
 
 // =====================================================================
-// ANIMACIÓN DE SELECTS (Filtros)
-// =====================================================================
-function inicializarSelectsAnimados() {
-    const selects = document.querySelectorAll('.select-animado');
-
-    selects.forEach(select => {
-        // Interceptamos el clic antes de que actúe el navegador
-        select.addEventListener('mousedown', function (e) {
-            if (document.activeElement === this) {
-                e.preventDefault();
-                this.blur();
-            }
-        });
-
-        // Al abrirse (ganar el foco) -> Flecha arriba y roja
-        select.addEventListener('focus', function () {
-            const icon = this.nextElementSibling;
-            if (icon && icon.tagName.toLowerCase() === 'i') {
-                icon.classList.add('-rotate-180', 'text-[#C90000]');
-                icon.classList.remove('text-gray-400');
-            }
-        });
-
-        // Al cerrarse (perder el foco) -> Flecha abajo y gris
-        select.addEventListener('blur', function () {
-            const icon = this.nextElementSibling;
-            if (icon && icon.tagName.toLowerCase() === 'i') {
-                icon.classList.remove('-rotate-180', 'text-[#C90000]');
-                icon.classList.add('text-gray-400');
-            }
-        });
-
-        // Al cambiar de opción -> Forzamos el cierre visual
-        select.addEventListener('change', function () {
-            this.blur();
-        });
-    });
-}
-
-// =====================================================================
 // LÓGICA DE MENÚS (3 PUNTOS Y DROPDOWNS)
 // =====================================================================
+// (La animación de los <select> de filtro -- antes .select-animado --
+// ahora la maneja el widget compartido data-cs-select/custom-select.js,
+// igual que el resto del panel.)
 
 // Cierra absolutamente todos los menús desplegables
 function cerrarMenus() {
-    document.querySelectorAll('.menu-opciones, .menu-select').forEach(menu => {
-        menu.classList.add('hidden');
+    document.querySelectorAll('.row-actions-menu.is-open, .menu-select').forEach(menu => {
+        menu.classList.remove('is-open');
+        menu.setAttribute('aria-hidden', 'true');
+    });
+
+    document.querySelectorAll('.row-actions-button[aria-expanded="true"]').forEach(boton => {
+        boton.setAttribute('aria-expanded', 'false');
     });
 }
 
-// Abrir/Cerrar menú de 3 puntos
+// Abrir/Cerrar menú de 3 puntos (.row-actions-menu)
 function toggleMenuTresPuntos(event) {
 
     event.stopPropagation();
 
     const botonClickeado = event.currentTarget;
     const menuCorrespondiente = botonClickeado.nextElementSibling;
+    const estabaAbierto = menuCorrespondiente.classList.contains('is-open');
 
-    document.querySelectorAll('.menu-opciones').forEach(m => {
-        if (m !== menuCorrespondiente) {
-            m.classList.add('hidden');
-        }
-    });
+    cerrarMenus();
 
-    menuCorrespondiente.classList.toggle('hidden');
+    if (estabaAbierto) {
+        return;
+    }
 
-    setTimeout(() => {
-        if (!menuCorrespondiente.classList.contains('hidden')) {
-            posicionarMenuDinamicamente(botonClickeado, menuCorrespondiente);
-        }
-    }, 0);
+    menuCorrespondiente.classList.add('is-open');
+    menuCorrespondiente.setAttribute('aria-hidden', 'false');
+    botonClickeado.setAttribute('aria-expanded', 'true');
+
+    posicionarMenuDinamicamente(botonClickeado, menuCorrespondiente);
 }
 
 function posicionarMenuDinamicamente(boton, menu) {
+    // Estilos en línea (no clases utilitarias) -- .row-actions-menu ya trae
+    // su posicionamiento por defecto (debajo, a la derecha) desde
+    // mantenimientos.css; aquí solo lo volteamos hacia arriba cuando no
+    // hay espacio abajo.
     const rect = boton.getBoundingClientRect();
     const menuHeight = 160; // Altura estimada realista del menú de acciones
     const espacioArriba = rect.top;
     const espacioAbajo = window.innerHeight - rect.bottom;
 
-    menu.classList.remove('bottom-full', 'mb-2', 'top-full', 'mt-2');
-
-    // Priorizar abrir hacia abajo, y abrir hacia arriba solo si abajo no hay espacio y arriba sí
-    // if (espacioAbajo >= menuHeight) {
-    //     menu.classList.add('top-full', 'mt-2');
-    // } 
-    // else 
-    if (espacioArriba > menuHeight) {
-        menu.classList.add('bottom-full', 'mb-2');
+    if (espacioAbajo < menuHeight && espacioArriba > menuHeight) {
+        menu.style.top = 'auto';
+        menu.style.bottom = 'calc(100% + 6px)';
     } else {
-        // Fallback: abrir hacia abajo
-        menu.classList.add('top-full', 'mt-2');
+        menu.style.top = 'calc(100% + 6px)';
+        menu.style.bottom = 'auto';
     }
 
-    // Forzar alineación a la derecha del botón
     menu.style.right = '0px';
     menu.style.left = 'auto';
 }
@@ -231,18 +266,10 @@ function clearSelectedRoles(containerId) {
     });
 }
 
-// Abrir/Cerrar Dropdown custom "Todos los Estados"
-function toggleSelectDropdown(event) {
-    event.stopPropagation();
-    const boton = event.currentTarget;
-    const menu = boton.nextElementSibling;
-    menu.classList.toggle('hidden');
-}
-
 // Listener Global: Si haces clic en cualquier parte fuera de los menús, se cierran
 document.addEventListener('click', function (event) {
-    const dentroDelMenu = event.target.closest('.menu-opciones');
-    const dentroDelContenedor = event.target.closest('.relative');
+    const dentroDelMenu = event.target.closest('.row-actions-menu');
+    const dentroDelContenedor = event.target.closest('.row-actions');
 
     // Solo cierra si está fuera TANTO del menú como del contenedor
     if (!dentroDelMenu && !dentroDelContenedor) {
@@ -283,8 +310,8 @@ function abrirModalNuevoUsuario() {
     document.getElementById('roles-texto').textContent = 'Seleccionar...';
 
     const modal = document.getElementById('modal-nuevo-usuario');
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
+    modal.hidden = false;
+    document.body.classList.add('maintenance-modal-open');
 }
 
 function crearNuevoUsuario() {
@@ -422,15 +449,15 @@ function crearNuevoUsuario() {
 
 function cerrarModalNuevoUsuario() {
     const modal = document.getElementById('modal-nuevo-usuario');
-    modal.classList.add('hidden');
-    modal.classList.remove('flex');
+    modal.hidden = true;
+    document.body.classList.remove('maintenance-modal-open');
 }
 
 function cerrarModalEditar() {
     const modal = document.getElementById('modal-editar-usuario');
     if (modal) {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
+        modal.hidden = true;
+        document.body.classList.remove('maintenance-modal-open');
     }
     restablecerCampoContrasenaEdit();
     window.filaEditando = null;
@@ -439,16 +466,16 @@ function cerrarModalEditar() {
 function mostrarCampoContrasenaEdit() {
     const container = document.getElementById('edit-contrasena-container');
     const btnContainer = document.getElementById('edit-btn-cambiar-contrasena-container');
-    if (container) container.classList.remove('hidden');
-    if (btnContainer) btnContainer.classList.add('hidden');
+    if (container) container.hidden = false;
+    if (btnContainer) btnContainer.hidden = true;
 }
 
 function restablecerCampoContrasenaEdit() {
     const container = document.getElementById('edit-contrasena-container');
     const btnContainer = document.getElementById('edit-btn-cambiar-contrasena-container');
     const input = document.getElementById('edit-contrasena');
-    if (container) container.classList.add('hidden');
-    if (btnContainer) btnContainer.classList.remove('hidden');
+    if (container) container.hidden = true;
+    if (btnContainer) btnContainer.hidden = false;
     if (input) {
         input.value = '';
         input.type = 'password';
@@ -528,7 +555,8 @@ function verPerfil(e) {
 // --- Lógica del Dropdown de Roles para Editar ---
 function toggleRolesDropdownEdit(e) {
     e.stopPropagation();
-    document.getElementById('edit-roles-dropdown').classList.toggle('hidden');
+    const dropdown = document.getElementById('edit-roles-dropdown');
+    dropdown.hidden = !dropdown.hidden;
 }
 
 function actualizarTextoRolesEdit() {
@@ -547,8 +575,8 @@ function actualizarTextoRolesEdit() {
 document.addEventListener('click', function (event) {
     const dropdownEdit = document.getElementById('edit-roles-dropdown');
     const botonEdit = document.getElementById('edit-btn-roles');
-    if (dropdownEdit && !dropdownEdit.classList.contains('hidden') && !dropdownEdit.contains(event.target) && !botonEdit.contains(event.target)) {
-        dropdownEdit.classList.add('hidden');
+    if (dropdownEdit && !dropdownEdit.hidden && !dropdownEdit.contains(event.target) && !botonEdit.contains(event.target)) {
+        dropdownEdit.hidden = true;
     }
 });
 
@@ -605,8 +633,8 @@ async function editarUsuario(e, usu_id) {
 
         // Mostrar Modal
         const modal = document.getElementById('modal-editar-usuario');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
+        modal.hidden = false;
+        document.body.classList.add('maintenance-modal-open');
 
     } catch (error) {
         console.error(error);
@@ -673,13 +701,9 @@ function guardarEdicionUsuario() {
         .catch(error => console.error('Error:', error));
 }
 
-function cerrarModalEditar() {
-    const modal = document.getElementById('modal-editar-usuario');
-    if (modal) {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-    }
-}
+// (cerrarModalEditar ya está definida más arriba -- esta era una
+// redefinición duplicada e idéntica que, por hoisting, pisaba a la
+// primera; se elimina para no tener dos fuentes de verdad.)
 
 async function verDetallesUsuario(e, usu_id) {
     if (e) {
@@ -710,21 +734,21 @@ async function verDetallesUsuario(e, usu_id) {
         const estadoVal = parseInt(user.usu_estado);
         let estadoHtml = '';
         if (estadoVal === 1) {
-            estadoHtml = `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[12px] font-medium bg-green-100 text-green-800">Activo</span>`;
+            estadoHtml = `<span class="status-badge status-badge--active">Activo</span>`;
         } else if (estadoVal === 2) {
             let fechaFormateada = 'Indefinida';
             if (user.usu_suspension_fin) {
                 const partes = user.usu_suspension_fin.split('-');
                 if (partes.length === 3) fechaFormateada = `${partes[2]}/${partes[1]}/${partes[0]}`;
             }
-            estadoHtml = `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[12px] font-medium bg-red-100 text-red-800" title="Suspendido hasta ${fechaFormateada}">Suspendido hasta ${fechaFormateada}</span>`;
+            estadoHtml = `<span class="status-badge status-badge--inactive" title="Suspendido hasta ${fechaFormateada}">Suspendido hasta ${fechaFormateada}</span>`;
         } else {
-            estadoHtml = `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[12px] font-medium bg-gray-100 text-gray-800">Inactivo</span>`;
+            estadoHtml = `<span class="status-badge status-badge--neutral">Inactivo</span>`;
         }
         chipsContainer.innerHTML += estadoHtml;
 
         const firstRole = (user.cargos_detalles && user.cargos_detalles[0]) ? user.cargos_detalles[0].cargo_nombre : 'SIN ROL';
-        const roleHtml = `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[12px] font-semibold bg-blue-100 text-blue-800 uppercase ml-2">${firstRole}</span>`;
+        const roleHtml = `<span class="status-badge status-badge--info">${firstRole}</span>`;
         chipsContainer.innerHTML += roleHtml;
 
         // 3. Información Personal
@@ -746,14 +770,10 @@ async function verDetallesUsuario(e, usu_id) {
         rolesListContainer.innerHTML = '';
         if (user.cargos_detalles && user.cargos_detalles.length > 0) {
             user.cargos_detalles.forEach(c => {
-                rolesListContainer.innerHTML += `
-                    <span class="inline-flex items-center px-2 py-1 rounded text-[11px] font-bold bg-[#e0f2fe] text-[#0369a1] uppercase">
-                        ${c.cargo_nombre}
-                    </span>
-                `;
+                rolesListContainer.innerHTML += `<span class="status-badge status-badge--info">${c.cargo_nombre}</span> `;
             });
         } else {
-            rolesListContainer.innerHTML = '<span class="text-gray-400 italic text-[12px]">Sin cargos</span>';
+            rolesListContainer.innerHTML = '<span class="maintenance-form__help">Sin cargos</span>';
         }
 
         const ultimoAccesoStr = user.usu_ultimo_acceso
@@ -774,8 +794,8 @@ async function verDetallesUsuario(e, usu_id) {
 
         // Mostrar el modal
         const modal = document.getElementById('modal-ver-usuario');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
+        modal.hidden = false;
+        document.body.classList.add('maintenance-modal-open');
 
     } catch (error) {
         console.error('Error al ver usuario:', error);
@@ -786,8 +806,8 @@ async function verDetallesUsuario(e, usu_id) {
 function cerrarModalVerUsuario() {
     const modal = document.getElementById('modal-ver-usuario');
     if (modal) {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
+        modal.hidden = true;
+        document.body.classList.remove('maintenance-modal-open');
     }
 }
 
@@ -848,9 +868,9 @@ document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
         cerrarModalNuevoUsuario();
         cerrarModalSuspender();
+        cerrarModalEditar();
+        cerrarModalVerUsuario();
         cerrarMenus();
-        const modalEditar = document.getElementById('modal-editar-usuario');
-        if (modalEditar) modalEditar.classList.add('hidden');
     }
 });
 
@@ -1118,6 +1138,14 @@ function obtenerTiempoRelativo(fechaString) {
 }
 
 
+// Contador de peticiones para descartar respuestas fuera de orden: si el
+// usuario escribe en el buscador y de inmediato pulsa "Limpiar" (u otro
+// filtro), pueden quedar dos fetch() de cargarUsuarios() en vuelo a la
+// vez -- sin esto, la que responde más tarde (aunque se haya lanzado
+// antes) pisaba a la más reciente y la tabla se quedaba mostrando un
+// filtro que el usuario ya no tenía puesto.
+let solicitudUsuariosActual = 0;
+
 function cargarUsuarios() {
     const tbody = document.getElementById('tabla-usuarios-body');
     if (!tbody) return;
@@ -1127,10 +1155,14 @@ function cargarUsuarios() {
     const estado = document.getElementById('filtro-estado')?.value || '';
 
     const url = `../../api/usuarios.php?action=listar&q=${encodeURIComponent(q)}&rol=${encodeURIComponent(rol)}&estado=${encodeURIComponent(estado)}&_t=${Date.now()}`;
+    const idSolicitud = ++solicitudUsuariosActual;
 
     fetch(url)
         .then(response => response.json())
         .then(data => {
+            // Descartar si ya salió una petición más nueva mientras esta viajaba.
+            if (idSolicitud !== solicitudUsuariosActual) return;
+
             if (data.success) {
                 // 1. Guardamos los datos en la variable global
                 usuariosData = data.data;
@@ -1152,14 +1184,23 @@ function renderUsuariosTabla() {
 
     tbody.innerHTML = '';
 
-    // Lógica de "corte" de 5 en 5
-    const start = (currentUsuariosPage - 1) * usuariosPerPage;
-    const end = start + usuariosPerPage;
+    const totalPaginas = obtenerTotalPaginasUsuarios();
+    if (currentUsuariosPage > totalPaginas) {
+        currentUsuariosPage = Math.max(totalPaginas, 1);
+    }
+
+    let start = 0;
+    let end = usuariosData.length;
+    if (registrosPorPaginaUsuarios !== 'todos') {
+        const limite = Number(registrosPorPaginaUsuarios);
+        start = (currentUsuariosPage - 1) * limite;
+        end = start + limite;
+    }
     const paginatedUsers = usuariosData.slice(start, end);
 
     const columnsCount = userPermissions.canAnyAction ? 6 : 5;
     if (paginatedUsers.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="${columnsCount}" class="px-6 py-8 text-center text-gray-400 text-[14px]">No hay usuarios para mostrar</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${columnsCount}" class="maintenance-table-empty"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><span>No hay usuarios para mostrar.</span></td></tr>`;
     } else {
         paginatedUsers.forEach(user => {
             const nombreCompleto = `${user.per_nombres} ${user.per_ape_paterno} ${user.per_ape_materno}`.trim();
@@ -1169,14 +1210,12 @@ function renderUsuariosTabla() {
             const estadoVal = parseInt(user.usu_estado);
             let estadoHtml = '';
             let accionEstadoTexto = 'Activar';
-            let accionEstadoColor = 'text-green-600 hover:bg-green-50';
             let nuevoEstadoVal = 1;
 
             if (estadoVal === 1) {
                 // ACTIVO
-                estadoHtml = `<span class="inline-flex items-center justify-center px-3 py-1.5 rounded-full text-[13px] font-medium" style="background: var(--chip-active); color: var(--chip-active-text);">Activo</span>`;
+                estadoHtml = `<span class="status-badge status-badge--active">Activo</span>`;
                 accionEstadoTexto = 'Deshabilitar';
-                accionEstadoColor = 'text-orange-600 hover:bg-orange-50';
                 nuevoEstadoVal = 0;
 
             } else if (estadoVal === 2) {
@@ -1188,20 +1227,18 @@ function renderUsuariosTabla() {
                 }
 
                 estadoHtml = `
-                            <div class="flex flex-col items-start">
-                                <span class="inline-flex items-center justify-center px-3 py-1.5 rounded-full text-[13px] font-medium" style="background: var(--chip-error); color: var(--chip-error-text);">Suspendido</span>
-                                <span class="text-[11px] text-gray-500 mt-1 ml-1">Hasta ${fechaFormateada}</span>
+                            <div class="maintenance-status-stack">
+                                <span class="status-badge status-badge--inactive">Suspendido</span>
+                                <span class="maintenance-status-stack__hint">Hasta ${fechaFormateada}</span>
                             </div>`;
                 // Si está suspendido, el botón del menú debe permitir "Activar"
                 accionEstadoTexto = 'Activar';
-                accionEstadoColor = 'text-green-600 hover:bg-green-50';
                 nuevoEstadoVal = 1;
 
             } else {
                 // INACTIVO
-                estadoHtml = `<span class="inline-flex items-center justify-center px-3 py-1.5 rounded-full text-[13px] font-medium" style="background: var(--chip-inactive); color: var(--chip-inactive-text);">Inactivo</span>`;
+                estadoHtml = `<span class="status-badge status-badge--neutral">Inactivo</span>`;
                 accionEstadoTexto = 'Activar';
-                accionEstadoColor = 'text-green-600 hover:bg-green-50';
                 nuevoEstadoVal = 1;
             }
 
@@ -1228,72 +1265,59 @@ function renderUsuariosTabla() {
             const esUsuarioActual = (user.usu_id == currentUserId);
 
             if (userPermissions.canEdit) {
-                menuOpcionesHTML += '<button class="opcion-menu text-gray-700 hover:bg-gray-50" onclick="editarUsuario(event, ' + user.usu_id + ')"><svg class="w-4 h-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>Editar</button>';
+                menuOpcionesHTML += '<button type="button" class="row-actions-menu__item" onclick="editarUsuario(event, ' + user.usu_id + ')"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i> Editar</button>';
             }
 
             // SOLO mostramos estas opciones si NO es el usuario actual
             if (!esUsuarioActual) {
                 if (userPermissions.canDisable) {
-                    const iconDisable = nuevoEstadoVal === 1
-                        ? '<svg class="w-4 h-4 text-green-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>'
-                        : '<svg class="w-4 h-4 text-orange-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" /></svg>';
-                    menuOpcionesHTML += '<button class="opcion-menu ' + accionEstadoColor + '" onclick="cambiarEstadoUsuario(event, ' + user.usu_id + ', ' + nuevoEstadoVal + ')">' + iconDisable + accionEstadoTexto + '</button>';
+                    const iconDisable = nuevoEstadoVal === 1 ? 'fa-solid fa-check' : 'fa-solid fa-ban';
+                    menuOpcionesHTML += '<button type="button" class="row-actions-menu__item" onclick="cambiarEstadoUsuario(event, ' + user.usu_id + ', ' + nuevoEstadoVal + ')"><i class="' + iconDisable + '" aria-hidden="true"></i> ' + accionEstadoTexto + '</button>';
                 }
 
                 if (userPermissions.canSuspend) {
-                    menuOpcionesHTML += '<button class="opcion-menu text-red-600 hover:bg-red-50" onclick="abrirModalSuspender(event, ' + user.usu_id + ', \'' + nombreCompleto + '\')"><svg class="w-4 h-4 text-red-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" /></svg>Suspender</button>';
+                    menuOpcionesHTML += '<button type="button" class="row-actions-menu__item row-actions-menu__item--danger" onclick="abrirModalSuspender(event, ' + user.usu_id + ', \'' + nombreCompleto + '\')"><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i> Suspender</button>';
                 }
 
                 if ((userPermissions.canEdit || userPermissions.canDisable || userPermissions.canSuspend) && userPermissions.canDelete) {
-                    menuOpcionesHTML += '<div class="border-t border-gray-100 my-1"></div>';
+                    menuOpcionesHTML += '<div class="row-actions-menu__separator"></div>';
                 }
 
                 if (userPermissions.canDelete) {
-                    menuOpcionesHTML += '<button class="opcion-menu text-red-600 hover:bg-red-50" onclick="eliminarUsuario(event, ' + user.usu_id + ', \'' + nombreCompleto + '\')"><svg class="w-4 h-4 text-red-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>Eliminar</button>';
+                    menuOpcionesHTML += '<button type="button" class="row-actions-menu__item row-actions-menu__item--danger" onclick="eliminarUsuario(event, ' + user.usu_id + ', \'' + nombreCompleto + '\')"><i class="fa-regular fa-trash-can" aria-hidden="true"></i> Eliminar</button>';
                 }
             }
 
             const filaHTML = `
-                    <tr class="border-b border-gray-100 hover:bg-gray-50/50 transition-colors">
-                        <td class="px-6 py-4">
-                            <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-full flex items-center justify-center text-[13px] font-bold bg-[#e0f2fe] text-[#0284c7] flex-shrink-0">
-                                    ${iniciales}
-                                </div>
-                                <div class="flex flex-col">
-                                    <span class="font-medium text-gray-900 text-[14px]">${nombreCompleto}</span>
-                                    <div class="flex flex-col md:flex-row md:items-center md:gap-1.5">
-                                        <span class="text-gray-500 text-[13px]">${user.per_email}</span>
-                                        <span class="hidden md:inline text-gray-300">•</span>
-                                        <span class="text-gray-400 text-[12px] font-semibold">Usuario: ${user.usu_nombre_usuario}</span>
+                    <tr>
+                        <td>
+                            <div class="maintenance-user-cell">
+                                <div class="maintenance-user-cell__avatar">${iniciales}</div>
+                                <div class="maintenance-user-cell__info">
+                                    <span class="maintenance-user-cell__name">${nombreCompleto}</span>
+                                    <div class="maintenance-user-cell__meta">
+                                        <span>${user.per_email}</span>
+                                        <span class="maintenance-user-cell__sep">•</span>
+                                        <span>Usuario: ${user.usu_nombre_usuario}</span>
                                     </div>
                                 </div>
                             </div>
                         </td>
-                        <td class="px-6 py-4 text-[14px] text-gray-700 font-medium">${docNumero}</td>
-                        <td class="px-6 py-4">
-                            <div class="flex items-center">
-                                ${rolesHtml}
-                            </div>
-                        </td>
-                        <td class="px-6 py-4">
-                            ${estadoHtml}
-                        </td>
-                        <td class="px-6 py-4 text-[14px] text-gray-500">${ultimoAccesoTexto}</td>
+                        <td>${docNumero}</td>
+                        <td>${rolesHtml}</td>
+                        <td>${estadoHtml}</td>
+                        <td>${ultimoAccesoTexto}</td>
                         ${userPermissions.canAnyAction ? `
-                        <td class="px-6 py-4 text-center whitespace-nowrap">
-                            <div class="flex items-center justify-center gap-2">
-                                <button type="button" onclick="verDetallesUsuario(event, ${user.usu_id})" class="w-8 h-8 inline-flex items-center justify-center rounded-full bg-gray-100 text-gray-500 hover:bg-gray-200 hover:text-gray-700 transition-colors" title="Ver detalles">
-                                    <svg class="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                                    </svg>
+                        <td class="column-actions">
+                            <div class="row-actions row-actions--inline">
+                                <button type="button" class="row-actions-button" onclick="verDetallesUsuario(event, ${user.usu_id})" title="Ver detalles" aria-label="Ver detalles de ${nombreCompleto}">
+                                    <i class="fa-regular fa-eye" aria-hidden="true"></i>
                                 </button>
-                                <div class="relative inline-block text-left" style="position: relative;">
-                                    <button type="button" onclick="toggleMenuTresPuntos(event)" class="w-8 h-8 inline-flex items-center justify-center rounded-full bg-gray-200 text-gray-600 hover:bg-gray-300 transition-colors">
-                                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+                                <div class="row-actions">
+                                    <button type="button" class="row-actions-button" data-action="abrir-menu" data-id="${user.usu_id}" onclick="toggleMenuTresPuntos(event)" aria-haspopup="true" aria-expanded="false" title="Más acciones" aria-label="Más acciones para ${nombreCompleto}">
+                                        <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
                                     </button>
-                                    <div class="menu-opciones hidden absolute right-0 top-full mt-2 w-48 bg-white border border-gray-200 rounded-xl shadow-xl z-50 py-1.5 text-left flex flex-col min-w-[170px]">
+                                    <div class="row-actions-menu" data-menu-id="${user.usu_id}" aria-hidden="true">
                                         ${menuOpcionesHTML}
                                     </div>
                                 </div>
@@ -1306,29 +1330,23 @@ function renderUsuariosTabla() {
         });
     }
 
-    // Actualizar Textos y Estado de Botones de Paginación
+    // Actualizar textos y controles de paginación
     const textoTop = document.getElementById('text-resultados-top');
     const textoPaginacion = document.getElementById('usuarios-pagination-text');
-    const btnAnterior = document.getElementById('usuarios-prev-page');
-    const btnSiguiente = document.getElementById('usuarios-next-page');
 
     if (textoTop) {
-        textoTop.textContent = `${usuariosData.length} usuarios encontrados`;
+        textoTop.textContent = usuariosData.length === 1
+            ? 'Se encontró 1 usuario.'
+            : `Se encontraron ${usuariosData.length} usuarios.`;
     }
 
     if (textoPaginacion) {
         const startDisplay = usuariosData.length === 0 ? 0 : start + 1;
         const endDisplay = Math.min(end, usuariosData.length);
-        textoPaginacion.textContent = `Mostrando ${startDisplay}-${endDisplay} de ${usuariosData.length} usuarios`;
+        textoPaginacion.textContent = `Mostrando ${startDisplay} a ${endDisplay} de ${usuariosData.length} registros`;
     }
 
-    if (btnAnterior) {
-        btnAnterior.disabled = currentUsuariosPage === 1;
-    }
-
-    if (btnSiguiente) {
-        btnSiguiente.disabled = end >= usuariosData.length;
-    }
+    renderizarPaginacionUsuarios(totalPaginas);
 }
 
 function inicializarFiltros() {
@@ -1358,10 +1376,41 @@ document.addEventListener('DOMContentLoaded', function () {
     document.getElementById('new-departamento').addEventListener('change', cargarProvincias);
     document.getElementById('new-provincia').addEventListener('change', cargarDistritos);
 
-    inicializarSelectsAnimados();
-
     configurarValidacionesFormulario();
+
+    document.getElementById('btnLimpiarFiltrosUsuarios')?.addEventListener('click', limpiarFiltrosUsuarios);
+
+    document.getElementById('registrosPorPaginaUsuarios')?.addEventListener('change', controlarCambioRegistrosPorPaginaUsuarios);
+    document.getElementById('registrosPorPaginaUsuariosInferior')?.addEventListener('change', controlarCambioRegistrosPorPaginaUsuarios);
+
+    // Cerrar cualquier maintenance-modal al hacer clic en su fondo oscuro
+    // (mismo patrón data-close-modal que categorias.js).
+    document.addEventListener('click', (evento) => {
+        const fondo = evento.target.closest('[data-close-modal]');
+        if (!fondo) return;
+
+        const cierres = {
+            'nuevo-usuario': cerrarModalNuevoUsuario,
+            'suspender': cerrarModalSuspender,
+            'editar-usuario': cerrarModalEditar,
+            'ver-usuario': cerrarModalVerUsuario,
+        };
+
+        cierres[fondo.dataset.closeModal]?.();
+    });
 });
+
+function limpiarFiltrosUsuarios() {
+    const inputBusqueda = document.getElementById('filtro-busqueda');
+    const selectRol = document.getElementById('filtro-rol');
+    const selectEstado = document.getElementById('filtro-estado');
+
+    if (inputBusqueda) inputBusqueda.value = '';
+    if (selectRol) selectRol.value = '';
+    if (selectEstado) selectEstado.value = '';
+
+    cargarUsuarios();
+}
 
 function separarNombresCompletos(nombreCompleto) {
     const partes = nombreCompleto.trim().split(/\s+/);
@@ -1437,7 +1486,8 @@ document.addEventListener('DOMContentLoaded', () => {
 // 1. Mostrar/Ocultar el dropdown personalizado de Roles
 function toggleRolesDropdown(e) {
     e.stopPropagation();
-    document.getElementById('roles-dropdown').classList.toggle('hidden');
+    const dropdown = document.getElementById('roles-dropdown');
+    dropdown.hidden = !dropdown.hidden;
 }
 
 // 2. Actualizar el texto del botón al seleccionar roles
@@ -1457,9 +1507,9 @@ function actualizarTextoRoles() {
 document.addEventListener('click', function (event) {
     const dropdown = document.getElementById('roles-dropdown');
     const boton = document.getElementById('btn-roles');
-    if (dropdown && !dropdown.classList.contains('hidden')) {
+    if (dropdown && !dropdown.hidden) {
         if (!dropdown.contains(event.target) && !boton.contains(event.target)) {
-            dropdown.classList.add('hidden');
+            dropdown.hidden = true;
         }
     }
 });
@@ -1495,14 +1545,14 @@ function abrirModalSuspender(event, id, nombreUsuario) {
     seleccionarDuracion(document.querySelector('.btn-duracion'), 'dias');
 
     const modal = document.getElementById('modal-suspender');
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
+    modal.hidden = false;
+    document.body.classList.add('maintenance-modal-open');
 }
 
 function cerrarModalSuspender() {
     const modal = document.getElementById('modal-suspender');
-    modal.classList.add('hidden');
-    modal.classList.remove('flex');
+    modal.hidden = true;
+    document.body.classList.remove('maintenance-modal-open');
     usuarioIdASuspender = null;
 }
 

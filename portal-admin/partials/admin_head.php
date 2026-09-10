@@ -217,8 +217,15 @@ $cssSectionMap = [
     'etiquetas' =>
     ['/assets/css/contenido.css', '/assets/css/etiquetas.css', '/assets/css/gestion_colegiado/mantenimientos.css'],
 
+    // Usuarios.php se convierte a la arquitectura maintenance-* (mismo
+    // patrón que categorias.php: encabezado, filtros, tabla, paginación y
+    // los 4 modales). usuarios.css se mantiene porque sigue siendo
+    // realmente compartido -- confirmado por grep: ambiente.php reutiliza
+    // .input-principal/.select-principal de aquí para su propio modal, y
+    // esta página conserva sus tarjetas resumen (.usuarios-stats) y su
+    // sistema de toasts, que no forman parte del patrón base.
     'gestion_usuarios' =>
-    '/assets/css/usuarios.css',
+    ['/assets/css/usuarios.css', '/assets/css/gestion_colegiado/mantenimientos.css'],
 ];
 
 $cssFiles = $cssBase;
