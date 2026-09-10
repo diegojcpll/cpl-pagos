@@ -619,21 +619,49 @@
 /* casilla 4% / Título 26% / Tipo 12% / Estado 12% /
    Fecha 10% / Autor 15% / Vistas 7% / Acciones 14% */
 .maintenance-data-table--publicaciones th:nth-child(1),
-.maintenance-data-table--publicaciones td:nth-child(1) { width: 4%; text-align: center; }
+.maintenance-data-table--publicaciones td:nth-child(1) {
+    width: 4%;
+    text-align: center;
+}
+
 .maintenance-data-table--publicaciones th:nth-child(2),
-.maintenance-data-table--publicaciones td:nth-child(2) { width: 26%; }
+.maintenance-data-table--publicaciones td:nth-child(2) {
+    width: 26%;
+}
+
 .maintenance-data-table--publicaciones th:nth-child(3),
-.maintenance-data-table--publicaciones td:nth-child(3) { width: 12%; text-align: center; }
+.maintenance-data-table--publicaciones td:nth-child(3) {
+    width: 12%;
+    text-align: center;
+}
+
 .maintenance-data-table--publicaciones th:nth-child(4),
-.maintenance-data-table--publicaciones td:nth-child(4) { width: 12%; text-align: center; }
+.maintenance-data-table--publicaciones td:nth-child(4) {
+    width: 12%;
+    text-align: center;
+}
+
 .maintenance-data-table--publicaciones th:nth-child(5),
-.maintenance-data-table--publicaciones td:nth-child(5) { width: 10%; text-align: center; }
+.maintenance-data-table--publicaciones td:nth-child(5) {
+    width: 10%;
+    text-align: center;
+}
+
 .maintenance-data-table--publicaciones th:nth-child(6),
-.maintenance-data-table--publicaciones td:nth-child(6) { width: 15%; }
+.maintenance-data-table--publicaciones td:nth-child(6) {
+    width: 15%;
+}
+
 .maintenance-data-table--publicaciones th:nth-child(7),
-.maintenance-data-table--publicaciones td:nth-child(7) { width: 7%; text-align: center; }
+.maintenance-data-table--publicaciones td:nth-child(7) {
+    width: 7%;
+    text-align: center;
+}
+
 .maintenance-data-table--publicaciones th:nth-child(8),
-.maintenance-data-table--publicaciones td:nth-child(8) { width: 14%; }
+.maintenance-data-table--publicaciones td:nth-child(8) {
+    width: 14%;
+}
 
 /* Celdas de texto largo: truncar con "..." en vez de forzar la columna
    a expandirse (título, tipo y autor son los campos con más variación
@@ -657,19 +685,43 @@
 }
 
 .maintenance-data-table--mesa-partes th:nth-child(1),
-.maintenance-data-table--mesa-partes td:nth-child(1) { width: 4%; text-align: center; }
+.maintenance-data-table--mesa-partes td:nth-child(1) {
+    width: 4%;
+    text-align: center;
+}
+
 .maintenance-data-table--mesa-partes th:nth-child(2),
-.maintenance-data-table--mesa-partes td:nth-child(2) { width: 22%; }
+.maintenance-data-table--mesa-partes td:nth-child(2) {
+    width: 22%;
+}
+
 .maintenance-data-table--mesa-partes th:nth-child(3),
-.maintenance-data-table--mesa-partes td:nth-child(3) { width: 10%; text-align: center; }
+.maintenance-data-table--mesa-partes td:nth-child(3) {
+    width: 10%;
+    text-align: center;
+}
+
 .maintenance-data-table--mesa-partes th:nth-child(4),
-.maintenance-data-table--mesa-partes td:nth-child(4) { width: 22%; }
+.maintenance-data-table--mesa-partes td:nth-child(4) {
+    width: 22%;
+}
+
 .maintenance-data-table--mesa-partes th:nth-child(5),
-.maintenance-data-table--mesa-partes td:nth-child(5) { width: 10%; text-align: center; }
+.maintenance-data-table--mesa-partes td:nth-child(5) {
+    width: 10%;
+    text-align: center;
+}
+
 .maintenance-data-table--mesa-partes th:nth-child(6),
-.maintenance-data-table--mesa-partes td:nth-child(6) { width: 10%; text-align: center; }
+.maintenance-data-table--mesa-partes td:nth-child(6) {
+    width: 10%;
+    text-align: center;
+}
+
 .maintenance-data-table--mesa-partes th:nth-child(7),
-.maintenance-data-table--mesa-partes td:nth-child(7) { width: 22%; }
+.maintenance-data-table--mesa-partes td:nth-child(7) {
+    width: 22%;
+}
 
 .maintenance-data-table--mesa-partes td:nth-child(2),
 .maintenance-data-table--mesa-partes td:nth-child(4) {
@@ -1610,7 +1662,7 @@ CONTROLES Y PAGINACIÓN DEL LISTADO
     position: relative;
     z-index: 1;
 
-    width: min(100%, 520px);
+    width: min(100%, 420px);
     max-height: calc(100vh - 48px);
     overflow-y: auto;
 
@@ -1916,7 +1968,7 @@ CONTROLES Y PAGINACIÓN DEL LISTADO
     margin: 0;
 }
 
-.maintenance-detail-grid > div {
+.maintenance-detail-grid>div {
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -2726,7 +2778,7 @@ SEPARACIÓN ENTRE ENCABEZADO Y FILTROS
     padding-top: 4px;
 }
 
-.maintenance-form-section + .maintenance-form-section {
+.maintenance-form-section+.maintenance-form-section {
     margin-top: 6px;
     padding-top: 18px;
     border-top: 1px solid #f1f5f9;
@@ -3084,15 +3136,47 @@ SEPARACIÓN ENTRE ENCABEZADO Y FILTROS
     transition: transform 0.2s ease;
 }
 
-.maintenance-switch input:checked + .maintenance-switch__track {
+.maintenance-switch input:checked+.maintenance-switch__track {
     background-color: #c90000;
 }
 
-.maintenance-switch input:checked + .maintenance-switch__track .maintenance-switch__thumb {
+.maintenance-switch input:checked+.maintenance-switch__track .maintenance-switch__thumb {
     transform: translateX(18px);
 }
 
-.maintenance-switch input:focus-visible + .maintenance-switch__track {
+.maintenance-switch input:focus-visible+.maintenance-switch__track {
     outline: 3px solid rgba(201, 0, 0, 0.2);
     outline-offset: 2px;
+}
+
+/* Código 10% / Departamento 18% / Provincia 18% / Distrito 18% / Región natural 18% / Acciones 18% */
+.maintenance-data-table--ubigeo th:nth-child(1),
+.maintenance-data-table--ubigeo td:nth-child(1) {
+    width: 10%;
+    text-align: center;
+}
+
+.maintenance-data-table--ubigeo th:nth-child(2),
+.maintenance-data-table--ubigeo td:nth-child(2) {
+    width: 18%;
+}
+
+.maintenance-data-table--ubigeo th:nth-child(3),
+.maintenance-data-table--ubigeo td:nth-child(3) {
+    width: 18%;
+}
+
+.maintenance-data-table--ubigeo th:nth-child(4),
+.maintenance-data-table--ubigeo td:nth-child(4) {
+    width: 18%;
+}
+
+.maintenance-data-table--ubigeo th:nth-child(5),
+.maintenance-data-table--ubigeo td:nth-child(5) {
+    width: 18%;
+}
+
+.maintenance-data-table--ubigeo th:nth-child(6),
+.maintenance-data-table--ubigeo td:nth-child(6) {
+    width: 18%;
 }
