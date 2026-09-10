@@ -15,7 +15,7 @@ requireLogin('/login_admin.php');
 |--------------------------------------------------------------------------
 */
 
-$pageTitle = 'Gestión de grados académicos';
+$pageTitle = 'Tipo de grado académico';
 
 $currentSection = 'colegiado';
 $currentSubsection = 'grados_academicos';
@@ -113,7 +113,7 @@ if (!function_exists('e')) {
                 <span
                     class="admin-breadcrumb__current"
                     aria-current="page">
-                    Grados académicos
+                    Tipo de grado académico
                 </span>
             </nav>
 
@@ -122,7 +122,7 @@ if (!function_exists('e')) {
 
                 <div class="maintenance-header__content">
 
-                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Gestión de grados académicos</h1>
+                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Tipo de grado académico</h1>
 
                     <p>
                         Administra los grados académicos
@@ -203,7 +203,7 @@ if (!function_exists('e')) {
                 <header class="maintenance-list-card__header">
 
                     <div>
-                        <h2><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Grados académicos registrados</h2>
+                        <h2><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Tipo de grado académico</h2>
 
                         <p id="totalGradosAcademicos">
                             Consultando grados académicos...

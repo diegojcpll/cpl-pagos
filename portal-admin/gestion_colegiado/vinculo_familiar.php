@@ -9,7 +9,7 @@ date_default_timezone_set('America/Lima');
 
 requireLogin('/login_admin.php');
 
-$pageTitle = 'Gestión de vínculos familiares';
+$pageTitle = 'Tipo de vínculo familiar';
 $currentSection = 'colegiado';
 $currentSubsection = 'vinculo_familiar';
 
@@ -51,12 +51,12 @@ if (!function_exists('e')) {
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span>Colegiado</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
-                <span class="admin-breadcrumb__current" aria-current="page">Vínculos familiares</span>
+                <span class="admin-breadcrumb__current" aria-current="page">Tipo de vínculo familiar</span>
             </nav>
 
             <div class="maintenance-header">
                 <div class="maintenance-header__content">
-                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Gestión de vínculos familiares</h1>
+                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Tipo de vínculo familiar</h1>
                     <p>Administra los tipos de parentesco utilizados por los familiares del colegiado.</p>
                 </div>
 
@@ -92,7 +92,7 @@ if (!function_exists('e')) {
             <section class="maintenance-list-card">
                 <header class="maintenance-list-card__header">
                     <div>
-                        <h2><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Vínculos registrados</h2>
+                        <h2><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Tipo de vínculo familiar</h2>
                         <p id="totalVinculosFamiliares">Consultando vínculos...</p>
                     </div>
 
@@ -287,5 +287,5 @@ if (!function_exists('e')) {
 <script src="<?= e($basePath); ?>/assets/js/gestion_colegiado/vinculo_familiar.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/gestion_colegiado/vinculo_familiar.js'); ?>"></script>
 
 </body>
-</html>
 
+</html>

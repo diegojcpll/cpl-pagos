@@ -15,7 +15,7 @@ requireLogin('/login_admin.php');
 |--------------------------------------------------------------------------
 */
 
-$pageTitle = 'Gestión de situaciones laborales';
+$pageTitle = 'Tipo de situación laboral';
 
 $currentSection = 'colegiado';
 $currentSubsection = 'situaciones_laborales';
@@ -113,7 +113,7 @@ if (!function_exists('e')) {
                 <span
                     class="admin-breadcrumb__current"
                     aria-current="page">
-                    Situaciones laborales
+                    Tipo de situación laboral
                 </span>
             </nav>
 
@@ -122,7 +122,7 @@ if (!function_exists('e')) {
 
                 <div class="maintenance-header__content">
 
-                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Gestión de situaciones laborales</h1>
+                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Tipo de situación laboral</h1>
 
                     <p>
                         Administra los situaciones laborales
@@ -203,7 +203,7 @@ if (!function_exists('e')) {
                 <header class="maintenance-list-card__header">
 
                     <div>
-                        <h2><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Situaciones laborales registrados</h2>
+                        <h2><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Tipo de situación laboral</h2>
 
                         <p id="totalSituacionesLaborales">
                             Consultando situaciones laborales...
