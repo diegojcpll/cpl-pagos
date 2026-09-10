@@ -131,6 +131,9 @@ $cssSectionMap = [
     'tipo_documento_identidad' =>
     '/assets/css/gestion_colegiado/mantenimientos.css',
 
+    'trabajador' =>
+    ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/trabajadores.css'],
+
     'inicio_admin' =>
     '/assets/css/inicio-admin.css',
 
@@ -297,6 +300,7 @@ $moduleIconMap = [
     'forma_pago'               => 'fa-credit-card',
     'tipo_comprobante_pago'    => 'fa-receipt',
     'tipo_documento_identidad' => 'fa-id-badge',
+    'trabajador'               => 'fa-user-tie',
 ];
 
 $moduleIcon = $moduleIconMap[$cssKey] ?? 'fa-table-list';
