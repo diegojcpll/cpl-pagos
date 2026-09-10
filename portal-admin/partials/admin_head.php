@@ -183,13 +183,12 @@ $cssSectionMap = [
     'identidad_visual' =>
     ['/assets/css/identidad_visual.css', '/assets/css/gestion_colegiado/mantenimientos.css'],
 
-    // ambiente.php reutiliza .chip-estado/.opcion-menu/.menu-opciones de usuarios.css
-    // (pendiente moverlas a un archivo compartido, ver AUDITORIA_INTRANET.md).
-    // mantenimientos.css se agrega solo por .maintenance-header (mismo caso
-    // que gestion_permisos/accesos_rapidos/pagina_inicio/identidad_visual) —
-    // el resto de la página (buscador, filtro y tabla) sigue siendo su
-    // propia implementación en Tailwind, no convertida al sistema
-    // maintenance-* todavía.
+    // ambiente.php: la tabla (buscador, filtro, listado y paginación) ya
+    // usa el sistema maintenance-* de mantenimientos.css, igual que
+    // categorias.php. usuarios.css y ambiente.css se mantienen porque los
+    // 2 modales (Nuevo/Editar Ambiente) y el toast de esta página siguen
+    // siendo su propia implementación (.ambiente-modal, .ambiente-toast,
+    // .chip-estado), sin convertir todavía.
     'ambientes' =>
     ['/assets/css/usuarios.css', '/assets/css/ambiente.css', '/assets/css/gestion_colegiado/mantenimientos.css'],
 
