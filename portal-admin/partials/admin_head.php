@@ -104,8 +104,10 @@ $cssSectionMap = [
     'aseguradora' =>
     ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/categorias.css'],
 
+    // Reutiliza el mismo bloque de columnas que categorias.php (5
+    // columnas: ID/Nombre/Tipo/Estado/Acciones, misma forma exacta).
     'tipo_evento' =>
-    '/assets/css/gestion_colegiado/mantenimientos.css',
+    ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/categorias.css'],
 
     'regiones' =>
     '/assets/css/gestion_colegiado/mantenimientos.css',
