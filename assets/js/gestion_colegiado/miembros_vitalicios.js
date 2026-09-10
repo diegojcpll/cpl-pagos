@@ -66,26 +66,43 @@ let elementoConFocoAntesDelModalVer = null;
 */
 
 const modalEditarColegiado = document.getElementById('modalEditarColegiado');
-const formEditarColegiado = document.getElementById('formEditarColegiado');
 const editarColegiadoId = document.getElementById('editarColegiadoId');
 const editarColegiadoNombreDni = document.getElementById('editarColegiadoNombreDni');
-const editarColegiadoEstado = document.getElementById('editarColegiadoEstado');
-const errorEditarColegiadoEstado = document.getElementById('errorEditarColegiadoEstado');
 const editarColegiadoFechaNacimiento = document.getElementById('editarColegiadoFechaNacimiento');
 const ayudaEdadColegiado = document.getElementById('ayudaEdadColegiado');
 const errorEditarColegiadoFechaNacimiento = document.getElementById('errorEditarColegiadoFechaNacimiento');
 const bloqueRequisitosVitalicio = document.getElementById('bloqueRequisitosVitalicio');
 const listaRequisitosVitalicio = document.getElementById('listaRequisitosVitalicio');
-const editarColegiadoResolucion = document.getElementById('editarColegiadoResolucion');
-const errorEditarColegiadoResolucion = document.getElementById('errorEditarColegiadoResolucion');
-const editarColegiadoFechaVitalicio = document.getElementById('editarColegiadoFechaVitalicio');
+
+// Documento presentado por el colegiado
+const editarColegiadoDocumentoRutaRelativa = document.getElementById('editarColegiadoDocumentoRutaRelativa');
+const editarColegiadoDocumentoNombre = document.getElementById('editarColegiadoDocumentoNombre');
+const editarColegiadoDocumentoInput = document.getElementById('editarColegiadoDocumentoInput');
+const enlaceDocumentoColegiado = document.getElementById('enlaceDocumentoColegiado');
+const nombreDocumentoColegiado = document.getElementById('nombreDocumentoColegiado');
+const sinDocumentoColegiado = document.getElementById('sinDocumentoColegiado');
+const textoSubirDocumentoColegiado = document.getElementById('textoSubirDocumentoColegiado');
+const errorEditarColegiadoDocumento = document.getElementById('errorEditarColegiadoDocumento');
+
+// Estado de la solicitud, observación y datos de la decisión
+const badgeEstadoSolicitudColegiado = document.getElementById('badgeEstadoSolicitudColegiado');
+const editarColegiadoObservacion = document.getElementById('editarColegiadoObservacion');
+const errorEditarColegiadoObservacion = document.getElementById('errorEditarColegiadoObservacion');
+const editarColegiadoDocumentoAprobacion = document.getElementById('editarColegiadoDocumentoAprobacion');
+const errorEditarColegiadoDocumentoAprobacion = document.getElementById('errorEditarColegiadoDocumentoAprobacion');
+const editarColegiadoFechaResolucion = document.getElementById('editarColegiadoFechaResolucion');
+const editarColegiadoAprobadoPor = document.getElementById('editarColegiadoAprobadoPor');
+const errorEditarColegiadoAprobadoPor = document.getElementById('errorEditarColegiadoAprobadoPor');
+
 const btnCerrarModalEditarColegiado = document.getElementById('btnCerrarModalEditarColegiado');
 const btnCancelarEditarColegiado = document.getElementById('btnCancelarEditarColegiado');
-const btnGuardarEditarColegiado = document.getElementById('btnGuardarEditarColegiado');
-const textoBtnGuardarColegiado = document.getElementById('textoBtnGuardarColegiado');
+const btnRechazarSolicitudColegiado = document.getElementById('btnRechazarSolicitudColegiado');
+const btnAprobarSolicitudColegiado = document.getElementById('btnAprobarSolicitudColegiado');
+const textoBtnAprobarColegiado = document.getElementById('textoBtnAprobarColegiado');
 const mensajeFormularioColegiado = document.getElementById('mensajeFormularioColegiado');
 
 let elementoConFocoAntesDelModalEditar = null;
+let organosAprobacionVitalicio = []; // se llena con lo que devuelva la API
 
 /*
 |--------------------------------------------------------------------------
@@ -129,10 +146,11 @@ function configurarEventos() {
     btnCancelarEditarColegiado?.addEventListener('click', cerrarModalEditarColegiado);
     modalEditarColegiado?.addEventListener('click', controlarClickModalEditar);
 
-    editarColegiadoEstado?.addEventListener('change', actualizarBloqueRequisitosVitalicio);
     editarColegiadoFechaNacimiento?.addEventListener('input', actualizarBloqueRequisitosVitalicio);
+    editarColegiadoDocumentoInput?.addEventListener('change', subirDocumentoColegiado);
 
-    formEditarColegiado?.addEventListener('submit', guardarEdicionColegiado);
+    btnRechazarSolicitudColegiado?.addEventListener('click', () => resolverSolicitudColegiado('rechazado'));
+    btnAprobarSolicitudColegiado?.addEventListener('click', () => resolverSolicitudColegiado('aprobado'));
 }
 
 function controlarTecladoColegiado(evento) {
@@ -185,6 +203,9 @@ async function cargarColegiados() {
         }
 
         colegiados = Array.isArray(resultadoColegiados.data) ? resultadoColegiados.data : [];
+        organosAprobacionVitalicio = Array.isArray(resultadoColegiados.organos_aprobacion)
+            ? resultadoColegiados.organos_aprobacion
+            : [];
 
         const resultadoCategorias = await categoriasRes.json();
 
@@ -193,6 +214,7 @@ async function cargarColegiados() {
             : deducirCategoriasDesdeColegiados(); // respaldo si el catálogo no responde
 
         poblarSelectsDeCategorias();
+        poblarSelectAprobadoPor();
         aplicarFiltrosColegiado();
     } catch (error) {
         console.error('Error al cargar los colegiados:', error);
@@ -227,11 +249,20 @@ function poblarSelectsDeCategorias() {
         filtrarEstadoColegiadoSelect.value = valorActual;
     }
 
-    if (editarColegiadoEstado) {
-        editarColegiadoEstado.innerHTML = categoriasOrdenadas
-            .map((cat) => `<option value="${cat.id}">${escaparHtml(cat.nombre)}</option>`)
-            .join('');
-    }
+}
+
+// Órganos que pueden aprobar/rechazar la solicitud (Comisión Calificadora /
+// Consejo Directivo Departamental / Consejo Directivo Nacional -- los
+// devuelve la propia API, ver ORGANOS_APROBACION_VITALICIO en el backend).
+function poblarSelectAprobadoPor() {
+    if (!editarColegiadoAprobadoPor) return;
+
+    const valorActual = editarColegiadoAprobadoPor.value;
+
+    editarColegiadoAprobadoPor.innerHTML = '<option value="">Selecciona un órgano</option>'
+        + organosAprobacionVitalicio.map((organo) => `<option value="${escaparHtml(organo)}">${escaparHtml(organo)}</option>`).join('');
+
+    editarColegiadoAprobadoPor.value = valorActual;
 }
 
 function obtenerColegiadoPorId(id) {
@@ -593,10 +624,26 @@ function abrirModalVerColegiado(id) {
         + campo('Teléfono', colegiado.telefono)
         + campo('Al día en cotizaciones', colegiado.al_dia_cotizaciones ? 'Sí' : 'No');
 
-    if (colegiado.es_vitalicio) {
+    // Datos de la solicitud de Miembro Vitalicio -- solo si ya se
+    // presentó/revisó alguna (documento adjunto o una decisión tomada).
+    const tieneSolicitud = Boolean(colegiado.documento_ruta) || colegiado.estado_solicitud !== 'pendiente';
+
+    if (tieneSolicitud) {
+        const textosEstado = { pendiente: 'Pendiente', aprobado: 'Aprobado', rechazado: 'Rechazado' };
+
+        // "Documento presentado" abre el archivo en una pestaña nueva al
+        // hacer clic, en vez de mostrar solo el nombre como texto plano.
+        const documentoHtml = colegiado.documento_ruta
+            ? `<a href="${escaparHtml(colegiado.documento_ruta)}" target="_blank" rel="noopener">${escaparHtml(colegiado.documento_nombre || 'Ver documento')}</a>`
+            : '';
+
         html += ''
-            + campo('Fecha de acreditación vitalicio', formatearFecha(colegiado.fecha_vitalicio))
-            + campo('N.º de resolución', colegiado.resolucion_vitalicio);
+            + campo('Estado de la solicitud', textosEstado[colegiado.estado_solicitud] || 'Pendiente')
+            + `<div><dt>${escaparHtml('Documento presentado')}</dt><dd>${documentoHtml}</dd></div>`
+            + campo('Observación', colegiado.observacion)
+            + campo('Documento de aprobación', colegiado.documento_aprobacion)
+            + campo('Aprobado por', colegiado.aprobado_por)
+            + campo('Fecha de la resolución', formatearFecha(colegiado.fecha_resolucion));
     }
 
     if (verColegiadoContenido) {
@@ -633,13 +680,12 @@ function controlarClickModalVer(evento) {
 function abrirModalEditarColegiado(id) {
     const colegiado = obtenerColegiadoPorId(id);
 
-    if (!colegiado || !modalEditarColegiado || !formEditarColegiado) {
+    if (!colegiado || !modalEditarColegiado) {
         return;
     }
 
     elementoConFocoAntesDelModalEditar = document.activeElement;
 
-    formEditarColegiado.reset();
     limpiarErroresFormularioColegiado();
 
     if (editarColegiadoId) editarColegiadoId.value = colegiado.id;
@@ -648,17 +694,28 @@ function abrirModalEditarColegiado(id) {
         editarColegiadoNombreDni.textContent = `${colegiado.nombre} · DNI ${colegiado.dni || 'no registrado'}`;
     }
 
-    if (editarColegiadoEstado) editarColegiadoEstado.value = String(colegiado.cat_id);
     if (editarColegiadoFechaNacimiento) editarColegiadoFechaNacimiento.value = colegiado.fecha_nacimiento || '';
-    if (editarColegiadoResolucion) editarColegiadoResolucion.value = colegiado.resolucion_vitalicio || '';
-    if (editarColegiadoFechaVitalicio) editarColegiadoFechaVitalicio.value = colegiado.fecha_vitalicio || '';
+    if (editarColegiadoObservacion) editarColegiadoObservacion.value = colegiado.observacion || '';
+    if (editarColegiadoDocumentoAprobacion) editarColegiadoDocumentoAprobacion.value = colegiado.documento_aprobacion || '';
+    if (editarColegiadoFechaResolucion) {
+        editarColegiadoFechaResolucion.value = colegiado.fecha_resolucion
+            ? String(colegiado.fecha_resolucion).slice(0, 10)
+            : new Date().toISOString().slice(0, 10);
+    }
+    if (editarColegiadoAprobadoPor) editarColegiadoAprobadoPor.value = colegiado.aprobado_por || '';
 
+    if (editarColegiadoDocumentoRutaRelativa) editarColegiadoDocumentoRutaRelativa.value = '';
+    if (editarColegiadoDocumentoNombre) editarColegiadoDocumentoNombre.value = colegiado.documento_nombre || '';
+    if (editarColegiadoDocumentoInput) editarColegiadoDocumentoInput.value = '';
+
+    actualizarVistaDocumentoColegiado(colegiado.documento_ruta, colegiado.documento_nombre);
+    actualizarBadgeEstadoSolicitud(colegiado.estado_solicitud);
     actualizarBloqueRequisitosVitalicio();
 
     modalEditarColegiado.hidden = false;
     document.body.classList.add('maintenance-modal-open');
 
-    window.setTimeout(() => editarColegiadoEstado?.focus(), 0);
+    window.setTimeout(() => editarColegiadoFechaNacimiento?.focus(), 0);
 }
 
 function cerrarModalEditarColegiado() {
@@ -678,25 +735,48 @@ function controlarClickModalEditar(evento) {
     }
 }
 
-// Determina si el <select> de Estado tiene seleccionada la categoría
-// "Vitalicio" comparando por nombre (no por id fijo, igual que la API).
-function estadoSeleccionadoEsVitalicio() {
-    const opcionSeleccionada = editarColegiadoEstado?.selectedOptions?.[0];
-    return normalizarTexto(opcionSeleccionada?.textContent ?? '') === 'vitalicio';
+// Refleja el documento actual (ya subido o recién adjuntado) como enlace
+// que abre el archivo en una pestaña nueva -- si no hay ninguno, muestra
+// el aviso "Aún no se ha adjuntado ningún documento."
+function actualizarVistaDocumentoColegiado(ruta, nombre) {
+    const hayDocumento = Boolean(ruta);
+
+    if (enlaceDocumentoColegiado) {
+        enlaceDocumentoColegiado.hidden = !hayDocumento;
+        enlaceDocumentoColegiado.href = ruta || '#';
+    }
+
+    if (nombreDocumentoColegiado) {
+        nombreDocumentoColegiado.textContent = nombre || 'Ver documento';
+    }
+
+    if (sinDocumentoColegiado) {
+        sinDocumentoColegiado.hidden = hayDocumento;
+    }
 }
 
-// Muestra/oculta el bloque del Art. 17 y recalcula en vivo si el
-// colegiado cumple los 2 requisitos (edad y cotizaciones al día) a
-// medida que el admin cambia el Estado o la fecha de nacimiento --
-// antes de intentar guardar, para que el mensaje de error del backend
-// no sea la primera vez que el admin se entera de que no cumple.
+// Estado de la SOLICITUD (pendiente/aprobado/rechazado) -- no confundir
+// con la categoría del colegiado (Ordinario/Transitorio/Honorario/
+// Vitalicio), que se muestra en la columna "Estado" de la tabla.
+function actualizarBadgeEstadoSolicitud(estado) {
+    if (!badgeEstadoSolicitudColegiado) return;
+
+    const normalizado = normalizarTexto(estado || 'pendiente');
+    const textos = { pendiente: 'Pendiente', aprobado: 'Aprobado', rechazado: 'Rechazado' };
+    const clases = { pendiente: 'status-badge--neutral', aprobado: 'status-badge--active', rechazado: 'status-badge--inactive' };
+
+    badgeEstadoSolicitudColegiado.textContent = textos[normalizado] || 'Pendiente';
+    badgeEstadoSolicitudColegiado.className = `status-badge ${clases[normalizado] || 'status-badge--neutral'}`;
+}
+
+// Recalcula en vivo si el colegiado cumple los 2 requisitos del Art. 17
+// (edad y cotizaciones al día) a medida que cambia la fecha de
+// nacimiento -- antes de intentar aprobar, para que el mensaje de error
+// del backend no sea la primera vez que el admin se entera de que no
+// cumple. El bloque queda siempre visible: el único propósito de esta
+// modal es evaluar la solicitud de Vitalicio.
 function actualizarBloqueRequisitosVitalicio() {
     if (!bloqueRequisitosVitalicio) return;
-
-    const esVitalicio = estadoSeleccionadoEsVitalicio();
-    bloqueRequisitosVitalicio.hidden = !esVitalicio;
-
-    if (!esVitalicio) return;
 
     const colegiado = obtenerColegiadoPorId(Number(editarColegiadoId?.value ?? 0));
     const fechaNacimiento = editarColegiadoFechaNacimiento?.value ?? '';
@@ -748,13 +828,55 @@ function calcularEdadDesdeFecha(fechaTexto) {
 
 /*
 |--------------------------------------------------------------------------
-| Guardar edición
+| Subir el documento presentado
 |--------------------------------------------------------------------------
 */
 
-async function guardarEdicionColegiado(evento) {
-    evento.preventDefault();
+async function subirDocumentoColegiado() {
+    const archivo = editarColegiadoDocumentoInput?.files?.[0];
+    if (!archivo) return;
 
+    if (errorEditarColegiadoDocumento) errorEditarColegiadoDocumento.textContent = '';
+
+    const textoOriginal = textoSubirDocumentoColegiado?.textContent;
+    if (textoSubirDocumentoColegiado) textoSubirDocumentoColegiado.textContent = 'Subiendo...';
+
+    const datos = new FormData();
+    datos.append('documento', archivo);
+
+    try {
+        const respuesta = await fetch(`${API_MIEMBROS_VITALICIOS}?action=subir_documento`, {
+            method: 'POST',
+            credentials: 'same-origin',
+            body: datos,
+        });
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok || !resultado.ok) {
+            throw new Error(resultado.msg || 'No se pudo subir el documento.');
+        }
+
+        if (editarColegiadoDocumentoRutaRelativa) editarColegiadoDocumentoRutaRelativa.value = resultado.data.ruta_relativa;
+        if (editarColegiadoDocumentoNombre) editarColegiadoDocumentoNombre.value = resultado.data.nombre;
+
+        actualizarVistaDocumentoColegiado(resultado.data.ruta, resultado.data.nombre);
+    } catch (error) {
+        console.error('Error al subir el documento:', error);
+        if (errorEditarColegiadoDocumento) errorEditarColegiadoDocumento.textContent = error.message || 'Error de conexión al subir el documento.';
+        if (editarColegiadoDocumentoInput) editarColegiadoDocumentoInput.value = '';
+    } finally {
+        if (textoSubirDocumentoColegiado) textoSubirDocumentoColegiado.textContent = textoOriginal;
+    }
+}
+
+/*
+|--------------------------------------------------------------------------
+| Aprobar / rechazar la solicitud
+|--------------------------------------------------------------------------
+*/
+
+async function resolverSolicitudColegiado(decision) {
     limpiarErroresFormularioColegiado();
 
     const colId = Number(editarColegiadoId?.value ?? 0);
@@ -766,13 +888,17 @@ async function guardarEdicionColegiado(evento) {
 
     const payload = {
         col_id: colId,
-        cat_id: Number(editarColegiadoEstado?.value ?? 0),
+        decision,
         per_fecha_nacimiento: editarColegiadoFechaNacimiento?.value ?? '',
-        col_resolucion_vitalicio: editarColegiadoResolucion?.value ?? '',
-        col_fecha_vitalicio: editarColegiadoFechaVitalicio?.value ?? '',
+        documento_aprobacion: editarColegiadoDocumentoAprobacion?.value ?? '',
+        aprobado_por: editarColegiadoAprobadoPor?.value ?? '',
+        observacion: editarColegiadoObservacion?.value ?? '',
+        fecha_resolucion: editarColegiadoFechaResolucion?.value ?? '',
+        documento_ruta_relativa: editarColegiadoDocumentoRutaRelativa?.value ?? '',
+        documento_nombre: editarColegiadoDocumentoNombre?.value ?? '',
     };
 
-    cambiarEstadoBotonGuardarColegiado(true);
+    cambiarEstadoBotonesColegiado(true);
 
     try {
         const respuesta = await fetch(`${API_MIEMBROS_VITALICIOS}?action=actualizar`, {
@@ -792,32 +918,39 @@ async function guardarEdicionColegiado(evento) {
                 mostrarErroresApiColegiado(resultado.errors);
             }
 
-            mostrarMensajeFormularioColegiado(resultado.msg || 'No se pudo actualizar el colegiado.');
+            mostrarMensajeFormularioColegiado(resultado.msg || 'No se pudo procesar la solicitud.');
             return;
         }
 
         cerrarModalEditarColegiado();
         await cargarColegiados();
     } catch (error) {
-        console.error('Error al actualizar el colegiado:', error);
+        console.error('Error al procesar la solicitud:', error);
         mostrarMensajeFormularioColegiado('Error de conexión al guardar los cambios.');
     } finally {
-        cambiarEstadoBotonGuardarColegiado(false);
+        cambiarEstadoBotonesColegiado(false);
     }
 }
 
 function mostrarErroresApiColegiado(errors) {
-    if (errors.cat_id) {
-        mostrarErrorCampoColegiado(editarColegiadoEstado, errorEditarColegiadoEstado, errors.cat_id);
-    }
-
     if (errors.per_fecha_nacimiento) {
         mostrarErrorCampoColegiado(editarColegiadoFechaNacimiento, errorEditarColegiadoFechaNacimiento, errors.per_fecha_nacimiento);
     }
 
-    if (errors.col_resolucion_vitalicio) {
-        mostrarErrorCampoColegiado(editarColegiadoResolucion, errorEditarColegiadoResolucion, errors.col_resolucion_vitalicio);
+    if (errors.documento_aprobacion) {
+        mostrarErrorCampoColegiado(editarColegiadoDocumentoAprobacion, errorEditarColegiadoDocumentoAprobacion, errors.documento_aprobacion);
     }
+
+    if (errors.aprobado_por) {
+        mostrarErrorCampoColegiado(editarColegiadoAprobadoPor, errorEditarColegiadoAprobadoPor, errors.aprobado_por);
+    }
+
+    if (errors.observacion) {
+        mostrarErrorCampoColegiado(editarColegiadoObservacion, errorEditarColegiadoObservacion, errors.observacion);
+    }
+
+    // "decision" (edad/cotizaciones no cumplidas) no tiene un campo propio
+    // -- se muestra solo en el mensaje general del formulario.
 }
 
 function mostrarErrorCampoColegiado(input, contenedorError, mensaje) {
@@ -829,13 +962,15 @@ function mostrarErrorCampoColegiado(input, contenedorError, mensaje) {
 }
 
 function limpiarErroresFormularioColegiado() {
-    editarColegiadoEstado?.classList.remove('is-invalid');
     editarColegiadoFechaNacimiento?.classList.remove('is-invalid');
-    editarColegiadoResolucion?.classList.remove('is-invalid');
+    editarColegiadoDocumentoAprobacion?.classList.remove('is-invalid');
+    editarColegiadoAprobadoPor?.classList.remove('is-invalid');
+    editarColegiadoObservacion?.classList.remove('is-invalid');
 
-    if (errorEditarColegiadoEstado) errorEditarColegiadoEstado.textContent = '';
     if (errorEditarColegiadoFechaNacimiento) errorEditarColegiadoFechaNacimiento.textContent = '';
-    if (errorEditarColegiadoResolucion) errorEditarColegiadoResolucion.textContent = '';
+    if (errorEditarColegiadoDocumentoAprobacion) errorEditarColegiadoDocumentoAprobacion.textContent = '';
+    if (errorEditarColegiadoAprobadoPor) errorEditarColegiadoAprobadoPor.textContent = '';
+    if (errorEditarColegiadoObservacion) errorEditarColegiadoObservacion.textContent = '';
 
     if (mensajeFormularioColegiado) {
         mensajeFormularioColegiado.textContent = '';
@@ -850,13 +985,12 @@ function mostrarMensajeFormularioColegiado(mensaje) {
     mensajeFormularioColegiado.hidden = false;
 }
 
-function cambiarEstadoBotonGuardarColegiado(guardando) {
-    if (!btnGuardarEditarColegiado) return;
+function cambiarEstadoBotonesColegiado(procesando) {
+    if (btnAprobarSolicitudColegiado) btnAprobarSolicitudColegiado.disabled = procesando;
+    if (btnRechazarSolicitudColegiado) btnRechazarSolicitudColegiado.disabled = procesando;
 
-    btnGuardarEditarColegiado.disabled = guardando;
-
-    if (textoBtnGuardarColegiado) {
-        textoBtnGuardarColegiado.textContent = guardando ? 'Guardando...' : 'Guardar cambios';
+    if (textoBtnAprobarColegiado) {
+        textoBtnAprobarColegiado.textContent = procesando ? 'Guardando...' : 'Aprobar';
     }
 }
 

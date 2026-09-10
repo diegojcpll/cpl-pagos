@@ -10,6 +10,9 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../auth.php';
 require_once __DIR__ . '/../../core/db.php';
+// $basePath ya queda disponible como global por la cadena de requires de
+// auth.php (que a su vez incluye config/basePath.php) -- se usa más abajo
+// para anteponerlo a las rutas de documentos subidos.
 
 /*
 |--------------------------------------------------------------------------
@@ -46,9 +49,9 @@ if (in_array($action, ['listar'], true) && !hasPermission('miembros_vitalicios',
     exit;
 }
 
-if ($action === 'actualizar' && !hasPermission('miembros_vitalicios', 'edit')) {
+if (in_array($action, ['actualizar', 'subir_documento'], true) && !hasPermission('miembros_vitalicios', 'edit')) {
     http_response_code(403);
-    echo json_encode(['ok' => false, 'msg' => 'No tienes permisos para editar el estado de los colegiados.', 'data' => []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    echo json_encode(['ok' => false, 'msg' => 'No tienes permisos para revisar solicitudes de colegiados.', 'data' => []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
 }
 
@@ -89,13 +92,24 @@ function calcularEdad(?string $fechaNacimiento): ?int
     }
 }
 
+// Órganos que, según el Estatuto, intervienen en calificar/aprobar
+// expedientes de los colegiados (Comisión Calificadora, Consejo
+// Directivo Departamental y Nacional). "Decanato" no existe como
+// órgano en el Estatuto -- el Decano es un cargo, no una instancia
+// de aprobación aparte.
+const ORGANOS_APROBACION_VITALICIO = [
+    'Comisión Calificadora',
+    'Consejo Directivo Departamental',
+    'Consejo Directivo Nacional',
+];
+
 try {
     $pdo = DB::connect();
 
     switch ($action) {
         /*
         |----------------------------------------------------------------
-        | GET: listar colegiados con su categoría/estado
+        | GET: listar colegiados con su categoría/estado y su solicitud
         |----------------------------------------------------------------
         */
 
@@ -112,6 +126,11 @@ try {
                     cat.cat_nombre,
                     col.col_fecha_vitalicio,
                     col.col_resolucion_vitalicio,
+                    col.col_documento_ruta,
+                    col.col_documento_nombre,
+                    col.col_estado_solicitud_vitalicio,
+                    col.col_observacion_vitalicio,
+                    col.col_aprobado_por,
                     p.per_nro_dociden,
                     p.per_ape_paterno,
                     p.per_ape_materno,
@@ -150,6 +169,7 @@ try {
                 $deudaCuota = (float) ($fila['deuda_cuota_ordinaria'] ?? 0);
                 $alDia = $deudaCuota <= 0;
                 $esVitalicio = $catVitalicioId !== null && (int) $fila['cat_id'] === $catVitalicioId;
+                $documentoRuta = trim((string) ($fila['col_documento_ruta'] ?? ''));
 
                 $colegiados[] = [
                     'id' => (int) $fila['col_id'],
@@ -166,19 +186,32 @@ try {
                     'cat_id' => (int) $fila['cat_id'],
                     'categoria' => trim((string) ($fila['cat_nombre'] ?? 'Sin categoría')),
                     'es_vitalicio' => $esVitalicio,
-                    'fecha_vitalicio' => $fila['col_fecha_vitalicio'] ?? null,
-                    'resolucion_vitalicio' => trim((string) ($fila['col_resolucion_vitalicio'] ?? '')),
                     'deuda_cuota_ordinaria' => $deudaCuota,
                     'al_dia_cotizaciones' => $alDia,
                     // Cumple el requisito de edad del Art. 17 (70 años) --
                     // null si no se conoce la fecha de nacimiento, para que
                     // el frontend lo distinga de "no cumple".
                     'cumple_edad_vitalicio' => $edad === null ? null : $edad >= 70,
+
+                    // ── Solicitud de Miembro Vitalicio (Art. 17) ──
+                    'documento_ruta' => $documentoRuta !== '' ? ($basePath . $documentoRuta) : '',
+                    'documento_nombre' => trim((string) ($fila['col_documento_nombre'] ?? '')),
+                    'estado_solicitud' => trim((string) ($fila['col_estado_solicitud_vitalicio'] ?? '')) ?: 'pendiente',
+                    'observacion' => trim((string) ($fila['col_observacion_vitalicio'] ?? '')),
+                    'documento_aprobacion' => trim((string) ($fila['col_resolucion_vitalicio'] ?? '')),
+                    'aprobado_por' => trim((string) ($fila['col_aprobado_por'] ?? '')),
+                    'fecha_resolucion' => $fila['col_fecha_vitalicio'] ?? null,
                 ];
             }
 
             echo json_encode(
-                ['ok' => true, 'msg' => 'Colegiados obtenidos correctamente.', 'data' => $colegiados, 'total' => count($colegiados)],
+                [
+                    'ok' => true,
+                    'msg' => 'Colegiados obtenidos correctamente.',
+                    'data' => $colegiados,
+                    'total' => count($colegiados),
+                    'organos_aprobacion' => ORGANOS_APROBACION_VITALICIO,
+                ],
                 JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
             );
 
@@ -186,7 +219,79 @@ try {
 
         /*
         |----------------------------------------------------------------
-        | POST: actualizar estado (categoría) de un colegiado
+        | POST (multipart): subir el documento presentado por el colegiado
+        |----------------------------------------------------------------
+        */
+
+        case 'subir_documento':
+            if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'POST') {
+                http_response_code(405);
+                echo json_encode(['ok' => false, 'msg' => 'Método no permitido.'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                break;
+            }
+
+            if (empty($_FILES['documento']) || $_FILES['documento']['error'] !== UPLOAD_ERR_OK) {
+                http_response_code(422);
+                echo json_encode(['ok' => false, 'msg' => 'No se recibió ningún archivo.'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                break;
+            }
+
+            $archivo = $_FILES['documento'];
+            $extension = strtolower(pathinfo((string) $archivo['name'], PATHINFO_EXTENSION));
+            $permitidas = ['pdf', 'jpg', 'jpeg', 'png'];
+
+            if (!in_array($extension, $permitidas, true)) {
+                http_response_code(422);
+                echo json_encode(['ok' => false, 'msg' => 'Formato no permitido. Sube un PDF, JPG o PNG.'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                break;
+            }
+
+            if ($archivo['size'] > 8 * 1024 * 1024) {
+                http_response_code(422);
+                echo json_encode(['ok' => false, 'msg' => 'El archivo supera los 8MB permitidos.'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                break;
+            }
+
+            $carpeta = dirname(__DIR__, 2) . '/assets/uploads/miembros_vitalicios/';
+
+            if (!is_dir($carpeta) && !mkdir($carpeta, 0755, true) && !is_dir($carpeta)) {
+                http_response_code(500);
+                echo json_encode(['ok' => false, 'msg' => 'No se pudo preparar la carpeta de destino.'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                break;
+            }
+
+            $nombreArchivo = 'solicitud_' . uniqid() . '.' . $extension;
+            $rutaDestino = $carpeta . $nombreArchivo;
+
+            if (!move_uploaded_file($archivo['tmp_name'], $rutaDestino)) {
+                http_response_code(500);
+                echo json_encode(['ok' => false, 'msg' => 'No se pudo guardar el archivo en el servidor.'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                break;
+            }
+
+            $rutaRelativa = '/assets/uploads/miembros_vitalicios/' . $nombreArchivo;
+
+            echo json_encode(
+                [
+                    'ok' => true,
+                    'msg' => 'Documento subido correctamente.',
+                    'data' => [
+                        // $basePath ya viene con el prefijo del sitio (ej.
+                        // "/CPL"); el front lo abre tal cual en una pestaña
+                        // nueva.
+                        'ruta' => $basePath . $rutaRelativa,
+                        'ruta_relativa' => $rutaRelativa,
+                        'nombre' => trim((string) $archivo['name']),
+                    ],
+                ],
+                JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+            );
+
+            break;
+
+        /*
+        |----------------------------------------------------------------
+        | POST: aprobar o rechazar la solicitud de Miembro Vitalicio
         |----------------------------------------------------------------
         */
 
@@ -201,10 +306,14 @@ try {
             $input = is_array($inputJson) ? $inputJson : $_POST;
 
             $colId = (int) ($input['col_id'] ?? 0);
-            $catId = (int) ($input['cat_id'] ?? 0);
+            $decision = trim((string) ($input['decision'] ?? '')); // 'aprobado' | 'rechazado'
             $fechaNacimiento = trim((string) ($input['per_fecha_nacimiento'] ?? ''));
-            $resolucion = trim((string) ($input['col_resolucion_vitalicio'] ?? ''));
-            $fechaVitalicioInput = trim((string) ($input['col_fecha_vitalicio'] ?? ''));
+            $documentoAprobacion = trim((string) ($input['documento_aprobacion'] ?? ''));
+            $aprobadoPor = trim((string) ($input['aprobado_por'] ?? ''));
+            $observacion = trim((string) ($input['observacion'] ?? ''));
+            $fechaResolucionInput = trim((string) ($input['fecha_resolucion'] ?? ''));
+            $documentoRutaRelativa = trim((string) ($input['documento_ruta_relativa'] ?? ''));
+            $documentoNombre = trim((string) ($input['documento_nombre'] ?? ''));
 
             if ($colId <= 0) {
                 http_response_code(422);
@@ -212,9 +321,9 @@ try {
                 break;
             }
 
-            if ($catId <= 0) {
+            if (!in_array($decision, ['aprobado', 'rechazado'], true)) {
                 http_response_code(422);
-                echo json_encode(['ok' => false, 'msg' => 'Selecciona un estado (categoría) válido.', 'errors' => ['cat_id' => 'Selecciona una categoría.']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                echo json_encode(['ok' => false, 'msg' => 'Indica si la solicitud se aprueba o se rechaza.', 'errors' => ['decision' => 'Decisión no válida.']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
                 break;
             }
 
@@ -226,17 +335,6 @@ try {
             if (!$colegiado) {
                 http_response_code(404);
                 echo json_encode(['ok' => false, 'msg' => 'El colegiado no fue encontrado.', 'data' => []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-                break;
-            }
-
-            // La categoría debe existir.
-            $stmtCategoria = $pdo->prepare('SELECT cat_id, cat_nombre FROM categoria WHERE cat_id = ? LIMIT 1');
-            $stmtCategoria->execute([$catId]);
-            $categoria = $stmtCategoria->fetch(PDO::FETCH_ASSOC);
-
-            if (!$categoria) {
-                http_response_code(422);
-                echo json_encode(['ok' => false, 'msg' => 'La categoría seleccionada no existe.', 'errors' => ['cat_id' => 'Selecciona una categoría válida.']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
                 break;
             }
 
@@ -261,26 +359,32 @@ try {
                 $fechaNacimientoSql = $fechaNacimiento;
             }
 
+            // Quién aprueba/rechaza es obligatorio en ambos casos -- toda
+            // decisión sobre la solicitud debe quedar atribuida a un
+            // órgano (Comisión Calificadora / Consejo Directivo
+            // Departamental / Consejo Directivo Nacional).
+            if ($aprobadoPor === '') {
+                http_response_code(422);
+                echo json_encode(['ok' => false, 'msg' => 'Selecciona qué órgano toma la decisión.', 'errors' => ['aprobado_por' => 'Este campo es obligatorio.']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                break;
+            }
+
             $catVitalicioId = idCategoriaVitalicio($pdo);
-            $seEstaAsignandoVitalicio = $catVitalicioId !== null && $catId === $catVitalicioId;
 
-            $fechaVitalicioSql = null;
-            $resolucionSql = null;
-
-            // Art. 17 del Estatuto: 70 años + al día en cotizaciones +
-            // resolución del Consejo Directivo que lo acredite.
-            if ($seEstaAsignandoVitalicio) {
+            if ($decision === 'aprobado') {
+                // Art. 17 del Estatuto: 70 años + al día en cotizaciones +
+                // documento/resolución que lo sustente.
                 $edad = calcularEdad($fechaNacimientoSql);
 
                 if ($edad === null) {
                     http_response_code(422);
-                    echo json_encode(['ok' => false, 'msg' => 'Para acreditar la condición de Miembro Vitalicio se necesita la fecha de nacimiento del colegiado (Art. 17: requiere 70 años cumplidos).', 'errors' => ['per_fecha_nacimiento' => 'Ingresa la fecha de nacimiento.']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                    echo json_encode(['ok' => false, 'msg' => 'Para aprobar la solicitud se necesita la fecha de nacimiento del colegiado (Art. 17: exige 70 años cumplidos).', 'errors' => ['per_fecha_nacimiento' => 'Ingresa la fecha de nacimiento.']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
                     break;
                 }
 
                 if ($edad < 70) {
                     http_response_code(422);
-                    echo json_encode(['ok' => false, 'msg' => "El colegiado tiene {$edad} años. El Art. 17 del Estatuto exige 70 años cumplidos para la condición de Miembro Vitalicio.", 'errors' => ['per_fecha_nacimiento' => 'No cumple el requisito de edad.']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                    echo json_encode(['ok' => false, 'msg' => "El colegiado tiene {$edad} años. El Art. 17 del Estatuto exige 70 años cumplidos para aprobar la condición de Miembro Vitalicio.", 'errors' => ['per_fecha_nacimiento' => 'No cumple el requisito de edad.']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
                     break;
                 }
 
@@ -295,23 +399,33 @@ try {
 
                 if ($deudaCuota > 0) {
                     http_response_code(422);
-                    echo json_encode(['ok' => false, 'msg' => 'El colegiado tiene cuotas ordinarias pendientes. El Art. 17 exige estar al día en las cotizaciones para acceder a la condición de Miembro Vitalicio.', 'errors' => ['cat_id' => 'No está al día en sus cotizaciones.']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                    echo json_encode(['ok' => false, 'msg' => 'El colegiado tiene cuotas ordinarias pendientes. El Art. 17 exige estar al día en las cotizaciones para aprobar la condición de Miembro Vitalicio.', 'errors' => ['decision' => 'No está al día en sus cotizaciones.']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
                     break;
                 }
 
-                if ($resolucion === '') {
+                if ($documentoAprobacion === '') {
                     http_response_code(422);
-                    echo json_encode(['ok' => false, 'msg' => 'Ingresa el número de la resolución del Consejo Directivo que acredita al colegiado como Miembro Vitalicio (Art. 17).', 'errors' => ['col_resolucion_vitalicio' => 'La resolución es obligatoria para acreditar la condición.']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                    echo json_encode(['ok' => false, 'msg' => 'Indica el documento de aprobación (ej. el artículo del Estatuto y/o el N.° de resolución).', 'errors' => ['documento_aprobacion' => 'Este campo es obligatorio para aprobar.']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
                     break;
                 }
 
-                $resolucionSql = $resolucion;
-                $fechaVitalicioSql = $fechaVitalicioInput !== '' ? $fechaVitalicioInput : (new DateTime('today'))->format('Y-m-d');
+                if ($catVitalicioId === null) {
+                    http_response_code(500);
+                    echo json_encode(['ok' => false, 'msg' => 'No se encontró la categoría "Vitalicio" en el catálogo.'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                    break;
+                }
+            } else {
+                // Rechazar: se exige al menos la observación, como
+                // sustento de por qué no procede la solicitud.
+                if ($observacion === '') {
+                    http_response_code(422);
+                    echo json_encode(['ok' => false, 'msg' => 'Ingresa una observación indicando el motivo del rechazo.', 'errors' => ['observacion' => 'Este campo es obligatorio para rechazar.']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                    break;
+                }
             }
 
-            // Actualizar la persona (fecha de nacimiento) y el colegiado
-            // (categoría, y si corresponde, la acreditación de vitalicio)
-            // en una sola transacción.
+            $fechaResolucionSql = $fechaResolucionInput !== '' ? $fechaResolucionInput : (new DateTime('today'))->format('Y-m-d');
+
             $pdo->beginTransaction();
 
             try {
@@ -320,19 +434,36 @@ try {
                     $stmtPersona->execute([$fechaNacimientoSql, (int) $colegiado['per_id']]);
                 }
 
-                if ($seEstaAsignandoVitalicio) {
-                    $stmtColegiadoUpdate = $pdo->prepare('
-                        UPDATE colegiado
-                        SET cat_id = ?, col_fecha_vitalicio = ?, col_resolucion_vitalicio = ?
-                        WHERE col_id = ?
-                    ');
-                    $stmtColegiadoUpdate->execute([$catId, $fechaVitalicioSql, $resolucionSql, $colId]);
-                } else {
-                    // Al cambiar a otra categoría se conserva el historial
-                    // de fecha/resolución de vitalicio, si alguna vez la tuvo.
-                    $stmtColegiadoUpdate = $pdo->prepare('UPDATE colegiado SET cat_id = ? WHERE col_id = ?');
-                    $stmtColegiadoUpdate->execute([$catId, $colId]);
+                $sqlUpdate = '
+                    UPDATE colegiado
+                    SET
+                        col_documento_ruta = ?,
+                        col_documento_nombre = ?,
+                        col_estado_solicitud_vitalicio = ?,
+                        col_observacion_vitalicio = ?,
+                        col_resolucion_vitalicio = ?,
+                        col_aprobado_por = ?,
+                        col_fecha_vitalicio = ?
+                ';
+                $params = [
+                    $documentoRutaRelativa !== '' ? $documentoRutaRelativa : null,
+                    $documentoNombre !== '' ? $documentoNombre : null,
+                    $decision,
+                    $observacion !== '' ? $observacion : null,
+                    $documentoAprobacion !== '' ? $documentoAprobacion : null,
+                    $aprobadoPor,
+                    $fechaResolucionSql,
+                ];
+
+                if ($decision === 'aprobado') {
+                    $sqlUpdate .= ', cat_id = ?';
+                    $params[] = $catVitalicioId;
                 }
+
+                $sqlUpdate .= ' WHERE col_id = ?';
+                $params[] = $colId;
+
+                $pdo->prepare($sqlUpdate)->execute($params);
 
                 $pdo->commit();
             } catch (\Throwable $e) {
@@ -343,10 +474,10 @@ try {
             echo json_encode(
                 [
                     'ok' => true,
-                    'msg' => $seEstaAsignandoVitalicio
-                        ? 'Colegiado acreditado como Miembro Vitalicio correctamente.'
-                        : 'Estado del colegiado actualizado correctamente.',
-                    'data' => ['id' => $colId, 'cat_id' => $catId, 'categoria' => $categoria['cat_nombre']],
+                    'msg' => $decision === 'aprobado'
+                        ? 'Solicitud aprobada: el colegiado queda acreditado como Miembro Vitalicio.'
+                        : 'Solicitud rechazada correctamente.',
+                    'data' => ['id' => $colId, 'decision' => $decision],
                 ],
                 JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
             );
@@ -392,6 +523,8 @@ try {
                     p.per_fecha_nacimiento,
                     p.per_email,
                     p.per_celular,
+                    col.col_estado_solicitud_vitalicio,
+                    col.col_aprobado_por,
                     col.col_fecha_vitalicio,
                     col.col_resolucion_vitalicio
                 FROM colegiado col
@@ -410,7 +543,7 @@ try {
 
             $output = fopen('php://output', 'w');
             fprintf($output, chr(0xEF) . chr(0xBB) . chr(0xBF));
-            fputcsv($output, ['DNI/Doc.', 'Nombres', 'Apellido Paterno', 'Apellido Materno', 'Estado', 'Fecha de nacimiento', 'Email', 'Celular', 'Fecha vitalicio', 'Resolución']);
+            fputcsv($output, ['DNI/Doc.', 'Nombres', 'Apellido Paterno', 'Apellido Materno', 'Estado', 'Fecha de nacimiento', 'Email', 'Celular', 'Estado solicitud', 'Aprobado por', 'Fecha resolución', 'Documento de aprobación']);
 
             foreach ($filas as $fila) {
                 fputcsv($output, [
@@ -422,6 +555,8 @@ try {
                     $fila['per_fecha_nacimiento'],
                     $fila['per_email'],
                     $fila['per_celular'],
+                    $fila['col_estado_solicitud_vitalicio'],
+                    $fila['col_aprobado_por'],
                     $fila['col_fecha_vitalicio'],
                     $fila['col_resolucion_vitalicio'],
                 ]);

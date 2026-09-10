@@ -263,7 +263,10 @@ if (!function_exists('e')) {
 
             <?php if ($canEditColegiado): ?>
                 <!-- =====================================================
-                    MODAL: EDITAR ESTADO DEL COLEGIADO
+                    MODAL: REVISAR SOLICITUD DE MIEMBRO VITALICIO
+                    (antes era un simple cambio de categoría; el docente
+                    especificó este flujo de aprobación/rechazo con
+                    documento presentado, observación y órgano que decide)
                 ===================================================== -->
                 <div
                     class="maintenance-modal"
@@ -274,12 +277,12 @@ if (!function_exists('e')) {
                     hidden>
                     <div class="maintenance-modal__backdrop" data-close-modal="editar-colegiado"></div>
 
-                    <div class="maintenance-modal__dialog">
+                    <div class="maintenance-modal__dialog maintenance-modal__dialog--wide">
                         <header class="maintenance-modal__header">
                             <div>
-                                <h2 id="tituloModalEditarColegiado">Editar estado del colegiado</h2>
+                                <h2 id="tituloModalEditarColegiado">Solicitud de Miembro Vitalicio</h2>
                                 <p id="descripcionModalEditarColegiado">
-                                    Cambia la categoría/estado registrada del colegiado.
+                                    Revisa el requisito del Art. 17° del Estatuto y aprueba o rechaza la solicitud.
                                 </p>
                             </div>
 
@@ -293,8 +296,12 @@ if (!function_exists('e')) {
                             </button>
                         </header>
 
-                        <form id="formEditarColegiado" class="maintenance-form" novalidate>
-                            <input type="hidden" id="editarColegiadoId" name="col_id" value="">
+                        <div class="maintenance-form">
+                            <input type="hidden" id="editarColegiadoId" value="">
+                            <!-- Ruta/nombre del documento ya subido (se llenan al elegir un
+                                 archivo, vía api ?action=subir_documento). -->
+                            <input type="hidden" id="editarColegiadoDocumentoRutaRelativa" value="">
+                            <input type="hidden" id="editarColegiadoDocumentoNombre" value="">
 
                             <div class="maintenance-modal__body">
                                 <div
@@ -307,17 +314,6 @@ if (!function_exists('e')) {
                                 <div class="maintenance-form__group">
                                     <label>Colegiado</label>
                                     <p class="maintenance-form__static" id="editarColegiadoNombreDni"></p>
-                                </div>
-
-                                <div class="maintenance-form__group">
-                                    <label for="editarColegiadoEstado">
-                                        Estado
-                                        <span class="maintenance-form__required" aria-hidden="true">*</span>
-                                    </label>
-
-                                    <select id="editarColegiadoEstado" name="cat_id" data-cs-select required></select>
-
-                                    <small class="maintenance-form__error" id="errorEditarColegiadoEstado" aria-live="polite"></small>
                                 </div>
 
                                 <div class="maintenance-form__group">
@@ -334,49 +330,130 @@ if (!function_exists('e')) {
                                     <small class="maintenance-form__error" id="errorEditarColegiadoFechaNacimiento" aria-live="polite"></small>
                                 </div>
 
-                                <!-- Solo se muestra cuando el Estado elegido es "Vitalicio" -->
-                                <div class="maintenance-requisitos" id="bloqueRequisitosVitalicio" hidden>
+                                <!-- Requisitos del Art. 17° -- siempre visibles en esta
+                                     modal, porque su único propósito es evaluar la
+                                     solicitud de Vitalicio. -->
+                                <div class="maintenance-requisitos" id="bloqueRequisitosVitalicio">
                                     <p class="maintenance-requisitos__titulo">
                                         <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
-                                        Requisitos del Art. 17° del Estatuto para acreditar Miembro Vitalicio
+                                        Requisitos del Art. 17° del Estatuto
                                     </p>
 
                                     <ul class="maintenance-requisitos__lista" id="listaRequisitosVitalicio"></ul>
+                                </div>
+
+                                <!-- Fila 1: Documento presentado (izquierda) / Estado de la
+                                     solicitud (derecha) -->
+                                <div class="maintenance-form__grid">
+                                    <div class="maintenance-form__group">
+                                        <label for="editarColegiadoDocumentoInput">
+                                            Documento presentado
+                                        </label>
+
+                                        <div class="maintenance-document-field">
+                                            <a
+                                                href="#"
+                                                id="enlaceDocumentoColegiado"
+                                                class="maintenance-document-field__link"
+                                                target="_blank"
+                                                rel="noopener"
+                                                hidden>
+                                                <i class="fa-regular fa-file-lines" aria-hidden="true"></i>
+                                                <span id="nombreDocumentoColegiado"></span>
+                                            </a>
+
+                                            <p class="maintenance-form__help" id="sinDocumentoColegiado">
+                                                Aún no se ha adjuntado ningún documento.
+                                            </p>
+
+                                            <label for="editarColegiadoDocumentoInput" class="maintenance-secondary-button maintenance-document-field__upload">
+                                                <i class="fa-solid fa-upload" aria-hidden="true"></i>
+                                                <span id="textoSubirDocumentoColegiado">Adjuntar documento</span>
+                                            </label>
+
+                                            <input
+                                                type="file"
+                                                id="editarColegiadoDocumentoInput"
+                                                accept=".pdf,.jpg,.jpeg,.png"
+                                                class="maintenance-document-field__input">
+                                        </div>
+
+                                        <small class="maintenance-form__help">PDF, JPG o PNG, máx. 8MB.</small>
+                                        <small class="maintenance-form__error" id="errorEditarColegiadoDocumento" aria-live="polite"></small>
+                                    </div>
 
                                     <div class="maintenance-form__group">
-                                        <label for="editarColegiadoResolucion">
-                                            N° de resolución del Consejo Directivo
-                                            <span class="maintenance-form__required" aria-hidden="true">*</span>
+                                        <label>Estado</label>
+
+                                        <p>
+                                            <span class="status-badge" id="badgeEstadoSolicitudColegiado"></span>
+                                        </p>
+
+                                        <small class="maintenance-form__help">
+                                            Se actualiza al aprobar o rechazar, abajo.
+                                        </small>
+                                    </div>
+                                </div>
+
+                                <div class="maintenance-form__group">
+                                    <label for="editarColegiadoObservacion">
+                                        Descripción / Observación
+                                    </label>
+
+                                    <textarea
+                                        id="editarColegiadoObservacion"
+                                        name="observacion"
+                                        rows="3"
+                                        maxlength="500"
+                                        placeholder="Detalle de la revisión, motivo del rechazo, condiciones, etc."></textarea>
+
+                                    <small class="maintenance-form__error" id="errorEditarColegiadoObservacion" aria-live="polite"></small>
+                                </div>
+
+                                <!-- Fila 2: Documento de aprobación (izquierda) / Fecha (centro)
+                                     / Aprobado por (derecha) -->
+                                <div class="maintenance-form__grid maintenance-form__grid--3">
+                                    <div class="maintenance-form__group">
+                                        <label for="editarColegiadoDocumentoAprobacion">
+                                            Documento de aprobación
                                         </label>
 
                                         <input
                                             type="text"
-                                            id="editarColegiadoResolucion"
-                                            name="col_resolucion_vitalicio"
-                                            maxlength="100"
-                                            placeholder="Ej: R.C.D.N. 045-2026-CPP"
+                                            id="editarColegiadoDocumentoAprobacion"
+                                            name="documento_aprobacion"
+                                            maxlength="150"
+                                            placeholder="Ej: Art. 17° - R.C.D.N. 045-2026-CPP"
                                             autocomplete="off">
 
                                         <small class="maintenance-form__help">
-                                            Documento con el que el Consejo Directivo acredita formalmente la condición (Art. 17°).
+                                            Artículo del Estatuto y/o N.° de resolución que sustenta la decisión.
                                         </small>
 
-                                        <small class="maintenance-form__error" id="errorEditarColegiadoResolucion" aria-live="polite"></small>
+                                        <small class="maintenance-form__error" id="errorEditarColegiadoDocumentoAprobacion" aria-live="polite"></small>
                                     </div>
 
                                     <div class="maintenance-form__group">
-                                        <label for="editarColegiadoFechaVitalicio">
-                                            Fecha de acreditación
+                                        <label for="editarColegiadoFechaResolucion">
+                                            Fecha
                                         </label>
 
                                         <input
                                             type="date"
-                                            id="editarColegiadoFechaVitalicio"
-                                            name="col_fecha_vitalicio">
+                                            id="editarColegiadoFechaResolucion"
+                                            name="fecha_resolucion">
+                                    </div>
 
-                                        <small class="maintenance-form__help">
-                                            Si se deja vacío, se registra la fecha de hoy.
-                                        </small>
+                                    <div class="maintenance-form__group">
+                                        <label for="editarColegiadoAprobadoPor">
+                                            Aprobado por
+                                        </label>
+
+                                        <select id="editarColegiadoAprobadoPor" name="aprobado_por" data-cs-select>
+                                            <option value="">Selecciona un órgano</option>
+                                        </select>
+
+                                        <small class="maintenance-form__error" id="errorEditarColegiadoAprobadoPor" aria-live="polite"></small>
                                     </div>
                                 </div>
                             </div>
@@ -386,12 +463,17 @@ if (!function_exists('e')) {
                                     Cancelar
                                 </button>
 
-                                <button type="submit" class="maintenance-primary-button" id="btnGuardarEditarColegiado">
-                                    <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
-                                    <span id="textoBtnGuardarColegiado">Guardar cambios</span>
+                                <button type="button" class="maintenance-primary-button maintenance-primary-button--delete" id="btnRechazarSolicitudColegiado">
+                                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                    <span>Rechazar</span>
+                                </button>
+
+                                <button type="button" class="maintenance-primary-button" id="btnAprobarSolicitudColegiado">
+                                    <i class="fa-solid fa-check" aria-hidden="true"></i>
+                                    <span id="textoBtnAprobarColegiado">Aprobar</span>
                                 </button>
                             </footer>
-                        </form>
+                        </div>
                     </div>
                 </div>
             <?php endif; ?>

@@ -1694,6 +1694,18 @@ CONTROLES Y PAGINACIÓN DEL LISTADO
     gap: 18px 20px;
 }
 
+/* Fila de 3 columnas (ej. "Documento de aprobación" / "Fecha" /
+   "Aprobado por" en el modal de solicitud de miembros_vitalicios.php). */
+.maintenance-form__grid--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 720px) {
+    .maintenance-form__grid--3 {
+        grid-template-columns: 1fr;
+    }
+}
+
 .maintenance-form__group--full {
     grid-column: 1 / -1;
 }
@@ -1893,6 +1905,23 @@ CONTROLES Y PAGINACIÓN DEL LISTADO
     color: #9ca3af;
 }
 
+/* Enlace a un documento (ej. "Documento presentado" en
+   miembros_vitalicios.php) -- se distingue del resto del texto para que
+   quede claro que abre el archivo en una pestaña nueva. */
+.maintenance-detail-grid dd a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    color: #0369a1;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.maintenance-detail-grid dd a:hover {
+    text-decoration: underline;
+}
+
 @media (max-width: 640px) {
     .maintenance-detail-grid {
         grid-template-columns: 1fr;
@@ -1974,6 +2003,60 @@ CONTROLES Y PAGINACIÓN DEL LISTADO
 
 .maintenance-requisitos__lista li.is-unknown i {
     color: #9ca3af;
+}
+
+/* =========================================================
+   CAMPO "DOCUMENTO" (ej. "Documento presentado" en
+   miembros_vitalicios.php) -- enlace para abrirlo en el navegador +
+   botón para adjuntar uno nuevo.
+   ========================================================= */
+
+.maintenance-document-field {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.maintenance-document-field__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 9px 13px;
+
+    border: 1px solid #bae6fd;
+    border-radius: 10px;
+
+    background-color: #f0f9ff;
+    color: #0369a1;
+
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.maintenance-document-field__link:hover {
+    background-color: #e0f2fe;
+}
+
+.maintenance-document-field__upload {
+    cursor: pointer;
+}
+
+/* El <input type="file"> real queda oculto visualmente pero accesible
+   por teclado -- el <label for="..."> de arriba es quien se ve y quien
+   dispara el selector de archivos. */
+.maintenance-document-field__input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
 }
 
 /* =========================================================
