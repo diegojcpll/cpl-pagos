@@ -127,6 +127,11 @@ $cssSectionMap = [
     'curso_evento' =>
     ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/curso_evento.css'],
 
+    // Tabla propia de 7 columnas (ID/Persona/Curso o evento/Costo/Fecha/
+    // Estado/Acciones) -- no coincide con ninguna forma existente.
+    'inscripcion' =>
+    ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/inscripcion.css'],
+
     'persona' =>
     '/assets/css/gestion_colegiado/mantenimientos.css',
 
@@ -312,6 +317,7 @@ $moduleIconMap = [
     'cdl_redes_sociales'       => 'fa-link',
     'tipo_evento'              => 'fa-list',
     'curso_evento'             => 'fa-calendar-check',
+    'inscripcion'              => 'fa-user-plus',
     'regiones'                 => 'fa-map-location-dot',
     'persona'                  => 'fa-user',
     'cliente'                  => 'fa-user-tie',

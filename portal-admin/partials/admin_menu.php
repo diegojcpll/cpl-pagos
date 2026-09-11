@@ -261,7 +261,13 @@ $adminMenu = [
                     // -- coincide con la tabla real y con el modulo de
                     // permisos que ya usan esos archivos.
                     ['key' => 'curso_evento', 'label' => 'Gestionar eventos', 'icon' => 'fa-solid fa-calendar-check', 'url' => $basePath . '/portal-admin/eventos/curso_evento.php'],
-                    ['key' => 'inscripcion_eventos', 'label' => 'Inscripción', 'icon' => 'fa-solid fa-user-plus', 'disabled' => true],
+                    // Reemplaza el cascaron deshabilitado "inscripcion_eventos"
+                    // (sin URL ni permisos aun): los 3 archivos que llegaron
+                    // (portal-admin/eventos/inscripcion.php) implementan
+                    // exactamente esto. Se renombra la clave a 'inscripcion'
+                    // -- coincide con la tabla real y con el modulo de
+                    // permisos que ya usan esos archivos.
+                    ['key' => 'inscripcion', 'label' => 'Inscripción', 'icon' => 'fa-solid fa-user-plus', 'url' => $basePath . '/portal-admin/eventos/inscripcion.php'],
                     ['key' => 'reportes_eventos', 'label' => 'Reportes', 'icon' => 'fa-solid fa-chart-column', 'disabled' => true],
                 ],
             ],

@@ -1,0 +1,68 @@
+/* ============================================================
+   Inscripciones (portal-admin/eventos/inscripcion.php)
+   ------------------------------------------------------------
+   Anchos y alineación de columnas de ESTA tabla -- contenido
+   exclusivo de esta página. Los componentes compartidos (modal,
+   paginación, status-badge, etc.) siguen viviendo en
+   mantenimientos.css, que esta página también carga.
+
+   "Persona" y "Curso / Evento" son texto libre (su largo varía),
+   por eso solo el encabezado va centrado y el dato se deja a la
+   izquierda. "Costo", "Fecha" y "Estado" son valores cortos/fijos,
+   por eso se centran tanto el encabezado como el dato.
+   ============================================================ */
+
+/* ID 6% */
+.maintenance-data-table--inscripcion th:nth-child(1),
+.maintenance-data-table--inscripcion td:nth-child(1) {
+    width: 6%;
+    text-align: center;
+}
+
+/* Persona 24% -- texto libre */
+.maintenance-data-table--inscripcion th:nth-child(2) {
+    width: 24%;
+    text-align: center;
+}
+
+.maintenance-data-table--inscripcion td:nth-child(2) {
+    width: 24%;
+}
+
+/* Curso / Evento 22% -- texto libre */
+.maintenance-data-table--inscripcion th:nth-child(3) {
+    width: 22%;
+    text-align: center;
+}
+
+.maintenance-data-table--inscripcion td:nth-child(3) {
+    width: 22%;
+}
+
+/* Costo 10% */
+.maintenance-data-table--inscripcion th:nth-child(4),
+.maintenance-data-table--inscripcion td:nth-child(4) {
+    width: 10%;
+    text-align: center;
+}
+
+/* Fecha 14% */
+.maintenance-data-table--inscripcion th:nth-child(5),
+.maintenance-data-table--inscripcion td:nth-child(5) {
+    width: 14%;
+    text-align: center;
+}
+
+/* Estado 8% */
+.maintenance-data-table--inscripcion th:nth-child(6),
+.maintenance-data-table--inscripcion td:nth-child(6) {
+    width: 8%;
+    text-align: center;
+}
+
+/* Acciones 16% */
+.maintenance-data-table--inscripcion th:nth-child(7),
+.maintenance-data-table--inscripcion td:nth-child(7) {
+    width: 16%;
+    text-align: center;
+}
