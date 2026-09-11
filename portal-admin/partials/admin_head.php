@@ -122,6 +122,11 @@ $cssSectionMap = [
     'redes_sociales' =>
     ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/redes_sociales.css'],
 
+    // Tabla propia de 7 columnas (ID/Nombre/Tipo/Fecha inicio/Fecha fin/
+    // Estado/Acciones) -- no coincide con ninguna forma existente.
+    'curso_evento' =>
+    ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/curso_evento.css'],
+
     'persona' =>
     '/assets/css/gestion_colegiado/mantenimientos.css',
 
@@ -306,6 +311,7 @@ $moduleIconMap = [
     'redes_sociales'           => 'fa-share-nodes',
     'cdl_redes_sociales'       => 'fa-link',
     'tipo_evento'              => 'fa-list',
+    'curso_evento'             => 'fa-calendar-check',
     'regiones'                 => 'fa-map-location-dot',
     'persona'                  => 'fa-user',
     'cliente'                  => 'fa-user-tie',
