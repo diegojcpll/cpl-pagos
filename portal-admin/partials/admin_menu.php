@@ -259,7 +259,18 @@ $adminMenu = [
             [
                 'label' => 'Incorporación',
                 'items' => [
-                    ['key' => 'incorporar_colegiados', 'label' => 'Incorporar colegiados', 'icon' => 'fa-solid fa-user-plus', 'disabled' => true],
+                    // Nuevo: TRAMITE_COLEGIATURA ya se llena desde el
+                    // formulario publico (colegiatura_formulario.php),
+                    // pero ningun codigo convertia esa solicitud en un
+                    // COLEGIADO real. Segun el Estatuto (Art. 8, 19, 20)
+                    // la incorporacion oficial y el numero de colegiatura
+                    // los da el Consejo Directivo Nacional/padron
+                    // nacional -- por eso este formulario no autogenera
+                    // el numero, se ingresa el ya asignado. Se agrego
+                    // TRAMITE_COLEGIATURA.col_id (ver
+                    // extra_sql/adicional12_incorporar_colegiados.sql)
+                    // para saber que postulantes ya fueron incorporados.
+                    ['key' => 'incorporar_colegiados', 'label' => 'Incorporar colegiados', 'icon' => 'fa-solid fa-user-plus', 'url' => $basePath . '/portal-admin/gestion_colegiado/incorporar_colegiados.php'],
                 ],
             ],
             [

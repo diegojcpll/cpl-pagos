@@ -74,6 +74,9 @@ $cssSectionMap = [
     'expediente' =>
     ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/expediente.css'],
 
+    'incorporar_colegiados' =>
+    ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/incorporar_colegiados.css'],
+
     'estados_habilitacion' =>
     ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/estados_habilitacion.css'],
 
@@ -321,6 +324,7 @@ $moduleIconMap = [
     'establecer_requisitos'     => 'fa-square-check',
     'ver_requisitos'            => 'fa-eye',
     'expediente'                => 'fa-folder-open',
+    'incorporar_colegiados'     => 'fa-user-plus',
     'datos_generales'           => 'fa-user',
     'familiar'                  => 'fa-people-roof',
     'vinculo_familiar'          => 'fa-link',

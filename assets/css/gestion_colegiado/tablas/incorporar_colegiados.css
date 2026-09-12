@@ -1,0 +1,57 @@
+/* ============================================================
+   Incorporar colegiados (portal-admin/gestion_colegiado/incorporar_colegiados.php)
+   ------------------------------------------------------------
+   Anchos y alineación de columnas de ESTA tabla -- extraído de
+   mantenimientos.css porque es contenido exclusivo de esta página
+   (no se reutiliza en ninguna otra). Los componentes compartidos
+   (modal, status-badge, maintenance-detail-grid, etc.) siguen
+   viviendo en mantenimientos.css, que esta página sigue cargando.
+   ============================================================ */
+
+.maintenance-data-table--incorporar-colegiados th:nth-child(1) {
+    width: 30%;
+    text-align: center;
+}
+
+.maintenance-data-table--incorporar-colegiados td:nth-child(1) {
+    width: 30%;
+}
+
+.maintenance-data-table--incorporar-colegiados th:nth-child(2),
+.maintenance-data-table--incorporar-colegiados td:nth-child(2) {
+    width: 22%;
+    text-align: center;
+}
+
+.maintenance-data-table--incorporar-colegiados th:nth-child(3) {
+    width: 24%;
+    text-align: center;
+}
+
+.maintenance-data-table--incorporar-colegiados td:nth-child(3) {
+    width: 24%;
+}
+
+.maintenance-data-table--incorporar-colegiados th:nth-child(4),
+.maintenance-data-table--incorporar-colegiados td:nth-child(4) {
+    width: 14%;
+    text-align: center;
+}
+
+.maintenance-data-table--incorporar-colegiados th:nth-child(5),
+.maintenance-data-table--incorporar-colegiados td:nth-child(5) {
+    width: 10%;
+    text-align: center;
+}
+
+/* Documentos presentados: enlaces en línea dentro del modal, no una
+   lista de definición -- basta con separarlos visualmente un poco del
+   resto del cuerpo. */
+#listaDocumentosPostulante {
+    margin-bottom: 18px;
+}
+
+#listaDocumentosPostulante a {
+    color: #c90000;
+    text-decoration: underline;
+}
