@@ -169,7 +169,19 @@ $adminMenu = [
             [
                 'label' => null,
                 'items' => [
-                    ['key' => 'sanciones', 'label' => 'Sanciones', 'icon' => 'fa-solid fa-gavel', 'disabled' => true],
+                    // Nuevo: no existía ninguna tabla de sanciones en el
+                    // esquema (ver extra_sql/adicional11_sanciones.sql).
+                    // Basado en el Título VI "Faltas y Sanciones" (Art.
+                    // 86-94) del ESTATUTO-2024: Suspensión/Expulsión
+                    // sincronizan automáticamente el catálogo ya existente
+                    // ESTADO_HABILITACION del colegiado.
+                    [
+                        'key' => 'sanciones',
+                        'label' => 'Sanciones',
+                        'icon' => 'fa-solid fa-gavel',
+                        'url' => $basePath . '/portal-admin/gestion_colegiado/sanciones.php',
+                        'permission' => ['mod' => 'sanciones', 'perm' => 'view'],
+                    ],
                     [
                         'key' => 'miembros_vitalicios',
                         'label' => 'Miembros vitalicios',
