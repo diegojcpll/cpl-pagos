@@ -64,7 +64,7 @@ $convIdInicial = (int) ($_GET['conv_id'] ?? 0);
                 <section class="maintenance-list-card">
                     <header class="maintenance-list-card__header">
                         <div>
-                            <h2>Convocatorias registradas</h2>
+                            <h2><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Convocatorias registradas</h2>
                             <p id="totalConvocatorias">Consultando convocatorias...</p>
                         </div>
                     </header>

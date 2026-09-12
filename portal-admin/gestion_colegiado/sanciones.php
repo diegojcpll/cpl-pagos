@@ -74,7 +74,7 @@ if (!function_exists('e')) {
                     <header class="maintenance-list-card__header">
 
                         <div>
-                            <h2>Colegiados registrados</h2>
+                            <h2><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Colegiados registrados</h2>
                             <p id="totalColegiados">Consultando registros...</p>
                         </div>
 
@@ -176,7 +176,7 @@ if (!function_exists('e')) {
                     <header class="maintenance-list-card__header">
 
                         <div>
-                            <h2>Sanciones registradas</h2>
+                            <h2><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Sanciones registradas</h2>
                             <p id="totalDetalleSanciones">Consultando sanciones...</p>
                         </div>
 

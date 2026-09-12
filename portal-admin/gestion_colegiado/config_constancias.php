@@ -70,7 +70,7 @@ if (!function_exists('e')) {
             <section class="maintenance-list-card">
                 <header class="maintenance-list-card__header">
                     <div>
-                        <h2>Tipos de constancia</h2>
+                        <h2><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Tipos de constancia</h2>
                         <p id="totalConfigConstancias">Consultando configuración...</p>
                     </div>
                 </header>
