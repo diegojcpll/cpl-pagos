@@ -41,11 +41,12 @@ const paginacionCursosEventosInferior = document.getElementById('paginacionCurso
 */
 
 const btnNuevoCursoEvento = document.getElementById('btnNuevoCursoEvento');
-const modalCursoEvento = document.getElementById('modalCursoEvento');
+const vistaListaCursoEvento = document.getElementById('vistaListaCursoEvento');
+const vistaFormularioCursoEvento = document.getElementById('vistaFormularioCursoEvento');
+const btnVolverListaCursoEvento = document.getElementById('btnVolverListaCursoEvento');
 const formCursoEvento = document.getElementById('formCursoEvento');
-const btnCerrarModalCursoEvento = document.getElementById('btnCerrarModalCursoEvento');
 const btnCancelarCursoEvento = document.getElementById('btnCancelarCursoEvento');
-const tituloModalCursoEvento = document.getElementById('tituloModalCursoEvento');
+const tituloVistaFormularioCursoEvento = document.getElementById('tituloVistaFormularioCursoEvento');
 const descripcionModalCursoEvento = document.getElementById('descripcionModalCursoEvento');
 const modoFormularioCursoEvento = document.getElementById('modoFormularioCursoEvento');
 const cursoEventoId = document.getElementById('cursoEventoId');
@@ -65,8 +66,6 @@ const mensajeFormularioCursoEvento = document.getElementById('mensajeFormularioC
 const errorCursoEventoNombre = document.getElementById('errorCursoEventoNombre');
 const errorCursoEventoDescripcion = document.getElementById('errorCursoEventoDescripcion');
 const errorCursoEventoFechaFin = document.getElementById('errorCursoEventoFechaFin');
-
-let elementoConFocoAntesDelModal = null;
 
 /*
 |--------------------------------------------------------------------------
@@ -148,9 +147,9 @@ function configurarEventos() {
     registrosPorPaginaCursosEventosSelect?.addEventListener('change', controlarCambioRegistrosPorPagina);
     registrosPorPaginaCursosEventosInferiorSelect?.addEventListener('change', controlarCambioRegistrosPorPagina);
 
-    btnNuevoCursoEvento?.addEventListener('click', abrirModalNuevoCursoEvento);
-    btnCerrarModalCursoEvento?.addEventListener('click', cerrarModalCursoEvento);
-    btnCancelarCursoEvento?.addEventListener('click', cerrarModalCursoEvento);
+    btnNuevoCursoEvento?.addEventListener('click', abrirVistaCrearCursoEvento);
+    btnVolverListaCursoEvento?.addEventListener('click', cerrarVistaFormularioCursoEvento);
+    btnCancelarCursoEvento?.addEventListener('click', cerrarVistaFormularioCursoEvento);
 
     cursoEventoNombre?.addEventListener('input', () => {
         cursoEventoNombre.classList.remove('is-invalid');
@@ -188,7 +187,6 @@ function configurarEventos() {
         if (!fondo) return;
 
         const cierres = {
-            'curso-evento': cerrarModalCursoEvento,
             'estado-curso-evento': cerrarModalEstadoCursoEvento,
             'eliminar-curso-evento': () => cerrarModalEliminarCursoEvento(),
         };
@@ -632,11 +630,6 @@ function controlarTeclado(evento) {
         return;
     }
 
-    if (modalCursoEvento && !modalCursoEvento.hidden) {
-        cerrarModalCursoEvento();
-        return;
-    }
-
     cerrarMenusAcciones();
 }
 
@@ -654,13 +647,11 @@ function seleccionarCursoEventoParaEditar(id) {
         return;
     }
 
-    abrirModalEditarCursoEvento(curso);
+    abrirVistaEditarCursoEvento(curso);
 }
 
-function abrirModalNuevoCursoEvento() {
-    if (!modalCursoEvento || !formCursoEvento) return;
-
-    elementoConFocoAntesDelModal = document.activeElement;
+function abrirVistaCrearCursoEvento() {
+    if (!vistaFormularioCursoEvento || !formCursoEvento) return;
 
     formCursoEvento.reset();
     limpiarErroresFormularioCursoEvento();
@@ -669,17 +660,15 @@ function abrirModalNuevoCursoEvento() {
     if (cursoEventoId) cursoEventoId.value = '';
     if (cursoEventoTipo) cursoEventoTipo.value = '';
     if (cursoEventoEstado) cursoEventoEstado.checked = true;
-    if (tituloModalCursoEvento) tituloModalCursoEvento.textContent = 'Nuevo curso / evento';
+    if (tituloVistaFormularioCursoEvento) tituloVistaFormularioCursoEvento.textContent = 'Nuevo curso / evento';
     if (descripcionModalCursoEvento) descripcionModalCursoEvento.textContent = 'Datos del curso o evento a gestionar.';
     if (textoBtnGuardarCursoEvento) textoBtnGuardarCursoEvento.textContent = 'Guardar registro';
 
-    mostrarModalCursoEvento();
+    mostrarVistaFormularioCursoEvento();
 }
 
-function abrirModalEditarCursoEvento(curso) {
-    if (!modalCursoEvento || !formCursoEvento) return;
-
-    elementoConFocoAntesDelModal = document.activeElement;
+function abrirVistaEditarCursoEvento(curso) {
+    if (!vistaFormularioCursoEvento || !formCursoEvento) return;
 
     formCursoEvento.reset();
     limpiarErroresFormularioCursoEvento();
@@ -696,35 +685,34 @@ function abrirModalEditarCursoEvento(curso) {
     if (cursoEventoHoras) cursoEventoHoras.value = curso.horas ?? '';
     if (cursoEventoCreditos) cursoEventoCreditos.value = curso.creditos ?? '';
     if (cursoEventoEstado) cursoEventoEstado.checked = String(curso.estado) === '1';
-    if (tituloModalCursoEvento) tituloModalCursoEvento.textContent = 'Editar curso / evento';
+    if (tituloVistaFormularioCursoEvento) tituloVistaFormularioCursoEvento.textContent = 'Editar curso / evento';
     if (descripcionModalCursoEvento) descripcionModalCursoEvento.textContent = 'Actualiza los datos del registro seleccionado.';
     if (textoBtnGuardarCursoEvento) textoBtnGuardarCursoEvento.textContent = 'Guardar cambios';
 
-    mostrarModalCursoEvento();
+    mostrarVistaFormularioCursoEvento();
 }
 
-function mostrarModalCursoEvento() {
-    if (!modalCursoEvento) return;
+function mostrarVistaFormularioCursoEvento() {
+    if (!vistaListaCursoEvento || !vistaFormularioCursoEvento) return;
 
     cerrarMenusAcciones();
 
-    modalCursoEvento.hidden = false;
-    document.body.classList.add('maintenance-modal-open');
+    vistaListaCursoEvento.hidden = true;
+    vistaFormularioCursoEvento.hidden = false;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
 
     window.setTimeout(() => {
         cursoEventoNombre?.focus();
     }, 0);
 }
 
-function cerrarModalCursoEvento() {
-    if (!modalCursoEvento) return;
+function cerrarVistaFormularioCursoEvento() {
+    if (!vistaListaCursoEvento || !vistaFormularioCursoEvento) return;
 
-    modalCursoEvento.hidden = true;
-    document.body.classList.remove('maintenance-modal-open');
+    vistaFormularioCursoEvento.hidden = true;
+    vistaListaCursoEvento.hidden = false;
 
-    if (elementoConFocoAntesDelModal instanceof HTMLElement) {
-        elementoConFocoAntesDelModal.focus();
-    }
+    btnNuevoCursoEvento?.focus();
 }
 
 /*
@@ -835,7 +823,7 @@ async function crearCursoEvento(datosCursoEvento) {
             throw new Error(resultado.msg || 'No se pudo registrar el curso o evento.');
         }
 
-        cerrarModalCursoEvento();
+        cerrarVistaFormularioCursoEvento();
         await cargarCursosEventos();
     } catch (error) {
         console.error('Error al registrar el curso o evento:', error);
@@ -871,7 +859,7 @@ async function actualizarCursoEvento(datosCursoEvento) {
             throw new Error(resultado.msg || 'No se pudo actualizar el curso o evento.');
         }
 
-        cerrarModalCursoEvento();
+        cerrarVistaFormularioCursoEvento();
         await cargarCursosEventos();
     } catch (error) {
         console.error('Error al actualizar el curso o evento:', error);
@@ -1318,7 +1306,7 @@ function mostrarEstadoError(mensaje) {
 function normalizarTexto(valor) {
     return String(valor ?? '')
         .normalize('NFD')
-        .replace(/[̀-ͯ]/g, '')
+        .replace(/[\u0300-\u036f]/g, '')
         .trim()
         .toLowerCase();
 }

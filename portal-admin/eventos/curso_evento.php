@@ -85,6 +85,9 @@ if (!function_exists('e')) {
                 <span class="admin-breadcrumb__current" aria-current="page">Curso / Evento</span>
             </nav>
 
+            <!-- VISTA 1: LISTADO DE CURSOS Y EVENTOS -->
+            <div id="vistaListaCursoEvento">
+
             <!-- Encabezado del mantenimiento -->
             <div class="maintenance-header">
                 <div class="maintenance-header__content">
@@ -200,22 +203,31 @@ if (!function_exists('e')) {
 
             </section>
 
-            <!-- Modal para crear y editar cursos/eventos -->
-            <div class="maintenance-modal" id="modalCursoEvento" role="dialog" aria-modal="true" aria-labelledby="tituloModalCursoEvento" hidden>
-                <div class="maintenance-modal__backdrop" data-close-modal="curso-evento"></div>
+            </div>
+            <!-- FIN VISTA 1 -->
 
-                <div class="maintenance-modal__dialog maintenance-modal__dialog--wide">
-                    <header class="maintenance-modal__header">
-                        <div>
-                            <h2 id="tituloModalCursoEvento">Nuevo curso / evento</h2>
-                            <p id="descripcionModalCursoEvento">Datos del curso o evento a gestionar.</p>
-                        </div>
+            <!-- VISTA 2: FORMULARIO DE CURSO/EVENTO A PANTALLA COMPLETA
+                 (antes modal ancho; con 10 campos seguía necesitando
+                 scroll interno incluso tras achicar el espaciado global
+                 de los modales, así que pasa a su propia pantalla,
+                 mismo mecanismo de vistas usado en Convocatoria y en
+                 Sanciones/Establecer requisitos.) -->
+            <div id="vistaFormularioCursoEvento" hidden>
 
-                        <button type="button" class="maintenance-modal__close" id="btnCerrarModalCursoEvento" aria-label="Cerrar formulario" title="Cerrar">
-                            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                <div class="maintenance-header">
+                    <div class="maintenance-header__content">
+                        <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> <span id="tituloVistaFormularioCursoEvento">Nuevo curso / evento</span></h1>
+                        <p id="descripcionModalCursoEvento">Datos del curso o evento a gestionar.</p>
+                    </div>
+                    <div class="maintenance-header__actions">
+                        <button type="button" class="maintenance-secondary-button" id="btnVolverListaCursoEvento">
+                            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                            <span>Volver al listado</span>
                         </button>
-                    </header>
+                    </div>
+                </div>
 
+                <section class="maintenance-list-card">
                     <form id="formCursoEvento" class="maintenance-form" novalidate>
                         <input type="hidden" id="modoFormularioCursoEvento" name="modo" value="crear">
                         <input type="hidden" id="cursoEventoId" name="ce_id" value="">
@@ -304,8 +316,10 @@ if (!function_exists('e')) {
                             </button>
                         </footer>
                     </form>
-                </div>
+                </section>
+
             </div>
+            <!-- FIN VISTA 2 -->
 
             <!-- Modal de confirmación para cambiar estado -->
             <div class="maintenance-modal" id="modalEstadoCursoEvento" role="dialog" aria-modal="true" aria-labelledby="tituloModalEstadoCursoEvento" aria-describedby="descripcionModalEstadoCursoEvento" hidden>
