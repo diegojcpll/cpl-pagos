@@ -276,7 +276,15 @@ $adminMenu = [
             [
                 'label' => 'Constancias',
                 'items' => [
-                    ['key' => 'generar_constancias', 'label' => 'Generar constancias', 'icon' => 'fa-solid fa-file-invoice', 'disabled' => true],
+                    // Nuevo: cubre el caso presencial (colegiado que pide
+                    // su constancia en la oficina, sin pasar por el
+                    // flujo de solicitud propia del portal-colegiado).
+                    // El admin crea el TRAMITE ya aprobado; la descarga
+                    // (con el estampado sobre la plantilla oficial, pieza
+                    // delicada) la sigue haciendo el colegiado desde su
+                    // portal con su propia cuenta -- no se toca ni
+                    // duplica constancia_pdf.php.
+                    ['key' => 'generar_constancias', 'label' => 'Generar constancias', 'icon' => 'fa-solid fa-file-invoice', 'url' => $basePath . '/portal-admin/gestion_colegiado/generar_constancias.php'],
                 ],
             ],
             [
