@@ -233,7 +233,13 @@ $adminMenu = [
                     // pantalla real para marcar, por colegiado, que
                     // requisitos de su expediente ya presento.
                     ['key' => 'establecer_requisitos', 'label' => 'Establecer requisitos', 'icon' => 'fa-solid fa-square-check', 'url' => $basePath . '/portal-admin/gestion_colegiado/establecer_requisitos.php'],
-                    ['key' => 'ver_requisitos', 'label' => 'Ver requisitos', 'icon' => 'fa-solid fa-eye', 'disabled' => true],
+                    // Nuevo: contraparte de solo lectura de
+                    // 'establecer_requisitos' -- una lista de colegiados
+                    // con su avance (X/Y) y un modal "Ver detalle" de solo
+                    // consulta (sin checkboxes ni ninguna acción que
+                    // modifique datos; api/gestion_colegiado/ver_requisitos.php
+                    // ni siquiera expone una acción de escritura).
+                    ['key' => 'ver_requisitos', 'label' => 'Ver requisitos', 'icon' => 'fa-solid fa-eye', 'url' => $basePath . '/portal-admin/gestion_colegiado/ver_requisitos.php'],
                 ],
             ],
             [

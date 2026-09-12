@@ -68,6 +68,9 @@ $cssSectionMap = [
     'establecer_requisitos' =>
     ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/establecer_requisitos.css'],
 
+    'ver_requisitos' =>
+    ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/ver_requisitos.css'],
+
     'estados_habilitacion' =>
     ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/estados_habilitacion.css'],
 
@@ -313,6 +316,7 @@ $moduleIconMap = [
     'sanciones'                 => 'fa-gavel',
     'config_constancias'        => 'fa-file-signature',
     'establecer_requisitos'     => 'fa-square-check',
+    'ver_requisitos'            => 'fa-eye',
     'datos_generales'           => 'fa-user',
     'familiar'                  => 'fa-people-roof',
     'vinculo_familiar'          => 'fa-link',
