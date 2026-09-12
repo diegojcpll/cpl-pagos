@@ -71,8 +71,16 @@ const paginacionInformacionLaboralInferior =
 |--------------------------------------------------------------------------
 */
 
-const modalInformacionLaboral = document.getElementById(
-    'modalInformacionLaboral'
+const vistaListaInformacionLaboral = document.getElementById(
+    'vistaListaInformacionLaboral'
+);
+
+const vistaFormularioInformacionLaboral = document.getElementById(
+    'vistaFormularioInformacionLaboral'
+);
+
+const btnVolverListaInformacionLaboral = document.getElementById(
+    'btnVolverListaInformacionLaboral'
 );
 
 const formInformacionLaboral = document.getElementById(
@@ -139,16 +147,12 @@ const informacionLaboralActual = document.getElementById(
     'informacionLaboralActual'
 );
 
-const btnCerrarModalInformacionLaboral = document.getElementById(
-    'btnCerrarModalInformacionLaboral'
-);
-
 const btnCancelarInformacionLaboral = document.getElementById(
     'btnCancelarInformacionLaboral'
 );
 
-const tituloModalInformacionLaboral = document.getElementById(
-    'tituloModalInformacionLaboral'
+const tituloVistaFormularioInformacionLaboral = document.getElementById(
+    'tituloVistaFormularioInformacionLaboral'
 );
 
 const descripcionModalInformacionLaboral = document.getElementById(
@@ -247,22 +251,17 @@ function configurarEventos() {
 
     btnNuevaInformacionLaboral?.addEventListener(
         'click',
-        abrirModalNuevaInformacionLaboral
+        abrirVistaNuevaInformacionLaboral
     );
 
-    btnCerrarModalInformacionLaboral?.addEventListener(
+    btnVolverListaInformacionLaboral?.addEventListener(
         'click',
-        cerrarModalInformacionLaboral
+        cerrarVistaFormularioInformacionLaboral
     );
 
     btnCancelarInformacionLaboral?.addEventListener(
         'click',
-        cerrarModalInformacionLaboral
-    );
-
-    modalInformacionLaboral?.addEventListener(
-        'click',
-        controlarClickModalInformacionLaboral
+        cerrarVistaFormularioInformacionLaboral
     );
 
     informacionLaboralDepartamento?.addEventListener(
@@ -1038,12 +1037,12 @@ function limpiarUbigeoSeleccionado() {
 
 /*
 |--------------------------------------------------------------------------
-| Modal principal
+| Vista de formulario (crear/editar) a pantalla completa
 |--------------------------------------------------------------------------
 */
 
-function abrirModalNuevaInformacionLaboral() {
-    if (!modalInformacionLaboral || !formInformacionLaboral) {
+function abrirVistaNuevaInformacionLaboral() {
+    if (!vistaFormularioInformacionLaboral || !formInformacionLaboral) {
         return;
     }
 
@@ -1062,8 +1061,8 @@ function abrirModalNuevaInformacionLaboral() {
     reiniciarSelectorDistrito();
     limpiarMensajeFormulario();
 
-    if (tituloModalInformacionLaboral) {
-        tituloModalInformacionLaboral.textContent =
+    if (tituloVistaFormularioInformacionLaboral) {
+        tituloVistaFormularioInformacionLaboral.textContent =
             'Nuevo registro laboral';
     }
 
@@ -1072,19 +1071,25 @@ function abrirModalNuevaInformacionLaboral() {
             'Completa los datos del centro laboral.';
     }
 
-    modalInformacionLaboral.hidden = false;
+    mostrarVistaFormularioInformacionLaboral();
+}
 
-    document.body.classList.add(
-        'maintenance-modal-open'
-    );
+function mostrarVistaFormularioInformacionLaboral() {
+    if (!vistaListaInformacionLaboral || !vistaFormularioInformacionLaboral) {
+        return;
+    }
+
+    vistaListaInformacionLaboral.hidden = true;
+    vistaFormularioInformacionLaboral.hidden = false;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
 
     window.setTimeout(() => {
         informacionLaboralColegiado?.focus();
     }, 0);
 }
 
-function abrirModalEditarInformacionLaboral(registro) {
-    abrirModalNuevaInformacionLaboral();
+function abrirVistaEditarInformacionLaboral(registro) {
+    abrirVistaNuevaInformacionLaboral();
 
     if (modoFormularioInformacionLaboral) {
         modoFormularioInformacionLaboral.value = 'editar';
@@ -1141,8 +1146,8 @@ function abrirModalEditarInformacionLaboral(registro) {
 
     seleccionarUbigeoRegistro(registro);
 
-    if (tituloModalInformacionLaboral) {
-        tituloModalInformacionLaboral.textContent =
+    if (tituloVistaFormularioInformacionLaboral) {
+        tituloVistaFormularioInformacionLaboral.textContent =
             'Editar información laboral';
     }
 
@@ -1187,28 +1192,17 @@ function seleccionarUbigeoRegistro(registro) {
     actualizarUbigeoSeleccionado();
 }
 
-function cerrarModalInformacionLaboral() {
-    if (!modalInformacionLaboral) {
+function cerrarVistaFormularioInformacionLaboral() {
+    if (!vistaListaInformacionLaboral || !vistaFormularioInformacionLaboral) {
         return;
     }
 
-    modalInformacionLaboral.hidden = true;
-
-    document.body.classList.remove(
-        'maintenance-modal-open'
-    );
+    vistaFormularioInformacionLaboral.hidden = true;
+    vistaListaInformacionLaboral.hidden = false;
 
     limpiarMensajeFormulario();
-}
 
-function controlarClickModalInformacionLaboral(evento) {
-    const fondo = evento.target.closest(
-        '[data-close-modal="informacion-laboral"]'
-    );
-
-    if (fondo) {
-        cerrarModalInformacionLaboral();
-    }
+    btnNuevaInformacionLaboral?.focus();
 }
 
 /*
@@ -1278,7 +1272,7 @@ async function controlarEnvioTemporalFormulario(evento) {
             );
         }
 
-        cerrarModalInformacionLaboral();
+        cerrarVistaFormularioInformacionLaboral();
         await cargarInformacionLaboral();
 
     } catch (error) {
@@ -1429,7 +1423,7 @@ function controlarClickDocumento(evento) {
     cerrarMenusAcciones();
 
     if (accion === 'editar') {
-        abrirModalEditarInformacionLaboral(registro);
+        abrirVistaEditarInformacionLaboral(registro);
         return;
     }
 
@@ -1638,14 +1632,6 @@ function controlarTeclado(evento) {
         && !modalEliminarInformacionLaboral.hidden
     ) {
         cerrarModalEliminarInformacionLaboral();
-        return;
-    }
-
-    if (
-        modalInformacionLaboral
-        && !modalInformacionLaboral.hidden
-    ) {
-        cerrarModalInformacionLaboral();
         return;
     }
 

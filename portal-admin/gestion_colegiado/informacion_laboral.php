@@ -118,6 +118,9 @@ if (!function_exists('e')) {
                 </span>
             </nav>
 
+            <!-- VISTA 1: LISTADO DE INFORMACIÓN LABORAL -->
+            <div id="vistaListaInformacionLaboral">
+
             <!-- Encabezado del mantenimiento -->
             <div class="maintenance-header">
 
@@ -337,48 +340,40 @@ if (!function_exists('e')) {
 
             </section>
 
+            </div>
+            <!-- FIN VISTA 1 -->
 
-            <!-- Modal para crear y editar información laboral -->
-            <div
-                class="maintenance-modal"
-                id="modalInformacionLaboral"
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="tituloModalInformacionLaboral"
-                hidden>
+            <!-- VISTA 2: FORMULARIO DE INFORMACIÓN LABORAL A PANTALLA
+                 COMPLETA (antes modal ancho; con 9 campos seguía
+                 necesitando scroll interno incluso tras achicar el
+                 espaciado global de los modales, así que pasa a su
+                 propia pantalla, mismo mecanismo de vistas usado en
+                 Convocatoria, Curso/Evento y Sanciones). -->
+            <div id="vistaFormularioInformacionLaboral" hidden>
 
-                <div
-                    class="maintenance-modal__backdrop"
-                    data-close-modal="informacion-laboral"></div>
+                <div class="maintenance-header">
 
-                <div
-                    class="maintenance-modal__dialog maintenance-modal__dialog--wide">
+                    <div class="maintenance-header__content">
+                        <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> <span id="tituloVistaFormularioInformacionLaboral">Nuevo registro laboral</span></h1>
 
-                    <header class="maintenance-modal__header">
+                        <p id="descripcionModalInformacionLaboral">
+                            Completa los datos del centro laboral.
+                        </p>
+                    </div>
 
-                        <div>
-                            <h2 id="tituloModalInformacionLaboral">
-                                Nuevo registro laboral
-                            </h2>
-
-                            <p id="descripcionModalInformacionLaboral">
-                                Completa los datos del centro laboral.
-                            </p>
-                        </div>
-
+                    <div class="maintenance-header__actions">
                         <button
                             type="button"
-                            class="maintenance-modal__close"
-                            id="btnCerrarModalInformacionLaboral"
-                            aria-label="Cerrar formulario"
-                            title="Cerrar">
-
-                            <i
-                                class="fa-solid fa-xmark"
-                                aria-hidden="true"></i>
+                            class="maintenance-secondary-button"
+                            id="btnVolverListaInformacionLaboral">
+                            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                            <span>Volver al listado</span>
                         </button>
+                    </div>
 
-                    </header>
+                </div>
+
+                <section class="maintenance-list-card">
 
                     <form
                         id="formInformacionLaboral"
@@ -642,9 +637,10 @@ if (!function_exists('e')) {
 
                     </form>
 
-                </div>
+                </section>
 
             </div>
+            <!-- FIN VISTA 2 -->
 
             <!-- Modal de confirmación para eliminar información laboral -->
             <div
