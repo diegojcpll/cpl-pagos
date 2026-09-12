@@ -29,7 +29,8 @@ const btnLimpiarFiltrosConvocatoria = document.getElementById('btnLimpiarFiltros
 const registrosPorPaginaConvocatoriasSelect = document.getElementById('registrosPorPaginaConvocatorias');
 const registrosPorPaginaConvocatoriasInferiorSelect = document.getElementById('registrosPorPaginaConvocatoriasInferior');
 
-const modalConvocatoria = document.getElementById('modalConvocatoria');
+const vistaListaConvocatorias = document.getElementById('vistaListaConvocatorias');
+const vistaFormularioConvocatoria = document.getElementById('vistaFormularioConvocatoria');
 const formConvocatoria = document.getElementById('formConvocatoria');
 const modoFormularioConvocatoria = document.getElementById('modoFormularioConvocatoria');
 const convocatoriaId = document.getElementById('convocatoriaId');
@@ -42,7 +43,7 @@ const convocatoriaAgenda = document.getElementById('convocatoriaAgenda');
 const convocatoriaFechaPublicacion = document.getElementById('convocatoriaFechaPublicacion');
 const convocatoriaFechaSegunda = document.getElementById('convocatoriaFechaSegunda');
 const convocatoriaHoraSegunda = document.getElementById('convocatoriaHoraSegunda');
-const tituloModalConvocatoria = document.getElementById('tituloModalConvocatoria');
+const tituloVistaFormularioConvocatoria = document.getElementById('tituloVistaFormularioConvocatoria');
 const textoBtnGuardarConvocatoria = document.getElementById('textoBtnGuardarConvocatoria');
 const btnGuardarConvocatoria = document.getElementById('btnGuardarConvocatoria');
 const mensajeFormularioConvocatoria = document.getElementById('mensajeFormularioConvocatoria');
@@ -55,8 +56,6 @@ const errorConvocatoriaAgenda = document.getElementById('errorConvocatoriaAgenda
 const errorConvocatoriaFechaPublicacion = document.getElementById('errorConvocatoriaFechaPublicacion');
 const errorConvocatoriaFechaSegunda = document.getElementById('errorConvocatoriaFechaSegunda');
 const errorConvocatoriaHoraSegunda = document.getElementById('errorConvocatoriaHoraSegunda');
-
-let elementoConFocoAntesDelModal = null;
 
 const modalEliminarConvocatoria = document.getElementById('modalEliminarConvocatoria');
 const convocatoriaEliminarId = document.getElementById('convocatoriaEliminarId');
@@ -94,14 +93,9 @@ function configurarEventos() {
     registrosPorPaginaConvocatoriasSelect?.addEventListener('change', controlarCambioRegistrosPorPagina);
     registrosPorPaginaConvocatoriasInferiorSelect?.addEventListener('change', controlarCambioRegistrosPorPagina);
 
-    document.getElementById('btnNuevaConvocatoria')?.addEventListener('click', abrirModalCrear);
-    document.getElementById('btnCerrarModalConvocatoria')?.addEventListener('click', cerrarModalFormulario);
-    document.getElementById('btnCancelarConvocatoria')?.addEventListener('click', cerrarModalFormulario);
-    modalConvocatoria?.addEventListener('click', (evento) => {
-        if (evento.target.closest('[data-close-modal="convocatoria"]')) {
-            cerrarModalFormulario();
-        }
-    });
+    document.getElementById('btnNuevaConvocatoria')?.addEventListener('click', abrirVistaCrear);
+    document.getElementById('btnVolverListaConvocatoria')?.addEventListener('click', cerrarVistaFormulario);
+    document.getElementById('btnCancelarConvocatoria')?.addEventListener('click', cerrarVistaFormulario);
 
     [convocatoriaTipo, convocatoriaFecha, convocatoriaHora, convocatoriaLugar, convocatoriaAgenda, convocatoriaFechaPublicacion, convocatoriaFechaSegunda, convocatoriaHoraSegunda].forEach((campo) => {
         campo?.addEventListener('input', () => campo.classList.remove('is-invalid'));
@@ -130,7 +124,7 @@ function configurarEventos() {
         const convId = Number(elementoAccion.dataset.id);
 
         if (accion === 'editar') {
-            abrirModalEditar(convId);
+            abrirVistaEditar(convId);
         } else if (accion === 'eliminar') {
             abrirModalEliminar(convId);
         } else if (accion === 'ver-asistencias') {
@@ -153,11 +147,6 @@ function configurarEventos() {
 
         if (modalEliminarConvocatoria && !modalEliminarConvocatoria.hidden) {
             cerrarModalEliminar();
-            return;
-        }
-
-        if (modalConvocatoria && !modalConvocatoria.hidden) {
-            cerrarModalFormulario();
         }
     });
 }
@@ -501,16 +490,14 @@ function mostrarEstadoError(mensaje) {
 
 /*
 |--------------------------------------------------------------------------
-| Modal crear/editar
+| Vista de formulario (crear/editar) a pantalla completa
 |--------------------------------------------------------------------------
 */
 
-function abrirModalCrear() {
-    if (!modalConvocatoria || !formConvocatoria) {
+function abrirVistaCrear() {
+    if (!vistaFormularioConvocatoria || !formConvocatoria) {
         return;
     }
-
-    elementoConFocoAntesDelModal = document.activeElement;
 
     formConvocatoria.reset();
     limpiarErroresFormulario();
@@ -518,18 +505,16 @@ function abrirModalCrear() {
     modoFormularioConvocatoria.value = 'crear';
     convocatoriaId.value = '';
     convocatoriaEstado.value = 'Programada';
-    tituloModalConvocatoria.textContent = 'Nueva convocatoria';
+    tituloVistaFormularioConvocatoria.textContent = 'Nueva convocatoria';
     textoBtnGuardarConvocatoria.textContent = 'Guardar convocatoria';
 
-    mostrarModalFormulario();
+    mostrarVistaFormulario();
 }
 
-async function abrirModalEditar(convId) {
-    if (!modalConvocatoria || !formConvocatoria) {
+async function abrirVistaEditar(convId) {
+    if (!vistaFormularioConvocatoria || !formConvocatoria) {
         return;
     }
-
-    elementoConFocoAntesDelModal = document.activeElement;
 
     try {
         const respuesta = await fetch(`${API_URL}?action=obtener&conv_id=${convId}`, {
@@ -560,33 +545,35 @@ async function abrirModalEditar(convId) {
         convocatoriaFechaSegunda.value = data.conv_fecha_segunda_citacion ? String(data.conv_fecha_segunda_citacion).substring(0, 10) : '';
         convocatoriaHoraSegunda.value = data.conv_hora_segunda_citacion || '';
 
-        tituloModalConvocatoria.textContent = 'Editar convocatoria';
+        tituloVistaFormularioConvocatoria.textContent = 'Editar convocatoria';
         textoBtnGuardarConvocatoria.textContent = 'Guardar cambios';
 
-        mostrarModalFormulario();
+        mostrarVistaFormulario();
     } catch (error) {
         console.error('Error al obtener la convocatoria:', error);
         mostrarMensajeFormulario(error.message || 'No se pudo obtener el registro.');
     }
 }
 
-function mostrarModalFormulario() {
-    modalConvocatoria.hidden = false;
-    document.body.classList.add('maintenance-modal-open');
-    window.setTimeout(() => convocatoriaTipo?.focus(), 0);
-}
-
-function cerrarModalFormulario() {
-    if (!modalConvocatoria) {
+function mostrarVistaFormulario() {
+    if (!vistaListaConvocatorias || !vistaFormularioConvocatoria) {
         return;
     }
 
-    modalConvocatoria.hidden = true;
-    document.body.classList.remove('maintenance-modal-open');
+    vistaListaConvocatorias.hidden = true;
+    vistaFormularioConvocatoria.hidden = false;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.setTimeout(() => convocatoriaTipo?.focus(), 0);
+}
 
-    if (elementoConFocoAntesDelModal instanceof HTMLElement) {
-        elementoConFocoAntesDelModal.focus();
+function cerrarVistaFormulario() {
+    if (!vistaListaConvocatorias || !vistaFormularioConvocatoria) {
+        return;
     }
+
+    vistaFormularioConvocatoria.hidden = true;
+    vistaListaConvocatorias.hidden = false;
+    document.getElementById('btnNuevaConvocatoria')?.focus();
 }
 
 async function guardarConvocatoria(evento) {
@@ -664,7 +651,7 @@ async function guardarConvocatoria(evento) {
             throw new Error(resultado.msg || 'No se pudo guardar la convocatoria.');
         }
 
-        cerrarModalFormulario();
+        cerrarVistaFormulario();
         await cargarConvocatorias();
     } catch (error) {
         console.error('Error al guardar la convocatoria:', error);

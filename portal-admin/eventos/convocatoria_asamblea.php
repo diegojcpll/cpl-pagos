@@ -52,6 +52,9 @@ if (!function_exists('e')) {
                 <span class="admin-breadcrumb__current" aria-current="page">Convocatoria</span>
             </nav>
 
+            <!-- VISTA 1: LISTADO DE CONVOCATORIAS -->
+            <div id="vistaListaConvocatorias">
+
             <div class="maintenance-header">
                 <div class="maintenance-header__content">
                     <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Convocatoria a asamblea</h1>
@@ -171,108 +174,121 @@ if (!function_exists('e')) {
                 </footer>
             </section>
 
-        </main>
-    </section>
-</div>
-
-<!-- Modal crear/editar -->
-<div class="maintenance-modal" id="modalConvocatoria" role="dialog" aria-modal="true" aria-labelledby="tituloModalConvocatoria" hidden>
-    <div class="maintenance-modal__backdrop" data-close-modal="convocatoria"></div>
-    <div class="maintenance-modal__dialog maintenance-modal__dialog--wide">
-        <header class="maintenance-modal__header">
-            <div>
-                <h2 id="tituloModalConvocatoria">Nueva convocatoria</h2>
-                <p id="descripcionModalConvocatoria">Completa los datos de la convocatoria.</p>
             </div>
-            <button type="button" class="maintenance-modal__close" id="btnCerrarModalConvocatoria" aria-label="Cerrar formulario">
-                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-            </button>
-        </header>
+            <!-- FIN VISTA 1 -->
 
-        <form id="formConvocatoria" class="maintenance-form" novalidate>
-            <input type="hidden" id="modoFormularioConvocatoria" name="modo" value="crear">
-            <input type="hidden" id="convocatoriaId" name="conv_id" value="">
+            <!-- VISTA 2: FORMULARIO DE CONVOCATORIA A PANTALLA COMPLETA
+                 (antes era un modal ancho; con ~9 campos + agenda, el
+                 profe pidió que este tipo de formulario "con bastantes
+                 detalles" viva en su propia pantalla, no en un modal con
+                 scroll, siguiendo el mismo mecanismo de vistas ya usado
+                 en Sanciones/Establecer requisitos.) -->
+            <div id="vistaFormularioConvocatoria" hidden>
 
-            <div class="maintenance-modal__body">
-
-                <div id="mensajeFormularioConvocatoria" class="maintenance-form-message" role="alert" aria-live="assertive" hidden></div>
-
-                <div class="maintenance-form__grid">
-
-                    <div class="maintenance-form__group">
-                        <label for="convocatoriaTipo">Tipo de asamblea <span class="maintenance-form__required">*</span></label>
-                        <select id="convocatoriaTipo" name="conv_tipo" required data-cs-select>
-                            <option value="">Selecciona el tipo</option>
-                            <option value="Ordinaria">Ordinaria</option>
-                            <option value="Extraordinaria">Extraordinaria</option>
-                        </select>
-                        <small class="maintenance-form__error" id="errorConvocatoriaTipo" aria-live="polite"></small>
+                <div class="maintenance-header">
+                    <div class="maintenance-header__content">
+                        <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> <span id="tituloVistaFormularioConvocatoria">Nueva convocatoria</span></h1>
+                        <p id="descripcionModalConvocatoria">Completa los datos de la convocatoria.</p>
                     </div>
-
-                    <div class="maintenance-form__group">
-                        <label for="convocatoriaEstado">Estado <span class="maintenance-form__required">*</span></label>
-                        <select id="convocatoriaEstado" name="conv_estado" required data-cs-select>
-                            <option value="Programada">Programada</option>
-                            <option value="Realizada">Realizada</option>
-                            <option value="Cancelada">Cancelada</option>
-                        </select>
+                    <div class="maintenance-header__actions">
+                        <button type="button" class="maintenance-secondary-button" id="btnVolverListaConvocatoria">
+                            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                            <span>Volver al listado</span>
+                        </button>
                     </div>
-
-                    <div class="maintenance-form__group">
-                        <label for="convocatoriaFecha">Fecha de la sesión <span class="maintenance-form__required">*</span></label>
-                        <input type="date" id="convocatoriaFecha" name="conv_fecha" required>
-                        <small class="maintenance-form__error" id="errorConvocatoriaFecha" aria-live="polite"></small>
-                    </div>
-
-                    <div class="maintenance-form__group">
-                        <label for="convocatoriaHora">Hora <span class="maintenance-form__required">*</span></label>
-                        <input type="time" id="convocatoriaHora" name="conv_hora" required>
-                        <small class="maintenance-form__error" id="errorConvocatoriaHora" aria-live="polite"></small>
-                    </div>
-
-                    <div class="maintenance-form__group maintenance-form__group--full">
-                        <label for="convocatoriaLugar">Lugar <span class="maintenance-form__required">*</span></label>
-                        <input type="text" id="convocatoriaLugar" name="conv_lugar" maxlength="255" placeholder="Ej: Sede del Colegio, Colón 643 - Chiclayo" autocomplete="off" required>
-                        <small class="maintenance-form__error" id="errorConvocatoriaLugar" aria-live="polite"></small>
-                    </div>
-
-                    <div class="maintenance-form__group maintenance-form__group--full">
-                        <label for="convocatoriaAgenda">Agenda (orden del día) <span class="maintenance-form__required">*</span></label>
-                        <textarea id="convocatoriaAgenda" name="conv_agenda" rows="4" placeholder="1. ...&#10;2. ..." required></textarea>
-                        <small class="maintenance-form__error" id="errorConvocatoriaAgenda" aria-live="polite"></small>
-                    </div>
-
-                    <div class="maintenance-form__group">
-                        <label for="convocatoriaFechaPublicacion">Fecha de publicación/envío</label>
-                        <input type="date" id="convocatoriaFechaPublicacion" name="conv_fecha_publicacion">
-                        <small class="maintenance-form__error" id="errorConvocatoriaFechaPublicacion" aria-live="polite"></small>
-                    </div>
-
-                    <div class="maintenance-form__group">
-                        <label for="convocatoriaFechaSegunda">Fecha de segunda citación (si no hubiera quórum)</label>
-                        <input type="date" id="convocatoriaFechaSegunda" name="conv_fecha_segunda_citacion">
-                        <small class="maintenance-form__error" id="errorConvocatoriaFechaSegunda" aria-live="polite"></small>
-                    </div>
-
-                    <div class="maintenance-form__group">
-                        <label for="convocatoriaHoraSegunda">Hora de segunda citación</label>
-                        <input type="time" id="convocatoriaHoraSegunda" name="conv_hora_segunda_citacion">
-                        <small class="maintenance-form__error" id="errorConvocatoriaHoraSegunda" aria-live="polite"></small>
-                    </div>
-
                 </div>
 
-            </div>
+                <section class="maintenance-list-card">
+                    <form id="formConvocatoria" class="maintenance-form" novalidate>
+                        <input type="hidden" id="modoFormularioConvocatoria" name="modo" value="crear">
+                        <input type="hidden" id="convocatoriaId" name="conv_id" value="">
 
-            <footer class="maintenance-modal__footer">
-                <button type="button" class="maintenance-secondary-button" id="btnCancelarConvocatoria">Cancelar</button>
-                <button type="submit" class="maintenance-primary-button" id="btnGuardarConvocatoria">
-                    <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
-                    <span id="textoBtnGuardarConvocatoria">Guardar convocatoria</span>
-                </button>
-            </footer>
-        </form>
-    </div>
+                        <div class="maintenance-modal__body">
+
+                            <div id="mensajeFormularioConvocatoria" class="maintenance-form-message" role="alert" aria-live="assertive" hidden></div>
+
+                            <div class="maintenance-form__grid">
+
+                                <div class="maintenance-form__group">
+                                    <label for="convocatoriaTipo">Tipo de asamblea <span class="maintenance-form__required">*</span></label>
+                                    <select id="convocatoriaTipo" name="conv_tipo" required data-cs-select>
+                                        <option value="">Selecciona el tipo</option>
+                                        <option value="Ordinaria">Ordinaria</option>
+                                        <option value="Extraordinaria">Extraordinaria</option>
+                                    </select>
+                                    <small class="maintenance-form__error" id="errorConvocatoriaTipo" aria-live="polite"></small>
+                                </div>
+
+                                <div class="maintenance-form__group">
+                                    <label for="convocatoriaEstado">Estado <span class="maintenance-form__required">*</span></label>
+                                    <select id="convocatoriaEstado" name="conv_estado" required data-cs-select>
+                                        <option value="Programada">Programada</option>
+                                        <option value="Realizada">Realizada</option>
+                                        <option value="Cancelada">Cancelada</option>
+                                    </select>
+                                </div>
+
+                                <div class="maintenance-form__group">
+                                    <label for="convocatoriaFecha">Fecha de la sesión <span class="maintenance-form__required">*</span></label>
+                                    <input type="date" id="convocatoriaFecha" name="conv_fecha" required>
+                                    <small class="maintenance-form__error" id="errorConvocatoriaFecha" aria-live="polite"></small>
+                                </div>
+
+                                <div class="maintenance-form__group">
+                                    <label for="convocatoriaHora">Hora <span class="maintenance-form__required">*</span></label>
+                                    <input type="time" id="convocatoriaHora" name="conv_hora" required>
+                                    <small class="maintenance-form__error" id="errorConvocatoriaHora" aria-live="polite"></small>
+                                </div>
+
+                                <div class="maintenance-form__group maintenance-form__group--full">
+                                    <label for="convocatoriaLugar">Lugar <span class="maintenance-form__required">*</span></label>
+                                    <input type="text" id="convocatoriaLugar" name="conv_lugar" maxlength="255" placeholder="Ej: Sede del Colegio, Colón 643 - Chiclayo" autocomplete="off" required>
+                                    <small class="maintenance-form__error" id="errorConvocatoriaLugar" aria-live="polite"></small>
+                                </div>
+
+                                <div class="maintenance-form__group maintenance-form__group--full">
+                                    <label for="convocatoriaAgenda">Agenda (orden del día) <span class="maintenance-form__required">*</span></label>
+                                    <textarea id="convocatoriaAgenda" name="conv_agenda" rows="4" placeholder="1. ...&#10;2. ..." required></textarea>
+                                    <small class="maintenance-form__error" id="errorConvocatoriaAgenda" aria-live="polite"></small>
+                                </div>
+
+                                <div class="maintenance-form__group">
+                                    <label for="convocatoriaFechaPublicacion">Fecha de publicación/envío</label>
+                                    <input type="date" id="convocatoriaFechaPublicacion" name="conv_fecha_publicacion">
+                                    <small class="maintenance-form__error" id="errorConvocatoriaFechaPublicacion" aria-live="polite"></small>
+                                </div>
+
+                                <div class="maintenance-form__group">
+                                    <label for="convocatoriaFechaSegunda">Fecha de segunda citación (si no hubiera quórum)</label>
+                                    <input type="date" id="convocatoriaFechaSegunda" name="conv_fecha_segunda_citacion">
+                                    <small class="maintenance-form__error" id="errorConvocatoriaFechaSegunda" aria-live="polite"></small>
+                                </div>
+
+                                <div class="maintenance-form__group">
+                                    <label for="convocatoriaHoraSegunda">Hora de segunda citación</label>
+                                    <input type="time" id="convocatoriaHoraSegunda" name="conv_hora_segunda_citacion">
+                                    <small class="maintenance-form__error" id="errorConvocatoriaHoraSegunda" aria-live="polite"></small>
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <footer class="maintenance-modal__footer">
+                            <button type="button" class="maintenance-secondary-button" id="btnCancelarConvocatoria">Cancelar</button>
+                            <button type="submit" class="maintenance-primary-button" id="btnGuardarConvocatoria">
+                                <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+                                <span id="textoBtnGuardarConvocatoria">Guardar convocatoria</span>
+                            </button>
+                        </footer>
+                    </form>
+                </section>
+
+            </div>
+            <!-- FIN VISTA 2 -->
+
+        </main>
+    </section>
 </div>
 
 <!-- Modal eliminar -->
