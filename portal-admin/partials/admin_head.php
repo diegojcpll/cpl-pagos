@@ -156,6 +156,12 @@ $cssSectionMap = [
     'inscripcion' =>
     ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/inscripcion.css'],
 
+    'convocatoria_asamblea' =>
+    ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/convocatoria_asamblea.css'],
+
+    'asistencias_asamblea' =>
+    ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/asistencias_asamblea.css'],
+
     'persona' =>
     '/assets/css/gestion_colegiado/mantenimientos.css',
 
@@ -350,6 +356,8 @@ $moduleIconMap = [
     'tipo_evento'              => 'fa-list',
     'curso_evento'             => 'fa-calendar-check',
     'inscripcion'              => 'fa-user-plus',
+    'convocatoria_asamblea'    => 'fa-bullhorn',
+    'asistencias_asamblea'     => 'fa-clipboard-check',
     'regiones'                 => 'fa-map-location-dot',
     'persona'                  => 'fa-user',
     'cliente'                  => 'fa-user-tie',

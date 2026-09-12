@@ -337,8 +337,15 @@ $adminMenu = [
             [
                 'label' => 'Asamblea General',
                 'items' => [
-                    ['key' => 'convocatoria_asamblea', 'label' => 'Convocatoria', 'icon' => 'fa-solid fa-bullhorn', 'disabled' => true],
-                    ['key' => 'asistencias_asamblea', 'label' => 'Asistencias', 'icon' => 'fa-solid fa-clipboard-check', 'disabled' => true],
+                    // Nuevo: no existia ninguna tabla de asamblea en el
+                    // esquema. CONVOCATORIA y ASISTENCIA_ASAMBLEA (ver
+                    // extra_sql/adicional13_asamblea_general.sql) se
+                    // basan en el Capitulo 2 "DE LAS ASAMBLEAS
+                    // DEPARTAMENTALES" del ESTATUTO-2024 (Art. 56-58):
+                    // no es un caso de "Curso/Evento" disfrazado --
+                    // TIPO_CURSO_EVENTO no tiene ningun tipo "Asamblea".
+                    ['key' => 'convocatoria_asamblea', 'label' => 'Convocatoria', 'icon' => 'fa-solid fa-bullhorn', 'url' => $basePath . '/portal-admin/eventos/convocatoria_asamblea.php'],
+                    ['key' => 'asistencias_asamblea', 'label' => 'Asistencias', 'icon' => 'fa-solid fa-clipboard-check', 'url' => $basePath . '/portal-admin/eventos/asistencias_asamblea.php'],
                     ['key' => 'reportes_asamblea', 'label' => 'Reportes', 'icon' => 'fa-solid fa-chart-column', 'disabled' => true],
                 ],
             ],
