@@ -225,7 +225,14 @@ $adminMenu = [
             [
                 'label' => 'Requisitos',
                 'items' => [
-                    ['key' => 'establecer_requisitos', 'label' => 'Establecer requisitos', 'icon' => 'fa-solid fa-square-check', 'disabled' => true],
+                    // Nuevo: REQUISITO_COLEGIADO (el cruce colegiado +
+                    // requisito, con su propio estado cumplido/pendiente)
+                    // ya existia en el esquema, pero ningun codigo escribia
+                    // en ella (confirmado por grep) -- las 14 filas que
+                    // tenia eran solo datos de siembra. Esta pagina es la
+                    // pantalla real para marcar, por colegiado, que
+                    // requisitos de su expediente ya presento.
+                    ['key' => 'establecer_requisitos', 'label' => 'Establecer requisitos', 'icon' => 'fa-solid fa-square-check', 'url' => $basePath . '/portal-admin/gestion_colegiado/establecer_requisitos.php'],
                     ['key' => 'ver_requisitos', 'label' => 'Ver requisitos', 'icon' => 'fa-solid fa-eye', 'disabled' => true],
                 ],
             ],
