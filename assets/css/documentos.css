@@ -63,7 +63,7 @@
 .doc-upload-zone {
     border: 2px dashed #bfdbfe;
     border-radius: 16px;
-    padding: 24px 16px;
+    padding: 14px 16px;
     cursor: pointer;
     transition: border-color .2s, background .2s;
     background: #f0f7ff;

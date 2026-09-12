@@ -219,24 +219,43 @@ if (!function_exists('e')) {
                     <small class="maintenance-form__error" id="errorDocumentoNombre" aria-live="polite"></small>
                 </div>
 
-                <div class="maintenance-form__group">
-                    <label for="documentoDescripcion">Descripción</label>
-                    <textarea id="documentoDescripcion" name="di_descripcion" rows="3" maxlength="500" placeholder="Breve descripción del documento"></textarea>
+                <div class="maintenance-form__grid">
+
+                    <div class="maintenance-form__group">
+                        <label for="documentoCategoria">Categoría <span class="maintenance-form__required">*</span></label>
+                        <select id="documentoCategoria" name="di_categoria" required data-cs-select>
+                            <option value="Normativa">Normativa</option>
+                            <option value="Actas">Actas</option>
+                            <option value="Formatos">Formatos</option>
+                            <option value="Memorias">Memorias</option>
+                            <option value="Convenios">Convenios</option>
+                            <option value="Estatutos">Estatutos</option>
+                            <option value="Sesion">Sesión</option>
+                            <option value="Tribunal">Tribunal</option>
+                            <option value="Otros">Otros</option>
+                        </select>
+                    </div>
+
+                    <!-- Ambos checkboxes comparten fila con la categoría:
+                         son controles cortos, no ameritan una fila propia
+                         cada uno (eso era lo que sobraba de alto). -->
+                    <div class="maintenance-form__group">
+                        <label>Visibilidad</label>
+                        <div class="maintenance-form__checkbox">
+                            <input type="checkbox" id="documentoPublicar" checked>
+                            <label for="documentoPublicar">Publicar documento (visible en el portal público)</label>
+                        </div>
+                        <div class="maintenance-form__checkbox">
+                            <input type="checkbox" id="documentoPermitirDescarga" checked>
+                            <label for="documentoPermitirDescarga">Permitir descarga del archivo</label>
+                        </div>
+                    </div>
+
                 </div>
 
                 <div class="maintenance-form__group">
-                    <label for="documentoCategoria">Categoría <span class="maintenance-form__required">*</span></label>
-                    <select id="documentoCategoria" name="di_categoria" required data-cs-select>
-                        <option value="Normativa">Normativa</option>
-                        <option value="Actas">Actas</option>
-                        <option value="Formatos">Formatos</option>
-                        <option value="Memorias">Memorias</option>
-                        <option value="Convenios">Convenios</option>
-                        <option value="Estatutos">Estatutos</option>
-                        <option value="Sesion">Sesión</option>
-                        <option value="Tribunal">Tribunal</option>
-                        <option value="Otros">Otros</option>
-                    </select>
+                    <label for="documentoDescripcion">Descripción</label>
+                    <textarea id="documentoDescripcion" name="di_descripcion" rows="2" maxlength="500" placeholder="Breve descripción del documento"></textarea>
                 </div>
 
                 <div class="maintenance-form__group" id="grupoArchivoDocumento">
@@ -250,20 +269,6 @@ if (!function_exists('e')) {
                         </div>
                     </div>
                     <small class="maintenance-form__error" id="errorDocumentoArchivo" aria-live="polite"></small>
-                </div>
-
-                <div class="maintenance-form__group">
-                    <div class="maintenance-form__checkbox">
-                        <input type="checkbox" id="documentoPublicar" checked>
-                        <label for="documentoPublicar">Publicar documento (visible en el portal público)</label>
-                    </div>
-                </div>
-
-                <div class="maintenance-form__group">
-                    <div class="maintenance-form__checkbox">
-                        <input type="checkbox" id="documentoPermitirDescarga" checked>
-                        <label for="documentoPermitirDescarga">Permitir descarga del archivo</label>
-                    </div>
                 </div>
 
             </div>

@@ -905,9 +905,19 @@ CONTROLES Y PAGINACIÓN DEL LISTADO
     position: relative;
     z-index: 1;
 
+    display: flex;
+    flex-direction: column;
+
     width: min(100%, 420px);
     max-height: calc(100vh - 48px);
-    overflow-y: auto;
+    /* Antes: overflow-y: auto directo en el diálogo. Eso hacía scroll
+       de TODO junto (encabezado + cuerpo + pie), así que en un modal
+       alto el pie con "Guardar/Cancelar" terminaba desplazado fuera
+       de la vista. Ahora el diálogo es un contenedor flex en columna:
+       header y footer quedan fijos (flex: 0 0 auto) y solo el cuerpo
+       (.maintenance-modal__body, o el <form> que lo envuelve) crece y
+       hace su propio scroll interno cuando el contenido no entra. */
+    overflow: hidden;
 
     border: 1px solid #e5e7eb;
     border-radius: 14px;
@@ -939,8 +949,9 @@ CONTROLES Y PAGINACIÓN DEL LISTADO
     align-items: flex-start;
     justify-content: space-between;
     gap: 20px;
+    flex: 0 0 auto;
 
-    padding: 20px 22px;
+    padding: 18px 22px;
 
     border-bottom: 1px solid #e5e7eb;
 }
@@ -1009,9 +1020,14 @@ CONTROLES Y PAGINACIÓN DEL LISTADO
 .maintenance-modal__body {
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    flex: 1 1 auto;
+    /* Permite que el cuerpo se encoja por debajo de su alto de
+       contenido y sea él (no el diálogo entero) quien haga scroll. */
+    min-height: 0;
+    overflow-y: auto;
+    gap: 16px;
 
-    padding: 22px;
+    padding: 20px 22px;
 }
 
 /* =========================================================
@@ -1019,6 +1035,11 @@ CONTROLES Y PAGINACIÓN DEL LISTADO
    ========================================================= */
 
 .maintenance-form {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+
     margin: 0;
 }
 
@@ -1026,7 +1047,7 @@ CONTROLES Y PAGINACIÓN DEL LISTADO
 .maintenance-form__grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px 20px;
+    gap: 14px 20px;
 }
 
 /* Fila de 3 columnas (ej. "Documento de aprobación" / "Fecha" /
@@ -1470,8 +1491,9 @@ CONTROLES Y PAGINACIÓN DEL LISTADO
     align-items: center;
     justify-content: flex-end;
     gap: 10px;
+    flex: 0 0 auto;
 
-    padding: 16px 22px;
+    padding: 14px 22px;
 
     border-top: 1px solid #e5e7eb;
 
@@ -1752,19 +1774,11 @@ body.maintenance-modal-open {
 FORMULARIOS AMPLIOS Y CAMPOS COMPARTIDOS
 ========================================================= */
 
+/* El alto máximo y el scroll interno del cuerpo ya los resuelve de
+   forma genérica .maintenance-modal__dialog / .maintenance-modal__body
+   (ver arriba) — aquí solo se amplía el ancho. */
 .maintenance-modal__dialog--wide {
     width: min(94vw, 900px);
-    max-height: calc(100vh - 48px);
-    overflow: hidden;
-}
-
-.maintenance-modal__dialog--wide .maintenance-form {
-    min-height: 0;
-}
-
-.maintenance-modal__dialog--wide .maintenance-modal__body {
-    max-height: calc(100vh - 230px);
-    overflow-y: auto;
 }
 
 .maintenance-form__checkbox {
@@ -1799,10 +1813,6 @@ FORMULARIOS AMPLIOS Y CAMPOS COMPARTIDOS
     .maintenance-modal__dialog--wide {
         width: min(96vw, 900px);
         max-height: calc(100vh - 24px);
-    }
-
-    .maintenance-modal__dialog--wide .maintenance-modal__body {
-        max-height: calc(100vh - 210px);
     }
 }
 
