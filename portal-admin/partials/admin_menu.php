@@ -105,9 +105,7 @@ $adminMenu = [
                     ['key' => 'tipo_tramites', 'label' => 'Tipo de trámites', 'icon' => 'fa-solid fa-list-check', 'url' => $basePath . '/portal-admin/gestion_operativa/tipo_tramites.php', 'permission' => ['mod' => 'tipo_tramites', 'perm' => 'view']],
                     ['key' => 'gestion_usuarios', 'label' => 'Usuarios', 'icon' => 'fa-solid fa-users', 'url' => $basePath . '/portal-admin/Sistema_Seguridad/Usuarios.php', 'permission' => ['mod' => 'gestion_usuarios', 'perm' => 'view']],
                     ['key' => 'gestion_permisos', 'label' => 'Asignar permisos', 'icon' => 'fa-solid fa-key', 'url' => $basePath . '/portal-admin/Sistema_Seguridad/Permisos.php', 'permission' => ['mod' => 'gestion_permisos', 'perm' => 'view']],
-                    // Nuevo: solo cascarón (sidebar + encabezado) hasta que
-                    // el docente pase los campos definitivos.
-                    ['key' => 'datos_generales_colegio', 'label' => 'Gestionar datos generales del colegio', 'icon' => 'fa-solid fa-landmark', 'url' => $basePath . '/portal-admin/Sistema_Seguridad/datos_generales_colegio.php'],
+                    ['key' => 'datos_generales_colegio', 'label' => 'Gestionar datos generales del colegio', 'icon' => 'fa-solid fa-landmark', 'url' => $basePath . '/portal-admin/Sistema_Seguridad/datos_generales_colegio.php', 'permission' => ['mod' => 'datos_generales_colegio', 'perm' => 'view']],
                 ],
             ],
         ],
