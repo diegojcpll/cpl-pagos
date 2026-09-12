@@ -211,7 +211,15 @@ $adminMenu = [
                     ['key' => 'categorias', 'label' => 'Categorías', 'icon' => 'fa-solid fa-tags', 'url' => $basePath . '/portal-admin/gestion_colegiado/categorias.php'],
                     ['key' => 'estados_habilitacion', 'label' => 'Estado de habilitación', 'icon' => 'fa-solid fa-user-check', 'url' => $basePath . '/portal-admin/gestion_colegiado/estados_habilitacion.php'],
                     ['key' => 'nacionalidades', 'label' => 'Nacionalidades', 'icon' => 'fa-solid fa-flag', 'url' => $basePath . '/portal-admin/gestion_colegiado/nacionalidades.php'],
-                    ['key' => 'config_constancias', 'label' => 'Configuración de constancias', 'icon' => 'fa-solid fa-file-signature', 'disabled' => true],
+                    // Nuevo: TIPO_TRAMITE ya existe y ya se administra en
+                    // Portal web > Configuración > "Tipo de trámites"
+                    // (nombre/grupo/monto). Pero tit_numero_descargas --el
+                    // maximo de descargas de una constancia ya emitida, que
+                    // usan portal-colegiado/habilidad/index.php y
+                    // constancia_pdf.php-- no tenia ninguna pantalla que lo
+                    // edite. Esta pagina cubre solo eso, sin duplicar los
+                    // campos que "Tipo de tramites" ya administra.
+                    ['key' => 'config_constancias', 'label' => 'Configuración de constancias', 'icon' => 'fa-solid fa-file-signature', 'url' => $basePath . '/portal-admin/gestion_colegiado/config_constancias.php'],
                 ],
             ],
             [

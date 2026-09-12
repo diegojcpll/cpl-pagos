@@ -62,6 +62,9 @@ $cssSectionMap = [
     'sanciones' =>
     ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/sanciones.css'],
 
+    'config_constancias' =>
+    ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/config_constancias.css'],
+
     'estados_habilitacion' =>
     ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/estados_habilitacion.css'],
 
@@ -305,6 +308,7 @@ $moduleIconMap = [
     'datos_generales_colegio'   => 'fa-landmark',
     'miembros_vitalicios'       => 'fa-user-clock',
     'sanciones'                 => 'fa-gavel',
+    'config_constancias'        => 'fa-file-signature',
     'datos_generales'           => 'fa-user',
     'familiar'                  => 'fa-people-roof',
     'vinculo_familiar'          => 'fa-link',
