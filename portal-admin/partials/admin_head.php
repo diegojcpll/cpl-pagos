@@ -94,6 +94,9 @@ $cssSectionMap = [
     'centros_estudio' =>
     ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/centros_estudio.css'],
 
+    'centro_laboral' =>
+    ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/centro_laboral.css'],
+
     'formaciones_profesionales' =>
     ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/formaciones_profesionales.css'],
 
@@ -306,6 +309,7 @@ $moduleIconMap = [
     'situaciones_laborales'     => 'fa-briefcase',
     'informacion_laboral'       => 'fa-building',
     'centros_estudio'           => 'fa-school',
+    'centro_laboral'            => 'fa-building',
     'formaciones_profesionales' => 'fa-book',
     'nacionalidades'            => 'fa-flag',
     'requisitos'                => 'fa-clipboard-check',

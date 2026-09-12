@@ -454,14 +454,13 @@ if (!function_exists('e')) {
                                         </span>
                                     </label>
 
-                                    <input
-                                        type="text"
+                                    <select
                                         id="informacionLaboralCentro"
-                                        name="il_nombre_centro_laboral"
-                                        maxlength="255"
-                                        placeholder="Ejemplo: Universidad o empresa"
-                                        autocomplete="organization"
+                                        name="cl_id"
+                                        data-cs-select
                                         required>
+                                        <option value="">Selecciona un centro laboral...</option>
+                                    </select>
 
                                     <small
                                         class="maintenance-form__error"

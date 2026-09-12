@@ -9,6 +9,7 @@
 let informacionesLaborales = [];
 let colegiados = [];
 let ubigeos = [];
+let centrosLaborales = [];
 
 let informacionLaboralFiltradaActual = [];
 let paginaActualInformacionLaboral = 1;
@@ -411,8 +412,13 @@ async function cargarCatalogos() {
             ? resultado.data.ubigeos
             : [];
 
+        centrosLaborales = Array.isArray(resultado.data?.centrosLaborales)
+            ? resultado.data.centrosLaborales
+            : [];
+
         llenarSelectorColegiados();
         llenarSelectorDepartamentos();
+        llenarSelectorCentrosLaborales();
     } catch (error) {
         console.error(
             'Error al cargar los catálogos:',
@@ -857,6 +863,31 @@ function llenarSelectorColegiados() {
 
 /*
 |--------------------------------------------------------------------------
+| Selector de centro laboral (catálogo CENTRO_LABORAL)
+|--------------------------------------------------------------------------
+*/
+
+function llenarSelectorCentrosLaborales() {
+    if (!informacionLaboralCentro) {
+        return;
+    }
+
+    const opciones = centrosLaborales.map((centro) => `
+        <option value="${escaparHtml(centro.id)}">
+            ${escaparHtml(centro.nombre)}
+        </option>
+    `);
+
+    informacionLaboralCentro.innerHTML = `
+        <option value="">
+            Selecciona un centro laboral...
+        </option>
+        ${opciones.join('')}
+    `;
+}
+
+/*
+|--------------------------------------------------------------------------
 | Selectores de ubigeo
 |--------------------------------------------------------------------------
 */
@@ -1070,7 +1101,7 @@ function abrirModalEditarInformacionLaboral(registro) {
 
     if (informacionLaboralCentro) {
         informacionLaboralCentro.value =
-            registro.centro_laboral ?? '';
+            String(registro.cl_id ?? '');
     }
 
     if (informacionLaboralRuc) {
@@ -1279,9 +1310,9 @@ function obtenerDatosFormulario() {
         col_id: Number(
             informacionLaboralColegiado?.value ?? 0
         ),
-        il_nombre_centro_laboral: String(
-            informacionLaboralCentro?.value ?? ''
-        ).replace(/\s+/g, ' ').trim(),
+        cl_id: Number(
+            informacionLaboralCentro?.value ?? 0
+        ),
         il_ruc: String(
             informacionLaboralRuc?.value ?? ''
         ).trim(),
@@ -1315,9 +1346,9 @@ function validarFormulario(datos) {
         errores.push('Selecciona un colegiado.');
     }
 
-    if (datos.il_nombre_centro_laboral === '') {
+    if (datos.cl_id <= 0) {
         errores.push(
-            'Ingresa el nombre del centro laboral.'
+            'Selecciona un centro laboral.'
         );
     }
 

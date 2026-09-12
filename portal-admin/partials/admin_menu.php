@@ -157,7 +157,12 @@ $adminMenu = [
                     ['key' => 'formaciones_profesionales', 'label' => 'Formación profesional', 'icon' => 'fa-solid fa-user-graduate', 'url' => $basePath . '/portal-admin/gestion_colegiado/formaciones_profesionales.php'],
                     ['key' => 'centros_estudio', 'label' => 'Centros de estudios', 'icon' => 'fa-solid fa-school', 'url' => $basePath . '/portal-admin/gestion_colegiado/centros_estudio.php'],
                     ['key' => 'familiar', 'label' => 'Familiares', 'icon' => 'fa-solid fa-people-roof', 'url' => $basePath . '/portal-admin/gestion_colegiado/familiar.php'],
-                    ['key' => 'centro_laboral', 'label' => 'Centro laboral', 'icon' => 'fa-solid fa-building', 'disabled' => true],
+                    // Se crea el catálogo real CENTRO_LABORAL (ver
+                    // extra_sql/adicional10_centro_laboral.sql), mismo
+                    // patrón que CENTRO_EST_UNIV ("Centros de estudio"):
+                    // antes, Información laboral guardaba el nombre del
+                    // empleador como texto libre sin normalizar.
+                    ['key' => 'centro_laboral', 'label' => 'Centro laboral', 'icon' => 'fa-solid fa-building', 'url' => $basePath . '/portal-admin/gestion_colegiado/centro_laboral.php'],
                     ['key' => 'informacion_laboral', 'label' => 'Información laboral', 'icon' => 'fa-solid fa-building-user', 'url' => $basePath . '/portal-admin/gestion_colegiado/informacion_laboral.php'],
                 ],
             ],

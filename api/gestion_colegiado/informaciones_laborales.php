@@ -54,7 +54,8 @@ try {
                 SELECT
                     il.il_id,
                     il.col_id,
-                    il.il_nombre_centro_laboral,
+                    il.cl_id,
+                    cl.cl_nombre,
                     il.il_ruc,
                     il.il_fecha_inicio,
                     il.il_fecha_fin,
@@ -78,6 +79,8 @@ try {
                     ON p.per_id = c.per_id
                 LEFT JOIN UBIGEO u
                     ON u.ubigeo_id = il.ubigeo_id
+                LEFT JOIN CENTRO_LABORAL cl
+                    ON cl.cl_id = il.cl_id
                 ORDER BY il.il_id DESC
             ';
 
@@ -148,8 +151,9 @@ try {
                     'numero_registro' => trim((string) (
                         $fila['col_nro_registro_cpp'] ?? ''
                     )),
+                    'cl_id' => $fila['cl_id'] !== null ? (int) $fila['cl_id'] : null,
                     'centro_laboral' => trim((string) (
-                        $fila['il_nombre_centro_laboral'] ?? ''
+                        $fila['cl_nombre'] ?? ''
                     )),
                     'ruc' => trim((string) (
                         $fila['il_ruc'] ?? ''
@@ -303,6 +307,23 @@ try {
                 ];
             }
 
+            // Sin filtrar por estado: si un registro existente apunta a un
+            // centro laboral ya desactivado, su <select> debe seguir
+            // mostrando esa opción al editar (igual criterio que el
+            // resto de selects de catálogo del sistema).
+            $stmtCentrosLaborales = $pdo->query(
+                'SELECT cl_id, cl_nombre FROM CENTRO_LABORAL ORDER BY cl_nombre ASC'
+            );
+
+            $centrosLaborales = [];
+
+            foreach ($stmtCentrosLaborales->fetchAll(PDO::FETCH_ASSOC) as $fila) {
+                $centrosLaborales[] = [
+                    'id' => (int) ($fila['cl_id'] ?? 0),
+                    'nombre' => trim((string) ($fila['cl_nombre'] ?? '')),
+                ];
+            }
+
             echo json_encode(
                 [
                     'ok' => true,
@@ -310,6 +331,7 @@ try {
                     'data' => [
                         'colegiados' => $colegiados,
                         'ubigeos' => $ubigeos,
+                        'centrosLaborales' => $centrosLaborales,
                     ],
                 ],
                 JSON_OPTIONS
@@ -372,7 +394,7 @@ try {
                     '
                 INSERT INTO INFORMACION_LABORAL (
                     col_id,
-                    il_nombre_centro_laboral,
+                    cl_id,
                     il_ruc,
                     il_fecha_inicio,
                     il_fecha_fin,
@@ -388,115 +410,7 @@ try {
 
                 $stmtCrear->execute([
                     $datos['col_id'],
-                    $datos['centro_laboral'],
-                    $datos['ruc'],
-                    $datos['fecha_inicio'],
-                    $datos['fecha_fin'],
-                    $datos['cargo'],
-                    $datos['ubigeo_id'],
-                    $datos['telefono'],
-                    $datos['correo'],
-                    $datos['es_actual'],
-                ]);
-
-                $idCreado = (int) $pdo->lastInsertId();
-
-                $pdo->commit();
-
-                http_response_code(201);
-
-                echo json_encode(
-                    [
-                        'ok' => true,
-                        'msg' => 'Información laboral registrada correctamente.',
-                        'data' => [
-                            'id' => $idCreado,
-                        ],
-                    ],
-                    JSON_OPTIONS
-                );
-            } catch (Throwable $error) {
-                if ($pdo->inTransaction()) {
-                    $pdo->rollBack();
-                }
-
-                throw $error;
-            }
-
-            break;
-        case 'crear':
-            if (
-                strtoupper((string) (
-                    $_SERVER['REQUEST_METHOD'] ?? 'GET'
-                )) !== 'POST'
-            ) {
-                http_response_code(405);
-
-                echo json_encode(
-                    [
-                        'ok' => false,
-                        'msg' => 'Método no permitido.',
-                        'data' => [],
-                    ],
-                    JSON_OPTIONS
-                );
-
-                break;
-            }
-
-            $input = obtenerEntradaJson();
-
-            $validacion = validarDatosInformacionLaboral(
-                $pdo,
-                $input
-            );
-
-            if ($validacion['errores'] !== []) {
-                responderValidacion($validacion['errores']);
-
-                break;
-            }
-
-            $datos = $validacion['datos'];
-
-            try {
-                $pdo->beginTransaction();
-
-                if ($datos['es_actual'] === 1) {
-                    $stmtDesmarcar = $pdo->prepare(
-                        '
-                    UPDATE INFORMACION_LABORAL
-                    SET il_centro_laboral_actual = 0
-                    WHERE col_id = ?
-                '
-                    );
-
-                    $stmtDesmarcar->execute([
-                        $datos['col_id'],
-                    ]);
-                }
-
-                $stmtCrear = $pdo->prepare(
-                    '
-                INSERT INTO INFORMACION_LABORAL (
-                    col_id,
-                    il_nombre_centro_laboral,
-                    il_ruc,
-                    il_fecha_inicio,
-                    il_fecha_fin,
-                    il_cargo,
-                    ubigeo_id,
-                    il_telefono,
-                    il_correo_corporativo,
-                    il_centro_laboral_actual
-                )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            '
-                );
-
-                $stmtCrear->execute([
-                    $datos['col_id'],
-                    $datos['centro_laboral'],
+                    $datos['cl_id'],
                     $datos['ruc'],
                     $datos['fecha_inicio'],
                     $datos['fecha_fin'],
@@ -626,7 +540,7 @@ try {
                 UPDATE INFORMACION_LABORAL
                 SET
                     col_id = ?,
-                    il_nombre_centro_laboral = ?,
+                    cl_id = ?,
                     il_ruc = ?,
                     il_fecha_inicio = ?,
                     il_fecha_fin = ?,
@@ -641,7 +555,7 @@ try {
 
                 $stmtActualizar->execute([
                     $datos['col_id'],
-                    $datos['centro_laboral'],
+                    $datos['cl_id'],
                     $datos['ruc'],
                     $datos['fecha_inicio'],
                     $datos['fecha_fin'],
@@ -708,10 +622,11 @@ try {
             $stmtRegistro = $pdo->prepare(
                 '
             SELECT
-                il_id,
-                il_nombre_centro_laboral
-            FROM INFORMACION_LABORAL
-            WHERE il_id = ?
+                il.il_id,
+                cl.cl_nombre
+            FROM INFORMACION_LABORAL il
+            LEFT JOIN CENTRO_LABORAL cl ON cl.cl_id = il.cl_id
+            WHERE il.il_id = ?
             LIMIT 1
         '
             );
@@ -757,7 +672,7 @@ try {
                     'data' => [
                         'id' => $ilId,
                         'centro_laboral' => trim((string) (
-                            $registro['il_nombre_centro_laboral'] ?? ''
+                            $registro['cl_nombre'] ?? ''
                         )),
                     ],
                 ],
@@ -894,14 +809,7 @@ function validarDatosInformacionLaboral(
     $errores = [];
 
     $colId = (int) ($input['col_id'] ?? 0);
-
-    $centroLaboral = preg_replace(
-        '/\s+/u',
-        ' ',
-        trim((string) (
-            $input['il_nombre_centro_laboral'] ?? ''
-        ))
-    ) ?? '';
+    $clId = (int) ($input['cl_id'] ?? 0);
 
     $ruc = normalizarTextoNullable(
         $input['il_ruc'] ?? null
@@ -949,12 +857,20 @@ function validarDatosInformacionLaboral(
         }
     }
 
-    if ($centroLaboral === '') {
-        $errores['il_nombre_centro_laboral'] =
-            'Ingresa el nombre del centro laboral.';
-    } elseif (mb_strlen($centroLaboral, 'UTF-8') > 255) {
-        $errores['il_nombre_centro_laboral'] =
-            'El centro laboral admite como máximo 255 caracteres.';
+    if ($clId <= 0) {
+        $errores['cl_id'] =
+            'Selecciona un centro laboral.';
+    } else {
+        $stmtCentroLaboral = $pdo->prepare(
+            'SELECT cl_id FROM CENTRO_LABORAL WHERE cl_id = ? LIMIT 1'
+        );
+
+        $stmtCentroLaboral->execute([$clId]);
+
+        if (!$stmtCentroLaboral->fetchColumn()) {
+            $errores['cl_id'] =
+                'El centro laboral seleccionado no existe.';
+        }
     }
 
     if (
@@ -1039,7 +955,7 @@ function validarDatosInformacionLaboral(
         'errores' => $errores,
         'datos' => [
             'col_id' => $colId,
-            'centro_laboral' => $centroLaboral,
+            'cl_id' => $clId,
             'ruc' => $ruc,
             'fecha_inicio' => $fechaInicio,
             'fecha_fin' => $fechaFin,
