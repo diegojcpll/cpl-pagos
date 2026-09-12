@@ -1,0 +1,45 @@
+/* ============================================================
+   Expediente del colegiado (portal-admin/gestion_colegiado/expediente.php)
+   ------------------------------------------------------------
+   Anchos y alineación de columnas de ESTA página -- extraído de
+   mantenimientos.css porque es contenido exclusivo de esta página
+   (no se reutiliza en ninguna otra). Los componentes compartidos
+   (status-badge, maintenance-detail-grid, etc.) siguen viviendo en
+   mantenimientos.css, que esta página sigue cargando también.
+   ============================================================ */
+
+.maintenance-data-table--expediente-colegiados th:nth-child(1),
+.maintenance-data-table--expediente-colegiados td:nth-child(1) {
+    width: 22%;
+    text-align: center;
+}
+
+.maintenance-data-table--expediente-colegiados th:nth-child(2) {
+    width: 60%;
+    text-align: center;
+}
+
+.maintenance-data-table--expediente-colegiados td:nth-child(2) {
+    width: 60%;
+}
+
+.maintenance-data-table--expediente-colegiados th:nth-child(3),
+.maintenance-data-table--expediente-colegiados td:nth-child(3) {
+    width: 18%;
+    text-align: center;
+}
+
+/* Las tablas del expediente (formación, laboral, familiares,
+   sanciones, requisitos) son de solo lectura y de ancho variable
+   según su contenido -- se dejan en table-layout: auto (el valor por
+   defecto de .maintenance-data-table) salvo la última columna de
+   estado/acciones, que sí se centra igual que en el resto del panel. */
+.maintenance-data-table--expediente-familiares th:last-child,
+.maintenance-data-table--expediente-familiares td:last-child,
+.maintenance-data-table--expediente-sanciones th:last-child,
+.maintenance-data-table--expediente-sanciones td:last-child,
+.maintenance-data-table--expediente-requisitos th:last-child,
+.maintenance-data-table--expediente-requisitos td:last-child {
+    width: 14%;
+    text-align: center;
+}

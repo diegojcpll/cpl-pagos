@@ -245,7 +245,15 @@ $adminMenu = [
             [
                 'label' => 'Expediente del colegiado',
                 'items' => [
-                    ['key' => 'expediente', 'label' => 'Expediente', 'icon' => 'fa-solid fa-folder-open', 'disabled' => true],
+                    // Nuevo: ficha de solo lectura que consolida en una
+                    // sola pantalla lo que ya vive repartido en varios
+                    // modulos ya construidos (Datos generales, Formacion
+                    // profesional, Informacion laboral, Familiares,
+                    // Sanciones, Requisitos) -- no existe ninguna tabla
+                    // propia, es agregacion pura. Mismo criterio que
+                    // "Ver requisitos" es a "Establecer requisitos": la
+                    // API no expone ninguna accion de escritura.
+                    ['key' => 'expediente', 'label' => 'Expediente', 'icon' => 'fa-solid fa-folder-open', 'url' => $basePath . '/portal-admin/gestion_colegiado/expediente.php'],
                 ],
             ],
             [
