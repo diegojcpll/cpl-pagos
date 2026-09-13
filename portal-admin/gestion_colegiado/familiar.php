@@ -8,27 +8,20 @@ require_once __DIR__ . '/../../api/auth.php';
 date_default_timezone_set('America/Lima');
 
 requireLogin('/login_admin.php');
+requirePermission('familiar', 'view');
 
 $pageTitle = 'Gestión de familiares';
 $currentSection = 'colegiado';
 $currentSubsection = 'familiar';
 
-$canCreateRegistro = true;
+$canCreateFamiliar = hasPermission('familiar', 'create');
 
 $adminHead = __DIR__ . '/../partials/admin_head.php';
 $adminTopbar = __DIR__ . '/../partials/admin_topbar.php';
 $adminSidebar = __DIR__ . '/../partials/admin_sidebar.php';
 
-if (!is_file($adminHead)) {
-    exit('No se encontró el encabezado administrativo.');
-}
-
-if (!is_file($adminTopbar)) {
-    exit('No se encontró la barra superior administrativa.');
-}
-
-if (!is_file($adminSidebar)) {
-    exit('No se encontró la barra lateral administrativa.');
+if (!is_file($adminHead) || !is_file($adminTopbar) || !is_file($adminSidebar)) {
+    exit('Faltan componentes administrativos.');
 }
 
 if (!function_exists('e')) {
@@ -39,13 +32,16 @@ if (!function_exists('e')) {
 }
 ?>
 <?php require $adminHead; ?>
+
 <?php require $adminTopbar; ?>
 
 <div class="admin-layout" id="adminLayout">
+
     <?php require $adminSidebar; ?>
 
     <section class="admin-content">
         <main class="admin-page page">
+
             <nav class="admin-breadcrumb" aria-label="Ruta de navegación">
                 <a href="<?= e($basePath . '/portal-admin/dashboard.php'); ?>">Dashboard</a>
                 <span class="admin-breadcrumb__separator">&gt;</span>
@@ -54,243 +50,383 @@ if (!function_exists('e')) {
                 <span class="admin-breadcrumb__current" aria-current="page">Familiares</span>
             </nav>
 
-            <div class="maintenance-header">
-                <div class="maintenance-header__content">
-                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Gestión de familiares</h1>
-                    <p>Administra la información de los familiares asociados al colegiado.</p>
+            <!-- VISTA 1: LISTA DE COLEGIADOS -->
+            <div id="vistaColegiados">
+                <div class="maintenance-header">
+                    <div class="maintenance-header__content">
+                        <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Gestión de familiares</h1>
+                        <p>Selecciona un colegiado para consultar o registrar sus vínculos familiares.</p>
+                    </div>
                 </div>
 
-                <?php if ($canCreateRegistro): ?>
-                    <button type="button" class="maintenance-primary-button" id="btnNuevoFamiliar">
-                        <i class="fa-solid fa-plus" aria-hidden="true"></i>
-                        <span>Nuevo familiar</span>
+                <section class="maintenance-filter-bar">
+                    <div class="maintenance-search">
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                        <input type="search" id="buscarColegiado" placeholder="Buscar por Nº de colegiatura o nombres..." autocomplete="off">
+                    </div>
+                    <button type="button" class="maintenance-secondary-button" id="btnLimpiarFiltrosColegiado">
+                        <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                        <span>Limpiar</span>
                     </button>
-                <?php endif; ?>
-            </div>
+                </section>
 
-            <section class="maintenance-filter-bar" aria-label="Búsqueda y filtros de familiares">
-                <div class="maintenance-search">
-                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                    <input type="search" id="buscarFamiliar" name="buscarFamiliar" placeholder="Buscar por nombre o vínculo..." autocomplete="off" aria-label="Buscar familiares">
-                </div>
+                <section class="maintenance-list-card">
+                    <header class="maintenance-list-card__header">
 
-                <div class="maintenance-filter">
-                    <label for="filtrarEstadoFamiliar">Estado</label>
-                    <select id="filtrarEstadoFamiliar" name="filtrarEstadoFamiliar" data-cs-select>
-                        <option value="">Todos los estados</option>
-                        <option value="1">Activo</option>
-                        <option value="0">Inactivo</option>
-                    </select>
-                </div>
-
-                <button type="button" class="maintenance-secondary-button" id="btnLimpiarFiltrosFamiliar">
-                    <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
-                    <span>Limpiar</span>
-                </button>
-            </section>
-
-            <section class="maintenance-list-card">
-                <header class="maintenance-list-card__header">
-                    <div>
-                        <h2><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Familiares registrados</h2>
-                        <p id="totalFamiliares">Consultando familiares...</p>
-                    </div>
-
-                    <div class="maintenance-list-controls">
-
-                        <div class="maintenance-pagination" id="paginacionFamiliaresSuperior" aria-label="Paginación superior de familiares"></div>
-
-                        <div class="maintenance-page-size">
-                            <label for="registrosPorPaginaFamiliares">Mostrar</label>
-                            <select id="registrosPorPaginaFamiliares" name="registrosPorPaginaFamiliares" data-cs-select>
-                                <option value="todos">Todos</option>
-                                <option value="5">5</option>
-                                <option value="10">10</option>
-                                <option value="15">15</option>
-                            </select>
-                            <span class="maintenance-page-size__suffix">por página</span>
-                        </div>
-
-                    </div>
-                </header>
-
-                <div class="maintenance-table-wrapper">
-                    <table class="maintenance-data-table maintenance-data-table--familiar">
-                        <thead>
-                            <tr>
-                                <th scope="col" class="column-id">ID</th>
-                                <th scope="col">Nombre completo</th>
-                                <th scope="col">Vínculo</th>
-                                <th scope="col">Estado</th>
-                                <th scope="col" class="column-actions">Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tablaFamiliaresBody">
-                            <tr>
-                                <td colspan="5" class="maintenance-table-empty">
-                                    <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
-                                    <span>Cargando familiares...</span>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <footer class="maintenance-list-card__footer">
-                    <span id="resumenFamiliares" class="maintenance-list-summary">Cargando registros...</span>
-
-                    <div class="maintenance-list-controls maintenance-list-controls--bottom">
-
-                        <div class="maintenance-page-size">
-                            <label for="registrosPorPaginaFamiliaresInferior">Mostrar</label>
-                            <select id="registrosPorPaginaFamiliaresInferior" name="registrosPorPaginaFamiliaresInferior" data-cs-select>
-                                <option value="todos">Todos</option>
-                                <option value="5">5</option>
-                                <option value="10">10</option>
-                                <option value="15">15</option>
-                            </select>
-                            <span class="maintenance-page-size__suffix">por página</span>
-                        </div>
-
-                        <div class="maintenance-pagination" id="paginacionFamiliaresInferior" aria-label="Paginación inferior de familiares"></div>
-
-                    </div>
-                </footer>
-            </section>
-
-            <div class="maintenance-modal" id="modalFamiliar" role="dialog" aria-modal="true" aria-labelledby="tituloModalFamiliar" hidden>
-                <div class="maintenance-modal__backdrop" data-close-modal="familiar"></div>
-
-                <div class="maintenance-modal__dialog">
-                    <header class="maintenance-modal__header">
                         <div>
-                            <h2 id="tituloModalFamiliar">Nuevo familiar</h2>
-                            <p id="descripcionModalFamiliar">Completa los datos del familiar.</p>
+                            <h2><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Colegiados registrados</h2>
+                            <p id="totalColegiados">Consultando registros...</p>
                         </div>
 
-                        <button type="button" class="maintenance-modal__close" id="btnCerrarModalFamiliar" aria-label="Cerrar formulario" title="Cerrar">
-                            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-                        </button>
-                    </header>
+                        <div class="maintenance-list-controls">
 
-                    <form id="formFamiliar" class="maintenance-form" novalidate>
-                        <input type="hidden" id="modoFormularioFamiliar" name="modo" value="crear">
-                        <input type="hidden" id="familiarId" name="fam_id" value="">
-
-                        <div class="maintenance-modal__body">
-                            <div id="mensajeFormularioFamiliar" class="maintenance-form-message" role="alert" aria-live="assertive" hidden></div>
-
-                            <div class="maintenance-form__group">
-                                <label for="familiarNombre">Nombre completo <span class="maintenance-form__required" aria-hidden="true">*</span></label>
-                                <input type="text" id="familiarNombre" name="fam_apenom" maxlength="255" placeholder="Ejemplo: Juan Pérez" autocomplete="off" required>
-                                <small class="maintenance-form__error" id="errorFamiliarNombre" aria-live="polite"></small>
+                            <div
+                                class="maintenance-pagination"
+                                id="paginacionColegiadosSuperior"
+                                aria-label="Paginación superior de colegiados">
                             </div>
 
-                            <div class="maintenance-form__group">
-                                <label for="familiarVinculo">Vínculo <span class="maintenance-form__required" aria-hidden="true">*</span></label>
-                                <select id="familiarVinculo" name="vf_id" required data-cs-select>
-                                    <option value="">Seleccione un vínculo</option>
-                                    <option value="1">Padre</option>
-                                    <option value="2">Madre</option>
-                                    <option value="3">Cónyuge</option>
-                                    <option value="4">Hijo</option>
-                                    <option value="5">Otro</option>
+                            <div class="maintenance-page-size">
+                                <label for="registrosPorPaginaColegiados">Mostrar</label>
+                                <select id="registrosPorPaginaColegiados" name="registrosPorPaginaColegiados" data-cs-select>
+                                    <option value="todos">Todos</option>
+                                    <option value="5">5</option>
+                                    <option value="10">10</option>
+                                    <option value="15">15</option>
                                 </select>
-                                <small class="maintenance-form__error" id="errorFamiliarVinculo" aria-live="polite"></small>
+                                <span class="maintenance-page-size__suffix">por página</span>
                             </div>
+
                         </div>
 
-                        <footer class="maintenance-modal__footer">
-                            <button type="button" class="maintenance-secondary-button" id="btnCancelarFamiliar">Cancelar</button>
-                            <button type="submit" class="maintenance-primary-button" id="btnGuardarFamiliar">
-                                <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
-                                <span id="textoBtnGuardarFamiliar">Guardar familiar</span>
-                            </button>
-                        </footer>
-                    </form>
-                </div>
-            </div>
-
-            <div class="maintenance-modal" id="modalEstadoFamiliar" role="dialog" aria-modal="true" aria-labelledby="tituloModalEstadoFamiliar" aria-describedby="descripcionModalEstadoFamiliar" hidden>
-                <div class="maintenance-modal__backdrop" data-close-modal="estado-familiar"></div>
-
-                <div class="maintenance-modal__dialog maintenance-modal__dialog--confirmation">
-                    <header class="maintenance-modal__header">
-                        <div>
-                            <h2 id="tituloModalEstadoFamiliar">Cambiar estado</h2>
-                            <p>Confirma la operación seleccionada.</p>
-                        </div>
-
-                        <button type="button" class="maintenance-modal__close" id="btnCerrarModalEstadoFamiliar" aria-label="Cerrar confirmación" title="Cerrar">
-                            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-                        </button>
                     </header>
 
-                    <div class="maintenance-modal__body">
-                        <div class="maintenance-confirmation-icon" id="iconoModalEstadoFamiliar" aria-hidden="true">
-                            <i class="fa-solid fa-circle-exclamation"></i>
-                        </div>
-
-                        <div class="maintenance-confirmation-content">
-                            <p class="maintenance-confirmation-message" id="descripcionModalEstadoFamiliar">¿Deseas cambiar el estado de este familiar?</p>
-                            <p class="maintenance-confirmation-help" id="ayudaModalEstadoFamiliar">El familiar conservará sus datos asociados.</p>
-                        </div>
-
-                        <input type="hidden" id="familiarEstadoId" value="">
-                        <input type="hidden" id="familiarNuevoEstado" value="">
-                        <div class="maintenance-form-message" id="mensajeEstadoFamiliar" role="alert" aria-live="assertive" hidden></div>
+                    <div class="maintenance-table-wrapper">
+                        <table class="maintenance-data-table maintenance-data-table--familiares-colegiados">
+                            <thead>
+                                <tr>
+                                    <th scope="col" class="column-id">Nº de colegiatura</th>
+                                    <th scope="col">Nombres y apellidos</th>
+                                    <th scope="col" class="column-actions">Familiares</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaColegiadosBody">
+                                <tr>
+                                    <td colspan="3" class="maintenance-table-empty">
+                                        <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+                                        <span>Cargando colegiados...</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
 
-                    <footer class="maintenance-modal__footer">
-                        <button type="button" class="maintenance-secondary-button" id="btnCancelarEstadoFamiliar">Cancelar</button>
-                        <button type="button" class="maintenance-primary-button" id="btnConfirmarEstadoFamiliar">
-                            <i class="fa-solid fa-power-off" aria-hidden="true"></i>
-                            <span id="textoBtnConfirmarEstadoFamiliar">Confirmar</span>
-                        </button>
-                    </footer>
-                </div>
-            </div>
+                    <footer class="maintenance-list-card__footer">
 
-            <div class="maintenance-modal" id="modalEliminarFamiliar" role="dialog" aria-modal="true" aria-labelledby="tituloModalEliminarFamiliar" aria-describedby="descripcionModalEliminarFamiliar" hidden>
-                <div class="maintenance-modal__backdrop" data-close-modal="eliminar-familiar"></div>
+                        <span id="resumenColegiados" class="maintenance-list-summary">Cargando registros...</span>
 
-                <div class="maintenance-modal__dialog maintenance-modal__dialog--confirmation">
-                    <header class="maintenance-modal__header">
-                        <div>
-                            <h2 id="tituloModalEliminarFamiliar">Eliminar familiar</h2>
-                            <p>Confirma la eliminación permanente.</p>
+                        <div class="maintenance-list-controls maintenance-list-controls--bottom">
+
+                            <div class="maintenance-page-size">
+                                <label for="registrosPorPaginaColegiadosInferior">Mostrar</label>
+                                <select id="registrosPorPaginaColegiadosInferior" name="registrosPorPaginaColegiadosInferior" data-cs-select>
+                                    <option value="todos">Todos</option>
+                                    <option value="5">5</option>
+                                    <option value="10">10</option>
+                                    <option value="15">15</option>
+                                </select>
+                                <span class="maintenance-page-size__suffix">por página</span>
+                            </div>
+
+                            <div
+                                class="maintenance-pagination"
+                                id="paginacionColegiadosInferior"
+                                aria-label="Paginación inferior de colegiados">
+                            </div>
+
                         </div>
 
-                        <button type="button" class="maintenance-modal__close" id="btnCerrarModalEliminarFamiliar" aria-label="Cerrar confirmación" title="Cerrar">
-                            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    </footer>
+                </section>
+            </div>
+
+            <!-- VISTA 2: FAMILIARES DEL COLEGIADO -->
+            <div id="vistaFamiliaresColegiado" hidden>
+                <div class="maintenance-header">
+                    <div class="maintenance-header__content">
+                        <h1 id="tituloColegiadoSeleccionado"><i class="fa-solid fa-people-roof" aria-hidden="true"></i> Familiares del colegiado</h1>
+                        <p id="subtituloColegiadoSeleccionado">Nº de colegiatura: -</p>
+                    </div>
+                    <div class="maintenance-header__actions">
+                        <button type="button" class="maintenance-secondary-button" id="btnVolverColegiados">
+                            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                            <span>Volver a colegiados</span>
                         </button>
+                        <?php if ($canCreateFamiliar): ?>
+                        <button type="button" class="maintenance-primary-button" id="btnNuevoFamiliar">
+                            <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                            <span>Nuevo familiar</span>
+                        </button>
+                        <?php endif; ?>
+                    </div>
+                </div>
+
+                <section class="maintenance-list-card">
+                    <header class="maintenance-list-card__header">
+
+                        <div>
+                            <h2><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Familiares registrados</h2>
+                            <p id="totalDetalleFamiliares">Consultando familiares...</p>
+                        </div>
+
+                        <div class="maintenance-list-controls">
+
+                            <div
+                                class="maintenance-pagination"
+                                id="paginacionFamiliaresSuperior"
+                                aria-label="Paginación superior de familiares">
+                            </div>
+
+                            <div class="maintenance-page-size">
+                                <label for="registrosPorPaginaFamiliares">Mostrar</label>
+                                <select id="registrosPorPaginaFamiliares" name="registrosPorPaginaFamiliares" data-cs-select>
+                                    <option value="todos">Todos</option>
+                                    <option value="5">5</option>
+                                    <option value="10">10</option>
+                                    <option value="15">15</option>
+                                </select>
+                                <span class="maintenance-page-size__suffix">por página</span>
+                            </div>
+
+                        </div>
+
                     </header>
 
-                    <div class="maintenance-modal__body">
-                        <div class="maintenance-confirmation-icon maintenance-confirmation-icon--delete" aria-hidden="true">
-                            <i class="fa-solid fa-trash-can"></i>
-                        </div>
-
-                        <div class="maintenance-confirmation-content">
-                            <p class="maintenance-confirmation-message" id="descripcionModalEliminarFamiliar">¿Deseas eliminar permanentemente a este familiar?</p>
-                            <p class="maintenance-confirmation-help">La operación elimina el registro y no se puede deshacer.</p>
-                        </div>
-
-                        <input type="hidden" id="familiarEliminarId" value="">
-                        <div class="maintenance-form-message" id="mensajeEliminarFamiliar" role="alert" aria-live="assertive" hidden></div>
+                    <div class="maintenance-table-wrapper">
+                        <table class="maintenance-data-table maintenance-data-table--familiares-detalle">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Nombre completo</th>
+                                    <th scope="col">Documento</th>
+                                    <th scope="col">Vínculo</th>
+                                    <th scope="col">Contacto</th>
+                                    <th scope="col">Estado</th>
+                                    <th scope="col" class="column-actions">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaDetalleFamiliaresBody">
+                                <tr>
+                                    <td colspan="6" class="maintenance-table-empty">
+                                        <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+                                        <span>Cargando detalle...</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
 
-                    <footer class="maintenance-modal__footer">
-                        <button type="button" class="maintenance-secondary-button" id="btnCancelarEliminarFamiliar">Cancelar</button>
-                        <button type="button" class="maintenance-primary-button maintenance-primary-button--delete" id="btnConfirmarEliminarFamiliar">
-                            <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
-                            <span id="textoBtnConfirmarEliminarFamiliar">Eliminar</span>
-                        </button>
+                    <footer class="maintenance-list-card__footer">
+
+                        <span id="resumenDetalleFamiliares" class="maintenance-list-summary">Cargando registros...</span>
+
+                        <div class="maintenance-list-controls maintenance-list-controls--bottom">
+
+                            <div class="maintenance-page-size">
+                                <label for="registrosPorPaginaFamiliaresInferior">Mostrar</label>
+                                <select id="registrosPorPaginaFamiliaresInferior" name="registrosPorPaginaFamiliaresInferior" data-cs-select>
+                                    <option value="todos">Todos</option>
+                                    <option value="5">5</option>
+                                    <option value="10">10</option>
+                                    <option value="15">15</option>
+                                </select>
+                                <span class="maintenance-page-size__suffix">por página</span>
+                            </div>
+
+                            <div
+                                class="maintenance-pagination"
+                                id="paginacionFamiliaresInferior"
+                                aria-label="Paginación inferior de familiares">
+                            </div>
+
+                        </div>
+
                     </footer>
-                </div>
+                </section>
             </div>
+
         </main>
     </section>
+</div>
+
+<!-- Modal Formulario -->
+<div class="maintenance-modal" id="modalFamiliar" role="dialog" aria-modal="true" aria-labelledby="tituloModalFamiliar" hidden>
+    <div class="maintenance-modal__backdrop" data-close-modal="familiar"></div>
+    <div class="maintenance-modal__dialog">
+        <header class="maintenance-modal__header">
+            <div>
+                <h2 id="tituloModalFamiliar">Nuevo familiar</h2>
+                <p id="subtituloModalFamiliar">Completa los datos del familiar.</p>
+            </div>
+            <button type="button" class="maintenance-modal__close" id="btnCerrarModalFamiliar" aria-label="Cerrar formulario">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+        </header>
+
+        <form id="formFamiliar" class="maintenance-form" novalidate>
+            <input type="hidden" id="familiarFamId" value="">
+            <input type="hidden" id="familiarColId" value="">
+
+            <div class="maintenance-modal__body">
+
+                <div id="mensajeFormularioFamiliar" class="maintenance-form-message" role="alert" aria-live="assertive" hidden></div>
+
+                <!-- Igual que en sanciones.php: se agrupan en pares los
+                     campos compactos para no empujar scroll en el modal. -->
+                <div class="maintenance-form__grid">
+
+                    <div class="maintenance-form__group maintenance-form__group--full">
+                        <label for="familiarNombre">Nombre completo <span class="maintenance-form__required">*</span></label>
+                        <input type="text" id="familiarNombre" name="fam_apenom" maxlength="255" placeholder="Ejemplo: Juan Pérez Gómez" autocomplete="off" required>
+                        <small class="maintenance-form__error" id="errorFamiliarNombre" aria-live="polite"></small>
+                    </div>
+
+                    <div class="maintenance-form__group maintenance-form__group--full">
+                        <label for="familiarVinculo">Vínculo <span class="maintenance-form__required">*</span></label>
+                        <select id="familiarVinculo" name="vf_id" required data-cs-select>
+                            <option value="">Selecciona un vínculo</option>
+                        </select>
+                        <small class="maintenance-form__error" id="errorFamiliarVinculo" aria-live="polite"></small>
+                    </div>
+
+                    <div class="maintenance-form__group">
+                        <label for="familiarTipoDocumento">Tipo de documento</label>
+                        <select id="familiarTipoDocumento" data-cs-select>
+                            <option value="">Sin especificar</option>
+                        </select>
+                        <small class="maintenance-form__error" id="errorFamiliarTipoDocumento" aria-live="polite"></small>
+                    </div>
+
+                    <div class="maintenance-form__group">
+                        <label for="familiarNroDocumento">N.° de documento</label>
+                        <input type="text" id="familiarNroDocumento" name="fam_nro_dociden" maxlength="20" placeholder="Ej: 12345678" autocomplete="off">
+                        <small class="maintenance-form__error" id="errorFamiliarNroDocumento" aria-live="polite"></small>
+                    </div>
+
+                    <div class="maintenance-form__group">
+                        <label for="familiarTelefono">Teléfono</label>
+                        <input type="text" id="familiarTelefono" name="fam_telefono" maxlength="20" placeholder="Ej: 074-123456" autocomplete="off">
+                        <small class="maintenance-form__error" id="errorFamiliarTelefono" aria-live="polite"></small>
+                    </div>
+
+                    <div class="maintenance-form__group">
+                        <label for="familiarCelular">Celular</label>
+                        <input type="text" id="familiarCelular" name="fam_celular" maxlength="20" placeholder="Ej: 987654321" autocomplete="off">
+                        <small class="maintenance-form__error" id="errorFamiliarCelular" aria-live="polite"></small>
+                    </div>
+
+                    <div class="maintenance-form__group">
+                        <label for="familiarEmail">Correo electrónico</label>
+                        <input type="email" id="familiarEmail" name="fam_email" maxlength="255" placeholder="correo@ejemplo.com" autocomplete="off">
+                        <small class="maintenance-form__error" id="errorFamiliarEmail" aria-live="polite"></small>
+                    </div>
+
+                    <div class="maintenance-form__group">
+                        <label for="familiarUbigeo">Ubicación (departamento, provincia, distrito)</label>
+                        <select id="familiarUbigeo" data-cs-select>
+                            <option value="">Sin asignar</option>
+                        </select>
+                        <small class="maintenance-form__error" id="errorFamiliarUbigeo" aria-live="polite"></small>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <footer class="maintenance-modal__footer">
+                <button type="button" class="maintenance-secondary-button" id="btnCancelarFamiliar">Cancelar</button>
+                <button type="submit" class="maintenance-primary-button" id="btnGuardarFamiliar">
+                    <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+                    <span id="textoBtnGuardarFamiliar">Guardar familiar</span>
+                </button>
+            </footer>
+        </form>
+    </div>
+</div>
+
+<!-- Modal cambiar estado (activo/inactivo) -->
+<div class="maintenance-modal" id="modalEstadoFamiliar" role="dialog" aria-modal="true" aria-labelledby="tituloModalEstadoFamiliar" aria-describedby="descripcionModalEstadoFamiliar" hidden>
+    <div class="maintenance-modal__backdrop" data-close-modal="estado-familiar"></div>
+    <div class="maintenance-modal__dialog maintenance-modal__dialog--confirmation">
+        <header class="maintenance-modal__header">
+            <div>
+                <h2 id="tituloModalEstadoFamiliar">Cambiar estado</h2>
+                <p>Confirma la operación seleccionada.</p>
+            </div>
+            <button type="button" class="maintenance-modal__close" id="btnCerrarModalEstadoFamiliar" aria-label="Cerrar confirmación">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+        </header>
+
+        <div class="maintenance-modal__body">
+            <div class="maintenance-confirmation-icon" id="iconoModalEstadoFamiliar" aria-hidden="true">
+                <i class="fa-solid fa-circle-exclamation"></i>
+            </div>
+
+            <div class="maintenance-confirmation-content">
+                <p class="maintenance-confirmation-message" id="descripcionModalEstadoFamiliar">¿Deseas cambiar el estado de este familiar?</p>
+                <p class="maintenance-confirmation-help">El familiar conservará sus datos asociados.</p>
+            </div>
+
+            <input type="hidden" id="familiarEstadoId" value="">
+            <div class="maintenance-form-message" id="mensajeEstadoFamiliar" role="alert" aria-live="assertive" hidden></div>
+        </div>
+
+        <footer class="maintenance-modal__footer">
+            <button type="button" class="maintenance-secondary-button" id="btnCancelarEstadoFamiliar">Cancelar</button>
+            <button type="button" class="maintenance-primary-button" id="btnConfirmarEstadoFamiliar">
+                <i class="fa-solid fa-power-off" aria-hidden="true"></i>
+                <span id="textoBtnConfirmarEstadoFamiliar">Confirmar</span>
+            </button>
+        </footer>
+    </div>
+</div>
+
+<!-- Modal Eliminar -->
+<div class="maintenance-modal" id="modalEliminarFamiliar" role="dialog" aria-modal="true" aria-labelledby="tituloModalEliminarFamiliar" aria-describedby="descripcionModalEliminarFamiliar" hidden>
+    <div class="maintenance-modal__backdrop" data-close-modal="eliminar-familiar"></div>
+    <div class="maintenance-modal__dialog maintenance-modal__dialog--confirmation">
+        <header class="maintenance-modal__header">
+            <div>
+                <h2 id="tituloModalEliminarFamiliar">Eliminar familiar</h2>
+                <p>Confirma la eliminación permanente.</p>
+            </div>
+            <button type="button" class="maintenance-modal__close" id="btnCerrarModalEliminarFamiliar" aria-label="Cerrar confirmación">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+        </header>
+
+        <div class="maintenance-modal__body">
+            <div class="maintenance-confirmation-icon maintenance-confirmation-icon--delete" aria-hidden="true">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+
+            <div class="maintenance-confirmation-content">
+                <p class="maintenance-confirmation-message" id="descripcionModalEliminarFamiliar">¿Deseas eliminar permanentemente a este familiar?</p>
+                <p class="maintenance-confirmation-help">La operación elimina el registro y no se puede deshacer.</p>
+            </div>
+
+            <input type="hidden" id="familiarEliminarId" value="">
+            <div class="maintenance-form-message" id="mensajeEliminarFamiliar" role="alert" aria-live="assertive" hidden></div>
+        </div>
+
+        <footer class="maintenance-modal__footer">
+            <button type="button" class="maintenance-secondary-button" id="btnCancelarEliminarFamiliar">Cancelar</button>
+            <button type="button" class="maintenance-primary-button maintenance-primary-button--delete" id="btnConfirmarEliminarFamiliar">
+                <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                <span id="textoBtnConfirmarEliminarFamiliar">Eliminar</span>
+            </button>
+        </footer>
+    </div>
 </div>
 
 <script>
@@ -302,4 +438,3 @@ if (!function_exists('e')) {
 
 </body>
 </html>
-

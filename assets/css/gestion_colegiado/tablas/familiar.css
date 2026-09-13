@@ -1,42 +1,73 @@
 /* ============================================================
-   Familiares (portal-admin/gestion_colegiado/familiar.php)
+   Familiares -- listado y detalle (portal-admin/gestion_colegiado/familiar.php)
    ------------------------------------------------------------
    Anchos y alineación de columnas de ESTA tabla -- extraído de
    mantenimientos.css porque es contenido exclusivo de esta página
    (no se reutiliza en ninguna otra). Los componentes compartidos
    (modal, paginación, switch, status-badge, etc.) siguen viviendo
    en mantenimientos.css, que esta página sigue cargando también.
+
+   Se pasó de un único listado plano a un maestro/detalle (colegiados
+   -> sus familiares), igual que formaciones_profesionales.css y
+   sanciones.css -- de ahí las 2 tablas de este archivo.
    ============================================================ */
 
-.maintenance-data-table--familiar th:nth-child(1),
-.maintenance-data-table--familiar td:nth-child(1) {
-    width: 6%;
-    text-align: center;
-}
-
-.maintenance-data-table--familiar th:nth-child(2) {
-    width: 34%;
-    text-align: center;
-}
-
-.maintenance-data-table--familiar td:nth-child(2) {
-    width: 34%;
-}
-
-.maintenance-data-table--familiar th:nth-child(3),
-.maintenance-data-table--familiar td:nth-child(3) {
-    width: 22%;
-    text-align: center;
-}
-
-.maintenance-data-table--familiar th:nth-child(4),
-.maintenance-data-table--familiar td:nth-child(4) {
-    width: 18%;
-    text-align: center;
-}
-
-.maintenance-data-table--familiar th:nth-child(5),
-.maintenance-data-table--familiar td:nth-child(5) {
+.maintenance-data-table--familiares-colegiados th:nth-child(1),
+.maintenance-data-table--familiares-colegiados td:nth-child(1) {
     width: 20%;
+    text-align: center;
+}
+
+.maintenance-data-table--familiares-colegiados th:nth-child(2) {
+    width: 60%;
+    text-align: center;
+}
+
+.maintenance-data-table--familiares-colegiados td:nth-child(2) {
+    width: 60%;
+}
+
+.maintenance-data-table--familiares-colegiados th:nth-child(3),
+.maintenance-data-table--familiares-colegiados td:nth-child(3) {
+    width: 20%;
+    text-align: center;
+}
+
+.maintenance-data-table--familiares-detalle th:nth-child(1) {
+    width: 26%;
+    text-align: center;
+}
+
+.maintenance-data-table--familiares-detalle td:nth-child(1) {
+    width: 26%;
+}
+
+.maintenance-data-table--familiares-detalle th:nth-child(2),
+.maintenance-data-table--familiares-detalle td:nth-child(2) {
+    width: 15%;
+    text-align: center;
+}
+
+.maintenance-data-table--familiares-detalle th:nth-child(3),
+.maintenance-data-table--familiares-detalle td:nth-child(3) {
+    width: 15%;
+    text-align: center;
+}
+
+.maintenance-data-table--familiares-detalle th:nth-child(4),
+.maintenance-data-table--familiares-detalle td:nth-child(4) {
+    width: 16%;
+    text-align: center;
+}
+
+.maintenance-data-table--familiares-detalle th:nth-child(5),
+.maintenance-data-table--familiares-detalle td:nth-child(5) {
+    width: 12%;
+    text-align: center;
+}
+
+.maintenance-data-table--familiares-detalle th:nth-child(6),
+.maintenance-data-table--familiares-detalle td:nth-child(6) {
+    width: 16%;
     text-align: center;
 }
