@@ -124,6 +124,23 @@ $adminMenu = [
         'icon' => 'fa-solid fa-address-card',
         'groups' => [
             [
+                // Sin nombre, igual que el primer grupo de "Portal web":
+                // entra un único ítem, el dashboard del área completa
+                // (Colegiado + Colegiatura). Antes la tarjeta "Colegiatura"
+                // de inicio.php y este primer grupo del sidebar llevaban
+                // directo a una pantalla de trabajo (categorias.php).
+                'label' => null,
+                'items' => [
+                    [
+                        'key' => 'colegiatura_dashboard',
+                        'label' => 'Dashboard',
+                        'icon' => 'fa-solid fa-chart-line',
+                        'url' => $basePath . '/portal-admin/colegiatura/dashboard.php',
+                        'permission' => ['mod' => 'colegiatura_dashboard', 'perm' => 'view'],
+                    ],
+                ],
+            ],
+            [
                 'label' => 'Administrar',
                 'items' => [
                     ['key' => 'aseguradora', 'label' => 'Aseguradora', 'icon' => 'fa-solid fa-shield-halved', 'url' => $basePath . '/portal-admin/colegiatura/aseguradora.php'],

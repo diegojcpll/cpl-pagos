@@ -20,6 +20,7 @@ $cssBase = [
 
 $cssSectionMap = [
     'dashboard'      => '/assets/css/dashboard.css',
+    'colegiatura_dashboard' => '/assets/css/dashboard.css',
     'agenda'         => '/assets/css/agenda.css',
     'bolsa_laboral'  => '/assets/css/bolsa_laboral.css',
     // tramites.php se convirtió por completo a maintenance-* (mismo
@@ -306,6 +307,7 @@ if (isset($cssSectionMap[$cssKey])) {
 
 $moduleIconMap = [
     'dashboard'                 => 'fa-table-cells-large',
+    'colegiatura_dashboard'     => 'fa-chart-line',
     'agenda'                    => 'fa-calendar-days',
     'bolsa_laboral'             => 'fa-briefcase',
     'comisiones'                => 'fa-rectangle-list',

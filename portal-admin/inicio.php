@@ -123,7 +123,7 @@ if (!function_exists('e')) {
                 <!-- Colegiatura -->
                 <a
                     class="module-card"
-                    href="<?= e($basePath . '/portal-admin/gestion_colegiado/categorias.php'); ?>"
+                    href="<?= e($basePath . '/portal-admin/colegiatura/dashboard.php'); ?>"
                     aria-label="Ingresar al módulo de Colegiatura">
                     <div class="module-card__visual">
 
