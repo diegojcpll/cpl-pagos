@@ -15,6 +15,7 @@ function getActionsForKey(string $key): array
     switch ($key) {
         case 'dashboard':
         case 'colegiatura_dashboard':
+        case 'eventos_dashboard':
             return [
                 ['key' => 'view', 'label' => 'Ver'],
             ];

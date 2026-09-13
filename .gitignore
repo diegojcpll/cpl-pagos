@@ -30,6 +30,10 @@ Desktop.ini
 *.pot
 .composer/
 vendor/
+# "vendor/" de arriba es para el vendor/ de Composer (PHP) -- sin la
+# excepción de abajo, también ignoraba assets/js/vendor/ (librerías de
+# frontend vendorizadas localmente, ej. Chart.js), que sí debe versionarse.
+!assets/js/vendor/
 /node_modules/
 package-lock.json
 yarn.lock

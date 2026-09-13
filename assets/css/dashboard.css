@@ -18,3 +18,32 @@
     line-height: 1.4;
     max-height: 2.8em;
 }
+
+/* ===== GRÁFICOS (dashboard de Eventos) =====
+   Grilla de 2 columnas para los gráficos Chart.js; el tercero (línea de
+   tendencia) ocupa las 2 columnas con .chart-panel--wide. Reutiliza
+   .admin-panel como tarjeta contenedora -- solo se agrega el alto fijo
+   que Chart.js necesita para no crecer sin límite. */
+.dashboard-charts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+.chart-panel--wide {
+    grid-column: 1 / -1;
+}
+
+.chart-panel__canvas {
+    position: relative;
+    height: 280px;
+    margin-top: 12px;
+}
+
+@media (max-width: 900px) {
+    .dashboard-charts-grid {
+        grid-template-columns: 1fr;
+    }
+}

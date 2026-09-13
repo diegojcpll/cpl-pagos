@@ -326,6 +326,20 @@ $adminMenu = [
         'icon' => 'fa-solid fa-calendar-days',
         'groups' => [
             [
+                // Sin nombre, igual que el primer grupo de "Portal web" y
+                // de "Colegiado": un único ítem, el dashboard del área.
+                'label' => null,
+                'items' => [
+                    [
+                        'key' => 'eventos_dashboard',
+                        'label' => 'Dashboard',
+                        'icon' => 'fa-solid fa-chart-pie',
+                        'url' => $basePath . '/portal-admin/eventos/dashboard.php',
+                        'permission' => ['mod' => 'eventos_dashboard', 'perm' => 'view'],
+                    ],
+                ],
+            ],
+            [
                 'label' => 'Administrar',
                 'items' => [
                     ['key' => 'tipo_evento', 'label' => 'Tipo de Evento', 'icon' => 'fa-solid fa-list', 'url' => $basePath . '/portal-admin/eventos/tipo_evento.php'],

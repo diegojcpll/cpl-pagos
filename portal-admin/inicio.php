@@ -151,7 +151,7 @@ if (!function_exists('e')) {
                 <!-- Eventos -->
                 <a
                     class="module-card"
-                    href="<?= e($basePath . '/portal-admin/eventos/tipo_evento.php'); ?>"
+                    href="<?= e($basePath . '/portal-admin/eventos/dashboard.php'); ?>"
                     aria-labelledby="moduleEventosTitle">
                     <div class="module-card__visual">
 
