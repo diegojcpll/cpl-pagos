@@ -124,7 +124,7 @@ $metricas = [
 |--------------------------------------------------------------------------
 */
 
-$porCategoria = [];
+$porCategoria = ['labels' => [], 'valores' => []];
 
 try {
     $sql = '
@@ -132,17 +132,72 @@ try {
         FROM CATEGORIA cat
         LEFT JOIN COLEGIADO c ON c.cat_id = cat.cat_id
         GROUP BY cat.cat_id, cat.cat_nombre
-        ORDER BY cat.cat_nombre ASC
+        ORDER BY total DESC
     ';
 
-    $porCategoria = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC) as $fila) {
+        $porCategoria['labels'][] = $fila['cat_nombre'];
+        $porCategoria['valores'][] = (int) $fila['total'];
+    }
 } catch (Throwable $error) {
     error_log('Error al consultar colegiados por categoría: ' . $error->getMessage());
 }
 
-// Colores reutilizados de .type-chip (ver admin.css) -- no son
-// "de publicaciones", son simplemente 4 acentos de color ya definidos.
-$variantesCategoria = ['noticia', 'comunicado', 'evento', 'boletin', 'documento', 'galeria'];
+/*
+|--------------------------------------------------------------------------
+| Colegiados por estado de habilitación
+|--------------------------------------------------------------------------
+*/
+
+$porEstadoHabilitacion = ['labels' => [], 'valores' => []];
+
+try {
+    $sql = '
+        SELECT eh.esthab_nombre, COUNT(c.col_id) AS total
+        FROM ESTADO_HABILITACION eh
+        LEFT JOIN COLEGIADO c ON c.esthab_id = eh.esthab_id
+        GROUP BY eh.esthab_id, eh.esthab_nombre
+        ORDER BY total DESC
+    ';
+
+    foreach ($pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC) as $fila) {
+        $porEstadoHabilitacion['labels'][] = $fila['esthab_nombre'];
+        $porEstadoHabilitacion['valores'][] = (int) $fila['total'];
+    }
+} catch (Throwable $error) {
+    error_log('Error al consultar colegiados por estado de habilitación: ' . $error->getMessage());
+}
+
+/*
+|--------------------------------------------------------------------------
+| Incorporaciones por mes (últimos 6 meses, sin huecos)
+|--------------------------------------------------------------------------
+*/
+
+$incorporacionesPorMes = [];
+
+try {
+    $sql = "
+        SELECT DATE_FORMAT(col_fecha_registro, '%Y-%m') AS ym, COUNT(*) AS total
+        FROM COLEGIADO
+        WHERE col_fecha_registro >= DATE_SUB(CURDATE(), INTERVAL 5 MONTH)
+        GROUP BY ym
+    ";
+
+    $filas = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+    $incorporacionesPorMes = array_column($filas, 'total', 'ym');
+} catch (Throwable $error) {
+    error_log('Error al consultar incorporaciones por mes: ' . $error->getMessage());
+}
+
+$mesesLabelsColegiatura = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+$tendenciaIncorporaciones = ['labels' => [], 'valores' => []];
+
+for ($i = 5; $i >= 0; $i--) {
+    $marca = date('Y-m', strtotime("-{$i} months"));
+    $tendenciaIncorporaciones['labels'][] = $mesesLabelsColegiatura[(int) date('n', strtotime($marca . '-01')) - 1] . ' ' . date('y', strtotime($marca . '-01'));
+    $tendenciaIncorporaciones['valores'][] = (int) ($incorporacionesPorMes[$marca] ?? 0);
+}
 
 /*
 |--------------------------------------------------------------------------
@@ -303,6 +358,35 @@ function tiempoTranscurridoColegiatura(?string $fecha): string
                 <?php endforeach; ?>
             </section>
 
+            <!-- ======= GRÁFICOS ======= -->
+            <section class="dashboard-charts-grid">
+
+                <div class="admin-panel chart-panel">
+                    <h3 class="admin-panel__title">Colegiados por categoría</h3>
+                    <p class="admin-panel__subtitle">Distribución del padrón según el Art. 17 del Estatuto</p>
+                    <div class="chart-panel__canvas">
+                        <canvas id="chartPorCategoria" role="img" aria-label="Gráfico de dona: colegiados por categoría"></canvas>
+                    </div>
+                </div>
+
+                <div class="admin-panel chart-panel">
+                    <h3 class="admin-panel__title">Colegiados por estado de habilitación</h3>
+                    <p class="admin-panel__subtitle">Habilitados, suspendidos y demás estados vigentes</p>
+                    <div class="chart-panel__canvas">
+                        <canvas id="chartPorEstadoHabilitacion" role="img" aria-label="Gráfico de barras: colegiados por estado de habilitación"></canvas>
+                    </div>
+                </div>
+
+                <div class="admin-panel chart-panel chart-panel--wide">
+                    <h3 class="admin-panel__title">Incorporaciones por mes</h3>
+                    <p class="admin-panel__subtitle">Tendencia de los últimos 6 meses</p>
+                    <div class="chart-panel__canvas">
+                        <canvas id="chartTendenciaIncorporaciones" role="img" aria-label="Gráfico de línea: incorporaciones por mes"></canvas>
+                    </div>
+                </div>
+
+            </section>
+
             <!-- ======= PRINCIPAL + LATERAL ======= -->
             <div class="admin-dashboard-main-side">
 
@@ -407,46 +491,19 @@ function tiempoTranscurridoColegiatura(?string $fecha): string
                 </div><!-- /admin-dashboard-side -->
             </div><!-- /admin-dashboard-main-side -->
 
-            <!-- ======= DISTRIBUCIÓN POR CATEGORÍA ======= -->
-            <div class="admin-panel">
-                <h3 class="admin-panel__title">Colegiados por categoría</h3>
-                <p class="admin-panel__subtitle">Distribución del padrón según el Art. 17 del Estatuto</p>
-
-                <div class="view-stats-list">
-                    <?php if (empty($porCategoria)): ?>
-                        <p class="empty-state">No hay categorías registradas.</p>
-                    <?php else: ?>
-                        <?php foreach ($porCategoria as $indice => $fila):
-                            $cantidad = (int) $fila['total'];
-                            $pct = $totalColegiados > 0 ? round(($cantidad / $totalColegiados) * 100) : 0;
-                            $variant = $variantesCategoria[$indice % count($variantesCategoria)];
-                            ?>
-                            <div class="view-stat-item">
-                                <div class="view-stat-item__main">
-                                    <p class="view-stat-item__title"><?= e($fila['cat_nombre']); ?></p>
-                                    <div class="view-stat-item__bar-row">
-                                        <div class="progress-bar">
-                                            <div class="progress-bar__fill" style="width: <?= (int) $pct; ?>%"></div>
-                                        </div>
-                                        <span class="view-stat-item__views">
-                                            <?= e($cantidad); ?> colegiados (<?= (int) $pct; ?>%)
-                                        </span>
-                                    </div>
-                                </div>
-
-                                <span class="type-chip type-chip--<?= e($variant); ?>">
-                                    <?= e($fila['cat_nombre']); ?>
-                                </span>
-                            </div>
-                        <?php endforeach; ?>
-                    <?php endif; ?>
-                </div>
-            </div>
-
         </main>
     </section>
 </div>
 
+<script src="<?= e($basePath); ?>/assets/js/vendor/chart.umd.min.js?v=<?= assetVersion($projectRoot . '/assets/js/vendor/chart.umd.min.js'); ?>"></script>
 <script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
+<script>
+    window.DASHBOARD_COLEGIATURA = {
+        porCategoria: <?= json_encode($porCategoria, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>,
+        porEstadoHabilitacion: <?= json_encode($porEstadoHabilitacion, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>,
+        tendencia: <?= json_encode($tendenciaIncorporaciones, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>,
+    };
+</script>
+<script src="<?= e($basePath); ?>/assets/js/colegiatura/dashboard.js?v=<?= assetVersion($projectRoot . '/assets/js/colegiatura/dashboard.js'); ?>"></script>
 </body>
 </html>
