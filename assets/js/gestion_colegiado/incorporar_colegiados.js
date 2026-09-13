@@ -31,7 +31,9 @@ const totalPostulantes = document.getElementById('totalPostulantes');
 const buscarPostulanteInput = document.getElementById('buscarPostulante');
 const btnLimpiarFiltrosPostulante = document.getElementById('btnLimpiarFiltrosPostulante');
 
-const modalIncorporar = document.getElementById('modalIncorporar');
+const vistaListaPostulantes = document.getElementById('vistaListaPostulantes');
+const vistaIncorporarColegiado = document.getElementById('vistaIncorporarColegiado');
+const btnVolverListaPostulantes = document.getElementById('btnVolverListaPostulantes');
 const formIncorporar = document.getElementById('formIncorporar');
 const incorporarTcId = document.getElementById('incorporarTcId');
 const gridDatosPostulante = document.getElementById('gridDatosPostulante');
@@ -59,8 +61,6 @@ const modalIncorporacionExitosa = document.getElementById('modalIncorporacionExi
 const mensajeIncorporacionExitosa = document.getElementById('mensajeIncorporacionExitosa');
 const credencialesIncorporacionExitosa = document.getElementById('credencialesIncorporacionExitosa');
 
-let elementoConFocoAntesDelModal = null;
-
 /*
 |--------------------------------------------------------------------------
 | Inicialización
@@ -85,17 +85,12 @@ function configurarEventos() {
         const elementoAccion = evento.target.closest('[data-action-tc]');
 
         if (elementoAccion && elementoAccion.dataset.actionTc === 'incorporar') {
-            abrirModalIncorporar(Number(elementoAccion.dataset.tcId));
+            abrirVistaIncorporar(Number(elementoAccion.dataset.tcId));
         }
     });
 
-    document.getElementById('btnCerrarModalIncorporar')?.addEventListener('click', cerrarModalIncorporar);
-    document.getElementById('btnCancelarIncorporar')?.addEventListener('click', cerrarModalIncorporar);
-    modalIncorporar?.addEventListener('click', (evento) => {
-        if (evento.target.closest('[data-close-modal="incorporar"]')) {
-            cerrarModalIncorporar();
-        }
-    });
+    btnVolverListaPostulantes?.addEventListener('click', cerrarVistaIncorporar);
+    document.getElementById('btnCancelarIncorporar')?.addEventListener('click', cerrarVistaIncorporar);
 
     incorporarCrearUsuario?.addEventListener('change', actualizarVisibilidadCredenciales);
 
@@ -111,11 +106,6 @@ function configurarEventos() {
         document.body.classList.remove('maintenance-modal-open');
     });
 
-    document.addEventListener('keydown', (evento) => {
-        if (evento.key === 'Escape' && modalIncorporar && !modalIncorporar.hidden) {
-            cerrarModalIncorporar();
-        }
-    });
 }
 
 function normalizarTexto(valor) {
@@ -303,14 +293,12 @@ function campoDetalle(etiqueta, valor) {
     `;
 }
 
-async function abrirModalIncorporar(tcId) {
-    if (!modalIncorporar || !formIncorporar) {
+async function abrirVistaIncorporar(tcId) {
+    if (!vistaIncorporarColegiado || !formIncorporar) {
         return;
     }
 
     const idSolicitud = ++solicitudDetalleActual;
-
-    elementoConFocoAntesDelModal = document.activeElement;
 
     await asegurarCatalogosCargados();
 
@@ -322,7 +310,7 @@ async function abrirModalIncorporar(tcId) {
     if (gridDatosPostulante) gridDatosPostulante.innerHTML = '';
     if (listaDocumentosPostulante) listaDocumentosPostulante.innerHTML = '';
 
-    mostrarModal();
+    mostrarVistaIncorporar();
 
     try {
         const respuesta = await fetch(`${API_URL}?action=obtener&tc_id=${tcId}`, {
@@ -396,26 +384,27 @@ function actualizarVisibilidadCredenciales() {
     }
 }
 
-function mostrarModal() {
-    modalIncorporar.hidden = false;
-    document.body.classList.add('maintenance-modal-open');
+function mostrarVistaIncorporar() {
+    if (!vistaListaPostulantes || !vistaIncorporarColegiado) {
+        return;
+    }
+
+    vistaListaPostulantes.hidden = true;
+    vistaIncorporarColegiado.hidden = false;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-function cerrarModalIncorporar() {
+function cerrarVistaIncorporar() {
     if (btnGuardarIncorporar?.disabled) {
         return;
     }
 
-    if (!modalIncorporar) {
+    if (!vistaListaPostulantes || !vistaIncorporarColegiado) {
         return;
     }
 
-    modalIncorporar.hidden = true;
-    document.body.classList.remove('maintenance-modal-open');
-
-    if (elementoConFocoAntesDelModal instanceof HTMLElement) {
-        elementoConFocoAntesDelModal.focus();
-    }
+    vistaIncorporarColegiado.hidden = true;
+    vistaListaPostulantes.hidden = false;
 }
 
 async function incorporarColegiado(evento) {
@@ -488,7 +477,7 @@ async function incorporarColegiado(evento) {
             throw new Error(resultado.msg || 'No se pudo incorporar al colegiado.');
         }
 
-        cerrarModalIncorporar();
+        cerrarVistaIncorporar();
         mostrarConfirmacionExitosa(resultado.data);
         await cargarPostulantes();
     } catch (error) {
