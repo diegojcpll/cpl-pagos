@@ -282,44 +282,53 @@ if (!function_exists('e')) {
 
                 <div id="mensajeFormularioSancion" class="maintenance-form-message" role="alert" aria-live="assertive" hidden></div>
 
-                <div class="maintenance-form__group">
-                    <label for="sancionTipo">Tipo de sanción <span class="maintenance-form__required">*</span></label>
-                    <select id="sancionTipo" name="sanc_tipo" required data-cs-select>
-                        <option value="">Selecciona el tipo</option>
-                    </select>
-                    <small class="maintenance-form__error" id="errorSancionTipo" aria-live="polite"></small>
-                </div>
+                <!-- Antes cada campo ocupaba su propia fila de ancho
+                     completo en un modal angosto (420px) -- eso solo,
+                     sin ningún campo de más, ya empujaba scroll. Se
+                     agrupan en pares los campos compactos (todos menos
+                     Motivo, que sí necesita el ancho completo). -->
+                <div class="maintenance-form__grid">
 
-                <div class="maintenance-form__group" id="grupoSancionFechaFin" hidden>
-                    <label for="sancionFechaFin">Fecha de fin de la suspensión (Art. 88-b: 6 meses a 2 años, 4 en reincidencia) <span class="maintenance-form__required">*</span></label>
-                    <input type="date" id="sancionFechaFin" name="sanc_fecha_fin">
-                    <small class="maintenance-form__error" id="errorSancionFechaFin" aria-live="polite"></small>
-                </div>
+                    <div class="maintenance-form__group">
+                        <label for="sancionTipo">Tipo de sanción <span class="maintenance-form__required">*</span></label>
+                        <select id="sancionTipo" name="sanc_tipo" required data-cs-select>
+                            <option value="">Selecciona el tipo</option>
+                        </select>
+                        <small class="maintenance-form__error" id="errorSancionTipo" aria-live="polite"></small>
+                    </div>
 
-                <div class="maintenance-form__group">
-                    <label for="sancionFechaInicio">Fecha de inicio <span class="maintenance-form__required">*</span></label>
-                    <input type="date" id="sancionFechaInicio" name="sanc_fecha_inicio" required>
-                    <small class="maintenance-form__error" id="errorSancionFechaInicio" aria-live="polite"></small>
-                </div>
+                    <div class="maintenance-form__group">
+                        <label for="sancionOrgano">Órgano que sanciona <span class="maintenance-form__required">*</span></label>
+                        <select id="sancionOrgano" name="sanc_organo" required data-cs-select>
+                            <option value="">Selecciona el órgano</option>
+                        </select>
+                        <small class="maintenance-form__error" id="errorSancionOrgano" aria-live="polite"></small>
+                    </div>
 
-                <div class="maintenance-form__group">
-                    <label for="sancionOrgano">Órgano que sanciona <span class="maintenance-form__required">*</span></label>
-                    <select id="sancionOrgano" name="sanc_organo" required data-cs-select>
-                        <option value="">Selecciona el órgano</option>
-                    </select>
-                    <small class="maintenance-form__error" id="errorSancionOrgano" aria-live="polite"></small>
-                </div>
+                    <div class="maintenance-form__group">
+                        <label for="sancionFechaInicio">Fecha de inicio <span class="maintenance-form__required">*</span></label>
+                        <input type="date" id="sancionFechaInicio" name="sanc_fecha_inicio" required>
+                        <small class="maintenance-form__error" id="errorSancionFechaInicio" aria-live="polite"></small>
+                    </div>
 
-                <div class="maintenance-form__group">
-                    <label for="sancionResolucion">N.° de resolución</label>
-                    <input type="text" id="sancionResolucion" name="sanc_resolucion" maxlength="100" placeholder="Ej: Resolución N.° 012-2026-TH-CPL" autocomplete="off">
-                    <small class="maintenance-form__error" id="errorSancionResolucion" aria-live="polite"></small>
-                </div>
+                    <div class="maintenance-form__group">
+                        <label for="sancionResolucion">N.° de resolución</label>
+                        <input type="text" id="sancionResolucion" name="sanc_resolucion" maxlength="100" placeholder="Ej: Resolución N.° 012-2026-TH-CPL" autocomplete="off">
+                        <small class="maintenance-form__error" id="errorSancionResolucion" aria-live="polite"></small>
+                    </div>
 
-                <div class="maintenance-form__group">
-                    <label for="sancionMotivo">Motivo (falta cometida) <span class="maintenance-form__required">*</span></label>
-                    <textarea id="sancionMotivo" name="sanc_motivo" rows="3" maxlength="2000" placeholder="Describe la falta que origina la sanción" required></textarea>
-                    <small class="maintenance-form__error" id="errorSancionMotivo" aria-live="polite"></small>
+                    <div class="maintenance-form__group maintenance-form__group--full" id="grupoSancionFechaFin" hidden>
+                        <label for="sancionFechaFin">Fecha de fin de la suspensión (Art. 88-b: 6 meses a 2 años, 4 en reincidencia) <span class="maintenance-form__required">*</span></label>
+                        <input type="date" id="sancionFechaFin" name="sanc_fecha_fin">
+                        <small class="maintenance-form__error" id="errorSancionFechaFin" aria-live="polite"></small>
+                    </div>
+
+                    <div class="maintenance-form__group maintenance-form__group--full">
+                        <label for="sancionMotivo">Motivo (falta cometida) <span class="maintenance-form__required">*</span></label>
+                        <textarea id="sancionMotivo" name="sanc_motivo" rows="3" maxlength="2000" placeholder="Describe la falta que origina la sanción" required></textarea>
+                        <small class="maintenance-form__error" id="errorSancionMotivo" aria-live="polite"></small>
+                    </div>
+
                 </div>
 
             </div>
