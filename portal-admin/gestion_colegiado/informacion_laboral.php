@@ -585,6 +585,15 @@ if (!function_exists('e')) {
 
                                 </div>
 
+                            </div>
+
+                            <!-- Ubicación del centro laboral: cascada
+                                 Departamento -> Provincia -> Distrito.
+                                 Provincia y Distrito se habilitan recién
+                                 al elegir el nivel anterior (ver
+                                 informacion_laboral.js). -->
+                            <div class="maintenance-form__grid maintenance-form__grid--3">
+
                                 <div class="maintenance-form__group">
 
                                     <label for="informacionLaboralDepartamento">
@@ -606,6 +615,52 @@ if (!function_exists('e')) {
 
                                 </div>
 
+                                <div class="maintenance-form__group">
+
+                                    <label for="informacionLaboralProvincia">
+                                        Provincia
+                                    </label>
+
+                                    <select
+                                        id="informacionLaboralProvincia"
+                                        data-cs-select
+                                        disabled>
+                                        <option value="">
+                                            Selecciona una provincia
+                                        </option>
+                                    </select>
+
+                                </div>
+
+                                <div class="maintenance-form__group">
+
+                                    <label for="informacionLaboralDistrito">
+                                        Distrito
+                                    </label>
+
+                                    <select
+                                        id="informacionLaboralDistrito"
+                                        data-cs-select
+                                        disabled>
+                                        <option value="">
+                                            Selecciona un distrito
+                                        </option>
+                                    </select>
+
+                                    <small
+                                        class="maintenance-form__error"
+                                        id="errorInformacionLaboralUbigeo"
+                                        aria-live="polite"></small>
+
+                                </div>
+
+                            </div>
+
+                            <div class="maintenance-form__group">
+                                <div class="maintenance-form__checkbox">
+                                    <input type="checkbox" id="informacionLaboralActual">
+                                    <label for="informacionLaboralActual">Es el centro laboral actual del colegiado</label>
+                                </div>
                             </div>
 
                         </div>
