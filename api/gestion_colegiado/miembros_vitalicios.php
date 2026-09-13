@@ -116,7 +116,23 @@ try {
         case 'listar':
             $catVitalicioId = idCategoriaVitalicio($pdo);
 
-            $sql = "
+            // Esta pantalla es para revisar/aprobar la condición de Miembro
+            // Vitalicio (Art. 17: 70 años cumplidos) -- no es un listado
+            // general de colegiados. Antes traía a los 297 sin filtrar (el
+            // profe pidió corregirlo): solo deben aparecer los que YA son
+            // Vitalicio (para consultar su ficha) o los que YA cumplen el
+            // requisito de edad pero todavía no tienen la categoría (para
+            // poder revisar su solicitud). Un colegiado de 50-60 años, sin
+            // decir, no pertenece a esta lista todavía.
+            $condicionesElegibilidad = ['TIMESTAMPDIFF(YEAR, p.per_fecha_nacimiento, CURDATE()) >= 70'];
+            $paramsListar = [];
+
+            if ($catVitalicioId !== null) {
+                $condicionesElegibilidad[] = 'col.cat_id = ?';
+                $paramsListar[] = $catVitalicioId;
+            }
+
+            $sql = '
                 SELECT
                     col.col_id,
                     col.per_id,
@@ -147,13 +163,16 @@ try {
                     SELECT d.per_id, SUM(d.deu_saldo) AS saldo
                     FROM deuda d
                     INNER JOIN concepto_cobro cc ON cc.conc_id = d.conc_id
-                    WHERE cc.conc_codigo = 'COL-CUO-ORDI'
+                    WHERE cc.conc_codigo = \'COL-CUO-ORDI\'
                     GROUP BY d.per_id
                 ) deuda_cuota ON deuda_cuota.per_id = p.per_id
+                WHERE (' . implode(' OR ', $condicionesElegibilidad) . ')
                 ORDER BY p.per_ape_paterno ASC, p.per_ape_materno ASC, p.per_nombres ASC
-            ";
+            ';
 
-            $filas = $pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+            $stmtListar = $pdo->prepare($sql);
+            $stmtListar->execute($paramsListar);
+            $filas = $stmtListar->fetchAll(PDO::FETCH_ASSOC);
 
             $colegiados = [];
 
@@ -500,6 +519,12 @@ try {
             $busqueda = trim((string) ($_GET['q'] ?? ''));
             $estadoFiltro = trim((string) ($_GET['estado'] ?? ''));
 
+            // Misma regla de elegibilidad que la acción "listar": la
+            // exportación tiene que reflejar exactamente lo que se ve en
+            // pantalla, no los 297 colegiados sin filtrar.
+            $catVitalicioIdExport = idCategoriaVitalicio($pdo);
+            $condicionesElegibilidadExport = ['TIMESTAMPDIFF(YEAR, p.per_fecha_nacimiento, CURDATE()) >= 70'];
+
             $where = ['1=1'];
             $params = [];
 
@@ -511,6 +536,16 @@ try {
             if ($estadoFiltro !== '') {
                 $where[] = 'col.cat_id = ?';
                 $params[] = (int) $estadoFiltro;
+            }
+
+            if ($catVitalicioIdExport !== null) {
+                $condicionesElegibilidadExport[] = 'col.cat_id = ?';
+            }
+
+            $where[] = '(' . implode(' OR ', $condicionesElegibilidadExport) . ')';
+
+            if ($catVitalicioIdExport !== null) {
+                $params[] = $catVitalicioIdExport;
             }
 
             $sql = '

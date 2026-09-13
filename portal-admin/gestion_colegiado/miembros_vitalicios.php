@@ -105,9 +105,9 @@ if (!function_exists('e')) {
                 <div class="maintenance-header__content">
                     <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Miembros vitalicios</h1>
                     <p>
-                        Colegiados y su estado (Ordinario, Transitorio, Honorario o Vitalicio).
-                        La condición de <strong>Vitalicio</strong> exige 70 años cumplidos y estar
-                        al día en las cotizaciones (Art. 17° del Estatuto).
+                        Colegiados que ya son <strong>Vitalicio</strong> o que ya cumplen los 70 años
+                        exigidos por el Art. 17° del Estatuto para solicitarlo (además de estar al
+                        día en las cotizaciones). Los demás colegiados no aparecen aquí todavía.
                     </p>
                 </div>
             </div>
