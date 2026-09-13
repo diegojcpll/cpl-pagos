@@ -173,6 +173,157 @@ function getActionsForKey(string $key): array
                 ['key' => 'edit', 'label' => 'Editar'],
                 ['key' => 'delete', 'label' => 'Eliminar'],
             ];
+        case 'datos_generales_colegio':
+            // Cascarón: aún sin campos definitivos (ver admin_menu.php).
+            return [
+                ['key' => 'view', 'label' => 'Ver'],
+            ];
+
+        /*
+        |------------------------------------------------------------
+        | Colegiado (ver admin_menu.php -> área 'colegiatura', módulo
+        | con key 'colegiado')
+        |------------------------------------------------------------
+        */
+
+        case 'aseguradora':
+        case 'redes_sociales':
+        case 'grados_academicos':
+        case 'vinculo_familiar':
+        case 'situaciones_laborales':
+        case 'ubigeo':
+        case 'cdl_redes_sociales':
+        case 'formaciones_profesionales':
+        case 'centros_estudio':
+        case 'familiar':
+        case 'centro_laboral':
+        case 'informacion_laboral':
+            return [
+                ['key' => 'view', 'label' => 'Ver'],
+                ['key' => 'create', 'label' => 'Crear'],
+                ['key' => 'edit', 'label' => 'Editar'],
+                ['key' => 'delete', 'label' => 'Eliminar'],
+            ];
+        case 'estado_civil':
+            // Cascarón: aún sin campos definitivos.
+            return [
+                ['key' => 'view', 'label' => 'Ver'],
+            ];
+        case 'datos_generales':
+            // Un único registro global del colegio: no se crea ni se
+            // elimina, solo se consulta y se edita.
+            return [
+                ['key' => 'view', 'label' => 'Ver'],
+                ['key' => 'edit', 'label' => 'Editar'],
+            ];
+        case 'sanciones':
+            return [
+                ['key' => 'view', 'label' => 'Ver'],
+                ['key' => 'create', 'label' => 'Crear'],
+                ['key' => 'change_status', 'label' => 'Cambiar estado'],
+                ['key' => 'delete', 'label' => 'Eliminar'],
+            ];
+        case 'miembros_vitalicios':
+            // Se deriva de los colegiados existentes (edad + estado):
+            // no se crea ni se elimina un "miembro vitalicio" aparte.
+            return [
+                ['key' => 'view', 'label' => 'Ver'],
+                ['key' => 'edit', 'label' => 'Editar'],
+            ];
+
+        /*
+        |------------------------------------------------------------
+        | Colegiatura
+        |------------------------------------------------------------
+        */
+
+        case 'requisitos':
+        case 'categorias':
+        case 'estados_habilitacion':
+        case 'nacionalidades':
+            return [
+                ['key' => 'view', 'label' => 'Ver'],
+                ['key' => 'create', 'label' => 'Crear'],
+                ['key' => 'edit', 'label' => 'Editar'],
+                ['key' => 'delete', 'label' => 'Eliminar'],
+            ];
+        case 'config_constancias':
+        case 'establecer_requisitos':
+            return [
+                ['key' => 'view', 'label' => 'Ver'],
+                ['key' => 'edit', 'label' => 'Editar'],
+            ];
+        case 'ver_requisitos':
+        case 'expediente':
+            // Pantallas de solo lectura: su propia API no expone
+            // ninguna acción de escritura.
+            return [
+                ['key' => 'view', 'label' => 'Ver'],
+            ];
+        case 'incorporar_colegiados':
+        case 'generar_constancias':
+            return [
+                ['key' => 'view', 'label' => 'Ver'],
+                ['key' => 'create', 'label' => 'Crear'],
+            ];
+
+        /*
+        |------------------------------------------------------------
+        | Eventos
+        |------------------------------------------------------------
+        */
+
+        case 'tipo_evento':
+        case 'inscripcion':
+        case 'convocatoria_asamblea':
+            return [
+                ['key' => 'view', 'label' => 'Ver'],
+                ['key' => 'create', 'label' => 'Crear'],
+                ['key' => 'edit', 'label' => 'Editar'],
+                ['key' => 'delete', 'label' => 'Eliminar'],
+            ];
+        case 'curso_evento':
+            return [
+                ['key' => 'view', 'label' => 'Ver'],
+                ['key' => 'create', 'label' => 'Crear'],
+                ['key' => 'edit', 'label' => 'Editar'],
+                ['key' => 'delete', 'label' => 'Eliminar'],
+                ['key' => 'change_status', 'label' => 'Cambiar estado'],
+            ];
+        case 'asistencias_asamblea':
+            return [
+                ['key' => 'view', 'label' => 'Ver'],
+                ['key' => 'edit', 'label' => 'Editar'],
+            ];
+
+        /*
+        |------------------------------------------------------------
+        | Pagos -- solo los catálogos de "Administrar" que ya
+        | funcionan de verdad (verificado en vivo). "Gestionar pagos
+        | del colegiado" queda solo con "Ver": es la pantalla real de
+        | pagos y no se auditó su alcance completo en esta sesión.
+        |------------------------------------------------------------
+        */
+
+        case 'persona':
+        case 'concepto_cobro':
+        case 'forma_pago':
+        case 'trabajador':
+        case 'regiones':
+        case 'tipo_comprobante_pago':
+        case 'tipo_documento_identidad':
+        case 'cliente':
+            return [
+                ['key' => 'view', 'label' => 'Ver'],
+                ['key' => 'create', 'label' => 'Crear'],
+                ['key' => 'edit', 'label' => 'Editar'],
+                ['key' => 'delete', 'label' => 'Eliminar'],
+            ];
+        case 'colegiado_pago':
+            return [
+                ['key' => 'view', 'label' => 'Ver'],
+            ];
+
         default:
             return [];
     }
@@ -194,7 +345,26 @@ try {
             'subs' => []
         ];
 
-        if (isset($item['children']) && is_array($item['children'])) {
+        // Desde la reorganización del sidebar (ver admin_menu.php), cada
+        // módulo de nivel superior anida sus páginas en 'groups' (cada
+        // grupo con su propio 'label' de subsección e 'items'), ya no en
+        // un 'children' plano. Por eso esta pantalla se quedó sin ningún
+        // permiso que marcar: 'children' nunca existía y $module['subs']
+        // quedaba vacío para los 5 módulos, sin importar cuántas páginas
+        // tuvieran debajo.
+        if (isset($item['groups']) && is_array($item['groups'])) {
+            foreach ($item['groups'] as $group) {
+                foreach (($group['items'] ?? []) as $child) {
+                    $module['subs'][] = [
+                        'key' => $child['key'],
+                        'label' => $child['label'],
+                        'actions' => getActionsForKey($child['key']),
+                    ];
+                }
+            }
+        } elseif (isset($item['children']) && is_array($item['children'])) {
+            // Compatibilidad por si algún módulo vuelve a usar el
+            // formato plano anterior.
             foreach ($item['children'] as $child) {
                 $module['subs'][] = [
                     'key' => $child['key'],
