@@ -39,8 +39,35 @@
             trigger.setAttribute('aria-expanded', 'false');
         }
 
+        // Decide si el menú se abre hacia abajo (por defecto) o hacia
+        // arriba: si no entra completo debajo del trigger pero sí hay
+        // más espacio arriba, se voltea. Antes siempre abría hacia
+        // abajo sin importar la posición, así que un <select> cerca
+        // del final del formulario/modal empujaba scroll extra solo
+        // para poder ver sus propias opciones.
+        function posicionar() {
+            const rectTrigger = trigger.getBoundingClientRect();
+            const espacioAbajo = window.innerHeight - rectTrigger.bottom;
+            const espacioArriba = rectTrigger.top;
+
+            // El menú está en display:none mientras está cerrado, así
+            // que no se puede medir su alto real todavía (scrollHeight
+            // da 0). Se usa 260px -- su max-height en CSS, o sea lo más
+            // que puede llegar a ocupar -- como referencia: es una
+            // estimación a favor de la seguridad, nunca deja un menú
+            // recortado por quedarse abajo por error.
+            const ALTO_MAXIMO_MENU = 260;
+            const entraAbajo = espacioAbajo >= ALTO_MAXIMO_MENU;
+
+            wrapper.classList.toggle(
+                'cs-select--up',
+                !entraAbajo && espacioArriba > espacioAbajo
+            );
+        }
+
         function abrir() {
             if (wrapper.classList.contains('is-disabled')) return;
+            posicionar();
             wrapper.classList.add('is-open');
             trigger.setAttribute('aria-expanded', 'true');
         }

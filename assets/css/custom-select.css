@@ -121,6 +121,15 @@
     display: block;
 }
 
+/* Volteo hacia arriba: cuando custom-select.js calcula que el menú no
+   entra debajo del trigger (por ejemplo, un <select> cerca del final
+   del formulario) pero sí hay más espacio arriba, se abre hacia arriba
+   en vez de forzar scroll de la página o del modal para verlo completo. */
+.cs-select--up .cs-select__menu {
+    top: auto;
+    bottom: calc(100% + 6px);
+}
+
 .cs-select__option {
     display: block;
     width: 100%;
