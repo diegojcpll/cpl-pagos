@@ -174,13 +174,13 @@ $cssSectionMap = [
     '/assets/css/gestion_colegiado/mantenimientos.css',
 
     'concepto_cobro' =>
-    '/assets/css/gestion_colegiado/mantenimientos.css',
+    ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/conceptos_cobro.css'],
 
     'forma_pago' =>
-    '/assets/css/gestion_colegiado/mantenimientos.css',
+    ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/formas_pago.css'],
 
     'tipo_comprobante_pago' =>
-    '/assets/css/gestion_colegiado/mantenimientos.css',
+    ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/tipos_comprobante.css'],
 
     'tipo_documento_identidad' =>
     '/assets/css/gestion_colegiado/mantenimientos.css',

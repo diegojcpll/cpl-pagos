@@ -308,17 +308,35 @@ function getActionsForKey(string $key): array
         */
 
         case 'persona':
-        case 'concepto_cobro':
-        case 'forma_pago':
-        case 'trabajador':
         case 'regiones':
-        case 'tipo_comprobante_pago':
         case 'tipo_documento_identidad':
         case 'cliente':
             return [
                 ['key' => 'view', 'label' => 'Ver'],
                 ['key' => 'create', 'label' => 'Crear'],
                 ['key' => 'edit', 'label' => 'Editar'],
+                ['key' => 'delete', 'label' => 'Eliminar'],
+            ];
+
+        /*
+        |------------------------------------------------------------
+        | Catálogos de Pagos con capa de servicios propia (Controller
+        | -> Service -> Repository, ver app/Pagos/). A diferencia del
+        | grupo de arriba, sí exponen "activar/desactivar" además de
+        | crear/editar/eliminar -- trabajador ya lo tenía implementado
+        | en api/trabajador.php pero le faltaba este permiso graduable.
+        |------------------------------------------------------------
+        */
+
+        case 'concepto_cobro':
+        case 'forma_pago':
+        case 'tipo_comprobante_pago':
+        case 'trabajador':
+            return [
+                ['key' => 'view', 'label' => 'Ver'],
+                ['key' => 'create', 'label' => 'Crear'],
+                ['key' => 'edit', 'label' => 'Editar'],
+                ['key' => 'change_status', 'label' => 'Cambiar estado'],
                 ['key' => 'delete', 'label' => 'Eliminar'],
             ];
         case 'colegiado_pago':
