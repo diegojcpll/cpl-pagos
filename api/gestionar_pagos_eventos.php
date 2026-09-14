@@ -17,9 +17,11 @@ require_once __DIR__ . '/../core/db.php';
 require_once __DIR__ . '/../app/autoload.php';
 
 use App\Pagos\Repositories\CatalogoRepository;
+use App\Pagos\Repositories\DeudaRepository;
 use App\Pagos\Repositories\EventoPagoRepository;
 use App\Pagos\Repositories\PagoRepository;
 use App\Pagos\Services\GestionPagosEventosService;
+use App\Pagos\Services\RegistrarPagoService;
 use App\Shared\RegistroEnUsoException;
 use App\Shared\RegistroNoEncontradoException;
 use App\Shared\ValidationException;
@@ -39,6 +41,7 @@ $action = trim((string) ($_REQUEST['action'] ?? ''));
 
 $accionesPorPermiso = [
     'view' => ['listar_eventos', 'listar_por_evento', 'catalogos'],
+    'create' => ['generar_deuda'],
     'register_payment' => ['registrar_pago'],
 ];
 
@@ -75,10 +78,13 @@ function leerInputPagosEventos(): array
 
 try {
     $pdo = DB::connect();
+    $deudaRepo = new DeudaRepository($pdo);
+    $pagoRepo = new PagoRepository($pdo);
     $servicio = new GestionPagosEventosService(
         new EventoPagoRepository($pdo),
-        new PagoRepository($pdo),
-        new CatalogoRepository($pdo)
+        $deudaRepo,
+        new CatalogoRepository($pdo),
+        new RegistrarPagoService($deudaRepo, $pagoRepo)
     );
 
     switch ($action) {
@@ -103,10 +109,15 @@ try {
                 break;
             }
 
-            $datos = array_map(static fn ($dto) => $dto->toArray(), $servicio->listarInscripciones($ceId));
+            $inscripciones = array_map(static fn ($dto) => $dto->toArray(), $servicio->listarInscripciones($ceId));
+            $pagos = $servicio->listarPagos($ceId);
 
             echo json_encode(
-                ['ok' => true, 'msg' => 'Inscripciones obtenidas.', 'data' => $datos, 'total' => count($datos)],
+                [
+                    'ok' => true,
+                    'msg' => 'Inscripciones obtenidas.',
+                    'data' => ['inscripciones' => $inscripciones, 'pagos' => $pagos],
+                ],
                 JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
             );
             break;
@@ -118,21 +129,49 @@ try {
             );
             break;
 
+        case 'generar_deuda':
+            if (!requierePostPagosEventos()) {
+                break;
+            }
+
+            $input = leerInputPagosEventos();
+            $dto = $servicio->generarDeuda((int) ($input['ins_id'] ?? 0));
+
+            http_response_code(201);
+            echo json_encode(
+                ['ok' => true, 'msg' => 'Deuda generada correctamente.', 'data' => $dto->toArray()],
+                JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+            );
+            break;
+
         case 'registrar_pago':
             if (!requierePostPagosEventos()) {
                 break;
             }
 
             $input = leerInputPagosEventos();
-            $dto = $servicio->registrarPago(
-                (int) ($input['ins_id'] ?? 0),
+            $aplicacionesInput = is_array($input['aplicaciones'] ?? null) ? $input['aplicaciones'] : [];
+            $aplicaciones = array_map(
+                static fn ($a): array => [
+                    'deu_id' => (int) ($a['deu_id'] ?? 0),
+                    'monto' => (float) ($a['monto'] ?? 0),
+                ],
+                $aplicacionesInput
+            );
+
+            $dtos = $servicio->registrarPago(
+                $aplicaciones,
                 (string) ($input['fp_codigo'] ?? ''),
                 (int) ($input['tra_id'] ?? 0)
             );
 
             http_response_code(201);
             echo json_encode(
-                ['ok' => true, 'msg' => 'Pago registrado correctamente.', 'data' => $dto->toArray()],
+                [
+                    'ok' => true,
+                    'msg' => 'Pago registrado correctamente.',
+                    'data' => array_map(static fn ($dto) => $dto->toArray(), $dtos),
+                ],
                 JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
             );
             break;

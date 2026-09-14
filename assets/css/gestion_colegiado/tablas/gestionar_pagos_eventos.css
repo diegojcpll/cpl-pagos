@@ -37,41 +37,79 @@
     text-align: center;
 }
 
-.maintenance-data-table--inscripciones-pago th:nth-child(1) {
-    width: 26%;
+/* La columna de selección (checkbox) es opcional -- solo se imprime si
+   el usuario tiene permiso "register_payment" (ver
+   gestionar_pagos_eventos.php). Igual que en colegiado_pago.css, estas
+   6 columnas fijas se cuentan desde el FINAL con nth-last-child para
+   no depender de si esa columna existe o no. */
+.maintenance-data-table--inscripciones-pago th:nth-last-child(6) {
+    width: 24%;
     text-align: center;
 }
 
-.maintenance-data-table--inscripciones-pago td:nth-child(1) {
-    width: 26%;
+.maintenance-data-table--inscripciones-pago td:nth-last-child(6) {
+    width: 24%;
 }
 
-.maintenance-data-table--inscripciones-pago th:nth-child(2),
-.maintenance-data-table--inscripciones-pago td:nth-child(2) {
+.maintenance-data-table--inscripciones-pago th:nth-last-child(5),
+.maintenance-data-table--inscripciones-pago td:nth-last-child(5) {
+    width: 14%;
+    text-align: center;
+}
+
+.maintenance-data-table--inscripciones-pago th:nth-last-child(4),
+.maintenance-data-table--inscripciones-pago td:nth-last-child(4) {
+    width: 14%;
+    text-align: center;
+}
+
+.maintenance-data-table--inscripciones-pago th:nth-last-child(3),
+.maintenance-data-table--inscripciones-pago td:nth-last-child(3) {
+    width: 14%;
+    text-align: center;
+}
+
+.maintenance-data-table--inscripciones-pago th:nth-last-child(2),
+.maintenance-data-table--inscripciones-pago td:nth-last-child(2) {
     width: 16%;
     text-align: center;
 }
 
-.maintenance-data-table--inscripciones-pago th:nth-child(3),
-.maintenance-data-table--inscripciones-pago td:nth-child(3) {
-    width: 14%;
+.maintenance-data-table--inscripciones-pago th:nth-last-child(1),
+.maintenance-data-table--inscripciones-pago td:nth-last-child(1) {
+    width: 18%;
     text-align: center;
 }
 
-.maintenance-data-table--inscripciones-pago th:nth-child(4),
-.maintenance-data-table--inscripciones-pago td:nth-child(4) {
-    width: 14%;
+.maintenance-data-table--pagos-evento th:nth-child(1),
+.maintenance-data-table--pagos-evento td:nth-child(1) {
+    width: 18%;
     text-align: center;
 }
 
-.maintenance-data-table--inscripciones-pago th:nth-child(5),
-.maintenance-data-table--inscripciones-pago td:nth-child(5) {
+.maintenance-data-table--pagos-evento th:nth-child(2) {
+    width: 32%;
+    text-align: center;
+}
+
+.maintenance-data-table--pagos-evento td:nth-child(2) {
+    width: 32%;
+}
+
+.maintenance-data-table--pagos-evento th:nth-child(3),
+.maintenance-data-table--pagos-evento td:nth-child(3) {
     width: 16%;
     text-align: center;
 }
 
-.maintenance-data-table--inscripciones-pago th:nth-child(6),
-.maintenance-data-table--inscripciones-pago td:nth-child(6) {
-    width: 14%;
+.maintenance-data-table--pagos-evento th:nth-child(4),
+.maintenance-data-table--pagos-evento td:nth-child(4) {
+    width: 18%;
+    text-align: center;
+}
+
+.maintenance-data-table--pagos-evento th:nth-child(5),
+.maintenance-data-table--pagos-evento td:nth-child(5) {
+    width: 16%;
     text-align: center;
 }

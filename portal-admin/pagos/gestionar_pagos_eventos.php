@@ -14,6 +14,7 @@ $pageTitle = 'Gestionar pagos de eventos';
 $currentSection = 'pagos';
 $currentSubsection = 'gestionar_pagos_eventos';
 
+$canGenerarDeuda = hasPermission('gestionar_pagos_eventos', 'create');
 $canRegistrarPago = hasPermission('gestionar_pagos_eventos', 'register_payment');
 
 $adminHead = __DIR__ . '/../partials/admin_head.php';
@@ -126,25 +127,70 @@ if (!function_exists('e')) {
                             <h2><i class="fa-solid fa-users" aria-hidden="true"></i> Inscripciones</h2>
                             <p id="totalInscripciones">Consultando inscripciones...</p>
                         </div>
+
+                        <?php if ($canRegistrarPago): ?>
+                        <div class="maintenance-list-controls">
+                            <button type="button" class="maintenance-primary-button" id="btnRegistrarPagoSeleccionEvento" disabled>
+                                <i class="fa-solid fa-hand-holding-dollar" aria-hidden="true"></i>
+                                <span>Registrar pago (<span id="contadorSeleccionPagoEvento">0</span>)</span>
+                            </button>
+                        </div>
+                        <?php endif; ?>
                     </header>
 
                     <div class="maintenance-table-wrapper">
                         <table class="maintenance-data-table maintenance-data-table--inscripciones-pago">
                             <thead>
                                 <tr>
+                                    <?php if ($canRegistrarPago): ?>
+                                    <th scope="col" class="column-select">
+                                        <input type="checkbox" id="checkTodasInscripciones" aria-label="Seleccionar todas las deudas pendientes">
+                                    </th>
+                                    <?php endif; ?>
                                     <th scope="col">Persona</th>
                                     <th scope="col">Fecha de inscripción</th>
                                     <th scope="col">Costo</th>
+                                    <th scope="col">Saldo</th>
                                     <th scope="col">Estado</th>
-                                    <th scope="col">Forma de pago</th>
                                     <th scope="col" class="column-actions">Acciones</th>
                                 </tr>
                             </thead>
                             <tbody id="tablaInscripcionesBody">
                                 <tr>
-                                    <td colspan="6" class="maintenance-table-empty">
+                                    <td colspan="<?= $canRegistrarPago ? 7 : 6; ?>" class="maintenance-table-empty">
                                         <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
                                         <span>Cargando inscripciones...</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="maintenance-list-card">
+                    <header class="maintenance-list-card__header">
+                        <div>
+                            <h2><i class="fa-solid fa-receipt" aria-hidden="true"></i> Pagos registrados</h2>
+                            <p id="totalPagosEvento">Consultando pagos...</p>
+                        </div>
+                    </header>
+
+                    <div class="maintenance-table-wrapper">
+                        <table class="maintenance-data-table maintenance-data-table--pagos-evento">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Fecha</th>
+                                    <th scope="col">Persona</th>
+                                    <th scope="col">Monto</th>
+                                    <th scope="col">Forma de pago</th>
+                                    <th scope="col">Registrado por</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaPagosEventoBody">
+                                <tr>
+                                    <td colspan="5" class="maintenance-table-empty">
+                                        <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+                                        <span>Cargando pagos...</span>
                                     </td>
                                 </tr>
                             </tbody>
@@ -172,12 +218,16 @@ if (!function_exists('e')) {
         </header>
 
         <form id="formPagoInscripcion" class="maintenance-form" novalidate>
-            <input type="hidden" id="pagoInscripcionInsId" value="">
-
             <div class="maintenance-modal__body">
                 <div id="mensajeFormularioPagoInscripcion" class="maintenance-form-message" role="alert" aria-live="assertive" hidden></div>
 
-                <p class="maintenance-form__help" id="pagoInscripcionInfo"></p>
+                <div class="maintenance-form__group">
+                    <label>Inscripciones a cubrir</label>
+                    <div id="listaAplicacionesPagoEvento" class="maintenance-payment-list"></div>
+                    <small class="maintenance-form__error" id="errorPagoInscripcionAplicaciones" aria-live="polite"></small>
+                </div>
+
+                <p class="maintenance-form__help" id="pagoInscripcionTotalInfo"></p>
 
                 <div class="maintenance-form__group">
                     <label for="pagoInscripcionFormaPago">Forma de pago <span class="maintenance-form__required">*</span></label>
@@ -208,6 +258,7 @@ if (!function_exists('e')) {
 
 <script>
     window.basePath = <?= json_encode($basePath, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
+    window.puedeGenerarDeudaEvento = <?= $canGenerarDeuda ? 'true' : 'false'; ?>;
     window.puedeRegistrarPagoEvento = <?= $canRegistrarPago ? 'true' : 'false'; ?>;
 </script>
 

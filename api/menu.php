@@ -359,11 +359,15 @@ function getActionsForKey(string $key): array
 
         case 'gestionar_pagos_eventos':
             // Antes estaba deshabilitado en el menú (sin pantalla real
-            // detrás). Ahora permite ver las inscripciones de un evento y
-            // registrar el pago de cada una -- no admite crear ni eliminar
-            // nada (la inscripción y su costo ya existen desde Eventos).
+            // detrás). El costo de la inscripción ya existe desde
+            // Eventos (INSCRIPCION.ins_costo), pero recién se vuelve
+            // cobrable cuando se genera su DEUDA (unificado con
+            // Gestionar pagos del colegiado, ver
+            // App\Pagos\Services\GestionPagosEventosService) -- por eso
+            // sí necesita un permiso de "crear", igual que colegiado_pago.
             return [
                 ['key' => 'view', 'label' => 'Ver'],
+                ['key' => 'create', 'label' => 'Generar deuda'],
                 ['key' => 'register_payment', 'label' => 'Registrar pago'],
             ];
 

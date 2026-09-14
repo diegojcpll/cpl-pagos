@@ -49,6 +49,19 @@ final class CatalogoRepository extends Repository
         );
     }
 
+    /**
+     * Resuelve el conc_id de un concepto de cobro por su código fijo
+     * (ej. 'ING-CUR-EVEN', el concepto contra el que se generan las
+     * deudas de inscripción a cursos/eventos -- ver
+     * GestionPagosEventosService::asegurarDeudaDeInscripcion()).
+     */
+    public function idConceptoPorCodigo(string $codigo): ?int
+    {
+        $fila = $this->consultarUna('SELECT conc_id FROM CONCEPTO_COBRO WHERE conc_codigo = ? LIMIT 1', [$codigo]);
+
+        return $fila !== null ? (int) $fila['conc_id'] : null;
+    }
+
     /** @return array<int,array{fp_codigo:string,fp_nombre:string}> */
     public function formasPagoActivas(): array
     {

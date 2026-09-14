@@ -9,9 +9,12 @@ use App\Shared\Repository;
 final class PagoRepository extends Repository
 {
     /**
-     * Un pago cubre exactamente una deuda en esta primera versión (ver
-     * GestionPagosColegiadoService::registrarPago) -- por eso el JOIN a
-     * DETALLE_PAGO/DEUDA/CONCEPTO_COBRO no necesita GROUP_CONCAT.
+     * Un pago puede cubrir varias deudas a la vez (1 PAGO -> N
+     * DETALLE_PAGO, ver RegistrarPagoService) -- por eso esto devuelve
+     * una fila POR CADA deuda que cubrió, no una por pago: se expone
+     * dp_monto_pagado (lo aplicado a esa deuda puntual), no
+     * pago_total_pagado (el total del pago completo, que sería el
+     * mismo número repetido en cada fila si el pago cubrió más de una).
      *
      * @return array<int,array<string,mixed>>
      */
@@ -21,7 +24,7 @@ final class PagoRepository extends Repository
             SELECT
                 pg.pago_id, pg.per_id, pg.pago_fecha, pg.pago_total_pagado, pg.fp_codigo, pg.tra_id,
                 fp.fp_nombre, tr.tra_apellidos_nombres,
-                cc.conc_nombre AS deuda_cubierta
+                dp.dp_monto_pagado, cc.conc_nombre AS deuda_cubierta
             FROM PAGO pg
             LEFT JOIN FORMA_DE_PAGO fp ON fp.fp_codigo = pg.fp_codigo
             LEFT JOIN TRABAJADOR tr ON tr.tra_id = pg.tra_id

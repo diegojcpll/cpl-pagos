@@ -4,32 +4,41 @@ declare(strict_types=1);
 
 namespace App\Pagos\Services;
 
+use App\Pagos\Dto\DeudaDto;
 use App\Pagos\Dto\InscripcionPagoDto;
 use App\Pagos\Repositories\CatalogoRepository;
+use App\Pagos\Repositories\DeudaRepository;
 use App\Pagos\Repositories\EventoPagoRepository;
-use App\Pagos\Repositories\PagoRepository;
-use App\Pagos\Validators\PagoInscripcionValidator;
 use App\Shared\RegistroEnUsoException;
 use App\Shared\RegistroNoEncontradoException;
 use App\Shared\ValidationException;
 use RuntimeException;
-use Throwable;
 
 /**
  * Orquesta "Gestionar pagos de eventos": por curso/evento
- * (maestro/detalle) se ven sus inscripciones y se registra el pago de
- * cada una. A diferencia de Gestionar pagos del colegiado, aquí no se
- * "crea una deuda" -- el monto ya viene fijado en
- * INSCRIPCION.ins_costo desde que la persona se inscribió; solo hace
- * falta registrar el PAGO y enlazarlo (ver
- * extra_sql/adicional14_pago_inscripcion.sql).
+ * (maestro/detalle) se ven sus inscripciones y se cobra el costo de
+ * cada una -- que ya viene fijado en INSCRIPCION.ins_costo desde que la
+ * persona se inscribió.
+ *
+ * Igual que Gestionar pagos del colegiado, el costo se cobra como una
+ * DEUDA (contra el concepto ING-CUR-EVEN, enlazada por DEUDA.ins_id --
+ * ver extra_sql/adicional15_deuda_inscripcion.sql), no con un mecanismo
+ * aparte: así un mismo pago puede cubrir a la vez una cuota de
+ * colegiatura y una inscripción a un evento, tal como demuestra la
+ * siembra de datos real. La orquestación de "PAGO + N x DETALLE_PAGO"
+ * vive en RegistrarPagoService, compartida con
+ * GestionPagosColegiadoService.
  */
 final class GestionPagosEventosService
 {
+    /** Código fijo de CONCEPTO_COBRO contra el que se generan estas deudas. */
+    private const CODIGO_CONCEPTO_EVENTOS = 'ING-CUR-EVEN';
+
     public function __construct(
         private readonly EventoPagoRepository $eventos,
-        private readonly PagoRepository $pagos,
+        private readonly DeudaRepository $deudas,
         private readonly CatalogoRepository $catalogos,
+        private readonly RegistrarPagoService $registrador,
     ) {
     }
 
@@ -61,6 +70,39 @@ final class GestionPagosEventosService
         );
     }
 
+    /**
+     * Pagos aplicados a las deudas de inscripción de este evento --
+     * proyección de solo lectura (igual que listarEventos()), no hace
+     * falta un DTO propio para esto.
+     *
+     * @return array<int,array<string,mixed>>
+     */
+    public function listarPagos(int $ceId): array
+    {
+        $filas = $this->eventos->listarPagosPorEvento($ceId);
+        $data = [];
+
+        foreach ($filas as $f) {
+            $razonSocial = trim((string) ($f['per_razon_social'] ?? ''));
+            $persona = $razonSocial !== ''
+                ? $razonSocial
+                : trim(trim(($f['per_ape_paterno'] ?? '') . ' ' . ($f['per_ape_materno'] ?? '')) . ', ' . ($f['per_nombres'] ?? ''), ', ');
+
+            $timestamp = !empty($f['pago_fecha']) ? strtotime((string) $f['pago_fecha']) : false;
+
+            $data[] = [
+                'pago_id' => (int) $f['pago_id'],
+                'fecha' => $timestamp !== false ? date('d/m/Y H:i', $timestamp) : '',
+                'persona' => $persona !== '' ? $persona : 'Persona sin nombre',
+                'monto' => (float) ($f['dp_monto_pagado'] ?? $f['pago_total_pagado'] ?? 0),
+                'forma_pago' => trim((string) ($f['fp_nombre'] ?? '')),
+                'trabajador' => trim((string) ($f['tra_apellidos_nombres'] ?? '')),
+            ];
+        }
+
+        return $data;
+    }
+
     /** @return array{formas_pago: array, trabajadores: array} */
     public function catalogosFormulario(): array
     {
@@ -82,14 +124,13 @@ final class GestionPagosEventosService
     }
 
     /**
-     * Registra el pago de una inscripción puntual. Transacción: INSERT
-     * PAGO -> UPDATE INSCRIPCION.pago_id. No admite pagos parciales
-     * (el costo de una inscripción es un monto fijo, a diferencia de
-     * una DEUDA con saldo variable) ni revertir un pago ya registrado
-     * (misma postura que Gestionar pagos del colegiado: un pago
-     * confirmado no se deshace desde la UI).
+     * Genera la DEUDA de una inscripción que todavía no la tiene: el
+     * monto ya viene fijado en INSCRIPCION.ins_costo, esto solo la
+     * "activa" como deuda cobrable (contra ING-CUR-EVEN), igual que
+     * cualquier otra deuda -- después se paga con registrarPago() como
+     * una más.
      */
-    public function registrarPago(int $insId, string $fpCodigo, int $traId): InscripcionPagoDto
+    public function generarDeuda(int $insId): DeudaDto
     {
         $inscripcion = $this->eventos->buscarInscripcion($insId);
 
@@ -97,41 +138,42 @@ final class GestionPagosEventosService
             throw new RegistroNoEncontradoException('La inscripción no fue encontrada.');
         }
 
-        if (!empty($inscripcion['pago_id'])) {
-            throw new RegistroEnUsoException('Esta inscripción ya tiene un pago registrado.', 1);
+        if (!empty($inscripcion['deu_id'])) {
+            throw new RegistroEnUsoException('Esta inscripción ya tiene una deuda generada.', 1);
         }
 
-        $errores = PagoInscripcionValidator::validar($insId, $fpCodigo);
+        $costo = (float) ($inscripcion['ins_costo'] ?? 0);
 
-        if ($errores !== []) {
-            throw new ValidationException($errores);
+        if ($costo <= 0) {
+            throw new ValidationException(['ins_costo' => 'La inscripción no tiene un costo válido para generar la deuda.']);
         }
 
-        $pdo = $this->eventos->conexion();
-        $pdo->beginTransaction();
+        $concId = $this->catalogos->idConceptoPorCodigo(self::CODIGO_CONCEPTO_EVENTOS);
 
-        try {
-            $perId = (int) $inscripcion['per_id'];
-            $monto = (float) $inscripcion['ins_costo'];
-
-            $pagoId = $this->pagos->crear($perId, $monto, $fpCodigo, $traId);
-            $this->eventos->marcarComoPagada($insId, $pagoId);
-
-            $pdo->commit();
-        } catch (Throwable $error) {
-            $pdo->rollBack();
-
-            throw new RuntimeException('No se pudo registrar el pago: ' . $error->getMessage(), previous: $error);
+        if ($concId === null) {
+            throw new RuntimeException(
+                'No se encontró el concepto de cobro "' . self::CODIGO_CONCEPTO_EVENTOS . '" (Curso - Evento).'
+            );
         }
 
-        $filas = $this->eventos->listarInscripcionesPorEvento((int) $inscripcion['ce_id']);
+        $descripcion = trim((string) ($inscripcion['ce_nombre'] ?? '')) ?: 'Inscripción a evento';
 
-        foreach ($filas as $fila) {
-            if ((int) $fila['ins_id'] === $insId) {
-                return InscripcionPagoDto::desdeFila($fila);
-            }
-        }
+        $id = $this->deudas->crear((int) $inscripcion['per_id'], $concId, $descripcion, $costo, null, $insId);
+        $fila = $this->deudas->buscarPorId($id);
 
-        throw new RuntimeException('El pago se registró pero no se pudo recuperar para la respuesta.');
+        return DeudaDto::desdeFila($fila ?? []);
+    }
+
+    /**
+     * Registra un pago que cubre una o varias deudas de inscripción a
+     * eventos en una sola transacción (misma orquestación que
+     * Gestionar pagos del colegiado, ver RegistrarPagoService).
+     *
+     * @param array<int,array{deu_id:int,monto:float}> $aplicaciones
+     * @return \App\Pagos\Dto\PagoDto[]
+     */
+    public function registrarPago(array $aplicaciones, string $fpCodigo, int $traId): array
+    {
+        return $this->registrador->registrar($aplicaciones, $fpCodigo, $traId);
     }
 }

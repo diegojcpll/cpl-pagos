@@ -23,6 +23,7 @@ use App\Pagos\Repositories\ColegiadoPagoRepository;
 use App\Pagos\Repositories\DeudaRepository;
 use App\Pagos\Repositories\PagoRepository;
 use App\Pagos\Services\GestionPagosColegiadoService;
+use App\Pagos\Services\RegistrarPagoService;
 use App\Shared\RegistroEnUsoException;
 use App\Shared\RegistroNoEncontradoException;
 use App\Shared\ValidationException;
@@ -80,11 +81,14 @@ function leerInputColegiadoPago(): array
 
 try {
     $pdo = DB::connect();
+    $deudaRepo = new DeudaRepository($pdo);
+    $pagoRepo = new PagoRepository($pdo);
     $servicio = new GestionPagosColegiadoService(
         new ColegiadoPagoRepository($pdo),
-        new DeudaRepository($pdo),
-        new PagoRepository($pdo),
-        new CatalogoRepository($pdo)
+        $deudaRepo,
+        $pagoRepo,
+        new CatalogoRepository($pdo),
+        new RegistrarPagoService($deudaRepo, $pagoRepo)
     );
 
     switch ($action) {
@@ -172,16 +176,28 @@ try {
             }
 
             $input = leerInputColegiadoPago();
-            $dto = $servicio->registrarPago(
-                (int) ($input['deu_id'] ?? 0),
-                (float) ($input['monto'] ?? 0),
+            $aplicacionesInput = is_array($input['aplicaciones'] ?? null) ? $input['aplicaciones'] : [];
+            $aplicaciones = array_map(
+                static fn ($a): array => [
+                    'deu_id' => (int) ($a['deu_id'] ?? 0),
+                    'monto' => (float) ($a['monto'] ?? 0),
+                ],
+                $aplicacionesInput
+            );
+
+            $dtos = $servicio->registrarPago(
+                $aplicaciones,
                 (string) ($input['fp_codigo'] ?? ''),
                 (int) ($input['tra_id'] ?? 0)
             );
 
             http_response_code(201);
             echo json_encode(
-                ['ok' => true, 'msg' => 'Pago registrado correctamente.', 'data' => $dto->toArray()],
+                [
+                    'ok' => true,
+                    'msg' => 'Pago registrado correctamente.',
+                    'data' => array_map(static fn ($dto) => $dto->toArray(), $dtos),
+                ],
                 JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
             );
             break;

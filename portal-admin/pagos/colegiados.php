@@ -164,12 +164,26 @@ if (!function_exists('e')) {
                             <h2><i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i> Deudas</h2>
                             <p id="totalDeudas">Consultando deudas...</p>
                         </div>
+
+                        <?php if ($canRegistrarPago): ?>
+                        <div class="maintenance-list-controls">
+                            <button type="button" class="maintenance-primary-button" id="btnRegistrarPagoSeleccion" disabled>
+                                <i class="fa-solid fa-hand-holding-dollar" aria-hidden="true"></i>
+                                <span>Registrar pago (<span id="contadorSeleccionPago">0</span>)</span>
+                            </button>
+                        </div>
+                        <?php endif; ?>
                     </header>
 
                     <div class="maintenance-table-wrapper">
                         <table class="maintenance-data-table maintenance-data-table--deudas">
                             <thead>
                                 <tr>
+                                    <?php if ($canRegistrarPago): ?>
+                                    <th scope="col" class="column-select">
+                                        <input type="checkbox" id="checkTodasDeudas" aria-label="Seleccionar todas las deudas pendientes">
+                                    </th>
+                                    <?php endif; ?>
                                     <th scope="col">Concepto</th>
                                     <th scope="col">Descripción</th>
                                     <th scope="col">Monto original</th>
@@ -181,7 +195,7 @@ if (!function_exists('e')) {
                             </thead>
                             <tbody id="tablaDeudasBody">
                                 <tr>
-                                    <td colspan="7" class="maintenance-table-empty">
+                                    <td colspan="<?= $canRegistrarPago ? 8 : 7; ?>" class="maintenance-table-empty">
                                         <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
                                         <span>Cargando deudas...</span>
                                     </td>
@@ -328,18 +342,16 @@ if (!function_exists('e')) {
         </header>
 
         <form id="formPago" class="maintenance-form" novalidate>
-            <input type="hidden" id="pagoDeuId" value="">
-
             <div class="maintenance-modal__body">
                 <div id="mensajeFormularioPago" class="maintenance-form-message" role="alert" aria-live="assertive" hidden></div>
 
-                <p class="maintenance-form__help" id="pagoSaldoInfo"></p>
-
                 <div class="maintenance-form__group">
-                    <label for="pagoMonto">Monto a pagar <span class="maintenance-form__required">*</span></label>
-                    <input type="number" id="pagoMonto" min="0.01" step="0.01" required>
-                    <small class="maintenance-form__error" id="errorPagoMonto" aria-live="polite"></small>
+                    <label>Deudas a cubrir</label>
+                    <div id="listaAplicacionesPago" class="maintenance-payment-list"></div>
+                    <small class="maintenance-form__error" id="errorPagoAplicaciones" aria-live="polite"></small>
                 </div>
+
+                <p class="maintenance-form__help" id="pagoTotalInfo"></p>
 
                 <div class="maintenance-form__group">
                     <label for="pagoFormaPago">Forma de pago <span class="maintenance-form__required">*</span></label>

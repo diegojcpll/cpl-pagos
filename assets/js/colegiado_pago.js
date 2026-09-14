@@ -20,6 +20,12 @@ let colegiadoActual = null;
 let deudasActuales = [];
 let combosCargados = false;
 
+// Selección de deudas a cubrir en un solo pago (checkboxes de la tabla
+// de deudas) y las aplicaciones (deu_id + monto editable) que arma el
+// modal "Registrar pago" a partir de esa selección.
+let deudasSeleccionadas = new Set();
+let aplicacionesPagoActuales = [];
+
 const vistaColegiados = document.getElementById('vistaColegiados');
 const vistaPagosColegiado = document.getElementById('vistaPagosColegiado');
 
@@ -35,6 +41,9 @@ const tituloColegiadoSeleccionado = document.getElementById('tituloColegiadoSele
 const subtituloColegiadoSeleccionado = document.getElementById('subtituloColegiadoSeleccionado');
 const tablaDeudasBody = document.getElementById('tablaDeudasBody');
 const totalDeudas = document.getElementById('totalDeudas');
+const checkTodasDeudas = document.getElementById('checkTodasDeudas');
+const btnRegistrarPagoSeleccion = document.getElementById('btnRegistrarPagoSeleccion');
+const contadorSeleccionPago = document.getElementById('contadorSeleccionPago');
 const tablaPagosBody = document.getElementById('tablaPagosBody');
 const totalPagos = document.getElementById('totalPagos');
 
@@ -57,9 +66,8 @@ const textoBtnConfirmarEliminarDeuda = document.getElementById('textoBtnConfirma
 
 const modalPago = document.getElementById('modalPago');
 const formPago = document.getElementById('formPago');
-const pagoDeuId = document.getElementById('pagoDeuId');
-const pagoSaldoInfo = document.getElementById('pagoSaldoInfo');
-const pagoMonto = document.getElementById('pagoMonto');
+const listaAplicacionesPago = document.getElementById('listaAplicacionesPago');
+const pagoTotalInfo = document.getElementById('pagoTotalInfo');
 const pagoFormaPago = document.getElementById('pagoFormaPago');
 const pagoTrabajador = document.getElementById('pagoTrabajador');
 const mensajeFormularioPago = document.getElementById('mensajeFormularioPago');
@@ -93,6 +101,9 @@ function configurarEventos() {
     document.getElementById('btnVolverColegiados')?.addEventListener('click', volverAColegiados);
     document.getElementById('btnNuevaDeuda')?.addEventListener('click', abrirModalNuevaDeuda);
 
+    checkTodasDeudas?.addEventListener('change', controlarCambioCheckTodasDeudas);
+    btnRegistrarPagoSeleccion?.addEventListener('click', () => abrirModalPago([...deudasSeleccionadas]));
+
     document.addEventListener('click', controlarClickPaginacionCol);
 
     document.getElementById('btnCerrarModalDeuda')?.addEventListener('click', cerrarModalDeuda);
@@ -123,11 +134,25 @@ function configurarEventos() {
         if (accionDeuda) {
             const deuId = Number(accionDeuda.dataset.deuId);
             if (accionDeuda.dataset.actionDeuda === 'pagar') {
-                abrirModalPago(deuId);
+                abrirModalPago([deuId]);
             } else if (accionDeuda.dataset.actionDeuda === 'eliminar') {
                 abrirModalEliminarDeuda(deuId);
             }
         }
+    });
+
+    document.addEventListener('change', (evento) => {
+        const check = evento.target.closest('[data-deuda-checkbox]');
+        if (!check) return;
+
+        const deuId = Number(check.dataset.deudaCheckbox);
+        if (check.checked) {
+            deudasSeleccionadas.add(deuId);
+        } else {
+            deudasSeleccionadas.delete(deuId);
+        }
+        actualizarBarraSeleccionPago();
+        sincronizarCheckTodasDeudas();
     });
 
     document.addEventListener('keydown', (evento) => {
@@ -341,8 +366,14 @@ function volverAColegiados() {
 |--------------------------------------------------------------------------
 */
 
+function colspanDeudas() {
+    return window.puedeRegistrarPago ? 8 : 7;
+}
+
 async function cargarDeudasYPagos(perId) {
-    if (tablaDeudasBody) tablaDeudasBody.innerHTML = '<tr><td colspan="7" class="maintenance-table-empty"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><span>Cargando deudas...</span></td></tr>';
+    deudasSeleccionadas.clear();
+
+    if (tablaDeudasBody) tablaDeudasBody.innerHTML = `<tr><td colspan="${colspanDeudas()}" class="maintenance-table-empty"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><span>Cargando deudas...</span></td></tr>`;
     if (tablaPagosBody) tablaPagosBody.innerHTML = '<tr><td colspan="5" class="maintenance-table-empty"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><span>Cargando pagos...</span></td></tr>';
 
     try {
@@ -358,7 +389,7 @@ async function cargarDeudasYPagos(perId) {
         renderizarPagos(pagos);
     } catch (error) {
         console.error('Error al cargar deudas y pagos:', error);
-        if (tablaDeudasBody) tablaDeudasBody.innerHTML = `<tr><td colspan="7" class="maintenance-table-empty"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>${escaparHtml(error.message)}</span></td></tr>`;
+        if (tablaDeudasBody) tablaDeudasBody.innerHTML = `<tr><td colspan="${colspanDeudas()}" class="maintenance-table-empty"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>${escaparHtml(error.message)}</span></td></tr>`;
     }
 }
 
@@ -370,7 +401,7 @@ function renderizarDeudas(deudas) {
     if (!tablaDeudasBody) return;
 
     if (deudas.length === 0) {
-        tablaDeudasBody.innerHTML = '<tr><td colspan="7" class="maintenance-table-empty"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><span>Este colegiado no tiene deudas registradas.</span></td></tr>';
+        tablaDeudasBody.innerHTML = `<tr><td colspan="${colspanDeudas()}" class="maintenance-table-empty"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><span>Este colegiado no tiene deudas registradas.</span></td></tr>`;
         return;
     }
 
@@ -385,8 +416,13 @@ function renderizarDeudas(deudas) {
             acciones.push(`<button type="button" class="row-actions-button row-actions-button--danger" data-action-deuda="eliminar" data-deu-id="${d.deu_id}" title="Eliminar deuda" aria-label="Eliminar deuda"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>`);
         }
 
+        const columnaSeleccion = window.puedeRegistrarPago
+            ? `<td class="column-select">${d.pendiente ? `<input type="checkbox" data-deuda-checkbox="${d.deu_id}" aria-label="Seleccionar deuda de ${escaparHtml(d.concepto || '')}" ${deudasSeleccionadas.has(Number(d.deu_id)) ? 'checked' : ''}>` : ''}</td>`
+            : '';
+
         return `
             <tr>
+                ${columnaSeleccion}
                 <td class="category-name">${escaparHtml(d.concepto || '-')}</td>
                 <td>${escaparHtml(d.deu_descripcion || '-')}</td>
                 <td>${formatearMonto(d.deu_monto_original)}</td>
@@ -397,6 +433,43 @@ function renderizarDeudas(deudas) {
             </tr>
         `;
     }).join('');
+
+    actualizarBarraSeleccionPago();
+    sincronizarCheckTodasDeudas();
+}
+
+/*
+|--------------------------------------------------------------------------
+| Selección de deudas (checkboxes) para pagar varias a la vez
+|--------------------------------------------------------------------------
+*/
+
+function controlarCambioCheckTodasDeudas() {
+    const idsPendientes = deudasActuales.filter((d) => d.pendiente).map((d) => Number(d.deu_id));
+
+    if (checkTodasDeudas?.checked) {
+        idsPendientes.forEach((id) => deudasSeleccionadas.add(id));
+    } else {
+        idsPendientes.forEach((id) => deudasSeleccionadas.delete(id));
+    }
+
+    renderizarDeudas(deudasActuales);
+}
+
+function sincronizarCheckTodasDeudas() {
+    if (!checkTodasDeudas) return;
+
+    const idsPendientes = deudasActuales.filter((d) => d.pendiente).map((d) => Number(d.deu_id));
+    const todasSeleccionadas = idsPendientes.length > 0 && idsPendientes.every((id) => deudasSeleccionadas.has(id));
+
+    checkTodasDeudas.checked = todasSeleccionadas;
+    checkTodasDeudas.indeterminate = !todasSeleccionadas && idsPendientes.some((id) => deudasSeleccionadas.has(id));
+    checkTodasDeudas.disabled = idsPendientes.length === 0;
+}
+
+function actualizarBarraSeleccionPago() {
+    if (contadorSeleccionPago) contadorSeleccionPago.textContent = String(deudasSeleccionadas.size);
+    if (btnRegistrarPagoSeleccion) btnRegistrarPagoSeleccion.disabled = deudasSeleccionadas.size === 0;
 }
 
 function renderizarPagos(pagos) {
@@ -621,9 +694,17 @@ async function confirmarEliminarDeuda() {
 |--------------------------------------------------------------------------
 */
 
-async function abrirModalPago(deuId) {
-    const deuda = deudasActuales.find((d) => Number(d.deu_id) === deuId);
-    if (!deuda || !modalPago) return;
+/**
+ * Abre el modal de pago con la lista de deudas a cubrir: deuIds puede
+ * ser una sola deuda (botón "pagar" de la fila) o varias (botón
+ * "Registrar pago (N)" armado desde los checkboxes seleccionados).
+ */
+async function abrirModalPago(deuIds) {
+    const idsValidos = [...new Set((deuIds || []).map(Number))].filter(
+        (id) => deudasActuales.some((d) => Number(d.deu_id) === id && d.pendiente)
+    );
+
+    if (idsValidos.length === 0 || !modalPago) return;
 
     focoAntesModal = document.activeElement;
     await asegurarCombosCargados();
@@ -631,19 +712,70 @@ async function abrirModalPago(deuId) {
     formPago.reset();
     limpiarErroresPago();
 
-    pagoDeuId.value = String(deuId);
-    pagoSaldoInfo.textContent = `Concepto: ${deuda.concepto} · Saldo pendiente: ${formatearMonto(deuda.deu_saldo)}`;
-    pagoMonto.max = String(deuda.deu_saldo);
-    pagoMonto.value = deuda.deu_saldo;
+    aplicacionesPagoActuales = idsValidos.map((id) => {
+        const deuda = deudasActuales.find((d) => Number(d.deu_id) === id);
+        return {
+            deu_id: id,
+            saldo: Number(deuda.deu_saldo),
+            concepto: deuda.concepto,
+            descripcion: deuda.deu_descripcion
+        };
+    });
+
+    renderizarListaAplicacionesPago();
 
     modalPago.hidden = false;
     document.body.classList.add('maintenance-modal-open');
-    window.setTimeout(() => pagoMonto?.focus(), 0);
+    window.setTimeout(() => listaAplicacionesPago?.querySelector('input')?.focus(), 0);
+}
+
+function renderizarListaAplicacionesPago() {
+    if (!listaAplicacionesPago) return;
+
+    if (aplicacionesPagoActuales.length === 0) {
+        listaAplicacionesPago.innerHTML = '<p class="maintenance-payment-list__empty">No hay deudas seleccionadas.</p>';
+        actualizarTotalPago();
+        return;
+    }
+
+    listaAplicacionesPago.innerHTML = aplicacionesPagoActuales.map((a) => `
+        <div class="maintenance-payment-list__item">
+            <div class="maintenance-payment-list__info">
+                <strong>${escaparHtml(a.concepto || '-')}</strong>
+                <span>${escaparHtml(a.descripcion || '-')} · Saldo: ${formatearMonto(a.saldo)}</span>
+            </div>
+            <div class="maintenance-payment-list__monto">
+                <input type="number" min="0.01" max="${a.saldo}" step="0.01" value="${a.saldo}" data-aplicacion-monto="${a.deu_id}" aria-label="Monto a pagar para ${escaparHtml(a.concepto || 'la deuda')}">
+            </div>
+        </div>
+    `).join('');
+
+    listaAplicacionesPago.querySelectorAll('[data-aplicacion-monto]').forEach((input) => {
+        input.addEventListener('input', actualizarTotalPago);
+    });
+
+    actualizarTotalPago();
+}
+
+function obtenerAplicacionesDesdeFormulario() {
+    if (!listaAplicacionesPago) return [];
+
+    return Array.from(listaAplicacionesPago.querySelectorAll('[data-aplicacion-monto]')).map((input) => ({
+        deu_id: Number(input.dataset.aplicacionMonto),
+        monto: Number(input.value || 0)
+    }));
+}
+
+function actualizarTotalPago() {
+    if (!pagoTotalInfo) return;
+    const total = obtenerAplicacionesDesdeFormulario().reduce((acumulado, a) => acumulado + a.monto, 0);
+    pagoTotalInfo.textContent = `Total a pagar: ${formatearMonto(total)}`;
 }
 
 function cerrarModalPago() {
     if (!modalPago) return;
     modalPago.hidden = true;
+    aplicacionesPagoActuales = [];
     document.body.classList.remove('maintenance-modal-open');
     if (focoAntesModal instanceof HTMLElement) focoAntesModal.focus();
 }
@@ -652,17 +784,21 @@ async function guardarPago(evento) {
     evento.preventDefault();
     limpiarErroresPago();
 
+    const aplicaciones = obtenerAplicacionesDesdeFormulario();
+
     const payload = {
-        deu_id: Number(pagoDeuId.value || 0),
-        monto: Number(pagoMonto.value || 0),
+        aplicaciones,
         fp_codigo: pagoFormaPago.value,
         tra_id: Number(pagoTrabajador.value || 0)
     };
 
     let valido = true;
 
-    if (payload.monto <= 0) {
-        mostrarErrorPago(pagoMonto, 'errorPagoMonto', 'Ingresa un monto mayor a cero.');
+    if (aplicaciones.length === 0) {
+        mostrarErrorPago(null, 'errorPagoAplicaciones', 'Selecciona al menos una deuda a pagar.');
+        valido = false;
+    } else if (aplicaciones.some((a) => a.monto <= 0)) {
+        mostrarErrorPago(null, 'errorPagoAplicaciones', 'Cada deuda debe tener un monto mayor a cero.');
         valido = false;
     }
     if (payload.fp_codigo === '') {
@@ -685,12 +821,23 @@ async function guardarPago(evento) {
 
         if (!respuesta.ok || !resultado.ok) {
             if (resultado.errors) {
-                if (resultado.errors.monto) mostrarErrorPago(pagoMonto, 'errorPagoMonto', resultado.errors.monto);
                 if (resultado.errors.fp_codigo) mostrarErrorPago(pagoFormaPago, 'errorPagoFormaPago', resultado.errors.fp_codigo);
+
+                // Errores por deuda vienen como "deuda_<id>" (ver
+                // RegistrarPagoService::registrar) -- se muestran todos
+                // juntos bajo la lista de aplicaciones.
+                const erroresAplicacion = Object.keys(resultado.errors)
+                    .filter((clave) => clave === 'aplicaciones' || clave.startsWith('deuda_'))
+                    .map((clave) => resultado.errors[clave]);
+
+                if (erroresAplicacion.length > 0) {
+                    mostrarErrorPago(null, 'errorPagoAplicaciones', erroresAplicacion.join(' '));
+                }
             }
             throw new Error(resultado.msg || 'No se pudo registrar el pago.');
         }
 
+        deudasSeleccionadas.clear();
         cerrarModalPago();
         await cargarDeudasYPagos(colegiadoActual.per_id);
         await cargarColegiados();
@@ -710,8 +857,8 @@ function mostrarErrorPago(input, idError, mensaje) {
 }
 
 function limpiarErroresPago() {
-    [pagoMonto, pagoFormaPago].forEach((c) => c?.classList.remove('is-invalid'));
-    ['errorPagoMonto', 'errorPagoFormaPago'].forEach((id) => {
+    pagoFormaPago?.classList.remove('is-invalid');
+    ['errorPagoFormaPago', 'errorPagoAplicaciones'].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.textContent = '';
     });
