@@ -259,6 +259,8 @@ function getActionsForKey(string $key): array
         case 'expediente':
         case 'reportes_colegiado':
         case 'reportes_colegiatura':
+        case 'reportes_pagos_colegiado':
+        case 'reportes_pagos_eventos':
             // Pantallas de solo lectura: su propia API no expone
             // ninguna acción de escritura.
             return [

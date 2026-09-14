@@ -432,14 +432,26 @@ $adminMenu = [
                 'label' => 'Colegiado',
                 'items' => [
                     ['key' => 'colegiado_pago', 'label' => 'Gestionar pagos del colegiado', 'icon' => 'fa-solid fa-address-card', 'url' => $basePath . '/portal-admin/pagos/colegiados.php'],
-                    ['key' => 'reportes_pagos_colegiado', 'label' => 'Reportes', 'icon' => 'fa-solid fa-chart-column', 'disabled' => true],
+                    [
+                        'key' => 'reportes_pagos_colegiado',
+                        'label' => 'Reportes',
+                        'icon' => 'fa-solid fa-chart-column',
+                        'url' => $basePath . '/portal-admin/pagos/reportes_pagos_colegiado.php',
+                        'permission' => ['mod' => 'reportes_pagos_colegiado', 'perm' => 'view'],
+                    ],
                 ],
             ],
             [
                 'label' => 'Eventos',
                 'items' => [
                     ['key' => 'gestionar_pagos_eventos', 'label' => 'Gestionar pagos de eventos', 'icon' => 'fa-solid fa-calendar-days', 'url' => $basePath . '/portal-admin/pagos/gestionar_pagos_eventos.php'],
-                    ['key' => 'reportes_pagos_eventos', 'label' => 'Reportes', 'icon' => 'fa-solid fa-chart-column', 'disabled' => true],
+                    [
+                        'key' => 'reportes_pagos_eventos',
+                        'label' => 'Reportes',
+                        'icon' => 'fa-solid fa-chart-column',
+                        'url' => $basePath . '/portal-admin/pagos/reportes_pagos_eventos.php',
+                        'permission' => ['mod' => 'reportes_pagos_eventos', 'perm' => 'view'],
+                    ],
                 ],
             ],
             [
