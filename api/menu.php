@@ -307,9 +307,7 @@ function getActionsForKey(string $key): array
         |------------------------------------------------------------
         */
 
-        case 'persona':
         case 'regiones':
-        case 'tipo_documento_identidad':
         case 'cliente':
             return [
                 ['key' => 'view', 'label' => 'Ver'],
@@ -328,6 +326,8 @@ function getActionsForKey(string $key): array
         |------------------------------------------------------------
         */
 
+        case 'persona':
+        case 'tipo_documento_identidad':
         case 'concepto_cobro':
         case 'forma_pago':
         case 'tipo_comprobante_pago':

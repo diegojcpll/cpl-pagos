@@ -165,7 +165,7 @@ $cssSectionMap = [
     ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/asistencias_asamblea.css'],
 
     'persona' =>
-    '/assets/css/gestion_colegiado/mantenimientos.css',
+    ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/personas.css'],
 
     'cliente' =>
     '/assets/css/gestion_colegiado/mantenimientos.css',
@@ -183,7 +183,7 @@ $cssSectionMap = [
     ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/tipos_comprobante.css'],
 
     'tipo_documento_identidad' =>
-    '/assets/css/gestion_colegiado/mantenimientos.css',
+    ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/tipos_documento_identidad.css'],
 
     'trabajador' =>
     ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/trabajadores.css'],
