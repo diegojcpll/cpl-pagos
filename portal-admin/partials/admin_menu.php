@@ -426,7 +426,7 @@ $adminMenu = [
             [
                 'label' => 'Eventos',
                 'items' => [
-                    ['key' => 'gestionar_pagos_eventos', 'label' => 'Gestionar pagos de eventos', 'icon' => 'fa-solid fa-calendar-days', 'disabled' => true],
+                    ['key' => 'gestionar_pagos_eventos', 'label' => 'Gestionar pagos de eventos', 'icon' => 'fa-solid fa-calendar-days', 'url' => $basePath . '/portal-admin/pagos/gestionar_pagos_eventos.php'],
                     ['key' => 'reportes_pagos_eventos', 'label' => 'Reportes', 'icon' => 'fa-solid fa-chart-column', 'disabled' => true],
                 ],
             ],

@@ -353,6 +353,16 @@ function getActionsForKey(string $key): array
                 ['key' => 'delete', 'label' => 'Eliminar deuda'],
             ];
 
+        case 'gestionar_pagos_eventos':
+            // Antes estaba deshabilitado en el menú (sin pantalla real
+            // detrás). Ahora permite ver las inscripciones de un evento y
+            // registrar el pago de cada una -- no admite crear ni eliminar
+            // nada (la inscripción y su costo ya existen desde Eventos).
+            return [
+                ['key' => 'view', 'label' => 'Ver'],
+                ['key' => 'register_payment', 'label' => 'Registrar pago'],
+            ];
+
         default:
             return [];
     }

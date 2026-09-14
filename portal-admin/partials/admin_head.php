@@ -173,6 +173,9 @@ $cssSectionMap = [
     'colegiado_pago' =>
     ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/colegiado_pago.css'],
 
+    'gestionar_pagos_eventos' =>
+    ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/gestionar_pagos_eventos.css'],
+
     'concepto_cobro' =>
     ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/conceptos_cobro.css'],
 
@@ -366,6 +369,7 @@ $moduleIconMap = [
     'persona'                  => 'fa-user',
     'cliente'                  => 'fa-user-tie',
     'colegiado_pago'           => 'fa-address-card',
+    'gestionar_pagos_eventos'  => 'fa-calendar-days',
     'concepto_cobro'           => 'fa-file-invoice-dollar',
     'forma_pago'               => 'fa-credit-card',
     'tipo_comprobante_pago'    => 'fa-receipt',
