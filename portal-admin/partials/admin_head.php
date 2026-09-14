@@ -61,6 +61,12 @@ $cssSectionMap = [
     'miembros_vitalicios' =>
     ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/miembros_vitalicios.css'],
 
+    'reportes_colegiado' =>
+    '/assets/css/gestion_colegiado/mantenimientos.css',
+
+    'reportes_colegiatura' =>
+    '/assets/css/gestion_colegiado/mantenimientos.css',
+
     'sanciones' =>
     ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/sanciones.css'],
 
@@ -335,6 +341,8 @@ $moduleIconMap = [
     'estado_civil'              => 'fa-people-arrows',
     'datos_generales_colegio'   => 'fa-landmark',
     'miembros_vitalicios'       => 'fa-user-clock',
+    'reportes_colegiado'        => 'fa-chart-column',
+    'reportes_colegiatura'      => 'fa-chart-column',
     'sanciones'                 => 'fa-gavel',
     'config_constancias'        => 'fa-file-signature',
     'establecer_requisitos'     => 'fa-square-check',

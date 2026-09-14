@@ -800,6 +800,16 @@ body {
 }
 
 /* =========================
+   Secciones de las pantallas de "Reportes" (ver
+   portal-admin/partials/admin_reporte.php) -- varias tablas
+   .maintenance-list-card apiladas necesitan separación entre sí,
+   igual que hacían "margin-bottom:18px" inline antes de extraerlo aquí.
+========================= */
+.admin-report-section + .admin-report-section {
+  margin-top: 18px;
+}
+
+/* =========================
    PANEL (base card)
 ========================= */
 .admin-panel {

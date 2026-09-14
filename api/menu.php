@@ -257,6 +257,8 @@ function getActionsForKey(string $key): array
             ];
         case 'ver_requisitos':
         case 'expediente':
+        case 'reportes_colegiado':
+        case 'reportes_colegiatura':
             // Pantallas de solo lectura: su propia API no expone
             // ninguna acción de escritura.
             return [

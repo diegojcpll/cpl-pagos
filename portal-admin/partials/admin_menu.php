@@ -209,7 +209,13 @@ $adminMenu = [
                             'perm' => 'view',
                         ],
                     ],
-                    ['key' => 'reportes_colegiado', 'label' => 'Reportes', 'icon' => 'fa-solid fa-chart-column', 'disabled' => true],
+                    [
+                        'key' => 'reportes_colegiado',
+                        'label' => 'Reportes',
+                        'icon' => 'fa-solid fa-chart-column',
+                        'url' => $basePath . '/portal-admin/gestion_colegiado/reportes_colegiado.php',
+                        'permission' => ['mod' => 'reportes_colegiado', 'perm' => 'view'],
+                    ],
                 ],
             ],
         ],
@@ -307,7 +313,13 @@ $adminMenu = [
             [
                 'label' => null,
                 'items' => [
-                    ['key' => 'reportes_colegiatura', 'label' => 'Reportes', 'icon' => 'fa-solid fa-chart-column', 'disabled' => true],
+                    [
+                        'key' => 'reportes_colegiatura',
+                        'label' => 'Reportes',
+                        'icon' => 'fa-solid fa-chart-column',
+                        'url' => $basePath . '/portal-admin/colegiatura/reportes_colegiatura.php',
+                        'permission' => ['mod' => 'reportes_colegiatura', 'perm' => 'view'],
+                    ],
                 ],
             ],
         ],
