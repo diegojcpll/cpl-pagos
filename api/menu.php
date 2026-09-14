@@ -340,8 +340,17 @@ function getActionsForKey(string $key): array
                 ['key' => 'delete', 'label' => 'Eliminar'],
             ];
         case 'colegiado_pago':
+            // Antes solo tenía "Ver" -- la pantalla era un cascarón. Ahora
+            // permite registrar deudas manuales y aplicar pagos contra
+            // ellas (ver App\Pagos\Services\GestionPagosColegiadoService),
+            // así que necesita sus propios permisos graduables: crear una
+            // deuda y registrar un pago son acciones distintas (un cajero
+            // podría tener la segunda sin la primera).
             return [
                 ['key' => 'view', 'label' => 'Ver'],
+                ['key' => 'create', 'label' => 'Registrar deuda'],
+                ['key' => 'register_payment', 'label' => 'Registrar pago'],
+                ['key' => 'delete', 'label' => 'Eliminar deuda'],
             ];
 
         default:

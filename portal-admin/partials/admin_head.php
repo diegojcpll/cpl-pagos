@@ -171,7 +171,7 @@ $cssSectionMap = [
     '/assets/css/gestion_colegiado/mantenimientos.css',
 
     'colegiado_pago' =>
-    '/assets/css/gestion_colegiado/mantenimientos.css',
+    ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/colegiado_pago.css'],
 
     'concepto_cobro' =>
     ['/assets/css/gestion_colegiado/mantenimientos.css', '/assets/css/gestion_colegiado/tablas/conceptos_cobro.css'],

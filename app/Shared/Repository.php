@@ -23,6 +23,20 @@ abstract class Repository
     {
     }
 
+    /**
+     * Expone la conexión para que un Service que coordina varias
+     * Repositories en una misma operación (ej. GestionPagosColegiadoService
+     * registrando un pago: INSERT PAGO + INSERT DETALLE_PAGO + UPDATE
+     * DEUDA) pueda envolverlas en una sola transacción. Todas las
+     * Repositories de una misma request comparten la misma instancia de
+     * PDO (DB::connect() es un singleton), así que da igual desde cuál
+     * de ellas se pida.
+     */
+    public function conexion(): PDO
+    {
+        return $this->pdo;
+    }
+
     /** @return array<int,array<string,mixed>> */
     protected function consultar(string $sql, array $parametros = []): array
     {
