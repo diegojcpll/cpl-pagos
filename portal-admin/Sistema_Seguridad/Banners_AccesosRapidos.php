@@ -8,7 +8,7 @@ $canCreateAcceso = hasPermission('accesos_rapidos', 'create');
 $canEditAcceso = hasPermission('accesos_rapidos', 'edit');
 $canDeleteAcceso = hasPermission('accesos_rapidos', 'delete');
 
-$pageTitle = 'Banners y Accesos Rápidos';
+$pageTitle = 'Banners y accesos rápidos';
 $currentSection = 'sistema';
 $currentSubsection = 'accesos_rapidos';
 ?>
@@ -46,6 +46,8 @@ $currentSubsection = 'accesos_rapidos';
                     <a href="<?php echo BASE_PATH; ?>/portal-admin/dashboard.php">Dashboard</a>
                     <span class="admin-breadcrumb__separator">&gt;</span>
                     <span>Portal web</span>
+                    <span class="admin-breadcrumb__separator">&gt;</span>
+                    <span>Configuración</span>
                     <span class="admin-breadcrumb__separator">&gt;</span>
                     <span class="admin-breadcrumb__current">Banners y accesos rápidos</span>
                 </nav>
@@ -121,7 +123,7 @@ $currentSubsection = 'accesos_rapidos';
                                             'hoverTextColor' => '#C90000',
                                             'iconColor' => '#FFFFFF',
                                             'iconHoverColor' => '#C90000',
-                                            'extraClass' => 'rounded-xl shadow-sm h-[42px]',
+                                            'extraClass' => 'rounded-lg h-[44px]',
                                         ]); ?>
                                     </div>
                                 <?php endif; ?>
@@ -170,7 +172,7 @@ $currentSubsection = 'accesos_rapidos';
                                             'hoverTextColor' => '#C90000',
                                             'iconColor' => '#FFFFFF',
                                             'iconHoverColor' => '#C90000',
-                                            'extraClass' => 'rounded-xl shadow-sm h-[42px]',
+                                            'extraClass' => 'rounded-lg h-[44px]',
                                         ]); ?>
                                     </div>
                                 <?php endif; ?>
@@ -360,8 +362,8 @@ $currentSubsection = 'accesos_rapidos';
         </div>
     </div>
 
-    <script src="../../assets/js/Banners_AccesosRapidos.js?v=<?php echo filemtime(__DIR__ . '/../../assets/js/Banners_AccesosRapidos.js'); ?>"></script>
-    <script src="<?php echo $basePath; ?>/assets/js/admin-menu.js?v=<?php echo assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
+    <script src="../../assets/js/administracion/sistema_seguridad/Banners_AccesosRapidos.js?v=<?php echo filemtime(__DIR__ . '/../../assets/js/administracion/sistema_seguridad/Banners_AccesosRapidos.js'); ?>"></script>
+    <script src="<?php echo $basePath; ?>/assets/js/shared/admin-menu.js?v=<?php echo assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
 </body>
 
 </html>

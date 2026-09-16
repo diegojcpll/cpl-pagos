@@ -371,15 +371,20 @@ $adminSidebar = __DIR__ . '/partials/admin_sidebar.php';
                     <span class="admin-breadcrumb__separator">&gt;</span>
                     <span>Portal web</span>
                     <span class="admin-breadcrumb__separator">&gt;</span>
+                    <span>Contenido</span>
+                    <span class="admin-breadcrumb__separator">&gt;</span>
                     <span class="admin-breadcrumb__current">Agenda</span>
 
                 </nav>
 
-                <div class="page__header">
-                    <div>
+                <!-- Encabezado del mantenimiento: mismas clases que
+                     Categorías (mantenimientos.css) para que el título y
+                     el breadcrumb se vean idénticos en todo el panel. -->
+                <div class="maintenance-header">
+                    <div class="maintenance-header__content">
                         <h1>
                             <i class="fa-solid <?php echo e($moduleIcon); ?>" aria-hidden="true"></i>
-                            Gestión de agenda
+                            Agenda
                         </h1>
                         <p>Administra cursos y eventos del colegio.</p>
                     </div>
@@ -403,44 +408,48 @@ $adminSidebar = __DIR__ . '/partials/admin_sidebar.php';
                     <?php endif; ?>
                 </div>
 
-                <section class="agenda-stats">
-                    <article class="agenda-stat-card agenda-stat-card--total">
-                        <div class="agenda-stat-card__icon">
+                <!-- Estilo visual desde el componente compartido admin.css
+                     (.admin-metrics/.metric-card). Las clases agenda-stat-card*
+                     se conservan porque assets/js/agenda.js las usa para saber
+                     en qué tarjeta se hizo clic y filtrar la tabla. -->
+                <section class="agenda-stats admin-metrics">
+                    <article class="metric-card metric-card--gray metric-card--clickable agenda-stat-card agenda-stat-card--total">
+                        <div class="metric-card__icon">
                             <i class="fa-solid fa-calendar-days"></i>
                         </div>
-                        <div class="agenda-stat-card__content">
-                            <span class="agenda-stat-card__value"><?php echo $totalActividades; ?></span>
-                            <span class="agenda-stat-card__label">Total actividades</span>
+                        <div class="metric-card__data">
+                            <span class="metric-card__value"><?php echo $totalActividades; ?></span>
+                            <span class="metric-card__label">Total actividades</span>
                         </div>
                     </article>
 
-                    <article class="agenda-stat-card agenda-stat-card--cursos">
-                        <div class="agenda-stat-card__icon">
+                    <article class="metric-card metric-card--green metric-card--clickable agenda-stat-card agenda-stat-card--cursos">
+                        <div class="metric-card__icon">
                             <i class="fa-solid fa-graduation-cap"></i>
                         </div>
-                        <div class="agenda-stat-card__content">
-                            <span class="agenda-stat-card__value"><?php echo $totalCursos; ?></span>
-                            <span class="agenda-stat-card__label">Cursos</span>
+                        <div class="metric-card__data">
+                            <span class="metric-card__value"><?php echo $totalCursos; ?></span>
+                            <span class="metric-card__label">Cursos</span>
                         </div>
                     </article>
 
-                    <article class="agenda-stat-card agenda-stat-card--eventos">
-                        <div class="agenda-stat-card__icon">
+                    <article class="metric-card metric-card--yellow metric-card--clickable agenda-stat-card agenda-stat-card--eventos">
+                        <div class="metric-card__icon">
                             <i class="fa-solid fa-calendar-check"></i>
                         </div>
-                        <div class="agenda-stat-card__content">
-                            <span class="agenda-stat-card__value"><?php echo $totalEventos; ?></span>
-                            <span class="agenda-stat-card__label">Eventos</span>
+                        <div class="metric-card__data">
+                            <span class="metric-card__value"><?php echo $totalEventos; ?></span>
+                            <span class="metric-card__label">Eventos</span>
                         </div>
                     </article>
 
-                    <article class="agenda-stat-card agenda-stat-card--cerrados">
-                        <div class="agenda-stat-card__icon">
+                    <article class="metric-card metric-card--red metric-card--clickable agenda-stat-card agenda-stat-card--cerrados">
+                        <div class="metric-card__icon">
                             <i class="fa-solid fa-ban"></i>
                         </div>
-                        <div class="agenda-stat-card__content">
-                            <span class="agenda-stat-card__value"><?php echo $totalInactivos; ?></span>
-                            <span class="agenda-stat-card__label">Inactivos</span>
+                        <div class="metric-card__data">
+                            <span class="metric-card__value"><?php echo $totalInactivos; ?></span>
+                            <span class="metric-card__label">Inactivos</span>
                         </div>
                     </article>
                 </section>
@@ -491,13 +500,13 @@ $adminSidebar = __DIR__ . '/partials/admin_sidebar.php';
 
                                     <button type="button" class="custom-select__trigger" id="agendaTypeFilterTrigger"
                                         aria-expanded="false">
-                                        <span id="agendaTypeFilterLabel">Seleccionar tipo</span>
+                                        <span id="agendaTypeFilterLabel">Todas las actividades</span>
                                         <i class="fa-solid fa-chevron-down"></i>
                                     </button>
 
                                     <div class="custom-select__menu" id="agendaTypeFilterMenu">
                                         <button type="button" class="custom-select__option is-active" data-value="">
-                                            Seleccionar tipo
+                                            Todas las actividades
                                         </button>
 
                                         <?php foreach ($tiposAgenda as $tipo): ?>
@@ -1251,8 +1260,8 @@ $adminSidebar = __DIR__ . '/partials/admin_sidebar.php';
         };
     </script>
 
-    <script src="<?php echo e($basePath); ?>/assets/js/admin-menu.js?v=<?php echo assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
-    <script src="<?php echo e($basePath); ?>/assets/js/agenda.js?v=<?php echo assetVersion($projectRoot . '/assets/js/agenda.js'); ?>"></script>
+    <script src="<?php echo e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?php echo assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+    <script src="<?php echo e($basePath); ?>/assets/js/administracion/agenda.js?v=<?php echo assetVersion($projectRoot . '/assets/js/administracion/agenda.js'); ?>"></script>
 
 </body>
 

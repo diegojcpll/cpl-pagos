@@ -13,7 +13,7 @@ $canDisableUser = hasPermission('gestion_usuarios', 'disable');
 $canSuspendUser = hasPermission('gestion_usuarios', 'suspend');
 $canDeleteUser = hasPermission('gestion_usuarios', 'delete');
 $hasUserActions = $canEditUser || $canDisableUser || $canSuspendUser || $canDeleteUser;
-$pageTitle = 'Gestión de Usuarios';
+$pageTitle = 'Usuarios';
 $currentSection = 'configuracion';
 $currentSubsection = 'gestion_usuarios';
 ?>
@@ -43,6 +43,7 @@ $currentSubsection = 'gestion_usuarios';
      -- esa clase, sin tailwind.config personalizado, pisaba la tipografía
      institucional (Inter) de global.css en toda la página, topbar/sidebar
      incluidos. -->
+
 <body class="bg-gray-50 min-h-screen text-gray-800">
     <?php require_once __DIR__ . '/../partials/admin_topbar.php'; ?>
     <div class="admin-layout" id="adminLayout">
@@ -58,14 +59,16 @@ $currentSubsection = 'gestion_usuarios';
 
                     <span>Portal web</span>
                     <span class="admin-breadcrumb__separator">&gt;</span>
+                    <span>Configuración</span>
+                    <span class="admin-breadcrumb__separator">&gt;</span>
 
-                    <span class="admin-breadcrumb__current">Gestión de usuarios</span>
+                    <span class="admin-breadcrumb__current">Usuarios</span>
                 </nav>
 
                 <!-- Encabezado: mismo patrón .maintenance-header que categorias.php -->
                 <div class="maintenance-header">
                     <div class="maintenance-header__content">
-                        <h1><i class="fa-solid <?php echo htmlspecialchars($moduleIcon); ?>" aria-hidden="true"></i> Gestión de usuarios</h1>
+                        <h1><i class="fa-solid <?php echo htmlspecialchars($moduleIcon); ?>" aria-hidden="true"></i> Usuarios</h1>
                         <p>Administra colegiados, staff y sus permisos de acceso al sistema.</p>
                     </div>
 
@@ -78,51 +81,53 @@ $currentSubsection = 'gestion_usuarios';
                 </div>
 
                 <!-- Tarjetas resumen: solo esta página distingue Suspendido de
-                     Inactivo, por eso conserva sus propias tarjetas (no forman
-                     parte del patrón base de categorias.php). -->
-                <div class="usuarios-stats">
+                     Inactivo, por eso conserva sus propios rótulos (no forman
+                     parte del patrón base de categorias.php). El estilo visual
+                     viene del componente compartido .metric-card de admin.css;
+                     las clases usuario-stat-* que quedan son solo semánticas. -->
+                <div class="usuarios-stats admin-metrics">
 
-                    <div class="usuario-stat-card usuario-stat-total">
-                        <div class="usuario-stat-icon">
+                    <div class="metric-card metric-card--gray usuario-stat-card usuario-stat-total">
+                        <div class="metric-card__icon">
                             <i class="fa-solid fa-users"></i>
                         </div>
 
-                        <div class="usuario-stat-info">
-                            <strong id="count-total">0</strong>
-                            <span>Total usuarios</span>
+                        <div class="metric-card__data">
+                            <strong class="metric-card__value" id="count-total">0</strong>
+                            <span class="metric-card__label">Total usuarios</span>
                         </div>
                     </div>
 
-                    <div class="usuario-stat-card usuario-stat-activos">
-                        <div class="usuario-stat-icon">
+                    <div class="metric-card metric-card--green usuario-stat-card usuario-stat-activos">
+                        <div class="metric-card__icon">
                             <i class="fa-solid fa-check"></i>
                         </div>
 
-                        <div class="usuario-stat-info">
-                            <strong id="count-activos">0</strong>
-                            <span>Activos</span>
+                        <div class="metric-card__data">
+                            <strong class="metric-card__value" id="count-activos">0</strong>
+                            <span class="metric-card__label">Activos</span>
                         </div>
                     </div>
 
-                    <div class="usuario-stat-card usuario-stat-inactivos">
-                        <div class="usuario-stat-icon">
+                    <div class="metric-card metric-card--yellow usuario-stat-card usuario-stat-inactivos">
+                        <div class="metric-card__icon">
                             <i class="fa-solid fa-pause"></i>
                         </div>
 
-                        <div class="usuario-stat-info">
-                            <strong id="count-inactivos">0</strong>
-                            <span>Inactivos</span>
+                        <div class="metric-card__data">
+                            <strong class="metric-card__value" id="count-inactivos">0</strong>
+                            <span class="metric-card__label">Inactivos</span>
                         </div>
                     </div>
 
-                    <div class="usuario-stat-card usuario-stat-suspendidos">
-                        <div class="usuario-stat-icon">
+                    <div class="metric-card metric-card--red usuario-stat-card usuario-stat-suspendidos">
+                        <div class="metric-card__icon">
                             <i class="fa-solid fa-ban"></i>
                         </div>
 
-                        <div class="usuario-stat-info">
-                            <strong id="count-suspendidos">0</strong>
-                            <span>Suspendidos</span>
+                        <div class="metric-card__data">
+                            <strong class="metric-card__value" id="count-suspendidos">0</strong>
+                            <span class="metric-card__label">Suspendidos</span>
                         </div>
                     </div>
 
@@ -183,7 +188,6 @@ $currentSubsection = 'gestion_usuarios';
                                     <option value="5">5</option>
                                     <option value="10">10</option>
                                     <option value="15">15</option>
-                                    <option value="todos">Todos</option>
                                 </select>
                                 <span class="maintenance-page-size__suffix">por página</span>
                             </div>
@@ -225,7 +229,6 @@ $currentSubsection = 'gestion_usuarios';
                                     <option value="5">5</option>
                                     <option value="10">10</option>
                                     <option value="15">15</option>
-                                    <option value="todos">Todos</option>
                                 </select>
                                 <span class="maintenance-page-size__suffix">por página</span>
                             </div>
@@ -802,8 +805,8 @@ $currentSubsection = 'gestion_usuarios';
     <script>
         window.basePath = <?php echo json_encode($basePath, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
     </script>
-    <script src="<?php echo $basePath; ?>/assets/js/admin-menu.js?v=<?php echo assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
-    <script src="<?php echo $basePath; ?>/assets/js/usuarios.js?v=<?php echo assetVersion($projectRoot . '/assets/js/usuarios.js'); ?>"></script>
+    <script src="<?php echo $basePath; ?>/assets/js/shared/admin-menu.js?v=<?php echo assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+    <script src="<?php echo $basePath; ?>/assets/js/administracion/sistema_seguridad/usuarios.js?v=<?php echo assetVersion($projectRoot . '/assets/js/administracion/sistema_seguridad/usuarios.js'); ?>"></script>
 </body>
 
 </html>

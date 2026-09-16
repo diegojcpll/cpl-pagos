@@ -10,7 +10,7 @@ date_default_timezone_set('America/Lima');
 requireLogin('/login_admin.php');
 requirePermission('asistencias_asamblea', 'view');
 
-$pageTitle = 'Asistencias a asamblea';
+$pageTitle = 'Asistencias';
 $currentSection = 'eventos';
 $currentSubsection = 'asistencias_asamblea';
 
@@ -49,6 +49,8 @@ $convIdInicial = (int) ($_GET['conv_id'] ?? 0);
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span>Eventos</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
+                <span>Asamblea General</span>
+                <span class="admin-breadcrumb__separator">&gt;</span>
                 <span class="admin-breadcrumb__current" aria-current="page">Asistencias</span>
             </nav>
 
@@ -56,7 +58,7 @@ $convIdInicial = (int) ($_GET['conv_id'] ?? 0);
             <div id="vistaConvocatorias">
                 <div class="maintenance-header">
                     <div class="maintenance-header__content">
-                        <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Asistencias a asamblea</h1>
+                        <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Asistencias</h1>
                         <p>Selecciona una convocatoria para registrar quién asistió y verificar el quórum.</p>
                     </div>
                 </div>
@@ -159,7 +161,7 @@ $convIdInicial = (int) ($_GET['conv_id'] ?? 0);
     window.basePath = <?= json_encode($basePath, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
     window.convIdInicial = <?= (int) $convIdInicial; ?>;
 </script>
-<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
-<script src="<?= e($basePath); ?>/assets/js/asistencias_asamblea.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/asistencias_asamblea.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/eventos/asistencias_asamblea.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/eventos/asistencias_asamblea.js'); ?>"></script>
 </body>
 </html>

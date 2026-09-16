@@ -15,7 +15,7 @@ requireLogin('/login_admin.php');
 |--------------------------------------------------------------------------
 */
 
-$pageTitle = 'Expediente del colegiado';
+$pageTitle = 'Expediente';
 $currentSection = 'colegiatura';
 $currentSubsection = 'expediente';
 
@@ -50,6 +50,8 @@ if (!function_exists('e')) {
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span>Colegiatura</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
+                <span>Expediente del colegiado</span>
+                <span class="admin-breadcrumb__separator">&gt;</span>
                 <span class="admin-breadcrumb__current" aria-current="page">Expediente</span>
             </nav>
 
@@ -57,7 +59,7 @@ if (!function_exists('e')) {
             <div id="vistaColegiados">
                 <div class="maintenance-header">
                     <div class="maintenance-header__content">
-                        <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Expediente del colegiado</h1>
+                        <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Expediente</h1>
                         <p>Selecciona un colegiado para ver su ficha completa: datos personales, formación, experiencia laboral, familiares, sanciones y requisitos.</p>
                     </div>
                 </div>
@@ -92,7 +94,6 @@ if (!function_exists('e')) {
                             <div class="maintenance-page-size">
                                 <label for="registrosPorPaginaColegiados">Mostrar</label>
                                 <select id="registrosPorPaginaColegiados" name="registrosPorPaginaColegiados" data-cs-select>
-                                    <option value="todos">Todos</option>
                                     <option value="5">5</option>
                                     <option value="10">10</option>
                                     <option value="15">15</option>
@@ -133,7 +134,6 @@ if (!function_exists('e')) {
                             <div class="maintenance-page-size">
                                 <label for="registrosPorPaginaColegiadosInferior">Mostrar</label>
                                 <select id="registrosPorPaginaColegiadosInferior" name="registrosPorPaginaColegiadosInferior" data-cs-select>
-                                    <option value="todos">Todos</option>
                                     <option value="5">5</option>
                                     <option value="10">10</option>
                                     <option value="15">15</option>
@@ -173,7 +173,9 @@ if (!function_exists('e')) {
                 <!-- Datos personales y de colegiatura -->
                 <section class="maintenance-list-card">
                     <header class="maintenance-list-card__header">
-                        <div><h2>Datos personales y de colegiatura</h2></div>
+                        <div>
+                            <h2>Datos personales y de colegiatura</h2>
+                        </div>
                     </header>
                     <div class="maintenance-detail-grid" id="gridDatosGenerales"></div>
                 </section>
@@ -181,7 +183,9 @@ if (!function_exists('e')) {
                 <!-- Formación profesional -->
                 <section class="maintenance-list-card">
                     <header class="maintenance-list-card__header">
-                        <div><h2>Formación profesional</h2></div>
+                        <div>
+                            <h2>Formación profesional</h2>
+                        </div>
                     </header>
                     <div class="maintenance-table-wrapper">
                         <table class="maintenance-data-table maintenance-data-table--expediente-formacion">
@@ -202,7 +206,9 @@ if (!function_exists('e')) {
                 <!-- Experiencia laboral -->
                 <section class="maintenance-list-card">
                     <header class="maintenance-list-card__header">
-                        <div><h2>Experiencia laboral</h2></div>
+                        <div>
+                            <h2>Experiencia laboral</h2>
+                        </div>
                     </header>
                     <div class="maintenance-table-wrapper">
                         <table class="maintenance-data-table maintenance-data-table--expediente-laboral">
@@ -222,7 +228,9 @@ if (!function_exists('e')) {
                 <!-- Familiares -->
                 <section class="maintenance-list-card">
                     <header class="maintenance-list-card__header">
-                        <div><h2>Familiares</h2></div>
+                        <div>
+                            <h2>Familiares</h2>
+                        </div>
                     </header>
                     <div class="maintenance-table-wrapper">
                         <table class="maintenance-data-table maintenance-data-table--expediente-familiares">
@@ -243,7 +251,9 @@ if (!function_exists('e')) {
                 <!-- Sanciones -->
                 <section class="maintenance-list-card">
                     <header class="maintenance-list-card__header">
-                        <div><h2>Sanciones</h2></div>
+                        <div>
+                            <h2>Sanciones</h2>
+                        </div>
                     </header>
                     <div class="maintenance-table-wrapper">
                         <table class="maintenance-data-table maintenance-data-table--expediente-sanciones">
@@ -292,7 +302,8 @@ if (!function_exists('e')) {
 <script>
     window.basePath = <?= json_encode($basePath, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
 </script>
-<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
-<script src="<?= e($basePath); ?>/assets/js/gestion_colegiado/expediente.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/gestion_colegiado/expediente.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/colegiatura/colegiado/expediente.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/colegiatura/colegiado/expediente.js'); ?>"></script>
 </body>
+
 </html>

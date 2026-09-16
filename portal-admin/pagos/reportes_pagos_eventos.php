@@ -23,7 +23,7 @@ date_default_timezone_set('America/Lima');
 requireLogin('/login_admin.php');
 requirePermission('reportes_pagos_eventos', 'view');
 
-$pageTitle = 'Reportes de pagos de eventos';
+$pageTitle = 'Reportes';
 $currentSection = 'pagos';
 $currentSubsection = 'reportes_pagos_eventos';
 
@@ -113,6 +113,7 @@ foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $fila) {
 
 $config = [
     'breadcrumbArea' => 'Pagos',
+    'breadcrumbGroup' => 'Eventos',
     'breadcrumbLabel' => 'Reportes',
     'titulo' => 'Reportes de pagos de eventos',
     'subtitulo' => 'Ingresos generados por inscripciones a cursos y eventos.',

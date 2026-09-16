@@ -24,7 +24,7 @@ date_default_timezone_set('America/Lima');
 requireLogin('/login_admin.php');
 requirePermission('reportes_colegiado', 'view');
 
-$pageTitle = 'Reportes de colegiado';
+$pageTitle = 'Reportes';
 $currentSection = 'colegiado';
 $currentSubsection = 'reportes_colegiado';
 

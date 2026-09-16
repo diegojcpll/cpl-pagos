@@ -12,7 +12,7 @@ $canDisableAmbiente = hasPermission('ambientes', 'disable');
 $canDeleteAmbiente = hasPermission('ambientes', 'delete');
 $hasAnyAmbienteAction = $canEditAmbiente || $canDisableAmbiente || $canDeleteAmbiente;
 
-$pageTitle = 'Gestión de Ambientes';
+$pageTitle = 'Ambientes';
 $currentSection = 'ambientes';
 $currentSubsection = 'ambientes';
 
@@ -50,6 +50,7 @@ function e($value): string
      -- esa clase, sin tailwind.config personalizado, pisaba la tipografía
      institucional (Inter) de global.css en toda la página, topbar/sidebar
      incluidos. -->
+
 <body class="bg-gray-50 min-h-screen text-gray-800">
     <?php require_once __DIR__ . '/../partials/admin_topbar.php'; ?>
 
@@ -65,6 +66,8 @@ function e($value): string
                     <span class="admin-breadcrumb__separator">&gt;</span>
                     <span>Portal web</span>
                     <span class="admin-breadcrumb__separator">&gt;</span>
+                    <span>Configuración</span>
+                    <span class="admin-breadcrumb__separator">&gt;</span>
                     <span class="admin-breadcrumb__current">Ambientes</span>
                 </nav>
 
@@ -74,7 +77,7 @@ function e($value): string
                      Sin botón: "Nuevo Ambiente" vive junto al buscador/filtro, no aquí. -->
                 <div class="maintenance-header">
                     <div class="maintenance-header__content">
-                        <h1><i class="fa-solid <?php echo e($moduleIcon); ?>" aria-hidden="true"></i> Gestión de Ambientes</h1>
+                        <h1><i class="fa-solid <?php echo e($moduleIcon); ?>" aria-hidden="true"></i> Ambientes</h1>
                         <p>Administra los espacios disponibles para alquiler y sus tarifas</p>
                     </div>
 
@@ -125,7 +128,6 @@ function e($value): string
                             <div class="maintenance-page-size">
                                 <label for="registrosPorPaginaAmbientes">Mostrar</label>
                                 <select id="registrosPorPaginaAmbientes" name="registrosPorPaginaAmbientes" data-cs-select>
-                                    <option value="todos">Todos</option>
                                     <option value="5">5</option>
                                     <option value="10">10</option>
                                     <option value="15">15</option>
@@ -167,7 +169,6 @@ function e($value): string
                             <div class="maintenance-page-size">
                                 <label for="registrosPorPaginaAmbientesInferior">Mostrar</label>
                                 <select id="registrosPorPaginaAmbientesInferior" name="registrosPorPaginaAmbientesInferior" data-cs-select>
-                                    <option value="todos">Todos</option>
                                     <option value="5">5</option>
                                     <option value="10">10</option>
                                     <option value="15">15</option>
@@ -398,8 +399,8 @@ function e($value): string
         };
     </script>
 
-    <script src="<?php echo e($basePath); ?>/assets/js/admin-menu.js?v=<?php echo assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
-    <script src="<?php echo e($basePath); ?>/assets/js/ambiente.js?v=<?php echo assetVersion($projectRoot . '/assets/js/ambiente.js'); ?>"></script>
+    <script src="<?php echo e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?php echo assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+    <script src="<?php echo e($basePath); ?>/assets/js/administracion/ambiente/ambiente.js?v=<?php echo assetVersion($projectRoot . '/assets/js/administracion/ambiente/ambiente.js'); ?>"></script>
 </body>
 
 </html>

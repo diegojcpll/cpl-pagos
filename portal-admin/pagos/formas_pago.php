@@ -47,6 +47,8 @@ if (!function_exists('e')) {
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span>Pagos</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
+                <span>Administrar</span>
+                <span class="admin-breadcrumb__separator">&gt;</span>
                 <span class="admin-breadcrumb__current" aria-current="page">Formas de pago</span>
             </nav>
 
@@ -98,7 +100,6 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaFormasPago">Mostrar</label>
                             <select id="registrosPorPaginaFormasPago" name="registrosPorPaginaFormasPago" data-cs-select>
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -136,7 +137,6 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaFormasPagoInferior">Mostrar</label>
                             <select id="registrosPorPaginaFormasPagoInferior" name="registrosPorPaginaFormasPagoInferior" data-cs-select>
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -284,8 +284,8 @@ if (!function_exists('e')) {
     window.basePath = <?= json_encode($basePath, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
 </script>
 
-<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
-<script src="<?= e($basePath); ?>/assets/js/forma_pago.js?v=<?= assetVersion($projectRoot . '/assets/js/forma_pago.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/pagos/forma_pago.js?v=<?= assetVersion($projectRoot . '/assets/js/pagos/forma_pago.js'); ?>"></script>
 
 </body>
 </html>

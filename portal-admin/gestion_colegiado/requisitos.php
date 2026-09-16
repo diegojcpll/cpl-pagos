@@ -9,7 +9,7 @@ date_default_timezone_set('America/Lima');
 
 requireLogin('/login_admin.php');
 
-$pageTitle = 'Gestión de requisitos';
+$pageTitle = 'Requisitos';
 $currentSection = 'colegiatura';
 $currentSubsection = 'requisitos';
 
@@ -55,20 +55,22 @@ if (!function_exists('e')) {
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span>Colegiatura</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
+                <span>Administrar</span>
+                <span class="admin-breadcrumb__separator">&gt;</span>
                 <span class="admin-breadcrumb__current" aria-current="page">Requisitos</span>
             </nav>
 
             <div class="maintenance-header">
                 <div class="maintenance-header__content">
-                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Gestión de requisitos</h1>
+                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Requisitos</h1>
                     <p>Administra los requisitos documentarios para la colegiatura y trámites del colegio.</p>
                 </div>
 
                 <?php if ($canCreateRequisito): ?>
-                <button type="button" class="maintenance-primary-button" id="btnNuevoRequisito">
-                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
-                    <span>Nuevo requisito</span>
-                </button>
+                    <button type="button" class="maintenance-primary-button" id="btnNuevoRequisito">
+                        <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                        <span>Nuevo requisito</span>
+                    </button>
                 <?php endif; ?>
             </div>
 
@@ -112,7 +114,6 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaRequisitos">Mostrar</label>
                             <select id="registrosPorPaginaRequisitos" name="registrosPorPaginaRequisitos" data-cs-select>
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -156,7 +157,6 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaRequisitosInferior">Mostrar</label>
                             <select id="registrosPorPaginaRequisitosInferior" name="registrosPorPaginaRequisitosInferior" data-cs-select>
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -297,7 +297,8 @@ if (!function_exists('e')) {
 <script>
     window.basePath = <?= json_encode($basePath, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
 </script>
-<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
-<script src="<?= e($basePath); ?>/assets/js/gestion_colegiado/requisitos.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/gestion_colegiado/requisitos.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/colegiatura/colegiado/requisitos.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/colegiatura/colegiado/requisitos.js'); ?>"></script>
 </body>
+
 </html>

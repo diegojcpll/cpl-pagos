@@ -128,10 +128,10 @@ $currentSubsection = 'cliente';
     </div>
 
     <script src="<?= htmlspecialchars(
-                        $basePath . '/assets/js/admin-menu.js',
+                        $basePath . '/assets/js/shared/admin-menu.js',
                         ENT_QUOTES,
                         'UTF-8'
-                    ); ?>?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
+                    ); ?>?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
 
 </body>
 

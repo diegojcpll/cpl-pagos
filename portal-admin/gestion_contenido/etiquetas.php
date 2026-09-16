@@ -30,6 +30,8 @@ $canDeleteEtiqueta = hasPermission('etiquetas', 'delete');
                     <span class="admin-breadcrumb__separator">&gt;</span>
                     <span>Portal web</span>
                     <span class="admin-breadcrumb__separator">&gt;</span>
+                    <span>Configuración</span>
+                    <span class="admin-breadcrumb__separator">&gt;</span>
                     <span class="admin-breadcrumb__current">Etiquetas</span>
                 </nav>
 
@@ -37,7 +39,7 @@ $canDeleteEtiqueta = hasPermission('etiquetas', 'delete');
                      y el resto de páginas unificadas. -->
                 <div class="maintenance-header">
                     <div class="maintenance-header__content">
-                        <h1><i class="fa-solid <?php echo htmlspecialchars($moduleIcon); ?>" aria-hidden="true"></i> Etiquetas predeterminadas</h1>
+                        <h1><i class="fa-solid <?php echo htmlspecialchars($moduleIcon); ?>" aria-hidden="true"></i> Etiquetas</h1>
                         <p>Las etiquetas marcadas como <strong>Sistema</strong> no se pueden eliminar.</p>
                     </div>
 
@@ -94,7 +96,6 @@ $canDeleteEtiqueta = hasPermission('etiquetas', 'delete');
                             <div class="maintenance-page-size">
                                 <label for="eti-registros-por-pagina">Mostrar</label>
                                 <select id="eti-registros-por-pagina" name="eti-registros-por-pagina" data-cs-select>
-                                    <option value="todos">Todos</option>
                                     <option value="5">5</option>
                                     <option value="10" selected>10</option>
                                     <option value="15">15</option>
@@ -133,7 +134,6 @@ $canDeleteEtiqueta = hasPermission('etiquetas', 'delete');
                             <div class="maintenance-page-size">
                                 <label for="eti-registros-por-pagina-inferior">Mostrar</label>
                                 <select id="eti-registros-por-pagina-inferior" name="eti-registros-por-pagina-inferior" data-cs-select>
-                                    <option value="todos">Todos</option>
                                     <option value="5">5</option>
                                     <option value="10" selected>10</option>
                                     <option value="15">15</option>
@@ -311,8 +311,8 @@ $canDeleteEtiqueta = hasPermission('etiquetas', 'delete');
          cualquier cambio en contenido.js (usado también por etiFiltrar,
          etiRenderTabla, etc.) no se reflejaba hasta un hard-refresh manual.
          Mismo mecanismo de cache-busting que admin-menu.js abajo. -->
-    <script src="<?php echo $basePath; ?>/assets/js/contenido.js?v=<?php echo assetVersion($projectRoot . '/assets/js/contenido.js'); ?>"></script>
-    <script src="<?php echo $basePath; ?>/assets/js/admin-menu.js?v=<?php echo assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
+    <script src="<?php echo $basePath; ?>/assets/js/administracion/gestion_contenido/contenido.js?v=<?php echo assetVersion($projectRoot . '/assets/js/administracion/gestion_contenido/contenido.js'); ?>"></script>
+    <script src="<?php echo $basePath; ?>/assets/js/shared/admin-menu.js?v=<?php echo assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
 
     <script>
         window.tipoPermisos = {

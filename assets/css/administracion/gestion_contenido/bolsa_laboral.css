@@ -1,0 +1,2435 @@
+.bolsa-page {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding-bottom: 32px;
+}
+
+/* .bolsa-page es flex column con gap:24px entre secciones, así que el
+   margin-bottom del breadcrumb (definido de forma centralizada en
+   admin.css) se suma a ese gap en vez de colapsar (los márgenes no
+   colapsan dentro de flex) — igual que en agenda.css. Se anula ese
+   margin y se compensa con margin-top en el header para que el
+   espacio breadcrumb→título quede en 16px, igual que en el resto de
+   páginas del panel (categorias, comisiones, documentos, etc.). */
+.bolsa-page>.admin-breadcrumb {
+    margin-bottom: 0;
+}
+
+.bolsa-page .page__header {
+    margin-top: -8px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.bolsa-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+}
+
+.bolsa-page__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.page__header h1 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    margin: 0 0 6px;
+    font-size: 2rem;
+    font-weight: 700;
+    /* Sin esto el h1 hereda el line-height "normal" de la tipografía
+       (Inter ≈ 1.5, ~48px de caja de línea), que empuja el texto ~5px
+       más abajo dentro del header frente a categorias/comisiones/etc.
+       (mantenimientos.css sí trae line-height:1.2 explícito). */
+    line-height: 1.2;
+    color: #111827;
+}
+
+.page__header h1 i {
+    color: #c90000;
+    font-size: 0.75em;
+}
+
+.page__header p {
+    margin: 0;
+    color: #6b7280;
+    font-size: 0.98rem;
+}
+
+/* El estilo visual de las tarjetas de resumen se movió al componente
+   compartido .admin-metrics/.metric-card de admin.css; bolsa-stat-card-*
+   sigue en el HTML solo como referencia semántica. */
+
+.bolsa-filters {
+    display: grid;
+    grid-template-columns: minmax(230px, 1fr) 180px 220px auto;
+    gap: 12px;
+    align-items: center;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 18px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+}
+
+/* =========================================================
+   BOLSA - BUSCADOR DINÁMICO CON BOTÓN LIMPIAR
+   ========================================================= */
+
+.bolsa-search {
+    position: relative;
+    width: 100%;
+}
+
+.bolsa-search .bolsa-input {
+    padding-left: 44px !important;
+    padding-right: 44px !important;
+}
+
+.bolsa-search__icon {
+    position: absolute;
+    top: 50%;
+    left: 16px;
+    z-index: 2;
+    color: #94A3B8;
+    font-size: 14px;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.bolsa-search__clear {
+    position: absolute;
+    top: 50%;
+    right: 14px;
+    z-index: 3;
+    width: 22px;
+    height: 22px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: #8E8E93;
+    color: #FFFFFF;
+    font-size: 11px;
+    cursor: pointer;
+    transform: translateY(-50%);
+    transition: background-color 0.18s ease;
+}
+
+.bolsa-search__clear:hover {
+    background: #C90000;
+}
+
+.bolsa-search.has-value .bolsa-search__clear {
+    display: inline-flex;
+}
+
+
+
+
+/* =========================
+   CAMPOS BOLSA LABORAL
+   No pisa componentes globales
+========================= */
+
+.bolsa-search input,
+.bolsa-select-wrap select,
+.bolsa-form .form-group select:not(.select-principal__field),
+.bolsa-form .form-group textarea,
+.bolsa-form .input-plus input:not(.input-principal__field) {
+    width: 100%;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #111827;
+    font-size: 14px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    box-sizing: border-box;
+}
+
+.bolsa-search input {
+    height: 44px;
+    padding: 0 16px 0 44px;
+}
+
+.bolsa-select-wrap select,
+.bolsa-form .form-group select:not(.select-principal__field),
+.bolsa-form .input-plus input:not(.input-principal) {
+    height: 44px;
+    padding: 0 12px;
+}
+
+.bolsa-form .form-group textarea {
+    min-height: 130px;
+    resize: vertical;
+    padding: 14px;
+}
+
+.bolsa-search input:focus,
+.bolsa-select-wrap select:focus,
+.bolsa-form .form-group select:not(.select-principal__field):focus,
+.bolsa-form .form-group textarea:focus,
+.bolsa-form .input-plus input:not(.input-principal__field):focus {
+    outline: none;
+    border-color: #C90000;
+    box-shadow: none;
+}
+
+.bolsa-btn-primary,
+.bolsa-btn-secondary,
+.bolsa-btn-danger,
+.btn-upload-logo,
+.btn-cancel,
+.btn-submit,
+.input-plus__btn {
+    border: none;
+    border-radius: 14px;
+    padding: 12px 18px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-decoration: none;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, color 0.18s ease;
+}
+
+.bolsa-btn-primary,
+.btn-submit,
+.input-plus__btn {
+    background: #C90000;
+    color: #ffffff;
+    box-shadow: 0 10px 20px rgba(37, 99, 235, 0.18);
+}
+
+.bolsa-btn-primary:hover,
+.btn-submit:hover,
+.input-plus__btn:hover {
+    background: #C90000;
+    transform: translateY(-1px);
+}
+
+.bolsa-btn-secondary,
+.btn-cancel,
+.btn-upload-logo {
+    background: #f8fafc;
+    color: #334155;
+    border: 1px solid #e2e8f0;
+}
+
+.bolsa-btn-secondary:hover,
+.btn-cancel:hover,
+.btn-upload-logo:hover {
+    background: #eef2f7;
+}
+
+.bolsa-btn-danger {
+    background: #dc2626;
+    color: #ffffff;
+}
+
+.bolsa-btn-danger:hover {
+    background: #b91c1c;
+}
+
+.bolsa-btn-secondary--filter,
+.bolsa-btn-primary--filter {
+    height: 44px;
+    padding: 0 18px;
+    flex-shrink: 0;
+}
+
+.bolsa-clear-btn {
+    border-radius: 8px;
+    white-space: nowrap;
+}
+
+/* Mismo rojo institucional que mantenimientos.css y agenda.css (ver
+   --btn-limpiar-hover en admin.css) para que el hover de "Limpiar"
+   sea uniforme en todo el sistema. */
+.bolsa-clear-btn:hover {
+    background: #ffffff;
+    color: var(--btn-limpiar-hover, #C90000);
+    border-color: var(--btn-limpiar-hover, #C90000);
+}
+
+.bolsa-resultados-info {
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: #475569;
+    font-size: 0.95rem;
+}
+
+.bolsa-list {
+    display: grid;
+    gap: 18px;
+}
+
+.oferta-card {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 18px;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    border-left: 4px solid #FF383C;
+    padding: 20px;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.06);
+}
+
+.oferta-card--activa {
+    border-left-color: #34C759;
+}
+
+.oferta-card--inactiva {
+    border-left-color: #F9C80E;
+}
+
+.oferta-card--cerrada {
+    border-left-color: #ED1925;
+}
+
+.oferta-card__logo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.oferta-card__logo-box {
+    width: 100%;
+    max-width: 112px;
+    aspect-ratio: 1 / 1;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    color: #94a3b8;
+    font-size: 1.8rem;
+}
+
+.oferta-card__logo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.oferta-card__empresa {
+    text-align: center;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #334155;
+}
+
+.oferta-card__top {
+    display: flex;
+    justify-content: space-between;
+    gap: 18px;
+}
+
+.oferta-card__main {
+    flex: 1;
+    min-width: 0;
+}
+
+.oferta-card__title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+}
+
+.oferta-card__title-row h2 {
+    margin: 0;
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: #0f172a;
+}
+
+.oferta-estado {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 999px;
+    padding: 8px 12px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.oferta-estado--activa {
+    background: rgba(22, 163, 74, 0.12);
+    color: #15803d;
+}
+
+.oferta-estado--inactiva {
+    background: rgba(245, 158, 11, 0.14);
+    color: #b45309;
+}
+
+.oferta-estado--cerrada {
+    background: rgba(220, 38, 38, 0.12);
+    color: #b91c1c;
+}
+
+.oferta-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.oferta-meta span,
+.oferta-categoria {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: #475569;
+    padding: 8px 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.oferta-descripcion {
+    margin: 0 0 14px;
+    color: #1F2937;
+    line-height: 1.65;
+    font-size: 14PX
+}
+
+.oferta-requisitos-inline {
+    margin: 0 0 14px 0;
+    padding-left: 18px;
+    color: #334155;
+    display: grid;
+    gap: 6px;
+}
+
+.oferta-tags,
+.modal-habilidades {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.oferta-tag {
+    background: rgba(37, 99, 235, 0.10);
+    color: #1d4ed8;
+    border: 1px solid rgba(37, 99, 235, 0.14);
+    border-radius: 999px;
+    padding: 8px 12px;
+    font-size: 0.84rem;
+    font-weight: 700;
+}
+
+.oferta-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.oferta-action-btn {
+    width: 44px;
+    height: 44px;
+    border: 1px solid #e5e7eb;
+    background: #ffffff;
+    color: #334155;
+    border-radius: 14px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: 0.18s ease;
+}
+
+.oferta-action-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+    color: #2563eb;
+}
+
+.oferta-action-btn--danger:hover {
+    color: #dc2626;
+}
+
+.bolsa-empty-state {
+    background: #ffffff;
+    border: 1px dashed #cbd5e1;
+    border-radius: 24px;
+    padding: 48px 24px;
+    text-align: center;
+    color: #64748b;
+}
+
+.bolsa-empty-state i {
+    font-size: 2rem;
+    margin-bottom: 14px;
+    color: #94a3b8;
+}
+
+.bolsa-empty-state h3 {
+    margin: 0 0 8px;
+    color: #0f172a;
+}
+
+.bolsa-empty-state p {
+    margin: 0;
+}
+
+.bolsa-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.bolsa-pagination__btn,
+.bolsa-pagination__page {
+    text-decoration: none;
+    border-radius: 14px;
+    border: 1px solid #e5e7eb;
+    background: #ffffff;
+    color: #334155;
+    font-weight: 700;
+    transition: 0.18s ease;
+}
+
+.bolsa-pagination__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+}
+
+.bolsa-pagination__page {
+    min-width: 42px;
+    height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* :not(.is-active) en __page: la página actual ya está en rojo sólido
+   (ver .is-active abajo) y no debe reaccionar al pasar el mouse. */
+.bolsa-pagination__btn:hover,
+.bolsa-pagination__page:hover:not(.is-active) {
+    background: #f8fafc;
+}
+
+.bolsa-pagination__page.is-active {
+    background: #C90000;
+    color: #ffffff;
+    border-color: #C90000;
+}
+
+.bolsa-pagination__pages {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.is-disabled {
+    opacity: 0.45;
+    pointer-events: none;
+}
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.60);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    z-index: 9999;
+}
+
+.modal-overlay.is-open {
+    display: flex;
+}
+
+.modal-card {
+    width: 100%;
+    background: #ffffff;
+    border-radius: 26px;
+    position: relative;
+    box-shadow: 0 28px 60px rgba(15, 23, 42, 0.20);
+    overflow: hidden;
+}
+
+.modal-card--detalle {
+    max-width: 760px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 28px;
+}
+
+.modal-card--form {
+    max-width: 980px;
+    max-height: 92vh;
+    overflow-y: auto;
+    padding: 0;
+}
+
+.modal-card--sm {
+    max-width: 480px;
+    padding: 26px;
+}
+
+.modal-close {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    border: 1px solid #e5e7eb;
+    background: #ffffff;
+    color: #475569;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: 0.18s ease;
+}
+
+.modal-close:hover {
+    background: #f8fafc;
+    color: #0f172a;
+}
+
+.modal-card--detalle>.modal-close {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+}
+
+.modal-card--detalle h3,
+.delete-box h3,
+.modal-form__header h3 {
+    margin: 0;
+    color: #0f172a;
+    font-size: 1.35rem;
+    font-weight: 800;
+}
+
+.modal-oferta__header {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin: 22px 0 18px;
+}
+
+.modal-oferta__logo {
+    width: 108px;
+    height: 108px;
+    border-radius: 24px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    color: #94a3b8;
+    font-size: 2rem;
+    flex-shrink: 0;
+}
+
+.modal-oferta__logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.modal-oferta__info h2 {
+    margin: 0 0 8px;
+    color: #0f172a;
+    font-size: 1.45rem;
+    font-weight: 800;
+}
+
+.modal-oferta__info p {
+    margin: 0 0 10px;
+    color: #475569;
+    font-weight: 600;
+}
+
+.modal-categoria {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.modal-oferta__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.modal-oferta__meta span {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: #475569;
+    padding: 8px 12px;
+    border-radius: 999px;
+    font-size: 0.86rem;
+    font-weight: 600;
+}
+
+.modal-oferta__descripcion {
+    margin: 18px 0;
+    color: #475569;
+    line-height: 1.75;
+}
+
+.modal-oferta__section {
+    margin-top: 22px;
+}
+
+.modal-oferta__section h4 {
+    margin: 0 0 12px;
+    color: #111827;
+    font-size: 1rem;
+    font-weight: 800;
+}
+
+.modal-oferta__section ul {
+    margin: 0;
+    padding-left: 18px;
+    color: #334155;
+    display: grid;
+    gap: 8px;
+}
+
+.modal-oferta__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 28px;
+    flex-wrap: wrap;
+}
+
+.modal-form__header {
+    padding: 24px 28px;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 18px;
+    position: sticky;
+    top: 0;
+    background: #ffffff;
+    z-index: 2;
+}
+
+.modal-form__subtitle {
+    margin: 8px 0 0;
+    color: #6b7280;
+    font-size: 0.94rem;
+}
+
+.bolsa-form {
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.bolsa-form__section {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.bolsa-form__grid {
+    display: grid;
+    gap: 18px;
+}
+
+.bolsa-form__grid--1 {
+    grid-template-columns: 1fr;
+}
+
+.bolsa-form__grid--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.bolsa-form__grid--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.bolsa-form__grid--4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-group label {
+    color: #111827;
+    font-size: 0.94rem;
+    font-weight: 700;
+}
+
+.field-required {
+    color: #dc2626;
+}
+
+.field-help {
+    color: #64748b;
+    font-size: 0.82rem;
+}
+
+.field-error {
+    display: none;
+    align-items: flex-start;
+    gap: 10px;
+    width: 100%;
+    margin-top: 8px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #FDE2E2;
+    color: #FF0000;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.35;
+}
+
+.field-error.is-visible {
+    display: flex;
+}
+
+.field-error::before {
+    content: "\f071";
+    font-family: "Font Awesome 6 Free";
+    font-weight: 900;
+    flex-shrink: 0;
+    font-size: 18px;
+    line-height: 1;
+    margin-top: 1px;
+}
+
+.is-invalid {
+    border-color: #dc2626 !important;
+    box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.08) !important;
+}
+
+.form-logo-upload {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: 18px;
+    align-items: center;
+    padding: 18px;
+    border: 1px solid #e5e7eb;
+    border-radius: 22px;
+    background: #f8fafc;
+}
+
+.form-logo-preview {
+    width: 150px;
+    height: 150px;
+    border-radius: 24px;
+    background: #ffffff;
+    border: 1px dashed #cbd5e1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 10px;
+    color: #94a3b8;
+    overflow: hidden;
+    font-weight: 700;
+}
+
+.form-logo-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.form-logo-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.input-plus {
+    display: grid;
+    grid-template-columns: 1fr 52px;
+    gap: 10px;
+}
+
+.input-plus__btn {
+    height: 50px;
+    padding: 0;
+    font-size: 1.2rem;
+}
+
+.form-list-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-height: 12px;
+    margin-top: 12px;
+}
+
+.form-list-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: #eef2ff;
+    color: #3730a3;
+    border: 1px solid #c7d2fe;
+    border-radius: 999px;
+    padding: 8px 12px;
+    font-size: 0.86rem;
+    font-weight: 700;
+}
+
+.form-list-item__remove {
+    width: 24px;
+    height: 24px;
+    border: none;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #3730a3;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding-top: 8px;
+    flex-wrap: wrap;
+}
+
+.delete-box {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    margin-bottom: 22px;
+}
+
+.delete-box i {
+    width: 54px;
+    height: 54px;
+    background: rgba(220, 38, 38, 0.10);
+    color: #dc2626;
+    border-radius: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+.delete-box p {
+    margin: 8px 0 0;
+    color: #475569;
+    line-height: 1.6;
+}
+
+.delete-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+/* =========================================
+   MODAL NUEVA OFERTA
+========================================= */
+
+#modalNuevaOferta {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(15, 23, 42, 0.60);
+    backdrop-filter: blur(5px);
+    z-index: 9999;
+}
+
+#modalNuevaOferta.is-open {
+    display: flex;
+}
+
+#modalNuevaOferta .modal-card--form {
+    width: min(1100px, calc(100vw - 48px));
+    max-height: calc(100vh - 48px);
+    background: #ffffff !important;
+    border-radius: 24px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 28px 60px rgba(15, 23, 42, 0.22);
+    position: relative;
+}
+
+#modalNuevaOferta .modal-form__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 18px;
+    padding: 24px 28px;
+    background: #ffffff !important;
+    border-bottom: 1px solid #e5e7eb;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+}
+
+#modalNuevaOferta .modal-form__header h3 {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: #0f172a;
+}
+
+#modalNuevaOferta .modal-form__subtitle {
+    margin: 8px 0 0;
+    color: #64748b;
+    font-size: 0.94rem;
+}
+
+#modalNuevaOferta .bolsa-form {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 24px 28px 28px;
+    background: #ffffff !important;
+}
+
+#modalNuevaOferta .modal-close {
+    width: 42px;
+    height: 42px;
+    border: 1px solid #e5e7eb;
+    background: #ffffff;
+    border-radius: 14px;
+    color: #475569;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+#modalNuevaOferta .modal-close:hover {
+    background: #f8fafc;
+    color: #0f172a;
+}
+
+/* =========================
+   MODAL NUEVA OFERTA - GRIDS
+========================= */
+
+#modalNuevaOferta .bolsa-form__grid--cabecera {
+    display: grid !important;
+    grid-template-columns: 290px repeat(2, minmax(0, 1fr)) !important;
+    gap: 20px 18px !important;
+    align-items: stretch !important;
+}
+
+#modalNuevaOferta .bolsa-form__grid--cabecera .form-logo-upload {
+    grid-row: span 2;
+    height: 100% !important;
+    min-height: 0 !important;
+}
+
+#modalNuevaOferta .form-group--url {
+    grid-column: 2 / 4;
+}
+
+#modalNuevaOferta .bolsa-form__grid--tres {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 20px 18px !important;
+}
+
+#modalNuevaOferta .bolsa-form__grid--dos {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 20px 18px !important;
+}
+
+#modalNuevaOferta .bolsa-form__grid--uno {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+}
+
+/* =========================
+   MODAL NUEVA OFERTA - CAMPOS
+   Respeta input-principal global
+========================= */
+
+#modalNuevaOferta .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+#modalNuevaOferta .form-group label {
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: #111827;
+}
+
+
+
+
+
+#modalNuevaOferta .form-group select:not(.select-principal__field):focus,
+#modalNuevaOferta .form-group textarea:focus,
+#modalNuevaOferta .input-plus input:not(.input-principal):focus {
+    outline: none;
+    border-color: #C90000;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.10);
+}
+
+#modalNuevaOferta .form-group .input-principal {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+#modalNuevaOferta .field-error {
+    min-height: 14px;
+    color: #dc2626;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.2;
+}
+
+#modalNuevaOferta .is-invalid {
+    border-color: #dc2626 !important;
+    box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.08) !important;
+}
+
+/* =========================
+   DROPZONE LOGO NUEVA OFERTA
+========================= */
+
+#modalNuevaOferta .form-logo-upload--drop {
+    width: 100%;
+    height: 100% !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    background: #EFF6FF;
+    border: 2px dashed #93C5FD;
+    border-radius: 20px;
+    cursor: pointer;
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Retroalimentación visual mientras se arrastra un archivo encima
+   (el texto "o arrastra tu imagen" ya lo prometía, pero antes no
+   había ningún listener de dragover/drop implementado). */
+#modalNuevaOferta .form-logo-upload--drop.is-dragover {
+    background: #DBEAFE;
+    border-color: #3B82F6;
+}
+
+#modalNuevaOferta .form-logo-preview--drop {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    border-radius: 18px;
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: #007AFF;
+    text-align: center;
+    padding: 18px;
+}
+
+#modalNuevaOferta .form-logo-preview--drop i {
+    font-size: 34px;
+    color: #60A5FA;
+}
+
+#modalNuevaOferta .form-logo-preview--drop p {
+    margin: 0;
+    color: #007AFF;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+#modalNuevaOferta .form-logo-preview--drop p span {
+    text-decoration: underline;
+}
+
+#modalNuevaOferta .form-logo-preview--drop small {
+    color: #64748B;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+#modalNuevaOferta .form-logo-preview--drop img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 16px;
+    background: #FFFFFF;
+}
+
+/* =========================
+   INPUT PLUS
+========================= */
+
+#modalNuevaOferta .input-plus {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 46px !important;
+    gap: 8px !important;
+}
+
+#modalNuevaOferta .input-plus__btn {
+    width: 46px !important;
+    height: 46px !important;
+    border: none;
+    border-radius: 10px !important;
+    background: #C90000;
+    color: #ffffff;
+    font-size: 1.2rem;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0;
+}
+
+/* =========================
+   BOTONES MODAL
+========================= */
+
+#modalNuevaOferta .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding-top: 8px;
+    flex-wrap: wrap;
+}
+
+#modalNuevaOferta .btn-cancel,
+#modalNuevaOferta .btn-submit,
+#modalNuevaOferta .btn-upload-logo {
+    border: none;
+    border-radius: 14px;
+    padding: 12px 18px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+#modalNuevaOferta .btn-cancel,
+#modalNuevaOferta .btn-upload-logo {
+    background: #8E8E93;
+    color: #ffffff;
+    border: 1px solid #8E8E93;
+}
+
+#modalNuevaOferta .btn-submit {
+    background: #0088FF;
+    color: #ffffff;
+}
+
+/* El breadcrumb (.admin-breadcrumb) ya se estiliza de forma centralizada
+   en assets/css/admin.css — no redefinir aquí. */
+
+#abrirNuevaOferta {
+    border-radius: 8px !important;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 1200px) {
+    .bolsa-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .bolsa-form__grid--4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .bolsa-form__grid--3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .bolsa-filters {
+        grid-template-columns: minmax(230px, 1fr) 160px 220px auto;
+    }
+}
+
+@media (max-width: 1100px) {
+    #modalNuevaOferta .bolsa-form__grid--4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #modalNuevaOferta .bolsa-form__grid--3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 900px) {
+    .bolsa-page .page__header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .bolsa-header-actions {
+        flex-wrap: wrap;
+    }
+
+    .oferta-card {
+        grid-template-columns: 1fr;
+    }
+
+    .oferta-card__logo {
+        align-items: flex-start;
+    }
+
+    .oferta-card__empresa {
+        text-align: left;
+    }
+
+    .oferta-card__top {
+        flex-direction: column;
+    }
+
+    .oferta-actions {
+        flex-direction: row;
+    }
+
+    .form-logo-upload {
+        grid-template-columns: 1fr;
+    }
+
+    .form-logo-preview {
+        width: 130px;
+        height: 130px;
+    }
+
+    #modalNuevaOferta .bolsa-form__grid--cabecera,
+    #modalNuevaOferta .bolsa-form__grid--tres,
+    #modalNuevaOferta .bolsa-form__grid--dos {
+        grid-template-columns: 1fr !important;
+    }
+
+    #modalNuevaOferta .bolsa-form__grid--cabecera .form-logo-upload,
+    #modalNuevaOferta .form-group--url {
+        grid-column: auto !important;
+        grid-row: auto !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .bolsa-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .bolsa-filters {
+        grid-template-columns: 1fr;
+    }
+
+    .bolsa-form__grid--2,
+    .bolsa-form__grid--3,
+    .bolsa-form__grid--4 {
+        grid-template-columns: 1fr;
+    }
+
+    .modal-overlay {
+        padding: 14px;
+    }
+
+    .modal-card--detalle,
+    .modal-card--sm {
+        padding: 22px;
+    }
+
+    .modal-form__header,
+    .bolsa-form {
+        padding: 20px;
+    }
+
+    .modal-oferta__header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .modal-oferta__footer,
+    .form-actions,
+    .delete-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .bolsa-toast {
+        right: 14px;
+        left: 14px;
+        bottom: 14px;
+    }
+
+    /* =========================
+   TOAST BOLSA LABORAL - ICS
+========================= */
+
+    #flashToast.bolsa-toast-ics {
+        position: fixed;
+        right: 28px;
+        bottom: 28px;
+        z-index: 99999;
+
+        width: min(420px, calc(100vw - 32px));
+        min-height: 96px;
+
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+
+        padding: 18px 18px 16px;
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-left: 6px solid #22c55e;
+        border-radius: 18px;
+
+        box-shadow:
+            0 18px 45px rgba(15, 23, 42, 0.16),
+            0 4px 14px rgba(15, 23, 42, 0.08);
+
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+
+        transform: translateY(18px) scale(0.98);
+        transition:
+            opacity 0.25s ease,
+            visibility 0.25s ease,
+            transform 0.25s ease;
+    }
+
+    #flashToast.bolsa-toast-ics.is-visible {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: translateY(0) scale(1);
+    }
+
+    .bolsa-toast-ics__icon {
+        width: 42px;
+        height: 42px;
+        min-width: 42px;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        border-radius: 50%;
+        font-size: 20px;
+    }
+
+    .bolsa-toast-ics--success .bolsa-toast-ics__icon {
+        background: #dcfce7;
+        color: #16a34a;
+    }
+
+    .bolsa-toast-ics--error {
+        border-left-color: #ef4444 !important;
+    }
+
+    .bolsa-toast-ics--error .bolsa-toast-ics__icon {
+        background: #fee2e2;
+        color: #dc2626;
+    }
+
+    .bolsa-toast-ics__content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .bolsa-toast-ics__title {
+        margin: 0 0 4px;
+        color: #0f172a;
+        font-size: 15px;
+        font-weight: 800;
+        line-height: 1.2;
+    }
+
+    .bolsa-toast-ics__message {
+        margin: 0;
+        color: #475569;
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 1.45;
+    }
+
+    .bolsa-toast-ics__button {
+        margin-top: 12px;
+
+        height: 34px;
+        padding: 0 14px;
+
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+
+        border: 1px solid transparent;
+        border-radius: 10px;
+
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+
+        transition:
+            background-color 0.2s ease,
+            color 0.2s ease,
+            border-color 0.2s ease,
+            transform 0.2s ease;
+    }
+
+    .bolsa-toast-ics--success .bolsa-toast-ics__button {
+        background: #22c55e;
+        color: #ffffff;
+        border-color: #22c55e;
+    }
+
+    .bolsa-toast-ics--success .bolsa-toast-ics__button:hover {
+        background: #ffffff;
+        color: #16a34a;
+        border-color: #16a34a;
+    }
+
+    .bolsa-toast-ics--error .bolsa-toast-ics__button {
+        background: #c90000;
+        color: #ffffff;
+        border-color: #c90000;
+    }
+
+    .bolsa-toast-ics--error .bolsa-toast-ics__button:hover {
+        background: #ffffff;
+        color: #c90000;
+        border-color: #c90000;
+    }
+
+    .bolsa-toast-ics__button:active {
+        transform: scale(0.97);
+    }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+        #flashToast.bolsa-toast-ics {
+            right: 16px;
+            bottom: 16px;
+            width: calc(100vw - 32px);
+            padding: 16px;
+            border-radius: 16px;
+        }
+
+        .bolsa-toast-ics__icon {
+            width: 38px;
+            height: 38px;
+            min-width: 38px;
+            font-size: 18px;
+        }
+
+        .bolsa-toast-ics__title {
+            font-size: 14px;
+        }
+
+        .bolsa-toast-ics__message {
+            font-size: 12.5px;
+        }
+    }
+
+    #modalNuevaOferta {
+        padding: 14px;
+    }
+
+    #modalNuevaOferta .modal-card--form {
+        width: 100%;
+        max-height: calc(100vh - 28px);
+        border-radius: 20px;
+    }
+
+    #modalNuevaOferta .modal-form__header,
+    #modalNuevaOferta .bolsa-form {
+        padding: 20px;
+    }
+
+    #modalNuevaOferta .bolsa-form__grid--2,
+    #modalNuevaOferta .bolsa-form__grid--3,
+    #modalNuevaOferta .bolsa-form__grid--4 {
+        grid-template-columns: 1fr;
+    }
+
+    #modalNuevaOferta .form-logo-upload {
+        grid-template-columns: 1fr;
+    }
+
+    #modalNuevaOferta .form-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
+/* =========================
+   RESPETAR COMPONENTE INPUT PRINCIPAL
+========================= */
+
+#modalNuevaOferta .input-plus {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 46px !important;
+    gap: 8px !important;
+    align-items: start;
+}
+
+#modalNuevaOferta .input-plus>div {
+    width: 100%;
+    min-width: 0;
+}
+
+#modalNuevaOferta .form-group>div[class^="input-principal-"],
+#modalNuevaOferta .input-plus>div[class^="input-principal-"] {
+    width: 100%;
+    min-width: 0;
+}
+
+#modalNuevaOferta .input-plus__btn {
+    width: 46px !important;
+    height: 40px !important;
+    border-radius: 8px !important;
+    padding: 0 !important;
+}
+
+/* =========================
+   RESPETAR SELECT PRINCIPAL
+========================= */
+
+#modalNuevaOferta .form-group>div[class^="select-principal-"] {
+    width: 100%;
+    min-width: 0;
+}
+
+#modalNuevaOferta .form-group .select-principal__field {
+    width: 100% !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    box-sizing: border-box !important;
+}
+
+/* No tocar selects que vienen del componente */
+#modalNuevaOferta .form-group select:not(.select-principal__field) {
+    height: 40px !important;
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+}
+
+/* URL en tarjeta de oferta */
+.oferta-url {
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+
+    font-size: 13px;
+    line-height: 1.55;
+    color: #9CA3AF;
+}
+
+.oferta-url__label {
+    font-weight: 700;
+    color: #111827;
+}
+
+.oferta-url__link {
+    color: #111827;
+    font-weight: 600;
+    text-decoration: none;
+    word-break: break-all;
+}
+
+.oferta-url__link:hover {
+    color: #C90000;
+    text-decoration: underline;
+}
+
+/* ============================================================
+   BOLSA — Descripción + PDF en dos columnas
+   ============================================================ */
+
+.bolsa-form__grid--descripcion-pdf {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+}
+
+.bolsa-textarea-descripcion {
+    min-height: 190px !important;
+    height: 190px !important;
+    resize: none !important;
+}
+
+.bolsa-upload-pdf {
+    width: 100%;
+    min-height: 190px;
+    height: 190px;
+    padding: 24px 32px;
+
+    border: 2px dashed #0088FF;
+    border-radius: 20px;
+    background: #f8fbff;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .15s, background .15s, transform .12s;
+}
+
+.bolsa-upload-pdf:hover {
+    background: #eff6ff;
+    border-color: #0067C2;
+    transform: translateY(-1px);
+}
+
+.bolsa-upload-pdf__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+
+    margin-bottom: 8px;
+    color: #0088FF;
+    font-size: 30px;
+}
+
+.bolsa-upload-pdf__title {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #0088FF;
+    line-height: 1.25;
+}
+
+.bolsa-upload-pdf__text {
+    margin: 0;
+    font-size: 12px;
+    color: #64748b;
+}
+
+.bolsa-upload-pdf.has-file {
+    border-color: #34C759;
+    background: #ecfdf3;
+}
+
+.bolsa-upload-pdf.has-file .bolsa-upload-pdf__icon,
+.bolsa-upload-pdf.has-file .bolsa-upload-pdf__title {
+    color: #34C759;
+}
+
+@media (max-width: 900px) {
+    .bolsa-form__grid--descripcion-pdf {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ============================================================
+   BOLSA — Switch destacado / estado
+   ============================================================ */
+
+.bolsa-switch-field {
+    display: flex;
+    align-items: center;
+}
+
+.bolsa-switch-row {
+    width: 100%;
+    min-height: 64px;
+    padding: 12px 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+
+}
+
+.bolsa-switch-info {
+    min-width: 0;
+}
+
+.bolsa-switch-title {
+    margin: 0;
+
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 15.4px;
+    font-weight: 700;
+    color: #111827;
+    line-height: 1.2;
+}
+
+.bolsa-switch-title i {
+    font-size: 15.4px;
+    color: #f5b400;
+}
+
+.bolsa-switch-text {
+    margin: 4px 0 0;
+    font-size: 15px;
+    line-height: 1.25;
+    color: #9ca3af;
+}
+
+.bolsa-switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.bolsa-switch input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.bolsa-switch__track {
+    width: 42px;
+    height: 24px;
+    padding: 2px;
+    border-radius: 999px;
+    background: #d1d5db;
+
+    display: inline-flex;
+    align-items: center;
+    transition: background .18s ease;
+}
+
+.bolsa-switch__dot {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .25);
+    transform: translateX(0);
+    transition: transform .18s ease;
+}
+
+.bolsa-switch input:checked+.bolsa-switch__track {
+    background: #C90000;
+}
+
+.bolsa-switch input:checked+.bolsa-switch__track .bolsa-switch__dot {
+    transform: translateX(18px);
+}
+
+/* ============================================================
+   BOLSA LABORAL - CARDS COMPACTAS TIPO AGENDA
+   ============================================================ */
+
+.bolsa-list {
+    gap: 8px !important;
+}
+
+.oferta-card {
+    grid-template-columns: 86px minmax(0, 1fr) !important;
+    gap: 14px !important;
+    align-items: center !important;
+    padding: 12px 14px !important;
+    border-radius: 14px !important;
+    border: 1px solid #E5E7EB !important;
+    border-left: 3px solid #ED1925 !important;
+    box-shadow: none !important;
+    min-height: 88px !important;
+}
+
+.oferta-card--activa {
+    border-left-color: #34C759 !important;
+}
+
+.oferta-card--inactiva {
+    border-left-color: #F9C80E !important;
+}
+
+.oferta-card--cerrada {
+    border-left-color: #ED1925 !important;
+}
+
+.oferta-card__logo {
+    width: 86px !important;
+    min-width: 86px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0 !important;
+}
+
+.oferta-card__logo-box {
+    width: 72px !important;
+    height: 72px !important;
+    max-width: 72px !important;
+    min-width: 72px !important;
+    border-radius: 20px !important;
+    /* ya no circular */
+    background: #F8FAFC !important;
+    border: 1px solid #E2E8F0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+    color: #94A3B8 !important;
+    font-size: 26px !important;
+}
+
+.oferta-card__logo-box img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    border-radius: 20px !important;
+    /* mismo radio del cuadro */
+}
+
+.oferta-card__body {
+    min-width: 0 !important;
+}
+
+.oferta-card__top {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    gap: 10px !important;
+    align-items: center !important;
+}
+
+.oferta-card__main {
+    min-width: 0 !important;
+}
+
+.oferta-card__title-row {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    margin-bottom: 5px !important;
+    flex-wrap: nowrap !important;
+}
+
+.oferta-card__title-row h2 {
+    margin: 0 !important;
+    font-size: 14px !important;
+    font-weight: 800 !important;
+    line-height: 1.2 !important;
+    color: #111827 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+.oferta-estado {
+    padding: 5px 10px !important;
+    border-radius: 999px !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    gap: 6px !important;
+    line-height: 1 !important;
+}
+
+.oferta-estado i {
+    font-size: 10px !important;
+}
+
+.oferta-meta {
+    gap: 8px !important;
+    margin-bottom: 5px !important;
+}
+
+.oferta-meta span,
+.oferta-categoria {
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    color: #456078 !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    gap: 4px !important;
+    line-height: 1.2 !important;
+}
+
+.oferta-meta i {
+    font-size: 12px !important;
+    color: #C90000 !important;
+}
+
+.oferta-descripcion {
+    margin: 0 !important;
+    color: #566B80 !important;
+    font-size: 13px !important;
+    line-height: 1.35 !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 1 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+}
+
+.oferta-url {
+    margin-top: 5px !important;
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+    color: #9CA3AF !important;
+}
+
+.oferta-url a {
+    color: #9CA3AF !important;
+    text-decoration: none !important;
+}
+
+.oferta-url a:hover {
+    color: #C90000 !important;
+    text-decoration: underline !important;
+}
+
+.oferta-actions {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+.oferta-action-btn {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 12px !important;
+    border: 1px solid #E5E7EB !important;
+    background: #FFFFFF !important;
+    color: #0F2741 !important;
+    font-size: 13px !important;
+    box-shadow: none !important;
+}
+
+.oferta-action-btn:hover {
+    transform: none !important;
+    box-shadow: none !important;
+    background: #F8FAFC !important;
+    color: #C90000 !important;
+}
+
+.oferta-action-btn--danger:hover {
+    color: #ED1925 !important;
+}
+
+/* Oculta campos muy largos para mantener card pequeña */
+.oferta-card .oferta-url:first-of-type {
+    display: none !important;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+    .oferta-card {
+        grid-template-columns: 42px minmax(0, 1fr) !important;
+        padding: 12px !important;
+    }
+
+    .oferta-card__top {
+        grid-template-columns: 1fr !important;
+    }
+
+    .oferta-actions {
+        flex-direction: row !important;
+        justify-content: flex-start !important;
+    }
+
+    .oferta-card__title-row {
+        flex-wrap: wrap !important;
+    }
+}
+
+@media (max-width: 620px) {
+    .oferta-meta {
+        gap: 6px !important;
+    }
+
+    .oferta-meta span:nth-child(n + 3) {
+        display: none !important;
+    }
+
+    .oferta-card__title-row h2 {
+        font-size: 13px !important;
+    }
+}
+
+/* =========================================================
+   DETALLE OFERTA LABORAL - ESTILO DETALLE EVENTO
+========================================================= */
+
+#detalleOfertaModal .modal-card--detalle {
+    width: min(820px, calc(100vw - 48px));
+    max-width: 820px;
+    padding: 0;
+    border-radius: 20px;
+    background: #ffffff;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+    overflow: visible;
+}
+
+.oferta-detalle-modal {
+    position: relative;
+}
+
+.oferta-detalle-close {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    z-index: 5;
+    width: 42px;
+    height: 42px;
+    border: 1px solid #E5E7EB;
+    border-radius: 14px;
+    background: #FFFFFF;
+    color: #334155;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.oferta-detalle-close:hover {
+    background: #F8FAFC;
+    color: #C90000;
+}
+
+.oferta-detalle-card {
+    width: 100%;
+
+    padding: 28px;
+    border: 1px solid #E5E7EB;
+    border-left: 4px solid #34C759;
+    border-radius: 20px;
+    background: #FFFFFF;
+}
+
+.oferta-detalle-card__main {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.oferta-detalle-card__header {
+    display: grid;
+    grid-template-columns: 86px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+    padding-right: 56px;
+}
+
+.oferta-detalle-card__logo {
+    width: 86px;
+    height: 86px;
+    border-radius: 20px;
+    background: #F8FAFC;
+    border: 1px solid #E5E7EB;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    color: #94A3B8;
+    font-size: 28px;
+}
+
+.oferta-detalle-card__logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.oferta-detalle-card__title {
+    min-width: 0;
+}
+
+.oferta-detalle-card__title-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+}
+
+.oferta-detalle-card__title h3 {
+    margin: 0;
+    color: #111827;
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.15;
+}
+
+.oferta-detalle-card__title p {
+    margin: 0;
+    color: #64748B;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.oferta-detalle-status {
+    min-width: 120px;
+    min-height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 16px;
+    border-radius: 999px;
+    background: #DFF7E7;
+    color: #15803D;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.oferta-detalle-status:empty {
+    display: none;
+}
+
+.oferta-detalle-description {
+    margin: 0;
+    color: #64748B;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.oferta-detalle-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.oferta-detalle-meta span {
+    min-height: 30px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: #F1F5F9;
+    color: #64748B;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.oferta-detalle-meta span:empty {
+    display: none;
+}
+
+
+
+.oferta-detalle-link {
+    width: max-content;
+    min-height: 30px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: #D9EEFF;
+    color: #0088FF;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.oferta-detalle-link:hover {
+    background: #CFE7FF;
+    color: #0067C2;
+}
+
+/* Reemplaza el style="display:none" inline que traía el HTML — el
+   enlace se oculta con esta clase cuando la oferta no tiene URL. */
+.oferta-detalle-link.is-hidden {
+    display: none;
+}
+
+.oferta-detalle-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.oferta-detalle-section h4 {
+    margin: 0;
+    color: #111827;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.oferta-detalle-section ul {
+    margin: 0;
+    padding-left: 20px;
+    color: #475569;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.oferta-detalle-section ul:empty::before {
+    content: "No se registraron requisitos.";
+    color: #64748B;
+    font-size: 14px;
+}
+
+.oferta-detalle-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.oferta-detalle-tags:empty::before {
+    content: "Sin habilidades";
+    display: inline-flex;
+    align-items: center;
+    min-height: 30px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: #EAF2FF;
+    border: 1px solid #BFDBFE;
+    color: #1D4ED8;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.oferta-detalle-tags .oferta-tag,
+.oferta-detalle-tags span {
+    min-height: 30px;
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: #EAF2FF;
+    border: 1px solid #BFDBFE;
+    color: #1D4ED8;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.oferta-detalle-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+@media (max-width: 768px) {
+    #detalleOfertaModal .modal-card--detalle {
+        width: calc(100vw - 28px);
+    }
+
+    .oferta-detalle-card {
+        padding: 22px;
+    }
+
+    .oferta-detalle-card__header {
+        grid-template-columns: 1fr;
+        padding-right: 46px;
+    }
+
+    .oferta-detalle-footer {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}
+
+.logo-preview {
+    position: relative;
+}
+
+.logo-preview--has-image {
+    padding: 0 !important;
+    overflow: hidden;
+}
+
+.logo-preview--has-image img {
+    width: 100%;
+    height: 100%;
+    min-height: 140px;
+    object-fit: cover;
+    display: block;
+}
+
+.logo-preview__delete {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    z-index: 5;
+
+    width: auto;
+    height: auto;
+    padding: 0;
+
+    border: 0;
+    background: transparent;
+    color: #FF383C;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 28px;
+    line-height: 1;
+    cursor: pointer;
+
+    box-shadow: none;
+    transition: color 0.18s ease, transform 0.18s ease;
+}
+
+.logo-preview__delete i {
+    font-size: 28px;
+    line-height: 1;
+}
+
+.logo-preview__delete:hover {
+    background: transparent;
+    color: #C90000;
+    transform: scale(1.04);
+}

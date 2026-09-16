@@ -9,7 +9,7 @@ date_default_timezone_set('America/Lima');
 
 requireLogin('/login_admin.php');
 
-$pageTitle = 'Gestión de centros de estudio';
+$pageTitle = 'Centros de estudios';
 $currentSection = 'colegiado';
 $currentSubsection = 'centros_estudio';
 
@@ -55,20 +55,22 @@ if (!function_exists('e')) {
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span>Colegiado</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
-                <span class="admin-breadcrumb__current" aria-current="page">Centros de estudio</span>
+                <span>Información del colegiado</span>
+                <span class="admin-breadcrumb__separator">&gt;</span>
+                <span class="admin-breadcrumb__current" aria-current="page">Centros de estudios</span>
             </nav>
 
             <div class="maintenance-header">
                 <div class="maintenance-header__content">
-                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Centros de estudio</h1>
+                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Centros de estudios</h1>
                     <p>Administra las universidades e instituciones de procedencia académica.</p>
                 </div>
 
                 <?php if ($canCreateCentroEstudio): ?>
-                <button type="button" class="maintenance-primary-button" id="btnNuevoCentroEstudio">
-                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
-                    <span>Nuevo centro de estudio</span>
-                </button>
+                    <button type="button" class="maintenance-primary-button" id="btnNuevoCentroEstudio">
+                        <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                        <span>Nuevo centro de estudio</span>
+                    </button>
                 <?php endif; ?>
             </div>
 
@@ -112,7 +114,6 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaCentros">Mostrar</label>
                             <select id="registrosPorPaginaCentros" name="registrosPorPaginaCentros" data-cs-select>
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -157,7 +158,6 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaCentrosInferior">Mostrar</label>
                             <select id="registrosPorPaginaCentrosInferior" name="registrosPorPaginaCentrosInferior" data-cs-select>
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -315,7 +315,8 @@ if (!function_exists('e')) {
 <script>
     window.basePath = <?= json_encode($basePath, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
 </script>
-<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
-<script src="<?= e($basePath); ?>/assets/js/gestion_colegiado/centros_estudio.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/gestion_colegiado/centros_estudio.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/colegiatura/colegiado/centros_estudio.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/colegiatura/colegiado/centros_estudio.js'); ?>"></script>
 </body>
+
 </html>

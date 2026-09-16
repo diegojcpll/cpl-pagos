@@ -110,6 +110,14 @@ if (!function_exists('e')) {
                     &gt;
                 </span>
 
+                <span>
+                    Administrar
+                </span>
+
+                <span class="admin-breadcrumb__separator">
+                    &gt;
+                </span>
+
                 <span
                     class="admin-breadcrumb__current"
                     aria-current="page">
@@ -228,7 +236,6 @@ if (!function_exists('e')) {
                                 id="registrosPorPaginaSituacionesLaborales"
                                 name="registrosPorPaginaSituacionesLaborales" data-cs-select>
 
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -307,7 +314,6 @@ if (!function_exists('e')) {
                                 id="registrosPorPaginaSituacionesLaboralesInferior"
                                 name="registrosPorPaginaSituacionesLaboralesInferior" data-cs-select>
 
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -705,8 +711,8 @@ if (!function_exists('e')) {
                         ); ?>;
 </script>
 
-<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
-<script src="<?= e($basePath); ?>/assets/js/gestion_colegiado/situaciones_laborales.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/gestion_colegiado/situaciones_laborales.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/colegiatura/colegiado/situaciones_laborales.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/colegiatura/colegiado/situaciones_laborales.js'); ?>"></script>
 
 </body>
 

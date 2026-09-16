@@ -26,7 +26,7 @@ $currentSubsection = 'nueva_publicacion';
         }
     </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/quill/1.3.7/quill.min.js"></script>
-    <link rel="stylesheet" href="<?php echo BASE_PATH; ?>/assets/css/public.css?v=<?php echo time(); ?>">
+    <link rel="stylesheet" href="<?php echo BASE_PATH; ?>/assets/css/administracion/gestion_contenido/public.css?v=<?php echo time(); ?>">
     <script>
         tailwind.config = {
             theme: {
@@ -1291,8 +1291,8 @@ $currentSubsection = 'nueva_publicacion';
         </div>
     </div>
     <script>window.APP_BASE = '<?php echo rtrim(BASE_PATH, '/'); ?>';</script>
-    <script src="<?php echo $basePath; ?>/assets/js/admin-menu.js?v=<?php echo assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
-    <script src="<?php echo BASE_PATH; ?>/assets/js/contenido.js?v=<?php echo time(); ?>"></script>
+    <script src="<?php echo $basePath; ?>/assets/js/shared/admin-menu.js?v=<?php echo assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+    <script src="<?php echo BASE_PATH; ?>/assets/js/administracion/gestion_contenido/contenido.js?v=<?php echo time(); ?>"></script>
     <script src="<?php echo BASE_PATH; ?>/assets/js/nueva_publicacion_api.js?v=<?php echo time(); ?>"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {

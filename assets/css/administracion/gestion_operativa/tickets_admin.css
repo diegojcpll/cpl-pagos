@@ -1,0 +1,71 @@
+/* tickets_admin.css
+   Panel admin de Tickets (portal-admin/gestion_operativa/tickets.php).
+   Header, breadcrumb, buscador, filtros, tabla, paginación y modales
+   reutilizan por completo el sistema maintenance-* de mantenimientos.css
+   (mismo pedido del docente: categorias.php como plantilla base, ya
+   extendido a comisiones/documentos/publicaciones/multimedia/mesa_partes).
+   La grilla del modal "Ver detalle" reutiliza .maintenance-detail-* de
+   mantenimientos.css (compartida con mesa_partes.php, no se redefine acá).
+   Esta hoja cubre solo lo específico de Tickets: las 6 tarjetas de
+   indicadores de arriba. */
+
+/* ── Tarjetas de indicadores ─────────────────────────────────── */
+/* El estilo visual (grid, colores, hover, estado activo al filtrar) se
+   movió al componente compartido .admin-metrics/.metric-card de
+   admin.css (variantes gray/orange/green/blue/purple/red, una por
+   estado, conservando la distinción visual entre las 6 tarjetas).
+   ticket-stat-card* sigue en el HTML solo porque assets/js/tickets.js
+   lo usa como selector y para leer data-estado. */
+
+/* ── Celda de asunto en la tabla (trunca con elipsis, como
+   .maintenance-data-table--publicaciones hace con su columna Título) ── */
+.maintenance-data-table--tickets {
+    table-layout: fixed;
+    min-width: 980px;
+}
+
+/* ID/Código/Categoría/Estado/Fecha/Acciones son valores cortos de
+   catalogo fijo -> centrados. Solicitante y Asunto son texto libre
+   (pueden envolver varias lineas) -> se dejan a la izquierda. */
+.maintenance-data-table--tickets th:nth-child(1),
+.maintenance-data-table--tickets td:nth-child(1) { width: 5%; text-align: center; }
+.maintenance-data-table--tickets th:nth-child(2),
+.maintenance-data-table--tickets td:nth-child(2) { width: 12%; text-align: center; }
+.maintenance-data-table--tickets th:nth-child(3),
+.maintenance-data-table--tickets td:nth-child(3) { width: 18%; }
+.maintenance-data-table--tickets th:nth-child(4),
+.maintenance-data-table--tickets td:nth-child(4) { width: 14%; text-align: center; }
+.maintenance-data-table--tickets th:nth-child(5),
+.maintenance-data-table--tickets td:nth-child(5) { width: 22%; }
+.maintenance-data-table--tickets th:nth-child(6),
+.maintenance-data-table--tickets td:nth-child(6) { width: 11%; text-align: center; }
+.maintenance-data-table--tickets th:nth-child(7),
+.maintenance-data-table--tickets td:nth-child(7) { width: 10%; text-align: center; }
+.maintenance-data-table--tickets th:nth-child(8),
+.maintenance-data-table--tickets td:nth-child(8) { width: 8%; text-align: center; }
+
+.ticket-asunto-cell {
+    max-width: 0;
+    overflow: hidden;
+}
+
+.ticket-asunto-cell span {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    min-width: 0;
+}
+
+/* ── Responsive ──────────────────────────────────────────────── */
+@media (max-width: 1200px) {
+    .tickets-stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .tickets-stats {
+        grid-template-columns: 1fr;
+    }
+}

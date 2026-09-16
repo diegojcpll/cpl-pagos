@@ -51,6 +51,8 @@ if (!function_exists('e')) {
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span>Colegiado</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
+                <span>Administrar</span>
+                <span class="admin-breadcrumb__separator">&gt;</span>
                 <span class="admin-breadcrumb__current" aria-current="page">Tipo de vínculo familiar</span>
             </nav>
 
@@ -103,7 +105,6 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaVinculosFamiliares">Mostrar</label>
                             <select id="registrosPorPaginaVinculosFamiliares" name="registrosPorPaginaVinculosFamiliares" data-cs-select>
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -143,7 +144,6 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaVinculosFamiliaresInferior">Mostrar</label>
                             <select id="registrosPorPaginaVinculosFamiliaresInferior" name="registrosPorPaginaVinculosFamiliaresInferior" data-cs-select>
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -283,8 +283,8 @@ if (!function_exists('e')) {
     window.basePath = <?= json_encode($basePath, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
 </script>
 
-<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
-<script src="<?= e($basePath); ?>/assets/js/gestion_colegiado/vinculo_familiar.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/gestion_colegiado/vinculo_familiar.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/colegiatura/colegiado/vinculo_familiar.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/colegiatura/colegiado/vinculo_familiar.js'); ?>"></script>
 
 </body>
 

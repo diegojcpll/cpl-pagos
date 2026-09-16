@@ -73,6 +73,8 @@ if (!function_exists('e')) {
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span>Eventos</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
+                <span>Administrar</span>
+                <span class="admin-breadcrumb__separator">&gt;</span>
                 <span class="admin-breadcrumb__current" aria-current="page">Tipo de Evento</span>
             </nav>
 
@@ -128,7 +130,6 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaTiposEvento">Mostrar</label>
                             <select id="registrosPorPaginaTiposEvento" name="registrosPorPaginaTiposEvento" data-cs-select>
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -168,7 +169,6 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaTiposEventoInferior">Mostrar</label>
                             <select id="registrosPorPaginaTiposEventoInferior" name="registrosPorPaginaTiposEventoInferior" data-cs-select>
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -340,8 +340,8 @@ if (!function_exists('e')) {
     };
 </script>
 
-<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
-<script src="<?= e($basePath); ?>/assets/js/tipo_evento.js?v=<?= assetVersion($projectRoot . '/assets/js/tipo_evento.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/eventos/tipo_evento.js?v=<?= assetVersion($projectRoot . '/assets/js/eventos/tipo_evento.js'); ?>"></script>
 
 </body>
 

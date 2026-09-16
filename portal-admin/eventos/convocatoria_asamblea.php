@@ -10,7 +10,7 @@ date_default_timezone_set('America/Lima');
 requireLogin('/login_admin.php');
 requirePermission('convocatoria_asamblea', 'view');
 
-$pageTitle = 'Convocatoria a asamblea';
+$pageTitle = 'Convocatoria';
 $currentSection = 'eventos';
 $currentSubsection = 'convocatoria_asamblea';
 
@@ -49,6 +49,8 @@ if (!function_exists('e')) {
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span>Eventos</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
+                <span>Asamblea General</span>
+                <span class="admin-breadcrumb__separator">&gt;</span>
                 <span class="admin-breadcrumb__current" aria-current="page">Convocatoria</span>
             </nav>
 
@@ -57,7 +59,7 @@ if (!function_exists('e')) {
 
             <div class="maintenance-header">
                 <div class="maintenance-header__content">
-                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Convocatoria a asamblea</h1>
+                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Convocatoria</h1>
                     <p>Registra las convocatorias a Asamblea Departamental (Art. 56-58 del Estatuto): fecha, lugar, hora y agenda.</p>
                 </div>
 
@@ -110,7 +112,6 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaConvocatorias">Mostrar</label>
                             <select id="registrosPorPaginaConvocatorias" name="registrosPorPaginaConvocatorias" data-cs-select>
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -155,7 +156,6 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaConvocatoriasInferior">Mostrar</label>
                             <select id="registrosPorPaginaConvocatoriasInferior" name="registrosPorPaginaConvocatoriasInferior" data-cs-select>
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -325,7 +325,7 @@ if (!function_exists('e')) {
 <script>
     window.basePath = <?= json_encode($basePath, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
 </script>
-<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
-<script src="<?= e($basePath); ?>/assets/js/convocatoria_asamblea.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/convocatoria_asamblea.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/eventos/convocatoria_asamblea.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/eventos/convocatoria_asamblea.js'); ?>"></script>
 </body>
 </html>

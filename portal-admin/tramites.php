@@ -17,7 +17,7 @@ $canDeleteTramites = hasPermission('tramites', 'delete');
 $currentSection = 'gestion_operativa';
 $currentSubsection = 'tramites';
 
-$pageTitle = 'Administración de Trámites';
+$pageTitle = 'Trámites';
 $adminHead = __DIR__ . '/partials/admin_head.php';
 $adminTopbar = __DIR__ . '/partials/admin_topbar.php';
 $adminSidebar = __DIR__ . '/partials/admin_sidebar.php';
@@ -49,75 +49,84 @@ if (!function_exists('e')) {
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span>Portal web</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
+                <span>Gestión operativa</span>
+                <span class="admin-breadcrumb__separator">&gt;</span>
                 <span class="admin-breadcrumb__current" aria-current="page">Trámites</span>
             </nav>
 
             <div class="maintenance-header">
                 <div class="maintenance-header__content">
-                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Administración de Trámites</h1>
+                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Trámites</h1>
                     <p>Gestiona los trámites registrados en el sistema.</p>
                 </div>
             </div>
 
-            <!-- Indicadores -->
-            <section class="tramites-stats" aria-label="Indicadores de trámites">
-                <button type="button" class="tramite-stat-card is-active" data-estado="">
-                    <div class="tramite-stat-card__icon tramite-stat-card__icon--total">
+            <!-- Indicadores: estilo visual desde el componente compartido
+                 admin.css (.admin-metrics/.metric-card). tramite-stat-card*
+                 se conserva porque assets/js/tramites.js lo usa como
+                 selector y para leer data-estado al filtrar la tabla.
+                 Nota: "Pendiente" y "Observados" pasan de un gris/rojo casi
+                 idéntico al de "Total"/"Rechazados" en el diseño original a
+                 colores propios (cyan/naranja), para que las 6 tarjetas se
+                 distingan entre sí a simple vista. -->
+            <section class="tramites-stats admin-metrics" aria-label="Indicadores de trámites">
+                <button type="button" class="metric-card metric-card--gray metric-card--clickable tramite-stat-card is-active" data-estado="">
+                    <div class="metric-card__icon tramite-stat-card__icon tramite-stat-card__icon--total">
                         <i class="fa-solid fa-folder-open" aria-hidden="true"></i>
                     </div>
-                    <div class="tramite-stat-card__content">
-                        <strong id="tramitesStatTotal">0</strong>
-                        <span>Total trámites</span>
+                    <div class="metric-card__data tramite-stat-card__content">
+                        <strong class="metric-card__value" id="tramitesStatTotal">0</strong>
+                        <span class="metric-card__label">Total trámites</span>
                     </div>
                 </button>
 
-                <button type="button" class="tramite-stat-card" data-estado="Pendiente">
-                    <div class="tramite-stat-card__icon tramite-stat-card__icon--pendiente">
+                <button type="button" class="metric-card metric-card--cyan metric-card--clickable tramite-stat-card" data-estado="Pendiente">
+                    <div class="metric-card__icon tramite-stat-card__icon tramite-stat-card__icon--pendiente">
                         <i class="fa-solid fa-clock" aria-hidden="true"></i>
                     </div>
-                    <div class="tramite-stat-card__content">
-                        <strong id="tramitesStatPendientes">0</strong>
-                        <span>Pendientes</span>
+                    <div class="metric-card__data tramite-stat-card__content">
+                        <strong class="metric-card__value" id="tramitesStatPendientes">0</strong>
+                        <span class="metric-card__label">Pendientes</span>
                     </div>
                 </button>
 
-                <button type="button" class="tramite-stat-card" data-estado="En revisión">
-                    <div class="tramite-stat-card__icon tramite-stat-card__icon--revision">
+                <button type="button" class="metric-card metric-card--yellow metric-card--clickable tramite-stat-card" data-estado="En revisión">
+                    <div class="metric-card__icon tramite-stat-card__icon tramite-stat-card__icon--revision">
                         <i class="fa-solid fa-spinner" aria-hidden="true"></i>
                     </div>
-                    <div class="tramite-stat-card__content">
-                        <strong id="tramitesStatEnRevision">0</strong>
-                        <span>En revisión</span>
+                    <div class="metric-card__data tramite-stat-card__content">
+                        <strong class="metric-card__value" id="tramitesStatEnRevision">0</strong>
+                        <span class="metric-card__label">En revisión</span>
                     </div>
                 </button>
 
-                <button type="button" class="tramite-stat-card" data-estado="Observados">
-                    <div class="tramite-stat-card__icon tramite-stat-card__icon--observado">
+                <button type="button" class="metric-card metric-card--orange metric-card--clickable tramite-stat-card" data-estado="Observados">
+                    <div class="metric-card__icon tramite-stat-card__icon tramite-stat-card__icon--observado">
                         <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
                     </div>
-                    <div class="tramite-stat-card__content">
-                        <strong id="tramitesStatObservados">0</strong>
-                        <span>Observados</span>
+                    <div class="metric-card__data tramite-stat-card__content">
+                        <strong class="metric-card__value" id="tramitesStatObservados">0</strong>
+                        <span class="metric-card__label">Observados</span>
                     </div>
                 </button>
 
-                <button type="button" class="tramite-stat-card" data-estado="Rechazados">
-                    <div class="tramite-stat-card__icon tramite-stat-card__icon--rechazado">
+                <button type="button" class="metric-card metric-card--red metric-card--clickable tramite-stat-card" data-estado="Rechazados">
+                    <div class="metric-card__icon tramite-stat-card__icon tramite-stat-card__icon--rechazado">
                         <i class="fa-solid fa-circle-xmark" aria-hidden="true"></i>
                     </div>
-                    <div class="tramite-stat-card__content">
-                        <strong id="tramitesStatRechazados">0</strong>
-                        <span>Rechazados</span>
+                    <div class="metric-card__data tramite-stat-card__content">
+                        <strong class="metric-card__value" id="tramitesStatRechazados">0</strong>
+                        <span class="metric-card__label">Rechazados</span>
                     </div>
                 </button>
 
-                <button type="button" class="tramite-stat-card" data-estado="Aprobados">
-                    <div class="tramite-stat-card__icon tramite-stat-card__icon--aprobado">
+                <button type="button" class="metric-card metric-card--green metric-card--clickable tramite-stat-card" data-estado="Aprobados">
+                    <div class="metric-card__icon tramite-stat-card__icon tramite-stat-card__icon--aprobado">
                         <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
                     </div>
-                    <div class="tramite-stat-card__content">
-                        <strong id="tramitesStatAprobados">0</strong>
-                        <span>Aprobados</span>
+                    <div class="metric-card__data tramite-stat-card__content">
+                        <strong class="metric-card__value" id="tramitesStatAprobados">0</strong>
+                        <span class="metric-card__label">Aprobados</span>
                     </div>
                 </button>
             </section>
@@ -167,7 +176,6 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaTramites">Mostrar</label>
                             <select id="registrosPorPaginaTramites" name="registrosPorPaginaTramites" data-cs-select>
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -213,7 +221,6 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaTramitesInferior">Mostrar</label>
                             <select id="registrosPorPaginaTramitesInferior" name="registrosPorPaginaTramitesInferior" data-cs-select>
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -263,19 +270,58 @@ if (!function_exists('e')) {
                     </div>
 
                     <div class="maintenance-detail-grid">
-                        <div class="maintenance-detail-field"><p>ID</p><p id="verTramiteId">-</p></div>
-                        <div class="maintenance-detail-field"><p>Solicitante</p><p id="verTramiteSolicitante">-</p></div>
-                        <div class="maintenance-detail-field"><p>Documento</p><p id="verTramiteDocumento">-</p></div>
-                        <div class="maintenance-detail-field"><p>Dirección</p><p id="verTramiteDireccion">-</p></div>
-                        <div class="maintenance-detail-field"><p>Título</p><p id="verTramiteTitulo">-</p></div>
-                        <div class="maintenance-detail-field"><p>Tipo de trámite</p><p id="verTramiteTipo">-</p></div>
-                        <div class="maintenance-detail-field"><p>Asunto</p><p id="verTramiteAsunto">-</p></div>
-                        <div class="maintenance-detail-field"><p>Grupo</p><p id="verTramiteGrupo">-</p></div>
-                        <div class="maintenance-detail-field"><p>Estado</p><p id="verTramiteEstado">-</p></div>
-                        <div class="maintenance-detail-field"><p>Costo</p><p id="verTramiteCosto">-</p></div>
-                        <div class="maintenance-detail-field"><p>Fecha ingreso</p><p id="verTramiteFechaCreacion">-</p></div>
-                        <div class="maintenance-detail-field"><p>Fecha límite</p><p id="verTramiteFechaLimite">-</p></div>
-                        <div class="maintenance-detail-field"><p>Última actualización</p><p id="verTramiteFechaActualizacion">-</p></div>
+                        <div class="maintenance-detail-field">
+                            <p>ID</p>
+                            <p id="verTramiteId">-</p>
+                        </div>
+                        <div class="maintenance-detail-field">
+                            <p>Solicitante</p>
+                            <p id="verTramiteSolicitante">-</p>
+                        </div>
+                        <div class="maintenance-detail-field">
+                            <p>Documento</p>
+                            <p id="verTramiteDocumento">-</p>
+                        </div>
+                        <div class="maintenance-detail-field">
+                            <p>Dirección</p>
+                            <p id="verTramiteDireccion">-</p>
+                        </div>
+                        <div class="maintenance-detail-field">
+                            <p>Título</p>
+                            <p id="verTramiteTitulo">-</p>
+                        </div>
+                        <div class="maintenance-detail-field">
+                            <p>Tipo de trámite</p>
+                            <p id="verTramiteTipo">-</p>
+                        </div>
+                        <div class="maintenance-detail-field">
+                            <p>Asunto</p>
+                            <p id="verTramiteAsunto">-</p>
+                        </div>
+                        <div class="maintenance-detail-field">
+                            <p>Grupo</p>
+                            <p id="verTramiteGrupo">-</p>
+                        </div>
+                        <div class="maintenance-detail-field">
+                            <p>Estado</p>
+                            <p id="verTramiteEstado">-</p>
+                        </div>
+                        <div class="maintenance-detail-field">
+                            <p>Costo</p>
+                            <p id="verTramiteCosto">-</p>
+                        </div>
+                        <div class="maintenance-detail-field">
+                            <p>Fecha ingreso</p>
+                            <p id="verTramiteFechaCreacion">-</p>
+                        </div>
+                        <div class="maintenance-detail-field">
+                            <p>Fecha límite</p>
+                            <p id="verTramiteFechaLimite">-</p>
+                        </div>
+                        <div class="maintenance-detail-field">
+                            <p>Última actualización</p>
+                            <p id="verTramiteFechaActualizacion">-</p>
+                        </div>
                     </div>
                 </div>
 
@@ -286,18 +332,54 @@ if (!function_exists('e')) {
                     </div>
 
                     <div class="maintenance-detail-grid">
-                        <div class="maintenance-detail-field"><p>Email</p><p id="colEmail">-</p></div>
-                        <div class="maintenance-detail-field"><p>Teléfono / Celular</p><p id="colContacto">-</p></div>
-                        <div class="maintenance-detail-field"><p>Ubicación (Dep-Prov-Dis)</p><p id="colUbicacion">-</p></div>
-                        <div class="maintenance-detail-field"><p>Dirección</p><p id="colDireccion">-</p></div>
-                        <div class="maintenance-detail-field"><p>Grado Académico</p><p id="colGrado">-</p></div>
-                        <div class="maintenance-detail-field"><p>Situación Laboral</p><p id="colSituacionLaboral">-</p></div>
-                        <div class="maintenance-detail-field"><p>Aseguradora</p><p id="colAseguradora">-</p></div>
-                        <div class="maintenance-detail-field"><p>Nacionalidad</p><p id="colNacionalidad">-</p></div>
-                        <div class="maintenance-detail-field"><p>Género</p><p id="colGenero">-</p></div>
-                        <div class="maintenance-detail-field"><p>Estado Civil</p><p id="colEstadoCivil">-</p></div>
-                        <div class="maintenance-detail-field"><p>N° Hijos</p><p id="colHijos">-</p></div>
-                        <div class="maintenance-detail-field"><p>Fecha Nacimiento</p><p id="colFecnac">-</p></div>
+                        <div class="maintenance-detail-field">
+                            <p>Email</p>
+                            <p id="colEmail">-</p>
+                        </div>
+                        <div class="maintenance-detail-field">
+                            <p>Teléfono / Celular</p>
+                            <p id="colContacto">-</p>
+                        </div>
+                        <div class="maintenance-detail-field">
+                            <p>Ubicación (Dep-Prov-Dis)</p>
+                            <p id="colUbicacion">-</p>
+                        </div>
+                        <div class="maintenance-detail-field">
+                            <p>Dirección</p>
+                            <p id="colDireccion">-</p>
+                        </div>
+                        <div class="maintenance-detail-field">
+                            <p>Grado Académico</p>
+                            <p id="colGrado">-</p>
+                        </div>
+                        <div class="maintenance-detail-field">
+                            <p>Situación Laboral</p>
+                            <p id="colSituacionLaboral">-</p>
+                        </div>
+                        <div class="maintenance-detail-field">
+                            <p>Aseguradora</p>
+                            <p id="colAseguradora">-</p>
+                        </div>
+                        <div class="maintenance-detail-field">
+                            <p>Nacionalidad</p>
+                            <p id="colNacionalidad">-</p>
+                        </div>
+                        <div class="maintenance-detail-field">
+                            <p>Género</p>
+                            <p id="colGenero">-</p>
+                        </div>
+                        <div class="maintenance-detail-field">
+                            <p>Estado Civil</p>
+                            <p id="colEstadoCivil">-</p>
+                        </div>
+                        <div class="maintenance-detail-field">
+                            <p>N° Hijos</p>
+                            <p id="colHijos">-</p>
+                        </div>
+                        <div class="maintenance-detail-field">
+                            <p>Fecha Nacimiento</p>
+                            <p id="colFecnac">-</p>
+                        </div>
                     </div>
                 </div>
 
@@ -308,12 +390,30 @@ if (!function_exists('e')) {
                     </div>
 
                     <div class="maintenance-detail-grid">
-                        <div class="maintenance-detail-field"><p>Solicitante</p><p id="colgNombre">-</p></div>
-                        <div class="maintenance-detail-field"><p>N° Documento</p><p id="colgDocumento">-</p></div>
-                        <div class="maintenance-detail-field"><p>Email</p><p id="colgEmail">-</p></div>
-                        <div class="maintenance-detail-field"><p>Teléfono / Celular</p><p id="colgContacto">-</p></div>
-                        <div class="maintenance-detail-field"><p>Ubicación (Dep-Prov-Dis)</p><p id="colgUbicacion">-</p></div>
-                        <div class="maintenance-detail-field"><p>Dirección</p><p id="colgDireccion">-</p></div>
+                        <div class="maintenance-detail-field">
+                            <p>Solicitante</p>
+                            <p id="colgNombre">-</p>
+                        </div>
+                        <div class="maintenance-detail-field">
+                            <p>N° Documento</p>
+                            <p id="colgDocumento">-</p>
+                        </div>
+                        <div class="maintenance-detail-field">
+                            <p>Email</p>
+                            <p id="colgEmail">-</p>
+                        </div>
+                        <div class="maintenance-detail-field">
+                            <p>Teléfono / Celular</p>
+                            <p id="colgContacto">-</p>
+                        </div>
+                        <div class="maintenance-detail-field">
+                            <p>Ubicación (Dep-Prov-Dis)</p>
+                            <p id="colgUbicacion">-</p>
+                        </div>
+                        <div class="maintenance-detail-field">
+                            <p>Dirección</p>
+                            <p id="colgDireccion">-</p>
+                        </div>
                     </div>
                 </div>
 
@@ -338,33 +438,33 @@ if (!function_exists('e')) {
         <footer class="maintenance-modal__footer">
             <div class="maintenance-modal__footer-actions">
                 <?php if ($canReviewTramites): ?>
-                <button type="button" class="maintenance-secondary-button" id="btnEnRevisionDesdeDetalle">
-                    <i class="fa-solid fa-spinner" aria-hidden="true"></i> En revisión
-                </button>
+                    <button type="button" class="maintenance-secondary-button" id="btnEnRevisionDesdeDetalle">
+                        <i class="fa-solid fa-spinner" aria-hidden="true"></i> En revisión
+                    </button>
                 <?php endif; ?>
 
                 <?php if ($canApproveTramites): ?>
-                <button type="button" class="maintenance-secondary-button" id="btnAceptarDesdeDetalle">
-                    <i class="fa-solid fa-check" aria-hidden="true"></i> Aprobar
-                </button>
+                    <button type="button" class="maintenance-secondary-button" id="btnAceptarDesdeDetalle">
+                        <i class="fa-solid fa-check" aria-hidden="true"></i> Aprobar
+                    </button>
                 <?php endif; ?>
 
                 <?php if ($canObserveTramites): ?>
-                <button type="button" class="maintenance-secondary-button" id="btnObservarDesdeDetalle">
-                    <i class="fa-solid fa-comment-dots" aria-hidden="true"></i> Observar
-                </button>
+                    <button type="button" class="maintenance-secondary-button" id="btnObservarDesdeDetalle">
+                        <i class="fa-solid fa-comment-dots" aria-hidden="true"></i> Observar
+                    </button>
                 <?php endif; ?>
 
                 <?php if ($canRejectTramites): ?>
-                <button type="button" class="maintenance-secondary-button" id="btnRechazarDesdeDetalle">
-                    <i class="fa-solid fa-xmark" aria-hidden="true"></i> Rechazar
-                </button>
+                    <button type="button" class="maintenance-secondary-button" id="btnRechazarDesdeDetalle">
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i> Rechazar
+                    </button>
                 <?php endif; ?>
 
                 <?php if ($canDeleteTramites): ?>
-                <button type="button" class="maintenance-primary-button maintenance-primary-button--delete" id="btnEliminarDesdeDetalle">
-                    <i class="fa-solid fa-trash-can" aria-hidden="true"></i> Eliminar
-                </button>
+                    <button type="button" class="maintenance-primary-button maintenance-primary-button--delete" id="btnEliminarDesdeDetalle">
+                        <i class="fa-solid fa-trash-can" aria-hidden="true"></i> Eliminar
+                    </button>
                 <?php endif; ?>
             </div>
 
@@ -443,8 +543,9 @@ if (!function_exists('e')) {
         delete: <?= json_encode($canDeleteTramites); ?>
     };
 </script>
-<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
-<script src="<?= e($basePath); ?>/assets/js/tramites.js?v=<?= assetVersion(dirname(__DIR__, 1) . '/assets/js/tramites.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/administracion/tramites.js?v=<?= assetVersion(dirname(__DIR__, 1) . '/assets/js/administracion/tramites.js'); ?>"></script>
 
 </body>
+
 </html>

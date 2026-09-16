@@ -1,0 +1,615 @@
+/* ============================================================
+   TIPOGRAFÍA — Inter
+   ============================================================ */
+
+.admin-content,
+.admin-content *,
+.admin-content *::before,
+.admin-content *::after {
+    box-sizing: border-box;
+}
+
+/*
+ * Tipografía específica del contenido administrativo.
+ * No afecta el topbar ni el menú lateral.
+ */
+.admin-content {
+    font-family: var(--font-primary);
+    font-size: 14px;
+    font-weight: 400;
+}
+
+.admin-content h1 {
+    font-size: 32px;
+    font-weight: 700;
+}
+
+.admin-content h2 {
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.admin-content h3 {
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.admin-content p,
+.admin-content span:not(.admin-breadcrumb__current),
+.admin-content td,
+.admin-content th,
+.admin-content label,
+.admin-content input,
+.admin-content textarea,
+.admin-content select,
+.admin-content button {
+    font-size: 14px;
+    font-weight: 400;
+}
+
+.text-small {
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.text-btn {
+    font-size: 13px;
+    font-weight: 400;
+}
+
+/* ============================================================
+   CHIPS DE ESTADO — tipos de contenido
+   ============================================================ */
+.chip-activo,
+.chip-inactivo {
+    min-width: 76px;
+    height: 30px;
+    padding: 0 14px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.chip-activo {
+    background-color: #C3EFCE;
+    color: #34C759;
+}
+
+.chip-inactivo {
+    background-color: #B3B3B3;
+    color: #000;
+}
+
+/* Slug badge */
+.slug-badge {
+    background-color: #e5e7eb;
+    color: #374151;
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-family: monospace;
+    display: inline-block;
+}
+
+/* ============================================================
+   MODAL OVERLAY — tipos de contenido
+   ============================================================ */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .35);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-overlay.active {
+    display: flex;
+}
+
+.modal-scroll {
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+/* ============================================================
+   TOGGLE SWITCH
+   ============================================================ */
+.toggle-input:checked+.toggle-label {
+    background-color: #C90000;
+}
+
+.toggle-input:checked+.toggle-label .toggle-dot {
+    transform: translateX(20px);
+}
+
+/* ============================================================
+   OPCIONES MENÚ
+   ============================================================ */
+.opcion-menu {
+    width: 100%;
+    text-align: left;
+    padding: 10px 12px;
+    font-size: 13px;
+    color: #374151;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.opcion-menu:hover {
+    background-color: #f3f4f6;
+}
+
+/* ============================================================
+   MENÚ DESPLEGABLE TRES PUNTOS
+   border-radius: 12px  |  z-index alto  |  icono a la DERECHA
+   separador gris entre opciones
+   ============================================================ */
+.menu-opciones {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 4px);
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .14);
+    min-width: 170px;
+    z-index: 9999;
+    padding: 4px;
+    overflow: hidden;
+}
+
+/* Cada opción: texto a la izquierda, icono a la derecha */
+.menu-opciones button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 9px 12px;
+    font-size: 13px;
+    color: #374151;
+    background: none;
+    border: none;
+    border-bottom: 1px solid #f3f4f6;
+    cursor: pointer;
+    text-align: left;
+    transition: background .1s;
+    gap: 8px;
+}
+
+.menu-opciones button:last-child {
+    border-bottom: none;
+}
+
+.menu-opciones button:hover {
+    background: #f3f4f6;
+}
+
+.menu-opciones button.text-red-500 {
+    color: #dc2626;
+}
+
+.menu-opciones button.text-red-500:hover {
+    background: #fee2e2;
+}
+
+/* El texto va primero (order 1), el svg al final (order 2) */
+.menu-opciones button svg {
+    order: 2;
+    flex-shrink: 0;
+}
+
+.menu-opciones button span,
+.menu-opciones button> :not(svg):not(.sr-only) {
+    order: 1;
+}
+
+/* ============================================================
+   TABLA — Campos y Publicaciones centrados
+   ============================================================ */
+.col-campos,
+.col-publicaciones {
+    text-align: center !important;
+}
+
+/* ============================================================
+   CHIPS DE CATEGORÍA — filtros documentos
+   ============================================================ */
+.cat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 16px;
+    border-radius: 999px;
+    border: 1.5px solid #e5e7eb;
+    background: #f9fafb;
+    color: #4b5563;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .15s;
+    white-space: nowrap;
+}
+
+.cat-chip:hover {
+    background: #f3f4f6;
+    border-color: #d1d5db;
+}
+
+.cat-chip.active {
+    background: #0088FF;
+    color: #fff;
+    border-color: #0088FF;
+}
+
+.cat-chip.active svg {
+    color: #fff;
+}
+
+/* ============================================================
+   CHIPS DE CATEGORÍA EN TABLA — documentos
+   ============================================================ */
+.doc-cat-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 110px;
+    height: 26px;
+    padding: 0 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.doc-cat-normativa {
+    background: #e1f5fe;
+    color: #0277bd;
+    border: 1px solid #b3e5fc;
+}
+
+.doc-cat-actas {
+    background: #f3e5f5;
+    color: #6a1b9a;
+    border: 1px solid #e1bee7;
+}
+
+.doc-cat-formatos {
+    background: #e0f2f1;
+    color: #00695c;
+    border: 1px solid #b2dfdb;
+}
+
+.doc-cat-memorias {
+    background: #fff9c4;
+    color: #f57f17;
+    border: 1px solid #fff176;
+}
+
+.doc-cat-convenios {
+    background: #ffebee;
+    color: #b71c1c;
+    border: 1px solid #ffcdd2;
+}
+
+.doc-cat-otros {
+    background: #f5f5f5;
+    color: #616161;
+    border: 1px solid #e0e0e0;
+}
+
+/* ============================================================
+   CHIPS DE ESTADO — documentos / publicaciones
+   ============================================================ */
+.chip-estado {
+    height: 28px;
+    min-width: 120px;
+    padding: 0 14px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.chip-estado svg {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+}
+
+.chip-publicado {
+    background: #dcfce7;
+    color: #C3EFCE;
+}
+
+.chip-borrador {
+    background: #f3f4f6;
+    color: #4b5563;
+}
+
+.chip-programado {
+    background: #ffedd5;
+    color: #9a3412;
+}
+
+/* ============================================================
+   BOTÓN TRES PUNTOS — circular
+   ============================================================ */
+.doc-dots-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #f3f4f6;
+    border: none;
+    cursor: pointer;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #6b7280;
+    letter-spacing: 1px;
+    transition: background .12s, color .12s;
+    line-height: 1;
+    padding: 0;
+}
+
+.doc-dots-btn:hover {
+    background: #e5e7eb;
+    color: #374151;
+}
+
+/* ============================================================
+   DROPDOWN ACCIONES — documentos
+   border-radius: 12px | z-index: 9999 | icono a la DERECHA
+   ============================================================ */
+.doc-dropdown {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 4px);
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .14);
+    min-width: 165px;
+    z-index: 9999;
+    padding: 4px;
+    overflow: hidden;
+}
+
+.doc-dropdown.open {
+    display: block;
+}
+
+.doc-dd-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px;
+    font-size: 13px;
+    color: #374151;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background .1s;
+    border-bottom: 1px solid #f3f4f6;
+    gap: 8px;
+}
+
+.doc-dd-item:last-child {
+    border-bottom: none;
+}
+
+.doc-dd-item span {
+    order: 1;
+    flex: 1;
+}
+
+.doc-dd-item svg {
+    order: 2;
+    flex-shrink: 0;
+}
+
+.doc-dd-item:hover {
+    background: #f3f4f6;
+}
+
+.doc-dd-danger {
+    color: #dc2626;
+}
+
+.doc-dd-danger:hover {
+    background: #fee2e2;
+}
+
+.doc-dd-sep {
+    height: 1px;
+    background: #f3f4f6;
+    margin: 3px 6px;
+}
+
+/* ============================================================
+   BOTÓN A-Z / Z-A — documentos
+   ============================================================ */
+.doc-orden-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 1000px;
+    background: #fff;
+    color: #374151;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background .12s, border-color .12s, color .12s;
+    white-space: nowrap;
+}
+
+.doc-orden-btn:hover {
+    background: #f3f4f6;
+}
+
+.doc-orden-btn.desc {
+    color: #0088FF;
+    border-color: #bfdbfe;
+    background: #eff6ff;
+}
+
+/* ============================================================
+   ZONA UPLOAD — documentos
+   ============================================================ */
+.upload-zone-doc {
+    border: 2px dashed #d1d5db;
+    border-radius: 10px;
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: all .2s;
+    background: #fafafa;
+    text-align: center;
+}
+
+.upload-zone-doc:hover {
+    border-color: #0088FF;
+    background: #eff6ff;
+}
+
+/* ============================================================
+   MODAL OVERLAY — documentos
+   ============================================================ */
+.doc-modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, .4);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(2px);
+}
+
+.doc-modal-overlay.active {
+    display: flex;
+}
+
+#modal-doc-box {
+    position: relative;
+}
+
+/* ============================================================
+   BARRA SELECCIÓN MASIVA — multimedia
+   ============================================================ */
+.media-sel-bar {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    padding: 8px 14px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: #1e40af;
+}
+
+.media-sel-bar.show {
+    display: flex;
+}
+
+.media-btn-sm {
+    border: 1px solid #e5e7eb;
+    background: #fff;
+    border-radius: 1000px;
+    padding: 5px 14px;
+    height: 30px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    color: #374151;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: background .12s;
+    white-space: nowrap;
+}
+
+.media-btn-sm:hover {
+    background: #f3f4f6;
+}
+
+.media-btn-sm-danger {
+    border-color: #fca5a5;
+    color: #dc2626;
+}
+
+.media-btn-sm-danger:hover {
+    background: #fee2e2;
+}
+
+.media-btn-sm-primary {
+    border-color: #93c5fd;
+    color: #0088FF;
+}
+
+.media-btn-sm-primary:hover {
+    background: #eff6ff;
+}
+
+/* ============================================================
+   SELECT NATIVO — documentos
+   ============================================================ */
+.doc-select {
+    appearance: none;
+    -webkit-appearance: none;
+    height: 34px;
+    padding: 0 32px 0 12px;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    font-size: 13px;
+    color: #374151;
+    background: #fff;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    cursor: pointer;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+    font-family: var(--font-primary);
+}
+
+.doc-select:focus {
+    border-color: #0088FF;
+    box-shadow: 0 0 0 3px rgba(29, 96, 212, .12);
+}
+
+.doc-select option {
+    text-align: left;
+    font-size: 13px;
+}
+
+/* Centrar SOLO datos de Campos y Publicaciones */
+#tabla-tipos td:nth-child(4),
+#tabla-tipos td:nth-child(5) {
+    text-align: center !important;
+}
+
+/* El menú "···" (.eti-dropdown/.eti-dd-item) de etiquetas.php se reemplazó
+   por row-actions--inline (mismo patrón que categorias.php/ambiente.php);
+   esas reglas ya no las usa nada, ver AUDITORIA_INTRANET.md. */

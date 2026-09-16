@@ -49,6 +49,8 @@ if (!function_exists('e')) {
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span>Pagos</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
+                <span>Colegiado</span>
+                <span class="admin-breadcrumb__separator">&gt;</span>
                 <span class="admin-breadcrumb__current" aria-current="page">Gestionar pagos del colegiado</span>
             </nav>
 
@@ -85,7 +87,6 @@ if (!function_exists('e')) {
                             <div class="maintenance-page-size">
                                 <label for="registrosPorPaginaColegiados">Mostrar</label>
                                 <select id="registrosPorPaginaColegiados" name="registrosPorPaginaColegiados" data-cs-select>
-                                    <option value="todos">Todos</option>
                                     <option value="5">5</option>
                                     <option value="10">10</option>
                                     <option value="15">15</option>
@@ -123,7 +124,6 @@ if (!function_exists('e')) {
                             <div class="maintenance-page-size">
                                 <label for="registrosPorPaginaColegiadosInferior">Mostrar</label>
                                 <select id="registrosPorPaginaColegiadosInferior" name="registrosPorPaginaColegiadosInferior" data-cs-select>
-                                    <option value="todos">Todos</option>
                                     <option value="5">5</option>
                                     <option value="10">10</option>
                                     <option value="15">15</option>
@@ -387,8 +387,8 @@ if (!function_exists('e')) {
     window.puedeRegistrarPago = <?= $canRegistrarPago ? 'true' : 'false'; ?>;
 </script>
 
-<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
-<script src="<?= e($basePath); ?>/assets/js/colegiado_pago.js?v=<?= assetVersion($projectRoot . '/assets/js/colegiado_pago.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/pagos/colegiado_pago.js?v=<?= assetVersion($projectRoot . '/assets/js/pagos/colegiado_pago.js'); ?>"></script>
 
 </body>
 </html>

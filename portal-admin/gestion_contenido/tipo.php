@@ -22,7 +22,7 @@ $canAnyAction = $canCreateTipo || $canEditTipo || $canDeleteTipo;
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tipos de contenido</title>
-    <link rel="stylesheet" href="../../assets/css/contenido.css?v=<?php echo time(); ?>">
+    <link rel="stylesheet" href="../../assets/css/administracion/gestion_contenido/contenido.css?v=<?php echo time(); ?>">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -100,7 +100,7 @@ $canAnyAction = $canCreateTipo || $canEditTipo || $canDeleteTipo;
                                 'hoverTextColor' => '#C90000',
                                 'iconColor' => '#F1F1F1',
                                 'iconHoverColor' => '#C90000',
-                                'extraClass' => 'rounded-[8px] h-[44px] px-[18px] text-[15px] font-semibold shrink-0',
+                                'extraClass' => 'rounded-[8px] h-[44px] px-[18px] text-[14px] font-semibold shrink-0',
                             ]); ?>
                         <?php endif; ?>
                     </div>
@@ -203,7 +203,7 @@ $canAnyAction = $canCreateTipo || $canEditTipo || $canDeleteTipo;
                         <div>
                             <p class="text-sm font-semibold text-gray-800">Campos personalizados</p>
                              <p class="text-xs text-gray-400">Define los campos que tendrán las publicaciones de este tipo</p> -->
-                        <!-- </div>
+                <!-- </div>
                         <button onclick="agregarCampo()"
                             style="display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:#C90000;background:none;border:none;cursor:pointer;white-space:nowrap"
                             onmouseover="this.style.color='#C90000'" onmouseout="this.style.color='#C90000'">
@@ -215,7 +215,7 @@ $canAnyAction = $canCreateTipo || $canEditTipo || $canDeleteTipo;
                         </button>
                     </div>
                     <div id="lista-campos" class="space-y-2"></div> -->
-                <!-- </div> --> 
+                <!-- </div> -->
 
                 <div>
                     <p class="text-sm font-semibold text-gray-800 mb-3">Configuración</p>
@@ -325,8 +325,8 @@ $canAnyAction = $canCreateTipo || $canEditTipo || $canDeleteTipo;
         </div>
     </div>
 
-    <script src="../../assets/js/contenido.js?v=<?php echo time(); ?>"></script>
-    <script src="<?php echo $basePath; ?>/assets/js/admin-menu.js?v=<?php echo assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
+    <script src="../../assets/js/administracion/gestion_contenido/contenido.js?v=<?php echo time(); ?>"></script>
+    <script src="<?php echo $basePath; ?>/assets/js/shared/admin-menu.js?v=<?php echo assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
 
     <script>
         window.tipoPermisos = {
@@ -336,7 +336,7 @@ $canAnyAction = $canCreateTipo || $canEditTipo || $canDeleteTipo;
         };
     </script>
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
+        document.addEventListener('DOMContentLoaded', function() {
             const btn = document.getElementById('btnNuevoTipo');
 
             if (!btn) return;

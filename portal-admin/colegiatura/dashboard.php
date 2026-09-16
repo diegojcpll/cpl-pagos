@@ -24,8 +24,11 @@ requirePermission('colegiatura_dashboard', 'view');
 | dashboard.php en la raíz de portal-admin.
 */
 
-$pageTitle = 'Dashboard de Colegiatura';
-$currentSection = 'colegiado';
+$pageTitle = 'Dashboard';
+// Ítem plano de nivel superior ahora (ver admin_menu.php), ya no anidado
+// dentro de "Colegiado" -- currentSection debe ser el mismo 'key' de ese
+// ítem para que el sidebar lo resalte como activo.
+$currentSection = 'colegiatura_dashboard';
 $currentSubsection = 'colegiatura_dashboard';
 
 $adminHead = __DIR__ . '/../partials/admin_head.php';
@@ -325,15 +328,13 @@ function tiempoTranscurridoColegiatura(?string $fecha): string
         <main class="admin-page page">
 
             <nav class="admin-breadcrumb" aria-label="Ruta de navegación">
-                <a href="<?= e($basePath . '/portal-admin/dashboard.php'); ?>">Dashboard</a>
-                <span class="admin-breadcrumb__separator">&gt;</span>
-                <span class="admin-breadcrumb__current" aria-current="page">Colegiatura</span>
+                <span class="admin-breadcrumb__current" aria-current="page">Dashboard</span>
             </nav>
 
             <header class="admin-page__header">
                 <h1>
                     <i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i>
-                    Dashboard de Colegiatura
+                    Dashboard
                 </h1>
                 <p>Resumen del registro de colegiados: habilitación, incorporaciones, sanciones y requisitos.</p>
             </header>
@@ -401,11 +402,11 @@ function tiempoTranscurridoColegiatura(?string $fecha): string
                             <?php foreach ($ultimosColegiados as $col):
                                 $nombre = trim(
                                     ($col['per_nombres'] ?? '') . ' '
-                                    . ($col['per_ape_paterno'] ?? '') . ' '
-                                    . ($col['per_ape_materno'] ?? '')
+                                        . ($col['per_ape_paterno'] ?? '') . ' '
+                                        . ($col['per_ape_materno'] ?? '')
                                 );
                                 $estaHabilitado = ($col['esthab_abreviatura'] ?? '') === 'HAB';
-                                ?>
+                            ?>
                                 <div class="recent-item">
                                     <div class="recent-item__left">
                                         <div class="recent-item__action-icon">
@@ -496,7 +497,7 @@ function tiempoTranscurridoColegiatura(?string $fecha): string
 </div>
 
 <script src="<?= e($basePath); ?>/assets/js/vendor/chart.umd.min.js?v=<?= assetVersion($projectRoot . '/assets/js/vendor/chart.umd.min.js'); ?>"></script>
-<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
 <script>
     window.DASHBOARD_COLEGIATURA = {
         porCategoria: <?= json_encode($porCategoria, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>,
@@ -506,4 +507,5 @@ function tiempoTranscurridoColegiatura(?string $fecha): string
 </script>
 <script src="<?= e($basePath); ?>/assets/js/colegiatura/dashboard.js?v=<?= assetVersion($projectRoot . '/assets/js/colegiatura/dashboard.js'); ?>"></script>
 </body>
+
 </html>

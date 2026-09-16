@@ -9,11 +9,18 @@ date_default_timezone_set('America/Lima');
 
 requireLogin('/login_admin.php');
 
-$pageTitle = 'Gestión de datos generales';
+$pageTitle = 'Datos del colegiado';
 $currentSection = 'colegiado';
 $currentSubsection = 'datos_generales';
 
-$canCreateRegistro = true;
+/*
+|--------------------------------------------------------------------------
+| Permisos temporales -- más adelante se reemplazará por hasPermission(),
+| igual que el resto de este módulo (ver categorias.php).
+|--------------------------------------------------------------------------
+*/
+$canCreateColegiado = true;
+$canEliminarColegiado = true;
 
 $adminHead = __DIR__ . '/../partials/admin_head.php';
 $adminTopbar = __DIR__ . '/../partials/admin_topbar.php';
@@ -51,39 +58,40 @@ if (!function_exists('e')) {
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span>Colegiado</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
-                <span class="admin-breadcrumb__current" aria-current="page">Datos generales</span>
+                <span>Información del colegiado</span>
+                <span class="admin-breadcrumb__separator">&gt;</span>
+                <span class="admin-breadcrumb__current" aria-current="page">Datos del colegiado</span>
             </nav>
 
             <div class="maintenance-header">
                 <div class="maintenance-header__content">
-                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Gestión de datos generales</h1>
-                    <p>Administra la información institucional y de contacto del colegio.</p>
+                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Datos del colegiado</h1>
+                    <p>Administra los miembros de la Orden y su estado de habilitación.</p>
                 </div>
 
-                <?php if ($canCreateRegistro): ?>
-                    <button type="button" class="maintenance-primary-button" id="btnNuevaDatosGenerales">
+                <?php if ($canCreateColegiado): ?>
+                    <button type="button" class="maintenance-primary-button" id="btnNuevoColegiado">
                         <i class="fa-solid fa-plus" aria-hidden="true"></i>
-                        <span>Nuevo registro</span>
+                        <span>Nuevo colegiado</span>
                     </button>
                 <?php endif; ?>
             </div>
 
-            <section class="maintenance-filter-bar" aria-label="Búsqueda y filtros de datos generales">
+
+            <section class="maintenance-filter-bar" aria-label="Búsqueda y filtros de colegiados">
                 <div class="maintenance-search">
                     <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                    <input type="search" id="buscarDatosGenerales" name="buscarDatosGenerales" placeholder="Buscar por razón social o email..." autocomplete="off" aria-label="Buscar datos generales">
+                    <input type="search" id="buscarColegiado" name="buscarColegiado" placeholder="Buscar por N° CPP, documento, apellidos o nombres..." autocomplete="off" aria-label="Buscar colegiados">
                 </div>
 
                 <div class="maintenance-filter">
-                    <label for="filtrarEstadoDatosGenerales">Estado</label>
-                    <select id="filtrarEstadoDatosGenerales" name="filtrarEstadoDatosGenerales" data-cs-select>
+                    <label for="filtrarEstadoColegiado">Habilitación</label>
+                    <select id="filtrarEstadoColegiado" name="filtrarEstadoColegiado" data-cs-select>
                         <option value="">Todos los estados</option>
-                        <option value="1">Activo</option>
-                        <option value="0">Inactivo</option>
                     </select>
                 </div>
 
-                <button type="button" class="maintenance-secondary-button" id="btnLimpiarFiltrosDatosGenerales">
+                <button type="button" class="maintenance-secondary-button" id="btnLimpiarFiltrosColegiado">
                     <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
                     <span>Limpiar</span>
                 </button>
@@ -92,25 +100,22 @@ if (!function_exists('e')) {
             <section class="maintenance-list-card">
                 <header class="maintenance-list-card__header">
                     <div>
-                        <h2><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Registros</h2>
-                        <p id="totalDatosGenerales">Consultando registros...</p>
+                        <h2><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Colegiados registrados</h2>
+                        <p id="totalColegiados">Consultando registros...</p>
                     </div>
 
                     <div class="maintenance-list-controls">
-
-                        <div class="maintenance-pagination" id="paginacionDatosGeneralesSuperior" aria-label="Paginación superior de registros"></div>
+                        <div class="maintenance-pagination" id="paginacionColegiadosSuperior" aria-label="Paginación superior de colegiados"></div>
 
                         <div class="maintenance-page-size">
-                            <label for="registrosPorPaginaDatosGenerales">Mostrar</label>
-                            <select id="registrosPorPaginaDatosGenerales" name="registrosPorPaginaDatosGenerales" data-cs-select>
-                                <option value="todos">Todos</option>
+                            <label for="registrosPorPaginaColegiados">Mostrar</label>
+                            <select id="registrosPorPaginaColegiados" name="registrosPorPaginaColegiados" data-cs-select>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
                             </select>
                             <span class="maintenance-page-size__suffix">por página</span>
                         </div>
-
                     </div>
                 </header>
 
@@ -119,18 +124,20 @@ if (!function_exists('e')) {
                         <thead>
                             <tr>
                                 <th scope="col" class="column-id">ID</th>
-                                <th scope="col">Razón social</th>
-                                <th scope="col">Email</th>
-                                <th scope="col">Teléfono</th>
-                                <th scope="col">Estado</th>
+                                <th scope="col">N° Registro CPP</th>
+                                <th scope="col">N° Documento</th>
+                                <th scope="col">Apellidos y nombres</th>
+                                <th scope="col">Categoría</th>
+                                <th scope="col">Grado académico</th>
+                                <th scope="col">Habilitación</th>
                                 <th scope="col" class="column-actions">Acciones</th>
                             </tr>
                         </thead>
-                        <tbody id="tablaDatosGeneralesBody">
+                        <tbody id="tablaColegiadosBody">
                             <tr>
-                                <td colspan="6" class="maintenance-table-empty">
+                                <td colspan="8" class="maintenance-table-empty">
                                     <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
-                                    <span>Cargando registros...</span>
+                                    <span>Cargando colegiados...</span>
                                 </td>
                             </tr>
                         </tbody>
@@ -138,14 +145,12 @@ if (!function_exists('e')) {
                 </div>
 
                 <footer class="maintenance-list-card__footer">
-                    <span id="resumenDatosGenerales" class="maintenance-list-summary">Cargando registros...</span>
+                    <span id="resumenColegiados" class="maintenance-list-summary">Cargando registros...</span>
 
                     <div class="maintenance-list-controls maintenance-list-controls--bottom">
-
                         <div class="maintenance-page-size">
-                            <label for="registrosPorPaginaDatosGeneralesInferior">Mostrar</label>
-                            <select id="registrosPorPaginaDatosGeneralesInferior" name="registrosPorPaginaDatosGeneralesInferior" data-cs-select>
-                                <option value="todos">Todos</option>
+                            <label for="registrosPorPaginaColegiadosInferior">Mostrar</label>
+                            <select id="registrosPorPaginaColegiadosInferior" name="registrosPorPaginaColegiadosInferior" data-cs-select>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -153,124 +158,160 @@ if (!function_exists('e')) {
                             <span class="maintenance-page-size__suffix">por página</span>
                         </div>
 
-                        <div class="maintenance-pagination" id="paginacionDatosGeneralesInferior" aria-label="Paginación inferior de registros"></div>
-
+                        <div class="maintenance-pagination" id="paginacionColegiadosInferior" aria-label="Paginación inferior de colegiados"></div>
                     </div>
                 </footer>
             </section>
 
-            <div class="maintenance-modal" id="modalDatosGenerales" role="dialog" aria-modal="true" aria-labelledby="tituloModalDatosGenerales" hidden>
-                <div class="maintenance-modal__backdrop" data-close-modal="datos-generales"></div>
+            <!-- Modal Nuevo / Editar colegiado -->
+            <div class="maintenance-modal" id="modalColegiado" role="dialog" aria-modal="true" aria-labelledby="tituloModalColegiado" hidden>
+                <div class="maintenance-modal__backdrop" data-close-modal="colegiado"></div>
 
-                <div class="maintenance-modal__dialog">
+                <div class="maintenance-modal__dialog maintenance-modal__dialog--wide">
                     <header class="maintenance-modal__header">
                         <div>
-                            <h2 id="tituloModalDatosGenerales">Nuevo registro</h2>
-                            <p id="descripcionModalDatosGenerales">Completa los datos del registro.</p>
+                            <h2 id="tituloModalColegiado">Nuevo colegiado</h2>
+                            <p id="descripcionModalColegiado">Completa los datos del colegiado.</p>
                         </div>
 
-                        <button type="button" class="maintenance-modal__close" id="btnCerrarModalDatosGenerales" aria-label="Cerrar formulario" title="Cerrar">
+                        <button type="button" class="maintenance-modal__close" id="btnCerrarModalColegiado" aria-label="Cerrar formulario" title="Cerrar">
                             <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                         </button>
                     </header>
 
-                    <form id="formDatosGenerales" class="maintenance-form" novalidate>
-                        <input type="hidden" id="modoFormularioDatosGenerales" name="modo" value="crear">
-                        <input type="hidden" id="datosGeneralesId" name="cdl_id" value="">
+                    <form id="formColegiado" class="maintenance-form" novalidate>
+                        <input type="hidden" id="modoFormularioColegiado" name="modo" value="crear">
+                        <input type="hidden" id="colegiadoId" name="col_id" value="">
 
                         <div class="maintenance-modal__body">
-                            <div id="mensajeFormularioDatosGenerales" class="maintenance-form-message" role="alert" aria-live="assertive" hidden></div>
+                            <div id="mensajeFormularioColegiado" class="maintenance-form-message" role="alert" aria-live="assertive" hidden></div>
 
-                            <div class="maintenance-form__group">
-                                <label for="datosGeneralesRazonSocial">Razón social <span class="maintenance-form__required" aria-hidden="true">*</span></label>
-                                <input type="text" id="datosGeneralesRazonSocial" name="cdl_razon_social_sunat" maxlength="255" placeholder="Ejemplo: Colegio de Periodistas" autocomplete="off" required>
-                                <small class="maintenance-form__error" id="errorDatosGeneralesRazonSocial" aria-live="polite"></small>
+                            <div class="maintenance-form-section">
+                                <h3 class="maintenance-form-section__title">Datos de colegiatura</h3>
+
+                                <div class="maintenance-form__grid">
+                                    <div class="maintenance-form__group maintenance-form__group--full">
+                                        <label for="colegiadoPersona">Persona <span class="maintenance-form__required" aria-hidden="true">*</span></label>
+                                        <select id="colegiadoPersona" required data-cs-select>
+                                            <option value="">— Selecciona una persona registrada —</option>
+                                        </select>
+                                        <small class="maintenance-form__error" id="errorColegiadoPersona" aria-live="polite"></small>
+                                        <p class="maintenance-form__help">Si la persona no existe, regístrala primero en el mantenimiento de Personas. No se puede reasignar al editar.</p>
+                                    </div>
+
+                                    <div class="maintenance-form__group">
+                                        <label for="colegiadoNroRegistro">N° de registro CPP <span class="maintenance-form__required" aria-hidden="true">*</span></label>
+                                        <input type="text" id="colegiadoNroRegistro" name="col_nro_registro_cpp" maxlength="255" placeholder="Ej: 014 - 306" autocomplete="off" required>
+                                        <small class="maintenance-form__error" id="errorColegiadoNroRegistro" aria-live="polite"></small>
+                                    </div>
+
+                                    <div class="maintenance-form__group">
+                                        <label for="colegiadoFechaRegistro">Fecha de registro</label>
+                                        <input type="date" id="colegiadoFechaRegistro" name="col_fecha_registro">
+                                    </div>
+
+                                    <div class="maintenance-form__group">
+                                        <label for="colegiadoFechaVencimiento">Vencimiento de habilidad</label>
+                                        <input type="date" id="colegiadoFechaVencimiento" name="col_fecha_vencimiento_habilidad">
+                                    </div>
+
+                                    <div class="maintenance-form__group">
+                                        <label for="colegiadoCategoria">Categoría <span class="maintenance-form__required" aria-hidden="true">*</span></label>
+                                        <select id="colegiadoCategoria" required data-cs-select>
+                                            <option value="">Selecciona la categoría</option>
+                                        </select>
+                                        <small class="maintenance-form__error" id="errorColegiadoCategoria" aria-live="polite"></small>
+                                    </div>
+
+                                    <div class="maintenance-form__group">
+                                        <label for="colegiadoEsthab">Estado de habilitación <span class="maintenance-form__required" aria-hidden="true">*</span></label>
+                                        <select id="colegiadoEsthab" required data-cs-select>
+                                            <option value="">Selecciona el estado</option>
+                                        </select>
+                                        <small class="maintenance-form__error" id="errorColegiadoEsthab" aria-live="polite"></small>
+                                    </div>
+
+                                    <div class="maintenance-form__group">
+                                        <label for="colegiadoGradoAcademico">Grado académico</label>
+                                        <select id="colegiadoGradoAcademico" data-cs-select>
+                                            <option value="">Sin especificar</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="maintenance-form__group">
+                                        <label for="colegiadoSituacionLaboral">Situación laboral</label>
+                                        <select id="colegiadoSituacionLaboral" data-cs-select>
+                                            <option value="">Sin especificar</option>
+                                        </select>
+                                    </div>
+                                </div>
                             </div>
 
-                            <div class="maintenance-form__group">
-                                <label for="datosGeneralesEmail">Email <span class="maintenance-form__required" aria-hidden="true">*</span></label>
-                                <input type="email" id="datosGeneralesEmail" name="cdl_email" maxlength="255" placeholder="Ejemplo: contacto@colegio.pe" autocomplete="off" required>
-                                <small class="maintenance-form__error" id="errorDatosGeneralesEmail" aria-live="polite"></small>
-                            </div>
+                            <div class="maintenance-form-section">
+                                <h3 class="maintenance-form-section__title">Datos familiares y de seguro</h3>
 
-                            <div class="maintenance-form__group">
-                                <label for="datosGeneralesTelefono">Teléfono</label>
-                                <input type="text" id="datosGeneralesTelefono" name="cdl_telefono" maxlength="50" placeholder="Ejemplo: 074-228661" autocomplete="off">
-                            </div>
+                                <div class="maintenance-form__grid">
+                                    <div class="maintenance-form__group">
+                                        <label for="colegiadoEstadoCivil">Estado civil</label>
+                                        <select id="colegiadoEstadoCivil" data-cs-select>
+                                            <option value="">Sin especificar</option>
+                                            <option value="S">Soltero(a)</option>
+                                            <option value="C">Casado(a)</option>
+                                            <option value="V">Viudo(a)</option>
+                                            <option value="D">Divorciado(a)</option>
+                                            <option value="O">Conviviente</option>
+                                        </select>
+                                    </div>
 
-                            <div class="maintenance-form__group">
-                                <label for="datosGeneralesCelular">Celular</label>
-                                <input type="text" id="datosGeneralesCelular" name="cdl_celular" maxlength="50" placeholder="Ejemplo: 966 144 357" autocomplete="off">
-                            </div>
+                                    <div class="maintenance-form__group">
+                                        <label for="colegiadoNroHijos">N° hijos dependientes</label>
+                                        <input type="number" id="colegiadoNroHijos" min="0" step="1" value="0">
+                                        <small class="maintenance-form__error" id="errorColegiadoNroHijos" aria-live="polite"></small>
+                                    </div>
 
-                            <div class="maintenance-form__group">
-                                <label for="datosGeneralesHorario">Horario de atención</label>
-                                <input type="text" id="datosGeneralesHorario" name="cdl_horario_atencion" maxlength="255" placeholder="Ejemplo: Lunes a viernes de 09:00 a 18:00" autocomplete="off">
+                                    <div class="maintenance-form__group">
+                                        <label for="colegiadoAseguradora">Aseguradora</label>
+                                        <select id="colegiadoAseguradora" data-cs-select>
+                                            <option value="">Sin especificar</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="maintenance-form__group">
+                                        <label for="colegiadoSeguro">Seguro</label>
+                                        <input type="text" id="colegiadoSeguro" maxlength="255" placeholder="Ej: EsSalud / EPS / SIS" autocomplete="off">
+                                    </div>
+
+                                    <div class="maintenance-form__group maintenance-form__group--full">
+                                        <label for="colegiadoTipoCobertura">Tipo de cobertura</label>
+                                        <input type="text" id="colegiadoTipoCobertura" maxlength="255" placeholder="Ej: Titular + derechohabientes" autocomplete="off">
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
                         <footer class="maintenance-modal__footer">
-                            <button type="button" class="maintenance-secondary-button" id="btnCancelarDatosGenerales">Cancelar</button>
-                            <button type="submit" class="maintenance-primary-button" id="btnGuardarDatosGenerales">
+                            <button type="button" class="maintenance-secondary-button" id="btnCancelarColegiado">Cancelar</button>
+                            <button type="submit" class="maintenance-primary-button" id="btnGuardarColegiado">
                                 <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
-                                <span id="textoBtnGuardarDatosGenerales">Guardar registro</span>
+                                <span id="textoBtnGuardarColegiado">Guardar colegiado</span>
                             </button>
                         </footer>
                     </form>
                 </div>
             </div>
 
-            <div class="maintenance-modal" id="modalEstadoDatosGenerales" role="dialog" aria-modal="true" aria-labelledby="tituloModalEstadoDatosGenerales" aria-describedby="descripcionModalEstadoDatosGenerales" hidden>
-                <div class="maintenance-modal__backdrop" data-close-modal="estado-datos-generales"></div>
+            <!-- Modal Eliminar colegiado -->
+            <div class="maintenance-modal" id="modalEliminarColegiado" role="dialog" aria-modal="true" aria-labelledby="tituloModalEliminarColegiado" aria-describedby="descripcionModalEliminarColegiado" hidden>
+                <div class="maintenance-modal__backdrop" data-close-modal="eliminar-colegiado"></div>
 
                 <div class="maintenance-modal__dialog maintenance-modal__dialog--confirmation">
                     <header class="maintenance-modal__header">
                         <div>
-                            <h2 id="tituloModalEstadoDatosGenerales">Cambiar estado</h2>
-                            <p>Confirma la operación seleccionada.</p>
-                        </div>
-
-                        <button type="button" class="maintenance-modal__close" id="btnCerrarModalEstadoDatosGenerales" aria-label="Cerrar confirmación" title="Cerrar">
-                            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-                        </button>
-                    </header>
-
-                    <div class="maintenance-modal__body">
-                        <div class="maintenance-confirmation-icon" id="iconoModalEstadoDatosGenerales" aria-hidden="true">
-                            <i class="fa-solid fa-circle-exclamation"></i>
-                        </div>
-
-                        <div class="maintenance-confirmation-content">
-                            <p class="maintenance-confirmation-message" id="descripcionModalEstadoDatosGenerales">¿Deseas cambiar el estado de este registro?</p>
-                            <p class="maintenance-confirmation-help" id="ayudaModalEstadoDatosGenerales">El registro conservará su información existente.</p>
-                        </div>
-
-                        <input type="hidden" id="datosGeneralesEstadoId" value="">
-                        <input type="hidden" id="datosGeneralesNuevoEstado" value="">
-                        <div class="maintenance-form-message" id="mensajeEstadoDatosGenerales" role="alert" aria-live="assertive" hidden></div>
-                    </div>
-
-                    <footer class="maintenance-modal__footer">
-                        <button type="button" class="maintenance-secondary-button" id="btnCancelarEstadoDatosGenerales">Cancelar</button>
-                        <button type="button" class="maintenance-primary-button" id="btnConfirmarEstadoDatosGenerales">
-                            <i class="fa-solid fa-power-off" aria-hidden="true"></i>
-                            <span id="textoBtnConfirmarEstadoDatosGenerales">Confirmar</span>
-                        </button>
-                    </footer>
-                </div>
-            </div>
-
-            <div class="maintenance-modal" id="modalEliminarDatosGenerales" role="dialog" aria-modal="true" aria-labelledby="tituloModalEliminarDatosGenerales" aria-describedby="descripcionModalEliminarDatosGenerales" hidden>
-                <div class="maintenance-modal__backdrop" data-close-modal="eliminar-datos-generales"></div>
-
-                <div class="maintenance-modal__dialog maintenance-modal__dialog--confirmation">
-                    <header class="maintenance-modal__header">
-                        <div>
-                            <h2 id="tituloModalEliminarDatosGenerales">Eliminar registro</h2>
+                            <h2 id="tituloModalEliminarColegiado">Eliminar colegiado</h2>
                             <p>Confirma la eliminación permanente.</p>
                         </div>
 
-                        <button type="button" class="maintenance-modal__close" id="btnCerrarModalEliminarDatosGenerales" aria-label="Cerrar confirmación" title="Cerrar">
+                        <button type="button" class="maintenance-modal__close" id="btnCerrarModalEliminarColegiado" aria-label="Cerrar confirmación" title="Cerrar">
                             <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                         </button>
                     </header>
@@ -281,19 +322,19 @@ if (!function_exists('e')) {
                         </div>
 
                         <div class="maintenance-confirmation-content">
-                            <p class="maintenance-confirmation-message" id="descripcionModalEliminarDatosGenerales">¿Deseas eliminar permanentemente este registro?</p>
-                            <p class="maintenance-confirmation-help">La operación elimina el registro de forma definitiva y no se puede deshacer.</p>
+                            <p class="maintenance-confirmation-message" id="descripcionModalEliminarColegiado">¿Deseas eliminar permanentemente este colegiado?</p>
+                            <p class="maintenance-confirmation-help">Solo se puede eliminar si no tiene registros relacionados (familiares, sanciones, formaciones, etc.). Esta acción no se puede deshacer.</p>
                         </div>
 
-                        <input type="hidden" id="datosGeneralesEliminarId" value="">
-                        <div class="maintenance-form-message" id="mensajeEliminarDatosGenerales" role="alert" aria-live="assertive" hidden></div>
+                        <input type="hidden" id="colegiadoEliminarId" value="">
+                        <div class="maintenance-form-message" id="mensajeEliminarColegiado" role="alert" aria-live="assertive" hidden></div>
                     </div>
 
                     <footer class="maintenance-modal__footer">
-                        <button type="button" class="maintenance-secondary-button" id="btnCancelarEliminarDatosGenerales">Cancelar</button>
-                        <button type="button" class="maintenance-primary-button maintenance-primary-button--delete" id="btnConfirmarEliminarDatosGenerales">
+                        <button type="button" class="maintenance-secondary-button" id="btnCancelarEliminarColegiado">Cancelar</button>
+                        <button type="button" class="maintenance-primary-button maintenance-primary-button--delete" id="btnConfirmarEliminarColegiado">
                             <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
-                            <span id="textoBtnConfirmarEliminarDatosGenerales">Eliminar</span>
+                            <span id="textoBtnConfirmarEliminarColegiado">Eliminar</span>
                         </button>
                     </footer>
                 </div>
@@ -304,11 +345,13 @@ if (!function_exists('e')) {
 
 <script>
     window.basePath = <?= json_encode($basePath, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
+    window.puedeCrearColegiado = <?= $canCreateColegiado ? 'true' : 'false'; ?>;
+    window.puedeEliminarColegiado = <?= $canEliminarColegiado ? 'true' : 'false'; ?>;
 </script>
 
-<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
-<script src="<?= e($basePath); ?>/assets/js/gestion_colegiado/datos_generales.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/gestion_colegiado/datos_generales.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/colegiatura/colegiado/datos_generales.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/colegiatura/colegiado/datos_generales.js'); ?>"></script>
 
 </body>
-</html>
 
+</html>

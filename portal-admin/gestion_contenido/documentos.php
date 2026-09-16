@@ -49,7 +49,9 @@ if (!function_exists('e')) {
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span>Portal web</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
-                <span class="admin-breadcrumb__current" aria-current="page">Documentos</span>
+                <span>Contenido</span>
+                <span class="admin-breadcrumb__separator">&gt;</span>
+                <span class="admin-breadcrumb__current" aria-current="page">Documentos institucionales</span>
             </nav>
 
             <div class="maintenance-header">
@@ -59,10 +61,10 @@ if (!function_exists('e')) {
                 </div>
 
                 <?php if ($canCreateDocumento): ?>
-                <button type="button" class="maintenance-primary-button" id="btnNuevoDocumento">
-                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
-                    <span>Nuevo documento</span>
-                </button>
+                    <button type="button" class="maintenance-primary-button" id="btnNuevoDocumento">
+                        <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                        <span>Nuevo documento</span>
+                    </button>
                 <?php endif; ?>
             </div>
 
@@ -124,7 +126,6 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaDocumentos">Mostrar</label>
                             <select id="registrosPorPaginaDocumentos" name="registrosPorPaginaDocumentos" data-cs-select>
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -168,7 +169,6 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaDocumentosInferior">Mostrar</label>
                             <select id="registrosPorPaginaDocumentosInferior" name="registrosPorPaginaDocumentosInferior" data-cs-select>
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -357,8 +357,9 @@ if (!function_exists('e')) {
         download: <?= json_encode($canDownloadDocumento); ?>
     };
 </script>
-<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
-<script src="<?= e($basePath); ?>/assets/js/documentos.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/documentos.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/administracion/gestion_contenido/documentos.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/administracion/gestion_contenido/documentos.js'); ?>"></script>
 
 </body>
+
 </html>

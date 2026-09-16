@@ -17,7 +17,7 @@ $botonTerciarioRojoConfig = [
     'extraClass' => 'h-11 min-h-11 px-4 py-0 rounded-lg text-sm font-semibold shrink-0',
 ];
 
-$pageTitle = 'Identidad Visual';
+$pageTitle = 'Identidad visual';
 $currentSection = 'estructura';
 $currentSubsection = 'identidad_visual';
 ?>
@@ -43,6 +43,7 @@ $currentSubsection = 'identidad_visual';
  * páginas ya unificadas.
  */
 ?>
+
 <body class="bg-gray-50 min-h-screen<?php echo $canEditVisual ? '' : ' no-edit'; ?>">
     <?php require_once __DIR__ . '/../partials/admin_topbar.php'; ?>
     <div class="admin-layout" id="adminLayout">
@@ -59,6 +60,8 @@ $currentSubsection = 'identidad_visual';
                     <span class="admin-breadcrumb__separator">&gt;</span>
 
                     <span>Portal web</span>
+                    <span class="admin-breadcrumb__separator">&gt;</span>
+                    <span>Configuración</span>
                     <span class="admin-breadcrumb__separator">&gt;</span>
 
                     <span class="admin-breadcrumb__current">Identidad visual</span>
@@ -90,202 +93,202 @@ $currentSubsection = 'identidad_visual';
                         <?php endif; ?>
                     </div>
 
-                    </div>
+                </div>
 
-                    <!-- ── Tabs principales ── -->
-                    <div class="tab-bar mb-6" id="main-tabs">
+                <!-- ── Tabs principales ── -->
+                <div class="tab-bar mb-6" id="main-tabs">
 
-                        <button class="tab-btn active" data-tab="logos">
-                            <i class="fa-solid fa-image"></i>
-                            Logos
-                        </button>
+                    <button class="tab-btn active" data-tab="logos">
+                        <i class="fa-solid fa-image"></i>
+                        Logos
+                    </button>
 
-                        <button class="tab-btn" data-tab="simbologia">
-                            <i class="fa-solid fa-shapes"></i>
-                            Simbología
-                        </button>
+                    <button class="tab-btn" data-tab="simbologia">
+                        <i class="fa-solid fa-shapes"></i>
+                        Simbología
+                    </button>
 
-                        <button class="tab-btn" data-tab="colores">
-                            <i class="fa-solid fa-palette"></i>
-                            Colores
-                        </button>
+                    <button class="tab-btn" data-tab="colores">
+                        <i class="fa-solid fa-palette"></i>
+                        Colores
+                    </button>
 
-                        <button class="tab-btn" data-tab="redes">
-                            <i class="fa-solid fa-share-nodes"></i>
-                            Redes sociales
-                        </button>
+                    <button class="tab-btn" data-tab="redes">
+                        <i class="fa-solid fa-share-nodes"></i>
+                        Redes sociales
+                    </button>
 
-                        <button class="tab-btn" data-tab="contacto">
-                            <i class="fa-solid fa-envelope"></i>
-                            Contacto
-                        </button>
+                    <button class="tab-btn" data-tab="contacto">
+                        <i class="fa-solid fa-envelope"></i>
+                        Contacto
+                    </button>
 
-                        <button class="tab-btn" data-tab="faq">
-                            <i class="fa-solid fa-circle-question"></i>
-                            Preguntas frecuentes
-                        </button>
+                    <button class="tab-btn" data-tab="faq">
+                        <i class="fa-solid fa-circle-question"></i>
+                        Preguntas frecuentes
+                    </button>
 
-                    </div>
+                </div>
 
-                    <!-- ════════════════════════════
+                <!-- ════════════════════════════
                          TAB: LOGOS
                          ════════════════════════════ -->
-                    <div class="tab-content" id="logos-content">
-                        <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
-                            <!-- H2 24px/700 -->
-                            <h2 class="text-[20px] font-bold text-gray-800 mb-6">
-                                Logos del portal
-                            </h2>
+                <div class="tab-content" id="logos-content">
+                    <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+                        <!-- H2 24px/700 -->
+                        <h2 class="text-[20px] font-bold text-gray-800 mb-6">
+                            Logos del portal
+                        </h2>
 
-                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 
-                                <!-- Logo Principal -->
-                                <div class="field-group">
-                                    <label class="field-label">Logo principal</label>
-                                    <div class="upload-zone relative overflow-hidden"
-                                        onclick="document.getElementById('logo-principal-input').click()"
-                                        id="zone-logo-principal">
-                                        <div class="upload-content flex flex-col items-center justify-center gap-2">
-                                            <div class="upload-icon">
-                                                <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-blue-300"
-                                                    fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                                                    stroke-width="1.5">
-                                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                                        d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                                </svg>
-                                            </div>
-                                            <p class="upload-title text-sm font-semibold">Selecciona tu archivo</p>
-                                            <p class="upload-subtitle text-xs text-gray-500">PNG, JPG o SVG · máx. 10 MB
-                                            </p>
+                            <!-- Logo Principal -->
+                            <div class="field-group">
+                                <label class="field-label">Logo principal</label>
+                                <div class="upload-zone relative overflow-hidden"
+                                    onclick="document.getElementById('logo-principal-input').click()"
+                                    id="zone-logo-principal">
+                                    <div class="upload-content flex flex-col items-center justify-center gap-2">
+                                        <div class="upload-icon">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-blue-300"
+                                                fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                                stroke-width="1.5">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                    d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                            </svg>
                                         </div>
-                                        <img id="preview-logo-principal"
-                                            class="hidden absolute inset-0 w-full h-full object-contain p-2 bg-white" />
-                                        <span
-                                            class="replace-label hidden absolute bottom-2 left-2 text-white text-xs px-2 py-1 rounded">Subir nuevo logo</span>
-                                        <input type="file" id="logo-principal-input" class="hidden"
-                                            accept=".png,.jpg,.jpeg,.svg"
-                                            onchange="handleImagePreview(this, 'preview-logo-principal')" />
+                                        <p class="upload-title text-sm font-semibold">Selecciona tu archivo</p>
+                                        <p class="upload-subtitle text-xs text-gray-500">PNG, JPG o SVG · máx. 10 MB
+                                        </p>
                                     </div>
+                                    <img id="preview-logo-principal"
+                                        class="hidden absolute inset-0 w-full h-full object-contain p-2 bg-white" />
+                                    <span
+                                        class="replace-label hidden absolute bottom-2 left-2 text-white text-xs px-2 py-1 rounded">Subir nuevo logo</span>
+                                    <input type="file" id="logo-principal-input" class="hidden"
+                                        accept=".png,.jpg,.jpeg,.svg"
+                                        onchange="handleImagePreview(this, 'preview-logo-principal')" />
                                 </div>
-
-                                <!-- Logo Modo Oscuro -->
-                                <div class="field-group">
-                                    <label class="field-label">
-                                        <h3>Logo modo oscuro</h3>
-                                    </label>
-                                    <div class="upload-zone relative overflow-hidden"
-                                        onclick="document.getElementById('logo-oscuro-input').click()"
-                                        id="zone-logo-oscuro">
-                                        <div class="upload-content flex flex-col items-center justify-center gap-2">
-                                            <div class="upload-icon">
-                                                <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-blue-300"
-                                                    fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                                                    stroke-width="1.5">
-                                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                                        d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                                </svg>
-                                            </div>
-                                            <p class="upload-title text-sm font-semibold">Selecciona tu archivo</p>
-                                            <p class="upload-subtitle text-xs text-gray-500">PNG, JPG o SVG · máx. 10 MB
-                                            </p>
-                                        </div>
-                                        <img id="preview-logo-oscuro"
-                                            class="hidden absolute inset-0 w-full h-full object-contain p-2 bg-gray-900" />
-                                        <span
-                                            class="replace-label hidden absolute bottom-2 left-2 text-white text-xs px-2 py-1 rounded">Subir nuevo logo</span>
-                                        <input type="file" id="logo-oscuro-input" class="hidden"
-                                            accept=".png,.jpg,.jpeg,.svg"
-                                            onchange="handleImagePreview(this, 'preview-logo-oscuro')" />
-                                    </div>
-                                </div>
-
-                                <!-- Favicon -->
-                                <div class="field-group">
-                                    <label class="field-label">
-                                        <h3>Favicon</h3>
-                                    </label>
-                                    <div class="upload-zone relative overflow-hidden"
-                                        onclick="document.getElementById('favicon-input').click()" id="zone-favicon">
-                                        <div class="upload-content flex flex-col items-center justify-center gap-2">
-                                            <div class="upload-icon">
-                                                <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-blue-300"
-                                                    fill="none" viewBox="0 0 24 24" stroke="currentColor"
-                                                    stroke-width="1.5">
-                                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                                        d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                                </svg>
-                                            </div>
-                                            <p class="upload-title text-sm font-semibold">Selecciona tu archivo</p>
-                                            <p class="upload-subtitle text-xs text-gray-500">ICO, PNG, JPG o SVG · máx.
-                                                1 MB</p>
-                                        </div>
-                                        <img id="preview-favicon"
-                                            class="hidden absolute inset-0 w-full h-full object-contain p-2 bg-white" />
-                                        <span
-                                            class="replace-label hidden absolute bottom-2 left-2 text-white text-xs px-2 py-1 rounded">Subir nuevo favicon</span>
-                                        <input type="file" id="favicon-input" class="hidden"
-                                            accept=".ico,.png,.jpg,.jpeg,.svg"
-                                            onchange="handleImagePreview(this, 'preview-favicon')" />
-                                    </div>
-                                </div>
-
                             </div>
+
+                            <!-- Logo Modo Oscuro -->
+                            <div class="field-group">
+                                <label class="field-label">
+                                    <h3>Logo modo oscuro</h3>
+                                </label>
+                                <div class="upload-zone relative overflow-hidden"
+                                    onclick="document.getElementById('logo-oscuro-input').click()"
+                                    id="zone-logo-oscuro">
+                                    <div class="upload-content flex flex-col items-center justify-center gap-2">
+                                        <div class="upload-icon">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-blue-300"
+                                                fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                                stroke-width="1.5">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                    d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                            </svg>
+                                        </div>
+                                        <p class="upload-title text-sm font-semibold">Selecciona tu archivo</p>
+                                        <p class="upload-subtitle text-xs text-gray-500">PNG, JPG o SVG · máx. 10 MB
+                                        </p>
+                                    </div>
+                                    <img id="preview-logo-oscuro"
+                                        class="hidden absolute inset-0 w-full h-full object-contain p-2 bg-gray-900" />
+                                    <span
+                                        class="replace-label hidden absolute bottom-2 left-2 text-white text-xs px-2 py-1 rounded">Subir nuevo logo</span>
+                                    <input type="file" id="logo-oscuro-input" class="hidden"
+                                        accept=".png,.jpg,.jpeg,.svg"
+                                        onchange="handleImagePreview(this, 'preview-logo-oscuro')" />
+                                </div>
+                            </div>
+
+                            <!-- Favicon -->
+                            <div class="field-group">
+                                <label class="field-label">
+                                    <h3>Favicon</h3>
+                                </label>
+                                <div class="upload-zone relative overflow-hidden"
+                                    onclick="document.getElementById('favicon-input').click()" id="zone-favicon">
+                                    <div class="upload-content flex flex-col items-center justify-center gap-2">
+                                        <div class="upload-icon">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-blue-300"
+                                                fill="none" viewBox="0 0 24 24" stroke="currentColor"
+                                                stroke-width="1.5">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                    d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                            </svg>
+                                        </div>
+                                        <p class="upload-title text-sm font-semibold">Selecciona tu archivo</p>
+                                        <p class="upload-subtitle text-xs text-gray-500">ICO, PNG, JPG o SVG · máx.
+                                            1 MB</p>
+                                    </div>
+                                    <img id="preview-favicon"
+                                        class="hidden absolute inset-0 w-full h-full object-contain p-2 bg-white" />
+                                    <span
+                                        class="replace-label hidden absolute bottom-2 left-2 text-white text-xs px-2 py-1 rounded">Subir nuevo favicon</span>
+                                    <input type="file" id="favicon-input" class="hidden"
+                                        accept=".ico,.png,.jpg,.jpeg,.svg"
+                                        onchange="handleImagePreview(this, 'preview-favicon')" />
+                                </div>
+                            </div>
+
                         </div>
                     </div>
+                </div>
 
-                    <!-- ════════════════════════════
+                <!-- ════════════════════════════
                          TAB: SIMBOLOGÍA
                          ════════════════════════════ -->
-                    <div class="tab-content hidden" id="simbologia-content">
-                        <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
-                            <div class="flex flex-col gap-4">
-                                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-2">
-                                    <div>
-                                        <h2 class="text-[20px] font-bold text-gray-800">Simbología institucional</h2>
-                                    </div>
+                <div class="tab-content hidden" id="simbologia-content">
+                    <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+                        <div class="flex flex-col gap-4">
+                            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-2">
+                                <div>
+                                    <h2 class="text-[20px] font-bold text-gray-800">Simbología institucional</h2>
                                 </div>
+                            </div>
 
-                                <div class="color-tab-bar sub-tab-bar mb-4" id="simbologia-subtabs">
-                                    <button class="color-tab-btn active" data-subtab="simbologia-list">Simbología
-                                        institucional</button>
-                                    <button class="color-tab-btn" data-subtab="simbologia-colores">Colores
-                                        institucionales</button>
-                                </div>
+                            <div class="color-tab-bar sub-tab-bar mb-4" id="simbologia-subtabs">
+                                <button class="color-tab-btn active" data-subtab="simbologia-list">Simbología
+                                    institucional</button>
+                                <button class="color-tab-btn" data-subtab="simbologia-colores">Colores
+                                    institucionales</button>
+                            </div>
 
-                                <div class="sub-tab-content" id="simbologia-list-content">
-                                    <div class="flex items-center justify-between mb-4">
-                                        <h3 class="text-lg font-semibold text-gray-800">Lista de símbolos</h3>
-                                        <?php if ($canEditVisual): ?>
-                                            <?php renderBotonTerciario(array_merge($botonTerciarioRojoConfig, [
-                                                'tag' => 'button',
-                                                'type' => 'button',
-                                                'onclick' => 'addSimbologiaRow()',
-                                                'slot' => 'Agregar símbolo',
-                                            ])); ?>
-                                        <?php endif; ?>
-                                    </div>
-                                    <div id="simbologia-list" class="space-y-6"></div>
+                            <div class="sub-tab-content" id="simbologia-list-content">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="text-lg font-semibold text-gray-800">Lista de símbolos</h3>
+                                    <?php if ($canEditVisual): ?>
+                                        <?php renderBotonTerciario(array_merge($botonTerciarioRojoConfig, [
+                                            'tag' => 'button',
+                                            'type' => 'button',
+                                            'onclick' => 'addSimbologiaRow()',
+                                            'slot' => 'Agregar símbolo',
+                                        ])); ?>
+                                    <?php endif; ?>
                                 </div>
+                                <div id="simbologia-list" class="space-y-6"></div>
+                            </div>
 
-                                <div class="sub-tab-content hidden" id="simbologia-colores-content">
-                                    <div class="flex items-center justify-between mb-4">
-                                        <h3 class="text-lg font-semibold text-gray-800">Colores de la simbología</h3>
-                                        <?php if ($canEditVisual): ?>
-                                            <?php renderBotonTerciario(array_merge($botonTerciarioRojoConfig, [
-                                                'tag' => 'button',
-                                                'type' => 'button',
-                                                'onclick' => 'addSimbologiaColorRow()',
-                                                'slot' => 'Agregar color',
-                                            ])); ?>
-                                        <?php endif; ?>
-                                    </div>
-                                    <div id="simbologia-colors-list" class="space-y-6 mb-6"></div>
+                            <div class="sub-tab-content hidden" id="simbologia-colores-content">
+                                <div class="flex items-center justify-between mb-4">
+                                    <h3 class="text-lg font-semibold text-gray-800">Colores de la simbología</h3>
+                                    <?php if ($canEditVisual): ?>
+                                        <?php renderBotonTerciario(array_merge($botonTerciarioRojoConfig, [
+                                            'tag' => 'button',
+                                            'type' => 'button',
+                                            'onclick' => 'addSimbologiaColorRow()',
+                                            'slot' => 'Agregar color',
+                                        ])); ?>
+                                    <?php endif; ?>
                                 </div>
+                                <div id="simbologia-colors-list" class="space-y-6 mb-6"></div>
                             </div>
                         </div>
                     </div>
+                </div>
 
-                    <!-- ════════════════════════════
+                <!-- ════════════════════════════
                          TAB: COLORES
                          ════════════════════════════ -->
                 <div class="tab-content hidden" id="colores-content">
@@ -550,20 +553,19 @@ $currentSubsection = 'identidad_visual';
                     </div>
                 </div>
 
-    </main>
-    </section>
+            </main>
+        </section>
     </div>
 
     <!-- JS externo -->
     <script src="https://cdn.jsdelivr.net/npm/@simonwep/pickr/dist/pickr.min.js"></script>
     <script>
-
         /* =============================================
            TABS PRINCIPALES
            ============================================= */
         const pickrInstances = {};
 
-        document.addEventListener('DOMContentLoaded', function () {
+        document.addEventListener('DOMContentLoaded', function() {
             // Inicializar Pickr en todos los selectores
             document.querySelectorAll('.color-picker').forEach((el) => {
                 const input = el.nextElementSibling;
@@ -646,7 +648,7 @@ $currentSubsection = 'identidad_visual';
             });
 
             // Actualizar la apariencia al cambiar el estado del switch sin guardar
-            document.addEventListener('change', function (event) {
+            document.addEventListener('change', function(event) {
                 if (event.target.matches('.sim-visible, .sim-color-visible')) {
                     const row = event.target.closest('.simbologia-row');
                     if (row) {
@@ -668,7 +670,7 @@ $currentSubsection = 'identidad_visual';
 
             if (file) {
                 const reader = new FileReader();
-                reader.onload = function (e) {
+                reader.onload = function(e) {
                     preview.src = e.target.result;
                     preview.classList.remove('hidden');
                     if (content) content.classList.add('opacity-0');
@@ -694,7 +696,7 @@ $currentSubsection = 'identidad_visual';
             const file = input.files[0];
             if (file) {
                 const reader = new FileReader();
-                reader.onload = function (e) {
+                reader.onload = function(e) {
                     preview.src = e.target.result;
                     preview.classList.remove('hidden');
                     if (content) content.classList.add('opacity-0');
@@ -815,10 +817,10 @@ $currentSubsection = 'identidad_visual';
         let simbologiaColorCounter = 1;
 
         // Sub-tabs dentro de Simbología: alterna entre lista y colores
-        (function () {
+        (function() {
             const subBtns = document.querySelectorAll('.sub-tab-bar .color-tab-btn');
             if (subBtns && subBtns.length) {
-                subBtns.forEach(btn => btn.addEventListener('click', function () {
+                subBtns.forEach(btn => btn.addEventListener('click', function() {
                     subBtns.forEach(b => b.classList.remove('active'));
                     this.classList.add('active');
                     document.querySelectorAll('.sub-tab-content').forEach(el => el.classList.add('hidden'));
@@ -981,7 +983,9 @@ $currentSubsection = 'identidad_visual';
             const campo = row.dataset.campo;
             const key = `simbologia-${campo}`;
             if (pickrInstances[key]) {
-                try { pickrInstances[key].destroyAndRemove(); } catch (e) { }
+                try {
+                    pickrInstances[key].destroyAndRemove();
+                } catch (e) {}
                 delete pickrInstances[key];
             }
             row.remove();
@@ -1075,7 +1079,9 @@ $currentSubsection = 'identidad_visual';
                     if (data.redes && data.redes.length > 0) {
                         console.log('cargarIdentidad: renderizando redes, count=', data.redes.length);
                         const list = document.getElementById('redes-list');
-                        if (!list) { console.warn('cargarIdentidad: elemento #redes-list no existe'); }
+                        if (!list) {
+                            console.warn('cargarIdentidad: elemento #redes-list no existe');
+                        }
                         list.innerHTML = '';
                         data.redes.forEach((red, index) => {
                             try {
@@ -1245,7 +1251,7 @@ $currentSubsection = 'identidad_visual';
             attachSocialNameListener(tr);
 
             const linkInput = tr.querySelector('.red-link');
-            linkInput.addEventListener('blur', function () {
+            linkInput.addEventListener('blur', function() {
                 const val = this.value.trim();
                 if (val !== '') {
                     try {
@@ -1400,7 +1406,7 @@ $currentSubsection = 'identidad_visual';
 
             if (file) {
                 const reader = new FileReader();
-                reader.onload = function (e) {
+                reader.onload = function(e) {
                     if (!img) {
                         img = document.createElement('img');
                         img.className = 'absolute inset-0 w-full h-full object-contain p-1';
@@ -1416,16 +1422,30 @@ $currentSubsection = 'identidad_visual';
         }
 
         // Toast helpers (copied from Permisos.php)
-        function getToastContainer() { let container = document.getElementById('toast-container'); if (!container) { container = document.createElement('div'); container.id = 'toast-container'; document.body.appendChild(container); } return container; }
+        function getToastContainer() {
+            let container = document.getElementById('toast-container');
+            if (!container) {
+                container = document.createElement('div');
+                container.id = 'toast-container';
+                document.body.appendChild(container);
+            }
+            return container;
+        }
+
         function showCustomToast(type, title, message) {
-            const container = getToastContainer(); const toast = document.createElement('div'); toast.className = `toast-custom toast-${type}`;
+            const container = getToastContainer();
+            const toast = document.createElement('div');
+            toast.className = `toast-custom toast-${type}`;
             let iconHtml = '';
             if (type === 'success') iconHtml = `<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 5.09 19.5 4.5 21 8.8 18.5 12 21 15.2 19.5 19.5 15.09 18.91 12 22 8.91 18.91 4.5 19.5 3 15.2 5.5 12 3 8.8 4.5 4.5 8.91 5.09"></polygon><polyline points="9 12 11 14 15 10"></polyline></svg>`;
             else if (type === 'warning') iconHtml = `<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#ea580c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>`;
             else iconHtml = `<svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#ff3b3f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>`;
             toast.innerHTML = `<div class="toast-icon-wrap">${iconHtml}</div><div class="toast-content"><span class="toast-title">${title}</span><span class="toast-message">${message}</span></div>`;
             container.appendChild(toast);
-            setTimeout(() => { toast.classList.add('hiding'); toast.addEventListener('animationend', () => toast.remove()); }, 3500);
+            setTimeout(() => {
+                toast.classList.add('hiding');
+                toast.addEventListener('animationend', () => toast.remove());
+            }, 3500);
         }
 
         function cancelarCambios() {
@@ -1466,12 +1486,26 @@ $currentSubsection = 'identidad_visual';
             // =========================================================
             // 2. VALIDACIÓN DE CONTACTO (Campos Obligatorios)
             // =========================================================
-            const camposContacto = [
-                { id: 'contacto_direccion', nombre: 'Dirección' },
-                { id: 'contacto_email', nombre: 'Email' },
-                { id: 'contacto_tel', nombre: 'Teléfono Fijo' },
-                { id: 'contacto_cel', nombre: 'Celular / Móvil' },
-                { id: 'contacto_horario', nombre: 'Horario de Atención' }
+            const camposContacto = [{
+                    id: 'contacto_direccion',
+                    nombre: 'Dirección'
+                },
+                {
+                    id: 'contacto_email',
+                    nombre: 'Email'
+                },
+                {
+                    id: 'contacto_tel',
+                    nombre: 'Teléfono Fijo'
+                },
+                {
+                    id: 'contacto_cel',
+                    nombre: 'Celular / Móvil'
+                },
+                {
+                    id: 'contacto_horario',
+                    nombre: 'Horario de Atención'
+                }
             ];
 
             for (let campo of camposContacto) {
@@ -1490,10 +1524,18 @@ $currentSubsection = 'identidad_visual';
             // =========================================================
             // 3. VALIDACIÓN DE LOGOS (Solo imágenes)
             // =========================================================
-            const logoInputs = [
-                { id: 'logo-principal-input', name: 'Logo principal' },
-                { id: 'logo-oscuro-input', name: 'Logo modo oscuro' },
-                { id: 'favicon-input', name: 'Favicon' }
+            const logoInputs = [{
+                    id: 'logo-principal-input',
+                    name: 'Logo principal'
+                },
+                {
+                    id: 'logo-oscuro-input',
+                    name: 'Logo modo oscuro'
+                },
+                {
+                    id: 'favicon-input',
+                    name: 'Favicon'
+                }
             ];
             const validExtensions = ['jpg', 'jpeg', 'png', 'svg', 'ico'];
 
@@ -1798,7 +1840,7 @@ $currentSubsection = 'identidad_visual';
             attachSocialNameListener(tr);
 
             const linkInput = tr.querySelector('.red-link');
-            linkInput.addEventListener('blur', function () {
+            linkInput.addEventListener('blur', function() {
                 const val = this.value.trim();
                 if (val !== '') {
                     try {
@@ -1905,7 +1947,7 @@ $currentSubsection = 'identidad_visual';
         }
     </script>
 
-    <script src="<?php echo $basePath; ?>/assets/js/admin-menu.js?v=<?php echo assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
+    <script src="<?php echo $basePath; ?>/assets/js/shared/admin-menu.js?v=<?php echo assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
 
     <div id="toast-container"></div>
 

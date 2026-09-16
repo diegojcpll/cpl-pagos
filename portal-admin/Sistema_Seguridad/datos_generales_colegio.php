@@ -10,6 +10,7 @@ date_default_timezone_set('America/Lima');
 requireLogin('/login_admin.php');
 requirePermission('datos_generales_colegio', 'view');
 
+
 /*
 |--------------------------------------------------------------------------
 | Configuración de la página
@@ -86,7 +87,9 @@ if (!function_exists('e')) {
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span>Portal web</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
-                <span class="admin-breadcrumb__current" aria-current="page">Gestionar datos generales del colegio</span>
+                <span>Configuración</span>
+                <span class="admin-breadcrumb__separator">&gt;</span>
+                <span class="admin-breadcrumb__current" aria-current="page">Datos generales del colegio</span>
             </nav>
 
             <!-- Encabezado -->
@@ -185,8 +188,8 @@ if (!function_exists('e')) {
     };
 </script>
 
-<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
-<script src="<?= e($basePath); ?>/assets/js/datos_generales_colegio.js?v=<?= assetVersion($projectRoot . '/assets/js/datos_generales_colegio.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/administracion/sistema_seguridad/datos_generales_colegio.js?v=<?= assetVersion($projectRoot . '/assets/js/administracion/sistema_seguridad/datos_generales_colegio.js'); ?>"></script>
 
 </body>
 

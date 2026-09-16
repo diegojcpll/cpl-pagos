@@ -20,7 +20,7 @@ date_default_timezone_set('America/Lima');
 requireLogin('/login_admin.php');
 requirePermission('reportes_colegiatura', 'view');
 
-$pageTitle = 'Reportes de colegiatura';
+$pageTitle = 'Reportes';
 $currentSection = 'colegiatura';
 $currentSubsection = 'reportes_colegiatura';
 

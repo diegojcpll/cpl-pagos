@@ -26,7 +26,7 @@ date_default_timezone_set('America/Lima');
 requireLogin('/login_admin.php');
 requirePermission('reportes_pagos_colegiado', 'view');
 
-$pageTitle = 'Reportes de pagos del colegiado';
+$pageTitle = 'Reportes';
 $currentSection = 'pagos';
 $currentSubsection = 'reportes_pagos_colegiado';
 
@@ -115,6 +115,7 @@ foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $fila) {
 
 $config = [
     'breadcrumbArea' => 'Pagos',
+    'breadcrumbGroup' => 'Colegiado',
     'breadcrumbLabel' => 'Reportes',
     'titulo' => 'Reportes de pagos del colegiado',
     'subtitulo' => 'Deudas y pagos generados por conceptos de colegiatura.',

@@ -127,7 +127,6 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaTrabajadores">Mostrar</label>
                             <select id="registrosPorPaginaTrabajadores" name="registrosPorPaginaTrabajadores" data-cs-select>
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -167,7 +166,6 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaTrabajadoresInferior">Mostrar</label>
                             <select id="registrosPorPaginaTrabajadoresInferior" name="registrosPorPaginaTrabajadoresInferior" data-cs-select>
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -339,8 +337,8 @@ if (!function_exists('e')) {
     };
 </script>
 
-<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
-<script src="<?= e($basePath); ?>/assets/js/trabajador.js?v=<?= assetVersion($projectRoot . '/assets/js/trabajador.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/pagos/trabajador.js?v=<?= assetVersion($projectRoot . '/assets/js/pagos/trabajador.js'); ?>"></script>
 
 </body>
 

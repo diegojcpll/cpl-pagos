@@ -14,6 +14,10 @@ declare(strict_types=1);
 |
 | $config = [
 |   'breadcrumbArea', 'breadcrumbLabel', 'titulo', 'subtitulo',
+|   'breadcrumbGroup' (opcional): nombre del grupo del sidebar cuando el
+|     ítem vive dentro de un grupo CON nombre (ej. Pagos > Colegiado >
+|     Reportes) -- se omite cuando el grupo no tiene label (ej.
+|     Colegiado > Reportes, Colegiatura > Reportes).
 |   'stats' => [ ['icon' => 'fa-solid fa-...', 'label' => '...', 'num' => 123, 'variant' => 'gray|green|yellow|cyan'], ... ],
 |   'secciones' => [
 |       [
@@ -59,6 +63,10 @@ if (!function_exists('e')) {
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span><?= e($config['breadcrumbArea']); ?></span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
+                <?php if (!empty($config['breadcrumbGroup'])): ?>
+                    <span><?= e($config['breadcrumbGroup']); ?></span>
+                    <span class="admin-breadcrumb__separator">&gt;</span>
+                <?php endif; ?>
                 <span class="admin-breadcrumb__current" aria-current="page"><?= e($config['breadcrumbLabel']); ?></span>
             </nav>
 
@@ -134,7 +142,7 @@ if (!function_exists('e')) {
     window.basePath = <?= json_encode($basePath, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
 </script>
 
-<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
 
 </body>
 </html>

@@ -81,6 +81,8 @@ if (!function_exists('e')) {
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span>Colegiado</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
+                <span>Administrar</span>
+                <span class="admin-breadcrumb__separator">&gt;</span>
                 <span class="admin-breadcrumb__current" aria-current="page">Redes sociales</span>
             </nav>
 
@@ -136,7 +138,6 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaRedesSociales">Mostrar</label>
                             <select id="registrosPorPaginaRedesSociales" name="registrosPorPaginaRedesSociales" data-cs-select>
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -177,7 +178,6 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaRedesSocialesInferior">Mostrar</label>
                             <select id="registrosPorPaginaRedesSocialesInferior" name="registrosPorPaginaRedesSocialesInferior" data-cs-select>
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -354,8 +354,8 @@ if (!function_exists('e')) {
     };
 </script>
 
-<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
-<script src="<?= e($basePath); ?>/assets/js/redes_sociales.js?v=<?= assetVersion($projectRoot . '/assets/js/redes_sociales.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/colegiatura/colegiado/redes_sociales.js?v=<?= assetVersion($projectRoot . '/assets/js/colegiatura/colegiado/redes_sociales.js'); ?>"></script>
 
 </body>
 

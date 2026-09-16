@@ -10,7 +10,7 @@ date_default_timezone_set('America/Lima');
 requireLogin('/login_admin.php');
 requirePermission('tipo_documento_identidad', 'view');
 
-$pageTitle = 'Tipos de documento de identidad';
+$pageTitle = 'Tipo de Documento de Identidad';
 $currentSection = 'pagos';
 $currentSubsection = 'tipo_documento_identidad';
 
@@ -47,12 +47,14 @@ if (!function_exists('e')) {
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span>Pagos</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
-                <span class="admin-breadcrumb__current" aria-current="page">Tipo de documento de identidad</span>
+                <span>Administrar</span>
+                <span class="admin-breadcrumb__separator">&gt;</span>
+                <span class="admin-breadcrumb__current" aria-current="page">Tipo de Documento de Identidad</span>
             </nav>
 
             <div class="maintenance-header">
                 <div class="maintenance-header__content">
-                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Tipos de documento de identidad</h1>
+                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Tipo de Documento de Identidad</h1>
                     <p>Administra los tipos de documento según el catálogo N.° 06 de SUNAT.</p>
                 </div>
 
@@ -98,7 +100,6 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaTiposDocumento">Mostrar</label>
                             <select id="registrosPorPaginaTiposDocumento" name="registrosPorPaginaTiposDocumento" data-cs-select>
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -137,7 +138,6 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaTiposDocumentoInferior">Mostrar</label>
                             <select id="registrosPorPaginaTiposDocumentoInferior" name="registrosPorPaginaTiposDocumentoInferior" data-cs-select>
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -291,8 +291,8 @@ if (!function_exists('e')) {
     window.basePath = <?= json_encode($basePath, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
 </script>
 
-<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
-<script src="<?= e($basePath); ?>/assets/js/tipo_documento_identidad.js?v=<?= assetVersion($projectRoot . '/assets/js/tipo_documento_identidad.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/pagos/tipo_documento_identidad.js?v=<?= assetVersion($projectRoot . '/assets/js/pagos/tipo_documento_identidad.js'); ?>"></script>
 
 </body>
 </html>

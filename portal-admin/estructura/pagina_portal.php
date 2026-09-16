@@ -95,7 +95,7 @@ $layoutIcons = [
                             'hoverTextColor' => '#C90000',
                             'iconColor' => '#FFFFFF',
                             'iconHoverColor' => '#C90000',
-                            'extraClass' => 'h-11 min-h-11 px-4 py-0 rounded-lg text-sm font-semibold shrink-0',
+                            'extraClass' => 'h-11 min-h-11 px-[18px] py-0 rounded-lg text-sm font-semibold shrink-0',
                         ]); ?>
                     <?php endif; ?>
                 </div>
@@ -126,7 +126,7 @@ $layoutIcons = [
                                 <?php else: ?>
                                     <?php foreach ($paginas as $p):
                                         $icon = $layoutIcons[$p['lay_vista']] ?? 'fa-solid fa-file';
-                                        ?>
+                                    ?>
                                         <tr>
                                             <td class="pi-table__name"><?php echo htmlspecialchars($p['pag_nombre']); ?></td>
                                             <td class="pi-table__layout">
@@ -780,9 +780,11 @@ $layoutIcons = [
             document.getElementById('pag_orden').value = 'recientes';
             document.getElementById('pag_activo').checked = true;
         }
+
         function closePageModal() {
             document.getElementById('pageModal').style.display = 'none';
         }
+
         function savePage() {
             const pag_id = document.getElementById('pag_id').value;
             const pag_nombre = document.getElementById('pag_nombre').value.trim();
@@ -806,12 +808,12 @@ $layoutIcons = [
             };
 
             fetch('guardar_pagina.php', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(data)
-            })
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                })
                 .then(response => response.json())
                 .then(result => {
                     if (result.success) {
@@ -870,6 +872,7 @@ $layoutIcons = [
                     alert('Ocurrió un error al obtener los datos: ' + error.message);
                 });
         }
+
         function toggleStatus(btn, id) {
             const row = btn.closest('tr');
             const badge = row.querySelector('.pi-badge');
@@ -877,15 +880,15 @@ $layoutIcons = [
             const nuevoEstado = isActivating ? 1 : 0;
 
             fetch('cambiar_estado_pagina.php', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    pag_id: id,
-                    pag_estado: nuevoEstado
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        pag_id: id,
+                        pag_estado: nuevoEstado
+                    })
                 })
-            })
                 .then(response => response.json())
                 .then(result => {
                     if (result.success) {
@@ -907,6 +910,7 @@ $layoutIcons = [
                     alert('Ocurrió un error al intentar cambiar el estado');
                 });
         }
+
         function deletePage(id) {
             // Buscar la fila de esta página para leer su estado visual actual
             const btn = document.querySelector(`button[onclick="deletePage(${id})"]`);
@@ -940,7 +944,7 @@ $layoutIcons = [
         }
     </script>
 
-    <script src="<?php echo BASE_PATH; ?>/assets/js/admin-menu.js?v=<?php echo assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
+    <script src="<?php echo BASE_PATH; ?>/assets/js/shared/admin-menu.js?v=<?php echo assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
 </body>
 
 </html>

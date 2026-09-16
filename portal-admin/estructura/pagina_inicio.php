@@ -14,7 +14,7 @@ $pdo = DB::connect();
 if (!isset($basePath))
     $basePath = defined('BASE_PATH') ? BASE_PATH : '';
 
-$pageTitle = 'Configuración de inicio';
+$pageTitle = 'Página de Inicio';
 $currentSection = 'estructura';
 $currentSubsection = 'pagina_inicio';
 
@@ -143,7 +143,10 @@ foreach ($selections as $sel) {
                     <span>Portal web</span>
                     <span class="admin-breadcrumb__separator">&gt;</span>
 
-                    <span class="admin-breadcrumb__current">Página de inicio</span>
+                    <span>Configuración</span>
+                    <span class="admin-breadcrumb__separator">&gt;</span>
+
+                    <span class="admin-breadcrumb__current">Página de Inicio</span>
                 </nav>
 
                 <!-- Encabezado: mismo patrón .maintenance-header que categorias.php
@@ -151,7 +154,7 @@ foreach ($selections as $sel) {
                      y Banners_AccesosRapidos.php). -->
                 <div class="maintenance-header">
                     <div class="maintenance-header__content">
-                        <h1><i class="fa-solid <?php echo htmlspecialchars($moduleIcon); ?>" aria-hidden="true"></i> Configuración de inicio</h1>
+                        <h1><i class="fa-solid <?php echo htmlspecialchars($moduleIcon); ?>" aria-hidden="true"></i> Página de Inicio</h1>
                         <p>Personaliza las secciones y el contenido que se muestra en la página de inicio del portal.</p>
                     </div>
                     <?php if ($canEditHome): ?>
@@ -838,7 +841,7 @@ foreach ($selections as $sel) {
             handleAccessChange('access1', selectedAccess.access1);
         });
     </script>
-    <script src="<?php echo BASE_PATH; ?>/assets/js/admin-menu.js?v=<?php echo assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
+    <script src="<?php echo BASE_PATH; ?>/assets/js/shared/admin-menu.js?v=<?php echo assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
 </body>
 
 </html>

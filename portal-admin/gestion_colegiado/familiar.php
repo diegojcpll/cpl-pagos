@@ -10,7 +10,7 @@ date_default_timezone_set('America/Lima');
 requireLogin('/login_admin.php');
 requirePermission('familiar', 'view');
 
-$pageTitle = 'Gestión de familiares';
+$pageTitle = 'Familiares';
 $currentSection = 'colegiado';
 $currentSubsection = 'familiar';
 
@@ -47,6 +47,8 @@ if (!function_exists('e')) {
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span>Colegiado</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
+                <span>Información del colegiado</span>
+                <span class="admin-breadcrumb__separator">&gt;</span>
                 <span class="admin-breadcrumb__current" aria-current="page">Familiares</span>
             </nav>
 
@@ -54,7 +56,7 @@ if (!function_exists('e')) {
             <div id="vistaColegiados">
                 <div class="maintenance-header">
                     <div class="maintenance-header__content">
-                        <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Gestión de familiares</h1>
+                        <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Familiares</h1>
                         <p>Selecciona un colegiado para consultar o registrar sus vínculos familiares.</p>
                     </div>
                 </div>
@@ -89,7 +91,6 @@ if (!function_exists('e')) {
                             <div class="maintenance-page-size">
                                 <label for="registrosPorPaginaColegiados">Mostrar</label>
                                 <select id="registrosPorPaginaColegiados" name="registrosPorPaginaColegiados" data-cs-select>
-                                    <option value="todos">Todos</option>
                                     <option value="5">5</option>
                                     <option value="10">10</option>
                                     <option value="15">15</option>
@@ -130,7 +131,6 @@ if (!function_exists('e')) {
                             <div class="maintenance-page-size">
                                 <label for="registrosPorPaginaColegiadosInferior">Mostrar</label>
                                 <select id="registrosPorPaginaColegiadosInferior" name="registrosPorPaginaColegiadosInferior" data-cs-select>
-                                    <option value="todos">Todos</option>
                                     <option value="5">5</option>
                                     <option value="10">10</option>
                                     <option value="15">15</option>
@@ -163,10 +163,10 @@ if (!function_exists('e')) {
                             <span>Volver a colegiados</span>
                         </button>
                         <?php if ($canCreateFamiliar): ?>
-                        <button type="button" class="maintenance-primary-button" id="btnNuevoFamiliar">
-                            <i class="fa-solid fa-plus" aria-hidden="true"></i>
-                            <span>Nuevo familiar</span>
-                        </button>
+                            <button type="button" class="maintenance-primary-button" id="btnNuevoFamiliar">
+                                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                                <span>Nuevo familiar</span>
+                            </button>
                         <?php endif; ?>
                     </div>
                 </div>
@@ -190,7 +190,6 @@ if (!function_exists('e')) {
                             <div class="maintenance-page-size">
                                 <label for="registrosPorPaginaFamiliares">Mostrar</label>
                                 <select id="registrosPorPaginaFamiliares" name="registrosPorPaginaFamiliares" data-cs-select>
-                                    <option value="todos">Todos</option>
                                     <option value="5">5</option>
                                     <option value="10">10</option>
                                     <option value="15">15</option>
@@ -234,7 +233,6 @@ if (!function_exists('e')) {
                             <div class="maintenance-page-size">
                                 <label for="registrosPorPaginaFamiliaresInferior">Mostrar</label>
                                 <select id="registrosPorPaginaFamiliaresInferior" name="registrosPorPaginaFamiliaresInferior" data-cs-select>
-                                    <option value="todos">Todos</option>
                                     <option value="5">5</option>
                                     <option value="10">10</option>
                                     <option value="15">15</option>
@@ -433,8 +431,9 @@ if (!function_exists('e')) {
     window.basePath = <?= json_encode($basePath, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
 </script>
 
-<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
-<script src="<?= e($basePath); ?>/assets/js/gestion_colegiado/familiar.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/gestion_colegiado/familiar.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/colegiatura/colegiado/familiar.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/colegiatura/colegiado/familiar.js'); ?>"></script>
 
 </body>
+
 </html>

@@ -17,7 +17,7 @@ $canDeleteMesaPartes = hasPermission('mesa_partes', 'delete');
 $currentSection = 'gestion_operativa';
 $currentSubsection = 'mesa_partes';
 
-$pageTitle = 'Mesa de Partes';
+$pageTitle = 'Mesa de partes';
 $adminHead = __DIR__ . '/../partials/admin_head.php';
 $adminTopbar = __DIR__ . '/../partials/admin_topbar.php';
 $adminSidebar = __DIR__ . '/../partials/admin_sidebar.php';
@@ -49,45 +49,50 @@ if (!function_exists('e')) {
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span>Portal web</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
-                <span class="admin-breadcrumb__current" aria-current="page">Mesa de Partes</span>
+                <span>Gestión operativa</span>
+                <span class="admin-breadcrumb__separator">&gt;</span>
+                <span class="admin-breadcrumb__current" aria-current="page">Mesa de partes</span>
             </nav>
 
             <div class="maintenance-header">
                 <div class="maintenance-header__content">
-                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Administración de Mesa de Partes</h1>
+                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Mesa de partes</h1>
                     <p>Gestiona las solicitudes recibidas desde el portal público.</p>
                 </div>
             </div>
 
-            <!-- Indicadores -->
-            <section class="mesa-stats" aria-label="Indicadores de mesa de partes">
-                <button type="button" class="mesa-stat-card is-active" data-tipo="">
-                    <div class="mesa-stat-card__icon mesa-stat-card__icon--total">
+            <!-- Indicadores: estilo visual desde el componente compartido
+                 admin.css (.admin-metrics/.metric-card). mesa-stat-card* se
+                 conserva porque assets/js/mesa_partes.js lo usa como
+                 selector y para leer data-tipo al filtrar la tabla. -->
+            <section class="mesa-stats admin-metrics" aria-label="Indicadores de mesa de partes">
+                <button type="button" class="metric-card metric-card--orange metric-card--clickable mesa-stat-card is-active" data-tipo="">
+                    <div class="metric-card__icon mesa-stat-card__icon mesa-stat-card__icon--total">
                         <i class="fa-solid fa-inbox" aria-hidden="true"></i>
                     </div>
-                    <div class="mesa-stat-card__content">
-                        <strong id="mesaStatTotal">0</strong>
-                        <span>Total solicitudes</span>
+                    <div class="metric-card__data mesa-stat-card__content">
+                        <strong class="metric-card__value" id="mesaStatTotal">0</strong>
+                        <span class="metric-card__label">Total solicitudes</span>
                     </div>
                 </button>
 
-                <button type="button" class="mesa-stat-card" data-tipo="Natural">
-                    <div class="mesa-stat-card__icon mesa-stat-card__icon--natural">
+                <button type="button" class="metric-card metric-card--green metric-card--clickable mesa-stat-card" data-tipo="Natural">
+                    <div class="metric-card__icon mesa-stat-card__icon mesa-stat-card__icon--natural">
                         <i class="fa-solid fa-user" aria-hidden="true"></i>
                     </div>
-                    <div class="mesa-stat-card__content">
-                        <strong id="mesaStatNaturales">0</strong>
-                        <span>Persona natural</span>
+                    <div class="metric-card__data mesa-stat-card__content">
+                        <strong class="metric-card__value" id="mesaStatNaturales">0</strong>
+                        <span class="metric-card__label">Persona natural</span>
                     </div>
                 </button>
 
-                <button type="button" class="mesa-stat-card" data-tipo="Juridica">
-                    <div class="mesa-stat-card__icon mesa-stat-card__icon--juridica">
+                <button type="button" class="metric-card metric-card--red metric-card--clickable mesa-stat-card" data-tipo="Juridica">
+                    <div class="metric-card__icon mesa-stat-card__icon mesa-stat-card__icon--juridica">
                         <i class="fa-solid fa-building" aria-hidden="true"></i>
                     </div>
-                    <div class="mesa-stat-card__content">
-                        <strong id="mesaStatJuridicas">0</strong>
-                        <span>Persona jurídica</span>
+                    <div class="metric-card__data mesa-stat-card__content">
+                        <strong class="metric-card__value" id="mesaStatJuridicas">0</strong>
+                        <span class="metric-card__label">Persona jurídica</span>
                     </div>
                 </button>
             </section>
@@ -125,7 +130,6 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaMesaPartes">Mostrar</label>
                             <select id="registrosPorPaginaMesaPartes" name="registrosPorPaginaMesaPartes" data-cs-select>
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -170,7 +174,6 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaMesaPartesInferior">Mostrar</label>
                             <select id="registrosPorPaginaMesaPartesInferior" name="registrosPorPaginaMesaPartesInferior" data-cs-select>
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -209,17 +212,50 @@ if (!function_exists('e')) {
         <div class="maintenance-modal__body">
 
             <div class="maintenance-detail-grid">
-                <div class="maintenance-detail-field"><p>ID</p><p id="verMesaId">-</p></div>
-                <div class="maintenance-detail-field"><p>Tipo persona</p><p id="verMesaTipoPersona">-</p></div>
-                <div class="maintenance-detail-field"><p>Solicitante</p><p id="verMesaSolicitante">-</p></div>
-                <div class="maintenance-detail-field"><p>Doc. identidad</p><p id="verMesaDocumento">-</p></div>
-                <div class="maintenance-detail-field"><p>Correo</p><p id="verMesaCorreo">-</p></div>
-                <div class="maintenance-detail-field"><p>Teléfono</p><p id="verMesaTelefono">-</p></div>
-                <div class="maintenance-detail-field"><p>Dirección</p><p id="verMesaDireccion">-</p></div>
-                <div class="maintenance-detail-field"><p>Asunto</p><p id="verMesaAsunto">-</p></div>
-                <div class="maintenance-detail-field"><p>Estado</p><p id="verMesaEstado">-</p></div>
-                <div class="maintenance-detail-field"><p>Fecha límite</p><p id="verMesaFechaLimite">-</p></div>
-                <div class="maintenance-detail-field"><p>Observación</p><p id="verMesaObservacion">-</p></div>
+                <div class="maintenance-detail-field">
+                    <p>ID</p>
+                    <p id="verMesaId">-</p>
+                </div>
+                <div class="maintenance-detail-field">
+                    <p>Tipo persona</p>
+                    <p id="verMesaTipoPersona">-</p>
+                </div>
+                <div class="maintenance-detail-field">
+                    <p>Solicitante</p>
+                    <p id="verMesaSolicitante">-</p>
+                </div>
+                <div class="maintenance-detail-field">
+                    <p>Doc. identidad</p>
+                    <p id="verMesaDocumento">-</p>
+                </div>
+                <div class="maintenance-detail-field">
+                    <p>Correo</p>
+                    <p id="verMesaCorreo">-</p>
+                </div>
+                <div class="maintenance-detail-field">
+                    <p>Teléfono</p>
+                    <p id="verMesaTelefono">-</p>
+                </div>
+                <div class="maintenance-detail-field">
+                    <p>Dirección</p>
+                    <p id="verMesaDireccion">-</p>
+                </div>
+                <div class="maintenance-detail-field">
+                    <p>Asunto</p>
+                    <p id="verMesaAsunto">-</p>
+                </div>
+                <div class="maintenance-detail-field">
+                    <p>Estado</p>
+                    <p id="verMesaEstado">-</p>
+                </div>
+                <div class="maintenance-detail-field">
+                    <p>Fecha límite</p>
+                    <p id="verMesaFechaLimite">-</p>
+                </div>
+                <div class="maintenance-detail-field">
+                    <p>Observación</p>
+                    <p id="verMesaObservacion">-</p>
+                </div>
             </div>
 
             <div>
@@ -324,8 +360,9 @@ if (!function_exists('e')) {
         delete: <?= json_encode($canDeleteMesaPartes); ?>
     };
 </script>
-<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
-<script src="<?= e($basePath); ?>/assets/js/mesa_partes.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/mesa_partes.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/administracion/gestion_operativa/mesa_partes.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/administracion/gestion_operativa/mesa_partes.js'); ?>"></script>
 
 </body>
+
 </html>

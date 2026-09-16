@@ -13,7 +13,7 @@ if (!hasPermission('gestion_cargos', 'view') && !hasPermission('gestion_usuarios
     exit;
 }
 
-$pageTitle = 'Gestión de Cargos';
+$pageTitle = 'Cargos';
 $currentSection = 'sistema';
 $currentSubsection = 'gestion_cargos';
 
@@ -37,7 +37,9 @@ $canDelete = hasPermission('gestion_cargos', 'delete');
                     <span class="admin-breadcrumb__separator">&gt;</span>
                     <span>Portal web</span>
                     <span class="admin-breadcrumb__separator">&gt;</span>
-                    <span class="admin-breadcrumb__current">Gestión de cargos</span>
+                    <span>Configuración</span>
+                    <span class="admin-breadcrumb__separator">&gt;</span>
+                    <span class="admin-breadcrumb__current">Cargos</span>
                 </nav>
 
 
@@ -48,7 +50,7 @@ $canDelete = hasPermission('gestion_cargos', 'delete');
                      viven en sus propias tabs, no en el header general). -->
                 <div class="maintenance-header">
                     <div class="maintenance-header__content">
-                        <h1><i class="fa-solid <?php echo htmlspecialchars($moduleIcon); ?>" aria-hidden="true"></i> Gestión de cargos</h1>
+                        <h1><i class="fa-solid <?php echo htmlspecialchars($moduleIcon); ?>" aria-hidden="true"></i> Cargos</h1>
                         <p>Administra los roles del sistema y asignaciones al personal.</p>
                     </div>
                 </div>
@@ -195,7 +197,7 @@ $canDelete = hasPermission('gestion_cargos', 'delete');
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="<?php echo BASE_PATH; ?>/assets/js/admin-menu.js?v=<?php echo assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
+    <script src="<?php echo BASE_PATH; ?>/assets/js/shared/admin-menu.js?v=<?php echo assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
 
     <div id="toast-container"></div>
 

@@ -13,7 +13,7 @@ $canDeleteMultimedia = hasPermission('multimedia', 'delete');
 $currentSection = 'contenido';
 $currentSubsection = 'multimedia';
 
-$pageTitle = 'Biblioteca multimedia';
+$pageTitle = 'Multimedia';
 $adminHead = __DIR__ . '/../partials/admin_head.php';
 $adminTopbar = __DIR__ . '/../partials/admin_topbar.php';
 $adminSidebar = __DIR__ . '/../partials/admin_sidebar.php';
@@ -45,12 +45,14 @@ if (!function_exists('e')) {
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span>Portal web</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
+                <span>Contenido</span>
+                <span class="admin-breadcrumb__separator">&gt;</span>
                 <span class="admin-breadcrumb__current" aria-current="page">Multimedia</span>
             </nav>
 
             <div class="maintenance-header">
                 <div class="maintenance-header__content">
-                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Biblioteca Multimedia</h1>
+                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i>Multimedia</h1>
                     <p>Archivos subidos desde las publicaciones. Solo lectura — los archivos se gestionan desde cada publicación.</p>
                 </div>
 
@@ -91,16 +93,16 @@ if (!function_exists('e')) {
                 <div class="med-toolbar-actions">
 
                     <?php if ($canDeleteMultimedia): ?>
-                    <span id="medSelInfo" class="med-sel-count" hidden>0 sel.</span>
-                    <button type="button" id="medBtnSelAll" class="med-btn-sm">
-                        <i class="fa-regular fa-square-check" aria-hidden="true"></i> Todo
-                    </button>
-                    <button type="button" id="medBtnEliminarSel" class="med-btn-sm med-btn-sm--danger">
-                        <i class="fa-solid fa-trash-can" aria-hidden="true"></i> Eliminar sel.
-                    </button>
-                    <button type="button" id="medBtnDeselAll" class="med-btn-sm" title="Quitar selección" aria-label="Quitar selección">
-                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-                    </button>
+                        <span id="medSelInfo" class="med-sel-count" hidden>0 sel.</span>
+                        <button type="button" id="medBtnSelAll" class="med-btn-sm">
+                            <i class="fa-regular fa-square-check" aria-hidden="true"></i> Todo
+                        </button>
+                        <button type="button" id="medBtnEliminarSel" class="med-btn-sm med-btn-sm--danger">
+                            <i class="fa-solid fa-trash-can" aria-hidden="true"></i> Eliminar sel.
+                        </button>
+                        <button type="button" id="medBtnDeselAll" class="med-btn-sm" title="Quitar selección" aria-label="Quitar selección">
+                            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                        </button>
                     <?php endif; ?>
 
                     <div class="med-view-toggle" role="group" aria-label="Cambiar vista">
@@ -135,7 +137,6 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="medRegistrosPorPagina">Mostrar</label>
                             <select id="medRegistrosPorPagina" name="medRegistrosPorPagina" data-cs-select>
-                                <option value="todos" selected>Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -170,7 +171,6 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="medRegistrosPorPaginaInferior">Mostrar</label>
                             <select id="medRegistrosPorPaginaInferior" name="medRegistrosPorPaginaInferior" data-cs-select>
-                                <option value="todos" selected>Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -290,8 +290,9 @@ if (!function_exists('e')) {
         delete: <?= json_encode($canDeleteMultimedia); ?>
     };
 </script>
-<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
-<script src="<?= e($basePath); ?>/assets/js/multimedia.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/multimedia.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/administracion/gestion_contenido/multimedia.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/administracion/gestion_contenido/multimedia.js'); ?>"></script>
 
 </body>
+
 </html>

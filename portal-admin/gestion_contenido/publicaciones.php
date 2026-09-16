@@ -49,6 +49,8 @@ if (!function_exists('e')) {
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span>Portal web</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
+                <span>Contenido</span>
+                <span class="admin-breadcrumb__separator">&gt;</span>
                 <span class="admin-breadcrumb__current" aria-current="page">Publicaciones</span>
             </nav>
 
@@ -59,10 +61,10 @@ if (!function_exists('e')) {
                 </div>
 
                 <?php if ($canCreatePublicacion): ?>
-                <a href="nueva_publicacion.php" class="maintenance-primary-button">
-                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
-                    <span>Nueva publicación</span>
-                </a>
+                    <a href="nueva_publicacion.php" class="maintenance-primary-button">
+                        <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                        <span>Nueva publicación</span>
+                    </a>
                 <?php endif; ?>
             </div>
 
@@ -113,14 +115,14 @@ if (!function_exists('e')) {
                 <span id="pubSelCount">0 seleccionadas</span>
                 <div class="pub-sel-bar__spacer"></div>
                 <?php if ($canChangeStatusPublicacion): ?>
-                <button type="button" id="btnCambiarEstadoSel" class="maintenance-secondary-button">
-                    <i class="fa-solid fa-arrow-right-arrow-left" aria-hidden="true"></i> Cambiar estado
-                </button>
+                    <button type="button" id="btnCambiarEstadoSel" class="maintenance-secondary-button">
+                        <i class="fa-solid fa-arrow-right-arrow-left" aria-hidden="true"></i> Cambiar estado
+                    </button>
                 <?php endif; ?>
                 <?php if ($canDeletePublicacion): ?>
-                <button type="button" id="btnEliminarSel" class="maintenance-primary-button maintenance-primary-button--delete">
-                    <i class="fa-solid fa-trash-can" aria-hidden="true"></i> Eliminar
-                </button>
+                    <button type="button" id="btnEliminarSel" class="maintenance-primary-button maintenance-primary-button--delete">
+                        <i class="fa-solid fa-trash-can" aria-hidden="true"></i> Eliminar
+                    </button>
                 <?php endif; ?>
             </div>
 
@@ -144,7 +146,6 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaPublicaciones">Mostrar</label>
                             <select id="registrosPorPaginaPublicaciones" name="registrosPorPaginaPublicaciones" data-cs-select>
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -190,7 +191,6 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaPublicacionesInferior">Mostrar</label>
                             <select id="registrosPorPaginaPublicacionesInferior" name="registrosPorPaginaPublicacionesInferior" data-cs-select>
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -288,8 +288,9 @@ if (!function_exists('e')) {
         delete: <?= json_encode($canDeletePublicacion); ?>
     };
 </script>
-<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
-<script src="<?= e($basePath); ?>/assets/js/publicaciones.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/publicaciones.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/administracion/gestion_contenido/publicaciones.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/administracion/gestion_contenido/publicaciones.js'); ?>"></script>
 
 </body>
+
 </html>

@@ -74,6 +74,8 @@ if (!function_exists('e')) {
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span>Colegiado</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
+                <span>Administrar</span>
+                <span class="admin-breadcrumb__separator">&gt;</span>
                 <span class="admin-breadcrumb__current" aria-current="page">Centro laboral</span>
             </nav>
 
@@ -129,7 +131,6 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaCentrosLaborales">Mostrar</label>
                             <select id="registrosPorPaginaCentrosLaborales" name="registrosPorPaginaCentrosLaborales" data-cs-select>
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -170,7 +171,6 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaCentrosLaboralesInferior">Mostrar</label>
                             <select id="registrosPorPaginaCentrosLaboralesInferior" name="registrosPorPaginaCentrosLaboralesInferior" data-cs-select>
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -350,8 +350,8 @@ if (!function_exists('e')) {
     };
 </script>
 
-<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
-<script src="<?= e($basePath); ?>/assets/js/gestion_colegiado/centro_laboral.js?v=<?= assetVersion($projectRoot . '/assets/js/gestion_colegiado/centro_laboral.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/colegiatura/colegiado/centro_laboral.js?v=<?= assetVersion($projectRoot . '/assets/js/colegiatura/colegiado/centro_laboral.js'); ?>"></script>
 
 </body>
 

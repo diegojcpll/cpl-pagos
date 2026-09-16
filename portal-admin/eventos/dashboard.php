@@ -28,8 +28,11 @@ requirePermission('eventos_dashboard', 'view');
 | en una intranet).
 */
 
-$pageTitle = 'Dashboard de Eventos';
-$currentSection = 'eventos';
+$pageTitle = 'Dashboard';
+// Ítem plano de nivel superior ahora (ver admin_menu.php), ya no anidado
+// dentro de "Eventos" -- currentSection debe ser el mismo 'key' de ese
+// ítem para que el sidebar lo resalte como activo.
+$currentSection = 'eventos_dashboard';
 $currentSubsection = 'eventos_dashboard';
 
 $adminHead = __DIR__ . '/../partials/admin_head.php';
@@ -246,15 +249,13 @@ $accionesRapidas = [
         <main class="admin-page page">
 
             <nav class="admin-breadcrumb" aria-label="Ruta de navegación">
-                <a href="<?= e($basePath . '/portal-admin/dashboard.php'); ?>">Dashboard</a>
-                <span class="admin-breadcrumb__separator">&gt;</span>
-                <span class="admin-breadcrumb__current" aria-current="page">Eventos</span>
+                <span class="admin-breadcrumb__current" aria-current="page">Dashboard</span>
             </nav>
 
             <header class="admin-page__header">
                 <h1>
                     <i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i>
-                    Dashboard de Eventos
+                    Dashboard
                 </h1>
                 <p>Cursos, eventos, inscripciones y asambleas del colegio, de un vistazo.</p>
             </header>
@@ -364,7 +365,7 @@ $accionesRapidas = [
 </div>
 
 <script src="<?= e($basePath); ?>/assets/js/vendor/chart.umd.min.js?v=<?= assetVersion($projectRoot . '/assets/js/vendor/chart.umd.min.js'); ?>"></script>
-<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
 <script>
     window.DASHBOARD_EVENTOS = {
         porTipo: <?= json_encode($porTipo, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>,

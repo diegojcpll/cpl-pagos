@@ -71,13 +71,15 @@ if (!function_exists('e')) {
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span>Colegiado</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
+                <span>Administrar</span>
+                <span class="admin-breadcrumb__separator">&gt;</span>
                 <span class="admin-breadcrumb__current" aria-current="page">Aseguradora</span>
             </nav>
 
             <!-- Encabezado del mantenimiento -->
             <div class="maintenance-header">
                 <div class="maintenance-header__content">
-                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Aseguradoras</h1>
+                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Aseguradora</h1>
                     <p>Gestiona las empresas aseguradoras del colegio y sus colegiados.</p>
                 </div>
 
@@ -126,7 +128,6 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaAseguradoras">Mostrar</label>
                             <select id="registrosPorPaginaAseguradoras" name="registrosPorPaginaAseguradoras" data-cs-select>
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -166,7 +167,6 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaAseguradorasInferior">Mostrar</label>
                             <select id="registrosPorPaginaAseguradorasInferior" name="registrosPorPaginaAseguradorasInferior" data-cs-select>
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -337,8 +337,8 @@ if (!function_exists('e')) {
     };
 </script>
 
-<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
-<script src="<?= e($basePath); ?>/assets/js/aseguradora.js?v=<?= assetVersion($projectRoot . '/assets/js/aseguradora.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/colegiatura/aseguradora.js?v=<?= assetVersion($projectRoot . '/assets/js/colegiatura/aseguradora.js'); ?>"></script>
 
 </body>
 

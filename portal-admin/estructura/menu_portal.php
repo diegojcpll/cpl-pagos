@@ -44,7 +44,6 @@ try {
 
     // Obtener páginas para el modal
     $paginasDisponibles = $pdo->query("SELECT pag_id, pag_nombre FROM portal_pagina WHERE pag_estado = 1 ORDER BY pag_nombre ASC")->fetchAll();
-
 } catch (Exception $e) {
     $menuTree = [];
     $paginasDisponibles = [];
@@ -68,7 +67,7 @@ function renderAdminMenuItem($item, $tipoLabels, $canEdit, $canDelete, $level = 
 
     // Si el padre o algún ancestro está oculto, este item también se fuerza a estar oculto visualmente
     $itemHidden = !$item['men_estado'] || $parentHidden;
-    ?>
+?>
     <div class="pi-item-group" data-group-id="<?php echo htmlspecialchars($item['men_id']); ?>">
         <div class="pi-item-card<?php echo $indentClass; ?><?php echo $itemHidden ? ' is-disabled' : ''; ?>"
             draggable="true" data-id="<?php echo htmlspecialchars($item['men_id']); ?>"
@@ -112,7 +111,7 @@ function renderAdminMenuItem($item, $tipoLabels, $canEdit, $canDelete, $level = 
                                 <i class="fa-solid fa-pen"></i> Editar
                             </button>
                             <button onclick="toggleVisibility('<?php echo htmlspecialchars($item['men_id']); ?>')"
-                                class="pi-action-item js-visibility-btn"<?php echo $parentHidden ? ' style="display: none;"' : ''; ?>>
+                                class="pi-action-item js-visibility-btn" <?php echo $parentHidden ? ' style="display: none;"' : ''; ?>>
                                 <i class="fa-solid fa-eye<?php echo $item['men_estado'] ? '-slash' : ''; ?>"></i>
                                 <?php echo $item['men_estado'] ? 'Ocultar' : 'Mostrar'; ?>
                             </button>
@@ -137,7 +136,7 @@ function renderAdminMenuItem($item, $tipoLabels, $canEdit, $canDelete, $level = 
             } ?>
         </div>
     </div>
-    <?php
+<?php
 }
 
 /**
@@ -147,7 +146,7 @@ function renderPreviewMenuItem($item, $level = 0, $parentHidden = false)
 {
     $hasChildren = !empty($item['children']);
     $itemHidden = !$item['men_estado'] || $parentHidden;
-    ?>
+?>
     <div class="pi-preview-menu__item-wrapper" data-id="<?php echo htmlspecialchars($item['men_id']); ?>"
         style="<?php echo $itemHidden ? 'display:none;' : ''; ?>">
         <div class="pi-preview-menu__item"
@@ -166,7 +165,7 @@ function renderPreviewMenuItem($item, $level = 0, $parentHidden = false)
             </div>
         <?php endif; ?>
     </div>
-    <?php
+<?php
 }
 
 /**
@@ -232,7 +231,7 @@ function renderParentOptions($items, $level = 0, $selectedId = null)
                             'hoverTextColor' => '#C90000',
                             'iconColor' => '#FFFFFF',
                             'iconHoverColor' => '#C90000',
-                            'extraClass' => 'h-11 min-h-11 px-4 py-0 rounded-lg text-sm font-semibold shrink-0',
+                            'extraClass' => 'h-11 min-h-11 px-[18px] py-0 rounded-lg text-sm font-semibold shrink-0',
                         ]); ?>
                     <?php endif; ?>
                 </div>
@@ -1105,7 +1104,7 @@ function renderParentOptions($items, $level = 0, $selectedId = null)
             gap: 10px;
             justify-content: flex-end;
             padding: 16px 14px;
-           
+
         }
 
         .pi-modal__footer .pi-btn-secondary {
@@ -1348,9 +1347,9 @@ function renderParentOptions($items, $level = 0, $selectedId = null)
             // Leer el estado actual desde el atributo data-visible (fuente de verdad en el DOM)
             // Siempre usar data-visible; si no existe, inferirlo desde la clase is-disabled
             const rawVisible = itemCard.dataset.visible;
-            const currentVisible = (rawVisible !== undefined && rawVisible !== '')
-                ? rawVisible === '1'
-                : !itemCard.classList.contains('is-disabled');
+            const currentVisible = (rawVisible !== undefined && rawVisible !== '') ?
+                rawVisible === '1' :
+                !itemCard.classList.contains('is-disabled');
 
             // Invertir el estado
             const newVisible = !currentVisible;
@@ -1362,9 +1361,9 @@ function renderParentOptions($items, $level = 0, $selectedId = null)
         // NO toca clases CSS ni la vista previa — eso lo hace syncAllVisibilities().
         // Así, cuando syncAllVisibilities se ejecuta, el árbol de data-visible es 100% consistente.
         function _setVisibleRecursive(id, isVisible, target) {
-            const itemCard = target.classList?.contains('pi-item-card')
-                ? target
-                : target.closest?.('.pi-item-card');
+            const itemCard = target.classList?.contains('pi-item-card') ?
+                target :
+                target.closest?.('.pi-item-card');
 
             if (itemCard) {
                 itemCard.dataset.visible = isVisible ? '1' : '0';
@@ -1459,13 +1458,13 @@ function renderParentOptions($items, $level = 0, $selectedId = null)
                         const id = card.dataset.id;
                         const childrenContainer = group.querySelector('.pi-item-children');
                         const previewItem = document.querySelector(`.pi-preview-menu__item-wrapper[data-id="${id}"]`);
-                        
+
                         if (previewItem) {
                             const innerDiv = previewItem.querySelector('.pi-preview-menu__item');
                             if (innerDiv) {
                                 innerDiv.style.paddingLeft = level > 0 ? `${16 + (level * 12)}px` : '';
                             }
-                            
+
                             const previewChildren = previewItem.querySelector('.pi-preview-menu__children');
                             if (childrenContainer && previewChildren) {
                                 const newChildrenOrder = traverseItems(childrenContainer, level + 1);
@@ -1584,10 +1583,12 @@ function renderParentOptions($items, $level = 0, $selectedId = null)
             };
 
             fetch('guardar_menu.php', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(data)
-            })
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                })
                 .then(r => r.json())
                 .then(result => {
                     if (result.success) {
@@ -1630,10 +1631,14 @@ function renderParentOptions($items, $level = 0, $selectedId = null)
             traverse(itemsList, null);
 
             fetch('actualizar_orden_menu.php', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ items })
-            })
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        items
+                    })
+                })
                 .then(r => r.json())
                 .then(result => {
                     if (result.success) {
@@ -1675,9 +1680,9 @@ function renderParentOptions($items, $level = 0, $selectedId = null)
             const itemCard = document.querySelector(`.pi-item-card[data-id="${id}"]`);
 
             // Validar en el DOM: si el card no tiene is-disabled, está visible → bloquear
-            const isVisible = itemCard
-                ? (itemCard.dataset.visible === '1' && !itemCard.classList.contains('is-disabled'))
-                : true; // si no encuentra el card, bloquear por seguridad
+            const isVisible = itemCard ?
+                (itemCard.dataset.visible === '1' && !itemCard.classList.contains('is-disabled')) :
+                true; // si no encuentra el card, bloquear por seguridad
 
             if (isVisible) {
                 alert('No se puede eliminar el ítem porque está visible en el menú.\nOcúltelo primero e intente nuevamente.');
@@ -1693,9 +1698,9 @@ function renderParentOptions($items, $level = 0, $selectedId = null)
                 .then(result => {
                     if (result.success) {
                         // Quitar el grupo del DOM sin recargar
-                        const group = itemCard
-                            ? itemCard.closest('.pi-item-group')
-                            : document.querySelector(`.pi-item-group[data-group-id="${id}"]`);
+                        const group = itemCard ?
+                            itemCard.closest('.pi-item-group') :
+                            document.querySelector(`.pi-item-group[data-group-id="${id}"]`);
                         if (group) group.remove();
 
                         // Quitar del preview también
@@ -1742,9 +1747,9 @@ function renderParentOptions($items, $level = 0, $selectedId = null)
                         // Si el usuario ya ocultó el ítem sin guardar, la tarjeta tendrá la
                         // clase 'is-disabled' y debemos reflejarlo en el toggle del modal.
                         const itemCard = document.querySelector(`.pi-item-card[data-id="${id}"]`);
-                        const visibleEnDOM = itemCard
-                            ? !itemCard.classList.contains('is-disabled')
-                            : parseInt(data.men_estado) === 1;
+                        const visibleEnDOM = itemCard ?
+                            !itemCard.classList.contains('is-disabled') :
+                            parseInt(data.men_estado) === 1;
 
                         document.getElementById('item_visible').checked = visibleEnDOM;
                     }
@@ -1808,12 +1813,11 @@ function renderParentOptions($items, $level = 0, $selectedId = null)
                 itemsList.appendChild(draggedElement);
             }
         });
-
     </script>
 
-    <script src="<?php echo BASE_PATH; ?>/assets/js/admin-menu.js?v=<?php echo assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
+    <script src="<?php echo BASE_PATH; ?>/assets/js/shared/admin-menu.js?v=<?php echo assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
+        document.addEventListener('DOMContentLoaded', function() {
             const btn = document.getElementById('btnNuevoItem');
 
             if (!btn) return;

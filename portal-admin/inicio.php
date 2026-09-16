@@ -111,7 +111,7 @@ if (!function_exists('e')) {
 
                     <div class="module-card__content">
 
-                        <h2>ADMINISTRACIÓN</h2>
+                        <h2>ADMINISTRACIÓN PORTAL WEB</h2>
 
                         <p>
                             Accede al portal web, contenido, configuración y ajustes del sistema.
@@ -216,7 +216,7 @@ if (!function_exists('e')) {
         </section>
 
     </main>
-    <script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
+    <script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
 </body>
 
 </html>

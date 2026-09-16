@@ -15,7 +15,7 @@ requireLogin('/login_admin.php');
 |--------------------------------------------------------------------------
 */
 
-$pageTitle = 'Gestión de información laboral';
+$pageTitle = 'Información laboral';
 $currentSection = 'colegiado';
 $currentSubsection = 'informacion_laboral';
 
@@ -111,6 +111,14 @@ if (!function_exists('e')) {
                     &gt;
                 </span>
 
+                <span>
+                    Información del colegiado
+                </span>
+
+                <span class="admin-breadcrumb__separator">
+                    &gt;
+                </span>
+
                 <span
                     class="admin-breadcrumb__current"
                     aria-current="page">
@@ -121,224 +129,222 @@ if (!function_exists('e')) {
             <!-- VISTA 1: LISTADO DE INFORMACIÓN LABORAL -->
             <div id="vistaListaInformacionLaboral">
 
-            <!-- Encabezado del mantenimiento -->
-            <div class="maintenance-header">
+                <!-- Encabezado del mantenimiento -->
+                <div class="maintenance-header">
 
-                <div class="maintenance-header__content">
+                    <div class="maintenance-header__content">
 
-                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Gestión de información laboral</h1>
+                        <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Información laboral</h1>
 
-                    <p>
-                        Administra los centros laborales registrados
-                        para cada colegiado.
-                    </p>
+                        <p>
+                            Administra los centros laborales registrados
+                            para cada colegiado.
+                        </p>
+
+                    </div>
+
+                    <?php if ($canCreateInformacionLaboral): ?>
+
+                        <button
+                            type="button"
+                            class="maintenance-primary-button"
+                            id="btnNuevaInformacionLaboral">
+                            <i
+                                class="fa-solid fa-plus"
+                                aria-hidden="true"></i>
+
+                            <span>Nuevo registro laboral</span>
+                        </button>
+
+                    <?php endif; ?>
 
                 </div>
 
-                <?php if ($canCreateInformacionLaboral): ?>
+                <!-- Barra de búsqueda -->
+                <section
+                    class="maintenance-filter-bar"
+                    aria-label="Búsqueda de información laboral">
 
-                    <button
-                        type="button"
-                        class="maintenance-primary-button"
-                        id="btnNuevaInformacionLaboral">
+                    <div class="maintenance-search">
+
                         <i
-                            class="fa-solid fa-plus"
+                            class="fa-solid fa-magnifying-glass"
                             aria-hidden="true"></i>
 
-                        <span>Nuevo registro laboral</span>
+                        <input
+                            type="search"
+                            id="buscarInformacionLaboral"
+                            name="buscarInformacionLaboral"
+                            placeholder="Buscar por colegiado, centro laboral o cargo..."
+                            autocomplete="off"
+                            aria-label="Buscar información laboral">
+
+                    </div>
+
+                    <button type="button" class="maintenance-secondary-button" id="btnLimpiarFiltrosInformacionLaboral">
+                        <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                        <span>Limpiar</span>
                     </button>
 
-                <?php endif; ?>
+                </section>
 
-            </div>
+                <!-- Listado de información laboral -->
+                <section class="maintenance-list-card">
 
-            <!-- Barra de búsqueda -->
-            <section
-                class="maintenance-filter-bar"
-                aria-label="Búsqueda de información laboral">
+                    <header class="maintenance-list-card__header">
 
-                <div class="maintenance-search">
+                        <div>
+                            <h2><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Información laboral registrada</h2>
 
-                    <i
-                        class="fa-solid fa-magnifying-glass"
-                        aria-hidden="true"></i>
-
-                    <input
-                        type="search"
-                        id="buscarInformacionLaboral"
-                        name="buscarInformacionLaboral"
-                        placeholder="Buscar por colegiado, centro laboral o cargo..."
-                        autocomplete="off"
-                        aria-label="Buscar información laboral">
-
-                </div>
-
-                <button type="button" class="maintenance-secondary-button" id="btnLimpiarFiltrosInformacionLaboral">
-                    <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
-                    <span>Limpiar</span>
-                </button>
-
-            </section>
-
-            <!-- Listado de información laboral -->
-            <section class="maintenance-list-card">
-
-                <header class="maintenance-list-card__header">
-
-                    <div>
-                        <h2><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Información laboral registrada</h2>
-
-                        <p id="totalInformacionLaboral">
-                            Consultando información laboral...
-                        </p>
-                    </div>
-
-                    <div class="maintenance-list-controls">
-
-                        <div
-                            class="maintenance-pagination"
-                            id="paginacionInformacionLaboralSuperior"
-                            aria-label="Paginación superior de información laboral">
+                            <p id="totalInformacionLaboral">
+                                Consultando información laboral...
+                            </p>
                         </div>
 
-                        <div class="maintenance-page-size">
+                        <div class="maintenance-list-controls">
 
-                            <label for="registrosPorPaginaInformacionLaboral">
-                                Mostrar
-                            </label>
+                            <div
+                                class="maintenance-pagination"
+                                id="paginacionInformacionLaboralSuperior"
+                                aria-label="Paginación superior de información laboral">
+                            </div>
 
-                            <select
-                                id="registrosPorPaginaInformacionLaboral"
-                                name="registrosPorPaginaInformacionLaboral" data-cs-select>
+                            <div class="maintenance-page-size">
 
-                                <option value="todos">Todos</option>
-                                <option value="5">5</option>
-                                <option value="10">10</option>
-                                <option value="15">15</option>
+                                <label for="registrosPorPaginaInformacionLaboral">
+                                    Mostrar
+                                </label>
 
-                            </select>
+                                <select
+                                    id="registrosPorPaginaInformacionLaboral"
+                                    name="registrosPorPaginaInformacionLaboral" data-cs-select>
 
-                            <span class="maintenance-page-size__suffix">
-                                por página
-                            </span>
+                                    <option value="5">5</option>
+                                    <option value="10">10</option>
+                                    <option value="15">15</option>
+
+                                </select>
+
+                                <span class="maintenance-page-size__suffix">
+                                    por página
+                                </span>
+
+                            </div>
 
                         </div>
 
-                    </div>
+                    </header>
 
-                </header>
+                    <div class="maintenance-table-wrapper">
 
-                <div class="maintenance-table-wrapper">
+                        <table class="maintenance-data-table maintenance-data-table--informacion-laboral">
 
-                    <table class="maintenance-data-table maintenance-data-table--informacion-laboral">
-
-                        <thead>
-                            <tr>
-                                <th scope="col">
-                                    Colegiado
-                                </th>
-
-                                <th scope="col">
-                                    Centro laboral
-                                </th>
-
-                                <th scope="col">
-                                    Cargo
-                                </th>
-
-                                <th scope="col">
-                                    Ubicación
-                                </th>
-
-                                <th scope="col">
-                                    Teléfono
-                                </th>
-
-                                <th scope="col">
-                                    Actual
-                                </th>
-
-                                <?php if (
-                                    $canEditInformacionLaboral
-                                    || $canDeleteInformacionLaboral
-                                ): ?>
-                                    <th
-                                        scope="col"
-                                        class="column-actions">
-                                        Acciones
+                            <thead>
+                                <tr>
+                                    <th scope="col">
+                                        Colegiado
                                     </th>
-                                <?php endif; ?>
-                            </tr>
-                        </thead>
 
-                        <tbody id="tablaInformacionLaboralBody">
+                                    <th scope="col">
+                                        Centro laboral
+                                    </th>
 
-                            <tr>
-                                <td
-                                    colspan="<?= (
-                                                    $canEditInformacionLaboral
-                                                    || $canDeleteInformacionLaboral
-                                                ) ? 7 : 6; ?>"
-                                    class="maintenance-table-empty">
+                                    <th scope="col">
+                                        Cargo
+                                    </th>
 
-                                    <i
-                                        class="fa-solid fa-spinner fa-spin"
-                                        aria-hidden="true"></i>
+                                    <th scope="col">
+                                        Ubicación
+                                    </th>
 
-                                    <span>
-                                        Cargando información laboral...
-                                    </span>
-                                </td>
-                            </tr>
+                                    <th scope="col">
+                                        Teléfono
+                                    </th>
 
-                        </tbody>
+                                    <th scope="col">
+                                        Actual
+                                    </th>
 
-                    </table>
+                                    <?php if (
+                                        $canEditInformacionLaboral
+                                        || $canDeleteInformacionLaboral
+                                    ): ?>
+                                        <th
+                                            scope="col"
+                                            class="column-actions">
+                                            Acciones
+                                        </th>
+                                    <?php endif; ?>
+                                </tr>
+                            </thead>
 
-                </div>
+                            <tbody id="tablaInformacionLaboralBody">
 
-                <footer class="maintenance-list-card__footer">
+                                <tr>
+                                    <td
+                                        colspan="<?= (
+                                                        $canEditInformacionLaboral
+                                                        || $canDeleteInformacionLaboral
+                                                    ) ? 7 : 6; ?>"
+                                        class="maintenance-table-empty">
 
-                    <span id="resumenInformacionLaboral" class="maintenance-list-summary">
-                        Cargando registros...
-                    </span>
+                                        <i
+                                            class="fa-solid fa-spinner fa-spin"
+                                            aria-hidden="true"></i>
 
-                    <div class="maintenance-list-controls maintenance-list-controls--bottom">
+                                        <span>
+                                            Cargando información laboral...
+                                        </span>
+                                    </td>
+                                </tr>
 
-                        <div class="maintenance-page-size">
+                            </tbody>
 
-                            <label for="registrosPorPaginaInformacionLaboralInferior">
-                                Mostrar
-                            </label>
-
-                            <select
-                                id="registrosPorPaginaInformacionLaboralInferior"
-                                name="registrosPorPaginaInformacionLaboralInferior" data-cs-select>
-
-                                <option value="todos">Todos</option>
-                                <option value="5">5</option>
-                                <option value="10">10</option>
-                                <option value="15">15</option>
-
-                            </select>
-
-                            <span class="maintenance-page-size__suffix">
-                                por página
-                            </span>
-
-                        </div>
-
-                        <div
-                            class="maintenance-pagination"
-                            id="paginacionInformacionLaboralInferior"
-                            aria-label="Paginación inferior de información laboral">
-                        </div>
+                        </table>
 
                     </div>
 
-                </footer>
+                    <footer class="maintenance-list-card__footer">
 
-            </section>
+                        <span id="resumenInformacionLaboral" class="maintenance-list-summary">
+                            Cargando registros...
+                        </span>
+
+                        <div class="maintenance-list-controls maintenance-list-controls--bottom">
+
+                            <div class="maintenance-page-size">
+
+                                <label for="registrosPorPaginaInformacionLaboralInferior">
+                                    Mostrar
+                                </label>
+
+                                <select
+                                    id="registrosPorPaginaInformacionLaboralInferior"
+                                    name="registrosPorPaginaInformacionLaboralInferior" data-cs-select>
+
+                                    <option value="5">5</option>
+                                    <option value="10">10</option>
+                                    <option value="15">15</option>
+
+                                </select>
+
+                                <span class="maintenance-page-size__suffix">
+                                    por página
+                                </span>
+
+                            </div>
+
+                            <div
+                                class="maintenance-pagination"
+                                id="paginacionInformacionLaboralInferior"
+                                aria-label="Paginación inferior de información laboral">
+                            </div>
+
+                        </div>
+
+                    </footer>
+
+                </section>
 
             </div>
             <!-- FIN VISTA 1 -->
@@ -821,8 +827,8 @@ if (!function_exists('e')) {
                         ); ?>;
 </script>
 
-<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
-<script src="<?= e($basePath); ?>/assets/js/gestion_colegiado/informacion_laboral.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/gestion_colegiado/informacion_laboral.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/colegiatura/colegiado/informacion_laboral.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/colegiatura/colegiado/informacion_laboral.js'); ?>"></script>
 
 </body>
 

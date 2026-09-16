@@ -56,24 +56,28 @@ $adminMenu = [
     |----------------------------------------------------------------
     */
 
+    /*para sacar el dashboard fuera */
+
+    [
+
+        'area' => 'administracion',
+        'key' => 'dashboard',
+        'label' => 'Dashboard',
+        'icon' => 'fa-solid fa-table-cells-large',
+        'url' => $basePath . '/portal-admin/dashboard.php',
+        'permission' => [
+            'mod' => 'dashboard',
+            'perm' => 'view'
+        ],
+
+    ],
+
     [
         'area' => 'administracion',
         'key' => 'portal_web',
         'label' => 'Portal web',
         'icon' => 'fa-solid fa-globe',
         'groups' => [
-            [
-                'label' => null,
-                'items' => [
-                    [
-                        'key' => 'dashboard',
-                        'label' => 'Dashboard',
-                        'icon' => 'fa-solid fa-table-cells-large',
-                        'url' => $basePath . '/portal-admin/dashboard.php',
-                        'permission' => ['mod' => 'dashboard', 'perm' => 'view'],
-                    ],
-                ],
-            ],
             [
                 'label' => 'Contenido',
                 'items' => [
@@ -94,18 +98,20 @@ $adminMenu = [
                 ],
             ],
             [
+                // Orden alfabético, tal como lo lista "Arquitectura del
+                // software CPL.docx" para este grupo.
                 'label' => 'Configuración',
                 'items' => [
-                    ['key' => 'accesos_rapidos', 'label' => 'Banners y accesos rápidos', 'icon' => 'fa-solid fa-images', 'url' => $basePath . '/portal-admin/Sistema_Seguridad/Banners_AccesosRapidos.php', 'permission' => ['mod' => 'accesos_rapidos', 'perm' => 'view']],
-                    ['key' => 'pagina_inicio', 'label' => 'Página de Inicio', 'icon' => 'fa-solid fa-house', 'url' => $basePath . '/portal-admin/estructura/pagina_inicio.php', 'permission' => ['mod' => 'pagina_inicio', 'perm' => 'view']],
-                    ['key' => 'identidad_visual', 'label' => 'Identidad visual', 'icon' => 'fa-solid fa-palette', 'url' => $basePath . '/portal-admin/Sistema_Seguridad/configuracion.php', 'permission' => ['mod' => 'identidad_visual', 'perm' => 'view']],
                     ['key' => 'ambientes', 'label' => 'Ambientes', 'icon' => 'fa-solid fa-building', 'url' => $basePath . '/portal-admin/ambiente/ambiente.php', 'permission' => ['mod' => 'ambientes', 'perm' => 'view']],
+                    ['key' => 'gestion_permisos', 'label' => 'Asignar permisos', 'icon' => 'fa-solid fa-key', 'url' => $basePath . '/portal-admin/Sistema_Seguridad/Permisos.php', 'permission' => ['mod' => 'gestion_permisos', 'perm' => 'view']],
+                    ['key' => 'accesos_rapidos', 'label' => 'Banners y accesos rápidos', 'icon' => 'fa-solid fa-images', 'url' => $basePath . '/portal-admin/Sistema_Seguridad/Banners_AccesosRapidos.php', 'permission' => ['mod' => 'accesos_rapidos', 'perm' => 'view']],
                     ['key' => 'gestion_cargos', 'label' => 'Cargos', 'icon' => 'fa-solid fa-user-tag', 'url' => $basePath . '/portal-admin/Sistema_Seguridad/Roles.php', 'permission' => ['mod' => 'gestion_cargos', 'perm' => 'view']],
+                    ['key' => 'datos_generales_colegio', 'label' => 'Datos generales del colegio', 'icon' => 'fa-solid fa-landmark', 'url' => $basePath . '/portal-admin/Sistema_Seguridad/datos_generales_colegio.php', 'permission' => ['mod' => 'datos_generales_colegio', 'perm' => 'view']],
                     ['key' => 'etiquetas', 'label' => 'Etiquetas', 'icon' => 'fa-solid fa-tags', 'url' => $basePath . '/portal-admin/gestion_contenido/etiquetas.php', 'permission' => ['mod' => 'etiquetas', 'perm' => 'view']],
+                    ['key' => 'identidad_visual', 'label' => 'Identidad visual', 'icon' => 'fa-solid fa-palette', 'url' => $basePath . '/portal-admin/Sistema_Seguridad/configuracion.php', 'permission' => ['mod' => 'identidad_visual', 'perm' => 'view']],
+                    ['key' => 'pagina_inicio', 'label' => 'Página de Inicio', 'icon' => 'fa-solid fa-house', 'url' => $basePath . '/portal-admin/estructura/pagina_inicio.php', 'permission' => ['mod' => 'pagina_inicio', 'perm' => 'view']],
                     ['key' => 'tipo_tramites', 'label' => 'Tipo de trámites', 'icon' => 'fa-solid fa-list-check', 'url' => $basePath . '/portal-admin/gestion_operativa/tipo_tramites.php', 'permission' => ['mod' => 'tipo_tramites', 'perm' => 'view']],
                     ['key' => 'gestion_usuarios', 'label' => 'Usuarios', 'icon' => 'fa-solid fa-users', 'url' => $basePath . '/portal-admin/Sistema_Seguridad/Usuarios.php', 'permission' => ['mod' => 'gestion_usuarios', 'perm' => 'view']],
-                    ['key' => 'gestion_permisos', 'label' => 'Asignar permisos', 'icon' => 'fa-solid fa-key', 'url' => $basePath . '/portal-admin/Sistema_Seguridad/Permisos.php', 'permission' => ['mod' => 'gestion_permisos', 'perm' => 'view']],
-                    ['key' => 'datos_generales_colegio', 'label' => 'Gestionar datos generales del colegio', 'icon' => 'fa-solid fa-landmark', 'url' => $basePath . '/portal-admin/Sistema_Seguridad/datos_generales_colegio.php', 'permission' => ['mod' => 'datos_generales_colegio', 'perm' => 'view']],
                 ],
             ],
         ],
@@ -117,6 +123,15 @@ $adminMenu = [
     |----------------------------------------------------------------
     */
 
+    /*para sacar el colegiatura_dashboard fuera */
+    [
+        'area' => 'colegiatura',
+        'key' => 'colegiatura_dashboard',
+        'label' => 'Dashboard',
+        'icon' => 'fa-solid fa-chart-line',
+        'url' => $basePath . '/portal-admin/colegiatura/dashboard.php',
+    ],
+
     [
         'area' => 'colegiatura',
         'key' => 'colegiado',
@@ -124,34 +139,10 @@ $adminMenu = [
         'icon' => 'fa-solid fa-address-card',
         'groups' => [
             [
-                // Sin nombre, igual que el primer grupo de "Portal web":
-                // entra un único ítem, el dashboard del área completa
-                // (Colegiado + Colegiatura). Antes la tarjeta "Colegiatura"
-                // de inicio.php y este primer grupo del sidebar llevaban
-                // directo a una pantalla de trabajo (categorias.php).
-                'label' => null,
-                'items' => [
-                    [
-                        'key' => 'colegiatura_dashboard',
-                        'label' => 'Dashboard',
-                        'icon' => 'fa-solid fa-chart-line',
-                        'url' => $basePath . '/portal-admin/colegiatura/dashboard.php',
-                        'permission' => ['mod' => 'colegiatura_dashboard', 'perm' => 'view'],
-                    ],
-                ],
-            ],
-            [
                 'label' => 'Administrar',
                 'items' => [
                     ['key' => 'aseguradora', 'label' => 'Aseguradora', 'icon' => 'fa-solid fa-shield-halved', 'url' => $basePath . '/portal-admin/colegiatura/aseguradora.php'],
-                    // Nuevo: catálogo de redes sociales (llegó de un
-                    // teammate ubicado en Eventos, pero es un catálogo sin
-                    // relación con ese módulo -- la tabla que realmente lo
-                    // usa es CDL_REDES_SOCIALES, que referencia
-                    // CDL_DATOS_GENERALES, la misma tabla de "Datos del
-                    // colegiado" más abajo. Se ubica junto al resto de
-                    // catálogos de Colegiado > Administrar.
-                    ['key' => 'redes_sociales', 'label' => 'Redes sociales', 'icon' => 'fa-solid fa-share-nodes', 'url' => $basePath . '/portal-admin/gestion_colegiado/redes_sociales.php'],
+                    ['key' => 'centro_laboral', 'label' => 'Centro laboral', 'icon' => 'fa-solid fa-building', 'url' => $basePath . '/portal-admin/gestion_colegiado/centro_laboral.php'],
                     // Nuevo: solo cascarón hasta que el docente pase los
                     // campos definitivos.
                     ['key' => 'estado_civil', 'label' => 'Estado civil', 'icon' => 'fa-solid fa-people-arrows', 'url' => $basePath . '/portal-admin/gestion_colegiado/estado_civil.php'],
@@ -164,22 +155,25 @@ $adminMenu = [
             [
                 'label' => 'Información del colegiado',
                 'items' => [
+                    // Orden tal como lo lista el Word doc: Datos del
+                    // colegiado, Centros de estudios, Familiares,
+                    // Formación profesional, Información laboral.
+                    //
+                    // 'cdl_redes_sociales' (Redes sociales del colegio) NO
+                    // aparece en el documento -- se quitó del menú a
+                    // pedido de Junior (100% alineado al Word). El archivo
+                    // portal-admin/gestion_colegiado/cdl_redes_sociales.php
+                    // (y su api/js) NO se borraron, solo quedan sin enlace
+                    // en el sidebar.
                     ['key' => 'datos_generales', 'label' => 'Datos del colegiado', 'icon' => 'fa-solid fa-user-gear', 'url' => $basePath . '/portal-admin/gestion_colegiado/datos_generales.php'],
-                    // Nuevo: enlaces reales del colegio a cada red social
-                    // del catálogo (llegó de un teammate ubicado en
-                    // Eventos). FK cdl_id -> CDL_DATOS_GENERALES, la misma
-                    // tabla de "Datos del colegiado" -- se ubica justo
-                    // debajo por eso.
-                    ['key' => 'cdl_redes_sociales', 'label' => 'Redes sociales del colegio', 'icon' => 'fa-solid fa-link', 'url' => $basePath . '/portal-admin/gestion_colegiado/cdl_redes_sociales.php'],
-                    ['key' => 'formaciones_profesionales', 'label' => 'Formación profesional', 'icon' => 'fa-solid fa-user-graduate', 'url' => $basePath . '/portal-admin/gestion_colegiado/formaciones_profesionales.php'],
                     ['key' => 'centros_estudio', 'label' => 'Centros de estudios', 'icon' => 'fa-solid fa-school', 'url' => $basePath . '/portal-admin/gestion_colegiado/centros_estudio.php'],
                     ['key' => 'familiar', 'label' => 'Familiares', 'icon' => 'fa-solid fa-people-roof', 'url' => $basePath . '/portal-admin/gestion_colegiado/familiar.php'],
+                    ['key' => 'formaciones_profesionales', 'label' => 'Formación profesional', 'icon' => 'fa-solid fa-user-graduate', 'url' => $basePath . '/portal-admin/gestion_colegiado/formaciones_profesionales.php'],
                     // Se crea el catálogo real CENTRO_LABORAL (ver
                     // extra_sql/adicional10_centro_laboral.sql), mismo
                     // patrón que CENTRO_EST_UNIV ("Centros de estudio"):
                     // antes, Información laboral guardaba el nombre del
                     // empleador como texto libre sin normalizar.
-                    ['key' => 'centro_laboral', 'label' => 'Centro laboral', 'icon' => 'fa-solid fa-building', 'url' => $basePath . '/portal-admin/gestion_colegiado/centro_laboral.php'],
                     ['key' => 'informacion_laboral', 'label' => 'Información laboral', 'icon' => 'fa-solid fa-building-user', 'url' => $basePath . '/portal-admin/gestion_colegiado/informacion_laboral.php'],
                 ],
             ],
@@ -228,12 +222,10 @@ $adminMenu = [
         'icon' => 'fa-solid fa-id-card-clip',
         'groups' => [
             [
+                // Orden alfabético, tal como lo lista el Word doc.
                 'label' => 'Administrar',
                 'items' => [
-                    ['key' => 'requisitos', 'label' => 'Requisitos', 'icon' => 'fa-solid fa-clipboard-check', 'url' => $basePath . '/portal-admin/gestion_colegiado/requisitos.php'],
                     ['key' => 'categorias', 'label' => 'Categorías', 'icon' => 'fa-solid fa-tags', 'url' => $basePath . '/portal-admin/gestion_colegiado/categorias.php'],
-                    ['key' => 'estados_habilitacion', 'label' => 'Estado de habilitación', 'icon' => 'fa-solid fa-user-check', 'url' => $basePath . '/portal-admin/gestion_colegiado/estados_habilitacion.php'],
-                    ['key' => 'nacionalidades', 'label' => 'Nacionalidades', 'icon' => 'fa-solid fa-flag', 'url' => $basePath . '/portal-admin/gestion_colegiado/nacionalidades.php'],
                     // Nuevo: TIPO_TRAMITE ya existe y ya se administra en
                     // Portal web > Configuración > "Tipo de trámites"
                     // (nombre/grupo/monto). Pero tit_numero_descargas --el
@@ -243,6 +235,9 @@ $adminMenu = [
                     // edite. Esta pagina cubre solo eso, sin duplicar los
                     // campos que "Tipo de tramites" ya administra.
                     ['key' => 'config_constancias', 'label' => 'Configuración de constancias', 'icon' => 'fa-solid fa-file-signature', 'url' => $basePath . '/portal-admin/gestion_colegiado/config_constancias.php'],
+                    ['key' => 'estados_habilitacion', 'label' => 'Estado de habilitación', 'icon' => 'fa-solid fa-user-check', 'url' => $basePath . '/portal-admin/gestion_colegiado/estados_habilitacion.php'],
+                    ['key' => 'nacionalidades', 'label' => 'Nacionalidades', 'icon' => 'fa-solid fa-flag', 'url' => $basePath . '/portal-admin/gestion_colegiado/nacionalidades.php'],
+                    ['key' => 'requisitos', 'label' => 'Requisitos', 'icon' => 'fa-solid fa-clipboard-check', 'url' => $basePath . '/portal-admin/gestion_colegiado/requisitos.php'],
                 ],
             ],
             [
@@ -332,25 +327,25 @@ $adminMenu = [
     */
 
     [
+        // Ítem plano de nivel superior (sin 'groups'/'children'), igual
+        // que Eventos -- antes vivía ANIDADO dentro del acordeón
+        // "Eventos" (primer grupo sin nombre). Mismo fix que
+        // 'colegiatura_dashboard' arriba: ahora es su propio ítem, por
+        // encima de "Eventos" en el sidebar.
+        'area' => 'eventos',
+        'key' => 'eventos_dashboard',
+        'label' => 'Dashboard',
+        'icon' => 'fa-solid fa-chart-pie',
+        'url' => $basePath . '/portal-admin/eventos/dashboard.php',
+        'permission' => ['mod' => 'eventos_dashboard', 'perm' => 'view'],
+    ],
+
+    [
         'area' => 'eventos',
         'key' => 'eventos',
         'label' => 'Eventos',
         'icon' => 'fa-solid fa-calendar-days',
         'groups' => [
-            [
-                // Sin nombre, igual que el primer grupo de "Portal web" y
-                // de "Colegiado": un único ítem, el dashboard del área.
-                'label' => null,
-                'items' => [
-                    [
-                        'key' => 'eventos_dashboard',
-                        'label' => 'Dashboard',
-                        'icon' => 'fa-solid fa-chart-pie',
-                        'url' => $basePath . '/portal-admin/eventos/dashboard.php',
-                        'permission' => ['mod' => 'eventos_dashboard', 'perm' => 'view'],
-                    ],
-                ],
-            ],
             [
                 'label' => 'Administrar',
                 'items' => [
@@ -387,8 +382,10 @@ $adminMenu = [
                     // DEPARTAMENTALES" del ESTATUTO-2024 (Art. 56-58):
                     // no es un caso de "Curso/Evento" disfrazado --
                     // TIPO_CURSO_EVENTO no tiene ningun tipo "Asamblea".
-                    ['key' => 'convocatoria_asamblea', 'label' => 'Convocatoria', 'icon' => 'fa-solid fa-bullhorn', 'url' => $basePath . '/portal-admin/eventos/convocatoria_asamblea.php'],
+                    // Orden tal como lo lista el Word doc: Asistencias
+                    // antes que Convocatoria.
                     ['key' => 'asistencias_asamblea', 'label' => 'Asistencias', 'icon' => 'fa-solid fa-clipboard-check', 'url' => $basePath . '/portal-admin/eventos/asistencias_asamblea.php'],
+                    ['key' => 'convocatoria_asamblea', 'label' => 'Convocatoria', 'icon' => 'fa-solid fa-bullhorn', 'url' => $basePath . '/portal-admin/eventos/convocatoria_asamblea.php'],
                     ['key' => 'reportes_asamblea', 'label' => 'Reportes', 'icon' => 'fa-solid fa-chart-column', 'disabled' => true],
                 ],
             ],
@@ -414,18 +411,27 @@ $adminMenu = [
         'icon' => 'fa-solid fa-money-check-dollar',
         'groups' => [
             [
+                // Orden tal como lo lista el Word doc: Concepto de cobro,
+                // Datos generales de personas, Formas de pago, Tipo de
+                // comprobante de pago, Tipo de documento de identidad,
+                // Regiones.
+                //
+                // 'trabajador' (Trabajadores) NO aparece en el documento
+                // -- se quitó del menú a pedido de Junior (100% alineado
+                // al Word). portal-admin/pagos/trabajadores.php (y su
+                // api/js) NO se borraron, solo quedan sin enlace.
                 'label' => 'Administrar',
                 'items' => [
-                    ['key' => 'persona', 'label' => 'Datos generales de personas', 'icon' => 'fa-solid fa-user', 'url' => $basePath . '/portal-admin/pagos/personas.php'],
                     ['key' => 'concepto_cobro', 'label' => 'Concepto de cobro', 'icon' => 'fa-solid fa-file-invoice-dollar', 'url' => $basePath . '/portal-admin/pagos/conceptos_cobro.php'],
+                    ['key' => 'persona', 'label' => 'Datos generales de personas', 'icon' => 'fa-solid fa-user', 'url' => $basePath . '/portal-admin/pagos/personas.php'],
                     ['key' => 'forma_pago', 'label' => 'Formas de pago', 'icon' => 'fa-solid fa-credit-card', 'url' => $basePath . '/portal-admin/pagos/formas_pago.php'],
-                    // Reubicado de portal-admin/eventos/trabajador.php --
-                    // TRABAJADOR tiene FK real desde PAGO (quién de
-                    // nuestro personal registró el pago), pertenece aquí.
-                    ['key' => 'trabajador', 'label' => 'Trabajadores', 'icon' => 'fa-solid fa-user-tie', 'url' => $basePath . '/portal-admin/pagos/trabajadores.php'],
-                    ['key' => 'regiones', 'label' => 'Regiones', 'icon' => 'fa-solid fa-map-location-dot', 'url' => $basePath . '/portal-admin/eventos/regiones.php'],
                     ['key' => 'tipo_comprobante_pago', 'label' => 'Tipo de Comprobante de Pago', 'icon' => 'fa-solid fa-receipt', 'url' => $basePath . '/portal-admin/pagos/tipos_comprobante.php'],
                     ['key' => 'tipo_documento_identidad', 'label' => 'Tipo de Documento de Identidad', 'icon' => 'fa-solid fa-id-badge', 'url' => $basePath . '/portal-admin/pagos/tipos_documento_identidad.php'],
+                    // Físicamente reubicado a portal-admin/pagos/ (antes
+                    // en portal-admin/eventos/) para que coincida con su
+                    // propio currentSection ('pagos'), que ya apuntaba
+                    // aquí desde antes -- el archivo había quedado atrás.
+                    ['key' => 'regiones', 'label' => 'Regiones', 'icon' => 'fa-solid fa-map-location-dot', 'url' => $basePath . '/portal-admin/pagos/regiones.php'],
                 ],
             ],
             [
@@ -460,15 +466,10 @@ $adminMenu = [
                     ['key' => 'contabilidad', 'label' => 'Contabilidad', 'icon' => 'fa-solid fa-calculator', 'disabled' => true],
                 ],
             ],
-            [
-                // "Cliente" no aparece en el documento (tampoco aparecía en
-                // la versión anterior) -- se conserva aparte para no perder
-                // acceso a una página que ya existe y funciona.
-                'label' => 'Otros catálogos',
-                'items' => [
-                    ['key' => 'cliente', 'label' => 'Cliente', 'icon' => 'fa-solid fa-user-tie', 'url' => $basePath . '/portal-admin/pagos/clientes.php'],
-                ],
-            ],
+            // "Cliente" (portal-admin/pagos/clientes.php) NO aparece en
+            // el documento -- se quitó del menú a pedido de Junior (100%
+            // alineado al Word). El archivo (y su api/js) NO se borraron,
+            // solo quedan sin enlace en el sidebar.
         ],
     ],
 

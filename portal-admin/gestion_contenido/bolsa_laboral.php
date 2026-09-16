@@ -11,7 +11,7 @@ require_once dirname(__DIR__, 2) . '/api/auth.php';
 
 require_once dirname(__DIR__, 2) . '/includes/public/components/render-components.php';
 requireLogin('/login_admin.php');
-$pageTitle = 'Bolsa Laboral';
+$pageTitle = 'Bolsa laboral';
 $currentSection = 'contenido';
 $currentSubsection = 'bolsa_laboral';
 
@@ -330,14 +330,16 @@ $adminSidebar = dirname(__DIR__) . '/partials/admin_sidebar.php';
                     <span class="admin-breadcrumb__separator">&gt;</span>
                     <span>Portal web</span>
                     <span class="admin-breadcrumb__separator">&gt;</span>
-                    <span class="admin-breadcrumb__current">Bolsa Laboral</span>
+                    <span>Contenido</span>
+                    <span class="admin-breadcrumb__separator">&gt;</span>
+                    <span class="admin-breadcrumb__current">Bolsa laboral</span>
                 </nav>
 
                 <header class="page__header">
                     <div>
                         <h1>
                             <i class="fa-solid <?php echo e($moduleIcon); ?>" aria-hidden="true"></i>
-                            Gestión de bolsa laboral
+                            Bolsa laboral
                         </h1>
                         <p class="p">Administra ofertas, requisitos, habilidades, estados y enlaces oficiales de
                             postulación.</p>
@@ -380,48 +382,51 @@ $adminSidebar = dirname(__DIR__) . '/partials/admin_sidebar.php';
                         </div>
                     <?php endif; ?>
                 </header>
-                <section class="bolsa-stats">
-                    <article class="bolsa-stat-card bolsa-stat-card--total">
-                        <i class="fa-solid fa-briefcase bolsa-stat-card__icon"></i>
+                <!-- Estilo visual desde el componente compartido admin.css
+                     (.admin-metrics/.metric-card); bolsa-stat-card-* queda
+                     solo como referencia semántica. -->
+                <section class="bolsa-stats admin-metrics">
+                    <article class="metric-card metric-card--gray bolsa-stat-card bolsa-stat-card--total">
+                        <i class="fa-solid fa-briefcase metric-card__icon"></i>
 
-                        <div>
-                            <strong class="bolsa-stat-card__value">
+                        <div class="metric-card__data">
+                            <strong class="metric-card__value">
                                 <?php echo $estadisticas['total']; ?>
                             </strong>
-                            <span class="bolsa-stat-card__label">Total ofertas</span>
+                            <span class="metric-card__label">Total ofertas</span>
                         </div>
                     </article>
 
-                    <article class="bolsa-stat-card bolsa-stat-card--activas">
-                        <i class="fa-solid fa-circle-check bolsa-stat-card__icon"></i>
+                    <article class="metric-card metric-card--green bolsa-stat-card bolsa-stat-card--activas">
+                        <i class="fa-solid fa-circle-check metric-card__icon"></i>
 
-                        <div>
-                            <strong class="bolsa-stat-card__value">
+                        <div class="metric-card__data">
+                            <strong class="metric-card__value">
                                 <?php echo $estadisticas['activas']; ?>
                             </strong>
-                            <span class="bolsa-stat-card__label">Activas</span>
+                            <span class="metric-card__label">Activas</span>
                         </div>
                     </article>
 
-                    <article class="bolsa-stat-card bolsa-stat-card--inactivas">
-                        <i class="fa-solid fa-circle-pause bolsa-stat-card__icon"></i>
+                    <article class="metric-card metric-card--yellow bolsa-stat-card bolsa-stat-card--inactivas">
+                        <i class="fa-solid fa-circle-pause metric-card__icon"></i>
 
-                        <div>
-                            <strong class="bolsa-stat-card__value">
+                        <div class="metric-card__data">
+                            <strong class="metric-card__value">
                                 <?php echo $estadisticas['inactivas']; ?>
                             </strong>
-                            <span class="bolsa-stat-card__label">Inactivas</span>
+                            <span class="metric-card__label">Inactivas</span>
                         </div>
                     </article>
 
-                    <article class="bolsa-stat-card bolsa-stat-card--cerradas">
-                        <i class="fa-solid fa-circle-xmark bolsa-stat-card__icon"></i>
+                    <article class="metric-card metric-card--red bolsa-stat-card bolsa-stat-card--cerradas">
+                        <i class="fa-solid fa-circle-xmark metric-card__icon"></i>
 
-                        <div>
-                            <strong class="bolsa-stat-card__value">
+                        <div class="metric-card__data">
+                            <strong class="metric-card__value">
                                 <?php echo $estadisticas['cerradas']; ?>
                             </strong>
-                            <span class="bolsa-stat-card__label">Cerradas</span>
+                            <span class="metric-card__label">Cerradas</span>
                         </div>
                     </article>
                 </section>
@@ -1113,8 +1118,8 @@ $adminSidebar = dirname(__DIR__) . '/partials/admin_sidebar.php';
         window.basePath = <?php echo json_encode($basePath, JSON_UNESCAPED_SLASHES); ?>;
     </script>
 
-    <script src="<?php echo e($basePath); ?>/assets/js/admin-menu.js?v=<?php echo assetVersion(dirname(__DIR__, 2) . '/assets/js/admin-menu.js'); ?>"></script>
-    <script src="<?php echo e($basePath); ?>/assets/js/bolsa_laboral.js?v=<?php echo assetVersion(dirname(__DIR__, 2) . '/assets/js/bolsa_laboral.js'); ?>"></script>
+    <script src="<?php echo e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?php echo assetVersion(dirname(__DIR__, 2) . '/assets/js/shared/admin-menu.js'); ?>"></script>
+    <script src="<?php echo e($basePath); ?>/assets/js/administracion/gestion_contenido/bolsa_laboral.js?v=<?php echo assetVersion(dirname(__DIR__, 2) . '/assets/js/administracion/gestion_contenido/bolsa_laboral.js'); ?>"></script>
 
 </body>
 

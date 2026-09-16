@@ -15,7 +15,7 @@ requireLogin('/login_admin.php');
 |--------------------------------------------------------------------------
 */
 
-$pageTitle = 'Gestión de estados de habilitación';
+$pageTitle = 'Estado de habilitación';
 
 $currentSection = 'colegiatura';
 $currentSubsection = 'estados_habilitacion';
@@ -110,10 +110,18 @@ if (!function_exists('e')) {
                     &gt;
                 </span>
 
+                <span>
+                    Administrar
+                </span>
+
+                <span class="admin-breadcrumb__separator">
+                    &gt;
+                </span>
+
                 <span
                     class="admin-breadcrumb__current"
                     aria-current="page">
-                    Estados de habilitación
+                    Estado de habilitación
                 </span>
             </nav>
 
@@ -122,7 +130,7 @@ if (!function_exists('e')) {
 
                 <div class="maintenance-header__content">
 
-                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Gestión de estados de habilitación</h1>
+                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Estado de habilitación</h1>
 
                     <p>
                         Administra los estados de habilitación
@@ -228,7 +236,6 @@ if (!function_exists('e')) {
                                 id="registrosPorPaginaEstadosHabilitacion"
                                 name="registrosPorPaginaEstadosHabilitacion" data-cs-select>
 
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -311,7 +318,6 @@ if (!function_exists('e')) {
                                 id="registrosPorPaginaEstadosHabilitacionInferior"
                                 name="registrosPorPaginaEstadosHabilitacionInferior" data-cs-select>
 
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -740,8 +746,8 @@ if (!function_exists('e')) {
                         ); ?>;
 </script>
 
-<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
-<script src="<?= e($basePath); ?>/assets/js/gestion_colegiado/estados_habilitacion.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/gestion_colegiado/estados_habilitacion.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/colegiatura/colegiado/estados_habilitacion.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/colegiatura/colegiado/estados_habilitacion.js'); ?>"></script>
 
 </body>
 

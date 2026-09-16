@@ -32,7 +32,7 @@ requirePermission('inscripcion', 'view');
 | valor booleano incorrecto (ver comentario en api/inscripcion.php).
 */
 
-$pageTitle = 'Inscripciones';
+$pageTitle = 'Inscripción';
 
 /** @var string $moduleIcon Definida en admin_head.php a partir de $moduleIconMap */
 
@@ -82,13 +82,15 @@ if (!function_exists('e')) {
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span>Eventos</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
-                <span class="admin-breadcrumb__current" aria-current="page">Inscripciones</span>
+                <span>Eventos</span>
+                <span class="admin-breadcrumb__separator">&gt;</span>
+                <span class="admin-breadcrumb__current" aria-current="page">Inscripción</span>
             </nav>
 
             <!-- Encabezado del mantenimiento -->
             <div class="maintenance-header">
                 <div class="maintenance-header__content">
-                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Inscripciones</h1>
+                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Inscripción</h1>
                     <p>Gestiona las inscripciones de personas a cursos y eventos.</p>
                 </div>
 
@@ -135,7 +137,6 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaInscripciones">Mostrar</label>
                             <select id="registrosPorPaginaInscripciones" name="registrosPorPaginaInscripciones" data-cs-select>
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -177,7 +178,6 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaInscripcionesInferior">Mostrar</label>
                             <select id="registrosPorPaginaInscripcionesInferior" name="registrosPorPaginaInscripcionesInferior" data-cs-select>
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -321,8 +321,8 @@ if (!function_exists('e')) {
     };
 </script>
 
-<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
-<script src="<?= e($basePath); ?>/assets/js/inscripcion.js?v=<?= assetVersion($projectRoot . '/assets/js/inscripcion.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/eventos/inscripcion.js?v=<?= assetVersion($projectRoot . '/assets/js/eventos/inscripcion.js'); ?>"></script>
 
 </body>
 

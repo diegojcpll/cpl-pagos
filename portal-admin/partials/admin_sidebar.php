@@ -29,7 +29,13 @@ $adminAreaPorSeccion = [
     'ambientes' => 'administracion',
     'colegiatura' => 'colegiatura',
     'colegiado' => 'colegiatura',
+    // Dashboard del área: ítem plano de nivel superior, ya no anidado
+    // dentro del acordeón "Colegiado" (ver admin_menu.php).
+    'colegiatura_dashboard' => 'colegiatura',
     'eventos' => 'eventos',
+    // Dashboard del área: ítem plano de nivel superior, ya no anidado
+    // dentro del acordeón "Eventos" (ver admin_menu.php).
+    'eventos_dashboard' => 'eventos',
     'pagos' => 'pagos',
 ];
 
@@ -268,4 +274,28 @@ foreach ($adminMenu as $item) {
             <?php endforeach; ?>
         </nav>
     </div>
+
+    <!-- Restaura el scroll del sidebar ANTES del primer pintado (no en
+         DOMContentLoaded, que ya llega tarde y se ve como un salto visible):
+         este script corre en cuanto .admin-sidebar__body existe en el DOM,
+         mientras el navegador todavía está parseando el resto de la página.
+         El guardado de la posición (on scroll/click/pagehide) sigue en
+         assets/js/shared/admin-menu.js. -->
+    <script>
+        (function () {
+            try {
+                var body = document.getElementById('adminSidebar')
+                    ?.querySelector('.admin-sidebar__body');
+                var saved = sessionStorage.getItem('cpl-admin-sidebar-scroll-top');
+
+                if (body && saved !== null) {
+                    body.scrollTop = Number(saved);
+                }
+            } catch (e) {
+                // sessionStorage puede fallar (modo privado, etc.) -- sin
+                // restauración no es crítico, el sidebar simplemente abre
+                // arriba del todo.
+            }
+        })();
+    </script>
 </aside>

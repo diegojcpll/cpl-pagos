@@ -51,6 +51,8 @@ if (!function_exists('e')) {
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span>Portal web</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
+                <span>Contenido</span>
+                <span class="admin-breadcrumb__separator">&gt;</span>
                 <span class="admin-breadcrumb__current" aria-current="page">Comisiones</span>
             </nav>
 
@@ -61,10 +63,10 @@ if (!function_exists('e')) {
                 </div>
 
                 <?php if ($canCreateComision): ?>
-                <button type="button" class="maintenance-primary-button" id="btnNuevaComision">
-                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
-                    <span>Nueva comisión</span>
-                </button>
+                    <button type="button" class="maintenance-primary-button" id="btnNuevaComision">
+                        <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                        <span>Nueva comisión</span>
+                    </button>
                 <?php endif; ?>
             </div>
 
@@ -110,7 +112,6 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaComisiones">Mostrar</label>
                             <select id="registrosPorPaginaComisiones" name="registrosPorPaginaComisiones" data-cs-select>
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -155,7 +156,6 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaComisionesInferior">Mostrar</label>
                             <select id="registrosPorPaginaComisionesInferior" name="registrosPorPaginaComisionesInferior" data-cs-select>
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -376,8 +376,9 @@ if (!function_exists('e')) {
         delete: <?= json_encode($canDeleteComision); ?>
     };
 </script>
-<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
-<script src="<?= e($basePath); ?>/assets/js/comisiones.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/comisiones.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/administracion/gestion_contenido/comisiones.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/administracion/gestion_contenido/comisiones.js'); ?>"></script>
 
 </body>
+
 </html>

@@ -15,7 +15,7 @@ requireLogin('/login_admin.php');
 |--------------------------------------------------------------------------
 */
 
-$pageTitle = 'Gestión de categorías';
+$pageTitle = 'Categorías';
 
 /** @var string $moduleIcon Definida en admin_head.php a partir de $moduleIconMap */
 
@@ -112,6 +112,14 @@ if (!function_exists('e')) {
                     &gt;
                 </span>
 
+                <span>
+                    Administrar
+                </span>
+
+                <span class="admin-breadcrumb__separator">
+                    &gt;
+                </span>
+
                 <span
                     class="admin-breadcrumb__current"
                     aria-current="page">
@@ -124,7 +132,7 @@ if (!function_exists('e')) {
 
                 <div class="maintenance-header__content">
 
-                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Gestión de categorías</h1>
+                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Categorías</h1>
 
                     <p>
                         Administra las categorías asignables
@@ -234,9 +242,6 @@ if (!function_exists('e')) {
                                 id="registrosPorPaginaCategorias"
                                 name="registrosPorPaginaCategorias" data-cs-select>
 
-                                <option value="todos">
-                                    Todos
-                                </option>
 
                                 <option value="5">
                                     5
@@ -328,7 +333,6 @@ if (!function_exists('e')) {
                                 id="registrosPorPaginaCategoriasInferior"
                                 name="registrosPorPaginaCategoriasInferior" data-cs-select>
 
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -757,9 +761,9 @@ if (!function_exists('e')) {
                         ); ?>;
 </script>
 
-<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
 
-<script src="<?= e($basePath); ?>/assets/js/gestion_colegiado/categorias.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/gestion_colegiado/categorias.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/colegiatura/colegiado/categorias.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/colegiatura/colegiado/categorias.js'); ?>"></script>
 
 </body>
 

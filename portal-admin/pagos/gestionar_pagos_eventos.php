@@ -48,6 +48,8 @@ if (!function_exists('e')) {
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span>Pagos</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
+                <span>Eventos</span>
+                <span class="admin-breadcrumb__separator">&gt;</span>
                 <span class="admin-breadcrumb__current" aria-current="page">Gestionar pagos de eventos</span>
             </nav>
 
@@ -262,8 +264,8 @@ if (!function_exists('e')) {
     window.puedeRegistrarPagoEvento = <?= $canRegistrarPago ? 'true' : 'false'; ?>;
 </script>
 
-<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
-<script src="<?= e($basePath); ?>/assets/js/gestionar_pagos_eventos.js?v=<?= assetVersion($projectRoot . '/assets/js/gestionar_pagos_eventos.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/pagos/gestionar_pagos_eventos.js?v=<?= assetVersion($projectRoot . '/assets/js/pagos/gestionar_pagos_eventos.js'); ?>"></script>
 
 </body>
 </html>

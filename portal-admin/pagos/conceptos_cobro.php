@@ -10,7 +10,7 @@ date_default_timezone_set('America/Lima');
 requireLogin('/login_admin.php');
 requirePermission('concepto_cobro', 'view');
 
-$pageTitle = 'Conceptos de cobro';
+$pageTitle = 'Concepto de cobro';
 $currentSection = 'pagos';
 $currentSubsection = 'concepto_cobro';
 
@@ -47,12 +47,14 @@ if (!function_exists('e')) {
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span>Pagos</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
-                <span class="admin-breadcrumb__current" aria-current="page">Conceptos de cobro</span>
+                <span>Administrar</span>
+                <span class="admin-breadcrumb__separator">&gt;</span>
+                <span class="admin-breadcrumb__current" aria-current="page">Concepto de cobro</span>
             </nav>
 
             <div class="maintenance-header">
                 <div class="maintenance-header__content">
-                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Conceptos de cobro</h1>
+                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Concepto de cobro</h1>
                     <p>Administra los conceptos por los que se puede generar una deuda o un cobro.</p>
                 </div>
 
@@ -98,7 +100,6 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaConceptosCobro">Mostrar</label>
                             <select id="registrosPorPaginaConceptosCobro" name="registrosPorPaginaConceptosCobro" data-cs-select>
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -138,7 +139,6 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaConceptosCobroInferior">Mostrar</label>
                             <select id="registrosPorPaginaConceptosCobroInferior" name="registrosPorPaginaConceptosCobroInferior" data-cs-select>
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -302,8 +302,8 @@ if (!function_exists('e')) {
     window.basePath = <?= json_encode($basePath, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
 </script>
 
-<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
-<script src="<?= e($basePath); ?>/assets/js/concepto_cobro.js?v=<?= assetVersion($projectRoot . '/assets/js/concepto_cobro.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/pagos/concepto_cobro.js?v=<?= assetVersion($projectRoot . '/assets/js/pagos/concepto_cobro.js'); ?>"></script>
 
 </body>
 </html>

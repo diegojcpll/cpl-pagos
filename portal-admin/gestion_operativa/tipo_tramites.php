@@ -10,7 +10,7 @@ date_default_timezone_set('America/Lima');
 requireLogin('/login_admin.php');
 requirePermission('tipo_tramites', 'view');
 
-$pageTitle = 'Tipo de Trámites';
+$pageTitle = 'Tipo de trámites';
 $currentSection = 'configuracion';
 $currentSubsection = 'tipo_tramites';
 
@@ -50,13 +50,15 @@ if (!function_exists('e')) {
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span>Portal web</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
+                <span>Configuración</span>
+                <span class="admin-breadcrumb__separator">&gt;</span>
                 <span class="admin-breadcrumb__current" aria-current="page">Tipo de trámites</span>
             </nav>
 
             <!-- Encabezado: mismo patrón .maintenance-header que categorias.php -->
             <div class="maintenance-header">
                 <div class="maintenance-header__content">
-                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Tipo de Trámites</h1>
+                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Tipo de trámites</h1>
                     <p>Administra los tipos de trámite disponibles para los usuarios.</p>
                 </div>
 
@@ -105,7 +107,6 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaTiposTramite">Mostrar</label>
                             <select id="registrosPorPaginaTiposTramite" name="registrosPorPaginaTiposTramite" data-cs-select>
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -147,7 +148,6 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaTiposTramiteInferior">Mostrar</label>
                             <select id="registrosPorPaginaTiposTramiteInferior" name="registrosPorPaginaTiposTramiteInferior" data-cs-select>
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -315,8 +315,9 @@ if (!function_exists('e')) {
         canDelete: <?= json_encode($canDeleteTipoTramite); ?>
     };
 </script>
-<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
-<script src="<?= e($basePath); ?>/assets/js/tipo_tramites.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/tipo_tramites.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/administracion/gestion_operativa/tipo_tramites.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/administracion/gestion_operativa/tipo_tramites.js'); ?>"></script>
 
 </body>
+
 </html>

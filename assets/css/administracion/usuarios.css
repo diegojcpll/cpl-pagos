@@ -1,0 +1,684 @@
+/* Chips de Estado de la Tabla */
+.chip-estado {
+    height: 28px;
+    min-width: 120px;
+    padding: 0 10px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.chip-activo {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.chip-inactivo {
+    background: #f3f4f6;
+    color: #4b5563;
+}
+
+.chip-suspendido {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.chip-role-name,
+.chip-role-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    padding: 0 12px;
+}
+
+.chip-role-name {
+    background: #e0f2fe;
+    color: #0369a1;
+}
+
+.chip-role-count {
+    background: #f3f4f6;
+    color: #334155;
+}
+
+.usuarios-table {
+    table-layout: fixed;
+    width: 100%;
+}
+
+.usuarios-table th,
+.usuarios-table td {
+    vertical-align: middle;
+}
+
+.role-column {
+    width: 180px;
+    min-width: 180px;
+    max-width: 220px;
+    white-space: nowrap;
+}
+
+.role-column>div {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* Opciones del menú dropdown (3 puntos) */
+.opcion-menu {
+    width: 100%;
+    text-align: left;
+    padding: 11px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #374151;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.2s ease;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    white-space: nowrap;
+    letter-spacing: 0.3px;
+}
+
+.opcion-menu:hover {
+    background-color: #f3f4f6;
+    padding-left: 20px;
+    color: #1f2937;
+}
+
+.opcion-menu svg {
+    flex-shrink: 0;
+    min-width: 18px;
+    width: 18px;
+    height: 18px;
+}
+
+.opcion-menu.text-\[\#dc2626\],
+.opcion-menu.text-red-600 {
+    color: #dc2626;
+}
+
+.opcion-menu.text-\[\#dc2626\]:hover,
+.opcion-menu.text-red-600:hover {
+    background-color: #fef2f2;
+    color: #991b1b;
+    padding-left: 20px;
+}
+
+/* Estilos para los botones de selección de duración (Modal Suspender) */
+.btn-duracion {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 14px;
+    color: #374151;
+    text-align: left;
+    transition: all 0.2s;
+    background-color: #ffffff;
+    cursor: pointer;
+}
+
+.btn-duracion:hover {
+    background-color: #f9fafb;
+}
+
+.btn-duracion.active {
+    border-color: #1d60d4;
+    color: #1d60d4;
+    background-color: #eff6ff;
+}
+
+/* Permitir que el menú de acciones trascienda el overflow de la tabla */
+.overflow-x-auto {
+    overflow: visible !important;
+}
+
+.menu-opciones {
+    position: absolute;
+    right: 0 !important;
+    left: auto !important;
+    z-index: 50 !important;
+    min-width: 175px !important;
+    width: 175px !important;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.12), 0 8px 10px -6px rgba(0, 0, 0, 0.08) !important;
+}
+
+.menu-opciones:not(.hidden) {
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+.relative.inline-block {
+    position: relative !important;
+}
+
+/* Tokens de Diseño ICS */
+:root {
+    --ics-primary: #0284c7;
+    --ics-bg-main: #f8fafc;
+    --ics-text-main: #1e293b;
+    --ics-border-color: #e2e8f0;
+    --ics-radius: 12px;
+}
+
+body {
+    /* var(--font-primary) definida en global.css ('Inter', 'Roboto',
+       sans-serif) -- antes decía 'Inter', sans-serif a secas (sin
+       Roboto de respaldo); misma especificidad que el body de
+       global.css, pero esta hoja se carga después y ganaba. */
+    font-family: var(--font-primary);
+    background-color: var(--ics-bg-main);
+    color: var(--ics-text-main);
+}
+
+/* Estandarización de Tablas ICS */
+.table-ics thead th {
+    background-color: #f1f5f9;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #64748b;
+    padding: 1rem;
+}
+
+/* Estandarización de Modales ICS */
+.modal-ics-header {
+    background-color: var(--ics-primary);
+    padding: 1.25rem;
+    border-top-left-radius: var(--ics-radius);
+    border-top-right-radius: var(--ics-radius);
+}
+
+
+/* ── CONTENEDOR DE NOTIFICACIONES ── */
+#toast-container {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 130000;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    pointer-events: none;
+}
+
+.toast-custom {
+    pointer-events: auto;
+    min-width: 320px;
+    max-width: 420px;
+    border-radius: 16px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border: 2px solid transparent;
+    background-color: #ffffff;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    animation: slideInRight 0.3s ease forwards;
+}
+
+/* Forzamos la animación de salida */
+.toast-custom.hiding {
+    animation: slideOutRight 0.3s ease forwards;
+}
+
+@keyframes slideInRight {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideOutRight {
+    from {
+        transform: translateX(0);
+        opacity: 1;
+    }
+
+    to {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+}
+
+/* ÉXITO */
+.toast-success {
+    background-color: #f0fdf4;
+    border-color: #4ade80;
+    color: #22c55e;
+}
+
+/* ERROR */
+.toast-error {
+    background-color: #fef2f2;
+    border-color: #ff5a5f;
+    color: #ff3b3f;
+}
+
+/* ADVERTENCIA (¡Este era el que faltaba!) */
+.toast-warning {
+    background-color: #fff7ed;
+    border-color: #fdba74;
+    color: #ea580c;
+}
+
+.toast-content {
+    display: flex;
+    flex-direction: column;
+}
+
+.toast-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 2px;
+}
+
+.toast-message {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+/* TOAST DE CONFIRMACIÓN */
+.toast-confirm {
+    background-color: #fef2f2;
+    border-color: #ff5a5f;
+    color: #ff3b3f;
+    padding: 24px 20px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+}
+
+.toast-confirm-content {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    align-items: center;
+    text-align: center;
+}
+
+.toast-confirm-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #ff3b3f;
+    margin-bottom: 4px;
+}
+
+.toast-confirm-msg {
+    font-size: 14px;
+    font-weight: 400;
+    color: #ff3b3f;
+    margin-bottom: 16px;
+}
+
+.toast-confirm-buttons {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+}
+
+.btn-toast-cancel,
+.btn-toast-confirm {
+    border: none;
+    padding: 8px 20px;
+    border-radius: 99px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: background-color 0.2s;
+}
+
+.btn-toast-cancel {
+    background-color: #8c939d;
+    color: white;
+}
+
+.btn-toast-cancel:hover {
+    background-color: #717680;
+}
+
+.btn-toast-confirm {
+    background-color: #ff3b3f;
+    color: white;
+}
+
+.btn-toast-confirm:hover {
+    background-color: #e02f33;
+}
+
+/* ── OVERLAY PARA CONFIRMACIÓN (Pantalla oscura y difuminada) ── */
+#confirm-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(3px);
+    z-index: 140000;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 60px;
+    opacity: 0;
+    animation: fadeInOverlay 0.2s ease forwards;
+}
+
+#confirm-overlay.hiding {
+    animation: fadeOutOverlay 0.2s ease forwards;
+}
+
+/* Tarjeta centrada */
+.toast-confirm-centered {
+    background-color: #fef2f2;
+    border: 2px solid #ff5a5f;
+    border-radius: 16px;
+    color: #ff3b3f;
+    padding: 24px 20px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    min-width: 350px;
+    max-width: 420px;
+    transform: translateY(-30px);
+    animation: dropDownConfirm 0.3s ease forwards;
+}
+
+#confirm-overlay.hiding .toast-confirm-centered {
+    animation: pullUpConfirm 0.2s ease forwards;
+}
+
+/* Animaciones del overlay y la tarjeta */
+@keyframes fadeInOverlay {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes fadeOutOverlay {
+    from {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes dropDownConfirm {
+    from {
+        transform: translateY(-30px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes pullUpConfirm {
+    from {
+        transform: translateY(0);
+        opacity: 1;
+    }
+
+    to {
+        transform: translateY(-30px);
+        opacity: 0;
+    }
+}
+
+/* ==============================
+   CARDS RESUMEN USUARIOS
+============================== */
+
+/* El estilo visual de estas tarjetas (grid, tamaños, colores) se movió
+   al componente compartido .admin-metrics/.metric-card de admin.css.
+   Las clases usuario-stat-* siguen en el HTML solo como referencia
+   semántica; ya no tienen reglas propias aquí. */
+/* =========================================================
+   Trasladado desde el <style> embebido en Usuarios.php
+   (ver AUDITORIA_INTRANET.md)
+   ========================================================= */
+
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        :root {
+            --usuarios-black: #000000;
+            --usuarios-gray: #686868;
+            --usuarios-primary: #C90000;
+            --usuarios-primary-hover: #A80000;
+            --usuarios-secondary: #8E8E93;
+            --usuarios-secondary-hover: #565659;
+            --usuarios-danger: #ED1925;
+            --usuarios-danger-hover: #B92A2D;
+
+            /* Chips de estado */
+            --chip-active: #DCFCE7;
+            --chip-active-text: #15803D;
+            --chip-inactive: #E5E7EB;
+            --chip-inactive-text: #374151;
+            --chip-error: #FEE2E2;
+            --chip-error-text: #DC2626;
+        }
+
+        .text-body {
+            font-size: 14px;
+            font-weight: 400;
+        }
+
+        .text-small {
+            font-size: 12px;
+            font-weight: 400;
+        }
+
+        .required::after {
+            content: " *";
+            color: var(--usuarios-danger);
+            font-weight: 700;
+            margin-left: 2px;
+        }
+
+        .usuarios-filter-control {
+            height: 44px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            background-color: #ffffff;
+            font-size: 13px;
+            color: #374151;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .usuarios-filter-control::placeholder {
+            color: #9ca3af;
+        }
+
+        .usuarios-filter-control:focus {
+            border-color: #C90000;
+            box-shadow: 0 0 0 2px rgba(201, 0, 0, 0.2);
+        }
+
+        .usuarios-filter-select {
+            appearance: auto;
+        }
+
+        .usuarios-pagination {
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-top: 1px solid #f3f4f6;
+            background: #ffffff;
+        }
+
+        .usuarios-pagination__text {
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .usuarios-pagination__actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .usuarios-pagination__btn {
+            min-height: 34px;
+            padding: 7px 14px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: #ffffff;
+            color: #4b5563;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .usuarios-pagination__btn:hover {
+            background: #f9fafb;
+            color: #111827;
+        }
+
+        .usuarios-pagination__btn--active {
+            background: #f9fafb;
+            color: #111827;
+            font-weight: 700;
+        }
+
+        .usuarios-pagination__btn--disabled,
+        .usuarios-pagination__btn:disabled {
+            color: #cbd5e1;
+            background: #ffffff;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        /* icono svg*/
+        /* Select principal con ícono SVG */
+        .select-principal,
+        select.select-principal,
+        .input-principal.select-principal {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+
+            width: 100%;
+            height: 40px;
+            padding-right: 38px !important;
+
+            background-color: #ffffff;
+            background-image: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M6 9L12 15L18 9' stroke='%236B7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 16px 16px;
+
+            cursor: pointer;
+        }
+
+        /* Quita flecha nativa en IE/Edge antiguo */
+        .select-principal::-ms-expand,
+        select.select-principal::-ms-expand {
+            display: none;
+        }
+
+        /* Focus rojo del estándar */
+        .select-principal:focus,
+        select.select-principal:focus,
+        .input-principal.select-principal:focus {
+            border-color: #C90000 !important;
+            box-shadow: 0 0 0 2px rgba(201, 0, 0, 0.2) !important;
+            outline: none;
+        }
+
+        .usuario-rol-select {
+            width: 100%;
+            height: 40px;
+            padding: 0 12px;
+            border: 2px solid #D1D5DB;
+            border-radius: 8px;
+            background: #FFFFFF;
+            color: #374151;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .usuario-rol-select:focus {
+            border-color: #C90000;
+            /* box-shadow: 0 0 0 2px rgba(201, 0, 0, 0.2);*/
+        }
+
+        .suspension-duration-btn {
+            width: 100%;
+            height: 40px;
+            padding: 0 12px;
+            border: 1px solid #D1D5DB;
+            border-radius: 8px;
+            background: #FFFFFF;
+            color: #374151;
+            font-size: 13px;
+            font-weight: 500;
+            text-align: center;
+            cursor: pointer;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .suspension-duration-btn:hover {
+            background: #F9FAFB;
+            border-color: #C90000;
+            color: #C90000;
+        }
+
+        .suspension-duration-btn:focus {
+            border-color: #C90000;
+            box-shadow: 0 0 0 2px rgba(201, 0, 0, 0.2);
+        }
+
+        .suspension-duration-btn.active {
+            border-color: #C90000;
+            background: #FFF5F5;
+            color: #C90000;
+            font-weight: 700;
+        }
+
+/* =========================================================
+   LIMPIEZA DE ESTILOS INLINE (ver AUDITORIA_INTRANET.md)
+   ========================================================= */
+
+.usuarios-table-header-row {
+    height: 52px;
+}
+
+.usuarios-modal-topmost {
+    z-index: 99999;
+}
+
+.usuarios-modal-scroll {
+    max-height: calc(90vh - 120px);
+}

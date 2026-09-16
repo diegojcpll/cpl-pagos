@@ -50,6 +50,8 @@ if (!function_exists('e')) {
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span>Colegiatura</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
+                <span>Requisitos</span>
+                <span class="admin-breadcrumb__separator">&gt;</span>
                 <span class="admin-breadcrumb__current" aria-current="page">Establecer requisitos</span>
             </nav>
 
@@ -92,7 +94,6 @@ if (!function_exists('e')) {
                             <div class="maintenance-page-size">
                                 <label for="registrosPorPaginaColegiados">Mostrar</label>
                                 <select id="registrosPorPaginaColegiados" name="registrosPorPaginaColegiados" data-cs-select>
-                                    <option value="todos">Todos</option>
                                     <option value="5">5</option>
                                     <option value="10">10</option>
                                     <option value="15">15</option>
@@ -133,7 +134,6 @@ if (!function_exists('e')) {
                             <div class="maintenance-page-size">
                                 <label for="registrosPorPaginaColegiadosInferior">Mostrar</label>
                                 <select id="registrosPorPaginaColegiadosInferior" name="registrosPorPaginaColegiadosInferior" data-cs-select>
-                                    <option value="todos">Todos</option>
                                     <option value="5">5</option>
                                     <option value="10">10</option>
                                     <option value="15">15</option>
@@ -208,7 +208,8 @@ if (!function_exists('e')) {
 <script>
     window.basePath = <?= json_encode($basePath, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
 </script>
-<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
-<script src="<?= e($basePath); ?>/assets/js/gestion_colegiado/establecer_requisitos.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/gestion_colegiado/establecer_requisitos.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/colegiatura/colegiado/establecer_requisitos.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/colegiatura/colegiado/establecer_requisitos.js'); ?>"></script>
 </body>
+
 </html>

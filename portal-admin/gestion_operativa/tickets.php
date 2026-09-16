@@ -18,7 +18,7 @@ $canDeleteTickets = hasPermission('gestion_tickets', 'delete');
 $currentSection = 'gestion_operativa';
 $currentSubsection = 'gestion_tickets';
 
-$pageTitle = 'Gestión de Tickets';
+$pageTitle = 'Tickets';
 $adminHead = __DIR__ . '/../partials/admin_head.php';
 $adminTopbar = __DIR__ . '/../partials/admin_topbar.php';
 $adminSidebar = __DIR__ . '/../partials/admin_sidebar.php';
@@ -63,75 +63,80 @@ if ($resCategorias) {
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span>Portal web</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
+                <span>Gestión operativa</span>
+                <span class="admin-breadcrumb__separator">&gt;</span>
                 <span class="admin-breadcrumb__current" aria-current="page">Tickets</span>
             </nav>
 
             <div class="maintenance-header">
                 <div class="maintenance-header__content">
-                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Administración de Tickets</h1>
+                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Tickets</h1>
                     <p>Gestiona las solicitudes de soporte técnico registradas en el sistema.</p>
                 </div>
             </div>
 
-            <!-- Indicadores -->
-            <section class="tickets-stats" aria-label="Indicadores de tickets">
-                <button type="button" class="ticket-stat-card is-active" data-estado="">
-                    <div class="ticket-stat-card__icon ticket-stat-card__icon--total">
+            <!-- Indicadores: estilo visual desde el componente compartido
+                 admin.css (.admin-metrics/.metric-card). ticket-stat-card*
+                 se conserva porque assets/js/tickets.js lo usa como
+                 selector y para leer data-estado al filtrar la tabla. -->
+            <section class="tickets-stats admin-metrics" aria-label="Indicadores de tickets">
+                <button type="button" class="metric-card metric-card--gray metric-card--clickable ticket-stat-card is-active" data-estado="">
+                    <div class="metric-card__icon ticket-stat-card__icon ticket-stat-card__icon--total">
                         <i class="fa-solid fa-ticket" aria-hidden="true"></i>
                     </div>
-                    <div class="ticket-stat-card__content">
-                        <strong id="ticketsStatTotal">0</strong>
-                        <span>Total tickets</span>
+                    <div class="metric-card__data ticket-stat-card__content">
+                        <strong class="metric-card__value" id="ticketsStatTotal">0</strong>
+                        <span class="metric-card__label">Total tickets</span>
                     </div>
                 </button>
 
-                <button type="button" class="ticket-stat-card" data-estado="Pendiente">
-                    <div class="ticket-stat-card__icon ticket-stat-card__icon--pendiente">
+                <button type="button" class="metric-card metric-card--orange metric-card--clickable ticket-stat-card" data-estado="Pendiente">
+                    <div class="metric-card__icon ticket-stat-card__icon ticket-stat-card__icon--pendiente">
                         <i class="fa-solid fa-clock" aria-hidden="true"></i>
                     </div>
-                    <div class="ticket-stat-card__content">
-                        <strong id="ticketsStatPendientes">0</strong>
-                        <span>Pendientes</span>
+                    <div class="metric-card__data ticket-stat-card__content">
+                        <strong class="metric-card__value" id="ticketsStatPendientes">0</strong>
+                        <span class="metric-card__label">Pendientes</span>
                     </div>
                 </button>
 
-                <button type="button" class="ticket-stat-card" data-estado="Aceptado">
-                    <div class="ticket-stat-card__icon ticket-stat-card__icon--aceptado">
+                <button type="button" class="metric-card metric-card--green metric-card--clickable ticket-stat-card" data-estado="Aceptado">
+                    <div class="metric-card__icon ticket-stat-card__icon ticket-stat-card__icon--aceptado">
                         <i class="fa-solid fa-check" aria-hidden="true"></i>
                     </div>
-                    <div class="ticket-stat-card__content">
-                        <strong id="ticketsStatAceptados">0</strong>
-                        <span>Aceptados</span>
+                    <div class="metric-card__data ticket-stat-card__content">
+                        <strong class="metric-card__value" id="ticketsStatAceptados">0</strong>
+                        <span class="metric-card__label">Aceptados</span>
                     </div>
                 </button>
 
-                <button type="button" class="ticket-stat-card" data-estado="Observado">
-                    <div class="ticket-stat-card__icon ticket-stat-card__icon--observado">
+                <button type="button" class="metric-card metric-card--blue metric-card--clickable ticket-stat-card" data-estado="Observado">
+                    <div class="metric-card__icon ticket-stat-card__icon ticket-stat-card__icon--observado">
                         <i class="fa-solid fa-comment-dots" aria-hidden="true"></i>
                     </div>
-                    <div class="ticket-stat-card__content">
-                        <strong id="ticketsStatObservados">0</strong>
-                        <span>Observados</span>
+                    <div class="metric-card__data ticket-stat-card__content">
+                        <strong class="metric-card__value" id="ticketsStatObservados">0</strong>
+                        <span class="metric-card__label">Observados</span>
                     </div>
                 </button>
 
-                <button type="button" class="ticket-stat-card" data-estado="Derivado">
-                    <div class="ticket-stat-card__icon ticket-stat-card__icon--derivado">
+                <button type="button" class="metric-card metric-card--purple metric-card--clickable ticket-stat-card" data-estado="Derivado">
+                    <div class="metric-card__icon ticket-stat-card__icon ticket-stat-card__icon--derivado">
                         <i class="fa-solid fa-share" aria-hidden="true"></i>
                     </div>
-                    <div class="ticket-stat-card__content">
-                        <strong id="ticketsStatDerivados">0</strong>
-                        <span>Derivados</span>
+                    <div class="metric-card__data ticket-stat-card__content">
+                        <strong class="metric-card__value" id="ticketsStatDerivados">0</strong>
+                        <span class="metric-card__label">Derivados</span>
                     </div>
                 </button>
 
-                <button type="button" class="ticket-stat-card" data-estado="Rechazado">
-                    <div class="ticket-stat-card__icon ticket-stat-card__icon--rechazado">
+                <button type="button" class="metric-card metric-card--red metric-card--clickable ticket-stat-card" data-estado="Rechazado">
+                    <div class="metric-card__icon ticket-stat-card__icon ticket-stat-card__icon--rechazado">
                         <i class="fa-solid fa-ban" aria-hidden="true"></i>
                     </div>
-                    <div class="ticket-stat-card__content">
-                        <strong id="ticketsStatRechazados">0</strong>
-                        <span>Rechazados</span>
+                    <div class="metric-card__data ticket-stat-card__content">
+                        <strong class="metric-card__value" id="ticketsStatRechazados">0</strong>
+                        <span class="metric-card__label">Rechazados</span>
                     </div>
                 </button>
             </section>
@@ -191,7 +196,6 @@ if ($resCategorias) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaTickets">Mostrar</label>
                             <select id="registrosPorPaginaTickets" name="registrosPorPaginaTickets" data-cs-select>
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -237,7 +241,6 @@ if ($resCategorias) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaTicketsInferior">Mostrar</label>
                             <select id="registrosPorPaginaTicketsInferior" name="registrosPorPaginaTicketsInferior" data-cs-select>
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -276,15 +279,42 @@ if ($resCategorias) {
         <div class="maintenance-modal__body">
 
             <div class="maintenance-detail-grid">
-                <div class="maintenance-detail-field"><p>ID</p><p id="verTicketId">-</p></div>
-                <div class="maintenance-detail-field"><p>Código</p><p id="verTicketCodigo">-</p></div>
-                <div class="maintenance-detail-field"><p>Solicitante</p><p id="verTicketSolicitante">-</p></div>
-                <div class="maintenance-detail-field"><p>Categoría</p><p id="verTicketCategoria">-</p></div>
-                <div class="maintenance-detail-field"><p>Asunto</p><p id="verTicketAsunto">-</p></div>
-                <div class="maintenance-detail-field"><p>Estado</p><p id="verTicketEstado">-</p></div>
-                <div class="maintenance-detail-field"><p>Fecha</p><p id="verTicketFecha">-</p></div>
-                <div class="maintenance-detail-field"><p>Área destino</p><p id="verTicketAreaDestino">-</p></div>
-                <div class="maintenance-detail-field"><p>Observación</p><p id="verTicketObservacion">-</p></div>
+                <div class="maintenance-detail-field">
+                    <p>ID</p>
+                    <p id="verTicketId">-</p>
+                </div>
+                <div class="maintenance-detail-field">
+                    <p>Código</p>
+                    <p id="verTicketCodigo">-</p>
+                </div>
+                <div class="maintenance-detail-field">
+                    <p>Solicitante</p>
+                    <p id="verTicketSolicitante">-</p>
+                </div>
+                <div class="maintenance-detail-field">
+                    <p>Categoría</p>
+                    <p id="verTicketCategoria">-</p>
+                </div>
+                <div class="maintenance-detail-field">
+                    <p>Asunto</p>
+                    <p id="verTicketAsunto">-</p>
+                </div>
+                <div class="maintenance-detail-field">
+                    <p>Estado</p>
+                    <p id="verTicketEstado">-</p>
+                </div>
+                <div class="maintenance-detail-field">
+                    <p>Fecha</p>
+                    <p id="verTicketFecha">-</p>
+                </div>
+                <div class="maintenance-detail-field">
+                    <p>Área destino</p>
+                    <p id="verTicketAreaDestino">-</p>
+                </div>
+                <div class="maintenance-detail-field">
+                    <p>Observación</p>
+                    <p id="verTicketObservacion">-</p>
+                </div>
             </div>
 
             <div>
@@ -388,8 +418,9 @@ if ($resCategorias) {
         delete: <?= json_encode($canDeleteTickets); ?>
     };
 </script>
-<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
-<script src="<?= e($basePath); ?>/assets/js/tickets.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/tickets.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/administracion/gestion_operativa/tickets.js?v=<?= assetVersion(dirname(__DIR__, 2) . '/assets/js/administracion/gestion_operativa/tickets.js'); ?>"></script>
 
 </body>
+
 </html>

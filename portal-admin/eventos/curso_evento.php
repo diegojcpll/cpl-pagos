@@ -31,7 +31,7 @@ requirePermission('curso_evento', 'view');
 | índice). Se dejan completamente fuera de este formulario.
 */
 
-$pageTitle = 'Curso / Evento';
+$pageTitle = 'Gestionar eventos';
 
 /** @var string $moduleIcon Definida en admin_head.php a partir de $moduleIconMap */
 
@@ -82,7 +82,9 @@ if (!function_exists('e')) {
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span>Eventos</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
-                <span class="admin-breadcrumb__current" aria-current="page">Curso / Evento</span>
+                <span>Eventos</span>
+                <span class="admin-breadcrumb__separator">&gt;</span>
+                <span class="admin-breadcrumb__current" aria-current="page">Gestionar eventos</span>
             </nav>
 
             <!-- VISTA 1: LISTADO DE CURSOS Y EVENTOS -->
@@ -91,7 +93,7 @@ if (!function_exists('e')) {
             <!-- Encabezado del mantenimiento -->
             <div class="maintenance-header">
                 <div class="maintenance-header__content">
-                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Curso / Evento</h1>
+                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Gestionar eventos</h1>
                     <p>Gestiona los cursos y eventos del colegio, sus fechas, costos y estado.</p>
                 </div>
 
@@ -147,7 +149,6 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaCursosEventos">Mostrar</label>
                             <select id="registrosPorPaginaCursosEventos" name="registrosPorPaginaCursosEventos" data-cs-select>
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -189,7 +190,6 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaCursosEventosInferior">Mostrar</label>
                             <select id="registrosPorPaginaCursosEventosInferior" name="registrosPorPaginaCursosEventosInferior" data-cs-select>
-                                <option value="todos">Todos</option>
                                 <option value="5">5</option>
                                 <option value="10">10</option>
                                 <option value="15">15</option>
@@ -417,8 +417,8 @@ if (!function_exists('e')) {
     };
 </script>
 
-<script src="<?= e($basePath); ?>/assets/js/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/admin-menu.js'); ?>"></script>
-<script src="<?= e($basePath); ?>/assets/js/curso_evento.js?v=<?= assetVersion($projectRoot . '/assets/js/curso_evento.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+<script src="<?= e($basePath); ?>/assets/js/eventos/curso_evento.js?v=<?= assetVersion($projectRoot . '/assets/js/eventos/curso_evento.js'); ?>"></script>
 
 </body>
 
