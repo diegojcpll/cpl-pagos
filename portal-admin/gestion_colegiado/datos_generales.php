@@ -63,6 +63,9 @@ if (!function_exists('e')) {
                 <span class="admin-breadcrumb__current" aria-current="page">Datos del colegiado</span>
             </nav>
 
+            <!-- VISTA 1: LISTADO DE COLEGIADOS -->
+            <div id="vistaListaColegiados">
+
             <div class="maintenance-header">
                 <div class="maintenance-header__content">
                     <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Datos del colegiado</h1>
@@ -163,22 +166,32 @@ if (!function_exists('e')) {
                 </footer>
             </section>
 
-            <!-- Modal Nuevo / Editar colegiado -->
-            <div class="maintenance-modal" id="modalColegiado" role="dialog" aria-modal="true" aria-labelledby="tituloModalColegiado" hidden>
-                <div class="maintenance-modal__backdrop" data-close-modal="colegiado"></div>
+            </div>
+            <!-- FIN VISTA 1 -->
 
-                <div class="maintenance-modal__dialog maintenance-modal__dialog--wide">
-                    <header class="maintenance-modal__header">
-                        <div>
-                            <h2 id="tituloModalColegiado">Nuevo colegiado</h2>
-                            <p id="descripcionModalColegiado">Completa los datos del colegiado.</p>
-                        </div>
+            <!-- VISTA 2: FORMULARIO DE COLEGIADO A PANTALLA COMPLETA (antes
+                 modal ancho; con 13 campos seguía necesitando scroll interno
+                 incluso probando grid de 3 columnas y apretando espaciados,
+                 así que pasa a su propia pantalla, mismo mecanismo de vistas
+                 usado en Información laboral/Convocatoria/Curso-Evento/
+                 Sanciones). -->
+            <div id="vistaFormularioColegiado" hidden>
 
-                        <button type="button" class="maintenance-modal__close" id="btnCerrarModalColegiado" aria-label="Cerrar formulario" title="Cerrar">
-                            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                <div class="maintenance-header">
+                    <div class="maintenance-header__content">
+                        <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> <span id="tituloVistaFormularioColegiado">Nuevo colegiado</span></h1>
+                        <p id="descripcionModalColegiado">Completa los datos del colegiado.</p>
+                    </div>
+
+                    <div class="maintenance-header__actions">
+                        <button type="button" class="maintenance-secondary-button" id="btnVolverListaColegiado">
+                            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                            <span>Volver al listado</span>
                         </button>
-                    </header>
+                    </div>
+                </div>
 
+                <section class="maintenance-list-card">
                     <form id="formColegiado" class="maintenance-form" novalidate>
                         <input type="hidden" id="modoFormularioColegiado" name="modo" value="crear">
                         <input type="hidden" id="colegiadoId" name="col_id" value="">
@@ -297,8 +310,9 @@ if (!function_exists('e')) {
                             </button>
                         </footer>
                     </form>
-                </div>
+                </section>
             </div>
+            <!-- FIN VISTA 2 -->
 
             <!-- Modal Eliminar colegiado -->
             <div class="maintenance-modal" id="modalEliminarColegiado" role="dialog" aria-modal="true" aria-labelledby="tituloModalEliminarColegiado" aria-describedby="descripcionModalEliminarColegiado" hidden>

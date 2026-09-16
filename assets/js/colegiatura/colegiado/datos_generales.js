@@ -32,9 +32,11 @@ const statHabilitados = document.getElementById('statHabilitados');
 const statNoHabilitados = document.getElementById('statNoHabilitados');
 
 const btnNuevoColegiado = document.getElementById('btnNuevoColegiado');
-const modalColegiado = document.getElementById('modalColegiado');
+const vistaListaColegiados = document.getElementById('vistaListaColegiados');
+const vistaFormularioColegiado = document.getElementById('vistaFormularioColegiado');
+const btnVolverListaColegiado = document.getElementById('btnVolverListaColegiado');
 const formColegiado = document.getElementById('formColegiado');
-const tituloModalColegiado = document.getElementById('tituloModalColegiado');
+const tituloVistaFormularioColegiado = document.getElementById('tituloVistaFormularioColegiado');
 const descripcionModalColegiado = document.getElementById('descripcionModalColegiado');
 const modoFormularioColegiado = document.getElementById('modoFormularioColegiado');
 const colegiadoId = document.getElementById('colegiadoId');
@@ -62,7 +64,6 @@ const mensajeEliminarColegiado = document.getElementById('mensajeEliminarColegia
 const btnConfirmarEliminarColegiado = document.getElementById('btnConfirmarEliminarColegiado');
 const textoBtnConfirmarEliminarColegiado = document.getElementById('textoBtnConfirmarEliminarColegiado');
 
-let focoAntesModal = null;
 let focoAntesModalEliminar = null;
 
 inicializarColegiados();
@@ -92,12 +93,9 @@ function configurarEventos() {
     registrosPorPaginaColegiadosSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaColegiados);
     registrosPorPaginaColegiadosInferiorSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaColegiados);
 
-    btnNuevoColegiado?.addEventListener('click', abrirModalNuevoColegiado);
-    document.getElementById('btnCerrarModalColegiado')?.addEventListener('click', cerrarModalColegiado);
-    document.getElementById('btnCancelarColegiado')?.addEventListener('click', cerrarModalColegiado);
-    modalColegiado?.addEventListener('click', (evento) => {
-        if (evento.target.closest('[data-close-modal="colegiado"]')) cerrarModalColegiado();
-    });
+    btnNuevoColegiado?.addEventListener('click', abrirVistaNuevaColegiado);
+    btnVolverListaColegiado?.addEventListener('click', cerrarVistaFormularioColegiado);
+    document.getElementById('btnCancelarColegiado')?.addEventListener('click', cerrarVistaFormularioColegiado);
     formColegiado?.addEventListener('submit', guardarColegiado);
 
     document.getElementById('btnCerrarModalEliminarColegiado')?.addEventListener('click', cerrarModalEliminarColegiado);
@@ -113,7 +111,7 @@ function configurarEventos() {
 
         const id = Number(accion.dataset.colId);
         if (accion.dataset.actionColegiado === 'editar') {
-            abrirModalEditarColegiado(id);
+            abrirVistaEditarColegiado(id);
         } else if (accion.dataset.actionColegiado === 'eliminar') {
             abrirModalEliminarColegiado(id);
         }
@@ -121,8 +119,7 @@ function configurarEventos() {
 
     document.addEventListener('keydown', (evento) => {
         if (evento.key !== 'Escape') return;
-        if (modalEliminarColegiado && !modalEliminarColegiado.hidden) { cerrarModalEliminarColegiado(); return; }
-        if (modalColegiado && !modalColegiado.hidden) cerrarModalColegiado();
+        if (modalEliminarColegiado && !modalEliminarColegiado.hidden) cerrarModalEliminarColegiado();
     });
 }
 
@@ -380,12 +377,11 @@ function poblarSelectPersonas(personaActualId, personaActualLabel) {
 
 /*
 |--------------------------------------------------------------------------
-| Modal Nuevo / Editar colegiado
+| Vista de formulario (crear/editar) a pantalla completa
 |--------------------------------------------------------------------------
 */
 
-async function abrirModalNuevoColegiado() {
-    focoAntesModal = document.activeElement;
+async function abrirVistaNuevaColegiado() {
     await asegurarCatalogosCargados();
 
     formColegiado.reset();
@@ -396,20 +392,27 @@ async function abrirModalNuevoColegiado() {
     colegiadoNroHijos.value = '0';
     poblarSelectPersonas(null, null);
 
-    tituloModalColegiado.textContent = 'Nuevo colegiado';
+    if (tituloVistaFormularioColegiado) tituloVistaFormularioColegiado.textContent = 'Nuevo colegiado';
     descripcionModalColegiado.textContent = 'Completa los datos del colegiado.';
     textoBtnGuardarColegiado.textContent = 'Guardar colegiado';
 
-    modalColegiado.hidden = false;
-    document.body.classList.add('maintenance-modal-open');
-    window.setTimeout(() => colegiadoPersona?.focus(), 0);
+    mostrarVistaFormularioColegiado(colegiadoPersona);
 }
 
-async function abrirModalEditarColegiado(id) {
+function mostrarVistaFormularioColegiado(elementoFoco) {
+    if (!vistaListaColegiados || !vistaFormularioColegiado) return;
+
+    vistaListaColegiados.hidden = true;
+    vistaFormularioColegiado.hidden = false;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    window.setTimeout(() => (elementoFoco ?? colegiadoPersona)?.focus(), 0);
+}
+
+async function abrirVistaEditarColegiado(id) {
     const registro = registrosColegiados.find((r) => Number(r.col_id) === id);
     if (!registro) return;
 
-    focoAntesModal = document.activeElement;
     await asegurarCatalogosCargados();
 
     formColegiado.reset();
@@ -434,20 +437,21 @@ async function abrirModalEditarColegiado(id) {
     colegiadoSeguro.value = registro.col_seguro ?? '';
     colegiadoTipoCobertura.value = registro.col_tipo_cobertura ?? '';
 
-    tituloModalColegiado.textContent = 'Editar colegiado';
+    if (tituloVistaFormularioColegiado) tituloVistaFormularioColegiado.textContent = 'Editar colegiado';
     descripcionModalColegiado.textContent = 'Actualiza la información del colegiado seleccionado.';
     textoBtnGuardarColegiado.textContent = 'Guardar cambios';
 
-    modalColegiado.hidden = false;
-    document.body.classList.add('maintenance-modal-open');
-    window.setTimeout(() => colegiadoNroRegistro?.focus(), 0);
+    mostrarVistaFormularioColegiado(colegiadoNroRegistro);
 }
 
-function cerrarModalColegiado() {
-    if (!modalColegiado) return;
-    modalColegiado.hidden = true;
-    document.body.classList.remove('maintenance-modal-open');
-    if (focoAntesModal instanceof HTMLElement) focoAntesModal.focus();
+function cerrarVistaFormularioColegiado() {
+    if (!vistaListaColegiados || !vistaFormularioColegiado) return;
+
+    vistaFormularioColegiado.hidden = true;
+    vistaListaColegiados.hidden = false;
+
+    limpiarErroresColegiado();
+    btnNuevoColegiado?.focus();
 }
 
 async function guardarColegiado(evento) {
@@ -524,7 +528,7 @@ async function guardarColegiado(evento) {
             throw new Error(resultado.msg || 'No se pudo guardar el colegiado.');
         }
 
-        cerrarModalColegiado();
+        cerrarVistaFormularioColegiado();
         catalogosCargados = false; // la persona recién asignada debe salir del catálogo de disponibles
         await Promise.all([cargarColegiados(), asegurarCatalogosCargados()]);
     } catch (error) {
