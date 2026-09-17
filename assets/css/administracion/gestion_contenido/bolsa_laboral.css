@@ -2116,7 +2116,7 @@
     border-radius: 20px;
     background: #ffffff;
     box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
-    overflow: visible;
+    overflow-y: auto;
 }
 
 .oferta-detalle-modal {
@@ -2432,4 +2432,44 @@
     background: transparent;
     color: #C90000;
     transform: scale(1.04);
+}
+
+/* =========================================================
+   FORMULARIO DE OFERTA - VISTA A PANTALLA COMPLETA
+   El formulario tiene demasiado contenido (imagen, 3 filas de
+   campos, 2 switches, descripción, PDF) para caber sin scroll
+   interno en alturas de pantalla reales (~700-800px de alto
+   útil de navegador); en vez de dejarlo con scroll dentro de un
+   modal, es una vista aparte (#vistaFormularioOferta, alternada
+   con #vistaListaOfertas vía el atributo hidden) -- mismo
+   mecanismo de vistas usado en Datos del colegiado/Información
+   laboral/Convocatoria/Curso-Evento/Sanciones/Comisiones.
+   ========================================================= */
+
+.modal-back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.modal-back-button:hover {
+    background: #f8fafc;
+    color: #C90000;
+    border-color: #C90000;
+}
+
+@media (max-width: 720px) {
+    .modal-back-button span {
+        display: none;
+    }
 }

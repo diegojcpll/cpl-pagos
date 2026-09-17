@@ -377,6 +377,9 @@ $adminSidebar = __DIR__ . '/partials/admin_sidebar.php';
 
                 </nav>
 
+                <!-- VISTA 1: LISTADO DE AGENDA -->
+                <div id="vistaListaAgenda">
+
                 <!-- Encabezado del mantenimiento: mismas clases que
                      Categorías (mantenimientos.css) para que el título y
                      el breadcrumb se vean idénticos en todo el panel. -->
@@ -606,6 +609,473 @@ $adminSidebar = __DIR__ . '/partials/admin_sidebar.php';
                     </div>
                 </section>
 
+                </div>
+                <!-- FIN VISTA 1 -->
+
+                <?php if ($canCreateAgenda): ?>
+                    <!-- VISTA 2: FORMULARIO NUEVO CURSO/EVENTO A PANTALLA
+                         COMPLETA (antes modal; el formulario tiene imagen,
+                         adjuntos, fechas, costos y ambiente con mapa, no cabía
+                         sin scroll interno ni apretando espacios, así que pasa
+                         a su propia pantalla, mismo mecanismo de vistas usado
+                         en Datos del colegiado/Información laboral/
+                         Convocatoria/Curso-Evento/Sanciones/Comisiones/Bolsa
+                         laboral). -->
+                    <div id="modalNuevo" hidden>
+                        <div class="modal modal--lg modal--compact">
+                            <div class="modal__header">
+                                <div class="modal__header-copy">
+                                    <h2>Crear Curso o Evento</h2>
+                                    <p>Completa la información del curso o evento.</p>
+                                </div>
+
+                                <div class="modal__header-actions">
+                                    <button type="button" class="modal__back-button" data-close-modal="modalNuevo">
+                                        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                                        <span>Volver al listado</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="modal__body">
+                                <div class="modal-section">
+                                    <div class="modal-section__title">
+                                        <h3>Información principal</h3>
+                                        <p>Los campos marcados con asterisco son obligatorios.</p>
+                                    </div>
+                                    <div class="agenda-create-form">
+
+                                        <!-- BLOQUE SUPERIOR -->
+                                        <div class="agenda-top-layout">
+                                            <!-- COLUMNA DERECHA -->
+                                            <div class="agenda-top-layout__content">
+
+                                                <div class="agenda-row agenda-row--3">
+                                                    <div class="form-field">
+                                                        <label for="nuevoCategoriaAgenda">Tipo <span
+                                                                class="field-required">*</span></label>
+                                                        <select id="nuevoCategoriaAgenda" data-cs-select>
+                                                            <option value="E">Evento</option>
+                                                            <option value="C">Curso</option>
+                                                        </select>
+                                                        <div class="field-error" id="nuevoCategoriaAgendaError"></div>
+
+                                                    </div>
+
+                                                    <div class="form-field">
+                                                        <label for="nuevoTipo">Categoría <span class="field-required">*</span></label>
+                                                        <select id="nuevoTipo" data-cs-select>
+                                                            <option value="">Seleccionar categoría</option>
+                                                        </select>
+                                                        <div class="field-error" id="nuevoTipoError"></div>
+                                                    </div>
+                                                    <div class="form-field">
+                                                        <label for="nuevoTitulo">Nombre <span class="field-required">*</span></label>
+                                                        <input type="text" id="nuevoTitulo" maxlength="150"
+                                                            placeholder="Nombre de la actividad">
+                                                        <div class="field-error" id="nuevoTituloError"></div>
+                                                    </div>
+                                                </div>
+
+                                                <div class="form-field">
+                                                    <label for="nuevoDescripcion">Descripción</label>
+                                                    <textarea id="nuevoDescripcion" maxlength="255"
+                                                        placeholder="Descripción de la actividad"></textarea>
+                                                    <div class="field-error" id="nuevoDescripcionError"></div>
+
+                                                </div>
+
+                                            </div>
+                                        </div>
+                                        <div class="agenda-attachments-section">
+                                            <div class="agenda-attachments-header">
+                                                <div>
+                                                    <h3>Archivos adjuntos</h3>
+                                                    <p>Agrega imágenes, videos, PDF o documentos relacionados.</p>
+                                                </div>
+
+                                                <button type="button" class="agenda-attachments-add" id="btnAbrirModalAdjuntosAgenda">
+                                                    <i class="fa-solid fa-plus"></i>
+                                                    Agregar archivos
+                                                </button>
+                                            </div>
+
+                                            <div class="agenda-attachments-grid" id="agendaAdjuntosPreview">
+                                                <div class="agenda-attachments-empty" id="agendaAdjuntosEmpty">
+                                                    <i class="fa-regular fa-folder-open"></i>
+                                                    <span>Aún no hay archivos adjuntos.</span>
+                                                </div>
+                                            </div>
+                                            <input type="file" id="nuevoArchivosAdjuntos" name="archivos_adjuntos[]"
+                                                accept="image/png,image/jpeg,image/webp,video/mp4,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx"
+                                                multiple hidden>
+                                        </div>
+
+                                        <!-- FECHAS -->
+                                        <div class="agenda-row agenda-row--4">
+                                            <div class="form-field">
+                                                <label for="nuevoFechaInicio">Fecha de inicio <span
+                                                        class="field-required">*</span></label>
+                                                <input type="date" id="nuevoFechaInicio">
+                                                <div class="field-error" id="nuevoFechaInicioError"></div>
+
+                                            </div>
+
+                                            <div class="form-field">
+                                                <label for="nuevoHoraInicio">Hora de inicio <span
+                                                        class="field-required">*</span></label>
+                                                <input type="time" id="nuevoHoraInicio">
+                                                <div class="field-error" id="nuevoHoraInicioError"></div>
+
+                                            </div>
+
+                                            <div class="form-field">
+                                                <label for="nuevoFechaFin">Fecha de fin <span class="field-required">*</span></label>
+                                                <input type="date" id="nuevoFechaFin">
+                                                <div class="field-error" id="nuevoFechaFinError"></div>
+                                            </div>
+
+                                            <div class="form-field">
+                                                <label for="nuevoHoraFin">Hora de fin <span class="field-required">*</span></label>
+                                                <input type="time" id="nuevoHoraFin">
+                                                <div class="field-error" id="nuevoHoraFinError"></div>
+                                            </div>
+                                        </div>
+
+
+
+                                        <!-- COSTOS -->
+                                        <div class="agenda-row agenda-row--4">
+                                            <div class="form-field">
+                                                <label for="nuevoCostoColegiado">Costo colegiado</label>
+                                                <input type="number" id="nuevoCostoColegiado" min="0" step="0.01" placeholder="0.00">
+                                                <div class="field-error" id="nuevoCostoColegiadoError"></div>
+
+                                            </div>
+
+                                            <div class="form-field">
+                                                <label for="nuevoCostoExterno">Costo externo</label>
+                                                <input type="number" id="nuevoCostoExterno" min="0" step="0.01" placeholder="0.00">
+                                                <div class="field-error" id="nuevoCostoExternoError"></div>
+
+                                            </div>
+                                            <div class="form-field">
+                                                <label for="nuevoHoras">Horas</label>
+                                                <input type="number" id="nuevoHoras" min="0" step="1">
+                                                <div class="field-error" id="nuevoHorasError"></div>
+
+                                            </div>
+
+                                            <div class="form-field">
+                                                <label for="nuevoCreditos">Créditos</label>
+                                                <input type="number" id="nuevoCreditos" min="0" step="1">
+                                                <div class="field-error" id="nuevoCreditosError"></div>
+
+                                            </div>
+                                        </div>
+
+                                        <div class="agenda-row agenda-row--2">
+
+                                            <div class="form-field">
+                                                <label for="nuevoEnlace">Enlace</label>
+                                                <input type="url" id="nuevoEnlace" maxlength="255" placeholder="https://ejemplo.com">
+                                                <div class="field-error" id="nuevoEnlaceError"></div>
+
+                                            </div>
+
+                                            <div class="form-field">
+                                                <label for="nuevoEstado">Estado</label>
+                                                <select id="nuevoEstado" data-cs-select>
+                                                    <option value="1">Activo</option>
+                                                    <option value="0">Inactivo</option>
+                                                </select>
+                                                <div class="field-error" id="nuevoEstadoError"></div>
+
+                                            </div>
+                                        </div>
+
+
+
+                                        <!-- AMBIENTE -->
+                                        <div class="agenda-ambiente-card">
+                                            <div class="agenda-ambiente-card__title">
+                                                <i class="fa-solid fa-location-dot"></i>
+                                                <span>Seleccionar Ambiente</span>
+                                            </div>
+
+                                            <select id="nuevoAmbiente" data-cs-select>
+                                                <option value="">Selecciona un ambiente</option>
+                                                <?php foreach ($ambientesAgenda as $ambiente): ?>
+                                                    <option value="<?php echo (int) $ambiente['id']; ?>">
+                                                        <?php echo e($ambiente['nombre']); ?>
+                                                        <?php if ((int) $ambiente['capacidad'] > 0): ?>
+                                                            - <?php echo (int) $ambiente['capacidad']; ?> personas
+                                                        <?php endif; ?>
+                                                        <?php if ((float) $ambiente['precio_base'] > 0): ?>
+                                                            - S/<?php echo number_format((float) $ambiente['precio_base'], 2); ?>
+                                                        <?php endif; ?>
+                                                    </option>
+                                                <?php endforeach; ?>
+                                            </select>
+
+                                            <div id="agendaAmbientePreview"
+                                                class="agenda-ambiente-preview agenda-ambiente-preview--empty">
+                                                <div class="agenda-ambiente-preview__empty">
+                                                    <i class="fa-regular fa-building"></i>
+                                                    <span>Selecciona un ambiente para ver su detalle.</span>
+                                                </div>
+                                            </div>
+
+                                            <button type="button" class="agenda-map-btn" id="btnVerMapaAmbiente">
+                                                <i class="fa-solid fa-location-dot"></i>
+                                                Ver ambientes en mapa
+                                            </button>
+
+                                            <div class="field-error" id="nuevoAmbienteError"></div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="modal__footer">
+                                <button type="button" class="btn btn-secondary" data-close-modal="modalNuevo">
+                                    Cancelar
+                                </button>
+
+                                <button type="button" class="btn btn-primary" id="btnGuardarNuevo">
+                                    <i class="fa-solid fa-floppy-disk"></i>
+                                    <span>Guardar</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                <?php endif; ?>
+
+                <?php if ($canEditAgenda): ?>
+                    <!-- VISTA 2: FORMULARIO EDITAR CURSO/EVENTO A PANTALLA
+                         COMPLETA (mismo motivo/mecanismo que el de arriba). -->
+                    <div id="modalEditar" hidden>
+                        <div class="modal modal--lg modal--compact">
+                            <div class="modal__header">
+                                <div class="modal__header-copy">
+                                    <h2>Editar Curso o Evento</h2>
+                                    <p>Actualiza la información del curso o evento.</p>
+                                </div>
+
+                                <div class="modal__header-actions">
+                                    <button type="button" class="modal__back-button" data-close-modal="modalEditar">
+                                        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                                        <span>Volver al listado</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="modal__body">
+                                <input type="hidden" id="editId">
+                                <input type="hidden" id="editArchivoActual">
+
+                                <div class="modal-section">
+                                    <div class="modal-section__title">
+                                        <h3>Información principal</h3>
+                                        <p>Los campos marcados con asterisco son obligatorios.</p>
+                                    </div>
+
+                                    <div class="agenda-create-form">
+
+                                        <!-- BLOQUE SUPERIOR -->
+                                        <div class="agenda-top-layout">
+                                            <div class="agenda-top-layout__content">
+
+                                                <div class="agenda-row agenda-row--3">
+                                                    <div class="form-field">
+                                                        <label for="editTipo">Categoría <span class="field-required">*</span></label>
+                                                        <select id="editTipo" data-cs-select>
+                                                            <option value="">Seleccionar categoría</option>
+                                                            <?php foreach ($tiposAgenda as $tipo): ?>
+                                                                <option value="<?php echo (int) $tipo['id']; ?>">
+                                                                    <?php echo e($tipo['nombre']); ?>
+                                                                </option>
+                                                            <?php endforeach; ?>
+                                                        </select>
+                                                        <div class="field-error" id="editTipoError"></div>
+                                                    </div>
+
+                                                    <div class="form-field">
+                                                        <label for="editTitulo">Nombre <span class="field-required">*</span></label>
+                                                        <input type="text" id="editTitulo" maxlength="150"
+                                                            placeholder="Nombre de la actividad">
+                                                        <div class="field-error" id="editTituloError"></div>
+                                                    </div>
+
+
+                                                </div>
+
+                                                <div class="form-field">
+                                                    <label for="editDescripcion">Descripción</label>
+                                                    <textarea id="editDescripcion" maxlength="255"
+                                                        placeholder="Descripción de la actividad"></textarea>
+                                                    <div class="field-error" id="editDescripcionError"></div>
+                                                </div>
+
+                                            </div>
+                                        </div>
+
+                                        <!-- ARCHIVOS ADJUNTOS -->
+                                        <div class="agenda-attachments-section">
+                                            <div class="agenda-attachments-header">
+                                                <div>
+                                                    <h3>Archivos adjuntos</h3>
+                                                    <p>Agrega imágenes, videos, PDF o documentos relacionados.</p>
+                                                </div>
+
+                                                <button type="button" class="agenda-attachments-add"
+                                                    id="btnAbrirModalAdjuntosEditarAgenda">
+                                                    <i class="fa-solid fa-plus"></i>
+                                                    Agregar archivos
+                                                </button>
+                                            </div>
+
+                                            <div class="agenda-attachments-grid" id="editAgendaAdjuntosPreview">
+                                                <div class="agenda-attachments-empty">
+                                                    <i class="fa-regular fa-folder-open"></i>
+                                                    <span>Aún no hay archivos adjuntos.</span>
+                                                </div>
+                                            </div>
+
+                                            <input type="file" id="editArchivosAdjuntos" name="archivos_adjuntos[]"
+                                                accept="image/png,image/jpeg,image/webp,video/mp4,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx"
+                                                multiple hidden>
+                                        </div>
+
+                                        <!-- FECHAS -->
+                                        <div class="agenda-row agenda-row--4">
+                                            <div class="form-field">
+                                                <label for="editFecha">Fecha de inicio <span class="field-required">*</span></label>
+                                                <input type="date" id="editFecha">
+                                                <div class="field-error" id="editFechaInicioError"></div>
+                                            </div>
+
+                                            <div class="form-field">
+                                                <label for="editHoraInicio">Hora de inicio <span class="field-required">*</span></label>
+                                                <input type="time" id="editHoraInicio">
+                                                <div class="field-error" id="editHoraInicioError"></div>
+                                            </div>
+
+                                            <div class="form-field">
+                                                <label for="editFechaFin">Fecha de fin <span class="field-required">*</span></label>
+                                                <input type="date" id="editFechaFin">
+                                                <div class="field-error" id="editFechaFinError"></div>
+                                            </div>
+
+                                            <div class="form-field">
+                                                <label for="editHoraFin">Hora de fin <span class="field-required">*</span></label>
+                                                <input type="time" id="editHoraFin">
+                                                <div class="field-error" id="editHoraFinError"></div>
+                                            </div>
+                                        </div>
+
+                                        <!-- COSTOS -->
+                                        <div class="agenda-row agenda-row--4">
+                                            <div class="form-field">
+                                                <label for="editCostoColegiado">Costo colegiado</label>
+                                                <input type="number" id="editCostoColegiado" min="0" step="0.01" placeholder="0.00">
+                                                <div class="field-error" id="editCostoColegiadoError"></div>
+                                            </div>
+
+                                            <div class="form-field">
+                                                <label for="editCostoExterno">Costo externo</label>
+                                                <input type="number" id="editCostoExterno" min="0" step="0.01" placeholder="0.00">
+                                                <div class="field-error" id="editCostoExternoError"></div>
+                                            </div>
+
+                                            <div class="form-field">
+                                                <label for="editHoras">Horas</label>
+                                                <input type="number" id="editHoras" min="0" step="1">
+                                                <div class="field-error" id="editHorasError"></div>
+                                            </div>
+
+                                            <div class="form-field">
+                                                <label for="editCreditos">Créditos</label>
+                                                <input type="number" id="editCreditos" min="0" step="1">
+                                                <div class="field-error" id="editCreditosError"></div>
+                                            </div>
+                                        </div>
+
+                                        <div class="agenda-row agenda-row--2">
+                                            <div class="form-field">
+                                                <label for="editEnlace">Enlace</label>
+                                                <input type="url" id="editEnlace" maxlength="255" placeholder="https://ejemplo.com">
+                                                <div class="field-error" id="editEnlaceError"></div>
+                                            </div>
+                                            <div class="form-field">
+                                                <label for="editEstado">Estado</label>
+                                                <select id="editEstado" data-cs-select>
+                                                    <option value="1">Activo</option>
+                                                    <option value="0">Inactivo</option>
+                                                </select>
+                                                <div class="field-error" id="editEstadoError"></div>
+                                            </div>
+
+                                        </div>
+
+                                        <!-- AMBIENTE -->
+                                        <div class="agenda-ambiente-card">
+                                            <div class="agenda-ambiente-card__title">
+                                                <i class="fa-solid fa-location-dot"></i>
+                                                <span>Seleccionar Ambiente</span>
+                                            </div>
+
+                                            <select id="editAmbiente" data-cs-select>
+                                                <option value="">Selecciona un ambiente</option>
+                                                <?php foreach ($ambientesAgenda as $ambiente): ?>
+                                                    <option value="<?php echo (int) $ambiente['id']; ?>">
+                                                        <?php echo e($ambiente['nombre']); ?>
+                                                        <?php if ((int) $ambiente['capacidad'] > 0): ?>
+                                                            - <?php echo (int) $ambiente['capacidad']; ?> personas
+                                                        <?php endif; ?>
+                                                        <?php if ((float) $ambiente['precio_base'] > 0): ?>
+                                                            - S/<?php echo number_format((float) $ambiente['precio_base'], 2); ?>
+                                                        <?php endif; ?>
+                                                    </option>
+                                                <?php endforeach; ?>
+                                            </select>
+
+                                            <div id="editAmbientePreview"
+                                                class="agenda-ambiente-preview agenda-ambiente-preview--empty">
+                                                <div class="agenda-ambiente-preview__empty">
+                                                    <i class="fa-regular fa-building"></i>
+                                                    <span>Selecciona un ambiente para ver su detalle.</span>
+                                                </div>
+                                            </div>
+
+                                            <button type="button" class="agenda-map-btn" id="btnVerMapaEditAmbiente">
+                                                <i class="fa-solid fa-location-dot"></i>
+                                                Ver ambientes en mapa
+                                            </button>
+
+                                            <div class="field-error" id="editAmbienteError"></div>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="modal__footer">
+                                <button type="button" class="btn btn-secondary" data-close-modal="modalEditar">
+                                    Cancelar
+                                </button>
+
+                                <button type="button" class="btn btn-primary" id="btnGuardarEditar">
+                                    <i class="fa-solid fa-floppy-disk"></i>
+                                    <span>Actualizar</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                <?php endif; ?>
+                <!-- FIN VISTA 2 -->
+
             </main>
         </section>
     </div>
@@ -631,453 +1101,6 @@ $adminSidebar = __DIR__ . '/partials/admin_sidebar.php';
         </div>
     </div>
 
-    <?php if ($canCreateAgenda): ?>
-        <div class="modal-backdrop" id="modalNuevo">
-            <div class="modal modal--lg modal--compact">
-                <div class="modal__header">
-                    <div class="modal__header-copy">
-                        <h2>Crear Curso o Evento</h2>
-                        <p>Completa la información del curso o evento.</p>
-                    </div>
-
-                    <button type="button" class="modal__close" data-close-modal="modalNuevo">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
-                </div>
-
-                <div class="modal__body">
-                    <div class="modal-section">
-                        <div class="modal-section__title">
-                            <h3>Información principal</h3>
-                            <p>Los campos marcados con asterisco son obligatorios.</p>
-                        </div>
-                        <div class="agenda-create-form">
-
-                            <!-- BLOQUE SUPERIOR -->
-                            <div class="agenda-top-layout">
-                                <!-- COLUMNA DERECHA -->
-                                <div class="agenda-top-layout__content">
-
-                                    <div class="agenda-row agenda-row--3">
-                                        <div class="form-field">
-                                            <label for="nuevoCategoriaAgenda">Tipo <span
-                                                    class="field-required">*</span></label>
-                                            <select id="nuevoCategoriaAgenda" data-cs-select>
-                                                <option value="E">Evento</option>
-                                                <option value="C">Curso</option>
-                                            </select>
-                                            <div class="field-error" id="nuevoCategoriaAgendaError"></div>
-
-                                        </div>
-
-                                        <div class="form-field">
-                                            <label for="nuevoTipo">Categoría <span class="field-required">*</span></label>
-                                            <select id="nuevoTipo" data-cs-select>
-                                                <option value="">Seleccionar categoría</option>
-                                            </select>
-                                            <div class="field-error" id="nuevoTipoError"></div>
-                                        </div>
-                                        <div class="form-field">
-                                            <label for="nuevoTitulo">Nombre <span class="field-required">*</span></label>
-                                            <input type="text" id="nuevoTitulo" maxlength="150"
-                                                placeholder="Nombre de la actividad">
-                                            <div class="field-error" id="nuevoTituloError"></div>
-                                        </div>
-                                    </div>
-
-                                    <div class="form-field">
-                                        <label for="nuevoDescripcion">Descripción</label>
-                                        <textarea id="nuevoDescripcion" maxlength="255"
-                                            placeholder="Descripción de la actividad"></textarea>
-                                        <div class="field-error" id="nuevoDescripcionError"></div>
-
-                                    </div>
-
-                                </div>
-                            </div>
-                            <div class="agenda-attachments-section">
-                                <div class="agenda-attachments-header">
-                                    <div>
-                                        <h3>Archivos adjuntos</h3>
-                                        <p>Agrega imágenes, videos, PDF o documentos relacionados.</p>
-                                    </div>
-
-                                    <button type="button" class="agenda-attachments-add" id="btnAbrirModalAdjuntosAgenda">
-                                        <i class="fa-solid fa-plus"></i>
-                                        Agregar archivos
-                                    </button>
-                                </div>
-
-                                <div class="agenda-attachments-grid" id="agendaAdjuntosPreview">
-                                    <div class="agenda-attachments-empty" id="agendaAdjuntosEmpty">
-                                        <i class="fa-regular fa-folder-open"></i>
-                                        <span>Aún no hay archivos adjuntos.</span>
-                                    </div>
-                                </div>
-                                <input type="file" id="nuevoArchivosAdjuntos" name="archivos_adjuntos[]"
-                                    accept="image/png,image/jpeg,image/webp,video/mp4,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx"
-                                    multiple hidden>
-                            </div>
-
-                            <!-- FECHAS -->
-                            <div class="agenda-row agenda-row--4">
-                                <div class="form-field">
-                                    <label for="nuevoFechaInicio">Fecha de inicio <span
-                                            class="field-required">*</span></label>
-                                    <input type="date" id="nuevoFechaInicio">
-                                    <div class="field-error" id="nuevoFechaInicioError"></div>
-
-                                </div>
-
-                                <div class="form-field">
-                                    <label for="nuevoHoraInicio">Hora de inicio <span
-                                            class="field-required">*</span></label>
-                                    <input type="time" id="nuevoHoraInicio">
-                                    <div class="field-error" id="nuevoHoraInicioError"></div>
-
-                                </div>
-
-                                <div class="form-field">
-                                    <label for="nuevoFechaFin">Fecha de fin <span class="field-required">*</span></label>
-                                    <input type="date" id="nuevoFechaFin">
-                                    <div class="field-error" id="nuevoFechaFinError"></div>
-                                </div>
-
-                                <div class="form-field">
-                                    <label for="nuevoHoraFin">Hora de fin <span class="field-required">*</span></label>
-                                    <input type="time" id="nuevoHoraFin">
-                                    <div class="field-error" id="nuevoHoraFinError"></div>
-
-                                </div>
-                            </div>
-
-
-
-                            <!-- COSTOS -->
-                            <div class="agenda-row agenda-row--4">
-                                <div class="form-field">
-                                    <label for="nuevoCostoColegiado">Costo colegiado</label>
-                                    <input type="number" id="nuevoCostoColegiado" min="0" step="0.01" placeholder="0.00">
-                                    <div class="field-error" id="nuevoCostoColegiadoError"></div>
-
-                                </div>
-
-                                <div class="form-field">
-                                    <label for="nuevoCostoExterno">Costo externo</label>
-                                    <input type="number" id="nuevoCostoExterno" min="0" step="0.01" placeholder="0.00">
-                                    <div class="field-error" id="nuevoCostoExternoError"></div>
-
-                                </div>
-                                <div class="form-field">
-                                    <label for="nuevoHoras">Horas</label>
-                                    <input type="number" id="nuevoHoras" min="0" step="1">
-                                    <div class="field-error" id="nuevoHorasError"></div>
-
-                                </div>
-
-                                <div class="form-field">
-                                    <label for="nuevoCreditos">Créditos</label>
-                                    <input type="number" id="nuevoCreditos" min="0" step="1">
-                                    <div class="field-error" id="nuevoCreditosError"></div>
-
-                                </div>
-                            </div>
-
-                            <div class="agenda-row agenda-row--2">
-
-                                <div class="form-field">
-                                    <label for="nuevoEnlace">Enlace</label>
-                                    <input type="url" id="nuevoEnlace" maxlength="255" placeholder="https://ejemplo.com">
-                                    <div class="field-error" id="nuevoEnlaceError"></div>
-
-                                </div>
-
-                                <div class="form-field">
-                                    <label for="nuevoEstado">Estado</label>
-                                    <select id="nuevoEstado" data-cs-select>
-                                        <option value="1">Activo</option>
-                                        <option value="0">Inactivo</option>
-                                    </select>
-                                    <div class="field-error" id="nuevoEstadoError"></div>
-
-                                </div>
-                            </div>
-
-
-
-                            <!-- AMBIENTE -->
-                            <div class="agenda-ambiente-card">
-                                <div class="agenda-ambiente-card__title">
-                                    <i class="fa-solid fa-location-dot"></i>
-                                    <span>Seleccionar Ambiente</span>
-                                </div>
-
-                                <select id="nuevoAmbiente" data-cs-select>
-                                    <option value="">Selecciona un ambiente</option>
-                                    <?php foreach ($ambientesAgenda as $ambiente): ?>
-                                        <option value="<?php echo (int) $ambiente['id']; ?>">
-                                            <?php echo e($ambiente['nombre']); ?>
-                                            <?php if ((int) $ambiente['capacidad'] > 0): ?>
-                                                - <?php echo (int) $ambiente['capacidad']; ?> personas
-                                            <?php endif; ?>
-                                            <?php if ((float) $ambiente['precio_base'] > 0): ?>
-                                                - S/<?php echo number_format((float) $ambiente['precio_base'], 2); ?>
-                                            <?php endif; ?>
-                                        </option>
-                                    <?php endforeach; ?>
-                                </select>
-
-                                <div id="agendaAmbientePreview"
-                                    class="agenda-ambiente-preview agenda-ambiente-preview--empty">
-                                    <div class="agenda-ambiente-preview__empty">
-                                        <i class="fa-regular fa-building"></i>
-                                        <span>Selecciona un ambiente para ver su detalle.</span>
-                                    </div>
-                                </div>
-
-                                <button type="button" class="agenda-map-btn" id="btnVerMapaAmbiente">
-                                    <i class="fa-solid fa-location-dot"></i>
-                                    Ver ambientes en mapa
-                                </button>
-
-                                <div class="field-error" id="nuevoAmbienteError"></div>
-                            </div>
-
-                        </div>
-                    </div>
-                </div>
-
-                <div class="modal__footer">
-                    <button type="button" class="btn btn-secondary" data-close-modal="modalNuevo">
-                        Cancelar
-                    </button>
-
-                    <button type="button" class="btn btn-primary" id="btnGuardarNuevo">
-                        <i class="fa-solid fa-floppy-disk"></i>
-                        <span>Guardar</span>
-                    </button>
-                </div>
-            </div>
-        </div>
-    <?php endif; ?>
-
-    <?php if ($canEditAgenda): ?>
-        <div class="modal-backdrop" id="modalEditar">
-            <div class="modal modal--lg modal--compact">
-                <div class="modal__header">
-                    <div class="modal__header-copy">
-                        <h2>Editar Curso o Evento</h2>
-                        <p>Actualiza la información del curso o evento.</p>
-                    </div>
-
-                    <button type="button" class="modal__close" data-close-modal="modalEditar">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
-                </div>
-
-                <div class="modal__body">
-                    <input type="hidden" id="editId">
-                    <input type="hidden" id="editArchivoActual">
-
-                    <div class="modal-section">
-                        <div class="modal-section__title">
-                            <h3>Información principal</h3>
-                            <p>Los campos marcados con asterisco son obligatorios.</p>
-                        </div>
-
-                        <div class="agenda-create-form">
-
-                            <!-- BLOQUE SUPERIOR -->
-                            <div class="agenda-top-layout">
-                                <div class="agenda-top-layout__content">
-
-                                    <div class="agenda-row agenda-row--3">
-                                        <div class="form-field">
-                                            <label for="editTipo">Categoría <span class="field-required">*</span></label>
-                                            <select id="editTipo" data-cs-select>
-                                                <option value="">Seleccionar categoría</option>
-                                                <?php foreach ($tiposAgenda as $tipo): ?>
-                                                    <option value="<?php echo (int) $tipo['id']; ?>">
-                                                        <?php echo e($tipo['nombre']); ?>
-                                                    </option>
-                                                <?php endforeach; ?>
-                                            </select>
-                                            <div class="field-error" id="editTipoError"></div>
-                                        </div>
-
-                                        <div class="form-field">
-                                            <label for="editTitulo">Nombre <span class="field-required">*</span></label>
-                                            <input type="text" id="editTitulo" maxlength="150"
-                                                placeholder="Nombre de la actividad">
-                                            <div class="field-error" id="editTituloError"></div>
-                                        </div>
-
-
-                                    </div>
-
-                                    <div class="form-field">
-                                        <label for="editDescripcion">Descripción</label>
-                                        <textarea id="editDescripcion" maxlength="255"
-                                            placeholder="Descripción de la actividad"></textarea>
-                                        <div class="field-error" id="editDescripcionError"></div>
-                                    </div>
-
-                                </div>
-                            </div>
-
-                            <!-- ARCHIVOS ADJUNTOS -->
-                            <div class="agenda-attachments-section">
-                                <div class="agenda-attachments-header">
-                                    <div>
-                                        <h3>Archivos adjuntos</h3>
-                                        <p>Agrega imágenes, videos, PDF o documentos relacionados.</p>
-                                    </div>
-
-                                    <button type="button" class="agenda-attachments-add"
-                                        id="btnAbrirModalAdjuntosEditarAgenda">
-                                        <i class="fa-solid fa-plus"></i>
-                                        Agregar archivos
-                                    </button>
-                                </div>
-
-                                <div class="agenda-attachments-grid" id="editAgendaAdjuntosPreview">
-                                    <div class="agenda-attachments-empty">
-                                        <i class="fa-regular fa-folder-open"></i>
-                                        <span>Aún no hay archivos adjuntos.</span>
-                                    </div>
-                                </div>
-
-                                <input type="file" id="editArchivosAdjuntos" name="archivos_adjuntos[]"
-                                    accept="image/png,image/jpeg,image/webp,video/mp4,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx"
-                                    multiple hidden>
-                            </div>
-
-                            <!-- FECHAS -->
-                            <div class="agenda-row agenda-row--4">
-                                <div class="form-field">
-                                    <label for="editFecha">Fecha de inicio <span class="field-required">*</span></label>
-                                    <input type="date" id="editFecha">
-                                    <div class="field-error" id="editFechaInicioError"></div>
-                                </div>
-
-                                <div class="form-field">
-                                    <label for="editHoraInicio">Hora de inicio <span class="field-required">*</span></label>
-                                    <input type="time" id="editHoraInicio">
-                                    <div class="field-error" id="editHoraInicioError"></div>
-                                </div>
-
-                                <div class="form-field">
-                                    <label for="editFechaFin">Fecha de fin <span class="field-required">*</span></label>
-                                    <input type="date" id="editFechaFin">
-                                    <div class="field-error" id="editFechaFinError"></div>
-                                </div>
-
-                                <div class="form-field">
-                                    <label for="editHoraFin">Hora de fin <span class="field-required">*</span></label>
-                                    <input type="time" id="editHoraFin">
-                                    <div class="field-error" id="editHoraFinError"></div>
-                                </div>
-                            </div>
-
-                            <!-- COSTOS -->
-                            <div class="agenda-row agenda-row--4">
-                                <div class="form-field">
-                                    <label for="editCostoColegiado">Costo colegiado</label>
-                                    <input type="number" id="editCostoColegiado" min="0" step="0.01" placeholder="0.00">
-                                    <div class="field-error" id="editCostoColegiadoError"></div>
-                                </div>
-
-                                <div class="form-field">
-                                    <label for="editCostoExterno">Costo externo</label>
-                                    <input type="number" id="editCostoExterno" min="0" step="0.01" placeholder="0.00">
-                                    <div class="field-error" id="editCostoExternoError"></div>
-                                </div>
-
-                                <div class="form-field">
-                                    <label for="editHoras">Horas</label>
-                                    <input type="number" id="editHoras" min="0" step="1">
-                                    <div class="field-error" id="editHorasError"></div>
-                                </div>
-
-                                <div class="form-field">
-                                    <label for="editCreditos">Créditos</label>
-                                    <input type="number" id="editCreditos" min="0" step="1">
-                                    <div class="field-error" id="editCreditosError"></div>
-                                </div>
-                            </div>
-
-                            <div class="agenda-row agenda-row--2">
-                                <div class="form-field">
-                                    <label for="editEnlace">Enlace</label>
-                                    <input type="url" id="editEnlace" maxlength="255" placeholder="https://ejemplo.com">
-                                    <div class="field-error" id="editEnlaceError"></div>
-                                </div>
-                                <div class="form-field">
-                                    <label for="editEstado">Estado</label>
-                                    <select id="editEstado" data-cs-select>
-                                        <option value="1">Activo</option>
-                                        <option value="0">Inactivo</option>
-                                    </select>
-                                    <div class="field-error" id="editEstadoError"></div>
-                                </div>
-
-                            </div>
-
-                            <!-- AMBIENTE -->
-                            <div class="agenda-ambiente-card">
-                                <div class="agenda-ambiente-card__title">
-                                    <i class="fa-solid fa-location-dot"></i>
-                                    <span>Seleccionar Ambiente</span>
-                                </div>
-
-                                <select id="editAmbiente" data-cs-select>
-                                    <option value="">Selecciona un ambiente</option>
-                                    <?php foreach ($ambientesAgenda as $ambiente): ?>
-                                        <option value="<?php echo (int) $ambiente['id']; ?>">
-                                            <?php echo e($ambiente['nombre']); ?>
-                                            <?php if ((int) $ambiente['capacidad'] > 0): ?>
-                                                - <?php echo (int) $ambiente['capacidad']; ?> personas
-                                            <?php endif; ?>
-                                            <?php if ((float) $ambiente['precio_base'] > 0): ?>
-                                                - S/<?php echo number_format((float) $ambiente['precio_base'], 2); ?>
-                                            <?php endif; ?>
-                                        </option>
-                                    <?php endforeach; ?>
-                                </select>
-
-                                <div id="editAmbientePreview"
-                                    class="agenda-ambiente-preview agenda-ambiente-preview--empty">
-                                    <div class="agenda-ambiente-preview__empty">
-                                        <i class="fa-regular fa-building"></i>
-                                        <span>Selecciona un ambiente para ver su detalle.</span>
-                                    </div>
-                                </div>
-
-                                <button type="button" class="agenda-map-btn" id="btnVerMapaEditAmbiente">
-                                    <i class="fa-solid fa-location-dot"></i>
-                                    Ver ambientes en mapa
-                                </button>
-
-                                <div class="field-error" id="editAmbienteError"></div>
-                            </div>
-
-                        </div>
-                    </div>
-                </div>
-
-                <div class="modal__footer">
-                    <button type="button" class="btn btn-secondary" data-close-modal="modalEditar">
-                        Cancelar
-                    </button>
-
-                    <button type="button" class="btn btn-primary" id="btnGuardarEditar">
-                        <i class="fa-solid fa-floppy-disk"></i>
-                        <span>Actualizar</span>
-                    </button>
-                </div>
-            </div>
-        </div>
-    <?php endif; ?>
 
     <?php if ($canDeleteAgenda): ?>
         <div class="modal-backdrop" id="modalEliminar">

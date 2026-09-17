@@ -405,6 +405,18 @@ $adminMenu = [
     */
 
     [
+        // Ítem plano de nivel superior (sin 'groups'), igual que
+        // 'colegiatura_dashboard' y 'eventos_dashboard': el punto de
+        // entrada del área, por encima de "Pagos" en el sidebar.
+        'area' => 'pagos',
+        'key' => 'pagos_dashboard',
+        'label' => 'Dashboard',
+        'icon' => 'fa-solid fa-money-bill-trend-up',
+        'url' => $basePath . '/portal-admin/pagos/dashboard.php',
+        'permission' => ['mod' => 'pagos_dashboard', 'perm' => 'view'],
+    ],
+
+    [
         'area' => 'pagos',
         'key' => 'pagos',
         'label' => 'Pagos',

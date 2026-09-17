@@ -16,6 +16,7 @@ function getActionsForKey(string $key): array
         case 'dashboard':
         case 'colegiatura_dashboard':
         case 'eventos_dashboard':
+        case 'pagos_dashboard':
             return [
                 ['key' => 'view', 'label' => 'Ver'],
             ];

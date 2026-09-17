@@ -37,6 +37,9 @@ $adminAreaPorSeccion = [
     // dentro del acordeón "Eventos" (ver admin_menu.php).
     'eventos_dashboard' => 'eventos',
     'pagos' => 'pagos',
+    // Dashboard del área: ítem plano de nivel superior, ya no anidado
+    // dentro del acordeón "Pagos" (ver admin_menu.php).
+    'pagos_dashboard' => 'pagos',
 ];
 
 $currentArea = $adminAreaPorSeccion[$currentSection] ?? 'administracion';

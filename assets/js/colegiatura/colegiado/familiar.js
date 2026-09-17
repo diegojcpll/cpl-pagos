@@ -88,7 +88,10 @@ const familiarNroDocumento = document.getElementById('familiarNroDocumento');
 const familiarTelefono = document.getElementById('familiarTelefono');
 const familiarCelular = document.getElementById('familiarCelular');
 const familiarEmail = document.getElementById('familiarEmail');
-const familiarUbigeo = document.getElementById('familiarUbigeo');
+const familiarUbigeoId = document.getElementById('familiarUbigeoId');
+const familiarDepartamento = document.getElementById('familiarDepartamento');
+const familiarProvincia = document.getElementById('familiarProvincia');
+const familiarDistrito = document.getElementById('familiarDistrito');
 const tituloModalFamiliar = document.getElementById('tituloModalFamiliar');
 const textoBtnGuardarFamiliar = document.getElementById('textoBtnGuardarFamiliar');
 const btnGuardarFamiliar = document.getElementById('btnGuardarFamiliar');
@@ -171,10 +174,14 @@ function configurarEventos() {
         }
     });
 
-    [familiarNombre, familiarVinculo, familiarTipoDocumento, familiarNroDocumento, familiarTelefono, familiarCelular, familiarEmail, familiarUbigeo].forEach((campo) => {
+    [familiarNombre, familiarVinculo, familiarTipoDocumento, familiarNroDocumento, familiarTelefono, familiarCelular, familiarEmail, familiarDistrito].forEach((campo) => {
         campo?.addEventListener('input', () => campo.classList.remove('is-invalid'));
         campo?.addEventListener('change', () => campo.classList.remove('is-invalid'));
     });
+
+    familiarDepartamento?.addEventListener('change', cargarProvinciasFamiliar);
+    familiarProvincia?.addEventListener('change', cargarDistritosFamiliar);
+    familiarDistrito?.addEventListener('change', actualizarUbigeoSeleccionadoFamiliar);
 
     formFamiliar?.addEventListener('submit', guardarFamiliar);
 
@@ -919,13 +926,106 @@ async function asegurarCombosCargados() {
                 + tiposDocumentoDisponibles.map((t) => `<option value="${escaparHtml(t.tipo_dociden_id)}">${escaparHtml(t.tipo_dociden_nombre)}</option>`).join('');
         }
 
-        if (familiarUbigeo) {
-            familiarUbigeo.innerHTML = '<option value="">Sin asignar</option>'
-                + ubigeosDisponibles.map((u) => `<option value="${escaparHtml(u.id)}">${escaparHtml(u.nombre)}</option>`).join('');
-        }
+        llenarSelectorDepartamentosFamiliar();
     } catch (error) {
         console.error('Error al cargar los catálogos del formulario:', error);
         mostrarMensajeFormulario('No se pudieron cargar los vínculos y documentos. Intenta nuevamente.');
+    }
+}
+
+/*
+|--------------------------------------------------------------------------
+| Selectores de ubigeo en cascada (mismo patrón que informacion_laboral.js)
+|--------------------------------------------------------------------------
+*/
+
+function obtenerValoresUnicosFamiliar(valores) {
+    return Array.from(new Set(valores.filter((valor) => valor !== '' && valor != null))).sort();
+}
+
+function llenarSelectorDepartamentosFamiliar() {
+    if (!familiarDepartamento) {
+        return;
+    }
+
+    const departamentos = obtenerValoresUnicosFamiliar(ubigeosDisponibles.map((u) => u.departamento));
+
+    familiarDepartamento.innerHTML = '<option value="">Selecciona un departamento</option>'
+        + departamentos.map((d) => `<option value="${escaparHtml(d)}">${escaparHtml(d)}</option>`).join('');
+
+    reiniciarSelectorProvinciaFamiliar();
+    reiniciarSelectorDistritoFamiliar();
+}
+
+function cargarProvinciasFamiliar() {
+    const departamento = String(familiarDepartamento?.value ?? '');
+
+    reiniciarSelectorProvinciaFamiliar();
+    reiniciarSelectorDistritoFamiliar();
+    limpiarUbigeoSeleccionadoFamiliar();
+
+    if (departamento === '' || !familiarProvincia) {
+        return;
+    }
+
+    const provincias = obtenerValoresUnicosFamiliar(
+        ubigeosDisponibles.filter((u) => u.departamento === departamento).map((u) => u.provincia)
+    );
+
+    familiarProvincia.innerHTML = '<option value="">Selecciona una provincia</option>'
+        + provincias.map((p) => `<option value="${escaparHtml(p)}">${escaparHtml(p)}</option>`).join('');
+
+    familiarProvincia.disabled = false;
+}
+
+function cargarDistritosFamiliar() {
+    const departamento = String(familiarDepartamento?.value ?? '');
+    const provincia = String(familiarProvincia?.value ?? '');
+
+    reiniciarSelectorDistritoFamiliar();
+    limpiarUbigeoSeleccionadoFamiliar();
+
+    if (departamento === '' || provincia === '' || !familiarDistrito) {
+        return;
+    }
+
+    const distritos = ubigeosDisponibles.filter(
+        (u) => u.departamento === departamento && u.provincia === provincia
+    );
+
+    familiarDistrito.innerHTML = '<option value="">Selecciona un distrito</option>'
+        + distritos.map((u) => `<option value="${escaparHtml(u.id)}">${escaparHtml(u.distrito)}</option>`).join('');
+
+    familiarDistrito.disabled = false;
+}
+
+function actualizarUbigeoSeleccionadoFamiliar() {
+    if (familiarUbigeoId) {
+        familiarUbigeoId.value = String(familiarDistrito?.value ?? '');
+    }
+}
+
+function reiniciarSelectorProvinciaFamiliar() {
+    if (!familiarProvincia) {
+        return;
+    }
+
+    familiarProvincia.innerHTML = '<option value="">Selecciona una provincia</option>';
+    familiarProvincia.disabled = true;
+}
+
+function reiniciarSelectorDistritoFamiliar() {
+    if (!familiarDistrito) {
+        return;
+    }
+
+    familiarDistrito.innerHTML = '<option value="">Selecciona un distrito</option>';
+    familiarDistrito.disabled = true;
+}
+
+function limpiarUbigeoSeleccionadoFamiliar() {
+    if (familiarUbigeoId) {
+        familiarUbigeoId.value = '';
     }
 }
 
@@ -949,6 +1049,9 @@ async function abrirModalCrear() {
 
     familiarFamId.value = '';
     familiarColId.value = String(colegiadoActual.col_id);
+    reiniciarSelectorProvinciaFamiliar();
+    reiniciarSelectorDistritoFamiliar();
+    limpiarUbigeoSeleccionadoFamiliar();
     tituloModalFamiliar.textContent = 'Nuevo familiar';
     textoBtnGuardarFamiliar.textContent = 'Guardar familiar';
 
@@ -1009,9 +1112,21 @@ async function abrirModalEditar(famId) {
         familiarCelular.value = data.fam_celular || '';
         familiarEmail.value = data.fam_email || '';
 
-        if (data.ubigeo_id) {
-            asegurarOpcionSeleccionada(familiarUbigeo, data.ubigeo_id, null);
-            familiarUbigeo.value = String(data.ubigeo_id);
+        reiniciarSelectorProvinciaFamiliar();
+        reiniciarSelectorDistritoFamiliar();
+        limpiarUbigeoSeleccionadoFamiliar();
+
+        const ubigeoRegistro = data.ubigeo_id
+            ? ubigeosDisponibles.find((u) => String(u.id) === String(data.ubigeo_id))
+            : null;
+
+        if (ubigeoRegistro && familiarDepartamento) {
+            familiarDepartamento.value = ubigeoRegistro.departamento;
+            cargarProvinciasFamiliar();
+            familiarProvincia.value = ubigeoRegistro.provincia;
+            cargarDistritosFamiliar();
+            familiarDistrito.value = String(data.ubigeo_id);
+            actualizarUbigeoSeleccionadoFamiliar();
         }
 
         tituloModalFamiliar.textContent = 'Editar familiar';
@@ -1079,7 +1194,7 @@ async function guardarFamiliar(evento) {
         fam_telefono: familiarTelefono.value.trim(),
         fam_celular: familiarCelular.value.trim(),
         fam_email: familiarEmail.value.trim(),
-        ubigeo_id: familiarUbigeo.value || ''
+        ubigeo_id: familiarUbigeoId.value || ''
     };
 
     let formularioValido = true;
@@ -1174,7 +1289,7 @@ function mostrarErroresApi(errors) {
     }
 
     if (errors.ubigeo_id) {
-        mostrarErrorCampo(familiarUbigeo, errorFamiliarUbigeo, errors.ubigeo_id);
+        mostrarErrorCampo(familiarDistrito, errorFamiliarUbigeo, errors.ubigeo_id);
     }
 }
 
@@ -1187,7 +1302,7 @@ function mostrarErrorCampo(input, contenedorError, mensaje) {
 }
 
 function limpiarErroresFormulario() {
-    [familiarNombre, familiarVinculo, familiarTipoDocumento, familiarNroDocumento, familiarTelefono, familiarCelular, familiarEmail, familiarUbigeo].forEach((campo) => campo?.classList.remove('is-invalid'));
+    [familiarNombre, familiarVinculo, familiarTipoDocumento, familiarNroDocumento, familiarTelefono, familiarCelular, familiarEmail, familiarDistrito].forEach((campo) => campo?.classList.remove('is-invalid'));
     [errorFamiliarNombre, errorFamiliarVinculo, errorFamiliarTipoDocumento, errorFamiliarNroDocumento, errorFamiliarTelefono, errorFamiliarCelular, errorFamiliarEmail, errorFamiliarUbigeo].forEach((contenedor) => {
         if (contenedor) {
             contenedor.textContent = '';

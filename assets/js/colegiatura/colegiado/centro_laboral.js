@@ -50,7 +50,10 @@ const modoFormularioCentroLaboral = document.getElementById('modoFormularioCentr
 const centroLaboralId = document.getElementById('centroLaboralId');
 const centroLaboralNombre = document.getElementById('centroLaboralNombre');
 const centroLaboralRuc = document.getElementById('centroLaboralRuc');
-const centroLaboralUbigeo = document.getElementById('centroLaboralUbigeo');
+const centroLaboralUbigeoId = document.getElementById('centroLaboralUbigeoId');
+const centroLaboralDepartamento = document.getElementById('centroLaboralDepartamento');
+const centroLaboralProvincia = document.getElementById('centroLaboralProvincia');
+const centroLaboralDistrito = document.getElementById('centroLaboralDistrito');
 const centroLaboralEstado = document.getElementById('centroLaboralEstado');
 const textoBtnGuardarCentroLaboral = document.getElementById('textoBtnGuardarCentroLaboral');
 const btnGuardarCentroLaboral = document.getElementById('btnGuardarCentroLaboral');
@@ -150,6 +153,10 @@ function configurarEventos() {
         if (errorCentroLaboralRuc) errorCentroLaboralRuc.textContent = '';
     });
 
+    centroLaboralDepartamento?.addEventListener('change', cargarProvinciasCentroLaboral);
+    centroLaboralProvincia?.addEventListener('change', cargarDistritosCentroLaboral);
+    centroLaboralDistrito?.addEventListener('change', actualizarUbigeoSeleccionadoCentroLaboral);
+
     formCentroLaboral?.addEventListener('submit', controlarEnvioFormulario);
 
     document.addEventListener('click', controlarClickDocumento);
@@ -182,7 +189,8 @@ function configurarEventos() {
 
 /*
 |--------------------------------------------------------------------------
-| Consultar ubigeos disponibles (para el <select> del formulario)
+| Consultar ubigeos disponibles (para la cascada Departamento/Provincia/
+| Distrito del formulario)
 |--------------------------------------------------------------------------
 */
 
@@ -195,16 +203,132 @@ async function cargarUbigeos() {
 
         ubigeosDisponiblesCentroLaboral = Array.isArray(resultado.data) ? resultado.data : [];
 
-        if (centroLaboralUbigeo) {
-            const opciones = ubigeosDisponiblesCentroLaboral
-                .map((ubigeo) => `<option value="${escaparHtml(ubigeo.id)}">${escaparHtml(ubigeo.nombre)}</option>`)
-                .join('');
-
-            centroLaboralUbigeo.innerHTML = `<option value="">Sin asignar</option>${opciones}`;
-        }
+        llenarSelectorDepartamentosCentroLaboral();
     } catch (error) {
         console.error('Error al cargar los ubigeos disponibles:', error);
     }
+}
+
+function llenarSelectorDepartamentosCentroLaboral() {
+    if (!centroLaboralDepartamento) return;
+
+    const departamentos = obtenerValoresUnicosCentroLaboral(
+        ubigeosDisponiblesCentroLaboral.map((ubigeo) => ubigeo.departamento)
+    );
+
+    centroLaboralDepartamento.innerHTML = `
+        <option value="">Selecciona un departamento</option>
+        ${departamentos.map((departamento) => `<option value="${escaparHtml(departamento)}">${escaparHtml(departamento)}</option>`).join('')}
+    `;
+
+    reiniciarSelectorProvinciaCentroLaboral();
+    reiniciarSelectorDistritoCentroLaboral();
+}
+
+function cargarProvinciasCentroLaboral() {
+    const departamento = String(centroLaboralDepartamento?.value ?? '');
+
+    reiniciarSelectorProvinciaCentroLaboral();
+    reiniciarSelectorDistritoCentroLaboral();
+    limpiarUbigeoSeleccionadoCentroLaboral();
+
+    if (departamento === '' || !centroLaboralProvincia) return;
+
+    const provincias = obtenerValoresUnicosCentroLaboral(
+        ubigeosDisponiblesCentroLaboral
+            .filter((ubigeo) => ubigeo.departamento === departamento)
+            .map((ubigeo) => ubigeo.provincia)
+    );
+
+    centroLaboralProvincia.innerHTML = `
+        <option value="">Selecciona una provincia</option>
+        ${provincias.map((provincia) => `<option value="${escaparHtml(provincia)}">${escaparHtml(provincia)}</option>`).join('')}
+    `;
+
+    centroLaboralProvincia.disabled = false;
+}
+
+function cargarDistritosCentroLaboral() {
+    const departamento = String(centroLaboralDepartamento?.value ?? '');
+    const provincia = String(centroLaboralProvincia?.value ?? '');
+
+    reiniciarSelectorDistritoCentroLaboral();
+    limpiarUbigeoSeleccionadoCentroLaboral();
+
+    if (departamento === '' || provincia === '' || !centroLaboralDistrito) return;
+
+    const distritos = ubigeosDisponiblesCentroLaboral.filter(
+        (ubigeo) => ubigeo.departamento === departamento && ubigeo.provincia === provincia
+    );
+
+    centroLaboralDistrito.innerHTML = `
+        <option value="">Selecciona un distrito</option>
+        ${distritos.map((ubigeo) => `<option value="${escaparHtml(ubigeo.id)}">${escaparHtml(ubigeo.distrito)}</option>`).join('')}
+    `;
+
+    centroLaboralDistrito.disabled = false;
+}
+
+function actualizarUbigeoSeleccionadoCentroLaboral() {
+    if (!centroLaboralUbigeoId) return;
+
+    centroLaboralUbigeoId.value = String(centroLaboralDistrito?.value ?? '');
+}
+
+function reiniciarSelectorProvinciaCentroLaboral() {
+    if (!centroLaboralProvincia) return;
+
+    centroLaboralProvincia.innerHTML = '<option value="">Selecciona una provincia</option>';
+    centroLaboralProvincia.disabled = true;
+}
+
+function reiniciarSelectorDistritoCentroLaboral() {
+    if (!centroLaboralDistrito) return;
+
+    centroLaboralDistrito.innerHTML = '<option value="">Selecciona un distrito</option>';
+    centroLaboralDistrito.disabled = true;
+}
+
+function limpiarUbigeoSeleccionadoCentroLaboral() {
+    if (centroLaboralUbigeoId) centroLaboralUbigeoId.value = '';
+}
+
+/*
+ * Reconstruye la cascada al editar: la API solo trae el ubigeo_id
+ * guardado, así que se busca en el catálogo ya cargado para saber su
+ * departamento/provincia y poder preseleccionarlos en orden (igual
+ * criterio que seleccionarUbigeoRegistro en informacion_laboral.js).
+ */
+function seleccionarUbigeoCentroLaboral(ubigeoId) {
+    limpiarUbigeoSeleccionadoCentroLaboral();
+    reiniciarSelectorProvinciaCentroLaboral();
+    reiniciarSelectorDistritoCentroLaboral();
+
+    if (centroLaboralDepartamento) centroLaboralDepartamento.value = '';
+
+    if (!ubigeoId) return;
+
+    const ubigeo = ubigeosDisponiblesCentroLaboral.find((item) => String(item.id) === String(ubigeoId));
+
+    if (!ubigeo) return;
+
+    if (centroLaboralDepartamento) centroLaboralDepartamento.value = ubigeo.departamento;
+
+    cargarProvinciasCentroLaboral();
+
+    if (centroLaboralProvincia) centroLaboralProvincia.value = ubigeo.provincia;
+
+    cargarDistritosCentroLaboral();
+
+    if (centroLaboralDistrito) centroLaboralDistrito.value = ubigeo.id;
+
+    actualizarUbigeoSeleccionadoCentroLaboral();
+}
+
+function obtenerValoresUnicosCentroLaboral(valores) {
+    return [...new Set(
+        valores.map((valor) => String(valor ?? '').trim()).filter((valor) => valor !== '')
+    )].sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
 }
 
 /*
@@ -598,6 +722,7 @@ function abrirModalNuevoCentroLaboral() {
 
     if (modoFormularioCentroLaboral) modoFormularioCentroLaboral.value = 'crear';
     if (centroLaboralId) centroLaboralId.value = '';
+    seleccionarUbigeoCentroLaboral('');
     if (centroLaboralEstado) centroLaboralEstado.checked = true;
     if (tituloModalCentroLaboral) tituloModalCentroLaboral.textContent = 'Nuevo centro laboral';
     if (descripcionModalCentroLaboral) descripcionModalCentroLaboral.textContent = 'Disponible al registrar información laboral.';
@@ -618,7 +743,7 @@ function abrirModalEditarCentroLaboral(centro) {
     if (centroLaboralId) centroLaboralId.value = centro.id;
     if (centroLaboralNombre) centroLaboralNombre.value = centro.nombre ?? '';
     if (centroLaboralRuc) centroLaboralRuc.value = centro.ruc ?? '';
-    if (centroLaboralUbigeo) centroLaboralUbigeo.value = centro.ubigeoId ?? '';
+    seleccionarUbigeoCentroLaboral(centro.ubigeoId ?? '');
     if (centroLaboralEstado) centroLaboralEstado.checked = String(centro.estado) === '1';
     if (tituloModalCentroLaboral) tituloModalCentroLaboral.textContent = 'Editar centro laboral';
     if (descripcionModalCentroLaboral) descripcionModalCentroLaboral.textContent = 'Actualiza los datos del centro laboral seleccionado.';
@@ -675,7 +800,7 @@ async function controlarEnvioFormulario(evento) {
 
     const nombre = String(centroLaboralNombre?.value ?? '').replace(/\s+/g, ' ').trim();
     const ruc = String(centroLaboralRuc?.value ?? '').trim();
-    const ubigeoId = centroLaboralUbigeo?.value ?? '';
+    const ubigeoId = String(centroLaboralUbigeoId?.value ?? '');
     const estado = centroLaboralEstado?.checked ? 1 : 0;
 
     let formularioValido = true;

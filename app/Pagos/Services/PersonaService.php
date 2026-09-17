@@ -38,12 +38,17 @@ final class PersonaService
                 static fn (array $f) => $f['nac_nombre'],
                 $this->catalogos->nacionalidades()
             ),
+            // Departamento/provincia/distrito por separado (no
+            // concatenados en un solo "nombre"), para el combo en
+            // cascada del formulario -- mismo criterio que
+            // CentroLaboralService::listarUbigeos().
             'ubigeos' => array_map(static function (array $f): array {
-                $etiqueta = implode(', ', array_filter([
-                    trim((string) $f['ubigeo_dis']), trim((string) $f['ubigeo_prov']), trim((string) $f['ubigeo_dep']),
-                ], static fn (string $v) => $v !== ''));
-
-                return ['id' => trim((string) $f['ubigeo_id']), 'nombre' => $etiqueta];
+                return [
+                    'id' => trim((string) $f['ubigeo_id']),
+                    'departamento' => trim((string) $f['ubigeo_dep']),
+                    'provincia' => trim((string) $f['ubigeo_prov']),
+                    'distrito' => trim((string) $f['ubigeo_dis']),
+                ];
             }, $this->catalogos->ubigeos()),
         ];
     }

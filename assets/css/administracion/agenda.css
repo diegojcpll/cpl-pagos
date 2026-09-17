@@ -2514,144 +2514,6 @@
 }
 
 /* =========================================================
-   MODAL NUEVO - IMAGEN A LA IZQUIERDA
-   ========================================================= */
-
-#modalNuevo .agenda-create-form {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-#modalNuevo .agenda-top-layout {
-
-    grid-template-columns: 140px 1fr;
-    gap: 14px;
-    align-items: stretch;
-}
-
-#modalNuevo .agenda-top-layout__content {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    min-width: 0;
-}
-
-#modalNuevo .agenda-row {
-    display: flex;
-    gap: 12px;
-    width: 100%;
-}
-
-#modalNuevo .agenda-row--2>* {
-    flex: 1 1 0;
-}
-
-#modalNuevo .agenda-row--3>* {
-    flex: 1 1 0;
-}
-
-#modalNuevo .form-field {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    width: 100%;
-    min-width: 0;
-}
-
-#modalNuevo .form-field label,
-#modalNuevo .agenda-ambiente-card__title {
-    margin: 0;
-    font-size: 12px;
-    font-weight: 700;
-    line-height: 1.2;
-    color: #111827;
-}
-
-#modalNuevo .field-required {
-    color: #C90000;
-}
-
-#modalNuevo input,
-#modalNuevo select,
-#modalNuevo textarea {
-    width: 100%;
-    min-width: 0;
-    height: 30px;
-    min-height: 30px;
-    padding: 6px 10px;
-    border: 1px solid #D1D5DB;
-    border-radius: 8px;
-    background: #FFFFFF;
-    color: #111827;
-    font-size: 12px;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
-}
-
-#modalNuevo textarea {
-    min-height: 108px;
-    height: 108px;
-    resize: none;
-}
-
-#modalNuevo input:focus,
-#modalNuevo select:focus,
-#modalNuevo textarea:focus {
-    border-color: #C90000;
-    box-shadow: 0 0 0 3px rgba(201, 0, 0, 0.12);
-}
-
-/* AMBIENTE */
-#modalNuevo .agenda-ambiente-card {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 14px 12px;
-    border-radius: 8px;
-    background: #EFF6FF;
-}
-
-#modalNuevo .agenda-ambiente-card__title {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    color: #0F3E9E;
-}
-
-#modalNuevo .agenda-ambiente-card__title i {
-    color: #2563EB;
-    font-size: 13px;
-}
-
-#modalNuevo .agenda-map-btn {
-    width: 100%;
-    height: 30px;
-    border: 1px solid #E5E7EB;
-    border-radius: 7px;
-    background: #FFFFFF;
-    color: #111827;
-    font-size: 12px;
-    font-weight: 700;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    cursor: pointer;
-}
-
-#modalNuevo .agenda-map-btn:hover {
-    background: #F3F4F6;
-}
-
-/* Responsive */
-@media (max-width: 430px) {
-    #modalNuevo .agenda-top-layout {
-        grid-template-columns: 132px 1fr;
-        gap: 12px;
- }
-}
-
-/* =========================================================
    MODAL IMAGEN AGENDA - MI COMPUTADORA / MULTIMEDIA
    ========================================================= */
 
@@ -3626,4 +3488,81 @@
     font-weight: 700;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+/* =========================================================
+   FORMULARIO CREAR/EDITAR CURSO O EVENTO - VISTA A PANTALLA
+   COMPLETA
+   ---------------------------------------------------------
+   Con adjuntos + fechas + costos + ambiente, este formulario
+   sobraba ~440px de alto incluso en su ancho máximo -- una barra
+   de scroll recortada dentro de una caja centrada, en vez de un
+   scroll de página normal. Ensanchar no alcanza porque el
+   problema es la ALTURA del contenido, no el ancho.
+
+   #modalNuevo/#modalEditar ya NO son ".modal-backdrop" (overlay
+   con position:fixed): son vistas normales dentro de <main>,
+   alternadas con la vista de listado vía el atributo hidden --
+   mismo mecanismo de vistas usado en Datos del colegiado/
+   Información laboral/Convocatoria/Curso-Evento/Sanciones/
+   Comisiones/Bolsa laboral. Al ser contenido normal de página,
+   heredan gratis el sidebar/topbar visibles y el scroll natural
+   sin necesitar position:fixed, z-index, ni sincronizar el
+   offset del sidebar colapsado.
+
+   Solo se le quita el límite de ancho de tarjeta flotante
+   (".modal--lg"/".modal--compact" definidas más arriba) para que
+   ocupe el ancho completo del área de contenido, como el resto
+   de vistas del panel. */
+
+#modalNuevo>.modal,
+#modalEditar>.modal {
+    width: 100%;
+    max-width: none;
+    box-shadow: none;
+    border: none;
+}
+
+/* Botón "Volver al listado" -- mismo rol que el botón de regreso de
+   datos_generales.php ("Nuevo colegiado"): reutiliza el propio
+   data-close-modal del botón de cerrar (X), que ya cierra el modal a
+   través de openModal/closeModal sin tocar JS. */
+#modalNuevo .modal__header-actions,
+#modalEditar .modal__header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+#modalNuevo .modal__back-button,
+#modalEditar .modal__back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border: 1px solid var(--agenda-border-strong);
+    border-radius: var(--agenda-radius-sm);
+    background: var(--agenda-white);
+    color: var(--agenda-text-soft);
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+#modalNuevo .modal__back-button:hover,
+#modalEditar .modal__back-button:hover {
+    background: var(--agenda-soft);
+    color: var(--agenda-primary);
+    border-color: var(--agenda-primary);
+}
+
+@media (max-width: 720px) {
+
+    #modalNuevo .modal__back-button span,
+    #modalEditar .modal__back-button span {
+        display: none;
+    }
 }

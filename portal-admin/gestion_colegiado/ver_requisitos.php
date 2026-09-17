@@ -55,6 +55,9 @@ if (!function_exists('e')) {
                 <span class="admin-breadcrumb__current" aria-current="page">Ver requisitos</span>
             </nav>
 
+            <!-- VISTA 1: LISTADO DE COLEGIADOS -->
+            <div id="vistaListaVerRequisitos">
+
             <!-- Sin botón de acción alguno: esta pantalla es de solo
                  consulta. Para marcar/desmarcar un requisito, existe
                  "Establecer requisitos" (mismo grupo del menú). -->
@@ -154,58 +157,67 @@ if (!function_exists('e')) {
                 </footer>
             </section>
 
+            </div>
+            <!-- FIN VISTA 1 -->
+
+            <!-- VISTA 2: DETALLE DE REQUISITOS DEL COLEGIADO (antes modal
+                 ancho con tabla de hasta 10 filas; el body seguía haciendo
+                 scroll interno aun reduciendo paddings, así que pasa a su
+                 propia pantalla, mismo mecanismo de vistas usado en
+                 Sanciones/Información laboral). 100% de solo lectura, sin
+                 checkboxes ni ninguna acción que modifique datos. -->
+            <div id="vistaDetalleVerRequisitos" hidden>
+
+                <div class="maintenance-header">
+                    <div class="maintenance-header__content">
+                        <h1 id="tituloVistaDetalleVerRequisitos"><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Requisitos del colegiado</h1>
+                        <p id="subtituloModalDetalleRequisitos">Nº de colegiatura: -</p>
+                    </div>
+                    <div class="maintenance-header__actions">
+                        <button type="button" class="maintenance-secondary-button" id="btnVolverListaVerRequisitos">
+                            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                            <span>Volver al listado</span>
+                        </button>
+                    </div>
+                </div>
+
+                <section class="maintenance-list-card">
+                    <header class="maintenance-list-card__header">
+                        <div>
+                            <h2><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Checklist de requisitos</h2>
+                            <p id="totalModalDetalleRequisitos">Consultando requisitos...</p>
+                        </div>
+                    </header>
+
+                    <div id="mensajeModalDetalleRequisitos" class="maintenance-form-message" role="alert" aria-live="assertive" hidden></div>
+
+                    <div class="maintenance-table-wrapper">
+                        <table class="maintenance-data-table maintenance-data-table--ver-requisitos-detalle">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Requisito</th>
+                                    <th scope="col">Descripción</th>
+                                    <th scope="col">Abreviatura</th>
+                                    <th scope="col" class="column-actions">Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaModalDetalleRequisitosBody">
+                                <tr>
+                                    <td colspan="4" class="maintenance-table-empty">
+                                        <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+                                        <span>Cargando checklist...</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+            </div>
+            <!-- FIN VISTA 2 -->
+
         </main>
     </section>
-</div>
-
-<!-- Modal "Ver detalle" -- 100% de solo lectura, sin checkboxes ni
-     ninguna acción que modifique datos. -->
-<div class="maintenance-modal" id="modalDetalleRequisitos" role="dialog" aria-modal="true" aria-labelledby="tituloModalDetalleRequisitos" hidden>
-    <div class="maintenance-modal__backdrop" data-close-modal="detalle-requisitos"></div>
-    <div class="maintenance-modal__dialog maintenance-modal__dialog--wide">
-        <header class="maintenance-modal__header">
-            <div>
-                <h2 id="tituloModalDetalleRequisitos">Requisitos del colegiado</h2>
-                <p id="subtituloModalDetalleRequisitos">Nº de colegiatura: -</p>
-            </div>
-            <button type="button" class="maintenance-modal__close" id="btnCerrarModalDetalleRequisitos" aria-label="Cerrar">
-                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-            </button>
-        </header>
-
-        <div class="maintenance-modal__body">
-
-            <div id="mensajeModalDetalleRequisitos" class="maintenance-form-message" role="alert" aria-live="assertive" hidden></div>
-
-            <p id="totalModalDetalleRequisitos" class="maintenance-list-summary">Consultando requisitos...</p>
-
-            <div class="maintenance-table-wrapper">
-                <table class="maintenance-data-table maintenance-data-table--ver-requisitos-detalle">
-                    <thead>
-                        <tr>
-                            <th scope="col">Requisito</th>
-                            <th scope="col">Descripción</th>
-                            <th scope="col">Abreviatura</th>
-                            <th scope="col" class="column-actions">Estado</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tablaModalDetalleRequisitosBody">
-                        <tr>
-                            <td colspan="4" class="maintenance-table-empty">
-                                <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
-                                <span>Cargando checklist...</span>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-        </div>
-
-        <footer class="maintenance-modal__footer">
-            <button type="button" class="maintenance-secondary-button" id="btnCerrarDetalleRequisitos">Cerrar</button>
-        </footer>
-    </div>
 </div>
 
 <script>

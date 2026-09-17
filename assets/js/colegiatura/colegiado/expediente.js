@@ -48,6 +48,18 @@ const tituloColegiadoSeleccionado = document.getElementById('tituloColegiadoSele
 const subtituloColegiadoSeleccionado = document.getElementById('subtituloColegiadoSeleccionado');
 const mensajeExpediente = document.getElementById('mensajeExpediente');
 
+const avatarColegiadoSeleccionado = document.getElementById('avatarColegiadoSeleccionado');
+const metaCategoriaColegiado = document.getElementById('metaCategoriaColegiado');
+const badgeEstadoHabilitacion = document.getElementById('badgeEstadoHabilitacion');
+
+const statFormacion = document.getElementById('statFormacion');
+const statLaboral = document.getElementById('statLaboral');
+const statFamiliares = document.getElementById('statFamiliares');
+const statSanciones = document.getElementById('statSanciones');
+const statRequisitos = document.getElementById('statRequisitos');
+const statCardSanciones = document.getElementById('statCardSanciones');
+const statCardRequisitos = document.getElementById('statCardRequisitos');
+
 const gridDatosGenerales = document.getElementById('gridDatosGenerales');
 const tablaFormacionBody = document.getElementById('tablaFormacionBody');
 const tablaLaboralBody = document.getElementById('tablaLaboralBody');
@@ -55,6 +67,15 @@ const tablaFamiliaresBody = document.getElementById('tablaFamiliaresBody');
 const tablaSancionesBody = document.getElementById('tablaSancionesBody');
 const tablaRequisitosBody = document.getElementById('tablaRequisitosBody');
 const totalRequisitosExpediente = document.getElementById('totalRequisitosExpediente');
+
+/*
+|--------------------------------------------------------------------------
+| Elementos de la interfaz — navegación por pestañas del expediente
+|--------------------------------------------------------------------------
+*/
+
+const botonesTabExpediente = document.querySelectorAll('.expediente-tabs__button');
+const panelesTabExpediente = document.querySelectorAll('.expediente-tab-panel');
 
 /*
 |--------------------------------------------------------------------------
@@ -82,6 +103,10 @@ function configurarEventos() {
 
     document.getElementById('btnVolverColegiados')?.addEventListener('click', volverAColegiados);
 
+    botonesTabExpediente.forEach((boton) => {
+        boton.addEventListener('click', () => activarTabExpediente(boton.dataset.tabTarget));
+    });
+
     document.addEventListener('click', (evento) => {
         const elementoAccion = evento.target.closest('[data-action-col]');
 
@@ -95,6 +120,25 @@ function configurarEventos() {
         if (boton && !boton.disabled) {
             cambiarPaginaCol(Number(boton.dataset.paginationPage));
         }
+    });
+}
+
+/*
+|--------------------------------------------------------------------------
+| Navegación por pestañas del expediente
+|--------------------------------------------------------------------------
+*/
+
+function activarTabExpediente(tabId) {
+    botonesTabExpediente.forEach((boton) => {
+        const activo = boton.dataset.tabTarget === tabId;
+
+        boton.classList.toggle('is-active', activo);
+        boton.setAttribute('aria-selected', activo ? 'true' : 'false');
+    });
+
+    panelesTabExpediente.forEach((panel) => {
+        panel.hidden = panel.dataset.tabPanel !== tabId;
     });
 }
 
@@ -434,15 +478,27 @@ async function verExpedienteDeColegiado(colId) {
     }
 
     if (tituloColegiadoSeleccionado) {
-        tituloColegiadoSeleccionado.innerHTML = `<i class="fa-solid fa-folder-open" aria-hidden="true"></i> ${escaparHtml(colegiado.nombre_colegiado)}`;
+        // El avatar circular con iniciales (más abajo) ya cumple el rol
+        // que antes tenía este ícono de carpeta junto al nombre.
+        tituloColegiadoSeleccionado.textContent = colegiado.nombre_colegiado;
     }
 
     if (subtituloColegiadoSeleccionado) {
         subtituloColegiadoSeleccionado.textContent = `Nº de colegiatura: ${colegiado.num_colegiatura}`;
     }
 
+    if (avatarColegiadoSeleccionado) {
+        avatarColegiadoSeleccionado.textContent = obtenerIniciales(colegiado.nombre_colegiado);
+    }
+
     vistaColegiados.hidden = true;
     vistaExpediente.hidden = false;
+
+    // Cada colegiado empieza mostrando "Datos generales" -- si se deja la
+    // última pestaña activa del colegiado anterior, alguien podría creer
+    // que sigue viendo su formación/laboral/etc. cuando en realidad ya
+    // cambió de expediente.
+    activarTabExpediente('datos');
 
     await cargarExpediente(colId);
 }
@@ -503,31 +559,63 @@ function campoDetalle(etiqueta, valor) {
     `;
 }
 
+function seccionDetalle(titulo, icono, campos) {
+    return `
+        <div class="expediente-detail-section">
+            <header class="expediente-detail-section__header">
+                <span class="expediente-detail-section__icon"><i class="fa-solid ${escaparHtml(icono)}" aria-hidden="true"></i></span>
+                <h3 class="expediente-detail-section__title">${escaparHtml(titulo)}</h3>
+            </header>
+            <div class="expediente-detail-section__body maintenance-detail-grid">
+                ${campos.join('')}
+            </div>
+        </div>
+    `;
+}
+
 function renderizarExpediente(data) {
-    // --- Datos personales y de colegiatura ---
+    // --- Encabezado tipo perfil ---
+    if (metaCategoriaColegiado) {
+        metaCategoriaColegiado.textContent = data.categoria || 'Sin categoría';
+    }
+
+    if (badgeEstadoHabilitacion) {
+        badgeEstadoHabilitacion.textContent = data.estado_habilitacion || 'Sin estado';
+        badgeEstadoHabilitacion.className = `status-badge ${claseEstadoHabilitacion(data.estado_habilitacion)}`;
+    }
+
+    // --- Datos personales y de colegiatura, agrupados por tema en vez
+    // de un único volcado plano de 16 campos (categoría y estado de
+    // habilitación ya se muestran arriba, en el encabezado de perfil). ---
     if (gridDatosGenerales) {
         gridDatosGenerales.innerHTML = [
-            campoDetalle('Nombre completo', data.nombre_completo),
-            campoDetalle('Nº de colegiatura', data.num_colegiatura),
-            campoDetalle('Nº de documento', data.nro_documento),
-            campoDetalle('Nacionalidad', data.nacionalidad),
-            campoDetalle('Género', data.genero),
-            campoDetalle('Fecha de nacimiento', data.fecha_nacimiento),
-            campoDetalle('Categoría', data.categoria),
-            campoDetalle('Estado de habilitación', data.estado_habilitacion),
-            campoDetalle('Fecha de registro', data.fecha_registro),
-            campoDetalle('Vigencia de colegiatura', data.fecha_vigencia),
-            campoDetalle('Vencimiento de habilidad', data.fecha_vencimiento_habilidad),
-            campoDetalle('Dirección', data.direccion),
-            campoDetalle('Ubicación', data.ubicacion),
-            campoDetalle('Teléfono', data.telefono),
-            campoDetalle('Celular', data.celular),
-            campoDetalle('Correo', data.email),
+            seccionDetalle('Identificación', 'fa-user', [
+                campoDetalle('Nombre completo', data.nombre_completo),
+                campoDetalle('Nº de documento', data.nro_documento),
+                campoDetalle('Nacionalidad', data.nacionalidad),
+                campoDetalle('Género', data.genero),
+                campoDetalle('Fecha de nacimiento', data.fecha_nacimiento),
+            ]),
+            seccionDetalle('Colegiatura', 'fa-id-badge', [
+                campoDetalle('Nº de colegiatura', data.num_colegiatura),
+                campoDetalle('Fecha de registro', data.fecha_registro),
+                campoDetalle('Vigencia de colegiatura', data.fecha_vigencia),
+                campoDetalle('Vencimiento de habilidad', data.fecha_vencimiento_habilidad),
+            ]),
+            seccionDetalle('Contacto', 'fa-address-book', [
+                campoDetalle('Dirección', data.direccion),
+                campoDetalle('Ubicación', data.ubicacion),
+                campoDetalle('Teléfono', data.telefono),
+                campoDetalle('Celular', data.celular),
+                campoDetalle('Correo', data.email),
+            ]),
         ].join('');
     }
 
     // --- Formación profesional ---
     const formaciones = Array.isArray(data.formaciones) ? data.formaciones : [];
+
+    if (statFormacion) statFormacion.textContent = String(formaciones.length);
 
     if (tablaFormacionBody) {
         tablaFormacionBody.innerHTML = formaciones.length === 0
@@ -546,6 +634,8 @@ function renderizarExpediente(data) {
     // --- Experiencia laboral ---
     const experiencia = Array.isArray(data.experiencia_laboral) ? data.experiencia_laboral : [];
 
+    if (statLaboral) statLaboral.textContent = String(experiencia.length);
+
     if (tablaLaboralBody) {
         tablaLaboralBody.innerHTML = experiencia.length === 0
             ? filaVacia(4, 'Sin información laboral registrada.')
@@ -561,6 +651,8 @@ function renderizarExpediente(data) {
 
     // --- Familiares ---
     const familiares = Array.isArray(data.familiares) ? data.familiares : [];
+
+    if (statFamiliares) statFamiliares.textContent = String(familiares.length);
 
     if (tablaFamiliaresBody) {
         tablaFamiliaresBody.innerHTML = familiares.length === 0
@@ -578,6 +670,17 @@ function renderizarExpediente(data) {
 
     // --- Sanciones ---
     const sanciones = Array.isArray(data.sanciones) ? data.sanciones : [];
+    const sancionesVigentes = sanciones.filter((s) => s.vigente).length;
+
+    if (statSanciones) statSanciones.textContent = String(sancionesVigentes);
+
+    // La tarjeta de resumen solo alarma en rojo si hay sanciones VIGENTES
+    // -- un colegiado con sanciones ya revocadas no necesita destacarse
+    // igual que uno con una sanción activa.
+    if (statCardSanciones) {
+        statCardSanciones.classList.toggle('metric-card--red', sancionesVigentes > 0);
+        statCardSanciones.classList.toggle('metric-card--gray', sancionesVigentes === 0);
+    }
 
     if (tablaSancionesBody) {
         tablaSancionesBody.innerHTML = sanciones.length === 0
@@ -596,9 +699,21 @@ function renderizarExpediente(data) {
 
     // --- Requisitos ---
     const requisitos = Array.isArray(data.requisitos) ? data.requisitos : [];
+    const requisitosCumplidos = Number(data.requisitos_cumplidos ?? 0);
+    const requisitosTotal = Number(data.requisitos_total ?? 0);
+
+    if (statRequisitos) statRequisitos.textContent = `${requisitosCumplidos}/${requisitosTotal}`;
+
+    if (statCardRequisitos) {
+        const completos = requisitosTotal > 0 && requisitosCumplidos === requisitosTotal;
+
+        statCardRequisitos.classList.toggle('metric-card--green', completos);
+        statCardRequisitos.classList.toggle('metric-card--yellow', requisitosTotal > 0 && !completos);
+        statCardRequisitos.classList.toggle('metric-card--gray', requisitosTotal === 0);
+    }
 
     if (totalRequisitosExpediente) {
-        totalRequisitosExpediente.textContent = `${data.requisitos_cumplidos ?? 0} de ${data.requisitos_total ?? 0} requisitos presentados.`;
+        totalRequisitosExpediente.textContent = `${requisitosCumplidos} de ${requisitosTotal} requisitos presentados.`;
     }
 
     if (tablaRequisitosBody) {
@@ -634,6 +749,19 @@ function mostrarEstadoCargaExpediente() {
     if (tablaSancionesBody) tablaSancionesBody.innerHTML = cargando;
     if (tablaRequisitosBody) tablaRequisitosBody.innerHTML = cargando;
     if (totalRequisitosExpediente) totalRequisitosExpediente.textContent = 'Consultando requisitos...';
+
+    [statFormacion, statLaboral, statFamiliares, statSanciones].forEach((elemento) => {
+        if (elemento) elemento.textContent = '—';
+    });
+
+    if (statRequisitos) statRequisitos.textContent = '—';
+
+    if (metaCategoriaColegiado) metaCategoriaColegiado.textContent = 'Consultando…';
+
+    if (badgeEstadoHabilitacion) {
+        badgeEstadoHabilitacion.textContent = 'Consultando…';
+        badgeEstadoHabilitacion.className = 'status-badge status-badge--neutral';
+    }
 }
 
 function mostrarMensajeExpediente(mensaje) {
@@ -652,6 +780,53 @@ function ocultarMensajeExpediente() {
 
     mensajeExpediente.textContent = '';
     mensajeExpediente.hidden = true;
+}
+
+/*
+ * Iniciales para el avatar del encabezado de perfil: primera letra del
+ * primer y último "token" del nombre completo (ej. "José Maria Abad
+ * Valiente" -> "JV"), igual criterio visual que un avatar de persona en
+ * cualquier sistema tipo LinkedIn/Workday.
+ */
+function obtenerIniciales(nombreCompleto) {
+    const partes = String(nombreCompleto ?? '')
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean);
+
+    if (partes.length === 0) {
+        return '--';
+    }
+
+    if (partes.length === 1) {
+        return partes[0].slice(0, 2).toUpperCase();
+    }
+
+    return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase();
+}
+
+/*
+ * Colorea el badge de Estado de habilitación según el catálogo real
+ * (Habilitado/Inhabilitado/Licencia/Suspendido/Expulsado, ver
+ * estados_habilitacion.php) -- por nombre y no por id, porque el
+ * expediente no recibe el esthab_id, solo el nombre ya formateado.
+ */
+function claseEstadoHabilitacion(texto) {
+    const valor = normalizarTexto(texto);
+
+    if (valor.includes('habilitado') && !valor.includes('inhabilitado')) {
+        return 'status-badge--active';
+    }
+
+    if (valor.includes('licencia')) {
+        return 'status-badge--info';
+    }
+
+    if (valor === '' || valor === 'sin estado') {
+        return 'status-badge--neutral';
+    }
+
+    return 'status-badge--inactive';
 }
 
 /*

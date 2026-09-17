@@ -39,6 +39,11 @@ const incorporarTcId = document.getElementById('incorporarTcId');
 const gridDatosPostulante = document.getElementById('gridDatosPostulante');
 const listaDocumentosPostulante = document.getElementById('listaDocumentosPostulante');
 
+const avatarPostulante = document.getElementById('avatarPostulante');
+const nombrePostulanteSeleccionado = document.getElementById('nombrePostulanteSeleccionado');
+const documentoPostulanteSeleccionado = document.getElementById('documentoPostulanteSeleccionado');
+const badgeTramitePostulante = document.getElementById('badgeTramitePostulante');
+
 const incorporarNumColegiatura = document.getElementById('incorporarNumColegiatura');
 const incorporarFecha = document.getElementById('incorporarFecha');
 const incorporarCategoria = document.getElementById('incorporarCategoria');
@@ -293,6 +298,41 @@ function campoDetalle(etiqueta, valor) {
     `;
 }
 
+function seccionDetalle(titulo, icono, campos) {
+    return `
+        <div class="incorporar-card">
+            <header class="incorporar-card__header">
+                <span class="incorporar-card__icon"><i class="fa-solid ${escaparHtml(icono)}" aria-hidden="true"></i></span>
+                <h3 class="incorporar-card__title">${escaparHtml(titulo)}</h3>
+            </header>
+            <div class="incorporar-card__body maintenance-detail-grid">
+                ${campos.join('')}
+            </div>
+        </div>
+    `;
+}
+
+/*
+ * Iniciales para el avatar del encabezado de perfil -- mismo criterio
+ * que expediente.js (primer y último "token" del nombre completo).
+ */
+function obtenerIniciales(nombreCompleto) {
+    const partes = String(nombreCompleto ?? '')
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean);
+
+    if (partes.length === 0) {
+        return '--';
+    }
+
+    if (partes.length === 1) {
+        return partes[0].slice(0, 2).toUpperCase();
+    }
+
+    return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase();
+}
+
 async function abrirVistaIncorporar(tcId) {
     if (!vistaIncorporarColegiado || !formIncorporar) {
         return;
@@ -309,6 +349,15 @@ async function abrirVistaIncorporar(tcId) {
 
     if (gridDatosPostulante) gridDatosPostulante.innerHTML = '';
     if (listaDocumentosPostulante) listaDocumentosPostulante.innerHTML = '';
+
+    if (avatarPostulante) avatarPostulante.textContent = '--';
+    if (nombrePostulanteSeleccionado) nombrePostulanteSeleccionado.textContent = 'Cargando postulante…';
+    if (documentoPostulanteSeleccionado) documentoPostulanteSeleccionado.textContent = 'Documento: -';
+
+    if (badgeTramitePostulante) {
+        badgeTramitePostulante.textContent = 'Consultando…';
+        badgeTramitePostulante.className = 'status-badge status-badge--neutral';
+    }
 
     mostrarVistaIncorporar();
 
@@ -335,32 +384,68 @@ async function abrirVistaIncorporar(tcId) {
 
         incorporarTcId.value = String(data.tc_id);
 
+        if (avatarPostulante) {
+            avatarPostulante.textContent = obtenerIniciales(data.nombre_completo);
+        }
+
+        if (nombrePostulanteSeleccionado) {
+            nombrePostulanteSeleccionado.textContent = data.nombre_completo;
+        }
+
+        if (documentoPostulanteSeleccionado) {
+            documentoPostulanteSeleccionado.textContent = `${data.tipo_documento}: ${data.nro_documento}`;
+        }
+
+        if (badgeTramitePostulante) {
+            const tieneTramite = !!data.estado_tramite;
+
+            badgeTramitePostulante.textContent = tieneTramite ? data.estado_tramite : 'Sin trámite vinculado';
+            badgeTramitePostulante.className = `status-badge ${tieneTramite ? 'status-badge--info' : 'status-badge--neutral'}`;
+        }
+
         if (gridDatosPostulante) {
             gridDatosPostulante.innerHTML = [
-                campoDetalle('Nombre completo', data.nombre_completo),
-                campoDetalle('Documento', `${data.tipo_documento}: ${data.nro_documento}`),
-                campoDetalle('Nacionalidad', data.nacionalidad),
-                campoDetalle('Género', data.genero),
-                campoDetalle('Estado civil', data.estado_civil),
-                campoDetalle('Nº de hijos', String(data.num_hijos ?? 0)),
-                campoDetalle('Fecha de nacimiento', data.fecha_nacimiento),
-                campoDetalle('Grado académico', data.grado_academico),
-                campoDetalle('Aseguradora', data.aseguradora),
-                campoDetalle('Situación laboral', data.situacion_laboral),
-                campoDetalle('Dirección', data.direccion),
-                campoDetalle('Ubicación', data.ubicacion),
-                campoDetalle('Teléfono', data.telefono),
-                campoDetalle('Celular', data.celular),
-                campoDetalle('Correo', data.email),
+                seccionDetalle('Identificación', 'fa-user', [
+                    campoDetalle('Nombre completo', data.nombre_completo),
+                    campoDetalle('Documento', `${data.tipo_documento}: ${data.nro_documento}`),
+                    campoDetalle('Nacionalidad', data.nacionalidad),
+                    campoDetalle('Género', data.genero),
+                    campoDetalle('Estado civil', data.estado_civil),
+                    campoDetalle('Nº de hijos', String(data.num_hijos ?? 0)),
+                    campoDetalle('Fecha de nacimiento', data.fecha_nacimiento),
+                ]),
+                seccionDetalle('Perfil profesional', 'fa-graduation-cap', [
+                    campoDetalle('Grado académico', data.grado_academico),
+                    campoDetalle('Situación laboral', data.situacion_laboral),
+                    campoDetalle('Aseguradora', data.aseguradora),
+                ]),
+                seccionDetalle('Contacto', 'fa-address-book', [
+                    campoDetalle('Dirección', data.direccion),
+                    campoDetalle('Ubicación', data.ubicacion),
+                    campoDetalle('Teléfono', data.telefono),
+                    campoDetalle('Celular', data.celular),
+                    campoDetalle('Correo', data.email),
+                ]),
             ].join('');
         }
 
         if (listaDocumentosPostulante) {
             const documentos = Array.isArray(data.documentos) ? data.documentos : [];
+
             listaDocumentosPostulante.innerHTML = documentos.length === 0
-                ? ''
-                : `<p class="maintenance-detail-label">Documentos presentados</p>`
-                    + documentos.map((d) => `<a href="${escaparHtml(d.ruta)}" target="_blank" rel="noopener noreferrer">${escaparHtml(d.nombre)}</a>`).join(', ');
+                ? `
+                    <p class="incorporar-documents-empty">
+                        <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
+                        <span>El postulante no adjuntó documentos.</span>
+                    </p>
+                `
+                : `<div class="incorporar-documents-grid">${documentos.map((d) => `
+                    <a class="incorporar-document-chip" href="${escaparHtml(d.ruta)}" target="_blank" rel="noopener noreferrer">
+                        <i class="fa-regular fa-file-lines" aria-hidden="true"></i>
+                        <span>${escaparHtml(d.nombre)}</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square incorporar-document-chip__open" aria-hidden="true"></i>
+                    </a>
+                `).join('')}</div>`;
         }
 
         incorporarUsuario.value = data.sugerencia_usuario || '';

@@ -56,6 +56,9 @@ if (!function_exists('e')) {
                 <span class="admin-breadcrumb__current" aria-current="page">Comisiones</span>
             </nav>
 
+            <!-- VISTA 1: LISTADO DE COMISIONES -->
+            <div id="vistaListaComisiones">
+
             <div class="maintenance-header">
                 <div class="maintenance-header__content">
                     <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Comisiones</h1>
@@ -174,101 +177,115 @@ if (!function_exists('e')) {
                 </footer>
             </section>
 
-        </main>
-    </section>
-</div>
-
-<!-- Modal Crear / Editar -->
-<div class="maintenance-modal" id="modalComision" role="dialog" aria-modal="true" aria-labelledby="tituloModalComision" hidden>
-    <div class="maintenance-modal__backdrop" data-close-modal="comision"></div>
-    <div class="maintenance-modal__dialog">
-        <header class="maintenance-modal__header">
-            <div>
-                <h2 id="tituloModalComision">Nueva comisión</h2>
-                <p id="descripcionModalComision">Completa los datos de la comisión institucional.</p>
             </div>
-            <button type="button" class="maintenance-modal__close" id="btnCerrarModalComision" aria-label="Cerrar formulario" title="Cerrar">
-                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-            </button>
-        </header>
+            <!-- FIN VISTA 1 -->
 
-        <form id="formComision" class="maintenance-form" novalidate>
-            <input type="hidden" id="modoFormularioComision" value="crear">
-            <input type="hidden" id="comisionId" value="">
+            <!-- VISTA 2: FORMULARIO DE COMISIÓN A PANTALLA COMPLETA (antes
+                 modal; con icono + título + responsable + orden +
+                 descripción + funciones dinámicas sin límite, siempre
+                 terminaba necesitando scroll interno, así que pasa a su
+                 propia pantalla, mismo mecanismo de vistas usado en
+                 Datos del colegiado/Información laboral/Convocatoria/
+                 Curso-Evento/Sanciones). -->
+            <div id="vistaFormularioComision" hidden>
 
-            <div class="maintenance-modal__body">
-
-                <div id="mensajeFormularioComision" class="maintenance-form-message" role="alert" aria-live="assertive" hidden></div>
-
-                <div class="com-icon-titulo-row">
-                    <div class="maintenance-form__group">
-                        <label for="comisionIconoInput">Icono <span class="com-label-opt">(opcional)</span></label>
-                        <div class="com-icon-upload" id="comisionIconoWrap">
-                            <input type="file" id="comisionIconoInput" accept="image/*,.svg" hidden>
-                            <div id="comisionIconoPreview" class="com-icon-placeholder">
-                                <i class="fa-regular fa-image" aria-hidden="true"></i>
-                                <span>Subir icono</span>
-                            </div>
-                        </div>
+                <div class="maintenance-header">
+                    <div class="maintenance-header__content">
+                        <h1 id="tituloModalComision">Nueva comisión</h1>
+                        <p id="descripcionModalComision">Completa los datos de la comisión institucional.</p>
                     </div>
 
-                    <div class="maintenance-form__group com-icon-titulo-row__campo">
-                        <label for="comisionTitulo">Título de la comisión <span class="maintenance-form__required">*</span></label>
-                        <input type="text" id="comisionTitulo" name="com_titulo" maxlength="255" placeholder="Ej: Comisión de Ética y Defensa Profesional" autocomplete="off" required>
-                        <small class="maintenance-form__error" id="errorComisionTitulo" aria-live="polite"></small>
-                    </div>
-                </div>
-
-                <div class="maintenance-form__grid">
-                    <div class="maintenance-form__group">
-                        <label for="comisionResponsable">Responsable</label>
-                        <input type="text" id="comisionResponsable" name="com_responsable" maxlength="255" placeholder="Ej: Mg. Juan Pérez Ríos" autocomplete="off">
-                    </div>
-
-                    <div class="maintenance-form__group">
-                        <label for="comisionOrden">Orden de visualización</label>
-                        <input type="number" id="comisionOrden" name="com_orden" value="1" min="1">
-                    </div>
-                </div>
-
-                <div class="maintenance-form__group">
-                    <label for="comisionDescripcion">Descripción general</label>
-                    <textarea id="comisionDescripcion" name="com_descripcion" rows="3" maxlength="1000" placeholder="Ej: Supervisa principios éticos, buenas prácticas periodísticas..."></textarea>
-                </div>
-
-                <div class="maintenance-form__group">
-                    <div class="maintenance-form__checkbox">
-                        <input type="checkbox" id="comisionActiva" checked>
-                        <label for="comisionActiva">Comisión activa (visible públicamente)</label>
-                    </div>
-                </div>
-
-                <div class="maintenance-form__group">
-                    <div class="com-funciones-header">
-                        <div>
-                            <label>Funciones principales</label>
-                            <p class="maintenance-form__help">Agrega cada función como un ítem de lista.</p>
-                        </div>
-                        <button type="button" id="btnAgregarFuncion" class="com-link-btn">
-                            <i class="fa-solid fa-plus" aria-hidden="true"></i>
-                            Agregar función
+                    <div class="maintenance-header__actions">
+                        <button type="button" class="maintenance-secondary-button" id="btnVolverListaComision">
+                            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                            <span>Volver al listado</span>
                         </button>
                     </div>
-                    <div id="comisionFuncionesLista"></div>
-                    <p id="comisionFuncionesVacio" class="maintenance-form__help">Aún no hay funciones. Haz clic en "Agregar función".</p>
                 </div>
 
-            </div>
+                <section class="maintenance-list-card">
+                    <form id="formComision" class="maintenance-form" novalidate>
+                        <input type="hidden" id="modoFormularioComision" value="crear">
+                        <input type="hidden" id="comisionId" value="">
 
-            <footer class="maintenance-modal__footer">
-                <button type="button" class="maintenance-secondary-button" id="btnCancelarComision">Cancelar</button>
-                <button type="submit" class="maintenance-primary-button" id="btnGuardarComision">
-                    <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
-                    <span id="textoBtnGuardarComision">Guardar comisión</span>
-                </button>
-            </footer>
-        </form>
-    </div>
+                        <div class="maintenance-modal__body">
+
+                            <div id="mensajeFormularioComision" class="maintenance-form-message" role="alert" aria-live="assertive" hidden></div>
+
+                            <div class="com-icon-titulo-row">
+                                <div class="maintenance-form__group">
+                                    <label for="comisionIconoInput">Icono <span class="com-label-opt">(opcional)</span></label>
+                                    <div class="com-icon-upload" id="comisionIconoWrap">
+                                        <input type="file" id="comisionIconoInput" accept="image/*,.svg" hidden>
+                                        <div id="comisionIconoPreview" class="com-icon-placeholder">
+                                            <i class="fa-regular fa-image" aria-hidden="true"></i>
+                                            <span>Subir icono</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="maintenance-form__group com-icon-titulo-row__campo">
+                                    <label for="comisionTitulo">Título de la comisión <span class="maintenance-form__required">*</span></label>
+                                    <input type="text" id="comisionTitulo" name="com_titulo" maxlength="255" placeholder="Ej: Comisión de Ética y Defensa Profesional" autocomplete="off" required>
+                                    <small class="maintenance-form__error" id="errorComisionTitulo" aria-live="polite"></small>
+                                </div>
+                            </div>
+
+                            <div class="maintenance-form__grid">
+                                <div class="maintenance-form__group">
+                                    <label for="comisionResponsable">Responsable</label>
+                                    <input type="text" id="comisionResponsable" name="com_responsable" maxlength="255" placeholder="Ej: Mg. Juan Pérez Ríos" autocomplete="off">
+                                </div>
+
+                                <div class="maintenance-form__group">
+                                    <label for="comisionOrden">Orden de visualización</label>
+                                    <input type="number" id="comisionOrden" name="com_orden" value="1" min="1">
+                                </div>
+                            </div>
+
+                            <div class="maintenance-form__group">
+                                <label for="comisionDescripcion">Descripción general</label>
+                                <textarea id="comisionDescripcion" name="com_descripcion" rows="3" maxlength="1000" placeholder="Ej: Supervisa principios éticos, buenas prácticas periodísticas..."></textarea>
+                            </div>
+
+                            <div class="maintenance-form__group">
+                                <div class="maintenance-form__checkbox">
+                                    <input type="checkbox" id="comisionActiva" checked>
+                                    <label for="comisionActiva">Comisión activa (visible públicamente)</label>
+                                </div>
+                            </div>
+
+                            <div class="maintenance-form__group">
+                                <div class="com-funciones-header">
+                                    <div>
+                                        <label>Funciones principales</label>
+                                        <p class="maintenance-form__help">Agrega cada función como un ítem de lista.</p>
+                                    </div>
+                                    <button type="button" id="btnAgregarFuncion" class="com-link-btn">
+                                        <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                                        Agregar función
+                                    </button>
+                                </div>
+                                <div id="comisionFuncionesLista"></div>
+                                <p id="comisionFuncionesVacio" class="maintenance-form__help">Aún no hay funciones. Haz clic en "Agregar función".</p>
+                            </div>
+
+                        </div>
+
+                        <footer class="maintenance-modal__footer">
+                            <button type="button" class="maintenance-secondary-button" id="btnCancelarComision">Cancelar</button>
+                            <button type="submit" class="maintenance-primary-button" id="btnGuardarComision">
+                                <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+                                <span id="textoBtnGuardarComision">Guardar comisión</span>
+                            </button>
+                        </footer>
+                    </form>
+                </section>
+            </div>
+            <!-- FIN VISTA 2 -->
+
+        </main>
+    </section>
 </div>
 
 <!-- Modal Cambiar Estado -->

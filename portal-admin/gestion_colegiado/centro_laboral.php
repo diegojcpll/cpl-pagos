@@ -188,7 +188,7 @@ if (!function_exists('e')) {
             <div class="maintenance-modal" id="modalCentroLaboral" role="dialog" aria-modal="true" aria-labelledby="tituloModalCentroLaboral" hidden>
                 <div class="maintenance-modal__backdrop" data-close-modal="centro-laboral"></div>
 
-                <div class="maintenance-modal__dialog">
+                <div class="maintenance-modal__dialog maintenance-modal__dialog--wide">
                     <header class="maintenance-modal__header">
                         <div>
                             <h2 id="tituloModalCentroLaboral">Nuevo centro laboral</h2>
@@ -203,6 +203,7 @@ if (!function_exists('e')) {
                     <form id="formCentroLaboral" class="maintenance-form" novalidate>
                         <input type="hidden" id="modoFormularioCentroLaboral" name="modo" value="crear">
                         <input type="hidden" id="centroLaboralId" name="cl_id" value="">
+                        <input type="hidden" id="centroLaboralUbigeoId" name="ubigeo_id" value="">
 
                         <div class="maintenance-modal__body">
                             <div id="mensajeFormularioCentroLaboral" class="maintenance-form-message" role="alert" aria-live="assertive" hidden></div>
@@ -216,17 +217,36 @@ if (!function_exists('e')) {
                                 <small class="maintenance-form__error" id="errorCentroLaboralNombre" aria-live="polite"></small>
                             </div>
 
-                            <div class="maintenance-form__grid">
+                            <div class="maintenance-form__group">
+                                <label for="centroLaboralRuc">RUC</label>
+                                <input type="text" id="centroLaboralRuc" name="cl_ruc" maxlength="11" inputmode="numeric" placeholder="20103472891" autocomplete="off">
+                                <small class="maintenance-form__error" id="errorCentroLaboralRuc" aria-live="polite"></small>
+                            </div>
+
+                            <!-- Ubicación en cascada Departamento -> Provincia -> Distrito
+                                 (antes un solo <select> con las 3 concatenadas y sin forma
+                                 de filtrar); Provincia y Distrito se habilitan recién al
+                                 elegir el nivel anterior, mismo patrón que
+                                 informacion_laboral.php / familiar.php. -->
+                            <div class="maintenance-form__grid maintenance-form__grid--3">
                                 <div class="maintenance-form__group">
-                                    <label for="centroLaboralRuc">RUC</label>
-                                    <input type="text" id="centroLaboralRuc" name="cl_ruc" maxlength="11" inputmode="numeric" placeholder="20103472891" autocomplete="off">
-                                    <small class="maintenance-form__error" id="errorCentroLaboralRuc" aria-live="polite"></small>
+                                    <label for="centroLaboralDepartamento">Departamento</label>
+                                    <select id="centroLaboralDepartamento" data-cs-select>
+                                        <option value="">Selecciona un departamento</option>
+                                    </select>
                                 </div>
 
                                 <div class="maintenance-form__group">
-                                    <label for="centroLaboralUbigeo">Ubicación</label>
-                                    <select id="centroLaboralUbigeo" name="ubigeo_id" data-cs-select>
-                                        <option value="">Sin asignar</option>
+                                    <label for="centroLaboralProvincia">Provincia</label>
+                                    <select id="centroLaboralProvincia" data-cs-select disabled>
+                                        <option value="">Selecciona una provincia</option>
+                                    </select>
+                                </div>
+
+                                <div class="maintenance-form__group">
+                                    <label for="centroLaboralDistrito">Distrito</label>
+                                    <select id="centroLaboralDistrito" data-cs-select disabled>
+                                        <option value="">Selecciona un distrito</option>
                                     </select>
                                 </div>
                             </div>

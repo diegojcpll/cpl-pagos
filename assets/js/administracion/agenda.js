@@ -102,6 +102,7 @@ document.addEventListener('DOMContentLoaded', () => {
         modalFechaCount: $('modalFechaCount'),
         modalFechaList: $('modalFechaList'),
 
+        vistaListaAgenda: $('vistaListaAgenda'),
         modalNuevo: $('modalNuevo'),
         modalEditar: $('modalEditar'),
         modalEliminar: $('modalEliminar'),
@@ -285,6 +286,29 @@ document.addEventListener('DOMContentLoaded', () => {
         const uploadOpen = document.querySelector('.agenda-upload-overlay.is-open');
 
         document.body.style.overflow = anyOpen || uploadOpen ? 'hidden' : '';
+    }
+
+    /* #modalNuevo/#modalEditar ya no son ".modal-backdrop" (overlay) --
+       son vistas normales dentro de <main>, alternadas con
+       #vistaListaAgenda vía el atributo hidden (mismo mecanismo de
+       vistas usado en datos_generales.js). openModal/closeModal siguen
+       igual para modalFecha/modalEliminar/el modal de adjuntos, que sí
+       siguen siendo overlays de verdad. */
+    function mostrarVistaFormulario(vista) {
+        if (!vista || !els.vistaListaAgenda) return;
+
+        resetModalValidation(vista);
+        els.vistaListaAgenda.hidden = true;
+        vista.hidden = false;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cerrarVistaFormulario(vista) {
+        if (!vista || !els.vistaListaAgenda) return;
+
+        vista.hidden = true;
+        els.vistaListaAgenda.hidden = false;
+        resetModalValidation(vista);
     }
 
     function setButtonLoading(button, loading, defaultHtml, loadingText = 'Guardando...') {
@@ -1675,7 +1699,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         fillEditForm(event);
         closeModal(els.modalFecha);
-        openModal(els.modalEditar);
+        mostrarVistaFormulario(els.modalEditar);
     }
 
     function openDeleteModalById(id) {
@@ -2700,7 +2724,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!canCreate) return;
 
             resetNuevoForm();
-            openModal(els.modalNuevo);
+            mostrarVistaFormulario(els.modalNuevo);
         });
 
         els.applyFiltersBtn?.addEventListener('click', applyCurrentFilters);
@@ -2790,7 +2814,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         document.querySelectorAll('[data-close-modal]').forEach((button) => {
             button.addEventListener('click', () => {
-                closeModal($(button.dataset.closeModal));
+                const target = $(button.dataset.closeModal);
+
+                if (target === els.modalNuevo || target === els.modalEditar) {
+                    cerrarVistaFormulario(target);
+                    return;
+                }
+
+                closeModal(target);
             });
         });
 
@@ -2828,7 +2859,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             await postAgenda(window.agendaRoutes?.guardar, buildNuevoFormData());
 
-            closeModal(els.modalNuevo);
+            cerrarVistaFormulario(els.modalNuevo);
             showToast('Tu cambio se ha guardado de manera exitosa.', 'success');
 
             setTimeout(() => {
@@ -2855,7 +2886,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             await postAgenda(window.agendaRoutes?.actualizar, buildEditFormData());
 
-            closeModal(els.modalEditar);
+            cerrarVistaFormulario(els.modalEditar);
             showToast('Tu cambio se ha guardado de manera exitosa.', 'success');
 
             setTimeout(() => {

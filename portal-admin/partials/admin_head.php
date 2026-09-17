@@ -22,6 +22,7 @@ $cssSectionMap = [
     'dashboard'      => '/assets/css/shared/dashboard.css',
     'colegiatura_dashboard' => '/assets/css/shared/dashboard.css',
     'eventos_dashboard' => '/assets/css/shared/dashboard.css',
+    'pagos_dashboard' => '/assets/css/shared/dashboard.css',
     // mantenimientos.css se agrega solo por .maintenance-header/
     // .maintenance-header__content -- para que el título y el breadcrumb
     // de Agenda usen la misma tipografía que el resto del panel (mismo
@@ -337,6 +338,7 @@ $moduleIconMap = [
     'dashboard'                 => 'fa-table-cells-large',
     'colegiatura_dashboard'     => 'fa-chart-line',
     'eventos_dashboard'         => 'fa-chart-pie',
+    'pagos_dashboard'           => 'fa-money-bill-trend-up',
     'agenda'                    => 'fa-calendar-days',
     'bolsa_laboral'             => 'fa-briefcase',
     'comisiones'                => 'fa-rectangle-list',

@@ -146,9 +146,9 @@ try {
             }
 
             $ubicacion = implode(', ', array_filter([
-                trim((string) ($cabecera['ubigeo_dis'] ?? '')),
-                trim((string) ($cabecera['ubigeo_prov'] ?? '')),
                 trim((string) ($cabecera['ubigeo_dep'] ?? '')),
+                trim((string) ($cabecera['ubigeo_prov'] ?? '')),
+                trim((string) ($cabecera['ubigeo_dis'] ?? '')),
             ]));
 
             // --- Formación profesional ---

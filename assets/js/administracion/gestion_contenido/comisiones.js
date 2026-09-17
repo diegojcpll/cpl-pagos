@@ -34,7 +34,8 @@ const btnLimpiarFiltrosComision = document.getElementById('btnLimpiarFiltrosComi
 const registrosPorPaginaComisionesSelect = document.getElementById('registrosPorPaginaComisiones');
 const registrosPorPaginaComisionesInferiorSelect = document.getElementById('registrosPorPaginaComisionesInferior');
 
-const modalComision = document.getElementById('modalComision');
+const vistaListaComisiones = document.getElementById('vistaListaComisiones');
+const vistaFormularioComision = document.getElementById('vistaFormularioComision');
 const formComision = document.getElementById('formComision');
 const modoFormularioComision = document.getElementById('modoFormularioComision');
 const comisionId = document.getElementById('comisionId');
@@ -112,13 +113,8 @@ function configurarEventos() {
     registrosPorPaginaComisionesInferiorSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaCom);
 
     document.getElementById('btnNuevaComision')?.addEventListener('click', abrirModalCrear);
-    document.getElementById('btnCerrarModalComision')?.addEventListener('click', cerrarModalFormulario);
+    document.getElementById('btnVolverListaComision')?.addEventListener('click', cerrarModalFormulario);
     document.getElementById('btnCancelarComision')?.addEventListener('click', cerrarModalFormulario);
-    modalComision?.addEventListener('click', (evento) => {
-        if (evento.target.closest('[data-close-modal="comision"]')) {
-            cerrarModalFormulario();
-        }
-    });
 
     comisionTitulo?.addEventListener('input', () => {
         comisionTitulo.classList.remove('is-invalid');
@@ -174,11 +170,6 @@ function configurarEventos() {
 
         if (modalVerComision && !modalVerComision.hidden) {
             cerrarModalVer();
-            return;
-        }
-
-        if (modalComision && !modalComision.hidden) {
-            cerrarModalFormulario();
         }
     });
 }
@@ -600,7 +591,7 @@ function cerrarModalVer() {
 */
 
 function abrirModalCrear() {
-    if (!modalComision || !formComision) return;
+    if (!vistaFormularioComision || !formComision) return;
 
     elementoConFocoAntesDelModal = document.activeElement;
 
@@ -626,7 +617,7 @@ function abrirModalCrear() {
 }
 
 async function abrirModalEditar(id) {
-    if (!modalComision || !formComision) return;
+    if (!vistaFormularioComision || !formComision) return;
 
     elementoConFocoAntesDelModal = document.activeElement;
 
@@ -675,16 +666,20 @@ async function abrirModalEditar(id) {
 }
 
 function mostrarModalFormulario() {
-    modalComision.hidden = false;
-    document.body.classList.add('maintenance-modal-open');
+    if (!vistaListaComisiones || !vistaFormularioComision) return;
+
+    vistaListaComisiones.hidden = true;
+    vistaFormularioComision.hidden = false;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
     window.setTimeout(() => comisionTitulo?.focus(), 0);
 }
 
 function cerrarModalFormulario() {
-    if (!modalComision) return;
+    if (!vistaListaComisiones || !vistaFormularioComision) return;
 
-    modalComision.hidden = true;
-    document.body.classList.remove('maintenance-modal-open');
+    vistaFormularioComision.hidden = true;
+    vistaListaComisiones.hidden = false;
     _selectedIconoFile = null;
 
     if (

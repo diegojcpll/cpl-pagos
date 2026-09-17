@@ -2,8 +2,9 @@ document.addEventListener('DOMContentLoaded', function () {
     const body = document.body;
 
     const detalleModal = document.getElementById('detalleOfertaModal');
-    const formModal = document.getElementById('modalNuevaOferta');
     const deleteModal = document.getElementById('modalEliminarOferta');
+    const vistaListaOfertas = document.getElementById('vistaListaOfertas');
+    const vistaFormularioOferta = document.getElementById('vistaFormularioOferta');
 
     const abrirNuevaOferta = document.getElementById('abrirNuevaOferta');
     const btnEditarDesdeDetalle = document.getElementById('btnEditarDesdeDetalle');
@@ -208,7 +209,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function actualizarOverflowBody() {
-        const abierto = estaAbierto(detalleModal) || estaAbierto(formModal) || estaAbierto(deleteModal);
+        const abierto = estaAbierto(detalleModal) || estaAbierto(deleteModal);
         body.style.overflow = abierto ? 'hidden' : '';
     }
 
@@ -224,6 +225,21 @@ document.addEventListener('DOMContentLoaded', function () {
 
         modal.classList.remove('is-open');
         actualizarOverflowBody();
+    }
+
+    function mostrarVistaFormularioOferta() {
+        if (!vistaListaOfertas || !vistaFormularioOferta) return;
+
+        vistaListaOfertas.hidden = true;
+        vistaFormularioOferta.hidden = false;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cerrarVistaFormularioOferta() {
+        if (!vistaListaOfertas || !vistaFormularioOferta) return;
+
+        vistaFormularioOferta.hidden = true;
+        vistaListaOfertas.hidden = false;
     }
     function limpiarErrores() {
         if (!formOferta) return;
@@ -697,7 +713,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!oferta) return;
 
             cargarFormulario(oferta);
-            abrirModal(formModal);
+            mostrarVistaFormularioOferta();
         });
     });
 
@@ -722,7 +738,7 @@ document.addEventListener('DOMContentLoaded', function () {
         abrirNuevaOferta.addEventListener('click', function (event) {
             event.preventDefault();
             resetFormulario();
-            abrirModal(formModal);
+            mostrarVistaFormularioOferta();
         });
     }
 
@@ -732,7 +748,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
             cerrarModal(detalleModal);
             cargarFormulario(ofertaDetalleActual);
-            abrirModal(formModal);
+            mostrarVistaFormularioOferta();
         });
     }
 
@@ -770,7 +786,9 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    [detalleModal, formModal, deleteModal].forEach((modal) => {
+    document.getElementById('btnVolverListaOferta')?.addEventListener('click', cerrarVistaFormularioOferta);
+
+    [detalleModal, deleteModal].forEach((modal) => {
         if (!modal) return;
 
         modal.addEventListener('click', function (event) {
@@ -785,11 +803,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (estaAbierto(deleteModal)) {
             cerrarModal(deleteModal);
-            return;
-        }
-
-        if (estaAbierto(formModal)) {
-            cerrarModal(formModal);
             return;
         }
 
@@ -810,7 +823,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (btnCancelarOferta) {
         btnCancelarOferta.addEventListener('click', function () {
-            cerrarModal(formModal);
+            cerrarVistaFormularioOferta();
         });
     }
 

@@ -18,6 +18,7 @@ let paginaActualPersonas = 1;
 let registrosPorPaginaPersonas = 5;
 
 let combosCargados = false;
+let ubigeosDisponiblesPersona = [];
 
 const tablaPersonasBody = document.getElementById('tablaPersonasBody');
 const totalPersonas = document.getElementById('totalPersonas');
@@ -29,7 +30,10 @@ const registrosPorPaginaPersonasSelect = document.getElementById('registrosPorPa
 const registrosPorPaginaPersonasInferiorSelect = document.getElementById('registrosPorPaginaPersonasInferior');
 const btnNuevaPersona = document.getElementById('btnNuevaPersona');
 
-const modalPersona = document.getElementById('modalPersona');
+const vistaListaPersonas = document.getElementById('vistaListaPersonas');
+const vistaFormularioPersona = document.getElementById('vistaFormularioPersona');
+const btnVolverListaPersonas = document.getElementById('btnVolverListaPersonas');
+const tituloVistaFormularioPersona = document.getElementById('tituloVistaFormularioPersona');
 const formPersona = document.getElementById('formPersona');
 const personaId = document.getElementById('personaId');
 const personaTipoPersona = document.getElementById('personaTipoPersona');
@@ -41,12 +45,14 @@ const personaApeMaterno = document.getElementById('personaApeMaterno');
 const personaNombres = document.getElementById('personaNombres');
 const personaRazonSocial = document.getElementById('personaRazonSocial');
 const personaNacionalidad = document.getElementById('personaNacionalidad');
-const personaUbigeo = document.getElementById('personaUbigeo');
+const personaUbigeoId = document.getElementById('personaUbigeoId');
+const personaDepartamento = document.getElementById('personaDepartamento');
+const personaProvincia = document.getElementById('personaProvincia');
+const personaDistrito = document.getElementById('personaDistrito');
 const personaDireccion = document.getElementById('personaDireccion');
 const personaTelefono = document.getElementById('personaTelefono');
 const personaCelular = document.getElementById('personaCelular');
 const personaEmail = document.getElementById('personaEmail');
-const tituloModalPersona = document.getElementById('tituloModalPersona');
 const textoBtnGuardarPersona = document.getElementById('textoBtnGuardarPersona');
 const btnGuardarPersona = document.getElementById('btnGuardarPersona');
 const mensajeFormularioPersona = document.getElementById('mensajeFormularioPersona');
@@ -104,11 +110,12 @@ function configurarEventosPersona() {
     registrosPorPaginaPersonasInferiorSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaPersonas);
 
     btnNuevaPersona?.addEventListener('click', abrirModalNuevaPersona);
-    document.getElementById('btnCerrarModalPersona')?.addEventListener('click', cerrarModalPersona);
+    btnVolverListaPersonas?.addEventListener('click', cerrarModalPersona);
     document.getElementById('btnCancelarPersona')?.addEventListener('click', cerrarModalPersona);
-    modalPersona?.addEventListener('click', (evento) => {
-        if (evento.target.closest('[data-close-modal="persona"]')) cerrarModalPersona();
-    });
+
+    personaDepartamento?.addEventListener('change', cargarProvinciasPersona);
+    personaProvincia?.addEventListener('change', cargarDistritosPersona);
+    personaDistrito?.addEventListener('change', actualizarUbigeoSeleccionadoPersona);
 
     formPersona?.addEventListener('submit', manejarSubmitPersona);
     Object.values(CAMPOS_CON_ERROR).forEach(([campo]) => {
@@ -155,11 +162,11 @@ function configurarEventosPersona() {
         }
         if (modalEstadoPersona && !modalEstadoPersona.hidden) {
             cerrarModalEstadoPersona();
-            return;
         }
-        if (modalPersona && !modalPersona.hidden) {
-            cerrarModalPersona();
-        }
+        // La vista de formulario (antes modal) ya no se cierra con Escape
+        // -- mismo criterio que informacion_laboral.js/sanciones.js: al
+        // ser pantalla completa y no una superposición, cerrarla sin
+        // querer perdería los datos ya digitados.
     });
 }
 
@@ -474,7 +481,7 @@ async function asegurarCombosCargadosPersona() {
 
         const tiposDocumento = Array.isArray(resultado.data?.tipos_documento) ? resultado.data.tipos_documento : [];
         const nacionalidades = Array.isArray(resultado.data?.nacionalidades) ? resultado.data.nacionalidades : [];
-        const ubigeos = Array.isArray(resultado.data?.ubigeos) ? resultado.data.ubigeos : [];
+        ubigeosDisponiblesPersona = Array.isArray(resultado.data?.ubigeos) ? resultado.data.ubigeos : [];
 
         combosCargados = true;
 
@@ -488,10 +495,7 @@ async function asegurarCombosCargadosPersona() {
                 + nacionalidades.map((n) => `<option value="${escaparHtml(n)}">${escaparHtml(n)}</option>`).join('');
         }
 
-        if (personaUbigeo) {
-            personaUbigeo.innerHTML = '<option value="">Sin asignar</option>'
-                + ubigeos.map((u) => `<option value="${escaparHtml(u.id)}">${escaparHtml(u.nombre)}</option>`).join('');
-        }
+        llenarSelectorDepartamentosPersona();
     } catch (error) {
         console.error('Error al cargar los catálogos del formulario:', error);
         mostrarMensajeFormularioPersona('No se pudieron cargar los catálogos del formulario. Intenta nuevamente.');
@@ -500,12 +504,140 @@ async function asegurarCombosCargadosPersona() {
 
 /*
 |--------------------------------------------------------------------------
-| Modal crear/editar
+| Selección de ubicación en cascada (Departamento -> Provincia -> Distrito)
+|--------------------------------------------------------------------------
+*/
+
+function obtenerValoresUnicosPersona(valores) {
+    return [...new Set(
+        valores.map((valor) => String(valor ?? '').trim()).filter((valor) => valor !== '')
+    )].sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+}
+
+function llenarSelectorDepartamentosPersona() {
+    if (!personaDepartamento) return;
+
+    const departamentos = obtenerValoresUnicosPersona(
+        ubigeosDisponiblesPersona.map((u) => u.departamento)
+    );
+
+    personaDepartamento.innerHTML = `
+        <option value="">Selecciona un departamento</option>
+        ${departamentos.map((d) => `<option value="${escaparHtml(d)}">${escaparHtml(d)}</option>`).join('')}
+    `;
+
+    reiniciarSelectorProvinciaPersona();
+    reiniciarSelectorDistritoPersona();
+}
+
+function cargarProvinciasPersona() {
+    const departamento = String(personaDepartamento?.value ?? '');
+
+    reiniciarSelectorProvinciaPersona();
+    reiniciarSelectorDistritoPersona();
+    limpiarUbigeoSeleccionadoPersona();
+
+    if (departamento === '' || !personaProvincia) return;
+
+    const provincias = obtenerValoresUnicosPersona(
+        ubigeosDisponiblesPersona
+            .filter((u) => u.departamento === departamento)
+            .map((u) => u.provincia)
+    );
+
+    personaProvincia.innerHTML = `
+        <option value="">Selecciona una provincia</option>
+        ${provincias.map((p) => `<option value="${escaparHtml(p)}">${escaparHtml(p)}</option>`).join('')}
+    `;
+
+    personaProvincia.disabled = false;
+}
+
+function cargarDistritosPersona() {
+    const departamento = String(personaDepartamento?.value ?? '');
+    const provincia = String(personaProvincia?.value ?? '');
+
+    reiniciarSelectorDistritoPersona();
+    limpiarUbigeoSeleccionadoPersona();
+
+    if (departamento === '' || provincia === '' || !personaDistrito) return;
+
+    const distritos = ubigeosDisponiblesPersona.filter(
+        (u) => u.departamento === departamento && u.provincia === provincia
+    );
+
+    personaDistrito.innerHTML = `
+        <option value="">Selecciona un distrito</option>
+        ${distritos.map((u) => `<option value="${escaparHtml(u.id)}">${escaparHtml(u.distrito)}</option>`).join('')}
+    `;
+
+    personaDistrito.disabled = false;
+}
+
+function actualizarUbigeoSeleccionadoPersona() {
+    if (!personaUbigeoId) return;
+
+    personaUbigeoId.value = String(personaDistrito?.value ?? '');
+}
+
+function reiniciarSelectorProvinciaPersona() {
+    if (!personaProvincia) return;
+
+    personaProvincia.innerHTML = '<option value="">Selecciona una provincia</option>';
+    personaProvincia.disabled = true;
+}
+
+function reiniciarSelectorDistritoPersona() {
+    if (!personaDistrito) return;
+
+    personaDistrito.innerHTML = '<option value="">Selecciona un distrito</option>';
+    personaDistrito.disabled = true;
+}
+
+function limpiarUbigeoSeleccionadoPersona() {
+    if (personaUbigeoId) personaUbigeoId.value = '';
+}
+
+/*
+ * Reconstruye la cascada al editar: la API solo trae el ubigeo_id
+ * guardado, así que se busca en el catálogo ya cargado para saber su
+ * departamento/provincia y poder preseleccionarlos en orden (igual
+ * criterio que seleccionarUbigeoRegistro en informacion_laboral.js).
+ */
+function seleccionarUbigeoPersona(ubigeoId) {
+    limpiarUbigeoSeleccionadoPersona();
+    reiniciarSelectorProvinciaPersona();
+    reiniciarSelectorDistritoPersona();
+
+    if (personaDepartamento) personaDepartamento.value = '';
+
+    if (!ubigeoId) return;
+
+    const ubigeo = ubigeosDisponiblesPersona.find((u) => String(u.id) === String(ubigeoId));
+
+    if (!ubigeo) return;
+
+    if (personaDepartamento) personaDepartamento.value = ubigeo.departamento;
+
+    cargarProvinciasPersona();
+
+    if (personaProvincia) personaProvincia.value = ubigeo.provincia;
+
+    cargarDistritosPersona();
+
+    if (personaDistrito) personaDistrito.value = ubigeo.id;
+
+    actualizarUbigeoSeleccionadoPersona();
+}
+
+/*
+|--------------------------------------------------------------------------
+| Vista de formulario crear/editar (antes modal)
 |--------------------------------------------------------------------------
 */
 
 async function abrirModalNuevaPersona() {
-    if (!modalPersona || !formPersona) return;
+    if (!vistaFormularioPersona || !formPersona) return;
 
     focoAntesModalPersona = document.activeElement;
 
@@ -516,7 +648,8 @@ async function abrirModalNuevaPersona() {
 
     personaId.value = '';
     personaTipoPersona.value = 'N';
-    tituloModalPersona.textContent = 'Nueva persona';
+    seleccionarUbigeoPersona('');
+    if (tituloVistaFormularioPersona) tituloVistaFormularioPersona.textContent = 'Nueva persona';
     textoBtnGuardarPersona.textContent = 'Guardar persona';
 
     mostrarModalPersona();
@@ -524,7 +657,7 @@ async function abrirModalNuevaPersona() {
 
 async function abrirModalEditarPersona(id) {
     const registro = registrosPersonas.find((p) => Number(p.per_id) === id);
-    if (!registro || !modalPersona || !formPersona) return;
+    if (!registro || !vistaFormularioPersona || !formPersona) return;
 
     focoAntesModalPersona = document.activeElement;
 
@@ -545,14 +678,13 @@ async function abrirModalEditarPersona(id) {
     personaRazonSocial.value = registro.per_razon_social || '';
     asegurarOpcionSeleccionadaPersona(personaNacionalidad, registro.nac_nombre);
     personaNacionalidad.value = registro.nac_nombre || '';
-    asegurarOpcionSeleccionadaPersona(personaUbigeo, registro.ubigeo_id);
-    personaUbigeo.value = registro.ubigeo_id || '';
+    seleccionarUbigeoPersona(registro.ubigeo_id);
     personaDireccion.value = registro.per_direccion || '';
     personaTelefono.value = registro.per_telefono || '';
     personaCelular.value = registro.per_celular || '';
     personaEmail.value = registro.per_email || '';
 
-    tituloModalPersona.textContent = 'Editar persona';
+    if (tituloVistaFormularioPersona) tituloVistaFormularioPersona.textContent = 'Editar persona';
     textoBtnGuardarPersona.textContent = 'Guardar cambios';
 
     mostrarModalPersona();
@@ -571,16 +703,20 @@ function asegurarOpcionSeleccionadaPersona(select, valor) {
 }
 
 function mostrarModalPersona() {
-    modalPersona.hidden = false;
-    document.body.classList.add('maintenance-modal-open');
+    if (!vistaListaPersonas || !vistaFormularioPersona) return;
+
+    vistaListaPersonas.hidden = true;
+    vistaFormularioPersona.hidden = false;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
     window.setTimeout(() => personaTipoPersona?.focus(), 0);
 }
 
 function cerrarModalPersona() {
-    if (!modalPersona) return;
+    if (!vistaListaPersonas || !vistaFormularioPersona) return;
 
-    modalPersona.hidden = true;
-    document.body.classList.remove('maintenance-modal-open');
+    vistaFormularioPersona.hidden = true;
+    vistaListaPersonas.hidden = false;
 
     if (focoAntesModalPersona instanceof HTMLElement) {
         focoAntesModalPersona.focus();
@@ -602,7 +738,7 @@ async function manejarSubmitPersona(evento) {
         nombres: personaNombres.value.replace(/\s+/g, ' ').trim(),
         razon_social: personaRazonSocial.value.replace(/\s+/g, ' ').trim(),
         nacionalidad: personaNacionalidad.value,
-        ubigeo_id: personaUbigeo.value,
+        ubigeo_id: String(personaUbigeoId?.value ?? ''),
         direccion: personaDireccion.value.trim(),
         telefono: personaTelefono.value.trim(),
         celular: personaCelular.value.trim(),

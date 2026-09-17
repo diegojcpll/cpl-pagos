@@ -182,7 +182,7 @@ if (!function_exists('e')) {
                 <!-- Pagos -->
                 <a
                     class="module-card module-card--pagos"
-                    href="<?= e($basePath . '/portal-admin/pagos/personas.php'); ?>"
+                    href="<?= e($basePath . '/portal-admin/pagos/dashboard.php'); ?>"
                     aria-labelledby="modulePagosTitle">
                     <div class="module-card__visual">
 

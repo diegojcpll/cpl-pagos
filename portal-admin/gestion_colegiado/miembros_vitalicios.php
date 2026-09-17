@@ -96,6 +96,9 @@ if (!function_exists('e')) {
                 </span>
             </nav>
 
+            <!-- VISTA 1: LISTADO DE MIEMBROS VITALICIOS -->
+            <div id="vistaListaMiembrosVitalicios">
+
             <!-- Encabezado del mantenimiento: mismo patrón .maintenance-header
                  que categorias.php. Sin botón "Nuevo" -- esta página no crea
                  colegiados, solo gestiona su estado/categoría (la
@@ -218,6 +221,9 @@ if (!function_exists('e')) {
 
             </section>
 
+            </div>
+            <!-- FIN VISTA 1 -->
+
             <!-- =====================================================
                 MODAL: VER (ficha de solo lectura)
             ===================================================== -->
@@ -261,39 +267,33 @@ if (!function_exists('e')) {
 
             <?php if ($canEditColegiado): ?>
                 <!-- =====================================================
-                    MODAL: REVISAR SOLICITUD DE MIEMBRO VITALICIO
-                    (antes era un simple cambio de categoría; el docente
-                    especificó este flujo de aprobación/rechazo con
-                    documento presentado, observación y órgano que decide)
+                    VISTA 2: REVISAR SOLICITUD DE MIEMBRO VITALICIO, A
+                    PANTALLA COMPLETA (antes era un modal; con el bloque de
+                    requisitos + documento + observación + fila de
+                    aprobación de 3 columnas, seguía necesitando scroll
+                    interno incluso apretando espaciados, así que pasa a su
+                    propia pantalla, mismo mecanismo de vistas usado en
+                    datos_generales.php).
                 ===================================================== -->
-                <div
-                    class="maintenance-modal"
-                    id="modalEditarColegiado"
-                    role="dialog"
-                    aria-modal="true"
-                    aria-labelledby="tituloModalEditarColegiado"
-                    hidden>
-                    <div class="maintenance-modal__backdrop" data-close-modal="editar-colegiado"></div>
+                <div id="vistaFormularioMiembroVitalicio" hidden>
 
-                    <div class="maintenance-modal__dialog maintenance-modal__dialog--wide">
-                        <header class="maintenance-modal__header">
-                            <div>
-                                <h2 id="tituloModalEditarColegiado">Solicitud de Miembro Vitalicio</h2>
-                                <p id="descripcionModalEditarColegiado">
-                                    Revisa el requisito del Art. 17° del Estatuto y aprueba o rechaza la solicitud.
-                                </p>
-                            </div>
+                    <div class="maintenance-header">
+                        <div class="maintenance-header__content">
+                            <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Solicitud de Miembro Vitalicio</h1>
+                            <p id="descripcionModalEditarColegiado">
+                                Revisa el requisito del Art. 17° del Estatuto y aprueba o rechaza la solicitud.
+                            </p>
+                        </div>
 
-                            <button
-                                type="button"
-                                class="maintenance-modal__close"
-                                id="btnCerrarModalEditarColegiado"
-                                aria-label="Cerrar formulario"
-                                title="Cerrar">
-                                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                        <div class="maintenance-header__actions">
+                            <button type="button" class="maintenance-secondary-button" id="btnVolverListaMiembroVitalicio">
+                                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                                <span>Volver al listado</span>
                             </button>
-                        </header>
+                        </div>
+                    </div>
 
+                    <section class="maintenance-list-card">
                         <div class="maintenance-form">
                             <input type="hidden" id="editarColegiadoId" value="">
                             <!-- Ruta/nombre del documento ya subido (se llenan al elegir un

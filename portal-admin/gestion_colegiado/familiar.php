@@ -259,7 +259,7 @@ if (!function_exists('e')) {
 <!-- Modal Formulario -->
 <div class="maintenance-modal" id="modalFamiliar" role="dialog" aria-modal="true" aria-labelledby="tituloModalFamiliar" hidden>
     <div class="maintenance-modal__backdrop" data-close-modal="familiar"></div>
-    <div class="maintenance-modal__dialog">
+    <div class="maintenance-modal__dialog maintenance-modal__dialog--wide">
         <header class="maintenance-modal__header">
             <div>
                 <h2 id="tituloModalFamiliar">Nuevo familiar</h2>
@@ -278,8 +278,8 @@ if (!function_exists('e')) {
 
                 <div id="mensajeFormularioFamiliar" class="maintenance-form-message" role="alert" aria-live="assertive" hidden></div>
 
-                <!-- Igual que en sanciones.php: se agrupan en pares los
-                     campos compactos para no empujar scroll en el modal. -->
+                <!-- Modal ancho (--wide): con el ancho por defecto el modal
+                     necesitaba scroll interno; con esto queda en 0. -->
                 <div class="maintenance-form__grid">
 
                     <div class="maintenance-form__group maintenance-form__group--full">
@@ -296,6 +296,28 @@ if (!function_exists('e')) {
                         <small class="maintenance-form__error" id="errorFamiliarVinculo" aria-live="polite"></small>
                     </div>
 
+                </div>
+
+                <input type="hidden" id="familiarUbigeoId" name="ubigeo_id" value="">
+
+                <!-- Grid de 3 columnas: Departamento/Provincia/Distrito
+                     (mismo patrón en cascada de informacion_laboral.php)
+                     fijos en la 1ª columna, uno debajo del otro, para que
+                     SIEMPRE queden juntos como una sola unidad -- los otros
+                     5 campos fluyen solos por las columnas 2-3, así que si
+                     sobra un hueco cae al final (última celda, abajo a la
+                     derecha junto a "Guardar"), no en medio.
+                     Provincia y Distrito se habilitan recién al elegir el
+                     nivel anterior. -->
+                <div class="maintenance-form__grid maintenance-form__grid--3 familiar-form__grid--ubicacion">
+
+                    <div class="maintenance-form__group familiar-campo-departamento">
+                        <label for="familiarDepartamento">Departamento</label>
+                        <select id="familiarDepartamento" data-cs-select>
+                            <option value="">Selecciona un departamento</option>
+                        </select>
+                    </div>
+
                     <div class="maintenance-form__group">
                         <label for="familiarTipoDocumento">Tipo de documento</label>
                         <select id="familiarTipoDocumento" data-cs-select>
@@ -310,6 +332,13 @@ if (!function_exists('e')) {
                         <small class="maintenance-form__error" id="errorFamiliarNroDocumento" aria-live="polite"></small>
                     </div>
 
+                    <div class="maintenance-form__group familiar-campo-provincia">
+                        <label for="familiarProvincia">Provincia</label>
+                        <select id="familiarProvincia" data-cs-select disabled>
+                            <option value="">Selecciona una provincia</option>
+                        </select>
+                    </div>
+
                     <div class="maintenance-form__group">
                         <label for="familiarTelefono">Teléfono</label>
                         <input type="text" id="familiarTelefono" name="fam_telefono" maxlength="20" placeholder="Ej: 074-123456" autocomplete="off">
@@ -322,18 +351,18 @@ if (!function_exists('e')) {
                         <small class="maintenance-form__error" id="errorFamiliarCelular" aria-live="polite"></small>
                     </div>
 
+                    <div class="maintenance-form__group familiar-campo-distrito">
+                        <label for="familiarDistrito">Distrito</label>
+                        <select id="familiarDistrito" data-cs-select disabled>
+                            <option value="">Selecciona un distrito</option>
+                        </select>
+                        <small class="maintenance-form__error" id="errorFamiliarUbigeo" aria-live="polite"></small>
+                    </div>
+
                     <div class="maintenance-form__group">
                         <label for="familiarEmail">Correo electrónico</label>
                         <input type="email" id="familiarEmail" name="fam_email" maxlength="255" placeholder="correo@ejemplo.com" autocomplete="off">
                         <small class="maintenance-form__error" id="errorFamiliarEmail" aria-live="polite"></small>
-                    </div>
-
-                    <div class="maintenance-form__group">
-                        <label for="familiarUbigeo">Ubicación (departamento, provincia, distrito)</label>
-                        <select id="familiarUbigeo" data-cs-select>
-                            <option value="">Sin asignar</option>
-                        </select>
-                        <small class="maintenance-form__error" id="errorFamiliarUbigeo" aria-live="polite"></small>
                     </div>
 
                 </div>

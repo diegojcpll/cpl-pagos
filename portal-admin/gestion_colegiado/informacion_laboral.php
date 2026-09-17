@@ -126,75 +126,132 @@ if (!function_exists('e')) {
                 </span>
             </nav>
 
-            <!-- VISTA 1: LISTADO DE INFORMACIÓN LABORAL -->
-            <div id="vistaListaInformacionLaboral">
-
-                <!-- Encabezado del mantenimiento -->
+            <!-- VISTA 1: LISTA DE COLEGIADOS -->
+            <div id="vistaColegiados">
                 <div class="maintenance-header">
-
                     <div class="maintenance-header__content">
-
                         <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Información laboral</h1>
-
-                        <p>
-                            Administra los centros laborales registrados
-                            para cada colegiado.
-                        </p>
-
+                        <p>Selecciona un colegiado para consultar o gestionar su información laboral.</p>
                     </div>
-
-                    <?php if ($canCreateInformacionLaboral): ?>
-
-                        <button
-                            type="button"
-                            class="maintenance-primary-button"
-                            id="btnNuevaInformacionLaboral">
-                            <i
-                                class="fa-solid fa-plus"
-                                aria-hidden="true"></i>
-
-                            <span>Nuevo registro laboral</span>
-                        </button>
-
-                    <?php endif; ?>
-
                 </div>
 
-                <!-- Barra de búsqueda -->
-                <section
-                    class="maintenance-filter-bar"
-                    aria-label="Búsqueda de información laboral">
-
+                <section class="maintenance-filter-bar">
                     <div class="maintenance-search">
-
-                        <i
-                            class="fa-solid fa-magnifying-glass"
-                            aria-hidden="true"></i>
-
-                        <input
-                            type="search"
-                            id="buscarInformacionLaboral"
-                            name="buscarInformacionLaboral"
-                            placeholder="Buscar por colegiado, centro laboral o cargo..."
-                            autocomplete="off"
-                            aria-label="Buscar información laboral">
-
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                        <input type="search" id="buscarColegiado" placeholder="Buscar por Nº de colegiatura o nombres..." autocomplete="off">
                     </div>
-
-                    <button type="button" class="maintenance-secondary-button" id="btnLimpiarFiltrosInformacionLaboral">
+                    <button type="button" class="maintenance-secondary-button" id="btnLimpiarFiltrosColegiado">
                         <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
                         <span>Limpiar</span>
                     </button>
-
                 </section>
 
-                <!-- Listado de información laboral -->
+                <section class="maintenance-list-card">
+                    <header class="maintenance-list-card__header">
+
+                        <div>
+                            <h2><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Colegiados registrados</h2>
+                            <p id="totalColegiados">Consultando registros...</p>
+                        </div>
+
+                        <div class="maintenance-list-controls">
+
+                            <div
+                                class="maintenance-pagination"
+                                id="paginacionColegiadosSuperior"
+                                aria-label="Paginación superior de colegiados">
+                            </div>
+
+                            <div class="maintenance-page-size">
+                                <label for="registrosPorPaginaColegiados">Mostrar</label>
+                                <select id="registrosPorPaginaColegiados" name="registrosPorPaginaColegiados" data-cs-select>
+                                    <option value="5">5</option>
+                                    <option value="10">10</option>
+                                    <option value="15">15</option>
+                                </select>
+                                <span class="maintenance-page-size__suffix">por página</span>
+                            </div>
+
+                        </div>
+
+                    </header>
+
+                    <div class="maintenance-table-wrapper">
+                        <table class="maintenance-data-table maintenance-data-table--informacion-laboral-colegiados">
+                            <thead>
+                                <tr>
+                                    <th scope="col" class="column-id">Nº de colegiatura</th>
+                                    <th scope="col">Nombres y apellidos</th>
+                                    <th scope="col" class="column-actions">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaColegiadosBody">
+                                <tr>
+                                    <td colspan="3" class="maintenance-table-empty">
+                                        <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+                                        <span>Cargando colegiados...</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <footer class="maintenance-list-card__footer">
+
+                        <span id="resumenColegiados" class="maintenance-list-summary">Cargando registros...</span>
+
+                        <div class="maintenance-list-controls maintenance-list-controls--bottom">
+
+                            <div class="maintenance-page-size">
+                                <label for="registrosPorPaginaColegiadosInferior">Mostrar</label>
+                                <select id="registrosPorPaginaColegiadosInferior" name="registrosPorPaginaColegiadosInferior" data-cs-select>
+                                    <option value="5">5</option>
+                                    <option value="10">10</option>
+                                    <option value="15">15</option>
+                                </select>
+                                <span class="maintenance-page-size__suffix">por página</span>
+                            </div>
+
+                            <div
+                                class="maintenance-pagination"
+                                id="paginacionColegiadosInferior"
+                                aria-label="Paginación inferior de colegiados">
+                            </div>
+
+                        </div>
+
+                    </footer>
+                </section>
+            </div>
+            <!-- FIN VISTA 1 -->
+
+            <!-- VISTA 2: INFORMACIÓN LABORAL DEL COLEGIADO -->
+            <div id="vistaInformacionLaboralColegiado" hidden>
+                <div class="maintenance-header">
+                    <div class="maintenance-header__content">
+                        <h1 id="tituloColegiadoSeleccionado"><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Información laboral del colegiado</h1>
+                        <p id="subtituloColegiadoSeleccionado">Nº de colegiatura: -</p>
+                    </div>
+                    <div class="maintenance-header__actions">
+                        <button type="button" class="maintenance-secondary-button" id="btnVolverColegiados">
+                            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                            <span>Volver a colegiados</span>
+                        </button>
+                        <?php if ($canCreateInformacionLaboral): ?>
+                            <button type="button" class="maintenance-primary-button" id="btnNuevaInformacionLaboral">
+                                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                                <span>Nuevo registro laboral</span>
+                            </button>
+                        <?php endif; ?>
+                    </div>
+                </div>
+
                 <section class="maintenance-list-card">
 
                     <header class="maintenance-list-card__header">
 
                         <div>
-                            <h2><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Información laboral registrada</h2>
+                            <h2><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Registros laborales</h2>
 
                             <p id="totalInformacionLaboral">
                                 Consultando información laboral...
@@ -237,14 +294,10 @@ if (!function_exists('e')) {
 
                     <div class="maintenance-table-wrapper">
 
-                        <table class="maintenance-data-table maintenance-data-table--informacion-laboral">
+                        <table class="maintenance-data-table maintenance-data-table--informacion-laboral-detalle">
 
                             <thead>
                                 <tr>
-                                    <th scope="col">
-                                        Colegiado
-                                    </th>
-
                                     <th scope="col">
                                         Centro laboral
                                     </th>
@@ -285,7 +338,7 @@ if (!function_exists('e')) {
                                         colspan="<?= (
                                                         $canEditInformacionLaboral
                                                         || $canDeleteInformacionLaboral
-                                                    ) ? 7 : 6; ?>"
+                                                    ) ? 6 : 5; ?>"
                                         class="maintenance-table-empty">
 
                                         <i
@@ -347,14 +400,17 @@ if (!function_exists('e')) {
                 </section>
 
             </div>
-            <!-- FIN VISTA 1 -->
+            <!-- FIN VISTA 2 -->
 
-            <!-- VISTA 2: FORMULARIO DE INFORMACIÓN LABORAL A PANTALLA
+            <!-- VISTA 3: FORMULARIO DE INFORMACIÓN LABORAL A PANTALLA
                  COMPLETA (antes modal ancho; con 9 campos seguía
                  necesitando scroll interno incluso tras achicar el
                  espaciado global de los modales, así que pasa a su
                  propia pantalla, mismo mecanismo de vistas usado en
-                 Convocatoria, Curso/Evento y Sanciones). -->
+                 Convocatoria, Curso/Evento y Sanciones). El colegiado
+                 ya no se elige aquí: llega implícito desde la VISTA 2
+                 (colId por el hidden de abajo), igual que formacionColId
+                 en formaciones_profesionales.php. -->
             <div id="vistaFormularioInformacionLaboral" hidden>
 
                 <div class="maintenance-header">
@@ -400,6 +456,12 @@ if (!function_exists('e')) {
 
                         <input
                             type="hidden"
+                            id="informacionLaboralColId"
+                            name="col_id"
+                            value="">
+
+                        <input
+                            type="hidden"
                             id="informacionLaboralUbigeoId"
                             name="ubigeo_id"
                             value="">
@@ -414,34 +476,6 @@ if (!function_exists('e')) {
                                 hidden></div>
 
                             <div class="maintenance-form__grid">
-
-                                <div
-                                    class="maintenance-form__group maintenance-form__group--full">
-
-                                    <label for="informacionLaboralColegiado">
-                                        Colegiado
-                                        <span
-                                            class="maintenance-form__required"
-                                            aria-hidden="true">
-                                            *
-                                        </span>
-                                    </label>
-
-                                    <select
-                                        id="informacionLaboralColegiado"
-                                        name="col_id"
-                                        required data-cs-select>
-                                        <option value="">
-                                            Selecciona un colegiado
-                                        </option>
-                                    </select>
-
-                                    <small
-                                        class="maintenance-form__error"
-                                        id="errorInformacionLaboralColegiado"
-                                        aria-live="polite"></small>
-
-                                </div>
 
                                 <div
                                     class="maintenance-form__group maintenance-form__group--full">
@@ -482,8 +516,9 @@ if (!function_exists('e')) {
                                         name="il_ruc"
                                         maxlength="11"
                                         inputmode="numeric"
-                                        placeholder="11 dígitos"
-                                        autocomplete="off">
+                                        placeholder="Se completa según el centro laboral"
+                                        autocomplete="off"
+                                        readonly>
 
                                     <small
                                         class="maintenance-form__error"

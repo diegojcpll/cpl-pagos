@@ -45,11 +45,75 @@ try {
     switch ($action) {
         /*
         |--------------------------------------------------------------------------
-        | GET: listar información laboral
+        | GET: listar colegiados (con conteo de información laboral)
         |--------------------------------------------------------------------------
         */
 
-        case 'listar':
+        case 'listar_colegiados':
+            $sql = '
+                SELECT
+                    c.col_id,
+                    c.col_nro_registro_cpp,
+                    p.per_ape_paterno,
+                    p.per_ape_materno,
+                    p.per_nombres,
+                    COUNT(il.il_id) AS total_informacion_laboral
+                FROM COLEGIADO c
+                INNER JOIN PERSONA p ON c.per_id = p.per_id
+                LEFT JOIN INFORMACION_LABORAL il ON c.col_id = il.col_id
+                GROUP BY c.col_id, c.col_nro_registro_cpp, p.per_ape_paterno, p.per_ape_materno, p.per_nombres
+                ORDER BY c.col_nro_registro_cpp ASC, p.per_ape_paterno ASC
+            ';
+
+            $stmt = $pdo->query($sql);
+            $filas = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+            $data = [];
+
+            foreach ($filas as $f) {
+                $nombreCompleto = trim(
+                    ($f['per_ape_paterno'] ?? '') . ' ' . ($f['per_ape_materno'] ?? '') . ', ' . ($f['per_nombres'] ?? '')
+                );
+
+                if ($nombreCompleto === ',') {
+                    $nombreCompleto = 'Colegiado #' . $f['col_id'];
+                }
+
+                $data[] = [
+                    'col_id' => (int) $f['col_id'],
+                    'num_colegiatura' => trim((string) ($f['col_nro_registro_cpp'] ?? (string) $f['col_id'])),
+                    'nombre_colegiado' => $nombreCompleto,
+                    'total_informacion_laboral' => (int) $f['total_informacion_laboral'],
+                ];
+            }
+
+            echo json_encode(
+                ['ok' => true, 'msg' => 'Colegiados listados.', 'data' => $data, 'total' => count($data)],
+                JSON_OPTIONS
+            );
+
+            break;
+
+        /*
+        |--------------------------------------------------------------------------
+        | GET: información laboral de un colegiado
+        |--------------------------------------------------------------------------
+        */
+
+        case 'listar_por_colegiado':
+            $colId = (int) ($_GET['col_id'] ?? 0);
+
+            if ($colId <= 0) {
+                http_response_code(422);
+
+                echo json_encode(
+                    ['ok' => false, 'msg' => 'Identificador de colegiado no válido.', 'data' => []],
+                    JSON_OPTIONS
+                );
+
+                break;
+            }
+
             $sql = '
                 SELECT
                     il.il_id,
@@ -64,128 +128,23 @@ try {
                     il.il_telefono,
                     il.il_correo_corporativo,
                     il.il_centro_laboral_actual,
-                    p.per_nombres,
-                    p.per_ape_paterno,
-                    p.per_ape_materno,
-                    p.per_nro_dociden,
-                    c.col_nro_registro_cpp,
                     u.ubigeo_dep,
                     u.ubigeo_prov,
                     u.ubigeo_dis
                 FROM INFORMACION_LABORAL il
-                LEFT JOIN COLEGIADO c
-                    ON c.col_id = il.col_id
-                LEFT JOIN PERSONA p
-                    ON p.per_id = c.per_id
                 LEFT JOIN UBIGEO u
                     ON u.ubigeo_id = il.ubigeo_id
                 LEFT JOIN CENTRO_LABORAL cl
                     ON cl.cl_id = il.cl_id
+                WHERE il.col_id = ?
                 ORDER BY il.il_id DESC
             ';
 
             $stmt = $pdo->prepare($sql);
-            $stmt->execute();
+            $stmt->execute([$colId]);
 
             $filas = $stmt->fetchAll(PDO::FETCH_ASSOC);
-            $registros = [];
-
-            foreach ($filas as $fila) {
-                $nombreColegiado = trim(
-                    implode(
-                        ' ',
-                        array_filter(
-                            [
-                                trim((string) (
-                                    $fila['per_nombres'] ?? ''
-                                )),
-                                trim((string) (
-                                    $fila['per_ape_paterno'] ?? ''
-                                )),
-                                trim((string) (
-                                    $fila['per_ape_materno'] ?? ''
-                                )),
-                            ],
-                            static fn(string $valor): bool =>
-                            $valor !== ''
-                        )
-                    )
-                );
-
-                $departamento = trim((string) (
-                    $fila['ubigeo_dep'] ?? ''
-                ));
-
-                $provincia = trim((string) (
-                    $fila['ubigeo_prov'] ?? ''
-                ));
-
-                $distrito = trim((string) (
-                    $fila['ubigeo_dis'] ?? ''
-                ));
-
-                $ubicacion = implode(
-                    ', ',
-                    array_filter(
-                        [
-                            $distrito,
-                            $provincia,
-                            $departamento,
-                        ],
-                        static fn(string $valor): bool =>
-                        $valor !== ''
-                    )
-                );
-
-                $esActual = (int) (
-                    $fila['il_centro_laboral_actual'] ?? 0
-                );
-
-                $registros[] = [
-                    'id' => (int) ($fila['il_id'] ?? 0),
-                    'col_id' => (int) ($fila['col_id'] ?? 0),
-                    'colegiado' => $nombreColegiado,
-                    'numero_documento' => trim((string) (
-                        $fila['per_nro_dociden'] ?? ''
-                    )),
-                    'numero_registro' => trim((string) (
-                        $fila['col_nro_registro_cpp'] ?? ''
-                    )),
-                    'cl_id' => $fila['cl_id'] !== null ? (int) $fila['cl_id'] : null,
-                    'centro_laboral' => trim((string) (
-                        $fila['cl_nombre'] ?? ''
-                    )),
-                    'ruc' => trim((string) (
-                        $fila['il_ruc'] ?? ''
-                    )),
-                    'fecha_inicio' => normalizarFecha(
-                        $fila['il_fecha_inicio'] ?? null
-                    ),
-                    'fecha_fin' => normalizarFecha(
-                        $fila['il_fecha_fin'] ?? null
-                    ),
-                    'cargo' => trim((string) (
-                        $fila['il_cargo'] ?? ''
-                    )),
-                    'ubigeo_id' => trim((string) (
-                        $fila['ubigeo_id'] ?? ''
-                    )),
-                    'departamento' => $departamento,
-                    'provincia' => $provincia,
-                    'distrito' => $distrito,
-                    'ubicacion' => $ubicacion,
-                    'telefono' => trim((string) (
-                        $fila['il_telefono'] ?? ''
-                    )),
-                    'correo' => trim((string) (
-                        $fila['il_correo_corporativo'] ?? ''
-                    )),
-                    'es_actual' => $esActual,
-                    'es_actual_texto' => $esActual === 1
-                        ? 'Sí'
-                        : 'No',
-                ];
-            }
+            $registros = array_map('mapearFilaInformacionLaboral', $filas);
 
             echo json_encode(
                 [
@@ -206,67 +165,6 @@ try {
         */
 
         case 'catalogos':
-            $stmtColegiados = $pdo->prepare(
-                '
-                    SELECT
-                        c.col_id,
-                        c.col_nro_registro_cpp,
-                        p.per_nombres,
-                        p.per_ape_paterno,
-                        p.per_ape_materno,
-                        p.per_nro_dociden
-                    FROM COLEGIADO c
-                    INNER JOIN PERSONA p
-                        ON p.per_id = c.per_id
-                    ORDER BY
-                        p.per_ape_paterno ASC,
-                        p.per_ape_materno ASC,
-                        p.per_nombres ASC
-                '
-            );
-
-            $stmtColegiados->execute();
-
-            $filasColegiados = $stmtColegiados->fetchAll(
-                PDO::FETCH_ASSOC
-            );
-
-            $colegiados = [];
-
-            foreach ($filasColegiados as $fila) {
-                $nombre = trim(
-                    implode(
-                        ' ',
-                        array_filter(
-                            [
-                                trim((string) (
-                                    $fila['per_ape_paterno'] ?? ''
-                                )),
-                                trim((string) (
-                                    $fila['per_ape_materno'] ?? ''
-                                )),
-                                trim((string) (
-                                    $fila['per_nombres'] ?? ''
-                                )),
-                            ],
-                            static fn(string $valor): bool =>
-                            $valor !== ''
-                        )
-                    )
-                );
-
-                $colegiados[] = [
-                    'id' => (int) ($fila['col_id'] ?? 0),
-                    'nombre' => $nombre,
-                    'numero_documento' => trim((string) (
-                        $fila['per_nro_dociden'] ?? ''
-                    )),
-                    'numero_registro' => trim((string) (
-                        $fila['col_nro_registro_cpp'] ?? ''
-                    )),
-                ];
-            }
-
             $stmtUbigeos = $pdo->prepare(
                 '
                     SELECT
@@ -312,7 +210,7 @@ try {
             // mostrando esa opción al editar (igual criterio que el
             // resto de selects de catálogo del sistema).
             $stmtCentrosLaborales = $pdo->query(
-                'SELECT cl_id, cl_nombre FROM CENTRO_LABORAL ORDER BY cl_nombre ASC'
+                'SELECT cl_id, cl_nombre, cl_ruc FROM CENTRO_LABORAL ORDER BY cl_nombre ASC'
             );
 
             $centrosLaborales = [];
@@ -321,6 +219,7 @@ try {
                 $centrosLaborales[] = [
                     'id' => (int) ($fila['cl_id'] ?? 0),
                     'nombre' => trim((string) ($fila['cl_nombre'] ?? '')),
+                    'ruc' => trim((string) ($fila['cl_ruc'] ?? '')),
                 ];
             }
 
@@ -329,7 +228,6 @@ try {
                     'ok' => true,
                     'msg' => 'Catálogos obtenidos correctamente.',
                     'data' => [
-                        'colegiados' => $colegiados,
                         'ubigeos' => $ubigeos,
                         'centrosLaborales' => $centrosLaborales,
                     ],
@@ -744,6 +642,48 @@ function normalizarFecha(mixed $fecha): string
     }
 
     return substr($valor, 0, 10);
+}
+
+/*
+ * Usada por 'listar_por_colegiado' -- factorizada porque antes vivía
+ * duplicada dentro de la acción 'listar' (listado plano, ya retirado
+ * al pasar este módulo a maestro/detalle, ver informacion_laboral.php).
+ */
+function mapearFilaInformacionLaboral(array $fila): array
+{
+    $departamento = trim((string) ($fila['ubigeo_dep'] ?? ''));
+    $provincia = trim((string) ($fila['ubigeo_prov'] ?? ''));
+    $distrito = trim((string) ($fila['ubigeo_dis'] ?? ''));
+
+    $ubicacion = implode(
+        ', ',
+        array_filter(
+            [$departamento, $provincia, $distrito],
+            static fn(string $valor): bool => $valor !== ''
+        )
+    );
+
+    $esActual = (int) ($fila['il_centro_laboral_actual'] ?? 0);
+
+    return [
+        'id' => (int) ($fila['il_id'] ?? 0),
+        'col_id' => (int) ($fila['col_id'] ?? 0),
+        'cl_id' => $fila['cl_id'] !== null ? (int) $fila['cl_id'] : null,
+        'centro_laboral' => trim((string) ($fila['cl_nombre'] ?? '')),
+        'ruc' => trim((string) ($fila['il_ruc'] ?? '')),
+        'fecha_inicio' => normalizarFecha($fila['il_fecha_inicio'] ?? null),
+        'fecha_fin' => normalizarFecha($fila['il_fecha_fin'] ?? null),
+        'cargo' => trim((string) ($fila['il_cargo'] ?? '')),
+        'ubigeo_id' => trim((string) ($fila['ubigeo_id'] ?? '')),
+        'departamento' => $departamento,
+        'provincia' => $provincia,
+        'distrito' => $distrito,
+        'ubicacion' => $ubicacion,
+        'telefono' => trim((string) ($fila['il_telefono'] ?? '')),
+        'correo' => trim((string) ($fila['il_correo_corporativo'] ?? '')),
+        'es_actual' => $esActual,
+        'es_actual_texto' => $esActual === 1 ? 'Sí' : 'No',
+    ];
 }
 
 function obtenerEntradaJson(): array

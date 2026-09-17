@@ -110,21 +110,38 @@ if (!function_exists('e')) {
             </div>
             <!-- FIN VISTA 1 -->
 
-            <!-- VISTA 2: EXPEDIENTE + FORMULARIO DE INCORPORACIÓN A
-                 PANTALLA COMPLETA (antes modal ancho; combina un detalle
-                 de solo lectura de 15 campos + documentos + un
-                 formulario de 5 campos, así que era el caso más extremo
-                 de "necesita bastantes detalles" -- mismo mecanismo de
-                 vistas usado en Convocatoria, Curso/Evento, Información
-                 laboral y Sanciones.) -->
+            <!-- VISTA 2: EXPEDIENTE + FORMULARIO DE INCORPORACIÓN
+                 ------------------------------------------------------------
+                 Antes: 15 campos de solo lectura + documentos + un <hr> +
+                 el formulario, todo apilado en una sola columna -- quien
+                 hacía la carga tenía que bajar por todo el expediente
+                 para llegar a los 5-6 campos que realmente tenía que
+                 llenar. Ahora: encabezado tipo perfil (mismo criterio que
+                 expediente.php) + layout de 2 columnas -- el expediente
+                 de solo lectura queda como referencia a la izquierda, y
+                 el formulario de incorporación queda fijo (sticky) a la
+                 derecha, siempre visible mientras se revisan los datos.
+                 Sigue siendo pantalla completa (no modal), mismo
+                 mecanismo de vistas que el resto del módulo. -->
             <div id="vistaIncorporarColegiado" hidden>
 
-                <div class="maintenance-header">
-                    <div class="maintenance-header__content">
-                        <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Incorporar colegiado</h1>
-                        <p>Revisa el expediente y completa los datos de incorporación.</p>
+                <div class="expediente-profile">
+                    <div class="expediente-profile__avatar" id="avatarPostulante" aria-hidden="true">--</div>
+
+                    <div class="expediente-profile__info">
+                        <h1 id="nombrePostulanteSeleccionado">Cargando postulante…</h1>
+
+                        <div class="expediente-profile__meta">
+                            <span class="expediente-profile__meta-item">
+                                <i class="fa-solid fa-id-card" aria-hidden="true"></i>
+                                <span id="documentoPostulanteSeleccionado">Documento: -</span>
+                            </span>
+
+                            <span class="status-badge status-badge--neutral" id="badgeTramitePostulante">Sin trámite vinculado</span>
+                        </div>
                     </div>
-                    <div class="maintenance-header__actions">
+
+                    <div class="expediente-profile__actions">
                         <button type="button" class="maintenance-secondary-button" id="btnVolverListaPostulantes">
                             <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
                             <span>Volver al listado</span>
@@ -132,24 +149,38 @@ if (!function_exists('e')) {
                     </div>
                 </div>
 
-                <section class="maintenance-list-card">
-                    <form id="formIncorporar" class="maintenance-form" novalidate>
-                        <input type="hidden" id="incorporarTcId" value="">
+                <div id="mensajeFormularioIncorporar" class="maintenance-form-message" role="alert" aria-live="assertive" hidden></div>
 
-                        <div class="maintenance-modal__body">
+                <form id="formIncorporar" class="incorporar-layout" novalidate>
+                    <input type="hidden" id="incorporarTcId" value="">
 
-                            <div id="mensajeFormularioIncorporar" class="maintenance-form-message" role="alert" aria-live="assertive" hidden></div>
+                    <!-- Columna principal: expediente presentado (solo lectura) -->
+                    <div class="incorporar-layout__main">
 
-                            <p class="maintenance-detail-label">Datos del expediente presentado</p>
-                            <div class="maintenance-detail-grid" id="gridDatosPostulante"></div>
+                        <div class="maintenance-detail-sections" id="gridDatosPostulante"></div>
 
-                            <div id="listaDocumentosPostulante"></div>
+                        <div class="incorporar-card">
+                            <header class="incorporar-card__header">
+                                <span class="incorporar-card__icon"><i class="fa-solid fa-paperclip" aria-hidden="true"></i></span>
+                                <h3 class="incorporar-card__title">Documentos presentados</h3>
+                            </header>
+                            <div class="incorporar-card__body" id="listaDocumentosPostulante"></div>
+                        </div>
 
-                            <hr>
+                    </div>
 
-                            <p class="maintenance-detail-label">Datos de incorporación</p>
+                    <!-- Columna lateral: formulario de incorporación (sticky) -->
+                    <aside class="incorporar-layout__form">
+                        <div class="incorporar-card incorporar-form-card">
+                            <header class="incorporar-card__header">
+                                <span class="incorporar-card__icon incorporar-card__icon--accent"><i class="fa-solid fa-user-plus" aria-hidden="true"></i></span>
+                                <div>
+                                    <h3 class="incorporar-card__title">Datos de incorporación</h3>
+                                    <p class="incorporar-card__subtitle">Completa estos datos para finalizar el registro.</p>
+                                </div>
+                            </header>
 
-                            <div class="maintenance-form__grid">
+                            <div class="incorporar-card__body">
 
                                 <div class="maintenance-form__group">
                                     <label for="incorporarNumColegiatura">Número de colegiatura (padrón nacional) <span class="maintenance-form__required">*</span></label>
@@ -171,40 +202,40 @@ if (!function_exists('e')) {
                                     <small class="maintenance-form__error" id="errorIncorporarCategoria" aria-live="polite"></small>
                                 </div>
 
-                            </div>
-
-                            <div class="maintenance-form__checkbox">
-                                <input type="checkbox" id="incorporarCrearUsuario" checked>
-                                <label for="incorporarCrearUsuario">Crear también su cuenta de acceso al portal del colegiado</label>
-                            </div>
-
-                            <div class="maintenance-form__grid" id="grupoCredencialesUsuario">
-
-                                <div class="maintenance-form__group">
-                                    <label for="incorporarUsuario">Usuario</label>
-                                    <input type="text" id="incorporarUsuario" name="usu_nombre_usuario" maxlength="50" autocomplete="off">
-                                    <small class="maintenance-form__error" id="errorIncorporarUsuario" aria-live="polite"></small>
+                                <div class="maintenance-form__checkbox">
+                                    <input type="checkbox" id="incorporarCrearUsuario" checked>
+                                    <label for="incorporarCrearUsuario">Crear también su cuenta de acceso al portal del colegiado</label>
                                 </div>
 
-                                <div class="maintenance-form__group">
-                                    <label for="incorporarPassword">Contraseña temporal</label>
-                                    <input type="text" id="incorporarPassword" name="usu_password" maxlength="255" autocomplete="off">
-                                    <small class="maintenance-form__error" id="errorIncorporarPassword" aria-live="polite"></small>
+                                <div class="incorporar-credenciales" id="grupoCredencialesUsuario">
+
+                                    <div class="maintenance-form__group">
+                                        <label for="incorporarUsuario">Usuario</label>
+                                        <input type="text" id="incorporarUsuario" name="usu_nombre_usuario" maxlength="50" autocomplete="off">
+                                        <small class="maintenance-form__error" id="errorIncorporarUsuario" aria-live="polite"></small>
+                                    </div>
+
+                                    <div class="maintenance-form__group">
+                                        <label for="incorporarPassword">Contraseña temporal</label>
+                                        <input type="text" id="incorporarPassword" name="usu_password" maxlength="255" autocomplete="off">
+                                        <small class="maintenance-form__error" id="errorIncorporarPassword" aria-live="polite"></small>
+                                    </div>
+
                                 </div>
 
                             </div>
 
+                            <footer class="incorporar-card__footer">
+                                <button type="button" class="maintenance-secondary-button" id="btnCancelarIncorporar">Cancelar</button>
+                                <button type="submit" class="maintenance-primary-button" id="btnGuardarIncorporar">
+                                    <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
+                                    <span id="textoBtnGuardarIncorporar">Incorporar colegiado</span>
+                                </button>
+                            </footer>
                         </div>
+                    </aside>
 
-                        <footer class="maintenance-modal__footer">
-                            <button type="button" class="maintenance-secondary-button" id="btnCancelarIncorporar">Cancelar</button>
-                            <button type="submit" class="maintenance-primary-button" id="btnGuardarIncorporar">
-                                <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
-                                <span id="textoBtnGuardarIncorporar">Incorporar colegiado</span>
-                            </button>
-                        </footer>
-                    </form>
-                </section>
+                </form>
 
             </div>
             <!-- FIN VISTA 2 -->

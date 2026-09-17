@@ -6,20 +6,57 @@
 |--------------------------------------------------------------------------
 */
 
-let informacionesLaborales = [];
-let colegiados = [];
-let ubigeos = [];
-let centrosLaborales = [];
+const API_URL = `${window.basePath}/api/gestion_colegiado/informaciones_laborales.php`;
 
-let informacionLaboralFiltradaActual = [];
+let listadoColegiados = [];
+let filtradosColegiados = [];
+let paginaActualCol = 1;
+let registrosPorPaginaCol = 5;
+
+let colegiadoActual = null;
+let informacionesLaborales = [];
 let paginaActualInformacionLaboral = 1;
 let registrosPorPaginaInformacionLaboral = 5;
 
+let ubigeos = [];
+let centrosLaborales = [];
+let catalogosCargados = false;
+
+/*
+ * Contadores de secuencia: evitan que una respuesta que llega tarde
+ * (tras cambiar de colegiado antes de que resuelva la petición
+ * anterior) sobrescriba la vista con datos de otro colegiado.
+ */
+let solicitudInformacionLaboralActual = 0;
+
 /*
 |--------------------------------------------------------------------------
-| Elementos del listado
+| Elementos de la interfaz — vista de colegiados
 |--------------------------------------------------------------------------
 */
+
+const vistaColegiados = document.getElementById('vistaColegiados');
+const vistaInformacionLaboralColegiado = document.getElementById(
+    'vistaInformacionLaboralColegiado'
+);
+
+const tablaColegiadosBody = document.getElementById('tablaColegiadosBody');
+const totalColegiados = document.getElementById('totalColegiados');
+const resumenColegiados = document.getElementById('resumenColegiados');
+const buscarColegiadoInput = document.getElementById('buscarColegiado');
+const btnLimpiarFiltrosColegiado = document.getElementById('btnLimpiarFiltrosColegiado');
+
+const registrosPorPaginaColegiadosSelect = document.getElementById('registrosPorPaginaColegiados');
+const registrosPorPaginaColegiadosInferiorSelect = document.getElementById('registrosPorPaginaColegiadosInferior');
+
+/*
+|--------------------------------------------------------------------------
+| Elementos de la interfaz — vista de detalle
+|--------------------------------------------------------------------------
+*/
+
+const tituloColegiadoSeleccionado = document.getElementById('tituloColegiadoSeleccionado');
+const subtituloColegiadoSeleccionado = document.getElementById('subtituloColegiadoSeleccionado');
 
 const tablaInformacionLaboralBody = document.getElementById(
     'tablaInformacionLaboralBody'
@@ -31,14 +68,6 @@ const totalInformacionLaboral = document.getElementById(
 
 const resumenInformacionLaboral = document.getElementById(
     'resumenInformacionLaboral'
-);
-
-const buscarInformacionLaboral = document.getElementById(
-    'buscarInformacionLaboral'
-);
-
-const btnLimpiarFiltrosInformacionLaboral = document.getElementById(
-    'btnLimpiarFiltrosInformacionLaboral'
 );
 
 const btnNuevaInformacionLaboral = document.getElementById(
@@ -55,25 +84,11 @@ const registrosPorPaginaInformacionLaboralInferiorSelect =
         'registrosPorPaginaInformacionLaboralInferior'
     );
 
-const paginacionInformacionLaboralSuperior =
-    document.getElementById(
-        'paginacionInformacionLaboralSuperior'
-    );
-
-const paginacionInformacionLaboralInferior =
-    document.getElementById(
-        'paginacionInformacionLaboralInferior'
-    );
-
 /*
 |--------------------------------------------------------------------------
 | Elementos del formulario
 |--------------------------------------------------------------------------
 */
-
-const vistaListaInformacionLaboral = document.getElementById(
-    'vistaListaInformacionLaboral'
-);
 
 const vistaFormularioInformacionLaboral = document.getElementById(
     'vistaFormularioInformacionLaboral'
@@ -95,12 +110,12 @@ const informacionLaboralId = document.getElementById(
     'informacionLaboralId'
 );
 
-const informacionLaboralUbigeoId = document.getElementById(
-    'informacionLaboralUbigeoId'
+const informacionLaboralColId = document.getElementById(
+    'informacionLaboralColId'
 );
 
-const informacionLaboralColegiado = document.getElementById(
-    'informacionLaboralColegiado'
+const informacionLaboralUbigeoId = document.getElementById(
+    'informacionLaboralUbigeoId'
 );
 
 const informacionLaboralCentro = document.getElementById(
@@ -209,7 +224,7 @@ async function iniciarInformacionLaboral() {
     configurarEventos();
 
     await Promise.all([
-        cargarInformacionLaboral(),
+        cargarColegiados(),
         cargarCatalogos()
     ]);
 }
@@ -221,22 +236,21 @@ async function iniciarInformacionLaboral() {
 */
 
 function configurarEventos() {
+    buscarColegiadoInput?.addEventListener('input', () => {
+        paginaActualCol = 1;
+        filtrarColegiados();
+    });
+
+    btnLimpiarFiltrosColegiado?.addEventListener('click', limpiarFiltrosColegiado);
+
+    registrosPorPaginaColegiadosSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaCol);
+    registrosPorPaginaColegiadosInferiorSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaCol);
+
+    document.getElementById('btnVolverColegiados')?.addEventListener('click', volverAColegiados);
+
     document.addEventListener(
         'click',
         controlarClickPaginacionInformacionLaboral
-    );
-
-    buscarInformacionLaboral?.addEventListener(
-        'input',
-        () => {
-            paginaActualInformacionLaboral = 1;
-            aplicarFiltroInformacionLaboral();
-        }
-    );
-
-    btnLimpiarFiltrosInformacionLaboral?.addEventListener(
-        'click',
-        limpiarFiltrosInformacionLaboral
     );
 
     registrosPorPaginaInformacionLaboralSelect?.addEventListener(
@@ -279,14 +293,14 @@ function configurarEventos() {
         actualizarUbigeoSeleccionado
     );
 
-    informacionLaboralRuc?.addEventListener(
-        'input',
-        limitarRuc
+    informacionLaboralCentro?.addEventListener(
+        'change',
+        actualizarRucDesdeCentroLaboral
     );
 
     formInformacionLaboral?.addEventListener(
         'submit',
-        controlarEnvioTemporalFormulario
+        guardarInformacionLaboral
     );
 
     btnCerrarModalEliminarInformacionLaboral?.addEventListener(
@@ -301,7 +315,7 @@ function configurarEventos() {
 
     btnConfirmarEliminarInformacionLaboral?.addEventListener(
         'click',
-        mostrarEliminacionPendiente
+        ejecutarEliminacion
     );
 
     modalEliminarInformacionLaboral?.addEventListener(
@@ -325,29 +339,394 @@ function configurarEventos() {
     );
 }
 
+function normalizarTexto(valor) {
+    return String(valor ?? '')
+        .normalize('NFD')
+        .replace(/[̀-ͯ]/g, '')
+        .trim()
+        .toLowerCase();
+}
+
 /*
 |--------------------------------------------------------------------------
-| Consultar información laboral
+| Vista 1: colegiados
 |--------------------------------------------------------------------------
 */
 
-async function cargarInformacionLaboral() {
-    mostrarEstadoCarga();
+async function cargarColegiados() {
+    mostrarEstadoCargaColegiados();
 
     try {
-        const endpoint =
-            `${window.basePath}/api/gestion_colegiado/`
-            + 'informaciones_laborales.php?action=listar';
-
-        const respuesta = await fetch(endpoint, {
-            method: 'GET',
-            headers: {
-                Accept: 'application/json'
-            },
+        const respuesta = await fetch(`${API_URL}?action=listar_colegiados`, {
+            headers: { Accept: 'application/json' },
             credentials: 'same-origin'
         });
 
         const resultado = await leerRespuestaJson(respuesta);
+
+        if (!respuesta.ok || !resultado.ok) {
+            throw new Error(resultado.msg || 'No se pudieron cargar los colegiados.');
+        }
+
+        listadoColegiados = Array.isArray(resultado.data) ? resultado.data : [];
+        filtrarColegiados();
+    } catch (error) {
+        console.error('Error al cargar colegiados:', error);
+        mostrarEstadoErrorColegiados(error.message || 'No se pudieron cargar los colegiados.');
+    }
+}
+
+function limpiarFiltrosColegiado() {
+    if (buscarColegiadoInput) buscarColegiadoInput.value = '';
+
+    paginaActualCol = 1;
+    filtrarColegiados();
+}
+
+function filtrarColegiados() {
+    const textoBusqueda = normalizarTexto(buscarColegiadoInput?.value ?? '');
+
+    filtradosColegiados = listadoColegiados.filter((item) => {
+        if (textoBusqueda === '') {
+            return true;
+        }
+
+        const numColegiatura = normalizarTexto(item.num_colegiatura);
+        const nombre = normalizarTexto(item.nombre_colegiado);
+
+        return numColegiatura.includes(textoBusqueda) || nombre.includes(textoBusqueda);
+    });
+
+    renderizarPaginaCol();
+}
+
+/*
+|--------------------------------------------------------------------------
+| Paginación de colegiados
+|--------------------------------------------------------------------------
+*/
+
+function controlarCambioRegistrosPorPaginaCol(evento) {
+    const valor = String(
+        evento?.target?.value ?? registrosPorPaginaColegiadosSelect?.value ?? 'todos'
+    );
+
+    registrosPorPaginaCol = valor === 'todos' ? 'todos' : Number(valor);
+
+    if (registrosPorPaginaColegiadosSelect) {
+        registrosPorPaginaColegiadosSelect.value = valor;
+    }
+
+    if (registrosPorPaginaColegiadosInferiorSelect) {
+        registrosPorPaginaColegiadosInferiorSelect.value = valor;
+    }
+
+    paginaActualCol = 1;
+
+    renderizarPaginaCol();
+}
+
+function renderizarPaginaCol() {
+    const totalResultados = filtradosColegiados.length;
+    const totalPaginas = obtenerTotalPaginasCol();
+
+    if (paginaActualCol > totalPaginas) {
+        paginaActualCol = Math.max(totalPaginas, 1);
+    }
+
+    let registrosPagina = filtradosColegiados;
+
+    if (registrosPorPaginaCol !== 'todos') {
+        const limite = Number(registrosPorPaginaCol);
+        const inicio = (paginaActualCol - 1) * limite;
+
+        registrosPagina = filtradosColegiados.slice(inicio, inicio + limite);
+    }
+
+    renderizarColegiados(registrosPagina);
+    actualizarContadoresPaginadosCol(totalResultados, listadoColegiados.length);
+    renderizarPaginacionCol(totalPaginas);
+}
+
+function obtenerTotalPaginasCol() {
+    if (registrosPorPaginaCol === 'todos') {
+        return 1;
+    }
+
+    const limite = Number(registrosPorPaginaCol);
+
+    if (limite <= 0) {
+        return 1;
+    }
+
+    return Math.max(1, Math.ceil(filtradosColegiados.length / limite));
+}
+
+function cambiarPaginaCol(pagina) {
+    const totalPaginas = obtenerTotalPaginasCol();
+
+    if (pagina < 1 || pagina > totalPaginas || pagina === paginaActualCol) {
+        return;
+    }
+
+    paginaActualCol = pagina;
+
+    renderizarPaginaCol();
+
+    document.querySelector('.maintenance-list-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderizarPaginacionCol(totalPaginas) {
+    const contenedorSuperior = document.getElementById('paginacionColegiadosSuperior');
+    const contenedorInferior = document.getElementById('paginacionColegiadosInferior');
+    const html = crearControlesPaginacion(totalPaginas, paginaActualCol, 'col');
+
+    [contenedorSuperior, contenedorInferior].forEach((contenedor) => {
+        if (!contenedor) {
+            return;
+        }
+
+        contenedor.innerHTML = html;
+        contenedor.style.display = 'flex';
+    });
+}
+
+function actualizarContadoresPaginadosCol(cantidadFiltrada, cantidadTotal) {
+    if (totalColegiados) {
+        totalColegiados.textContent = cantidadFiltrada === 1
+            ? 'Se encontró 1 colegiado.'
+            : `Se encontraron ${cantidadFiltrada} colegiados.`;
+    }
+
+    if (!resumenColegiados) {
+        return;
+    }
+
+    if (cantidadFiltrada === 0) {
+        resumenColegiados.textContent = `Mostrando 0 de ${cantidadTotal} registros`;
+        return;
+    }
+
+    if (registrosPorPaginaCol === 'todos') {
+        resumenColegiados.textContent = `Mostrando 1 a ${cantidadFiltrada} de ${cantidadFiltrada} registros`;
+        return;
+    }
+
+    const limite = Number(registrosPorPaginaCol);
+    const inicio = (paginaActualCol - 1) * limite + 1;
+    const fin = Math.min(paginaActualCol * limite, cantidadFiltrada);
+
+    resumenColegiados.textContent = `Mostrando ${inicio} a ${fin} de ${cantidadFiltrada} registros`;
+}
+
+function renderizarColegiados(registros) {
+    if (!tablaColegiadosBody) {
+        return;
+    }
+
+    if (registros.length === 0) {
+        tablaColegiadosBody.innerHTML = `
+            <tr>
+                <td colspan="3" class="maintenance-table-empty">
+                    <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
+                    <span>No se encontraron colegiados.</span>
+                </td>
+            </tr>
+        `;
+
+        return;
+    }
+
+    tablaColegiadosBody.innerHTML = registros
+        .map((item) => {
+            const numColegiatura = escaparHtml(item.num_colegiatura);
+            const nombre = escaparHtml(item.nombre_colegiado);
+
+            return `
+                <tr>
+                    <td class="column-id"><strong>${numColegiatura}</strong></td>
+                    <td class="category-name">${nombre}</td>
+                    <td class="column-actions">
+                        <button type="button" class="row-actions-button" data-action-col="ver-informacion-laboral" data-col-id="${item.col_id}" title="Ver información laboral" aria-label="Ver información laboral de ${nombre}">
+                            <i class="fa-solid fa-briefcase" aria-hidden="true"></i>
+                            <span>${item.total_informacion_laboral}</span>
+                        </button>
+                    </td>
+                </tr>
+            `;
+        })
+        .join('');
+}
+
+/*
+|--------------------------------------------------------------------------
+| Controles de paginación compartidos por las 2 vistas de este módulo
+|--------------------------------------------------------------------------
+*/
+
+function crearControlesPaginacion(totalPaginas, paginaActual, grupo) {
+    const paginasDisponibles = Math.max(Number(totalPaginas) || 1, 1);
+    const paginasVisibles = obtenerPaginasVisibles(paginasDisponibles, paginaActual);
+
+    const botones = paginasVisibles.map((pagina) => {
+        if (pagina === '...') {
+            return '<span class="maintenance-pagination__ellipsis" aria-hidden="true">...</span>';
+        }
+
+        const activa = Number(pagina) === paginaActual;
+
+        return `
+            <button
+                type="button"
+                class="maintenance-pagination__button ${activa ? 'is-active' : ''}"
+                data-pagination-page="${pagina}"
+                data-pagination-group="${grupo}"
+                aria-label="Ir a la página ${pagina}"
+                ${activa ? 'aria-current="page"' : ''}
+            >${pagina}</button>
+        `;
+    }).join('');
+
+    return `
+        <button
+            type="button"
+            class="maintenance-pagination__button"
+            data-pagination-page="${paginaActual - 1}"
+            data-pagination-group="${grupo}"
+            aria-label="Página anterior"
+            title="Página anterior"
+            ${paginaActual <= 1 ? 'disabled' : ''}
+        ><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+
+        ${botones}
+
+        <button
+            type="button"
+            class="maintenance-pagination__button"
+            data-pagination-page="${paginaActual + 1}"
+            data-pagination-group="${grupo}"
+            aria-label="Página siguiente"
+            title="Página siguiente"
+            ${paginaActual >= paginasDisponibles ? 'disabled' : ''}
+        ><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+    `;
+}
+
+function obtenerPaginasVisibles(totalPaginas, paginaActual) {
+    if (totalPaginas <= 5) {
+        return Array.from({ length: totalPaginas }, (_, indice) => indice + 1);
+    }
+
+    if (paginaActual <= 3) {
+        return [1, 2, 3, '...', totalPaginas];
+    }
+
+    if (paginaActual >= totalPaginas - 2) {
+        return [1, '...', totalPaginas - 2, totalPaginas - 1, totalPaginas];
+    }
+
+    return [1, '...', paginaActual, '...', totalPaginas];
+}
+
+function mostrarEstadoCargaColegiados() {
+    if (tablaColegiadosBody) {
+        tablaColegiadosBody.innerHTML = `
+            <tr>
+                <td colspan="3" class="maintenance-table-empty">
+                    <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+                    <span>Cargando colegiados...</span>
+                </td>
+            </tr>
+        `;
+    }
+
+    if (totalColegiados) {
+        totalColegiados.textContent = 'Consultando registros...';
+    }
+
+    if (resumenColegiados) {
+        resumenColegiados.textContent = 'Cargando registros...';
+    }
+}
+
+function mostrarEstadoErrorColegiados(mensaje) {
+    if (tablaColegiadosBody) {
+        tablaColegiadosBody.innerHTML = `
+            <tr>
+                <td colspan="3" class="maintenance-table-empty">
+                    <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                    <span>${escaparHtml(mensaje)}</span>
+                </td>
+            </tr>
+        `;
+    }
+}
+
+/*
+|--------------------------------------------------------------------------
+| Cambiar entre las dos vistas
+|--------------------------------------------------------------------------
+*/
+
+async function verInformacionLaboralDeColegiado(colId) {
+    const colegiado = listadoColegiados.find((item) => Number(item.col_id) === Number(colId));
+
+    if (!colegiado) {
+        console.error('No se encontró el colegiado seleccionado.');
+        return;
+    }
+
+    colegiadoActual = colegiado;
+    paginaActualInformacionLaboral = 1;
+
+    if (tituloColegiadoSeleccionado) {
+        tituloColegiadoSeleccionado.innerHTML = `<i class="fa-solid fa-briefcase" aria-hidden="true"></i> ${escaparHtml(colegiado.nombre_colegiado)}`;
+    }
+
+    if (subtituloColegiadoSeleccionado) {
+        subtituloColegiadoSeleccionado.textContent = `Nº de colegiatura: ${colegiado.num_colegiatura}`;
+    }
+
+    vistaColegiados.hidden = true;
+    vistaInformacionLaboralColegiado.hidden = false;
+
+    await cargarInformacionLaboralDelColegiado(colId);
+}
+
+function volverAColegiados() {
+    colegiadoActual = null;
+    vistaInformacionLaboralColegiado.hidden = true;
+    vistaColegiados.hidden = false;
+    cargarColegiados();
+}
+
+/*
+|--------------------------------------------------------------------------
+| Vista 2: información laboral del colegiado
+|--------------------------------------------------------------------------
+*/
+
+async function cargarInformacionLaboralDelColegiado(colId) {
+    const idSolicitud = ++solicitudInformacionLaboralActual;
+
+    mostrarEstadoCarga();
+
+    try {
+        const respuesta = await fetch(
+            `${API_URL}?action=listar_por_colegiado&col_id=${colId}`,
+            {
+                headers: { Accept: 'application/json' },
+                credentials: 'same-origin'
+            }
+        );
+
+        const resultado = await leerRespuestaJson(respuesta);
+
+        if (idSolicitud !== solicitudInformacionLaboralActual) {
+            // Llegó una respuesta de una vista/colegiado que ya no está
+            // activo (el usuario cambió de colegiado mientras cargaba).
+            return;
+        }
 
         if (!respuesta.ok || !resultado.ok) {
             throw new Error(
@@ -360,8 +739,12 @@ async function cargarInformacionLaboral() {
             ? resultado.data
             : [];
 
-        aplicarFiltroInformacionLaboral();
+        renderizarPaginaInformacionLaboral();
     } catch (error) {
+        if (idSolicitud !== solicitudInformacionLaboralActual) {
+            return;
+        }
+
         console.error(
             'Error al cargar la información laboral:',
             error
@@ -382,9 +765,7 @@ async function cargarInformacionLaboral() {
 
 async function cargarCatalogos() {
     try {
-        const endpoint =
-            `${window.basePath}/api/gestion_colegiado/`
-            + 'informaciones_laborales.php?action=catalogos';
+        const endpoint = `${API_URL}?action=catalogos`;
 
         const respuesta = await fetch(endpoint, {
             method: 'GET',
@@ -403,10 +784,6 @@ async function cargarCatalogos() {
             );
         }
 
-        colegiados = Array.isArray(resultado.data?.colegiados)
-            ? resultado.data.colegiados
-            : [];
-
         ubigeos = Array.isArray(resultado.data?.ubigeos)
             ? resultado.data.ubigeos
             : [];
@@ -415,7 +792,8 @@ async function cargarCatalogos() {
             ? resultado.data.centrosLaborales
             : [];
 
-        llenarSelectorColegiados();
+        catalogosCargados = true;
+
         llenarSelectorDepartamentos();
         llenarSelectorCentrosLaborales();
     } catch (error) {
@@ -433,57 +811,7 @@ async function cargarCatalogos() {
 
 /*
 |--------------------------------------------------------------------------
-| Filtrar registros
-|--------------------------------------------------------------------------
-*/
-
-function limpiarFiltrosInformacionLaboral() {
-    if (buscarInformacionLaboral) buscarInformacionLaboral.value = '';
-
-    paginaActualInformacionLaboral = 1;
-    aplicarFiltroInformacionLaboral();
-}
-
-function aplicarFiltroInformacionLaboral() {
-    cerrarMenusAcciones();
-
-    const texto = normalizarTexto(
-        buscarInformacionLaboral?.value ?? ''
-    );
-
-    const registrosFiltrados = informacionesLaborales.filter(
-        (registro) => {
-            const contenido = normalizarTexto(
-                [
-                    registro.colegiado,
-                    registro.numero_documento,
-                    registro.numero_registro,
-                    registro.centro_laboral,
-                    registro.cargo,
-                    registro.ubicacion,
-                    registro.telefono
-                ].join(' ')
-            );
-
-            return texto === ''
-                || contenido.includes(texto);
-        }
-    );
-
-    informacionLaboralFiltradaActual = registrosFiltrados;
-
-    const totalPaginas = obtenerTotalPaginasInformacionLaboral();
-
-    if (paginaActualInformacionLaboral > totalPaginas) {
-        paginaActualInformacionLaboral = Math.max(totalPaginas, 1);
-    }
-
-    renderizarPaginaInformacionLaboral();
-}
-
-/*
-|--------------------------------------------------------------------------
-| Paginación
+| Paginación de información laboral (mismo motor que las de colegiados)
 |--------------------------------------------------------------------------
 */
 
@@ -513,20 +841,20 @@ function controlarCambioRegistrosPorPaginaInformacionLaboral(evento) {
 }
 
 function renderizarPaginaInformacionLaboral() {
-    const totalResultados = informacionLaboralFiltradaActual.length;
+    const totalResultados = informacionesLaborales.length;
     const totalPaginas = obtenerTotalPaginasInformacionLaboral();
 
     if (paginaActualInformacionLaboral > totalPaginas) {
         paginaActualInformacionLaboral = Math.max(totalPaginas, 1);
     }
 
-    let registrosPagina = informacionLaboralFiltradaActual;
+    let registrosPagina = informacionesLaborales;
 
     if (registrosPorPaginaInformacionLaboral !== 'todos') {
         const limite = Number(registrosPorPaginaInformacionLaboral);
         const inicio = (paginaActualInformacionLaboral - 1) * limite;
 
-        registrosPagina = informacionLaboralFiltradaActual.slice(
+        registrosPagina = informacionesLaborales.slice(
             inicio,
             inicio + limite
         );
@@ -534,10 +862,7 @@ function renderizarPaginaInformacionLaboral() {
 
     renderizarInformacionLaboral(registrosPagina);
 
-    actualizarContadores(
-        totalResultados,
-        informacionesLaborales.length
-    );
+    actualizarContadores(totalResultados);
 
     renderizarPaginacionInformacionLaboral(totalPaginas);
 }
@@ -555,7 +880,7 @@ function obtenerTotalPaginasInformacionLaboral() {
 
     return Math.max(
         1,
-        Math.ceil(informacionLaboralFiltradaActual.length / limite)
+        Math.ceil(informacionesLaborales.length / limite)
     );
 }
 
@@ -588,7 +913,11 @@ function renderizarPaginacionInformacionLaboral(totalPaginas) {
         'paginacionInformacionLaboralInferior'
     );
 
-    const html = crearControlesPaginacionInformacionLaboral(totalPaginas);
+    const html = crearControlesPaginacion(
+        totalPaginas,
+        paginaActualInformacionLaboral,
+        'il'
+    );
 
     [contenedorSuperior, contenedorInferior].forEach((contenedor) => {
         if (!contenedor) {
@@ -600,80 +929,6 @@ function renderizarPaginacionInformacionLaboral(totalPaginas) {
     });
 }
 
-function crearControlesPaginacionInformacionLaboral(totalPaginas) {
-    const paginasDisponibles = Math.max(Number(totalPaginas) || 1, 1);
-
-    const paginasVisibles = obtenerPaginasVisiblesInformacionLaboral(
-        paginasDisponibles
-    );
-
-    const botones = paginasVisibles.map((pagina) => {
-        if (pagina === '...') {
-            return `
-                <span class="maintenance-pagination__ellipsis" aria-hidden="true">
-                    ...
-                </span>
-            `;
-        }
-
-        const activa = Number(pagina) === paginaActualInformacionLaboral;
-
-        return `
-            <button
-                type="button"
-                class="maintenance-pagination__button ${activa ? 'is-active' : ''}"
-                data-pagination-page="${pagina}"
-                aria-label="Ir a la página ${pagina}"
-                ${activa ? 'aria-current="page"' : ''}
-            >
-                ${pagina}
-            </button>
-        `;
-    }).join('');
-
-    return `
-        <button
-            type="button"
-            class="maintenance-pagination__button"
-            data-pagination-page="${paginaActualInformacionLaboral - 1}"
-            aria-label="Página anterior"
-            title="Página anterior"
-            ${paginaActualInformacionLaboral <= 1 ? 'disabled' : ''}
-        >
-            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
-        </button>
-
-        ${botones}
-
-        <button
-            type="button"
-            class="maintenance-pagination__button"
-            data-pagination-page="${paginaActualInformacionLaboral + 1}"
-            aria-label="Página siguiente"
-            title="Página siguiente"
-            ${paginaActualInformacionLaboral >= paginasDisponibles ? 'disabled' : ''}
-        >
-            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
-        </button>
-    `;
-}
-
-function obtenerPaginasVisiblesInformacionLaboral(totalPaginas) {
-    if (totalPaginas <= 5) {
-        return Array.from({ length: totalPaginas }, (_, indice) => indice + 1);
-    }
-
-    if (paginaActualInformacionLaboral <= 3) {
-        return [1, 2, 3, '...', totalPaginas];
-    }
-
-    if (paginaActualInformacionLaboral >= totalPaginas - 2) {
-        return [1, '...', totalPaginas - 2, totalPaginas - 1, totalPaginas];
-    }
-
-    return [1, '...', paginaActualInformacionLaboral, '...', totalPaginas];
-}
-
 function controlarClickPaginacionInformacionLaboral(evento) {
     const boton = evento.target.closest('[data-pagination-page]');
 
@@ -682,8 +937,16 @@ function controlarClickPaginacionInformacionLaboral(evento) {
     }
 
     const pagina = Number(boton.dataset.paginationPage);
+    const grupo = boton.dataset.paginationGroup;
 
-    cambiarPaginaInformacionLaboral(pagina);
+    if (grupo === 'col') {
+        cambiarPaginaCol(pagina);
+        return;
+    }
+
+    if (grupo === 'il') {
+        cambiarPaginaInformacionLaboral(pagina);
+    }
 }
 
 /*
@@ -701,7 +964,7 @@ function renderizarInformacionLaboral(registros) {
         tablaInformacionLaboralBody.innerHTML = `
             <tr>
                 <td
-                    colspan="7"
+                    colspan="6"
                     class="maintenance-table-empty"
                 >
                     <i
@@ -709,7 +972,7 @@ function renderizarInformacionLaboral(registros) {
                         aria-hidden="true"
                     ></i>
                     <span>
-                        No se encontró información laboral.
+                        Este colegiado no tiene información laboral registrada.
                     </span>
                 </td>
             </tr>
@@ -725,10 +988,6 @@ function renderizarInformacionLaboral(registros) {
 
 function crearFilaInformacionLaboral(registro) {
     const id = Number(registro.id);
-
-    const colegiado = escaparHtml(
-        registro.colegiado || 'Sin colegiado'
-    );
 
     const centroLaboral = escaparHtml(
         registro.centro_laboral || '-'
@@ -760,10 +1019,6 @@ function crearFilaInformacionLaboral(registro) {
     return `
         <tr>
             <td class="category-name">
-                ${colegiado}
-            </td>
-
-            <td>
                 ${centroLaboral}
             </td>
 
@@ -796,7 +1051,7 @@ function crearFilaInformacionLaboral(registro) {
                         data-action="editar"
                         data-id="${id}"
                         title="Editar información laboral"
-                        aria-label="Editar información laboral de ${colegiado}"
+                        aria-label="Editar información laboral"
                     >
                         <i class="fa-regular fa-pen-to-square" aria-hidden="true"></i>
                     </button>
@@ -807,7 +1062,7 @@ function crearFilaInformacionLaboral(registro) {
                         data-action="eliminar"
                         data-id="${id}"
                         title="Eliminar información laboral"
-                        aria-label="Eliminar información laboral de ${colegiado}"
+                        aria-label="Eliminar información laboral"
                     >
                         <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
                     </button>
@@ -815,48 +1070,6 @@ function crearFilaInformacionLaboral(registro) {
                 </div>
             </td>
         </tr>
-    `;
-}
-
-/*
-|--------------------------------------------------------------------------
-| Selector de colegiados
-|--------------------------------------------------------------------------
-*/
-
-function llenarSelectorColegiados() {
-    if (!informacionLaboralColegiado) {
-        return;
-    }
-
-    const opciones = colegiados.map((colegiado) => {
-        const informacionAdicional = [
-            colegiado.numero_registro
-                ? `CPP: ${colegiado.numero_registro}`
-                : '',
-            colegiado.numero_documento
-                ? `DNI: ${colegiado.numero_documento}`
-                : ''
-        ]
-            .filter(Boolean)
-            .join(' | ');
-
-        const etiqueta = informacionAdicional
-            ? `${colegiado.nombre} (${informacionAdicional})`
-            : colegiado.nombre;
-
-        return `
-            <option value="${escaparHtml(colegiado.id)}">
-                ${escaparHtml(etiqueta)}
-            </option>
-        `;
-    });
-
-    informacionLaboralColegiado.innerHTML = `
-        <option value="">
-            Selecciona un colegiado
-        </option>
-        ${opciones.join('')}
     `;
 }
 
@@ -883,6 +1096,23 @@ function llenarSelectorCentrosLaborales() {
         </option>
         ${opciones.join('')}
     `;
+}
+
+/*
+ * El RUC ya no se digita en este formulario: pertenece al centro
+ * laboral (CENTRO_LABORAL.cl_ruc, mantenido en su propia página) y
+ * aquí solo se refleja, de ahí el input[readonly] en el PHP.
+ */
+function actualizarRucDesdeCentroLaboral() {
+    if (!informacionLaboralRuc) {
+        return;
+    }
+
+    const centro = centrosLaborales.find(
+        (item) => Number(item.id) === Number(informacionLaboralCentro?.value ?? 0)
+    );
+
+    informacionLaboralRuc.value = centro?.ruc ?? '';
 }
 
 /*
@@ -1042,7 +1272,11 @@ function limpiarUbigeoSeleccionado() {
 */
 
 function abrirVistaNuevaInformacionLaboral() {
-    if (!vistaFormularioInformacionLaboral || !formInformacionLaboral) {
+    if (
+        !vistaFormularioInformacionLaboral
+        || !formInformacionLaboral
+        || !colegiadoActual
+    ) {
         return;
     }
 
@@ -1054,6 +1288,10 @@ function abrirVistaNuevaInformacionLaboral() {
 
     if (informacionLaboralId) {
         informacionLaboralId.value = '';
+    }
+
+    if (informacionLaboralColId) {
+        informacionLaboralColId.value = String(colegiadoActual.col_id);
     }
 
     limpiarUbigeoSeleccionado();
@@ -1075,16 +1313,16 @@ function abrirVistaNuevaInformacionLaboral() {
 }
 
 function mostrarVistaFormularioInformacionLaboral() {
-    if (!vistaListaInformacionLaboral || !vistaFormularioInformacionLaboral) {
+    if (!vistaInformacionLaboralColegiado || !vistaFormularioInformacionLaboral) {
         return;
     }
 
-    vistaListaInformacionLaboral.hidden = true;
+    vistaInformacionLaboralColegiado.hidden = true;
     vistaFormularioInformacionLaboral.hidden = false;
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
     window.setTimeout(() => {
-        informacionLaboralColegiado?.focus();
+        informacionLaboralCentro?.focus();
     }, 0);
 }
 
@@ -1099,9 +1337,9 @@ function abrirVistaEditarInformacionLaboral(registro) {
         informacionLaboralId.value = registro.id ?? '';
     }
 
-    if (informacionLaboralColegiado) {
-        informacionLaboralColegiado.value =
-            String(registro.col_id ?? '');
+    if (informacionLaboralColId) {
+        informacionLaboralColId.value =
+            String(registro.col_id ?? colegiadoActual?.col_id ?? '');
     }
 
     if (informacionLaboralCentro) {
@@ -1109,10 +1347,9 @@ function abrirVistaEditarInformacionLaboral(registro) {
             String(registro.cl_id ?? '');
     }
 
-    if (informacionLaboralRuc) {
-        informacionLaboralRuc.value =
-            registro.ruc ?? '';
-    }
+    // El RUC se refleja del centro laboral elegido, no del valor
+    // guardado en el registro (ver actualizarRucDesdeCentroLaboral).
+    actualizarRucDesdeCentroLaboral();
 
     if (informacionLaboralCargo) {
         informacionLaboralCargo.value =
@@ -1193,12 +1430,12 @@ function seleccionarUbigeoRegistro(registro) {
 }
 
 function cerrarVistaFormularioInformacionLaboral() {
-    if (!vistaListaInformacionLaboral || !vistaFormularioInformacionLaboral) {
+    if (!vistaInformacionLaboralColegiado || !vistaFormularioInformacionLaboral) {
         return;
     }
 
     vistaFormularioInformacionLaboral.hidden = true;
-    vistaListaInformacionLaboral.hidden = false;
+    vistaInformacionLaboralColegiado.hidden = false;
 
     limpiarMensajeFormulario();
 
@@ -1207,11 +1444,11 @@ function cerrarVistaFormularioInformacionLaboral() {
 
 /*
 |--------------------------------------------------------------------------
-| Escritura temporalmente deshabilitada
+| Guardar (crear/editar)
 |--------------------------------------------------------------------------
 */
 
-async function controlarEnvioTemporalFormulario(evento) {
+async function guardarInformacionLaboral(evento) {
     evento.preventDefault();
     limpiarMensajeFormulario();
 
@@ -1247,9 +1484,7 @@ async function controlarEnvioTemporalFormulario(evento) {
     }
 
     try {
-        const endpoint =
-            `${window.basePath}/api/gestion_colegiado/`
-            + `informaciones_laborales.php?action=${action}`;
+        const endpoint = `${API_URL}?action=${action}`;
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',
@@ -1273,8 +1508,10 @@ async function controlarEnvioTemporalFormulario(evento) {
         }
 
         cerrarVistaFormularioInformacionLaboral();
-        await cargarInformacionLaboral();
 
+        if (colegiadoActual) {
+            await cargarInformacionLaboralDelColegiado(colegiadoActual.col_id);
+        }
     } catch (error) {
         console.error(
             'Error al guardar información laboral:',
@@ -1302,7 +1539,7 @@ function obtenerDatosFormulario() {
             informacionLaboralId?.value ?? 0
         ),
         col_id: Number(
-            informacionLaboralColegiado?.value ?? 0
+            informacionLaboralColId?.value ?? 0
         ),
         cl_id: Number(
             informacionLaboralCentro?.value ?? 0
@@ -1337,7 +1574,7 @@ function validarFormulario(datos) {
     const errores = [];
 
     if (datos.col_id <= 0) {
-        errores.push('Selecciona un colegiado.');
+        errores.push('No se pudo identificar al colegiado.');
     }
 
     if (datos.cl_id <= 0) {
@@ -1396,6 +1633,19 @@ function mostrarErroresApi(errors) {
 */
 
 function controlarClickDocumento(evento) {
+    const elementoAccionCol = evento.target.closest('[data-action-col]');
+
+    if (elementoAccionCol) {
+        const accion = elementoAccionCol.dataset.actionCol;
+        const colId = Number(elementoAccionCol.dataset.colId);
+
+        if (accion === 'ver-informacion-laboral') {
+            verInformacionLaboralDeColegiado(colId);
+        }
+
+        return;
+    }
+
     const elemento = evento.target.closest(
         '[data-action]'
     );
@@ -1550,7 +1800,7 @@ function controlarClickModalEliminar(evento) {
     }
 }
 
-async function mostrarEliminacionPendiente() {
+async function ejecutarEliminacion() {
     const id = Number(
         informacionLaboralEliminarId?.value ?? 0
     );
@@ -1571,9 +1821,7 @@ async function mostrarEliminacionPendiente() {
     );
 
     try {
-        const endpoint =
-            `${window.basePath}/api/gestion_colegiado/`
-            + 'informaciones_laborales.php?action=eliminar';
+        const endpoint = `${API_URL}?action=eliminar`;
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',
@@ -1597,8 +1845,10 @@ async function mostrarEliminacionPendiente() {
         }
 
         cerrarModalEliminarInformacionLaboral();
-        await cargarInformacionLaboral();
 
+        if (colegiadoActual) {
+            await cargarInformacionLaboralDelColegiado(colegiadoActual.col_id);
+        }
     } catch (error) {
         console.error(
             'Error al eliminar información laboral:',
@@ -1644,29 +1894,29 @@ function controlarTeclado(evento) {
 |--------------------------------------------------------------------------
 */
 
-function actualizarContadores(cantidadFiltrada, cantidadTotal) {
+function actualizarContadores(cantidadTotal) {
     if (totalInformacionLaboral) {
         totalInformacionLaboral.textContent =
-            cantidadFiltrada === 1
+            cantidadTotal === 1
                 ? 'Se encontró 1 registro laboral.'
-                : `Se encontraron ${cantidadFiltrada} registros laborales.`;
+                : `Se encontraron ${cantidadTotal} registros laborales.`;
     }
 
     if (!resumenInformacionLaboral) {
         return;
     }
 
-    if (cantidadFiltrada === 0) {
+    if (cantidadTotal === 0) {
         resumenInformacionLaboral.textContent =
-            `Mostrando 0 de ${cantidadTotal} registros`;
+            'Mostrando 0 de 0 registros';
 
         return;
     }
 
     if (registrosPorPaginaInformacionLaboral === 'todos') {
         resumenInformacionLaboral.textContent =
-            `Mostrando 1 a ${cantidadFiltrada} `
-            + `de ${cantidadFiltrada} registros`;
+            `Mostrando 1 a ${cantidadTotal} `
+            + `de ${cantidadTotal} registros`;
 
         return;
     }
@@ -1675,12 +1925,12 @@ function actualizarContadores(cantidadFiltrada, cantidadTotal) {
     const inicio = (paginaActualInformacionLaboral - 1) * limite + 1;
     const fin = Math.min(
         paginaActualInformacionLaboral * limite,
-        cantidadFiltrada
+        cantidadTotal
     );
 
     resumenInformacionLaboral.textContent =
         `Mostrando ${inicio} a ${fin} `
-        + `de ${cantidadFiltrada} registros`;
+        + `de ${cantidadTotal} registros`;
 }
 
 function mostrarEstadoCarga() {
@@ -1688,7 +1938,7 @@ function mostrarEstadoCarga() {
         tablaInformacionLaboralBody.innerHTML = `
             <tr>
                 <td
-                    colspan="7"
+                    colspan="6"
                     class="maintenance-table-empty"
                 >
                     <i
@@ -1703,6 +1953,14 @@ function mostrarEstadoCarga() {
             </tr>
         `;
     }
+
+    if (totalInformacionLaboral) {
+        totalInformacionLaboral.textContent = 'Consultando información laboral...';
+    }
+
+    if (resumenInformacionLaboral) {
+        resumenInformacionLaboral.textContent = 'Cargando registros...';
+    }
 }
 
 function mostrarEstadoError(mensaje) {
@@ -1710,7 +1968,7 @@ function mostrarEstadoError(mensaje) {
         tablaInformacionLaboralBody.innerHTML = `
             <tr>
                 <td
-                    colspan="7"
+                    colspan="6"
                     class="maintenance-table-empty"
                 >
                     <i
@@ -1790,14 +2048,6 @@ function obtenerValoresUnicos(valores) {
     );
 }
 
-function limitarRuc(evento) {
-    evento.target.value = String(
-        evento.target.value ?? ''
-    )
-        .replace(/\D/g, '')
-        .slice(0, 11);
-}
-
 async function leerRespuestaJson(respuesta) {
     const texto = await respuesta.text();
 
@@ -1809,12 +2059,3 @@ async function leerRespuestaJson(respuesta) {
         );
     }
 }
-
-function normalizarTexto(valor) {
-    return String(valor ?? '')
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .trim()
-        .toLowerCase();
-}
-

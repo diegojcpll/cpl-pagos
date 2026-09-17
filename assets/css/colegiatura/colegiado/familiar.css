@@ -71,3 +71,45 @@
     width: 16%;
     text-align: center;
 }
+
+/* Modal Nuevo/Editar familiar: con la ubicación en cascada
+   (Departamento/Provincia/Distrito, antes un solo <select>) el modal
+   --wide quedaba con scroll interno de sobra. Un ajuste leve del
+   espaciado (solo en este modal, no en el componente compartido) lo
+   cierra sin verse apretado. */
+#modalFamiliar .maintenance-form__grid {
+    gap: 10px 20px;
+}
+
+#modalFamiliar .maintenance-modal__body {
+    padding: 14px 22px;
+    gap: 10px;
+}
+
+/* Departamento/Provincia/Distrito fijos en la 1ª columna (uno debajo del
+   otro) para que SIEMPRE se vean como una sola unidad vertical, sin
+   importar el orden natural de flujo de los otros 5 campos -- que fluyen
+   solos por las columnas 2-3, dejando cualquier hueco sobrante en la
+   última celda (abajo a la derecha, junto a "Guardar"), no en medio.
+
+   Solo por encima de 720px: ahí es donde .maintenance-form__grid--3
+   (mantenimientos.css) realmente tiene 3 columnas. Por debajo, ese mismo
+   componente colapsa a 1 columna -- sin este guard, "grid-column: 1"
+   forzaba una 3ª columna igual (el navegador la crea implícita) y el
+   modal se desbordaba horizontalmente en mobile. */
+@media (min-width: 721px) {
+    #modalFamiliar .familiar-form__grid--ubicacion .familiar-campo-departamento {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    #modalFamiliar .familiar-form__grid--ubicacion .familiar-campo-provincia {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
+    #modalFamiliar .familiar-form__grid--ubicacion .familiar-campo-distrito {
+        grid-column: 1;
+        grid-row: 3;
+    }
+}

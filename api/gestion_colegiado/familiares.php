@@ -184,9 +184,9 @@ try {
                 }
 
                 $ubigeoTexto = implode(', ', array_filter([
-                    trim((string) ($f['ubigeo_dis'] ?? '')),
-                    trim((string) ($f['ubigeo_prov'] ?? '')),
                     trim((string) ($f['ubigeo_dep'] ?? '')),
+                    trim((string) ($f['ubigeo_prov'] ?? '')),
+                    trim((string) ($f['ubigeo_dis'] ?? '')),
                 ], static fn (string $valor): bool => $valor !== ''));
 
                 $data[] = [
@@ -236,14 +236,17 @@ try {
                 ORDER BY ubigeo_dep ASC, ubigeo_prov ASC, ubigeo_dis ASC
             ')->fetchAll(PDO::FETCH_ASSOC);
 
+            // Igual forma que api/gestion_colegiado/informaciones_laborales.php
+            // (action=catalogos): departamento/provincia/distrito por
+            // separado, para el combo en cascada del formulario (antes un
+            // solo <select> con las 3 concatenadas, sin forma de filtrar).
             $ubigeos = array_map(static function (array $fila): array {
-                $etiqueta = implode(', ', array_filter([
-                    trim((string) ($fila['ubigeo_dis'] ?? '')),
-                    trim((string) ($fila['ubigeo_prov'] ?? '')),
-                    trim((string) ($fila['ubigeo_dep'] ?? '')),
-                ], static fn (string $valor): bool => $valor !== ''));
-
-                return ['id' => trim((string) ($fila['ubigeo_id'] ?? '')), 'nombre' => $etiqueta];
+                return [
+                    'id' => trim((string) ($fila['ubigeo_id'] ?? '')),
+                    'departamento' => trim((string) ($fila['ubigeo_dep'] ?? '')),
+                    'provincia' => trim((string) ($fila['ubigeo_prov'] ?? '')),
+                    'distrito' => trim((string) ($fila['ubigeo_dis'] ?? '')),
+                ];
             }, $filasUbigeo);
 
             echo json_encode(

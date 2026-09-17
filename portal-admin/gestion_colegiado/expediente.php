@@ -155,12 +155,34 @@ if (!function_exists('e')) {
 
             <!-- VISTA 2: EXPEDIENTE (solo lectura) -->
             <div id="vistaExpediente" hidden>
-                <div class="maintenance-header">
-                    <div class="maintenance-header__content">
-                        <h1 id="tituloColegiadoSeleccionado"><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Expediente</h1>
-                        <p id="subtituloColegiadoSeleccionado">Nº de colegiatura: -</p>
+
+                <!-- Encabezado tipo ficha de perfil: antes era un
+                     <h1>/<p> plano igual al de cualquier mantenimiento;
+                     un expediente es un documento de consulta (nombre,
+                     estado, categoría de un vistazo), no un listado, así
+                     que se le da tratamiento de perfil/dossier. -->
+                <div class="expediente-profile">
+                    <div class="expediente-profile__avatar" id="avatarColegiadoSeleccionado" aria-hidden="true">--</div>
+
+                    <div class="expediente-profile__info">
+                        <h1 id="tituloColegiadoSeleccionado">Cargando expediente…</h1>
+
+                        <div class="expediente-profile__meta">
+                            <span class="expediente-profile__meta-item">
+                                <i class="fa-solid fa-id-card" aria-hidden="true"></i>
+                                <span id="subtituloColegiadoSeleccionado">Nº de colegiatura: -</span>
+                            </span>
+
+                            <span class="expediente-profile__meta-item">
+                                <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                                <span id="metaCategoriaColegiado">Sin categoría</span>
+                            </span>
+
+                            <span class="status-badge" id="badgeEstadoHabilitacion">-</span>
+                        </div>
                     </div>
-                    <div class="maintenance-header__actions">
+
+                    <div class="expediente-profile__actions">
                         <button type="button" class="maintenance-secondary-button" id="btnVolverColegiados">
                             <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
                             <span>Volver a colegiados</span>
@@ -170,126 +192,210 @@ if (!function_exists('e')) {
 
                 <div id="mensajeExpediente" class="maintenance-form-message" role="alert" aria-live="assertive" hidden></div>
 
-                <!-- Datos personales y de colegiatura -->
-                <section class="maintenance-list-card">
-                    <header class="maintenance-list-card__header">
-                        <div>
-                            <h2>Datos personales y de colegiatura</h2>
+                <!-- Resumen rápido: antes había que bajar por 6 tarjetas
+                     apiladas para saber si el colegiado tenía sanciones o
+                     le faltaban requisitos; ahora se ve de un vistazo,
+                     mismo componente .admin-metrics/.metric-card que ya
+                     usa Agenda (assets/css/shared/admin.css, cargado en
+                     todo el panel). -->
+                <section class="admin-metrics expediente-stats" aria-label="Resumen del expediente">
+                    <article class="metric-card metric-card--blue">
+                        <div class="metric-card__icon"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i></div>
+                        <div class="metric-card__data">
+                            <span class="metric-card__value" id="statFormacion">0</span>
+                            <span class="metric-card__label">Formación</span>
                         </div>
-                    </header>
-                    <div class="maintenance-detail-grid" id="gridDatosGenerales"></div>
+                    </article>
+
+                    <article class="metric-card metric-card--purple">
+                        <div class="metric-card__icon"><i class="fa-solid fa-briefcase" aria-hidden="true"></i></div>
+                        <div class="metric-card__data">
+                            <span class="metric-card__value" id="statLaboral">0</span>
+                            <span class="metric-card__label">Exp. laboral</span>
+                        </div>
+                    </article>
+
+                    <article class="metric-card metric-card--orange">
+                        <div class="metric-card__icon"><i class="fa-solid fa-people-roof" aria-hidden="true"></i></div>
+                        <div class="metric-card__data">
+                            <span class="metric-card__value" id="statFamiliares">0</span>
+                            <span class="metric-card__label">Familiares</span>
+                        </div>
+                    </article>
+
+                    <article class="metric-card metric-card--red" id="statCardSanciones">
+                        <div class="metric-card__icon"><i class="fa-solid fa-gavel" aria-hidden="true"></i></div>
+                        <div class="metric-card__data">
+                            <span class="metric-card__value" id="statSanciones">0</span>
+                            <span class="metric-card__label">Sanciones</span>
+                        </div>
+                    </article>
+
+                    <article class="metric-card metric-card--green" id="statCardRequisitos">
+                        <div class="metric-card__icon"><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i></div>
+                        <div class="metric-card__data">
+                            <span class="metric-card__value" id="statRequisitos">0/0</span>
+                            <span class="metric-card__label">Requisitos</span>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- Navegación por secciones: reemplaza el scroll largo por
+                     6 tarjetas apiladas -- cada sección es ahora un panel
+                     que se muestra/oculta, mismo mecanismo hidden que ya
+                     usan vistaColegiados/vistaExpediente. -->
+                <div class="expediente-tabs" role="tablist" aria-label="Secciones del expediente">
+                    <button type="button" class="expediente-tabs__button is-active" role="tab" aria-selected="true" aria-controls="panelDatos" data-tab-target="datos">
+                        <i class="fa-solid fa-address-card" aria-hidden="true"></i>
+                        <span>Datos generales</span>
+                    </button>
+                    <button type="button" class="expediente-tabs__button" role="tab" aria-selected="false" aria-controls="panelFormacion" data-tab-target="formacion">
+                        <i class="fa-solid fa-graduation-cap" aria-hidden="true"></i>
+                        <span>Formación</span>
+                    </button>
+                    <button type="button" class="expediente-tabs__button" role="tab" aria-selected="false" aria-controls="panelLaboral" data-tab-target="laboral">
+                        <i class="fa-solid fa-briefcase" aria-hidden="true"></i>
+                        <span>Laboral</span>
+                    </button>
+                    <button type="button" class="expediente-tabs__button" role="tab" aria-selected="false" aria-controls="panelFamiliares" data-tab-target="familiares">
+                        <i class="fa-solid fa-people-roof" aria-hidden="true"></i>
+                        <span>Familiares</span>
+                    </button>
+                    <button type="button" class="expediente-tabs__button" role="tab" aria-selected="false" aria-controls="panelSanciones" data-tab-target="sanciones">
+                        <i class="fa-solid fa-gavel" aria-hidden="true"></i>
+                        <span>Sanciones</span>
+                    </button>
+                    <button type="button" class="expediente-tabs__button" role="tab" aria-selected="false" aria-controls="panelRequisitos" data-tab-target="requisitos">
+                        <i class="fa-solid fa-clipboard-check" aria-hidden="true"></i>
+                        <span>Requisitos</span>
+                    </button>
+                </div>
+
+                <!-- Datos personales y de colegiatura -->
+                <section class="expediente-tab-panel" id="panelDatos" data-tab-panel="datos" role="tabpanel">
+                    <div class="maintenance-detail-sections" id="gridDatosGenerales"></div>
                 </section>
 
                 <!-- Formación profesional -->
-                <section class="maintenance-list-card">
-                    <header class="maintenance-list-card__header">
-                        <div>
-                            <h2>Formación profesional</h2>
+                <section class="expediente-tab-panel" id="panelFormacion" data-tab-panel="formacion" role="tabpanel" hidden>
+                    <div class="maintenance-list-card">
+                        <header class="maintenance-list-card__header">
+                            <div>
+                                <h2><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> Formación profesional</h2>
+                            </div>
+                        </header>
+                        <div class="maintenance-table-wrapper">
+                            <table class="maintenance-data-table maintenance-data-table--expediente-formacion">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Centro de estudios</th>
+                                        <th scope="col">Facultad</th>
+                                        <th scope="col">Especialidad</th>
+                                        <th scope="col">Grado</th>
+                                        <th scope="col">Fecha de título</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tablaFormacionBody"></tbody>
+                            </table>
                         </div>
-                    </header>
-                    <div class="maintenance-table-wrapper">
-                        <table class="maintenance-data-table maintenance-data-table--expediente-formacion">
-                            <thead>
-                                <tr>
-                                    <th scope="col">Centro de estudios</th>
-                                    <th scope="col">Facultad</th>
-                                    <th scope="col">Especialidad</th>
-                                    <th scope="col">Grado</th>
-                                    <th scope="col">Fecha de título</th>
-                                </tr>
-                            </thead>
-                            <tbody id="tablaFormacionBody"></tbody>
-                        </table>
                     </div>
                 </section>
 
                 <!-- Experiencia laboral -->
-                <section class="maintenance-list-card">
-                    <header class="maintenance-list-card__header">
-                        <div>
-                            <h2>Experiencia laboral</h2>
+                <section class="expediente-tab-panel" id="panelLaboral" data-tab-panel="laboral" role="tabpanel" hidden>
+                    <div class="maintenance-list-card">
+                        <header class="maintenance-list-card__header">
+                            <div>
+                                <h2><i class="fa-solid fa-briefcase" aria-hidden="true"></i> Experiencia laboral</h2>
+                            </div>
+                        </header>
+                        <div class="maintenance-table-wrapper">
+                            <table class="maintenance-data-table maintenance-data-table--expediente-laboral">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Centro laboral</th>
+                                        <th scope="col">Cargo</th>
+                                        <th scope="col">Inicio</th>
+                                        <th scope="col">Fin</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tablaLaboralBody"></tbody>
+                            </table>
                         </div>
-                    </header>
-                    <div class="maintenance-table-wrapper">
-                        <table class="maintenance-data-table maintenance-data-table--expediente-laboral">
-                            <thead>
-                                <tr>
-                                    <th scope="col">Centro laboral</th>
-                                    <th scope="col">Cargo</th>
-                                    <th scope="col">Inicio</th>
-                                    <th scope="col">Fin</th>
-                                </tr>
-                            </thead>
-                            <tbody id="tablaLaboralBody"></tbody>
-                        </table>
                     </div>
                 </section>
 
                 <!-- Familiares -->
-                <section class="maintenance-list-card">
-                    <header class="maintenance-list-card__header">
-                        <div>
-                            <h2>Familiares</h2>
+                <section class="expediente-tab-panel" id="panelFamiliares" data-tab-panel="familiares" role="tabpanel" hidden>
+                    <div class="maintenance-list-card">
+                        <header class="maintenance-list-card__header">
+                            <div>
+                                <h2><i class="fa-solid fa-people-roof" aria-hidden="true"></i> Familiares</h2>
+                            </div>
+                        </header>
+                        <div class="maintenance-table-wrapper">
+                            <table class="maintenance-data-table maintenance-data-table--expediente-familiares">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Nombre</th>
+                                        <th scope="col">Vínculo</th>
+                                        <th scope="col">Documento</th>
+                                        <th scope="col">Contacto</th>
+                                        <th scope="col" class="column-actions">Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tablaFamiliaresBody"></tbody>
+                            </table>
                         </div>
-                    </header>
-                    <div class="maintenance-table-wrapper">
-                        <table class="maintenance-data-table maintenance-data-table--expediente-familiares">
-                            <thead>
-                                <tr>
-                                    <th scope="col">Nombre</th>
-                                    <th scope="col">Vínculo</th>
-                                    <th scope="col">Documento</th>
-                                    <th scope="col">Contacto</th>
-                                    <th scope="col" class="column-actions">Estado</th>
-                                </tr>
-                            </thead>
-                            <tbody id="tablaFamiliaresBody"></tbody>
-                        </table>
                     </div>
                 </section>
 
                 <!-- Sanciones -->
-                <section class="maintenance-list-card">
-                    <header class="maintenance-list-card__header">
-                        <div>
-                            <h2>Sanciones</h2>
+                <section class="expediente-tab-panel" id="panelSanciones" data-tab-panel="sanciones" role="tabpanel" hidden>
+                    <div class="maintenance-list-card">
+                        <header class="maintenance-list-card__header">
+                            <div>
+                                <h2><i class="fa-solid fa-gavel" aria-hidden="true"></i> Sanciones</h2>
+                            </div>
+                        </header>
+                        <div class="maintenance-table-wrapper">
+                            <table class="maintenance-data-table maintenance-data-table--expediente-sanciones">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Tipo</th>
+                                        <th scope="col">Motivo</th>
+                                        <th scope="col">Órgano</th>
+                                        <th scope="col">Inicio</th>
+                                        <th scope="col">Fin</th>
+                                        <th scope="col" class="column-actions">Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tablaSancionesBody"></tbody>
+                            </table>
                         </div>
-                    </header>
-                    <div class="maintenance-table-wrapper">
-                        <table class="maintenance-data-table maintenance-data-table--expediente-sanciones">
-                            <thead>
-                                <tr>
-                                    <th scope="col">Tipo</th>
-                                    <th scope="col">Motivo</th>
-                                    <th scope="col">Órgano</th>
-                                    <th scope="col">Inicio</th>
-                                    <th scope="col">Fin</th>
-                                    <th scope="col" class="column-actions">Estado</th>
-                                </tr>
-                            </thead>
-                            <tbody id="tablaSancionesBody"></tbody>
-                        </table>
                     </div>
                 </section>
 
                 <!-- Requisitos -->
-                <section class="maintenance-list-card">
-                    <header class="maintenance-list-card__header">
-                        <div>
-                            <h2>Requisitos</h2>
-                            <p id="totalRequisitosExpediente">-</p>
+                <section class="expediente-tab-panel" id="panelRequisitos" data-tab-panel="requisitos" role="tabpanel" hidden>
+                    <div class="maintenance-list-card">
+                        <header class="maintenance-list-card__header">
+                            <div>
+                                <h2><i class="fa-solid fa-clipboard-check" aria-hidden="true"></i> Requisitos</h2>
+                                <p id="totalRequisitosExpediente">-</p>
+                            </div>
+                        </header>
+                        <div class="maintenance-table-wrapper">
+                            <table class="maintenance-data-table maintenance-data-table--expediente-requisitos">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Requisito</th>
+                                        <th scope="col" class="column-actions">Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tablaRequisitosBody"></tbody>
+                            </table>
                         </div>
-                    </header>
-                    <div class="maintenance-table-wrapper">
-                        <table class="maintenance-data-table maintenance-data-table--expediente-requisitos">
-                            <thead>
-                                <tr>
-                                    <th scope="col">Requisito</th>
-                                    <th scope="col" class="column-actions">Estado</th>
-                                </tr>
-                            </thead>
-                            <tbody id="tablaRequisitosBody"></tbody>
-                        </table>
                     </div>
                 </section>
 

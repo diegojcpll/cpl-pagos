@@ -206,9 +206,9 @@ try {
             }
 
             $ubicacion = implode(', ', array_filter([
-                trim((string) ($tc['ubigeo_dis'] ?? '')),
-                trim((string) ($tc['ubigeo_prov'] ?? '')),
                 trim((string) ($tc['ubigeo_dep'] ?? '')),
+                trim((string) ($tc['ubigeo_prov'] ?? '')),
+                trim((string) ($tc['ubigeo_dis'] ?? '')),
             ]));
 
             $generoTexto = ((string) ($tc['per_genero'] ?? '')) === 'F' ? 'Femenino' : (((string) ($tc['per_genero'] ?? '')) === 'M' ? 'Masculino' : '-');

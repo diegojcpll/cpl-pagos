@@ -1,0 +1,1379 @@
+<title>Auditoría Portal Admin CPL</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  :root {
+    --paper: #faf7f2;
+    --paper-raised: #ffffff;
+    --ink: #201d2b;
+    --ink-soft: #55506a;
+    --ink-faint: #8b8598;
+    --line: #e4ddd0;
+    --line-soft: #eee8dc;
+    --accent: #9a1a2b;
+    --accent-soft: #f6e4e4;
+    --accent-ink: #6d0f1c;
+    --crit: #9a1a2b;
+    --crit-bg: #f7e3e2;
+    --alta: #a8531a;
+    --alta-bg: #f7e8d8;
+    --media: #93730a;
+    --media-bg: #f5edd2;
+    --baja: #2f6f4e;
+    --baja-bg: #e1efe6;
+    --mono-bg: #f0ebe0;
+    --shadow: 0 1px 2px rgba(32, 29, 43, 0.04), 0 8px 24px rgba(32, 29, 43, 0.06);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #17151c;
+      --paper-raised: #201d27;
+      --ink: #ece8e2;
+      --ink-soft: #b6b0c4;
+      --ink-faint: #837e93;
+      --line: #38343f;
+      --line-soft: #2b2833;
+      --accent: #e0596a;
+      --accent-soft: #3a2229;
+      --accent-ink: #f0919d;
+      --crit: #e0596a;
+      --crit-bg: #3a2229;
+      --alta: #e0a262;
+      --alta-bg: #3a2c1c;
+      --media: #d8c064;
+      --media-bg: #34301c;
+      --baja: #7cc79e;
+      --baja-bg: #1f3327;
+      --mono-bg: #232028;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --paper: #17151c;
+    --paper-raised: #201d27;
+    --ink: #ece8e2;
+    --ink-soft: #b6b0c4;
+    --ink-faint: #837e93;
+    --line: #38343f;
+    --line-soft: #2b2833;
+    --accent: #e0596a;
+    --accent-soft: #3a2229;
+    --accent-ink: #f0919d;
+    --crit: #e0596a;
+    --crit-bg: #3a2229;
+    --alta: #e0a262;
+    --alta-bg: #3a2c1c;
+    --media: #d8c064;
+    --media-bg: #34301c;
+    --baja: #7cc79e;
+    --baja-bg: #1f3327;
+    --mono-bg: #232028;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'IBM Plex Serif', Georgia, 'Times New Roman', serif;
+    line-height: 1.65;
+    padding-inline: 20px;
+    padding-block: 32px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    color: var(--ink);
+    text-wrap: balance;
+    line-height: 1.2;
+  }
+
+  code,
+  .mono,
+  .tag-mono,
+  td.mono,
+  .path {
+    font-family: 'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace;
+  }
+
+  .shell {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 48px;
+    align-items: start;
+  }
+
+  @media (max-width: 900px) {
+    .shell {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ---------- TOC ---------- */
+  nav.toc {
+    position: sticky;
+    top: 24px;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 13px;
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+    padding-right: 8px;
+  }
+
+  @media (max-width: 900px) {
+    nav.toc {
+      position: static;
+      max-height: none;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: var(--paper-raised);
+    }
+  }
+
+  nav.toc .toc-title {
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-size: 11px;
+    color: var(--ink-faint);
+    margin-bottom: 10px;
+  }
+
+  nav.toc ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    counter-reset: toc;
+  }
+
+  nav.toc li {
+    counter-increment: toc;
+    margin-bottom: 2px;
+  }
+
+  nav.toc a {
+    display: block;
+    padding: 5px 8px;
+    border-radius: 6px;
+    text-decoration: none;
+    color: var(--ink-soft);
+    border-left: 2px solid transparent;
+  }
+
+  nav.toc a:hover {
+    background: var(--line-soft);
+    color: var(--ink);
+  }
+
+  nav.toc a::before {
+    content: counter(toc) '. ';
+    color: var(--ink-faint);
+    font-variant-numeric: tabular-nums;
+  }
+
+  nav.toc ol ol {
+    margin-left: 14px;
+    counter-reset: sub;
+    margin-top: 2px;
+  }
+
+  nav.toc ol ol li {
+    counter-increment: sub;
+    font-size: 12.5px;
+  }
+
+  nav.toc ol ol a::before {
+    content: counter(toc) '.' counter(sub) ' ';
+  }
+
+  main {
+    min-width: 0;
+  }
+
+  /* ---------- Cover ---------- */
+  .cover {
+    margin-bottom: 40px;
+  }
+
+  .kicker {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .kicker::before {
+    content: '';
+    width: 22px;
+    height: 2px;
+    background: var(--accent);
+    display: inline-block;
+  }
+
+  h1.title {
+    font-size: clamp(28px, 4vw, 42px);
+    font-weight: 700;
+    margin: 0 0 10px;
+    max-width: 18ch;
+  }
+
+  .subtitle {
+    font-size: 17px;
+    color: var(--ink-soft);
+    max-width: 62ch;
+    margin: 0 0 22px;
+  }
+
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 12.5px;
+    color: var(--ink-faint);
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+  }
+
+  .meta-row strong {
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+
+  .stat-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-top: 26px;
+  }
+
+  @media (max-width: 640px) {
+    .stat-strip {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .stat {
+    background: var(--paper-raised);
+    padding: 16px 18px;
+  }
+
+  .stat .num {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent-ink);
+    display: block;
+  }
+
+  .stat .lbl {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 12px;
+    color: var(--ink-faint);
+    margin-top: 2px;
+  }
+
+  /* ---------- Sections ---------- */
+  section {
+    margin-bottom: 46px;
+    scroll-margin-top: 20px;
+  }
+
+  section>h2 {
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0 0 6px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--line);
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  section>h2 .num {
+    color: var(--accent);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 16px;
+  }
+
+  h3 {
+    font-size: 17px;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    scroll-margin-top: 20px;
+  }
+
+  h4 {
+    font-size: 14.5px;
+    font-weight: 600;
+    margin: 18px 0 6px;
+    color: var(--ink-soft);
+  }
+
+  p {
+    margin: 0 0 14px;
+    max-width: 74ch;
+  }
+
+  .lede {
+    font-size: 16.5px;
+    color: var(--ink-soft);
+  }
+
+  ul,
+  ol.plain {
+    margin: 0 0 14px;
+    padding-left: 22px;
+    max-width: 72ch;
+  }
+
+  li {
+    margin-bottom: 6px;
+  }
+
+  .callout {
+    background: var(--accent-soft);
+    border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin: 18px 0;
+    max-width: 74ch;
+  }
+
+  .callout h4 {
+    margin-top: 0;
+    color: var(--accent-ink);
+    font-family: 'IBM Plex Sans', sans-serif;
+  }
+
+  .callout p:last-child {
+    margin-bottom: 0;
+  }
+
+  /* ---------- Priority pills ---------- */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+    letter-spacing: 0.02em;
+  }
+
+  .pill::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .pill.critica {
+    background: var(--crit-bg);
+    color: var(--crit);
+  }
+
+  .pill.alta {
+    background: var(--alta-bg);
+    color: var(--alta);
+  }
+
+  .pill.media {
+    background: var(--media-bg);
+    color: var(--media);
+  }
+
+  .pill.baja {
+    background: var(--baja-bg);
+    color: var(--baja);
+  }
+
+  /* ---------- Tables ---------- */
+  .table-wrap {
+    overflow-x: auto;
+    margin: 16px 0 22px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--paper-raised);
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 14px;
+    font-family: 'IBM Plex Sans', sans-serif;
+    min-width: 560px;
+  }
+
+  thead th {
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+    background: var(--line-soft);
+    white-space: nowrap;
+  }
+
+  tbody td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--line-soft);
+    vertical-align: top;
+    color: var(--ink-soft);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  tbody td:first-child {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  td .path {
+    font-size: 12.5px;
+    background: var(--mono-bg);
+    padding: 1px 6px;
+    border-radius: 4px;
+    display: inline-block;
+  }
+
+  /* ---------- Module cards ---------- */
+  .module {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--paper-raised);
+    padding: 20px 22px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+
+  .module-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+
+  .module-head h4 {
+    margin: 0;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 16px;
+    color: var(--ink);
+  }
+
+  .module-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px 24px;
+    margin-top: 12px;
+  }
+
+  @media (max-width: 700px) {
+    .module-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .module-grid .field-label {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 4px;
+  }
+
+  .module-grid p,
+  .module-grid ul {
+    font-size: 13.5px;
+    margin-bottom: 0;
+  }
+
+  .module-grid ul {
+    padding-left: 18px;
+  }
+
+  .complexity {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 12px;
+    color: var(--ink-faint);
+  }
+
+  .complexity b {
+    color: var(--ink-soft);
+  }
+
+  /* ---------- Phase list ---------- */
+  .phases {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 20px 0;
+    max-width: 78ch;
+  }
+
+  .phase {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 16px;
+    position: relative;
+    padding-bottom: 26px;
+  }
+
+  .phase:last-child {
+    padding-bottom: 0;
+  }
+
+  .phase .dot {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--paper-raised);
+    border: 2px solid var(--accent);
+    color: var(--accent-ink);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1;
+  }
+
+  .phase:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 21px;
+    top: 44px;
+    bottom: 0;
+    width: 2px;
+    background: var(--line);
+  }
+
+  .phase h4 {
+    margin: 8px 0 4px;
+    font-size: 15px;
+  }
+
+  .phase p {
+    font-size: 13.5px;
+    margin-bottom: 0;
+  }
+
+  /* ---------- Quick win list ---------- */
+  .qw-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 16px 0;
+    max-width: 76ch;
+  }
+
+  .qw {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--paper-raised);
+  }
+
+  .qw .chk {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    border: 2px solid var(--baja);
+    margin-top: 1px;
+  }
+
+  .qw p {
+    margin: 0;
+    font-size: 13.5px;
+  }
+
+  .qw strong {
+    color: var(--ink);
+    font-family: 'IBM Plex Sans', sans-serif;
+  }
+
+  footer {
+    border-top: 1px solid var(--line);
+    margin-top: 40px;
+    padding-top: 18px;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 12px;
+    color: var(--ink-faint);
+    max-width: 74ch;
+  }
+
+  ::selection {
+    background: var(--accent-soft);
+  }
+</style>
+
+<div class="shell">
+  <nav class="toc" aria-label="Índice">
+    <div class="toc-title">Índice</div>
+    <ol>
+      <li><a href="#resumen">Resumen ejecutivo</a></li>
+      <li><a href="#modulos">Módulos administrativos</a></li>
+      <li><a href="#auditoria">Auditoría técnica</a>
+        <ol>
+          <li><a href="#dup-codigo">Duplicación de código</a></li>
+          <li><a href="#mezcla-presentacion">Lógica mezclada con presentación</a></li>
+          <li><a href="#sql-reglas">SQL mezclado con reglas de negocio</a></li>
+          <li><a href="#js-repetido">JavaScript repetido</a></li>
+          <li><a href="#css-dup">CSS duplicado</a></li>
+          <li><a href="#archivos-grandes">Archivos sobredimensionados</a></li>
+        </ol>
+      </li>
+      <li><a href="#deuda">Deuda técnica priorizada</a></li>
+      <li><a href="#arquitectura">Arquitectura por capas propuesta</a></li>
+      <li><a href="#desglose">Desglose por módulo</a></li>
+      <li><a href="#plan">Plan de migración</a>
+        <ol>
+          <li><a href="#orden">Orden recomendado</a></li>
+          <li><a href="#complejidad">Complejidad por módulo</a></li>
+          <li><a href="#quick-wins">Quick wins</a></li>
+          <li><a href="#despues">Para después del proyecto</a></li>
+          <li><a href="#incremental">Refactor incremental</a></li>
+        </ol>
+      </li>
+    </ol>
+  </nav>
+
+  <main>
+    <div class="cover">
+      <div class="kicker">Auditoría de arquitectura · Solo portal-admin</div>
+      <h1 class="title">Portal administrativo CPL: mapa de deuda técnica y ruta de capas</h1>
+      <p class="subtitle">Colegio de Periodistas del Perú — Consejo Departamental de Lambayeque. Alcance limitado a
+        <code>portal-admin/</code>, sus controladores en <code>api/</code> y los recursos que consume en
+        <code>assets/</code>; sin tocar portal público, servidor, despliegue ni infraestructura, y sin proponer cambio
+        de framework.</p>
+      <div class="meta-row">
+        <span><strong>Fecha:</strong> 15 sept 2026</span>
+        <span><strong>Fase del proyecto:</strong> final — prioriza estabilidad</span>
+        <span><strong>Referencia de estructura:</strong> "Arquitectura del software CPL.docx"</span>
+      </div>
+      <div class="stat-strip">
+        <div class="stat"><span class="num">13</span><span class="lbl">módulos administrativos</span></div>
+        <div class="stat"><span class="num">~166 500</span><span class="lbl">líneas en portal-admin + api +
+            assets</span></div>
+        <div class="stat"><span class="num">49/50</span><span class="lbl">JS con utilidades duplicadas</span></div>
+        <div class="stat"><span class="num">3</span><span class="lbl">patrones arquitectónicos conviviendo</span></div>
+      </div>
+    </div>
+
+    <section id="resumen">
+      <h2><span class="num">00</span> Resumen ejecutivo</h2>
+      <p class="lede">El panel funciona y va a seguir funcionando durante esta auditoría: no hay ningún hallazgo que
+        exija parar a corregir antes de entregar. La deuda real está concentrada, es medible y — con dos excepciones
+        puntuales — de bajo riesgo de tocar.</p>
+      <p>El proyecto ya tiene, sin saberlo, un piloto de la arquitectura que el docente pide: <code>app/Pagos/</code>
+        (Controller → Service → Repository → Validator → DTO), construido en paralelo al resto del panel. El resto de
+        módulos —Colegiado, Colegiatura, Eventos, Configuración— sigue un patrón más simple pero consistente (Controller
+        grueso en <code>api/*.php</code>, sin capas), y una porción más antigua y más pequeña
+        (<code>portal-admin/actions/</code>, <code>portal-admin/estructura/</code>) mezcla SQL, reglas de negocio y
+        respuesta HTTP en el mismo archivo que sirve la vista. Migrar es extender el patrón que ya funciona en Pagos
+        hacia el resto, no inventar uno nuevo.</p>
+      <p>La duplicación más grande no está en lógica de negocio sino en utilidades: 49 de 50 archivos JavaScript del
+        panel definen su propia copia de funciones como <code>escaparHtml</code> o el armado de la paginación, en vez de
+        importar una sola versión compartida. Es el quick win de mayor impacto por líneas ahorradas y el de menor riesgo
+        real, porque son funciones puras sin estado.</p>
+      <div class="callout">
+        <h4>3 desajustes contra el Word doc que vale la pena resolver ahora</h4>
+        <p>Al comparar <code>admin_menu.php</code> contra "Arquitectura del software CPL.docx" aparecen 3 diferencias de
+          ubicación/orden, todas de una línea cada una:</p>
+        <ul style="margin-bottom:0">
+          <li><strong>Centros de estudios</strong> está en <em>Colegiado → Administrar</em>; el Word doc lo pone en
+            <em>Colegiado → Información del colegiado</em> (junto con Familiares, Formación profesional, etc. — es dato
+            del colegiado, no catálogo).</li>
+          <li><strong>Convocatoria / Asistencias</strong> (Eventos → Asamblea General) están en orden
+            Convocatoria→Asistencias; el Word doc lista Asistencias→Convocatoria.</li>
+          <li><strong>regiones.php</strong> vive físicamente en <code>portal-admin/eventos/</code> aunque su
+            <code>currentSection</code> ya apunta a <code>pagos</code> (el propio código lo documenta como reubicación
+            pendiente) — el Word doc lo confirma bajo Pagos → Administrar.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="modulos">
+      <h2><span class="num">01</span> Módulos administrativos identificados</h2>
+      <p>13 módulos de nivel superior, tomados de <code>admin_menu.php</code> y contrastados uno a uno contra el Word
+        doc. El orden y agrupamiento ya coinciden salvo los 3 puntos del recuadro anterior.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Área (sidebar)</th>
+              <th>Módulo</th>
+              <th>Carpeta principal</th>
+              <th>Patrón dominante</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td rowspan="3">Administración</td>
+              <td>Contenido</td>
+              <td class="mono">gestion_contenido/</td>
+              <td>Controller grueso</td>
+            </tr>
+            <tr>
+              <td>Gestión operativa</td>
+              <td class="mono">gestion_operativa/</td>
+              <td>Controller grueso</td>
+            </tr>
+            <tr>
+              <td>Configuración</td>
+              <td class="mono">Sistema_Seguridad/, estructura/, ambiente/</td>
+              <td>Legado (acción-por-archivo)</td>
+            </tr>
+            <tr>
+              <td rowspan="2">Colegiatura</td>
+              <td>Colegiado</td>
+              <td class="mono">gestion_colegiado/</td>
+              <td>Controller grueso</td>
+            </tr>
+            <tr>
+              <td>Colegiatura</td>
+              <td class="mono">colegiatura/, gestion_colegiado/</td>
+              <td>Controller grueso</td>
+            </tr>
+            <tr>
+              <td>Eventos</td>
+              <td>Eventos</td>
+              <td class="mono">eventos/</td>
+              <td>Controller grueso</td>
+            </tr>
+            <tr>
+              <td rowspan="1">Pagos</td>
+              <td>Pagos</td>
+              <td class="mono">pagos/</td>
+              <td><strong>Por capas (piloto)</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="font-size:13px;color:var(--ink-faint)">"Controller grueso" = un <code>api/*.php</code> por entidad con
+        <code>switch($action)</code>, SQL inline, validación inline y JSON de salida en el mismo archivo — sin capas,
+        pero al menos separado de la vista. "Legado" = ni siquiera esa separación existe.</p>
+    </section>
+
+    <section id="auditoria">
+      <h2><span class="num">02</span> Auditoría técnica</h2>
+
+      <h3 id="dup-codigo">2.1 Duplicación de código</h3>
+      <p>La misma receta CRUD (listar con búsqueda/filtro/paginación, crear, editar, cambiar estado, eliminar con guard
+        de relaciones) está copiada y pegada en cada módulo de catálogo.
+        <code>api/gestion_colegiado/categorias.php</code> (1175 líneas) y
+        <code>api/gestion_colegiado/estados_habilitacion.php</code> (1176 líneas) administran, cada uno, una tabla de
+        3-4 columnas — el tamaño no viene de la complejidad del dominio sino de repetir a mano la misma validación de
+        duplicados, el mismo <code>try/catch</code> con los mismos 3 tipos de error, y el mismo formato de respuesta
+        JSON en cada uno de los 11 módulos de catálogo equivalentes.</p>
+
+      <h3 id="mezcla-presentacion">2.2 Lógica de negocio mezclada con presentación</h3>
+      <p>Concentrada casi por completo en dos carpetas que no siguen el patrón <code>api/*.php</code> del resto del
+        panel:</p>
+      <ul>
+        <li><span class="path">portal-admin/actions/agenda/*.php</span> y <span
+            class="path">portal-admin/actions/ambiente/*.php</span> — 7 archivos, 1273 líneas.
+          <code>actualizar_agenda.php</code> por sí solo tiene 533 líneas: valida, arma SQL, ejecuta, maneja archivos
+          subidos y devuelve JSON, todo en un archivo que vive dentro de <code>portal-admin/</code> en vez de
+          <code>api/</code>.</li>
+        <li><span class="path">portal-admin/estructura/*.php</span> — 9 archivos de una sola acción cada uno
+          (<code>get_menu_item.php</code>, <code>eliminar_pagina.php</code>, <code>guardar_home_config.php</code>...)
+          más <code>menu_portal.php</code>, que con 1837 líneas es el archivo más grande de todo
+          <code>portal-admin/</code> y mezcla el árbol de menú, su editor visual y las consultas que lo persisten.</li>
+      </ul>
+      <p>Nota aparte, no arquitectónica pero sí de higiene: <code>estructura/</code>, <code>Sistema_Seguridad/</code>,
+        <code>gestion_operativa/</code> y <code>gestion_contenido/</code> tienen cada uno un archivo
+        <code>error_log</code> escribiéndose dentro de la carpeta servible por el navegador — si el hosting no bloquea
+        el acceso directo a <code>.log</code>, ese log queda descargable por URL. Se resuelve moviendo el
+        <code>error_log</code> de PHP fuera del document root; es una línea de configuración, no arquitectura, pero se
+        marca como crítica por el riesgo de exposición.</p>
+
+      <h3 id="sql-reglas">2.3 SQL mezclado con reglas de negocio</h3>
+      <p>El patrón "Controller grueso" (<code>api/gestion_colegiado/*.php</code>, <code>api/*.php</code>) ya separa la
+        vista del backend, pero dentro del backend no separa nada más: la misma función que arma el <code>UPDATE</code>
+        decide si el número de registro está duplicado, si el estado es válido y qué mensaje de error mostrar.
+        <code>app/Pagos/</code> es la prueba de que ya se sabe hacer distinto en este mismo proyecto:
+        <code>DeudaRepository</code> solo sabe SQL, <code>PagoValidator</code> solo sabe reglas,
+        <code>GestionPagosColegiadoService</code> solo orquesta — ninguno de los tres conoce HTTP.</p>
+      <p>Un caso adicional, ya identificado en el propio código: <code>portal-admin/partials/admin_head.php</code> y
+        <code>admin_topbar.php</code> —los partials que se incluyen en <em>todas</em> las páginas— ejecutan consultas
+        propias (probablemente conteos para el layout). Bajo impacto por ser consultas pequeñas, pero cualquier cambio
+        ahí se siente en las ~90 páginas que los incluyen.</p>
+
+      <h3 id="js-repetido">2.4 JavaScript repetido</h3>
+      <p>De 50 archivos en <code>assets/js/</code> (42 526 líneas; 26 137 solo en
+        <code>assets/js/gestion_colegiado/</code>), <strong>49 definen su propia <code>escaparHtml</code></strong> y
+        <strong>46 su propio armador de controles de paginación</strong> (<code>crearControlesPaginacion...</code>),
+        byte a byte casi idénticos entre sí. Es exactamente la misma duplicación que ya se corrigió una vez a mano
+        dentro de una sola página (<code>colegiado_pago.js</code>) este mismo proyecto — pero replicada 40+ veces más a
+        nivel de todo el panel.</p>
+
+      <h3 id="css-dup">2.5 CSS duplicado o reutilizable</h3>
+      <p>Mixto: <code>.status-badge</code> y <code>.maintenance-modal</code> están correctamente centralizados en un
+        solo archivo (<code>mantenimientos.css</code>) y el resto del panel los reutiliza sin redefinirlos — buena señal
+        de que el equipo ya sabe centralizar cuando lo hace a propósito. El contraejemplo es la "tarjeta de estadística"
+        (ícono + número + etiqueta): <strong>7 archivos CSS</strong> (<code>admin.css</code> como
+        <code>.metric-card</code>, <code>agenda.css</code>, <code>bolsa_laboral.css</code>, <code>importante.css</code>,
+        <code>mesa_partes_admin.css</code>, <code>tickets_admin.css</code>, <code>tramites_admin.css</code>) implementan
+        el mismo componente con nombres y valores propios — es justamente la inconsistencia que causó el bug de peso de
+        fuente (600/700/800) que ya se corrigió ad hoc en Agenda y Bolsa laboral esta semana.</p>
+
+      <h3 id="archivos-grandes">2.6 Archivos con demasiadas responsabilidades</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Archivo</th>
+              <th>Líneas</th>
+              <th>Responsabilidades mezcladas</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="path">Sistema_Seguridad/configuracion.php</td>
+              <td class="mono">1955</td>
+              <td>Vista + varias secciones de identidad visual en un solo formulario</td>
+            </tr>
+            <tr>
+              <td class="path">estructura/menu_portal.php</td>
+              <td class="mono">1837</td>
+              <td>Vista + editor de árbol + persistencia de menú</td>
+            </tr>
+            <tr>
+              <td class="path">gestion_contenido/nueva_publicacion.php</td>
+              <td class="mono">1421</td>
+              <td>Vista + editor de contenido + validación</td>
+            </tr>
+            <tr>
+              <td class="path">api/gestion_colegiado/estados_habilitacion.php</td>
+              <td class="mono">1176</td>
+              <td>CRUD de catálogo de 3 campos, sin capas</td>
+            </tr>
+            <tr>
+              <td class="path">api/gestion_colegiado/categorias.php</td>
+              <td class="mono">1175</td>
+              <td>CRUD de catálogo de 2 campos, sin capas</td>
+            </tr>
+            <tr>
+              <td class="path">agenda.php</td>
+              <td class="mono">1260</td>
+              <td>Vista + SQL inline + calendario + subida de archivos</td>
+            </tr>
+            <tr>
+              <td class="path">actions/agenda/actualizar_agenda.php</td>
+              <td class="mono">533</td>
+              <td>Validación + SQL + archivos + respuesta, sin vista</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="deuda">
+      <h2><span class="num">03</span> Deuda técnica priorizada</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Prioridad</th>
+              <th>Hallazgo</th>
+              <th>Por qué esa prioridad</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="pill critica">Crítica</span></td>
+              <td><code>error_log</code> de PHP dentro del document root en 4 carpetas</td>
+              <td>Riesgo real de exposición de rutas/errores por URL directa; arreglo de 10 minutos (mover la ruta de
+                log en <code>php.ini</code>/<code>.htaccess</code>)</td>
+            </tr>
+            <tr>
+              <td><span class="pill alta">Alta</span></td>
+              <td><code>portal-admin/actions/*</code> y <code>estructura/*</code>: SQL + reglas + respuesta en un solo
+                archivo, fuera del patrón <code>api/</code></td>
+              <td>Es el código más antiguo y menos consistente; cada cambio ahí es más lento y más riesgoso que en el
+                resto del panel</td>
+            </tr>
+            <tr>
+              <td><span class="pill alta">Alta</span></td>
+              <td>JS duplicado (49 <code>escaparHtml</code>, 46 paginadores)</td>
+              <td>Alto volumen, pero bajo riesgo de extraer — son funciones puras; el costo es no haberlo hecho antes de
+                que crecieran a 50 copias</td>
+            </tr>
+            <tr>
+              <td><span class="pill media">Media</span></td>
+              <td>Controllers gruesos sin capas (<code>api/gestion_colegiado/*.php</code>,
+                <code>api/eventos*.php</code>, etc.)</td>
+              <td>Funciona y es consistente entre sí; el costo es mantenibilidad a futuro, no un bug latente</td>
+            </tr>
+            <tr>
+              <td><span class="pill media">Media</span></td>
+              <td>Familia de "tarjeta de estadística" repetida en 7 CSS</td>
+              <td>Ya causó un bug visual real (pesos de fuente inconsistentes); consolidar evita que se repita en el
+                próximo módulo nuevo</td>
+            </tr>
+            <tr>
+              <td><span class="pill baja">Baja</span></td>
+              <td>Desajustes de ubicación vs. el Word doc (Centros de estudios, orden Asamblea,
+                <code>regiones.php</code>)</td>
+              <td>Cosmético/organizativo, cero riesgo funcional — mover un ítem de menú o un archivo, nada más</td>
+            </tr>
+            <tr>
+              <td><span class="pill baja">Baja</span></td>
+              <td>Carpetas muertas <code>portal-admin/mantenimiento/</code> y <code>portal-admin/bolsa_laboral/</code>
+                (0 archivos)</td>
+              <td>No hacen nada, no rompen nada; borrarlas es limpieza pura</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="arquitectura">
+      <h2><span class="num">04</span> Arquitectura por capas propuesta</h2>
+      <p>No es una arquitectura nueva: es nombrar y extender la que ya existe en <code>app/Pagos/</code> al resto del
+        panel, module por módulo, sin mover archivos de golpe.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Capa</th>
+              <th>Ya existe como</th>
+              <th>Responsabilidad</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>views/</strong></td>
+              <td class="path">portal-admin/*.php</td>
+              <td>Solo HTML + PHP de plantilla. No SQL, no reglas de negocio. Ya es así en la mayoría de módulos
+                <em>salvo</em> <code>actions/</code>, <code>estructura/</code> y <code>agenda.php</code>.</td>
+            </tr>
+            <tr>
+              <td><strong>controllers/</strong></td>
+              <td class="path">api/*.php</td>
+              <td>Recibe HTTP, valida sesión/permiso, llama al Service, traduce excepciones a código HTTP. Hoy hace esto
+                y también SQL+reglas en el patrón "Controller grueso" — la capa a adelgazar.</td>
+            </tr>
+            <tr>
+              <td><strong>services/</strong></td>
+              <td class="path">app/Pagos/Services/*.php</td>
+              <td>Orquesta: valida → repositorio → transacción → DTO. Existe solo en Pagos.</td>
+            </tr>
+            <tr>
+              <td><strong>repositories/</strong></td>
+              <td class="path">app/Pagos/Repositories/*.php</td>
+              <td>Único lugar con SQL. Existe solo en Pagos.</td>
+            </tr>
+            <tr>
+              <td><strong>validators/</strong></td>
+              <td class="path">app/Pagos/Validators/*.php</td>
+              <td>Reglas puras, sin SQL ni HTTP. Existe solo en Pagos.</td>
+            </tr>
+            <tr>
+              <td><strong>dto/</strong></td>
+              <td class="path">app/Pagos/Dto/*.php</td>
+              <td>Objetos de transferencia con <code>desdeFila()</code>/<code>toArray()</code>. Existe solo en Pagos.
+              </td>
+            </tr>
+            <tr>
+              <td><strong>assets/</strong></td>
+              <td class="path">assets/css/, assets/js/</td>
+              <td>Ya centralizado como carpeta, pero con duplicación interna (ver 2.4/2.5) — el problema no es la
+                ubicación, es la falta de una capa <code>shared/</code> dentro de ella.</td>
+            </tr>
+            <tr>
+              <td><strong>shared/</strong></td>
+              <td class="path">app/Shared/*.php</td>
+              <td>Base de Repository + 3 excepciones tipadas, ya reutilizadas por toda la capa de Pagos. Falta su
+                equivalente en JS (<code>assets/js/shared/</code>) para <code>escaparHtml</code>/paginación/normalizar
+                texto.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>En otras palabras: 6 de las 8 carpetas del árbol pedido ya existen y están pobladas — aunque solo para Pagos.
+        El trabajo de fondo es replicar <code>services/repositories/validators/dto</code> módulo por módulo, no
+        inventarlas.</p>
+    </section>
+
+    <section id="desglose">
+      <h2><span class="num">05</span> Desglose por módulo</h2>
+
+      <div class="module">
+        <div class="module-head">
+          <h4>Pagos</h4><span class="complexity"><b>Ya migrado</b> — piloto de referencia</span>
+        </div>
+        <div class="module-grid">
+          <div>
+            <div class="field-label">Se queda igual</div>
+            <p>Toda la estructura <code>app/Pagos/*</code> y sus Controllers en <code>api/</code>.</p>
+          </div>
+          <div>
+            <div class="field-label">Se mueve</div>
+            <p>Nada.</p>
+          </div>
+          <div>
+            <div class="field-label">Lógica a extraer</div>
+            <p>Ninguna — es el modelo a copiar.</p>
+          </div>
+          <div>
+            <div class="field-label">Riesgo</div>
+            <p>Ninguno; es el módulo más probado de todos (verificado en vivo repetidas veces esta semana).</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="module">
+        <div class="module-head">
+          <h4>Colegiado / Colegiatura</h4><span class="complexity">Complejidad: <b>Alta</b> (12 catálogos + 3 flujos de
+            negocio)</span>
+        </div>
+        <div class="module-grid">
+          <div>
+            <div class="field-label">Se queda</div>
+            <p>Las vistas en <code>portal-admin/gestion_colegiado/*.php</code> (ya están limpias de SQL).</p>
+          </div>
+          <div>
+            <div class="field-label">Se mueve</div>
+            <p>Nada de archivo — se agregan capas nuevas junto a las existentes, sin reubicar.</p>
+          </div>
+          <div>
+            <div class="field-label">Lógica a extraer</div>
+            <p>De cada <code>api/gestion_colegiado/*.php</code>: el SQL a un Repository, la validación de
+              duplicados/relaciones a un Validator, la orquestación (Sanciones sincroniza <code>esthab_id</code>,
+              Miembros vitalicios tiene flujo de aprobación) a un Service.</p>
+          </div>
+          <div>
+            <div class="field-label">Dependencias</div>
+            <p>Sanciones y Miembros vitalicios ya escriben sobre <code>COLEGIADO.esthab_id</code> — cualquier Repository
+              nuevo para Colegiado debe coordinarse con esos dos.</p>
+          </div>
+          <div>
+            <div class="field-label">Riesgo</div>
+            <p>Medio: son 11 catálogos casi idénticos, ideal para extraer un <code>CatalogoService</code> genérico
+              primero y validarlo en uno solo antes de replicar.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="module">
+        <div class="module-head">
+          <h4>Eventos</h4><span class="complexity">Complejidad: <b>Media</b></span>
+        </div>
+        <div class="module-grid">
+          <div>
+            <div class="field-label">Se queda</div>
+            <p>Vistas en <code>portal-admin/eventos/*.php</code>.</p>
+          </div>
+          <div>
+            <div class="field-label">Se mueve</div>
+            <p><code>regiones.php</code>: de <code>portal-admin/eventos/</code> a <code>portal-admin/pagos/</code> (su
+              <code>currentSection</code> ya es <code>'pagos'</code> — el archivo quedó atrás).</p>
+          </div>
+          <div>
+            <div class="field-label">Lógica a extraer</div>
+            <p><code>curso_evento.php</code>/<code>inscripcion.php</code>: SQL a Repository. Ya comparte tablas
+              (DEUDA/INSCRIPCION) con Pagos vía <code>adicional15</code> — el Repository de Eventos y el
+              <code>DeudaRepository</code> de Pagos deberían leer la misma tabla sin duplicar la consulta.</p>
+          </div>
+          <div>
+            <div class="field-label">Riesgo</div>
+            <p>Bajo, salvo la relación con Pagos: tocar <code>DEUDA</code> desde dos Repositories distintos exige que
+              ninguno asuma que es el único escritor.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="module">
+        <div class="module-head">
+          <h4>Portal web (Contenido, Gestión operativa)</h4><span class="complexity">Complejidad: <b>Media</b></span>
+        </div>
+        <div class="module-grid">
+          <div>
+            <div class="field-label">Se queda</div>
+            <p>La mayoría de vistas; ya siguen el patrón Controller grueso sin SQL en la vista.</p>
+          </div>
+          <div>
+            <div class="field-label">Se mueve</div>
+            <p><code>agenda.php</code>: extraer su SQL inline a un Repository nuevo — es el único de este grupo que aún
+              mezcla vista + datos.</p>
+          </div>
+          <div>
+            <div class="field-label">Lógica a extraer</div>
+            <p><code>nueva_publicacion.php</code> (1421 líneas): separar el editor de contenido de la validación antes
+              de tocar nada más — es el archivo más grande de este grupo.</p>
+          </div>
+          <div>
+            <div class="field-label">Riesgo</div>
+            <p>Bajo — módulos con tráfico de edición más esporádico que Colegiado/Pagos.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="module">
+        <div class="module-head">
+          <h4>Configuración (Sistema_Seguridad, estructura, ambiente)</h4><span class="complexity">Complejidad:
+            <b>Alta</b> — dejar para el final</span>
+        </div>
+        <div class="module-grid">
+          <div>
+            <div class="field-label">Se queda</div>
+            <p>Nada se mueve todavía; es el módulo con más riesgo por tocar permisos y estructura del sitio.</p>
+          </div>
+          <div>
+            <div class="field-label">Se mueve</div>
+            <p>A mediano plazo, todo <code>portal-admin/estructura/*.php</code> y <code>portal-admin/actions/*</code>
+              debería convertirse en Controllers dentro de <code>api/</code>, igual que el resto del panel — pero no en
+              esta fase.</p>
+          </div>
+          <div>
+            <div class="field-label">Lógica a extraer</div>
+            <p><code>menu_portal.php</code> (1837 líneas) y <code>configuracion.php</code> (1955 líneas): candidatos a
+              Service + Repository, pero solo después de estabilizar los módulos de negocio.</p>
+          </div>
+          <div>
+            <div class="field-label">Riesgo</div>
+            <p>Alto: <code>Permisos.php</code>/<code>Roles.php</code>/<code>Usuarios.php</code> controlan quién puede
+              hacer qué en todo el panel — un error aquí bloquea a otros usuarios, no solo rompe una pantalla.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="module">
+        <div class="module-head">
+          <h4>Assets compartidos (JS/CSS)</h4><span class="complexity">Complejidad: <b>Baja</b> — alto impacto</span>
+        </div>
+        <div class="module-grid">
+          <div>
+            <div class="field-label">Se queda</div>
+            <p>Cada archivo JS/CSS específico de página, con su lógica propia de UI.</p>
+          </div>
+          <div>
+            <div class="field-label">Se crea</div>
+            <p><code>assets/js/shared/maintenance-utils.js</code> (<code>escaparHtml</code>,
+              <code>normalizarTexto</code>, paginación) y consolidar la familia "tarjeta de estadística" en un único
+              componente CSS en <code>admin.css</code>.</p>
+          </div>
+          <div>
+            <div class="field-label">Dependencias</div>
+            <p>Ninguna cruzada entre módulos — son funciones puras sin estado compartido.</p>
+          </div>
+          <div>
+            <div class="field-label">Riesgo</div>
+            <p>Muy bajo: se puede verificar función por función que el nuevo archivo compartido produce byte a byte el
+              mismo HTML que las 49 copias actuales antes de borrar ninguna.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="plan">
+      <h2><span class="num">06</span> Plan de migración</h2>
+
+      <h3 id="orden">6.1 Orden recomendado</h3>
+      <div class="phases">
+        <div class="phase">
+          <div class="dot">1</div>
+          <div>
+            <h4>Higiene sin riesgo</h4>
+            <p>Mover <code>error_log</code> fuera del document root, borrar <code>portal-admin/mantenimiento/</code> y
+              <code>portal-admin/bolsa_laboral/</code> (vacías), alinear los 3 desajustes de menú contra el Word doc.
+            </p>
+          </div>
+        </div>
+        <div class="phase">
+          <div class="dot">2</div>
+          <div>
+            <h4>Capa <code>shared/</code> en JS</h4>
+            <p>Extraer <code>escaparHtml</code>/paginación a un solo archivo, migrar los 50 JS a importarlo uno por uno,
+              verificando cada página antes de seguir con la siguiente.</p>
+          </div>
+        </div>
+        <div class="phase">
+          <div class="dot">3</div>
+          <div>
+            <h4>Consolidar CSS de tarjetas de estadística</h4>
+            <p>Un solo componente en <code>admin.css</code>; migrar Agenda/Bolsa laboral/Tickets/Mesa de partes/Trámites
+              a usarlo.</p>
+          </div>
+        </div>
+        <div class="phase">
+          <div class="dot">4</div>
+          <div>
+            <h4>Colegiado: 1 catálogo piloto</h4>
+            <p>Aplicar Repository/Validator/Service a un solo catálogo (ej. Categorías) como prueba, verificar en vivo,
+              y solo entonces replicar a los otros 10.</p>
+          </div>
+        </div>
+        <div class="phase">
+          <div class="dot">5</div>
+          <div>
+            <h4>Resto de Colegiado/Colegiatura/Eventos</h4>
+            <p>Repetir la receta validada en el paso 4.</p>
+          </div>
+        </div>
+        <div class="phase">
+          <div class="dot">6</div>
+          <div>
+            <h4><code>agenda.php</code> y Portal web</h4>
+            <p>Extraer el SQL inline de Agenda; separar el editor de <code>nueva_publicacion.php</code>.</p>
+          </div>
+        </div>
+        <div class="phase">
+          <div class="dot">7</div>
+          <div>
+            <h4>Configuración (al final)</h4>
+            <p><code>estructura/</code>, <code>actions/</code>, permisos — el de mayor riesgo, se toca solo con todo lo
+              demás ya estable.</p>
+          </div>
+        </div>
+      </div>
+
+      <h3 id="complejidad">6.2 Complejidad estimada por módulo</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Módulo</th>
+              <th>Complejidad</th>
+              <th>Motivo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Assets compartidos (JS/CSS)</td>
+              <td><span class="pill baja">Baja</span></td>
+              <td>Funciones puras, sin estado ni dependencias cruzadas</td>
+            </tr>
+            <tr>
+              <td>Eventos</td>
+              <td><span class="pill media">Media</span></td>
+              <td>Comparte tablas con Pagos; hay que coordinar, no solo extraer</td>
+            </tr>
+            <tr>
+              <td>Portal web (Contenido/Operativa)</td>
+              <td><span class="pill media">Media</span></td>
+              <td>Módulos grandes en líneas pero de lógica de negocio simple</td>
+            </tr>
+            <tr>
+              <td>Colegiado / Colegiatura</td>
+              <td><span class="pill alta">Alta</span></td>
+              <td>Volumen (12+ catálogos) más 3 flujos de negocio reales (Sanciones, Vitalicios, Incorporación)</td>
+            </tr>
+            <tr>
+              <td>Configuración (Sistema_Seguridad/estructura)</td>
+              <td><span class="pill critica">Alta+</span></td>
+              <td>Controla permisos y estructura del sitio; el error más caro de cometer</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="quick-wins">6.3 Quick wins</h3>
+      <div class="qw-list">
+        <div class="qw">
+          <div class="chk"></div>
+          <p><strong>Reubicar el <code>error_log</code> de PHP</strong> fuera de <code>portal-admin/</code> vía
+            configuración del servidor — 10 minutos, cierra una exposición real.</p>
+        </div>
+        <div class="qw">
+          <div class="chk"></div>
+          <p><strong>Borrar <code>portal-admin/mantenimiento/</code> y <code>portal-admin/bolsa_laboral/</code></strong>
+            — carpetas vacías, cero riesgo.</p>
+        </div>
+        <div class="qw">
+          <div class="chk"></div>
+          <p><strong>Mover <code>regiones.php</code></strong> de <code>portal-admin/eventos/</code> a
+            <code>portal-admin/pagos/</code> — su <code>currentSection</code> ya asume esa ubicación.</p>
+        </div>
+        <div class="qw">
+          <div class="chk"></div>
+          <p><strong>Alinear "Centros de estudios"</strong> de vuelta a <em>Información del colegiado</em> y el orden
+            <em>Asistencias → Convocatoria</em> en Asamblea General, según el Word doc.</p>
+        </div>
+        <div class="qw">
+          <div class="chk"></div>
+          <p><strong>Extraer <code>escaparHtml</code>/<code>normalizarTexto</code>/paginación</strong> a
+            <code>assets/js/shared/</code> — el de mayor volumen de líneas ahorradas por esfuerzo invertido.</p>
+        </div>
+      </div>
+
+      <h3 id="despues">6.4 Para después del proyecto</h3>
+      <ul>
+        <li>Migrar <code>portal-admin/actions/*</code> y <code>portal-admin/estructura/*</code> al patrón
+          <code>api/*.php</code> — reescritura completa, no un refactor incremental.</li>
+        <li>Repository/Service/Validator/DTO para <em>todos</em> los catálogos de Colegiado/Colegiatura/Eventos — el
+          piloto (paso 4) valida la receta, pero replicarla a 20+ archivos es trabajo de varias semanas, no de esta
+          fase.</li>
+        <li>Consolidar el componente de "tarjeta de estadística" en los 7 archivos CSS que lo redefinen — cosmético, sin
+          apuro.</li>
+        <li>Separar <code>Sistema_Seguridad/configuracion.php</code> (1955 líneas) en sub-secciones — solo cuando
+          Configuración deje de ser el módulo de mayor riesgo a tocar.</li>
+      </ul>
+
+      <h3 id="incremental">6.5 Plan de refactorización incremental</h3>
+      <p>Regla general para toda la migración: <strong>extraer antes de mover, y mover un archivo a la vez detrás de la
+          misma URL</strong>. Ningún paso de este plan cambia una ruta pública, un permiso o el contrato JSON que ya
+        consume el frontend — eso es lo que lo hace seguro de aplicar en fase final de desarrollo.</p>
+      <ol class="plain">
+        <li><strong>Extraer sin mover:</strong> dentro del mismo <code>api/*.php</code>, separar el bloque SQL en una
+          función privada y el bloque de validación en otra, antes de moverlos a archivos nuevos. Verifica que el
+          comportamiento no cambió sin tocar la URL que consume el JS.</li>
+        <li><strong>Mover a capas nuevas, un archivo por vez:</strong> recién ahí crear el Repository/Validator/Service
+          reales y que el Controller los llame. El Controller sigue respondiendo exactamente el mismo JSON.</li>
+        <li><strong>Probar en vivo antes de seguir:</strong> cada módulo migrado se verifica manualmente
+          (crear/editar/eliminar/guard de relaciones) antes de tocar el siguiente — igual que se hizo con Pagos.</li>
+        <li><strong>Nunca dos módulos a la vez:</strong> con el proyecto en fase final, cada refactor debe poder
+          revertirse solo (un <code>git revert</code> de un módulo) sin arrastrar a otro.</li>
+      </ol>
+    </section>
+
+    <footer>
+      Alcance: <code>portal-admin/</code>, sus Controllers en <code>api/</code> y los recursos que consume en
+      <code>assets/</code>. No incluye portal público, configuración de servidor, despliegue ni infraestructura, y no
+      propone migrar de stack. Preparado a partir de una auditoría directa del código fuente y contrastado contra
+      "Arquitectura del software CPL.docx".
+    </footer>
+  </main>
+</div>
