@@ -206,7 +206,7 @@ try {
                 );
 
                 if ($nombreCompleto === ',') {
-                    $nombreCompleto = 'Colegiado #' . $f['col_id'];
+                    $nombreCompleto = 'colegiado #' . $f['col_id'];
                 }
 
                 $data[] = [

@@ -3,6 +3,12 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/config/basePath.php';
 require_once dirname(__DIR__, 2) . '/core/db.php';
+require_once dirname(__DIR__, 2) . '/api/auth.php';
+
+// Página sin entrada en el menú: exige sesión y un permiso que solo el administrador
+// tiene (ningún cargo lo recibe desde "Asignar permisos").
+requireLogin('/login_admin.php');
+requirePermission('eventos_contenido', 'view');
 
 $pageTitle = 'Gestión de Eventos';
 $basePath = BASE_PATH;

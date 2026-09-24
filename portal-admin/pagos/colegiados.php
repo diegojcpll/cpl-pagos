@@ -45,7 +45,7 @@ if (!function_exists('e')) {
         <main class="admin-page page">
 
             <nav class="admin-breadcrumb" aria-label="Ruta de navegación">
-                <a href="<?= e($basePath . '/portal-admin/dashboard.php'); ?>">Dashboard</a>
+                <a href="<?= e($basePath . '/portal-admin/dashboard'); ?>">Dashboard</a>
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span>Pagos</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
@@ -100,15 +100,16 @@ if (!function_exists('e')) {
                         <table class="maintenance-data-table maintenance-data-table--colegiados-pago">
                             <thead>
                                 <tr>
-                                    <th scope="col" class="column-id">Nº de colegiatura</th>
+                                    <th scope="col" class="column-id">ID</th>
                                     <th scope="col">Nombres y apellidos</th>
+                                    <th scope="col">Nº de colegiatura</th>
                                     <th scope="col">Saldo pendiente</th>
-                                    <th scope="col" class="column-actions">Deudas</th>
+                                    <th scope="col" class="column-actions">Acciones</th>
                                 </tr>
                             </thead>
                             <tbody id="tablaColegiadosBody">
                                 <tr>
-                                    <td colspan="4" class="maintenance-table-empty">
+                                    <td colspan="5" class="maintenance-table-empty">
                                         <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
                                         <span>Cargando colegiados...</span>
                                     </td>
@@ -179,11 +180,16 @@ if (!function_exists('e')) {
                         <table class="maintenance-data-table maintenance-data-table--deudas">
                             <thead>
                                 <tr>
-                                    <?php if ($canRegistrarPago): ?>
-                                    <th scope="col" class="column-select">
-                                        <input type="checkbox" id="checkTodasDeudas" aria-label="Seleccionar todas las deudas pendientes">
+                                    <th scope="col" class="column-id">
+                                        <?php if ($canRegistrarPago): ?>
+                                            <label class="id-select">
+                                                <input type="checkbox" id="checkTodasDeudas" aria-label="Seleccionar todas las deudas pendientes">
+                                                <span>ID</span>
+                                            </label>
+                                        <?php else: ?>
+                                            ID
+                                        <?php endif; ?>
                                     </th>
-                                    <?php endif; ?>
                                     <th scope="col">Concepto</th>
                                     <th scope="col">Descripción</th>
                                     <th scope="col">Monto original</th>
@@ -195,7 +201,7 @@ if (!function_exists('e')) {
                             </thead>
                             <tbody id="tablaDeudasBody">
                                 <tr>
-                                    <td colspan="<?= $canRegistrarPago ? 8 : 7; ?>" class="maintenance-table-empty">
+                                    <td colspan="<?= $canRegistrarPago ? 9 : 8; ?>" class="maintenance-table-empty">
                                         <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
                                         <span>Cargando deudas...</span>
                                     </td>
@@ -217,8 +223,9 @@ if (!function_exists('e')) {
                         <table class="maintenance-data-table maintenance-data-table--pagos">
                             <thead>
                                 <tr>
-                                    <th scope="col">Fecha</th>
+                                    <th scope="col" class="column-id">ID</th>
                                     <th scope="col">Deuda cubierta</th>
+                                    <th scope="col">Fecha</th>
                                     <th scope="col">Monto</th>
                                     <th scope="col">Forma de pago</th>
                                     <th scope="col">Registrado por</th>
@@ -226,7 +233,7 @@ if (!function_exists('e')) {
                             </thead>
                             <tbody id="tablaPagosBody">
                                 <tr>
-                                    <td colspan="5" class="maintenance-table-empty">
+                                    <td colspan="6" class="maintenance-table-empty">
                                         <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
                                         <span>Cargando pagos...</span>
                                     </td>
@@ -286,10 +293,13 @@ if (!function_exists('e')) {
             </div>
 
             <footer class="maintenance-modal__footer">
-                <button type="button" class="maintenance-secondary-button" id="btnCancelarDeuda">Cancelar</button>
-                <button type="submit" class="maintenance-primary-button" id="btnGuardarDeuda">
-                    <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
-                    <span id="textoBtnGuardarDeuda">Guardar deuda</span>
+                <button type="button" class="maintenance-secondary-button" id="btnCancelarDeuda" title="Cancelar">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    <span>Cancelar</span>
+                </button>
+                <button type="submit" class="maintenance-primary-button" id="btnGuardarDeuda" title="Aceptar">
+                    <i class="fa-solid fa-check" id="iconoBtnGuardarDeuda" aria-hidden="true"></i>
+                    <span id="textoBtnGuardarDeuda">Aceptar</span>
                 </button>
             </footer>
         </form>
@@ -370,10 +380,13 @@ if (!function_exists('e')) {
             </div>
 
             <footer class="maintenance-modal__footer">
-                <button type="button" class="maintenance-secondary-button" id="btnCancelarPago">Cancelar</button>
-                <button type="submit" class="maintenance-primary-button" id="btnGuardarPago">
-                    <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
-                    <span id="textoBtnGuardarPago">Registrar pago</span>
+                <button type="button" class="maintenance-secondary-button" id="btnCancelarPago" title="Cancelar">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    <span>Cancelar</span>
+                </button>
+                <button type="submit" class="maintenance-primary-button" id="btnGuardarPago" title="Aceptar">
+                    <i class="fa-solid fa-check" id="iconoBtnGuardarPago" aria-hidden="true"></i>
+                    <span id="textoBtnGuardarPago">Aceptar</span>
                 </button>
             </footer>
         </form>
@@ -387,8 +400,8 @@ if (!function_exists('e')) {
     window.puedeRegistrarPago = <?= $canRegistrarPago ? 'true' : 'false'; ?>;
 </script>
 
-<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
-<script src="<?= e($basePath); ?>/assets/js/pagos/colegiado_pago.js?v=<?= assetVersion($projectRoot . '/assets/js/pagos/colegiado_pago.js'); ?>"></script>
+<script src="<?= asset('/assets/js/shared/admin-menu.js') ?>"></script>
+<script src="<?= asset('/assets/js/pagos/colegiado_pago.js') ?>"></script>
 
 </body>
 </html>

@@ -35,7 +35,7 @@ final class PersonaValidator
             $errores['per_nro_dociden'] = 'El número de documento admite como máximo 15 caracteres.';
         }
 
-        // Persona jurídica (E): exige razón social. Natural/Colegiado (N/C):
+        // Persona jurídica (E): exige razón social. Natural/colegiado (N/C):
         // exige al menos apellido paterno + nombres.
         $razonSocial = trim((string) ($datos['razon_social'] ?? ''));
         $apePaterno = trim((string) ($datos['ape_paterno'] ?? ''));

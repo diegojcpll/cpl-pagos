@@ -2,10 +2,27 @@
 // api/tipo_contenido.php
 
 require_once __DIR__ . '/../core/db.php';
+require_once __DIR__ . '/auth.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
 $action = $_REQUEST['action'] ?? '';
+
+// Sin sesión ni permiso no se lee ni se modifica nada. Los listados también los
+// usan las pantallas de Publicaciones (para elegir el tipo), por eso basta con
+// cualquiera de esos permisos; las escrituras exigen el de Tipos de contenido.
+$permisosTipo = [
+    'crear' => [['mod' => 'tipos_contenido', 'perm' => 'create']],
+    'editar' => [['mod' => 'tipos_contenido', 'perm' => 'edit']],
+    'cambiar_estado' => [['mod' => 'tipos_contenido', 'perm' => 'edit']],
+    'eliminar' => [['mod' => 'tipos_contenido', 'perm' => 'delete']],
+];
+requireApiPermission($permisosTipo[$action] ?? [
+    ['mod' => 'tipos_contenido', 'perm' => 'view'],
+    ['mod' => 'publicaciones', 'perm' => 'view'],
+    ['mod' => 'publicaciones', 'perm' => 'create'],
+    ['mod' => 'publicaciones', 'perm' => 'edit'],
+]);
 
 try {
     $pdo = DB::connect();

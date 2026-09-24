@@ -18,7 +18,7 @@ requirePermission('cdl_redes_sociales', 'view');
 | Los 3 archivos que llegaron (portal-admin/eventos/cdl_redes_sociales.php)
 | vivían en Eventos, pero CDL_REDES_SOCIALES son los enlaces reales del
 | colegio a cada red social (FK cdl_id -> CDL_DATOS_GENERALES, FK rs_id
-| -> REDES_SOCIALES, catálogo agregado en Colegiado > Administrar). Se
+| -> REDES_SOCIALES, catálogo agregado en colegiado > Administrar). Se
 | ubica junto a "Datos del colegiado" (misma tabla CDL_DATOS_GENERALES)
 | en Información del colegiado, no en Eventos.
 |
@@ -74,7 +74,7 @@ if (!function_exists('e')) {
 
             <!-- Ruta de navegación -->
             <nav class="admin-breadcrumb" aria-label="Ruta de navegación">
-                <a href="<?= e($basePath . '/portal-admin/dashboard.php'); ?>">Dashboard</a>
+                <a href="<?= e($basePath . '/portal-admin/dashboard'); ?>">Dashboard</a>
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span>Colegiado</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
@@ -259,10 +259,13 @@ if (!function_exists('e')) {
                         </div>
 
                         <footer class="maintenance-modal__footer">
-                            <button type="button" class="maintenance-secondary-button" id="btnCancelarCdlRedSocial">Cancelar</button>
-                            <button type="submit" class="maintenance-primary-button" id="btnGuardarCdlRedSocial">
-                                <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
-                                <span id="textoBtnGuardarCdlRedSocial">Guardar enlace</span>
+                            <button type="button" class="maintenance-secondary-button" id="btnCancelarCdlRedSocial" title="Cancelar">
+                                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                <span>Cancelar</span>
+                            </button>
+                            <button type="submit" class="maintenance-primary-button" id="btnGuardarCdlRedSocial" title="Aceptar">
+                                <i class="fa-solid fa-check" id="iconoBtnGuardarCdlRedSocial" aria-hidden="true"></i>
+                                <span id="textoBtnGuardarCdlRedSocial">Aceptar</span>
                             </button>
                         </footer>
                     </form>

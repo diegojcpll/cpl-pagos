@@ -43,7 +43,7 @@ if (!function_exists('e')) {
         <main class="admin-page page">
 
             <nav class="admin-breadcrumb" aria-label="Ruta de navegación">
-                <a href="<?= e($basePath . '/portal-admin/dashboard.php'); ?>">Dashboard</a>
+                <a href="<?= e($basePath . '/portal-admin/dashboard'); ?>">Dashboard</a>
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span>Pagos</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
@@ -113,8 +113,9 @@ if (!function_exists('e')) {
                     <table class="maintenance-data-table maintenance-data-table--conceptos-cobro">
                         <thead>
                             <tr>
-                                <th scope="col" class="column-id">Código</th>
+                                <th scope="col" class="column-id">ID</th>
                                 <th scope="col">Nombre</th>
+                                <th scope="col">Código</th>
                                 <th scope="col">Descripción</th>
                                 <th scope="col">Afecto a IGV</th>
                                 <th scope="col">Estado</th>
@@ -123,7 +124,7 @@ if (!function_exists('e')) {
                         </thead>
                         <tbody id="tablaConceptosCobroBody">
                             <tr>
-                                <td colspan="6" class="maintenance-table-empty">
+                                <td colspan="7" class="maintenance-table-empty">
                                     <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
                                     <span>Cargando conceptos de cobro...</span>
                                 </td>
@@ -204,10 +205,13 @@ if (!function_exists('e')) {
                         </div>
 
                         <footer class="maintenance-modal__footer">
-                            <button type="button" class="maintenance-secondary-button" id="btnCancelarConceptoCobro">Cancelar</button>
-                            <button type="submit" class="maintenance-primary-button" id="btnGuardarConceptoCobro">
-                                <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
-                                <span id="textoBtnGuardarConceptoCobro">Guardar concepto</span>
+                            <button type="button" class="maintenance-secondary-button" id="btnCancelarConceptoCobro" title="Cancelar">
+                                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                <span>Cancelar</span>
+                            </button>
+                            <button type="submit" class="maintenance-primary-button" id="btnGuardarConceptoCobro" title="Aceptar">
+                                <i class="fa-solid fa-check" id="iconoBtnGuardarConceptoCobro" aria-hidden="true"></i>
+                                <span id="textoBtnGuardarConceptoCobro">Aceptar</span>
                             </button>
                         </footer>
                     </form>
@@ -302,8 +306,8 @@ if (!function_exists('e')) {
     window.basePath = <?= json_encode($basePath, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
 </script>
 
-<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
-<script src="<?= e($basePath); ?>/assets/js/pagos/concepto_cobro.js?v=<?= assetVersion($projectRoot . '/assets/js/pagos/concepto_cobro.js'); ?>"></script>
+<script src="<?= asset('/assets/js/shared/admin-menu.js') ?>"></script>
+<script src="<?= asset('/assets/js/pagos/concepto_cobro.js') ?>"></script>
 
 </body>
 </html>

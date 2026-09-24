@@ -1,0 +1,20 @@
+# PROPOSITO: Bloquear el acceso directo a las carpetas del servidor y forzar
+# que todas las peticiones HTTP sean procesadas obligatoriamente por el Front Controller.
+# Es tu primera línea de defensa.
+
+<IfModule mod_rewrite.c>
+    # 1. Apaga la exposición de directorios por seguridad
+    Options -Indexes
+
+    RewriteEngine On
+    RewriteBase /CPL/portal-admin/
+
+    # 1b. Capas internas del MVC: las carga PHP por include, jamás se piden por URL
+    RewriteRule ^(src|views|routes|partials)(/|$) - [F,L,NC]
+
+    # 2. Si lo que piden NO es un archivo físico (como una imagen o CSS)
+    RewriteCond %{REQUEST_FILENAME} !-f
+
+    # 3. Manda todo absolutamente al Front Controller
+    RewriteRule ^(.*)$ public/index.php [QSA,L]
+</IfModule>

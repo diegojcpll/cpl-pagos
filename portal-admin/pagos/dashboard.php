@@ -483,8 +483,8 @@ function tiempoTranscurridoPagosDashboard(?string $fecha): string
     </section>
 </div>
 
-<script src="<?= e($basePath); ?>/assets/js/vendor/chart.umd.min.js?v=<?= assetVersion($projectRoot . '/assets/js/vendor/chart.umd.min.js'); ?>"></script>
-<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+<script src="<?= asset('/assets/js/vendor/chart.umd.min.js') ?>"></script>
+<script src="<?= asset('/assets/js/shared/admin-menu.js') ?>"></script>
 <script>
     window.DASHBOARD_PAGOS = {
         tendencia: <?= json_encode($tendenciaRecaudacion, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>,
@@ -492,7 +492,7 @@ function tiempoTranscurridoPagosDashboard(?string $fecha): string
         porFormaPago: <?= json_encode($porFormaPago, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>,
     };
 </script>
-<script src="<?= e($basePath); ?>/assets/js/pagos/dashboard.js?v=<?= assetVersion($projectRoot . '/assets/js/pagos/dashboard.js'); ?>"></script>
+<script src="<?= asset('/assets/js/pagos/dashboard.js') ?>"></script>
 </body>
 
 </html>

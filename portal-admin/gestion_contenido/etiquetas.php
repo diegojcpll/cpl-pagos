@@ -26,7 +26,7 @@ $canDeleteEtiqueta = hasPermission('etiquetas', 'delete');
 
                 <!-- Breadcrumb -->
                 <nav class="admin-breadcrumb" aria-label="Breadcrumb">
-                    <a href="<?php echo BASE_PATH; ?>/portal-admin/dashboard.php">Dashboard</a>
+                    <a href="<?php echo BASE_PATH; ?>/portal-admin/dashboard">Dashboard</a>
                     <span class="admin-breadcrumb__separator">&gt;</span>
                     <span>Portal web</span>
                     <span class="admin-breadcrumb__separator">&gt;</span>
@@ -233,7 +233,7 @@ $canDeleteEtiqueta = hasPermission('etiquetas', 'delete');
                                 'tag' => 'button',
                                 'type' => 'button',
                                 // Antes decía "X Cancelar" -- mismo bug ya
-                                // encontrado y corregido en ambiente.php y
+                                // encontrado y corregido en Ambiente.php y
                                 // Roles.php (una "X" mayúscula suelta como
                                 // texto, no un ícono real).
                                 'slot' => 'Cancelar',
@@ -311,8 +311,8 @@ $canDeleteEtiqueta = hasPermission('etiquetas', 'delete');
          cualquier cambio en contenido.js (usado también por etiFiltrar,
          etiRenderTabla, etc.) no se reflejaba hasta un hard-refresh manual.
          Mismo mecanismo de cache-busting que admin-menu.js abajo. -->
-    <script src="<?php echo $basePath; ?>/assets/js/administracion/gestion_contenido/contenido.js?v=<?php echo assetVersion($projectRoot . '/assets/js/administracion/gestion_contenido/contenido.js'); ?>"></script>
-    <script src="<?php echo $basePath; ?>/assets/js/shared/admin-menu.js?v=<?php echo assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+    <script src="<?= asset('/assets/js/contenido/contenido.js') ?>"></script>
+    <script src="<?= asset('/assets/js/shared/admin-menu.js') ?>"></script>
 
     <script>
         window.tipoPermisos = {

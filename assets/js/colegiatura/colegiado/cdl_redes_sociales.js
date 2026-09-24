@@ -55,6 +55,7 @@ const cdlRedSocialRed = document.getElementById('cdlRedSocialRed');
 const cdlRedSocialEnlace = document.getElementById('cdlRedSocialEnlace');
 const cdlRedSocialEstado = document.getElementById('cdlRedSocialEstado');
 const textoBtnGuardarCdlRedSocial = document.getElementById('textoBtnGuardarCdlRedSocial');
+const iconoBtnGuardarCdlRedSocial = document.getElementById('iconoBtnGuardarCdlRedSocial');
 const btnGuardarCdlRedSocial = document.getElementById('btnGuardarCdlRedSocial');
 const mensajeFormularioCdlRedSocial = document.getElementById('mensajeFormularioCdlRedSocial');
 const errorCdlRedSocialCdl = document.getElementById('errorCdlRedSocialCdl');
@@ -643,7 +644,7 @@ function abrirModalNuevoCdlRedSocial() {
     if (cdlRedSocialEstado) cdlRedSocialEstado.checked = true;
     if (tituloModalCdlRedSocial) tituloModalCdlRedSocial.textContent = 'Nuevo enlace';
     if (descripcionModalCdlRedSocial) descripcionModalCdlRedSocial.textContent = 'Enlace de red social del colegio.';
-    if (textoBtnGuardarCdlRedSocial) textoBtnGuardarCdlRedSocial.textContent = 'Guardar enlace';
+    cambiarEstadoBotonGuardar(false);
 
     mostrarModalCdlRedSocial();
 }
@@ -664,7 +665,7 @@ function abrirModalEditarCdlRedSocial(enlace) {
     if (cdlRedSocialEstado) cdlRedSocialEstado.checked = String(enlace.estado) === '1';
     if (tituloModalCdlRedSocial) tituloModalCdlRedSocial.textContent = 'Editar enlace';
     if (descripcionModalCdlRedSocial) descripcionModalCdlRedSocial.textContent = 'Actualiza los datos del enlace seleccionado.';
-    if (textoBtnGuardarCdlRedSocial) textoBtnGuardarCdlRedSocial.textContent = 'Guardar cambios';
+    cambiarEstadoBotonGuardar(false);
 
     mostrarModalCdlRedSocial();
 }
@@ -882,13 +883,14 @@ function cambiarEstadoBotonGuardar(guardando) {
 
     btnGuardarCdlRedSocial.disabled = guardando;
 
-    if (!textoBtnGuardarCdlRedSocial) return;
-
-    const modo = modoFormularioCdlRedSocial?.value ?? 'crear';
-
-    textoBtnGuardarCdlRedSocial.textContent = guardando
-        ? 'Guardando...'
-        : (modo === 'editar' ? 'Guardar cambios' : 'Guardar enlace');
+    // Texto fijo ("Aceptar"): ya sea crear o editar lo dice el título del
+    // modal, así que el botón no repite el nombre del enlace.
+    const texto = guardando ? 'Guardando...' : 'Aceptar';
+    if (textoBtnGuardarCdlRedSocial) textoBtnGuardarCdlRedSocial.textContent = texto;
+    btnGuardarCdlRedSocial.setAttribute('title', texto);
+    if (iconoBtnGuardarCdlRedSocial) {
+        iconoBtnGuardarCdlRedSocial.className = guardando ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-check';
+    }
 }
 
 /*

@@ -64,7 +64,7 @@ $layoutIcons = [
             <main class="admin-page">
                 <!-- Breadcrumb -->
                 <nav class="admin-breadcrumb" aria-label="Breadcrumb">
-                    <a href="<?php echo BASE_PATH; ?>/portal-admin/dashboard.php">Dashboard</a>
+                    <a href="<?php echo BASE_PATH; ?>/portal-admin/dashboard">Dashboard</a>
                     <span class="admin-breadcrumb__separator">&gt;</span>
 
                     <a href="#">Estructura</a>
@@ -929,7 +929,7 @@ $layoutIcons = [
                 return;
             }
 
-            fetch(`eliminar_pagina.php?id=${id}`)
+            fetch(`eliminar_pagina.php?id=${id}`, { method: 'POST' })
                 .then(r => r.json())
                 .then(result => {
                     if (result.success) {
@@ -944,7 +944,7 @@ $layoutIcons = [
         }
     </script>
 
-    <script src="<?php echo BASE_PATH; ?>/assets/js/shared/admin-menu.js?v=<?php echo assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+    <script src="<?= asset('/assets/js/shared/admin-menu.js') ?>"></script>
 </body>
 
 </html>

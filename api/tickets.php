@@ -79,7 +79,7 @@ try {
                 ORDER BY t.tic_id DESC
             ");
             // tic_categoria ya guarda el NOMBRE de la categoría, no su id
-            // (portal-colegiado/soporte/index.php envía <option value="cat_tic_nombre">,
+            // (portal-colegiado/soporte/ambiente.php envía <option value="cat_tic_nombre">,
             // no cat_tic_id) — el código original hacía un JOIN comparando
             // cat_tic_id contra ese texto, que nunca coincidía y por eso
             // TODO ticket mostraba "Sin categoría" sin importar la que el

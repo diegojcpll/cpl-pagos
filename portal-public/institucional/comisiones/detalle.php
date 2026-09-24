@@ -123,7 +123,7 @@ $iconoComision = $iconoEsImagen
     <section class="cm-detail">
 
         <a class="cm-back"
-           href="<?= htmlspecialchars($basePath . '/portal-public/institucional/comisiones/index.php', ENT_QUOTES, 'UTF-8'); ?>">
+           href="<?= htmlspecialchars($basePath . '/portal-public/institucional/comisiones/ambiente.php', ENT_QUOTES, 'UTF-8'); ?>">
             <i class="fa-solid fa-arrow-left"></i>
             Volver a comisiones
         </a>

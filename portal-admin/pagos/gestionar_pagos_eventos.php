@@ -44,7 +44,7 @@ if (!function_exists('e')) {
         <main class="admin-page page">
 
             <nav class="admin-breadcrumb" aria-label="Ruta de navegación">
-                <a href="<?= e($basePath . '/portal-admin/dashboard.php'); ?>">Dashboard</a>
+                <a href="<?= e($basePath . '/portal-admin/dashboard'); ?>">Dashboard</a>
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span>Pagos</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
@@ -85,15 +85,16 @@ if (!function_exists('e')) {
                         <table class="maintenance-data-table maintenance-data-table--eventos-pago">
                             <thead>
                                 <tr>
+                                    <th scope="col" class="column-id">ID</th>
                                     <th scope="col">Evento</th>
                                     <th scope="col">Fecha de inicio</th>
                                     <th scope="col">Inscritos</th>
-                                    <th scope="col" class="column-actions">Pendientes de pago</th>
+                                    <th scope="col" class="column-actions">Acciones</th>
                                 </tr>
                             </thead>
                             <tbody id="tablaEventosBody">
                                 <tr>
-                                    <td colspan="4" class="maintenance-table-empty">
+                                    <td colspan="5" class="maintenance-table-empty">
                                         <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
                                         <span>Cargando eventos...</span>
                                     </td>
@@ -144,11 +145,16 @@ if (!function_exists('e')) {
                         <table class="maintenance-data-table maintenance-data-table--inscripciones-pago">
                             <thead>
                                 <tr>
-                                    <?php if ($canRegistrarPago): ?>
-                                    <th scope="col" class="column-select">
-                                        <input type="checkbox" id="checkTodasInscripciones" aria-label="Seleccionar todas las deudas pendientes">
+                                    <th scope="col" class="column-id">
+                                        <?php if ($canRegistrarPago): ?>
+                                            <label class="id-select">
+                                                <input type="checkbox" id="checkTodasInscripciones" aria-label="Seleccionar todas las deudas pendientes">
+                                                <span>ID</span>
+                                            </label>
+                                        <?php else: ?>
+                                            ID
+                                        <?php endif; ?>
                                     </th>
-                                    <?php endif; ?>
                                     <th scope="col">Persona</th>
                                     <th scope="col">Fecha de inscripción</th>
                                     <th scope="col">Costo</th>
@@ -159,7 +165,7 @@ if (!function_exists('e')) {
                             </thead>
                             <tbody id="tablaInscripcionesBody">
                                 <tr>
-                                    <td colspan="<?= $canRegistrarPago ? 7 : 6; ?>" class="maintenance-table-empty">
+                                    <td colspan="<?= $canRegistrarPago ? 8 : 7; ?>" class="maintenance-table-empty">
                                         <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
                                         <span>Cargando inscripciones...</span>
                                     </td>
@@ -181,8 +187,9 @@ if (!function_exists('e')) {
                         <table class="maintenance-data-table maintenance-data-table--pagos-evento">
                             <thead>
                                 <tr>
-                                    <th scope="col">Fecha</th>
+                                    <th scope="col" class="column-id">ID</th>
                                     <th scope="col">Persona</th>
+                                    <th scope="col">Fecha</th>
                                     <th scope="col">Monto</th>
                                     <th scope="col">Forma de pago</th>
                                     <th scope="col">Registrado por</th>
@@ -190,7 +197,7 @@ if (!function_exists('e')) {
                             </thead>
                             <tbody id="tablaPagosEventoBody">
                                 <tr>
-                                    <td colspan="5" class="maintenance-table-empty">
+                                    <td colspan="6" class="maintenance-table-empty">
                                         <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
                                         <span>Cargando pagos...</span>
                                     </td>
@@ -248,10 +255,13 @@ if (!function_exists('e')) {
             </div>
 
             <footer class="maintenance-modal__footer">
-                <button type="button" class="maintenance-secondary-button" id="btnCancelarPagoInscripcion">Cancelar</button>
-                <button type="submit" class="maintenance-primary-button" id="btnGuardarPagoInscripcion">
-                    <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
-                    <span id="textoBtnGuardarPagoInscripcion">Registrar pago</span>
+                <button type="button" class="maintenance-secondary-button" id="btnCancelarPagoInscripcion" title="Cancelar">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    <span>Cancelar</span>
+                </button>
+                <button type="submit" class="maintenance-primary-button" id="btnGuardarPagoInscripcion" title="Aceptar">
+                    <i class="fa-solid fa-check" id="iconoBtnGuardarPagoInscripcion" aria-hidden="true"></i>
+                    <span id="textoBtnGuardarPagoInscripcion">Aceptar</span>
                 </button>
             </footer>
         </form>
@@ -264,8 +274,8 @@ if (!function_exists('e')) {
     window.puedeRegistrarPagoEvento = <?= $canRegistrarPago ? 'true' : 'false'; ?>;
 </script>
 
-<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
-<script src="<?= e($basePath); ?>/assets/js/pagos/gestionar_pagos_eventos.js?v=<?= assetVersion($projectRoot . '/assets/js/pagos/gestionar_pagos_eventos.js'); ?>"></script>
+<script src="<?= asset('/assets/js/shared/admin-menu.js') ?>"></script>
+<script src="<?= asset('/assets/js/pagos/gestionar_pagos_eventos.js') ?>"></script>
 
 </body>
 </html>

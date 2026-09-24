@@ -9,7 +9,7 @@ require_once __DIR__ . '/../../includes/public/components/render-components.php'
 requireLogin('/login_admin.php');
 // Permitimos ver si tiene permiso específico de cargos O el general de usuarios
 if (!hasPermission('gestion_cargos', 'view') && !hasPermission('gestion_usuarios', 'view')) {
-    header('Location: ' . BASE_PATH . '/portal-admin/dashboard.php');
+    header('Location: ' . BASE_PATH . '/portal-admin/dashboard');
     exit;
 }
 
@@ -33,7 +33,7 @@ $canDelete = hasPermission('gestion_cargos', 'delete');
             <main class="admin-page page">
                 <!-- Breadcrumb -->
                 <nav class="admin-breadcrumb" aria-label="Breadcrumb">
-                    <a href="<?php echo BASE_PATH; ?>/portal-admin/dashboard.php">Dashboard</a>
+                    <a href="<?php echo BASE_PATH; ?>/portal-admin/dashboard">Dashboard</a>
                     <span class="admin-breadcrumb__separator">&gt;</span>
                     <span>Portal web</span>
                     <span class="admin-breadcrumb__separator">&gt;</span>
@@ -197,7 +197,7 @@ $canDelete = hasPermission('gestion_cargos', 'delete');
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <script src="<?php echo BASE_PATH; ?>/assets/js/shared/admin-menu.js?v=<?php echo assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+    <script src="<?= asset('/assets/js/shared/admin-menu.js') ?>"></script>
 
     <div id="toast-container"></div>
 

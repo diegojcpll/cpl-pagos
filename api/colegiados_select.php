@@ -1,6 +1,14 @@
 <?php
 require_once __DIR__ . '/../core/db.php';
+require_once __DIR__ . '/auth.php';
 header('Content-Type: application/json; charset=utf-8');
+
+// Devuelve nombres, DNI y fotos de colegiados: solo quien administra Comisiones.
+requireApiPermission([
+    ['mod' => 'comisiones', 'perm' => 'view'],
+    ['mod' => 'comisiones', 'perm' => 'create'],
+    ['mod' => 'comisiones', 'perm' => 'edit'],
+]);
 
 $pdo = DB::connect();
 $action = $_GET['action'] ?? '';

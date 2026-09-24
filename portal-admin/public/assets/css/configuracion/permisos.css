@@ -1,0 +1,372 @@
+/* ============================================================
+   Asignar permisos (views/portalWeb/configuracion/permisos.php)
+   ------------------------------------------------------------
+   Solo lo exclusivo de esta pantalla: disposición cargos + matriz,
+   filas de módulo / grupo / sección, íconos por área, ventana
+   "Más permisos" y esqueletos de carga. Tabla, filtros, chips,
+   modal y botones vienen de shared/mantenimientos.css, como en
+   Colegiatura.
+   ============================================================ */
+
+/* ── Avisos de página ────────────────────────────────────── */
+.permisos-aviso {
+    margin-bottom: 16px;
+}
+
+.permisos-aviso--exito {
+    border-color: #bbf7d0;
+    background-color: #f0fdf4;
+    color: #166534;
+}
+
+.permisos-aviso--aviso {
+    border-color: #fed7aa;
+    background-color: #fff7ed;
+    color: #9a3412;
+}
+
+/* ── Disposición ─────────────────────────────────────────── */
+.permisos-layout {
+    display: grid;
+    grid-template-columns: 270px minmax(0, 1fr);
+    align-items: start;
+    gap: 20px;
+}
+
+@media (max-width: 960px) {
+    .permisos-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ── Lista de cargos ─────────────────────────────────────── */
+.permisos-cargos {
+    position: sticky;
+    top: 16px;
+}
+
+.permisos-cargos__lista {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-height: calc(100vh - 230px);
+    padding: 8px;
+    overflow-y: auto;
+}
+
+.permisos-cargo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #374151;
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.permisos-cargo:hover {
+    background-color: #f3f4f6;
+}
+
+.permisos-cargo__punto {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #d1d5db;
+}
+
+.permisos-cargo__nombre {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.permisos-cargo.is-active {
+    background-color: #fae1e1;
+    color: #c90000;
+    font-weight: 600;
+}
+
+.permisos-cargo.is-active .permisos-cargo__punto {
+    background-color: #c90000;
+}
+
+/* ── Cabecera de la matriz ───────────────────────────────── */
+.permisos-enlace {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #c90000;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.permisos-enlace:hover {
+    text-decoration: underline;
+}
+
+.permisos-separador {
+    color: #d1d5db;
+}
+
+.permisos-cambios {
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.permisos-cambios[hidden] {
+    display: none;
+}
+
+.permisos-matriz-card__pie {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 14px 20px;
+    border-top: 1px solid #f1f5f9;
+}
+
+/* ── Matriz ──────────────────────────────────────────────── */
+.permisos-matriz {
+    table-layout: fixed;
+}
+
+.permisos-matriz th:not(:first-child),
+.permisos-matriz td.permisos-celda {
+    width: 92px;
+    text-align: center;
+}
+
+.permisos-matriz th:last-child,
+.permisos-matriz td.permisos-celda:last-child {
+    width: 112px;
+}
+
+.permisos-matriz th.permisos-columna-modulo {
+    text-align: left;
+}
+
+.permisos-matriz td {
+    padding-top: 9px;
+    padding-bottom: 9px;
+}
+
+/* Fila de módulo (contraíble) */
+.permisos-modulo {
+    background-color: #f9fafb;
+    cursor: pointer;
+}
+
+.permisos-modulo:hover {
+    background-color: #f3f4f6;
+}
+
+.permisos-modulo:focus-visible {
+    outline: 2px solid #c90000;
+    outline-offset: -2px;
+}
+
+.permisos-modulo .permisos-nombre__texto {
+    font-weight: 700;
+}
+
+.permisos-chevron {
+    margin-left: 4px;
+    color: #9ca3af;
+    font-size: 11px;
+    transition: transform 0.15s;
+}
+
+.permisos-chevron.is-open {
+    transform: rotate(90deg);
+}
+
+/* Fila de grupo dentro de un módulo (Contenido, Gestión operativa...) */
+.permisos-grupo td {
+    padding: 8px 18px 6px 58px;
+    background-color: #fff;
+    border-bottom: 1px solid #f3f4f6;
+    color: #9ca3af;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-align: left;
+    text-transform: uppercase;
+}
+
+/* Filas de sección: el nombre es lo único en negrita, como en Colegiatura */
+.permisos-fila--pagina td:first-child {
+    padding-left: 30px;
+}
+
+.permisos-fila .permisos-nombre__texto {
+    color: #111827;
+    font-weight: 600;
+}
+
+.permisos-fila--raiz {
+    background-color: #f9fafb;
+}
+
+.permisos-nombre {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+}
+
+.permisos-nombre__texto {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    font-size: 14px;
+}
+
+.permisos-area-etiqueta {
+    color: #9ca3af;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+/* Ícono del módulo: el color depende del área del sistema */
+.permisos-icono {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.permisos-area--administracion { background-color: #ede9fe; color: #7c3aed; }
+.permisos-area--colegiatura    { background-color: #ccfbf1; color: #0d9488; }
+.permisos-area--eventos        { background-color: #fce7f3; color: #db2777; }
+.permisos-area--pagos          { background-color: #dcfce7; color: #16a34a; }
+
+.permisos-celda {
+    text-align: center;
+}
+
+.permisos-check {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: #c90000;
+    cursor: pointer;
+    vertical-align: middle;
+}
+
+.permisos-check:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.permisos-mas-btn {
+    width: 32px;
+    height: 32px;
+}
+
+.permisos-mas-btn.tiene-activas {
+    border-color: #fecaca;
+    background-color: #fef2f2;
+    color: #c90000;
+}
+
+/* ── "Más permisos": ventana flotante fuera de la tabla ──── */
+.permisos-popover {
+    position: fixed;
+    z-index: 9500;
+    min-width: 240px;
+    max-width: 320px;
+    padding: 8px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background-color: #fff;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+}
+
+.permisos-popover__titulo {
+    margin: 0;
+    padding: 6px 8px 8px;
+    border-bottom: 1px solid #f3f4f6;
+    color: #6b7280;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.permisos-popover__opcion {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px;
+    border-radius: 8px;
+    color: #374151;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.permisos-popover__opcion:hover {
+    background-color: #f9fafb;
+}
+
+/* ── Esqueletos de carga ─────────────────────────────────── */
+.permisos-esqueleto {
+    display: inline-block;
+    height: 12px;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #eef0f3 25%, #f8f9fb 50%, #eef0f3 75%);
+    background-size: 200% 100%;
+    animation: permisos-brillo 1.3s ease-in-out infinite;
+}
+
+.permisos-esqueleto--punto,
+.permisos-esqueleto--check {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+}
+
+.permisos-esqueleto--icono {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+}
+
+.permisos-esqueleto-cargo,
+.permisos-esqueleto-fila {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+}
+
+.permisos-esqueleto-fila {
+    padding: 0;
+}
+
+@keyframes permisos-brillo {
+    from { background-position: 200% 0; }
+    to   { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .permisos-esqueleto {
+        animation: none;
+    }
+}

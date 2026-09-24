@@ -1,9 +1,11 @@
 <?php
 require_once __DIR__ . '/../../core/db.php';
+require_once __DIR__ . '/../../api/auth.php';
 $pdo = DB::connect();
 header('Content-Type: application/json');
 
 $data = json_decode(file_get_contents("php://input"), true);
+requireApiPermission([['mod' => 'paginas_institucionales', 'perm' => empty($data['pag_id'] ?? null) ? 'create' : 'edit']], true);
 
 if (!$data) {
     echo json_encode(['success' => false, 'message' => 'No se recibieron datos']);

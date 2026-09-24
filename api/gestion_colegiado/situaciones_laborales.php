@@ -11,7 +11,7 @@ declare(strict_types=1);
 | Validator y DTO aparte), mismo patrón que api/gestion_colegiado/
 | categorias.php. Este archivo solo hace 3 cosas: sesión, leer el
 | request, y traducir lo que devuelve SituacionLaboralService a JSON. Ver
-| app/Colegiado/Services/SituacionLaboralService.php.
+| app/colegiado/Services/SituacionLaboralService.php.
 |
 | El contrato JSON (campos, mensajes -- incluida la concordancia de
 | género original) se conservó igual al de la versión anterior para no
@@ -30,14 +30,7 @@ use App\Shared\ValidationException;
 
 header('Content-Type: application/json; charset=utf-8');
 
-if (!isLoggedIn()) {
-    http_response_code(401);
-    echo json_encode(
-        ['ok' => false, 'msg' => 'La sesión ha finalizado.', 'data' => []],
-        JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
-    );
-    exit;
-}
+requireApiColegiatura('situaciones_laborales');
 
 $action = trim((string) ($_REQUEST['action'] ?? ''));
 

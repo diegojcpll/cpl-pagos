@@ -11,7 +11,7 @@ declare(strict_types=1);
 | Validator y DTO aparte), mismo patrón que api/gestion_colegiado/
 | categorias.php. Este archivo solo hace 3 cosas: sesión/permisos, leer
 | el request, y traducir lo que devuelve AseguradoraService a JSON. Ver
-| app/Colegiado/Services/AseguradoraService.php.
+| app/colegiado/Services/AseguradoraService.php.
 |
 | El contrato JSON (campos, mensajes) se conservó igual al de la versión
 | anterior para no afectar a assets/js/aseguradora.js.

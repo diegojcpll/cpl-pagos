@@ -43,3 +43,16 @@
     width: 12%;
     text-align: center;
 }
+
+/* Modal "Editar usuario": con el campo de contraseña visible (al pulsar
+   "Cambiar contraseña") quedaba con un puñado de píxeles de scroll interno
+   en ventanas de ~720px de alto -- se ajustan un poco los espacios propios
+   de ESTE modal (sin tocar mantenimientos.css) para que quepa siempre. */
+#modal-editar-usuario .maintenance-modal__body {
+    padding: 16px 22px;
+    gap: 10px;
+}
+
+#modal-editar-usuario .maintenance-form-section {
+    gap: 12px;
+}

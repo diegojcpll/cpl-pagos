@@ -27,14 +27,7 @@ require_once __DIR__ . '/../../core/db.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
-if (!isLoggedIn()) {
-    http_response_code(401);
-    echo json_encode(
-        ['ok' => false, 'msg' => 'La sesión ha finalizado.', 'data' => []],
-        JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
-    );
-    exit;
-}
+requireApiColegiatura('colegiados');
 
 $action = trim((string) ($_REQUEST['action'] ?? ''));
 
@@ -288,7 +281,7 @@ try {
 
             http_response_code(201);
             echo json_encode(
-                ['ok' => true, 'msg' => 'Colegiado registrado correctamente.', 'data' => $fila !== null ? colegiadoAArray($fila) : []],
+                ['ok' => true, 'msg' => 'colegiado registrado correctamente.', 'data' => $fila !== null ? colegiadoAArray($fila) : []],
                 JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
             );
 
@@ -366,7 +359,7 @@ try {
             $fila = obtenerColegiadoPorId($pdo, $colId);
 
             echo json_encode(
-                ['ok' => true, 'msg' => 'Colegiado actualizado correctamente.', 'data' => $fila !== null ? colegiadoAArray($fila) : []],
+                ['ok' => true, 'msg' => 'colegiado actualizado correctamente.', 'data' => $fila !== null ? colegiadoAArray($fila) : []],
                 JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
             );
 
@@ -428,7 +421,7 @@ try {
             $pdo->prepare('DELETE FROM COLEGIADO WHERE col_id = ?')->execute([$colId]);
 
             echo json_encode(
-                ['ok' => true, 'msg' => 'Colegiado eliminado correctamente.', 'data' => []],
+                ['ok' => true, 'msg' => 'colegiado eliminado correctamente.', 'data' => []],
                 JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
             );
 

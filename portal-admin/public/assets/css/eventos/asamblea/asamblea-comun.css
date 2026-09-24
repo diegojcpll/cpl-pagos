@@ -1,0 +1,27 @@
+/* ============================================================
+   Asamblea General: estilos comunes a Convocatoria y Asistencias
+   ============================================================ */
+
+/* Línea secundaria bajo el nombre principal de una fila (N° · modalidad · lugar,
+   o DNI · justificación · registrado por). Sin negrita: solo el nombre la lleva. */
+.asamblea-detalle {
+    display: block;
+    margin-top: 3px;
+    color: #6b7280;
+    font-size: 12px;
+    font-weight: 400;
+}
+
+/* Botones de acción del encabezado en una sola línea, sin partir su texto. */
+.maintenance-header__actions {
+    flex-wrap: nowrap;
+}
+
+.maintenance-header__actions .maintenance-primary-button,
+.maintenance-header__actions .maintenance-secondary-button {
+    white-space: nowrap;
+}
+
+.maintenance-header__content {
+    min-width: 0;
+}

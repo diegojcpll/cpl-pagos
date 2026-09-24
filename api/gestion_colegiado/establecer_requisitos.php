@@ -17,9 +17,9 @@ declare(strict_types=1);
 | pantalla real. Esta página es esa pantalla que faltaba: marcar, por
 | colegiado, qué requisitos de su expediente ya presentó.
 |
-| Mismo patrón que api/gestion_colegiado/categorias.php (la referencia
-| de arquitectura): solo isLoggedIn(), sin hasPermission() todavía --
-| ningún módulo del área 'colegiatura' lo usa aún.
+| Acceso: sesión + permiso del módulo 'establecer_requisitos' (ver para
+| consultar; editar para marcar requisitos). requireApiPermission() además
+| exige que las escrituras vengan de este mismo sitio (anti-CSRF).
 */
 
 require_once __DIR__ . '/../auth.php';
@@ -27,16 +27,13 @@ require_once __DIR__ . '/../../core/db.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
-if (!isLoggedIn()) {
-    http_response_code(401);
-    echo json_encode(
-        ['ok' => false, 'msg' => 'La sesión ha finalizado.', 'data' => []],
-        JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
-    );
-    exit;
-}
-
 $action = trim((string) ($_REQUEST['action'] ?? ''));
+
+$accionesDeEdicion = ['establecer', 'cumplir_todos'];
+
+requireApiPermission([
+    ['mod' => 'establecer_requisitos', 'perm' => in_array($action, $accionesDeEdicion, true) ? 'edit' : 'view'],
+], in_array($action, $accionesDeEdicion, true));
 
 try {
     $pdo = DB::connect();
@@ -58,10 +55,11 @@ try {
                     p.per_ape_paterno,
                     p.per_ape_materno,
                     p.per_nombres,
-                    SUM(CASE WHEN rc.rc_estado = 1 THEN 1 ELSE 0 END) AS cumplidos
+                    SUM(CASE WHEN rc.rc_estado = 1 AND r.req_id IS NOT NULL THEN 1 ELSE 0 END) AS cumplidos
                 FROM COLEGIADO c
                 INNER JOIN PERSONA p ON c.per_id = p.per_id
                 LEFT JOIN requisito_colegiado rc ON rc.col_id = c.col_id
+                LEFT JOIN REQUISITO r ON r.req_id = rc.req_id AND r.req_estado = 1
                 GROUP BY c.col_id, c.col_nro_registro_cpp, p.per_ape_paterno, p.per_ape_materno, p.per_nombres
                 ORDER BY c.col_nro_registro_cpp ASC, p.per_ape_paterno ASC
             ';
@@ -76,7 +74,7 @@ try {
                 );
 
                 if ($nombreCompleto === ',') {
-                    $nombreCompleto = 'Colegiado #' . $f['col_id'];
+                    $nombreCompleto = 'colegiado #' . $f['col_id'];
                 }
 
                 $data[] = [
@@ -180,7 +178,7 @@ try {
 
             if ($colId <= 0) {
                 http_response_code(422);
-                echo json_encode(['ok' => false, 'msg' => 'Colegiado no válido.', 'data' => []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                echo json_encode(['ok' => false, 'msg' => 'colegiado no válido.', 'data' => []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
                 break;
             }
 
@@ -228,6 +226,78 @@ try {
                     'ok' => true,
                     'msg' => $cumplido ? 'Requisito marcado como cumplido.' : 'Requisito marcado como pendiente.',
                     'data' => ['col_id' => $colId, 'req_id' => $reqId, 'cumplido' => (bool) $cumplido],
+                ],
+                JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+            );
+
+            break;
+
+        /*
+        |--------------------------------------------------------------------------
+        | POST: el colegiado cumplió con todos los requisitos
+        |--------------------------------------------------------------------------
+        |
+        | Marca como cumplidos, de una sola vez y en una transacción, todos los
+        | requisitos ACTIVOS del catálogo para el colegiado (crea la fila de los
+        | que nunca se habían marcado y actualiza los pendientes). Los requisitos
+        | ya desactivados no se tocan: solo quedan como historia.
+        */
+
+        case 'cumplir_todos':
+            $inputJson = json_decode(file_get_contents('php://input'), true);
+            $input = is_array($inputJson) ? $inputJson : $_POST;
+            $colId = (int) ($input['col_id'] ?? 0);
+
+            if ($colId <= 0) {
+                http_response_code(422);
+                echo json_encode(['ok' => false, 'msg' => 'colegiado no válido.', 'data' => []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                break;
+            }
+
+            $stmtColegiado = $pdo->prepare('SELECT col_id FROM COLEGIADO WHERE col_id = ? LIMIT 1');
+            $stmtColegiado->execute([$colId]);
+
+            if (!$stmtColegiado->fetch(PDO::FETCH_ASSOC)) {
+                http_response_code(404);
+                echo json_encode(['ok' => false, 'msg' => 'El colegiado no fue encontrado.', 'data' => []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                break;
+            }
+
+            $pdo->beginTransaction();
+
+            try {
+                $nuevos = $pdo->prepare(
+                    'INSERT INTO requisito_colegiado (col_id, req_id, rc_estado)
+                     SELECT ?, r.req_id, 1
+                     FROM REQUISITO r
+                     WHERE r.req_estado = 1
+                       AND NOT EXISTS (SELECT 1 FROM requisito_colegiado rc WHERE rc.col_id = ? AND rc.req_id = r.req_id)'
+                );
+                $nuevos->execute([$colId, $colId]);
+                $marcados = $nuevos->rowCount();
+
+                $pendientes = $pdo->prepare(
+                    'UPDATE requisito_colegiado rc
+                     INNER JOIN REQUISITO r ON r.req_id = rc.req_id
+                     SET rc.rc_estado = 1
+                     WHERE rc.col_id = ? AND r.req_estado = 1 AND rc.rc_estado <> 1'
+                );
+                $pendientes->execute([$colId]);
+                $marcados += $pendientes->rowCount();
+
+                $pdo->commit();
+            } catch (\Throwable $error) {
+                $pdo->rollBack();
+                throw $error;
+            }
+
+            echo json_encode(
+                [
+                    'ok' => true,
+                    'msg' => $marcados > 0
+                        ? 'Se marcaron como cumplidos ' . $marcados . ' requisito(s).'
+                        : 'El colegiado ya tenía todos los requisitos cumplidos.',
+                    'data' => ['col_id' => $colId, 'marcados' => $marcados],
                 ],
                 JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
             );

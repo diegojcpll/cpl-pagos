@@ -64,5 +64,6 @@
 .maintenance-data-table--inscripcion th:nth-child(7),
 .maintenance-data-table--inscripcion td:nth-child(7) {
     width: 16%;
+    min-width: 112px; /* caben todos los botones de acción */
     text-align: center;
 }

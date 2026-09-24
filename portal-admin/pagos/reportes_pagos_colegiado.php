@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /*
 |--------------------------------------------------------------------------
-| Reporte: Pagos del colegiado (Pagos > Colegiado > Reportes)
+| Reporte: Pagos del colegiado (Pagos > colegiado > Reportes)
 |--------------------------------------------------------------------------
 |
 | Incluye deudas/pagos de conceptos de colegiatura (código COL-*, ver
@@ -115,7 +115,7 @@ foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $fila) {
 
 $config = [
     'breadcrumbArea' => 'Pagos',
-    'breadcrumbGroup' => 'Colegiado',
+    'breadcrumbGroup' => 'colegiado',
     'breadcrumbLabel' => 'Reportes',
     'titulo' => 'Reportes de pagos del colegiado',
     'subtitulo' => 'Deudas y pagos generados por conceptos de colegiatura.',
@@ -136,7 +136,7 @@ $config = [
         [
             'titulo' => 'Últimos pagos',
             'icono' => 'fa-solid fa-money-check-dollar',
-            'headers' => ['Fecha', 'Colegiado / Persona', 'Monto pagado', 'Forma de pago'],
+            'headers' => ['Fecha', 'colegiado / Persona', 'Monto pagado', 'Forma de pago'],
             'filas' => $ultimosPagos,
         ],
     ],

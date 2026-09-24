@@ -38,6 +38,7 @@ const conceptoCobroAfectoIgv = document.getElementById('conceptoCobroAfectoIgv')
 const tituloModalConceptoCobro = document.getElementById('tituloModalConceptoCobro');
 const textoBtnGuardarConceptoCobro = document.getElementById('textoBtnGuardarConceptoCobro');
 const btnGuardarConceptoCobro = document.getElementById('btnGuardarConceptoCobro');
+const iconoBtnGuardarConceptoCobro = document.getElementById('iconoBtnGuardarConceptoCobro');
 const mensajeFormularioConceptoCobro = document.getElementById('mensajeFormularioConceptoCobro');
 const errorConceptoCobroCodigo = document.getElementById('errorConceptoCobroCodigo');
 const errorConceptoCobroNombre = document.getElementById('errorConceptoCobroNombre');
@@ -352,7 +353,7 @@ function mostrarEstadoCargaConceptosCobro() {
     if (tablaConceptosCobroBody) {
         tablaConceptosCobroBody.innerHTML = `
             <tr>
-                <td colspan="6" class="maintenance-table-empty">
+                <td colspan="7" class="maintenance-table-empty">
                     <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
                     <span>Cargando conceptos de cobro...</span>
                 </td>
@@ -367,7 +368,7 @@ function mostrarEstadoErrorConceptosCobro(mensaje) {
     if (tablaConceptosCobroBody) {
         tablaConceptosCobroBody.innerHTML = `
             <tr>
-                <td colspan="6" class="maintenance-table-empty">
+                <td colspan="7" class="maintenance-table-empty">
                     <i class="fa-regular fa-circle-xmark" aria-hidden="true"></i>
                     <span>${escaparHtml(mensaje)}</span>
                 </td>
@@ -384,7 +385,7 @@ function renderizarConceptosCobro(registros) {
     if (registros.length === 0) {
         tablaConceptosCobroBody.innerHTML = `
             <tr>
-                <td colspan="6" class="maintenance-table-empty">
+                <td colspan="7" class="maintenance-table-empty">
                     <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
                     <span>No se encontraron conceptos de cobro.</span>
                 </td>
@@ -406,8 +407,9 @@ function crearFilaConceptoCobro(registro) {
 
     return `
         <tr>
-            <td class="column-id"><strong>${escaparHtml(registro.conc_codigo)}</strong></td>
+            <td class="column-id">${registro.conc_id}</td>
             <td class="category-name">${nombre}</td>
+            <td>${escaparHtml(registro.conc_codigo)}</td>
             <td>${escaparHtml(registro.conc_descripcion || '-')}</td>
             <td><span class="status-badge ${afectoIgv ? 'status-badge--active' : 'status-badge--inactive'}">${afectoIgv ? 'Sí' : 'No'}</span></td>
             <td><span class="status-badge ${claseEstado}">${activo ? 'Activo' : 'Inactivo'}</span></td>
@@ -445,7 +447,7 @@ function abrirModalNuevoConceptoCobro() {
     modoFormularioConceptoCobro.value = 'crear';
     conceptoCobroId.value = '';
     tituloModalConceptoCobro.textContent = 'Nuevo concepto de cobro';
-    textoBtnGuardarConceptoCobro.textContent = 'Guardar concepto';
+    cambiarEstadoBotonGuardarConceptoCobro(false);
 
     mostrarModalConceptoCobro();
 }
@@ -467,7 +469,7 @@ function abrirModalEditarConceptoCobro(id) {
     conceptoCobroAfectoIgv.checked = String(registro.conc_afecto_igv) === '1';
 
     tituloModalConceptoCobro.textContent = 'Editar concepto de cobro';
-    textoBtnGuardarConceptoCobro.textContent = 'Guardar cambios';
+    cambiarEstadoBotonGuardarConceptoCobro(false);
 
     mostrarModalConceptoCobro();
 }
@@ -581,10 +583,13 @@ function cambiarEstadoBotonGuardarConceptoCobro(guardando) {
 
     btnGuardarConceptoCobro.disabled = guardando;
 
-    if (textoBtnGuardarConceptoCobro) {
-        textoBtnGuardarConceptoCobro.textContent = guardando
-            ? 'Guardando...'
-            : (modoFormularioConceptoCobro.value === 'crear' ? 'Guardar concepto' : 'Guardar cambios');
+    // Texto fijo ("Aceptar"): ya sea crear o editar lo dice el título del
+    // modal, así que el botón no repite el nombre del concepto.
+    const texto = guardando ? 'Guardando...' : 'Aceptar';
+    if (textoBtnGuardarConceptoCobro) textoBtnGuardarConceptoCobro.textContent = texto;
+    btnGuardarConceptoCobro.setAttribute('title', texto);
+    if (iconoBtnGuardarConceptoCobro) {
+        iconoBtnGuardarConceptoCobro.className = guardando ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-check';
     }
 }
 

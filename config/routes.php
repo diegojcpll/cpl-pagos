@@ -10,7 +10,7 @@ require_once __DIR__ . '/basePath.php';
 $SITEMAP = [
     'inicio' => [
         'label' => 'Inicio',
-        'url'   => $basePath . '/portal-public/home/index.php'
+        'url'   => $basePath . '/portal-public/home/ambiente.php'
     ],
 
     'institucional' => [
@@ -19,12 +19,12 @@ $SITEMAP = [
             'organizacion' => [
                 'label' => 'Organización',
                 'pages' => [
-                    'historia'    => ['label' => 'Historia', 'url' => $basePath . '/portal-public/institucional/historia/index.php'],
-                    'mision'      => ['label' => 'Misión, visión y valores', 'url' => $basePath . '/portal-public/institucional/mision/index.php'],
-                    'directiva'   => ['label' => 'Consejo Directivo', 'url' => $basePath . '/portal-public/institucional/directiva/index.php'],
-                    'decanos'     => ['label' => 'Galería de Decanos', 'url' => $basePath . '/portal-public/institucional/decanos/index.php'],
-                    'organigrama' => ['label' => 'Organigrama', 'url' => $basePath . '/portal-public/institucional/organigrama/index.php'],
-                    'tribunal' => ['label' => 'Tribunal de Honor', 'url' => $basePath . '/portal-public/institucional/tribunal/index.php'],
+                    'historia'    => ['label' => 'Historia', 'url' => $basePath . '/portal-public/institucional/historia/ambiente.php'],
+                    'mision'      => ['label' => 'Misión, visión y valores', 'url' => $basePath . '/portal-public/institucional/mision/ambiente.php'],
+                    'directiva'   => ['label' => 'Consejo Directivo', 'url' => $basePath . '/portal-public/institucional/directiva/ambiente.php'],
+                    'decanos'     => ['label' => 'Galería de Decanos', 'url' => $basePath . '/portal-public/institucional/decanos/ambiente.php'],
+                    'organigrama' => ['label' => 'Organigrama', 'url' => $basePath . '/portal-public/institucional/organigrama/ambiente.php'],
+                    'tribunal' => ['label' => 'Tribunal de Honor', 'url' => $basePath . '/portal-public/institucional/tribunal/ambiente.php'],
                 ]
             ],
             'simbologia' => [
@@ -32,14 +32,14 @@ $SITEMAP = [
                 'pages' => [
                     'logos' => [
                         'label' => 'Simbología Institucional',
-                        'url' => $basePath . '/portal-public/institucional/simbologia/index.php'
+                        'url' => $basePath . '/portal-public/institucional/simbologia/ambiente.php'
                     ]
                 ]
             ],
             'comisiones' => [
                 'label' => 'Comisiones',
                 'pages' => [
-                    'especialidades' => ['label' => 'Comisiones', 'url' => $basePath . '/portal-public/institucional/comisiones/index.php']
+                    'especialidades' => ['label' => 'Comisiones', 'url' => $basePath . '/portal-public/institucional/comisiones/ambiente.php']
                 ]
             ],
             'transparencia' => [

@@ -47,7 +47,7 @@ include dirname(__DIR__, 2) . '/includes/public/head.php';
 
                 // 2. Ejecutamos la consulta para traer los ambientes
                 try {
-                    $stmt = $pdo->query("SELECT nombre, ruta_imagen, estado FROM ambiente");
+                    $stmt = $pdo->query("SELECT nombre, ruta_imagen, estado FROM Ambiente");
                     // Obtenemos los resultados como un arreglo asociativo igual al que tenías
                     $lista_espacios = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 } catch (Exception $e) {

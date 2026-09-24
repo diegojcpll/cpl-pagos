@@ -35,6 +35,7 @@ const formaPagoNombre = document.getElementById('formaPagoNombre');
 const tituloModalFormaPago = document.getElementById('tituloModalFormaPago');
 const textoBtnGuardarFormaPago = document.getElementById('textoBtnGuardarFormaPago');
 const btnGuardarFormaPago = document.getElementById('btnGuardarFormaPago');
+const iconoBtnGuardarFormaPago = document.getElementById('iconoBtnGuardarFormaPago');
 const mensajeFormularioFormaPago = document.getElementById('mensajeFormularioFormaPago');
 const errorFormaPagoCodigo = document.getElementById('errorFormaPagoCodigo');
 const errorFormaPagoNombre = document.getElementById('errorFormaPagoNombre');
@@ -444,7 +445,7 @@ function abrirModalNuevaFormaPago() {
     modoFormularioFormaPago.value = 'crear';
     formaPagoCodigo.disabled = false;
     tituloModalFormaPago.textContent = 'Nueva forma de pago';
-    textoBtnGuardarFormaPago.textContent = 'Guardar forma de pago';
+    cambiarEstadoBotonGuardarFormaPago(false);
 
     mostrarModalFormaPago();
 }
@@ -464,7 +465,7 @@ function abrirModalEditarFormaPago(codigo) {
     formaPagoNombre.value = registro.fp_nombre || '';
 
     tituloModalFormaPago.textContent = 'Editar forma de pago';
-    textoBtnGuardarFormaPago.textContent = 'Guardar cambios';
+    cambiarEstadoBotonGuardarFormaPago(false);
 
     mostrarModalFormaPago();
 }
@@ -574,10 +575,13 @@ function cambiarEstadoBotonGuardarFormaPago(guardando) {
 
     btnGuardarFormaPago.disabled = guardando;
 
-    if (textoBtnGuardarFormaPago) {
-        textoBtnGuardarFormaPago.textContent = guardando
-            ? 'Guardando...'
-            : (modoFormularioFormaPago.value === 'crear' ? 'Guardar forma de pago' : 'Guardar cambios');
+    // Texto fijo ("Aceptar"): ya sea crear o editar lo dice el título del
+    // modal, así que el botón no repite el nombre de la forma de pago.
+    const texto = guardando ? 'Guardando...' : 'Aceptar';
+    if (textoBtnGuardarFormaPago) textoBtnGuardarFormaPago.textContent = texto;
+    btnGuardarFormaPago.setAttribute('title', texto);
+    if (iconoBtnGuardarFormaPago) {
+        iconoBtnGuardarFormaPago.className = guardando ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-check';
     }
 }
 

@@ -11,7 +11,7 @@ $fullName = trim(($user['per_nombres'] ?? '') . ' ' . ($user['per_ape_paterno'] 
 $categoriaNombre = portal_lookup_name('categoria', $user['cat_id'] ?? null) ?? 'Nombrado';
 
 $profileData = [
-    'nombre' => $fullName !== '' ? $fullName : 'Colegiado',
+    'nombre' => $fullName !== '' ? $fullName : 'colegiado',
     'col_nro_registro_cpp' => $user['col_nro_registro_cpp'] ?? 'N/A',
     'per_email' => $user['per_email'] ?? 'No registrado',
     'per_celular' => $user['per_celular'] ?? 'No registrado',

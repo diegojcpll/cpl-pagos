@@ -8,7 +8,7 @@ use App\Shared\Repository;
 
 /**
  * Acceso a datos de PERSONA. A diferencia de los demás catálogos de
- * Pagos, PERSONA es una tabla maestra compartida con Colegiado (cada
+ * Pagos, PERSONA es una tabla maestra compartida con colegiado (cada
  * COLEGIADO tiene su per_id) y con el resto del módulo de Pagos
  * (PAGO, COMPROBANTE_DE_PAGO, DEUDA, INSCRIPCION todas referencian
  * per_id) -- por eso contarRelaciones() antes de eliminar revisa las

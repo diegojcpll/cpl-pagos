@@ -1,0 +1,149 @@
+/* ============================================================
+   Convocatoria de asambleas (views/eventos/asamblea/convocatoria_asamblea.php)
+   ------------------------------------------------------------
+   Solo lo exclusivo de esta pantalla: anchos de columna del listado,
+   formulario a pantalla completa y editor de agenda. Todo lo demás
+   (tabla, filtros, chips, modales, botones, paginación, switch) viene
+   de shared/mantenimientos.css, igual que en Colegiatura.
+   ============================================================ */
+
+/* ── Listado ─────────────────────────────────────────────── */
+/* Columnas contadas desde el final porque la de selección (checkbox)
+   solo existe cuando el usuario puede cambiar estado o eliminar. */
+.maintenance-data-table--asambleas th,
+.maintenance-data-table--asambleas td {
+    text-align: center;
+}
+
+.maintenance-data-table--asambleas td.category-name {
+    text-align: left;
+}
+
+.maintenance-data-table--asambleas .status-badge {
+    white-space: nowrap;
+}
+
+.maintenance-data-table--asambleas th:nth-last-child(1),
+.maintenance-data-table--asambleas td:nth-last-child(1) { width: 17%; }   /* Acciones */
+.maintenance-data-table--asambleas th:nth-last-child(2),
+.maintenance-data-table--asambleas td:nth-last-child(2) { width: 9%; }    /* Estado */
+.maintenance-data-table--asambleas th:nth-last-child(3),
+.maintenance-data-table--asambleas td:nth-last-child(3) { width: 10%; }   /* Registro */
+.maintenance-data-table--asambleas th:nth-last-child(4),
+.maintenance-data-table--asambleas td:nth-last-child(4) { width: 10%; }   /* Multa */
+.maintenance-data-table--asambleas th:nth-last-child(5),
+.maintenance-data-table--asambleas td:nth-last-child(5) { width: 13%; }   /* Fecha */
+.maintenance-data-table--asambleas th:nth-last-child(6),
+.maintenance-data-table--asambleas td:nth-last-child(6) { width: 11%; }   /* Tipo */
+.maintenance-data-table--asambleas th:nth-last-child(7),
+.maintenance-data-table--asambleas td:nth-last-child(7) { width: 21%; }   /* Título */
+.maintenance-data-table--asambleas th:nth-last-child(8),
+.maintenance-data-table--asambleas td:nth-last-child(8) { width: 8%; }    /* ID (casilla + número) */
+
+.asamblea-multa-generada {
+    margin-left: 4px;
+    color: #15803d;
+    font-size: 12px;
+}
+
+.asamblea-accion-masiva {
+    min-width: 190px;
+}
+
+/* ── Formulario a pantalla completa ──────────────────────── */
+.asamblea-formulario {
+    padding: 22px 24px;
+}
+
+.asamblea-span-2 {
+    grid-column: span 2;
+}
+
+.asamblea-fecha-hora {
+    display: flex;
+    gap: 8px;
+}
+
+.asamblea-fecha-hora input[type="date"] {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.asamblea-fecha-hora input[type="time"] {
+    flex: 0 0 122px;
+}
+
+.asamblea-formulario__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 6px;
+    padding-top: 18px;
+    border-top: 1px solid #f1f5f9;
+}
+
+/* ── Agenda ──────────────────────────────────────────────── */
+.asamblea-agenda {
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.asamblea-agenda__tabla {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.asamblea-agenda__tabla th {
+    padding: 9px 14px;
+    background-color: #f9fafb;
+    color: #4b5563;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.025em;
+    text-align: left;
+    text-transform: uppercase;
+}
+
+.asamblea-agenda__tabla th:first-child {
+    width: 130px;
+}
+
+.asamblea-agenda__tabla td {
+    padding: 8px 14px;
+    border-top: 1px solid #f3f4f6;
+    color: #374151;
+}
+
+.asamblea-agenda__vacia {
+    padding: 14px;
+    color: #9ca3af;
+    font-size: 13px;
+    text-align: center;
+}
+
+.asamblea-agenda__quitar {
+    width: 60px;
+    text-align: center;
+}
+
+.asamblea-agenda__nuevo {
+    display: grid;
+    grid-template-columns: 140px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-top: 1px solid #e5e7eb;
+    background-color: #fafafa;
+}
+
+@media (max-width: 720px) {
+    .asamblea-span-2 {
+        grid-column: auto;
+    }
+
+    .asamblea-agenda__nuevo {
+        grid-template-columns: 1fr;
+    }
+}

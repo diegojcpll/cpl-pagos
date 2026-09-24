@@ -36,12 +36,12 @@ $meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 
 
 // --- 2. LÓGICA DE ACCESOS FRECUENTES (Sesión) ---
 $seccionesInfo = [
-    'perfil' => ['icon' => 'fa-solid fa-id-badge', 'label' => 'Ver perfil', 'url' => 'perfil/index.php'],
-    'ficha' => ['icon' => 'fa-regular fa-address-card', 'label' => 'Ficha Institucional', 'url' => 'ficha-institucional/index.php'],
-    'habilidad' => ['icon' => 'fa-solid fa-id-card-clip', 'label' => 'Mi habilidad', 'url' => 'habilidad/index.php'],
-    'tramites' => ['icon' => 'fa-solid fa-file-invoice', 'label' => 'Ir a trámites', 'url' => 'tramites/index.php'],
-    'correo' => ['icon' => 'fa-regular fa-envelope-open', 'label' => 'Correo institucional', 'url' => 'correo/index.php'],
-    'soporte' => ['icon' => 'fa-regular fa-circle-question', 'label' => 'Soporte y ayuda', 'url' => 'soporte/index.php']
+    'perfil' => ['icon' => 'fa-solid fa-id-badge', 'label' => 'Ver perfil', 'url' => 'perfil/ambiente.php'],
+    'ficha' => ['icon' => 'fa-regular fa-address-card', 'label' => 'Ficha Institucional', 'url' => 'ficha-institucional/ambiente.php'],
+    'habilidad' => ['icon' => 'fa-solid fa-id-card-clip', 'label' => 'Mi habilidad', 'url' => 'habilidad/ambiente.php'],
+    'tramites' => ['icon' => 'fa-solid fa-file-invoice', 'label' => 'Ir a trámites', 'url' => 'tramites/ambiente.php'],
+    'correo' => ['icon' => 'fa-regular fa-envelope-open', 'label' => 'Correo institucional', 'url' => 'correo/ambiente.php'],
+    'soporte' => ['icon' => 'fa-regular fa-circle-question', 'label' => 'Soporte y ayuda', 'url' => 'soporte/ambiente.php']
 ];
 
 $accesosFrecuentes = [];

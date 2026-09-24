@@ -90,7 +90,7 @@ class CV_PDF extends FPDF {
         $this->SetFont('Helvetica', 'I', 8);
         $this->SetTextColor(100, 100, 100);
         $this->SetX(36);
-        $this->Cell(0, 4, t('Hoja de Vida y Ficha Curricular del Colegiado'), 0, 1, 'L');
+        $this->Cell(0, 4, t('Hoja de Vida y Ficha Curricular del colegiado'), 0, 1, 'L');
         
         // Línea roja divisoria
         $this->SetDrawColor(237, 25, 37);

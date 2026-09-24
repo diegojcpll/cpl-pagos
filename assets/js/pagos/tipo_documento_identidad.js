@@ -36,6 +36,7 @@ const tipoDocumentoAbreviatura = document.getElementById('tipoDocumentoAbreviatu
 const tituloModalTipoDocumento = document.getElementById('tituloModalTipoDocumento');
 const textoBtnGuardarTipoDocumento = document.getElementById('textoBtnGuardarTipoDocumento');
 const btnGuardarTipoDocumento = document.getElementById('btnGuardarTipoDocumento');
+const iconoBtnGuardarTipoDocumento = document.getElementById('iconoBtnGuardarTipoDocumento');
 const mensajeFormularioTipoDocumento = document.getElementById('mensajeFormularioTipoDocumento');
 const errorTipoDocumentoId = document.getElementById('errorTipoDocumentoId');
 const errorTipoDocumentoNombre = document.getElementById('errorTipoDocumentoNombre');
@@ -442,7 +443,7 @@ function abrirModalNuevoTipoDocumento() {
     modoFormularioTipoDocumento.value = 'crear';
     tipoDocumentoId.disabled = false;
     tituloModalTipoDocumento.textContent = 'Nuevo tipo de documento';
-    textoBtnGuardarTipoDocumento.textContent = 'Guardar tipo de documento';
+    cambiarEstadoBotonGuardarTipoDocumento(false);
 
     mostrarModalTipoDocumento();
 }
@@ -463,7 +464,7 @@ function abrirModalEditarTipoDocumento(id) {
     tipoDocumentoAbreviatura.value = registro.tipo_dociden_abreviatura || '';
 
     tituloModalTipoDocumento.textContent = 'Editar tipo de documento';
-    textoBtnGuardarTipoDocumento.textContent = 'Guardar cambios';
+    cambiarEstadoBotonGuardarTipoDocumento(false);
 
     mostrarModalTipoDocumento();
 }
@@ -575,10 +576,13 @@ function cambiarEstadoBotonGuardarTipoDocumento(guardando) {
 
     btnGuardarTipoDocumento.disabled = guardando;
 
-    if (textoBtnGuardarTipoDocumento) {
-        textoBtnGuardarTipoDocumento.textContent = guardando
-            ? 'Guardando...'
-            : (modoFormularioTipoDocumento.value === 'crear' ? 'Guardar tipo de documento' : 'Guardar cambios');
+    // Texto fijo ("Aceptar"): ya sea crear o editar lo dice el título del
+    // modal, así que el botón no repite el nombre del tipo de documento.
+    const texto = guardando ? 'Guardando...' : 'Aceptar';
+    if (textoBtnGuardarTipoDocumento) textoBtnGuardarTipoDocumento.textContent = texto;
+    btnGuardarTipoDocumento.setAttribute('title', texto);
+    if (iconoBtnGuardarTipoDocumento) {
+        iconoBtnGuardarTipoDocumento.className = guardando ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-check';
     }
 }
 

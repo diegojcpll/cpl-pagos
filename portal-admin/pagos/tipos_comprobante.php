@@ -43,7 +43,7 @@ if (!function_exists('e')) {
         <main class="admin-page page">
 
             <nav class="admin-breadcrumb" aria-label="Ruta de navegación">
-                <a href="<?= e($basePath . '/portal-admin/dashboard.php'); ?>">Dashboard</a>
+                <a href="<?= e($basePath . '/portal-admin/dashboard'); ?>">Dashboard</a>
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span>Pagos</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
@@ -113,7 +113,7 @@ if (!function_exists('e')) {
                     <table class="maintenance-data-table maintenance-data-table--tipos-comprobante">
                         <thead>
                             <tr>
-                                <th scope="col" class="column-id">Código</th>
+                                <th scope="col" class="column-id">ID</th>
                                 <th scope="col">Nombre</th>
                                 <th scope="col">Abreviatura</th>
                                 <th scope="col">Estado</th>
@@ -193,10 +193,13 @@ if (!function_exists('e')) {
                         </div>
 
                         <footer class="maintenance-modal__footer">
-                            <button type="button" class="maintenance-secondary-button" id="btnCancelarTipoComprobante">Cancelar</button>
-                            <button type="submit" class="maintenance-primary-button" id="btnGuardarTipoComprobante">
-                                <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
-                                <span id="textoBtnGuardarTipoComprobante">Guardar tipo de comprobante</span>
+                            <button type="button" class="maintenance-secondary-button" id="btnCancelarTipoComprobante" title="Cancelar">
+                                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                <span>Cancelar</span>
+                            </button>
+                            <button type="submit" class="maintenance-primary-button" id="btnGuardarTipoComprobante" title="Aceptar">
+                                <i class="fa-solid fa-check" id="iconoBtnGuardarTipoComprobante" aria-hidden="true"></i>
+                                <span id="textoBtnGuardarTipoComprobante">Aceptar</span>
                             </button>
                         </footer>
                     </form>
@@ -291,8 +294,8 @@ if (!function_exists('e')) {
     window.basePath = <?= json_encode($basePath, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
 </script>
 
-<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
-<script src="<?= e($basePath); ?>/assets/js/pagos/tipo_comprobante.js?v=<?= assetVersion($projectRoot . '/assets/js/pagos/tipo_comprobante.js'); ?>"></script>
+<script src="<?= asset('/assets/js/shared/admin-menu.js') ?>"></script>
+<script src="<?= asset('/assets/js/pagos/tipo_comprobante.js') ?>"></script>
 
 </body>
 </html>

@@ -52,6 +52,7 @@ const redSocialAbreviatura = document.getElementById('redSocialAbreviatura');
 const redSocialUso = document.getElementById('redSocialUso');
 const redSocialEstado = document.getElementById('redSocialEstado');
 const textoBtnGuardarRedSocial = document.getElementById('textoBtnGuardarRedSocial');
+const iconoBtnGuardarRedSocial = document.getElementById('iconoBtnGuardarRedSocial');
 const btnGuardarRedSocial = document.getElementById('btnGuardarRedSocial');
 const mensajeFormularioRedSocial = document.getElementById('mensajeFormularioRedSocial');
 const errorRedSocialNombre = document.getElementById('errorRedSocialNombre');
@@ -579,7 +580,7 @@ function abrirModalNuevaRedSocial() {
     if (redSocialEstado) redSocialEstado.checked = true;
     if (tituloModalRedSocial) tituloModalRedSocial.textContent = 'Nueva red social';
     if (descripcionModalRedSocial) descripcionModalRedSocial.textContent = 'Disponible en el portal del colegio.';
-    if (textoBtnGuardarRedSocial) textoBtnGuardarRedSocial.textContent = 'Guardar red social';
+    cambiarEstadoBotonGuardar(false);
 
     mostrarModalRedSocial();
 }
@@ -600,7 +601,7 @@ function abrirModalEditarRedSocial(redSocial) {
     if (redSocialEstado) redSocialEstado.checked = String(redSocial.estado) === '1';
     if (tituloModalRedSocial) tituloModalRedSocial.textContent = 'Editar red social';
     if (descripcionModalRedSocial) descripcionModalRedSocial.textContent = 'Actualiza los datos de la red social seleccionada.';
-    if (textoBtnGuardarRedSocial) textoBtnGuardarRedSocial.textContent = 'Guardar cambios';
+    cambiarEstadoBotonGuardar(false);
 
     mostrarModalRedSocial();
 }
@@ -827,13 +828,14 @@ function cambiarEstadoBotonGuardar(guardando) {
 
     btnGuardarRedSocial.disabled = guardando;
 
-    if (!textoBtnGuardarRedSocial) return;
-
-    const modo = modoFormularioRedSocial?.value ?? 'crear';
-
-    textoBtnGuardarRedSocial.textContent = guardando
-        ? 'Guardando...'
-        : (modo === 'editar' ? 'Guardar cambios' : 'Guardar red social');
+    // Texto fijo ("Aceptar"): ya sea crear o editar lo dice el título del
+    // modal, así que el botón no repite el nombre de la red social.
+    const texto = guardando ? 'Guardando...' : 'Aceptar';
+    if (textoBtnGuardarRedSocial) textoBtnGuardarRedSocial.textContent = texto;
+    btnGuardarRedSocial.setAttribute('title', texto);
+    if (iconoBtnGuardarRedSocial) {
+        iconoBtnGuardarRedSocial.className = guardando ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-check';
+    }
 }
 
 /*

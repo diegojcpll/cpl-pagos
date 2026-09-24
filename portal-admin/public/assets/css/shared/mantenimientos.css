@@ -1,0 +1,2490 @@
+/**
+ * Estilos compartidos para los mantenimientos
+ * del módulo Gestión de colegiado.
+ *
+ * Este archivo será utilizado por:
+ * - Categorías
+ * - Datos generales
+ * - Centros de estudio
+ * - Estados de habilitación
+ * - Familiares
+ * - Formación profesional
+ * - Grados académicos
+ * - Información laboral
+ * - Nacionalidades
+ * - Requisitos
+ * - Situaciones laborales
+ * - Vínculos familiares
+ *
+ * Importante:
+ * No modificar los estilos generales del Portal Administrativo.
+ * Los componentes comunes del módulo se definirán aquí.
+ */
+
+/* =========================================================
+   ENCABEZADO DEL MANTENIMIENTO
+   ========================================================= */
+
+.maintenance-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+
+    width: 100%;
+    margin-bottom: 14px;
+}
+
+.maintenance-header__content {
+    min-width: 0;
+}
+
+.maintenance-header__content h1 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    margin: 0 0 8px;
+
+    color: #111827;
+
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.maintenance-header__content h1 i {
+    color: #c90000;
+    font-size: 0.8em;
+}
+
+.maintenance-header__content p {
+    margin: 0;
+
+    color: #6b7280;
+
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* =========================================================
+   BOTÓN PRINCIPAL
+   ========================================================= */
+
+.maintenance-primary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    min-height: 44px;
+    padding: 10px 18px;
+
+    border: 1px solid #c90000;
+    border-radius: 8px;
+
+    background-color: #c90000;
+    color: #ffffff;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+
+    cursor: pointer;
+
+    transition: background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.maintenance-primary-button:hover {
+    background-color: #ffffff;
+    color: #c90000;
+}
+
+.maintenance-primary-button:active {
+    transform: translateY(1px);
+}
+
+.maintenance-primary-button:focus-visible {
+    outline: 3px solid rgba(201, 0, 0, 0.2);
+    outline-offset: 2px;
+}
+
+.maintenance-primary-button i {
+    font-size: 13px;
+}
+
+/* =========================================================
+   DISEÑO RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 768px) {
+    .maintenance-header {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .maintenance-header__content h1 {
+        font-size: 27px;
+    }
+
+    .maintenance-primary-button {
+        width: 100%;
+    }
+}
+
+/* =========================================================
+   BARRA DE BÚSQUEDA Y FILTROS
+   ========================================================= */
+
+.maintenance-filter-bar {
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+
+    width: 100%;
+    margin-bottom: 14px;
+    padding: 10px 16px;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+
+    background-color: #ffffff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+.maintenance-search {
+    position: relative;
+
+    flex: 1;
+    min-width: 280px;
+}
+
+.maintenance-search > i {
+    position: absolute;
+    top: 50%;
+    left: 14px;
+
+    color: #6b7280;
+
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.maintenance-search input {
+    width: 100%;
+    height: 44px;
+    padding: 0 14px 0 42px;
+
+    border: 1px solid #d1d5db;
+    border-radius: 12px;
+    outline: none;
+
+    background-color: #ffffff;
+    color: #111827;
+
+    font-family: inherit;
+    font-size: 14px;
+
+    transition: border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.maintenance-search input::placeholder {
+    color: #9ca3af;
+}
+
+.maintenance-search input:focus {
+    border-color: #c90000;
+    box-shadow: 0 0 0 3px rgba(201, 0, 0, 0.1);
+}
+
+.maintenance-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    min-width: 200px;
+}
+
+.maintenance-filter label {
+    color: #374151;
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.maintenance-filter select {
+    width: 100%;
+    height: 44px;
+    padding: 0 36px 0 12px;
+
+    border: 1px solid #d1d5db;
+    border-radius: 12px;
+    outline: none;
+
+    background-color: #ffffff;
+    color: #111827;
+
+    font-family: inherit;
+    font-size: 14px;
+
+    cursor: pointer;
+
+    transition: border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.maintenance-filter select:focus {
+    border-color: #c90000;
+    box-shadow: 0 0 0 3px rgba(201, 0, 0, 0.1);
+}
+
+/* =========================================================
+   CONTENIDO PROVISIONAL
+   ========================================================= */
+
+.maintenance-placeholder {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    width: 100%;
+    padding: 22px;
+
+    border: 1px dashed #d1d5db;
+    border-radius: 12px;
+
+    background-color: rgba(255, 255, 255, 0.6);
+}
+
+.maintenance-placeholder > i {
+    color: #c90000;
+    font-size: 25px;
+}
+
+.maintenance-placeholder h2 {
+    margin: 0 0 4px;
+
+    color: #111827;
+
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.maintenance-placeholder p {
+    margin: 0;
+
+    color: #6b7280;
+
+    font-size: 13px;
+}
+
+/* =========================================================
+   RESPONSIVE DE FILTROS
+   ========================================================= */
+
+@media (max-width: 768px) {
+    .maintenance-filter-bar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .maintenance-search,
+    .maintenance-filter {
+        width: 100%;
+        min-width: 100%;
+    }
+}
+
+/* =========================================================
+   TARJETA DEL LISTADO
+   ========================================================= */
+
+.maintenance-list-card {
+    position: relative;
+    width: 100%;
+    overflow: visible;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+
+    background-color: #ffffff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+.maintenance-list-card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+
+    padding: 12px 20px;
+
+    border-bottom: 1px solid #e5e7eb;
+}
+
+/*
+.maintenance-list-card__header h2 {
+    margin: 0 0 4px;
+
+    color: #111827;
+
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+*/
+
+.maintenance-list-card__header h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    margin: 0 0 4px;
+
+    color: #111827;
+
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.maintenance-list-card__header h2 i {
+    color: #c90000;
+    font-size: 15px;
+}
+
+
+.maintenance-list-card__header p {
+    margin: 0;
+
+    color: #6b7280;
+
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+
+.maintenance-list-summary {
+    margin: 0;
+    color: #6b7280;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+/* =========================================================
+   CONTENEDOR DE LA TABLA
+   ========================================================= */
+
+.maintenance-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+/* =========================================================
+   TABLA
+   ========================================================= */
+
+.maintenance-data-table {
+    width: 100%;
+    min-width: 720px;
+
+    border-collapse: collapse;
+    border-spacing: 0;
+
+    background-color: #ffffff;
+}
+
+/* Con table-layout:auto (el default), un ancho como el de .column-id
+   de abajo es solo una SUGERENCIA -- si la tabla tiene poquitas
+   columnas y sobra ancho de ventana, el navegador igual la estira
+   proporcionalmente (se veía la columna ID con más hueco vacío que
+   los 3 dígitos que muestra). Forzar table-layout:fixed SOLO en las
+   tablas que tienen columna ID (":has" las selecciona sin tocar el
+   resto de tablas del panel, que siguen con el layout automático de
+   siempre) hace que el ancho declarado se respete de verdad. */
+.maintenance-data-table:has(.column-id) {
+    table-layout: fixed;
+}
+
+
+.maintenance-data-table th {
+    padding: 9px 18px;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.maintenance-data-table td {
+    padding: 4px 18px;
+    text-align: left;
+    vertical-align: middle;
+}
+
+.maintenance-data-table tbody td {
+    border-bottom: 1px solid #e5e7eb;
+}
+
+/* Columna "ID": valor corto tipo catálogo -- va centrada (misma
+   convención que el resto de columnas de valores cortos) y con un
+   ancho acotado para que el layout automático de la tabla no le quite
+   espacio de más a las columnas de texto libre vecinas. Selector
+   ".maintenance-data-table td.column-id" a propósito: ".maintenance-
+   data-table td" (arriba) ya fija text-align con la misma
+   especificidad de clase+tipo -- una clase sola no le hubiera ganado
+   la cascada.
+
+   El ancho se fija también en el <th> (no solo en el <td>): con
+   table-layout:fixed de arriba, el navegador calcula el ancho de cada
+   columna a partir de las celdas de la PRIMERA fila (el <thead>), así
+   que si solo el <td> tuviera el ancho, el <th> (sin ancho propio)
+   seguiría mandando y el fixed no serviría de nada. */
+.maintenance-data-table th.column-id {
+    width: 70px;
+}
+
+.maintenance-data-table td.column-id {
+    width: 70px;
+    text-align: center;
+}
+
+/* Igual que .column-id: bajo table-layout:fixed (arriba), si esta
+   columna se deja sin ancho propio, se reparte el espacio sobrante en
+   partes iguales con las demás columnas sin ancho -- se vería tan
+   ancha y vacía como se veía antes la de ID. 160px alcanza cómodo
+   para 3-4 botones de ícono (32px cada uno, ver .row-actions-button)
+   o el botón "···" de menú. */
+.maintenance-data-table th.column-actions,
+.maintenance-data-table td.column-actions {
+    width: 160px;
+}
+
+
+.maintenance-data-table th {
+    background-color: #f9fafb;
+    color: #4b5563;
+
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.4;
+
+    letter-spacing: 0.025em;
+    text-transform: uppercase;
+}
+
+.maintenance-data-table td {
+    color: #374151;
+
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.maintenance-data-table tbody tr {
+    transition: background-color 0.15s ease;
+}
+
+.maintenance-data-table tbody tr:hover {
+    background-color: #fffafa;
+}
+
+.maintenance-data-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+
+/* Columnas de esta tabla: ver assets/css/shared/categorias.css */
+
+/* Columnas de esta tabla: ver assets/css/administracion/gestion_operativa/tipo_tramites.css */
+
+/* Columnas de esta tabla: ver assets/css/administracion/gestion_contenido/documentos_tabla.css */
+
+/* Columnas de esta tabla: ver assets/css/administracion/gestion_contenido/comisiones_tabla.css */
+
+/* Columnas de esta tabla: ver assets/css/administracion/gestion_contenido/publicaciones.css */
+
+/* Columnas de esta tabla: ver assets/css/administracion/gestion_operativa/mesa_partes.css */
+
+
+/* Columnas de esta tabla: ver assets/css/colegiatura/colegiado/estados_habilitacion.css */
+
+
+/* Columnas de esta tabla: ver assets/css/colegiatura/colegiado/grados_academicos.css */
+
+
+/* Columnas de esta tabla: ver assets/css/colegiatura/colegiado/situaciones_laborales.css */
+
+
+/* Columnas de esta tabla: ver assets/css/colegiatura/colegiado/datos_generales.css */
+
+
+/* Columnas de esta tabla: ver assets/css/colegiatura/colegiado/familiar.css */
+
+
+/* Columnas de esta tabla: ver assets/css/colegiatura/colegiado/vinculo_familiar.css */
+
+
+/* Columnas de esta tabla: ver assets/css/colegiatura/colegiado/informacion_laboral.css */
+
+
+/* Columnas de esta tabla: ver assets/css/colegiatura/colegiado/nacionalidades.css */
+
+
+/* Columnas de esta tabla: ver assets/css/colegiatura/colegiado/centros_estudio.css */
+
+
+/* Columnas de esta tabla: ver assets/css/colegiatura/colegiado/requisitos.css */
+
+
+/* Columnas de esta tabla: ver assets/css/colegiatura/colegiado/formaciones_profesionales.css */
+
+/* Columnas de esta tabla: ver assets/css/administracion/Ambiente/ambientes.css */
+
+/* Columnas de esta tabla: ver assets/css/administracion/gestion_contenido/etiquetas_tabla.css */
+
+/* Columnas de esta tabla: ver assets/css/colegiatura/colegiado/miembros_vitalicios.css */
+
+.maintenance-data-table .category-name {
+    color: #111827;
+
+    font-weight: 600;
+}
+
+/* =========================================================
+   ESTADOS
+   ========================================================= */
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 76px;
+    padding: 5px 10px;
+
+    border-radius: 999px;
+
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+/* Espacio para un ícono opcional dentro del badge (ej. "Sistema" en
+   etiquetas.php) -- las variantes sin ícono no lo tienen y no se ven
+   afectadas. */
+.status-badge i {
+    margin-right: 4px;
+    font-size: 0.85em;
+}
+
+.status-badge--active {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.status-badge--inactive {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+/* Variantes adicionales para estados que no son un simple activo/inactivo
+   (ej. publicaciones.php: publicado/borrador/programado). */
+.status-badge--neutral {
+    background-color: #f3f4f6;
+    color: #4b5563;
+}
+
+.status-badge--info {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+/* Estado "Vitalicio" en miembros_vitalicios.php -- se distingue a
+   propósito del resto de categorías (Ordinario/Transitorio/Honorario),
+   ya que es la condición protagonista de esa página. */
+.status-badge--vitalicio {
+    background-color: #ede9fe;
+    color: #5b21b6;
+}
+
+/* =========================================================
+   BOTÓN DE ACCIONES
+   ========================================================= */
+
+.row-actions-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 36px;
+    height: 36px;
+    padding: 0;
+
+    border: 1px solid transparent;
+    border-radius: 8px;
+    outline: none;
+
+    background-color: transparent;
+    color: #4b5563;
+
+    cursor: pointer;
+
+    transition: border-color 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.row-actions-button:hover {
+    border-color: #e5e7eb;
+
+    background-color: #f3f4f6;
+    color: #c90000;
+}
+
+.row-actions-button:focus-visible {
+    border-color: #c90000;
+
+    box-shadow: 0 0 0 3px rgba(201, 0, 0, 0.12);
+}
+
+.row-actions-button i {
+    font-size: 15px;
+}
+
+/* =========================================================
+CONTROLES Y PAGINACIÓN DEL LISTADO
+========================================================= */
+
+.maintenance-list-controls {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.maintenance-page-size {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.maintenance-page-size label {
+    color: #4b5563;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.maintenance-page-size__suffix {
+    color: #6b7280;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.maintenance-page-size select {
+    min-width: 82px;
+    height: 38px;
+    padding: 0 32px 0 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #111827;
+    font: inherit;
+    outline: none;
+    font-size: 12px;
+
+}
+
+.maintenance-page-size select:focus {
+    border-color: #c90000;
+    box-shadow: 0 0 0 3px rgba(201, 0, 0, 0.1);
+}
+
+.maintenance-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    flex-wrap: nowrap;
+}
+
+.maintenance-pagination__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: #374151;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s ease,
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+/* :not(.is-active): el número de la página actual ya está pintado de
+   rojo sólido (ver .is-active más abajo) — sin este :not(), el hover
+   le pisaba el color de texto a rojo también, quedando texto rojo
+   sobre fondo rojo. No tiene sentido que "la página en la que ya
+   estás" reaccione al pasar el mouse por encima. */
+.maintenance-pagination__button:hover:not(:disabled):not(.is-active) {
+    border-color: #c90000;
+    color: #c90000;
+}
+
+.maintenance-pagination__button:focus-visible {
+    outline: 3px solid rgba(201, 0, 0, 0.15);
+    outline-offset: 1px;
+}
+
+.maintenance-pagination__button.is-active {
+    border-color: #c90000;
+    background-color: #c90000;
+    color: #ffffff;
+}
+
+.maintenance-pagination__button:disabled {
+    cursor: not-allowed;
+    background-color: #f9fafb;
+    color: #9ca3af;
+    opacity: 0.65;
+}
+
+.maintenance-pagination__ellipsis {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 36px;
+    color: #6b7280;
+    font-weight: 600;
+}
+
+.maintenance-pagination__info {
+    font-size: 13px;
+    color: #4b5563;
+    font-weight: 500;
+    padding: 0 6px;
+}
+
+.maintenance-header__actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+
+/* =========================================================
+   ESTADOS DE CARGA Y LISTADO VACÍO
+   ========================================================= */
+
+.maintenance-table-empty {
+    padding: 36px 18px !important;
+
+    color: #64748b !important;
+
+    text-align: center !important;
+}
+
+.maintenance-table-empty i {
+    margin-right: 8px;
+}
+
+/* =========================================================
+   TABLA RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 768px) {
+    .maintenance-list-card__header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .maintenance-list-card__footer {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 8px;
+    }
+}
+
+/* =========================================================
+   MENÚ DE ACCIONES POR REGISTRO
+   ========================================================= */
+
+.row-actions {
+    position: relative;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.row-actions-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 50;
+
+    display: none;
+    min-width: 165px;
+    padding: 6px;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+
+    background-color: #ffffff;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
+}
+
+.row-actions-menu.is-open {
+    display: block;
+}
+
+.row-actions-menu__item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    width: 100%;
+    padding: 9px 10px;
+
+    border: 0;
+    border-radius: 7px;
+
+    background-color: transparent;
+    color: #374151;
+
+    font-family: inherit;
+    font-size: 13px;
+    text-align: left;
+
+    cursor: pointer;
+
+    transition: background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.row-actions-menu__item:hover,
+.row-actions-menu__item:focus-visible {
+    outline: none;
+
+    background-color: #fef2f2;
+    color: #c90000;
+}
+
+.row-actions-menu__item i {
+    width: 16px;
+
+    text-align: center;
+}
+
+/* =========================================================
+   MODAL DE MANTENIMIENTO
+   ========================================================= */
+
+.maintenance-modal[hidden] {
+    display: none;
+}
+
+.maintenance-modal {
+    position: fixed;
+    inset: 0;
+    /* Antes 1000: el header (.admin-topbar, z-index 1200) y el sidebar
+       (.admin-sidebar, z-index 1100) son fixed y quedaban POR ENCIMA del
+       modal. Con un modal corto no se nota (su borde superior nunca
+       llega tan arriba), pero uno con muchos campos, centrado en todo
+       el viewport, sí puede necesitar espacio por encima de esos 1100 y
+       1200px de alto — y esa parte quedaba tapada detrás del header en
+       vez de superpuesta, dando la sensación de que el modal "se pega"
+       al encabezado. Se sube por encima de ambos para que el modal
+       siempre quede completamente visible sin importar su alto. */
+    z-index: 1300;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 24px;
+}
+
+.maintenance-modal__backdrop {
+    position: absolute;
+    inset: 0;
+
+    background-color: rgba(15, 23, 42, 0.58);
+    backdrop-filter: blur(2px);
+}
+
+.maintenance-modal__dialog {
+    position: relative;
+    z-index: 1;
+
+    display: flex;
+    flex-direction: column;
+
+    width: min(100%, 420px);
+    max-height: calc(100vh - 48px);
+    /* Antes: overflow-y: auto directo en el diálogo. Eso hacía scroll
+       de TODO junto (encabezado + cuerpo + pie), así que en un modal
+       alto el pie con "Guardar/Cancelar" terminaba desplazado fuera
+       de la vista. Ahora el diálogo es un contenedor flex en columna:
+       header y footer quedan fijos (flex: 0 0 auto) y solo el cuerpo
+       (.maintenance-modal__body, o el <form> que lo envuelve) crece y
+       hace su propio scroll interno cuando el contenido no entra. */
+    overflow: hidden;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+
+    background-color: #ffffff;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.24);
+
+    animation: maintenance-modal-enter 0.2s ease-out;
+}
+
+@keyframes maintenance-modal-enter {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* =========================================================
+   ENCABEZADO DEL MODAL
+   ========================================================= */
+
+.maintenance-modal__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    flex: 0 0 auto;
+
+    padding: 18px 22px;
+
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.maintenance-modal__header h2 {
+    margin: 0 0 5px;
+
+    color: #111827;
+
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.maintenance-modal__header p {
+    margin: 0;
+
+    color: #6b7280;
+
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.maintenance-modal__close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+
+    width: 36px;
+    height: 36px;
+    padding: 0;
+
+    border: 1px solid transparent;
+    border-radius: 8px;
+    outline: none;
+
+    background-color: transparent;
+    color: #6b7280;
+
+    cursor: pointer;
+
+    transition: border-color 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.maintenance-modal__close:hover {
+    border-color: #e5e7eb;
+
+    background-color: #f3f4f6;
+    color: #c90000;
+}
+
+.maintenance-modal__close:focus-visible {
+    border-color: #c90000;
+
+    box-shadow: 0 0 0 3px rgba(201, 0, 0, 0.12);
+}
+
+/* =========================================================
+   CUERPO DEL MODAL
+   ========================================================= */
+
+.maintenance-modal__body {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    /* Permite que el cuerpo se encoja por debajo de su alto de
+       contenido y sea él (no el diálogo entero) quien haga scroll. */
+    min-height: 0;
+    overflow-y: auto;
+    gap: 16px;
+
+    padding: 20px 22px;
+}
+
+/* =========================================================
+   FORMULARIO
+   ========================================================= */
+
+.maintenance-form {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+
+    margin: 0;
+}
+
+
+.maintenance-form__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 20px;
+}
+
+/* Fila de 3 columnas (ej. "Documento de aprobación" / "Fecha" /
+   "Aprobado por" en el modal de solicitud de miembros_vitalicios.php). */
+.maintenance-form__grid--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 720px) {
+    .maintenance-form__grid--3 {
+        grid-template-columns: 1fr;
+    }
+}
+
+.maintenance-form__group--full {
+    grid-column: 1 / -1;
+}
+
+.maintenance-form__group {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.maintenance-form__group label {
+    color: #374151;
+
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.maintenance-form__required {
+    color: #c90000;
+}
+
+.maintenance-form__group select {
+    width: 100%;
+    height: 44px;
+    padding: 0 38px 0 13px;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    background-color: #ffffff;
+    color: #111827;
+    font: inherit;
+    outline: none;
+}
+
+.maintenance-form__group select:focus {
+    border-color: #c90000;
+    box-shadow: 0 0 0 3px rgba(201, 0, 0, 0.1);
+}
+
+.maintenance-form__group select:disabled {
+    cursor: not-allowed;
+    background-color: #f3f4f6;
+    color: #9ca3af;
+}
+
+.maintenance-form__group select.is-invalid {
+    border-color: #dc2626;
+    background-color: #fffafa;
+}
+
+.maintenance-form__group input {
+    width: 100%;
+    height: 44px;
+    padding: 0 13px;
+
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    outline: none;
+
+    background-color: #ffffff;
+    color: #111827;
+
+    font-family: inherit;
+    font-size: 14px;
+
+    transition: border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.maintenance-form__group input::placeholder {
+    color: #9ca3af;
+}
+
+.maintenance-form__group input:focus {
+    border-color: #c90000;
+
+    box-shadow: 0 0 0 3px rgba(201, 0, 0, 0.1);
+}
+
+.maintenance-form__group input.is-invalid {
+    border-color: #dc2626;
+
+    background-color: #fffafa;
+}
+
+.maintenance-form__group input.is-invalid:focus {
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+}
+
+/* Mismo aspecto que .maintenance-form__group input — nunca se había
+   agregado una regla para <textarea> aquí (comisiones.php ya tenía una
+   sin estilizar; quedó así de golpe al agregarla ahora). */
+.maintenance-form__group textarea {
+    width: 100%;
+    padding: 10px 13px;
+    resize: vertical;
+
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    outline: none;
+
+    background-color: #ffffff;
+    color: #111827;
+
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+
+    transition: border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.maintenance-form__group textarea::placeholder {
+    color: #9ca3af;
+}
+
+.maintenance-form__group textarea:focus {
+    border-color: #c90000;
+
+    box-shadow: 0 0 0 3px rgba(201, 0, 0, 0.1);
+}
+
+.maintenance-form__help {
+    color: #6b7280;
+
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+/* Casilla de selección DENTRO de la celda ID. Toda tabla del panel empieza por
+   ID y luego el nombre (única columna en negrita) y termina en Acciones, por eso
+   la casilla ya no ocupa una columna propia al inicio. */
+.id-select {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.id-select input[type="checkbox"] {
+    margin: 0;
+    flex: none;
+}
+
+.id-select__hueco {
+    display: inline-block;
+    width: 13px;
+    flex: none;
+}
+
+/* Modal "Registrar pago" (colegiado y eventos): lista de deudas
+   seleccionadas a cubrir, cada una con su propio monto editable
+   (soporta pagar varias a la vez en un solo PAGO -- ver
+   RegistrarPagoService). */
+.maintenance-payment-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 220px;
+    overflow-y: auto;
+}
+
+.maintenance-payment-list__empty {
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.maintenance-payment-list__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: #f9fafb;
+}
+
+.maintenance-payment-list__info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.maintenance-payment-list__info strong {
+    font-size: 13px;
+    color: #1f2937;
+}
+
+.maintenance-payment-list__info span {
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.maintenance-payment-list__monto {
+    flex-shrink: 0;
+    width: 130px;
+}
+
+.maintenance-payment-list__monto input {
+    width: 100%;
+    height: 38px;
+    padding: 0 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.maintenance-payment-list__monto input:focus {
+    border-color: #c90000;
+    box-shadow: 0 0 0 3px rgba(201, 0, 0, 0.1);
+}
+
+.maintenance-form__error {
+    min-height: 17px;
+
+    color: #b91c1c;
+
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+/* Valor de solo lectura dentro de un formulario (ej. nombre/DNI del
+   colegiado en el modal "Editar estado" de miembros_vitalicios.php --
+   se muestra el dato, pero no es un campo editable). */
+.maintenance-form__static {
+    margin: 0;
+    padding: 10px 13px;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+
+    background-color: #f9fafb;
+    color: #111827;
+
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* =========================================================
+   FICHA DE SOLO LECTURA (ej. modal "Ver" de miembros_vitalicios.php)
+   ========================================================= */
+
+.maintenance-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 20px;
+    margin: 0;
+}
+
+.maintenance-detail-grid > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.maintenance-detail-grid dt {
+    color: #6b7280;
+
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
+.maintenance-detail-grid dd {
+    margin: 0;
+
+    color: #111827;
+
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.maintenance-detail-grid dd:empty::before {
+    content: '—';
+    color: #9ca3af;
+}
+
+/* Enlace a un documento (ej. "Documento presentado" en
+   miembros_vitalicios.php) -- se distingue del resto del texto para que
+   quede claro que abre el archivo en una pestaña nueva. */
+.maintenance-detail-grid dd a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    color: #0369a1;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.maintenance-detail-grid dd a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+    .maintenance-detail-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =========================================================
+   BLOQUE DE REQUISITOS (ej. Art. 17 del Estatuto para acreditar
+   "Miembro Vitalicio" en miembros_vitalicios.php)
+   ========================================================= */
+
+.maintenance-requisitos {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    padding: 14px 16px;
+
+    border: 1px solid #fde68a;
+    border-radius: 10px;
+
+    background-color: #fffbeb;
+}
+
+.maintenance-requisitos__titulo {
+    margin: 0;
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    color: #92400e;
+
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.maintenance-requisitos__lista {
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.maintenance-requisitos__lista li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    color: #78350f;
+
+    font-size: 13px;
+}
+
+.maintenance-requisitos__lista li i {
+    width: 16px;
+    text-align: center;
+}
+
+.maintenance-requisitos__lista li.is-ok {
+    color: #166534;
+}
+
+.maintenance-requisitos__lista li.is-ok i {
+    color: #16a34a;
+}
+
+.maintenance-requisitos__lista li.is-fail {
+    color: #991b1b;
+}
+
+.maintenance-requisitos__lista li.is-fail i {
+    color: #dc2626;
+}
+
+.maintenance-requisitos__lista li.is-unknown i {
+    color: #9ca3af;
+}
+
+/* =========================================================
+   CAMPO "DOCUMENTO" (ej. "Documento presentado" en
+   miembros_vitalicios.php) -- enlace para abrirlo en el navegador +
+   botón para adjuntar uno nuevo.
+   ========================================================= */
+
+.maintenance-document-field {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.maintenance-document-field__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 9px 13px;
+
+    border: 1px solid #bae6fd;
+    border-radius: 10px;
+
+    background-color: #f0f9ff;
+    color: #0369a1;
+
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.maintenance-document-field__link:hover {
+    background-color: #e0f2fe;
+}
+
+.maintenance-document-field__upload {
+    cursor: pointer;
+}
+
+/* El <input type="file"> real queda oculto visualmente pero accesible
+   por teclado -- el <label for="..."> de arriba es quien se ve y quien
+   dispara el selector de archivos. */
+.maintenance-document-field__input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* =========================================================
+   MENSAJE DEL FORMULARIO
+   ========================================================= */
+
+.maintenance-form-message[hidden] {
+    display: none;
+}
+
+.maintenance-form-message {
+    padding: 11px 13px;
+
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+
+    background-color: #fef2f2;
+    color: #991b1b;
+
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* Variante de éxito: mismo mensaje en verde (confirmaciones de una operación). */
+.maintenance-form-message--success {
+    border-color: #bbf7d0;
+    background-color: #f0fdf4;
+    color: #166534;
+}
+
+/* =========================================================
+   GRILLA CLAVE-VALOR DEL MODAL "VER DETALLE"
+   Nació en mesa_partes_admin.css (como .mesa-detail-*), se sube acá
+   porque es genérica — cualquier modal de solo-lectura con varios
+   campos (mesa de partes, tickets, y lo que se agregue después) la
+   reutiliza en vez de redefinirla por página.
+   ========================================================= */
+
+.maintenance-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 28px;
+}
+
+.maintenance-detail-field p:first-child {
+    margin: 0 0 2px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: .02em;
+}
+
+.maintenance-detail-field p:last-child {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 500;
+    color: #374151;
+    word-break: break-word;
+}
+
+.maintenance-detail-label {
+    margin: 0 0 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: .02em;
+}
+
+@media (max-width: 768px) {
+    .maintenance-detail-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =========================================================
+   PIE DEL MODAL
+   ========================================================= */
+
+.maintenance-modal__footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    flex: 0 0 auto;
+
+    padding: 14px 22px;
+
+    border-top: 1px solid #e5e7eb;
+
+    background-color: #f9fafb;
+}
+
+/* =========================================================
+   BOTÓN SECUNDARIO
+   ========================================================= */
+
+.maintenance-secondary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    min-height: 44px;
+    padding: 10px 18px;
+
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    outline: none;
+
+    background-color: #ffffff;
+    color: #374151;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+
+    cursor: pointer;
+
+    transition: border-color 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.maintenance-secondary-button:hover {
+    border-color: #9ca3af;
+
+    background-color: #f3f4f6;
+    color: #111827;
+}
+
+/* Botón "Limpiar" de la barra de filtros: usa la misma clase base
+   .maintenance-secondary-button que "Cancelar"/"Cerrar" en los
+   modales, pero SOLO este (id="btnLimpiarFiltros...") lleva el hover
+   en rojo institucional, uniforme con agenda.php y bolsa_laboral.php
+   (ver --btn-limpiar-hover en admin.css). Los botones de
+   cancelar/cerrar de los modales conservan su hover gris neutro de
+   arriba. */
+.maintenance-secondary-button[id^="btnLimpiarFiltros"]:hover {
+    border-color: var(--btn-limpiar-hover, #C90000);
+
+    background-color: #ffffff;
+    color: var(--btn-limpiar-hover, #C90000);
+}
+
+.maintenance-secondary-button:focus-visible {
+    border-color: #6b7280;
+
+    box-shadow: 0 0 0 3px rgba(107, 114, 128, 0.15);
+}
+
+/* =========================================================
+   BLOQUEO DEL DESPLAZAMIENTO
+   ========================================================= */
+
+body.maintenance-modal-open {
+    overflow: hidden;
+}
+
+/* =========================================================
+   MODAL RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 576px) {
+    .maintenance-modal {
+        align-items: flex-end;
+
+        padding: 12px;
+    }
+
+    .maintenance-modal__dialog {
+        width: 100%;
+        max-height: calc(100vh - 24px);
+
+        border-radius: 14px 14px 10px 10px;
+    }
+
+    .maintenance-modal__header,
+    .maintenance-modal__body,
+    .maintenance-modal__footer {
+        padding-left: 18px;
+        padding-right: 18px;
+    }
+
+    .maintenance-modal__footer {
+        align-items: stretch;
+        flex-direction: column-reverse;
+    }
+
+    .maintenance-modal__footer button {
+        width: 100%;
+    }
+}
+
+/* =========================================================
+   MODAL DE CONFIRMACIÓN
+   ========================================================= */
+
+.maintenance-modal__dialog--confirmation {
+    width: min(100%, 460px);
+}
+
+/* =========================================================
+   ÍCONO DE CONFIRMACIÓN
+   ========================================================= */
+
+.maintenance-confirmation-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 58px;
+    height: 58px;
+    margin: 0 auto;
+
+    border-radius: 50%;
+
+    background-color: #fff7ed;
+    color: #ea580c;
+
+    font-size: 26px;
+}
+
+.maintenance-confirmation-icon--activate {
+    background-color: #f0fdf4;
+    color: #15803d;
+}
+
+.maintenance-confirmation-icon--deactivate {
+    background-color: #fff7ed;
+    color: #c2410c;
+}
+
+/* =========================================================
+   CONTENIDO DE CONFIRMACIÓN
+   ========================================================= */
+
+.maintenance-confirmation-content {
+    text-align: center;
+}
+
+.maintenance-confirmation-message {
+    margin: 0;
+
+    color: #111827;
+
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.6;
+}
+
+.maintenance-confirmation-help {
+    margin: 8px 0 0;
+
+    color: #6b7280;
+
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* =========================================================
+   VARIANTES DEL BOTÓN DE CONFIRMACIÓN
+   ========================================================= */
+
+.maintenance-primary-button--activate {
+    border-color: #15803d;
+
+    background-color: #15803d;
+    color: #ffffff;
+}
+
+.maintenance-primary-button--activate:hover {
+    border-color: #15803d;
+
+    background-color: #ffffff;
+    color: #15803d;
+}
+
+.maintenance-primary-button--deactivate {
+    border-color: #c2410c;
+
+    background-color: #c2410c;
+    color: #ffffff;
+}
+
+.maintenance-primary-button--deactivate:hover {
+    border-color: #c2410c;
+
+    background-color: #ffffff;
+    color: #c2410c;
+}
+
+/* =========================================================
+   BOTONES DESHABILITADOS
+   ========================================================= */
+
+.maintenance-primary-button:disabled,
+.maintenance-secondary-button:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+    transform: none;
+}
+
+/* =========================================================
+   RESPONSIVE DEL MODAL DE CONFIRMACIÓN
+   ========================================================= */
+
+@media (max-width: 576px) {
+    .maintenance-modal__dialog--confirmation {
+        width: 100%;
+    }
+
+    .maintenance-confirmation-icon {
+        width: 52px;
+        height: 52px;
+
+        font-size: 23px;
+    }
+
+    .maintenance-confirmation-message {
+        font-size: 14px;
+    }
+}
+
+/* =========================================================
+   VARIANTE DE ELIMINACIÓN
+   ========================================================= */
+
+.maintenance-confirmation-icon--delete {
+    background-color: #fef2f2;
+    color: #b91c1c;
+}
+
+.maintenance-primary-button--delete {
+    border-color: #b91c1c;
+
+    background-color: #b91c1c;
+    color: #ffffff;
+}
+
+.maintenance-primary-button--delete:hover {
+    border-color: #b91c1c;
+
+    background-color: #ffffff;
+    color: #b91c1c;
+}
+
+/* =========================================================
+   ACCIÓN DE ELIMINACIÓN EN EL MENÚ
+   ========================================================= */
+
+.row-actions-menu__item--danger {
+    color: #b91c1c;
+}
+
+.row-actions-menu__item--danger:hover,
+.row-actions-menu__item--danger:focus-visible {
+    background-color: #fef2f2;
+    color: #991b1b;
+}
+
+/* =========================================================
+FORMULARIOS AMPLIOS Y CAMPOS COMPARTIDOS
+========================================================= */
+
+/* El alto máximo y el scroll interno del cuerpo ya los resuelve de
+   forma genérica .maintenance-modal__dialog / .maintenance-modal__body
+   (ver arriba) — aquí solo se amplía el ancho. */
+.maintenance-modal__dialog--wide {
+    width: min(94vw, 900px);
+}
+
+.maintenance-form__checkbox {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+}
+
+.maintenance-form__checkbox input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    flex: 0 0 auto;
+    accent-color: #c90000;
+}
+
+.maintenance-form__checkbox label {
+    margin: 0;
+    cursor: pointer;
+}
+
+@media (max-width: 768px) {
+    .maintenance-form__grid {
+        grid-template-columns: 1fr;
+    }
+
+    .maintenance-form__group--full {
+        grid-column: auto;
+    }
+
+    .maintenance-modal__dialog--wide {
+        width: min(96vw, 900px);
+        max-height: calc(100vh - 24px);
+    }
+}
+
+/* =========================================================
+TABLA COMPACTA
+========================================================= */
+
+.maintenance-data-table .status-badge {
+    min-height: 28px;
+    padding: 4px 14px;
+    line-height: 1.1;
+}
+
+.maintenance-data-table .row-actions-button {
+    width: 32px;
+    height: 32px;
+}
+
+/* =========================================================
+ESPACIADO DEL CONTENIDO DE MANTENIMIENTOS
+========================================================= */
+
+/* =========================================================
+SEPARACIÓN ENTRE ENCABEZADO Y FILTROS
+========================================================= */
+
+.admin-page.page > .maintenance-header {
+    margin-bottom: 10px;
+}
+
+.admin-page.page > .maintenance-filter-bar {
+    margin-top: 0;
+    padding-top: 8px;
+
+    margin-bottom: 10px;
+}
+
+@media (max-width: 768px) {
+    .maintenance-list-controls {
+        width: 100%;
+        align-items: stretch;
+        justify-content: space-between;
+    }
+
+    .maintenance-list-card__footer {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .maintenance-list-card__footer .maintenance-pagination {
+        width: 100%;
+        margin-left: 0;
+        justify-content: flex-start;
+    }
+}
+
+/* =========================================================
+   CONTROLES Y PIE DEL LISTADO (paginación + resumen)
+   ========================================================= */
+
+.maintenance-list-controls {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 16px;
+    flex: 1;
+    flex-wrap: wrap;
+    width: auto;
+}
+
+.maintenance-list-controls .maintenance-page-size {
+    order: 1;
+}
+
+.maintenance-list-controls .maintenance-pagination {
+    order: 2;
+    justify-content: flex-end;
+}
+
+.maintenance-pagination__button--text {
+    width: auto;
+    padding: 0 12px;
+    gap: 7px;
+}
+
+.maintenance-list-card__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 12px 24px;
+    flex-wrap: wrap;
+}
+
+.maintenance-list-card__footer > .maintenance-list-summary {
+    flex: 1;
+    margin-right: auto;
+}
+
+@media (max-width: 900px) {
+    .maintenance-list-controls {
+        width: 100%;
+        justify-content: space-between;
+        flex-wrap: wrap;
+    }
+
+    .maintenance-list-card__footer {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .maintenance-list-card__footer .maintenance-pagination {
+        width: 100%;
+        margin-left: 0;
+        justify-content: flex-end;
+    }
+}
+
+@media (max-width: 576px) {
+    .maintenance-list-controls {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .maintenance-page-size {
+        flex-wrap: wrap;
+    }
+
+    .maintenance-list-controls .maintenance-pagination {
+        width: 100%;
+        justify-content: flex-start;
+    }
+}
+
+/* =========================================================
+   ACCIONES EN LÍNEA (sin menú desplegable)
+   ========================================================= */
+
+.row-actions--inline {
+    gap: 8px;
+}
+
+.row-actions--inline .row-actions-button {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1px solid #d6dae1;
+}
+
+.row-actions--inline .row-actions-button--danger {
+    border-color: red;
+    background-color: red;
+    color: #ffffff;
+}
+
+.row-actions--inline .row-actions-button--danger:hover {
+    border-color: red;
+    background-color: red;
+    color: #ffffff;
+}
+
+.row-actions--inline .row-actions-button--activate {
+    border-color: #d6dae1;
+    color: #15803d;
+}
+
+.row-actions--inline .row-actions-button--activate:hover {
+    border-color: #15803d;
+    background-color: #f0fdf4;
+    color: #15803d;
+}
+
+.row-actions--inline .row-actions-button--deactivate {
+    border-color: #d6dae1;
+}
+
+.row-actions--inline .row-actions-button--deactivate:hover {
+    border-color: #c2410c;
+    background-color: #fff7ed;
+    color: #c2410c;
+}
+
+/* =========================================================
+   USUARIOS.PHP -- ELEMENTOS PROPIOS
+   =========================================================
+   Usuarios.php conserva sus propias tarjetas resumen
+   (.usuarios-stats / .usuario-stat-*, en usuarios.css -- distingue
+   Suspendido de Inactivo, algo que las demás páginas no necesitan) y sus
+   widgets especializados (selector de roles con checkboxes, cascada de
+   ubigeo, mostrar/ocultar contraseña, calculadora de suspensión), que no
+   tienen un patrón equivalente en categorias.php. Lo de abajo es lo
+   necesario para que esos widgets encajen dentro de la arquitectura
+   maintenance-* (modal/formulario/tabla) del resto del panel. */
+
+.row-actions-menu__item--danger {
+    color: #b91c1c;
+}
+
+.row-actions-menu__item--danger:hover,
+.row-actions-menu__item--danger:focus-visible {
+    background-color: #fef2f2;
+    color: #b91c1c;
+}
+
+.row-actions-menu__separator {
+    margin: 4px 2px;
+    border-top: 1px solid #f1f5f9;
+}
+
+.maintenance-form-section {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+
+    padding-top: 4px;
+}
+
+.maintenance-form-section + .maintenance-form-section {
+    margin-top: 6px;
+    padding-top: 18px;
+    border-top: 1px solid #f1f5f9;
+}
+
+.maintenance-form-section__title {
+    margin: 0;
+
+    color: #9ca3af;
+
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.maintenance-form__radio-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+
+    height: 44px;
+}
+
+.maintenance-form__radio {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    color: #374151;
+    font-size: 13px;
+
+    cursor: pointer;
+}
+
+.maintenance-form__radio input {
+    accent-color: #c90000;
+}
+
+.maintenance-form__group--roles {
+    position: relative;
+}
+
+.maintenance-roles-select {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 100%;
+    height: 44px;
+    padding: 0 13px;
+
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    background-color: #ffffff;
+    color: #111827;
+
+    font: inherit;
+    font-size: 14px;
+    text-align: left;
+
+    cursor: pointer;
+}
+
+.maintenance-roles-select i {
+    color: #9ca3af;
+    font-size: 12px;
+}
+
+.maintenance-roles-dropdown {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 20;
+
+    max-height: 160px;
+    padding: 4px;
+    overflow-y: auto;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background-color: #ffffff;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
+}
+
+.maintenance-form__group--password {
+    position: relative;
+}
+
+.maintenance-password-toggle {
+    position: absolute;
+    right: 12px;
+    top: 34px;
+
+    border: 0;
+    background: transparent;
+    color: #9ca3af;
+
+    cursor: pointer;
+}
+
+.maintenance-password-toggle:hover {
+    color: #6b7280;
+}
+
+.maintenance-suspension-duration {
+    margin-bottom: 4px;
+}
+
+.maintenance-suspension-summary {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+
+    padding: 12px;
+
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    background-color: #fee2e2;
+}
+
+.maintenance-suspension-summary i {
+    margin-top: 2px;
+    color: #dc2626;
+    font-size: 20px;
+}
+
+.maintenance-suspension-summary p:first-child {
+    margin: 0 0 2px;
+    color: #991b1b;
+    font-size: 12.5px;
+    font-weight: 700;
+}
+
+.maintenance-suspension-summary p:last-child {
+    margin: 0;
+    color: #991b1b;
+    font-size: 12.5px;
+}
+
+.maintenance-user-summary {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+
+    padding: 16px;
+
+    border: 1px solid #f1f5f9;
+    border-radius: 14px;
+    background-color: #f9fafb;
+}
+
+.maintenance-user-summary__avatar {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+
+    width: 64px;
+    height: 64px;
+
+    border-radius: 50%;
+    background-color: #e0f2fe;
+    color: #0284c7;
+
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.maintenance-user-summary__info {
+    min-width: 0;
+}
+
+.maintenance-user-summary__info h3 {
+    margin: 0;
+    color: #111827;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.maintenance-user-summary__info p {
+    margin: 2px 0 0;
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.maintenance-user-summary__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    margin-top: 8px;
+}
+
+.maintenance-status-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+}
+
+.maintenance-status-stack__hint {
+    color: #6b7280;
+    font-size: 11px;
+}
+
+.maintenance-user-cell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.maintenance-user-cell__avatar {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+
+    width: 38px;
+    height: 38px;
+
+    border-radius: 50%;
+    background-color: #e0f2fe;
+    color: #0284c7;
+
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.maintenance-user-cell__info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.maintenance-user-cell__name {
+    color: #111827;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.maintenance-user-cell__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+
+    color: #6b7280;
+    font-size: 12.5px;
+}
+
+.maintenance-user-cell__sep {
+    color: #d1d5db;
+}
+
+/* Columnas de esta tabla: ver assets/css/administracion/sistema_seguridad/usuarios_tabla.css */
+
+/* =========================================================
+   INTERRUPTOR (aseguradora.php: "Estado activo" dentro del
+   modal de crear/editar -- categorias.php no lo necesita porque
+   una categoría nueva siempre nace activa, pero aquí el docente
+   sí pidió elegir el estado desde el mismo formulario).
+   ========================================================= */
+
+.maintenance-form__group--switch {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    padding: 10px 14px;
+
+    border: 1px solid #f1f5f9;
+    border-radius: 10px;
+}
+
+.maintenance-form__group--switch label:first-child {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.maintenance-form__group--switch .maintenance-form__help {
+    margin: 0;
+}
+
+.maintenance-switch {
+    position: relative;
+
+    display: inline-flex;
+    flex-shrink: 0;
+}
+
+.maintenance-switch input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.maintenance-switch__track {
+    display: block;
+
+    width: 40px;
+    height: 22px;
+    padding: 2px;
+
+    border-radius: 999px;
+    background-color: #d1d5db;
+
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.maintenance-switch__thumb {
+    display: block;
+
+    width: 18px;
+    height: 18px;
+
+    border-radius: 50%;
+    background-color: #ffffff;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.24);
+
+    transition: transform 0.2s ease;
+}
+
+.maintenance-switch input:checked + .maintenance-switch__track {
+    background-color: #c90000;
+}
+
+.maintenance-switch input:checked + .maintenance-switch__track .maintenance-switch__thumb {
+    transform: translateX(18px);
+}
+
+.maintenance-switch input:focus-visible + .maintenance-switch__track {
+    outline: 3px solid rgba(201, 0, 0, 0.2);
+    outline-offset: 2px;
+}
+
+/* Columnas de esta tabla: ver assets/css/colegiatura/ubigeo.css */

@@ -11,7 +11,7 @@ declare(strict_types=1);
 | Validator y DTO aparte), mismo patrón que api/gestion_colegiado/
 | categorias.php. Este archivo solo hace 3 cosas: sesión, leer el
 | request, y traducir lo que devuelve RequisitoService a JSON. Ver
-| app/Colegiado/Services/RequisitoService.php.
+| app/colegiado/Services/RequisitoService.php.
 |
 | El contrato JSON (campos, mensajes, y qué acciones sí/no devuelven
 | "data") se conservó igual al de la versión anterior para no afectar a
@@ -30,11 +30,7 @@ use App\Shared\ValidationException;
 
 header('Content-Type: application/json; charset=utf-8');
 
-if (!isLoggedIn()) {
-    http_response_code(401);
-    echo json_encode(['ok' => false, 'msg' => 'La sesión ha finalizado.', 'data' => []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-    exit;
-}
+requireApiColegiatura('requisitos');
 
 $action = trim((string) ($_REQUEST['action'] ?? ''));
 

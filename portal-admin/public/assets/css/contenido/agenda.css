@@ -1,0 +1,3568 @@
+/* =========================================================
+   AGENDA.CSS - ESTÁNDAR ICS
+   Clean Code / Sin tocar sidebar
+   ========================================================= */
+
+:root {
+    --agenda-primary: #c90000;
+    --agenda-primary-hover: #c90000;
+    --agenda-secondary: #8E8E93;
+    --agenda-secondary-hover: #565659;
+    --agenda-danger: #b91c1c;
+    --agenda-danger-hover: #B92A2D;
+    --agenda-success: #34C759;
+    --agenda-warning: #FF9500;
+
+    --agenda-text: #000000;
+    --agenda-text-soft: #334155;
+    --agenda-muted: #64748B;
+    --agenda-white: #FFFFFF;
+    --agenda-soft: #F8FAFC;
+
+    --agenda-border: #E5E7EB;
+    --agenda-border-soft: #78787833;
+    --agenda-border-strong: #D1D5DB;
+
+    --agenda-info-bg: #D9EEFF;
+    --agenda-success-bg: #DFF7E7;
+    --agenda-warning-bg: #FFF0D6;
+    --agenda-danger-bg: #FFE1E2;
+    --agenda-neutral-bg: #E5E5EA;
+
+    --agenda-radius-sm: 10px;
+    --agenda-radius-md: 12px;
+    --agenda-radius-lg: 20px;
+    --agenda-radius-pill: 1000px;
+
+    --agenda-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+}
+
+/* =========================================================
+   BASE
+   ========================================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+.admin-page.page {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    /* Sin padding ni background propios: .admin-page (admin.css) ya
+       define padding:12px 16px, y .admin-content ya pinta var(--admin-bg)
+       detrás de toda página del panel. Agenda tenía padding:16px (los
+       4px de arriba de más eran justo lo que hacía que el breadcrumb
+       apareciera más abajo que en Categorías/Bolsa laboral) y un
+       background casi idéntico (#F5F6FA vs #f4f4f6) -- ambos se
+       desviaban del resto del sistema sin necesidad. */
+}
+
+/* .admin-breadcrumb y .maintenance-header (admin.css / mantenimientos.css)
+   ya traen su propio margin-bottom; dentro de este contenedor flex con
+   gap:16px eso se sumaba al gap y dejaba el doble de espacio -- el salto
+   de altura notorio al entrar a Agenda comparado con Categorías/
+   Comisiones/Documentos/Multimedia (que no usan flex+gap aquí). */
+.admin-page.page>.admin-breadcrumb,
+.admin-page.page>.maintenance-header {
+    margin-bottom: 0;
+}
+
+.panel,
+.agenda-toolbar,
+.calendar-panel {
+    background: var(--agenda-white);
+    border: 1px solid var(--agenda-border-soft);
+    border-radius: var(--agenda-radius-lg);
+    box-shadow: none;
+}
+
+/* =========================================================
+   TIPOGRAFÍA
+   ========================================================= */
+
+/* El título y el párrafo del encabezado (antes .page__header h1/p) ya
+   no se definen aquí: agenda.php usa .maintenance-header__content
+   (mantenimientos.css), igual que Categorías y el resto del panel, para
+   que la tipografía sea idéntica en todo el sistema. */
+
+.calendar-panel__header h2,
+.panel__header h2,
+.modal__header h2 {
+    margin: 0;
+    color: var(--agenda-text);
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.modal-section__title h3,
+.empty-state h3,
+.list-card h3,
+.detail-card h3 {
+    margin: 0;
+    color: var(--agenda-text);
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.15;
+}
+
+.panel__header p,
+.modal__header p,
+.modal-section__title p,
+.list-card p,
+.detail-card__description,
+.empty-state p {
+    margin: 0;
+    color: var(--agenda-muted);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.4;
+}
+
+/* El breadcrumb (.admin-breadcrumb) ya se estiliza de forma centralizada
+   en assets/css/admin.css — no redefinir aquí para evitar que se
+   desincronice de los colores institucionales usados en el resto del panel. */
+
+/* =========================================================
+   HEADER
+   ========================================================= */
+
+/* El layout flex del encabezado (antes .page__header/.page__header>div)
+   ya no se define aquí: .maintenance-header (mantenimientos.css) trae el
+   mismo display:flex + justify-content:space-between + el espaciado
+   entre título y párrafo. */
+
+.is-hidden {
+    display: none !important;
+}
+
+/* =========================================================
+   BOTONES ICS
+   IMPORTANTE:
+   No se usan IDs como #applyFiltersBtn, #clearSelectedDate
+   ni #openNuevoModal para no pisar componentes globales.
+   ========================================================= */
+
+.calendar-nav-btn,
+.calendar-today-btn,
+.table-action,
+.icon-btn,
+.view-switch__item,
+.modal__close,
+.agenda-clear-btn {
+    min-height: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 7px 14px;
+    border: 1px solid transparent;
+    border-radius: var(--agenda-radius-pill);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, opacity 0.18s ease, transform 0.18s ease;
+}
+
+.btn i,
+.view-switch__item i {
+    font-size: 13px;
+    line-height: 1;
+}
+
+.btn:disabled,
+.calendar-nav-btn:disabled,
+.calendar-today-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.calendar-nav-btn,
+.calendar-today-btn,
+.modal__close,
+.table-action,
+.icon-btn,
+.view-switch__item,
+.agenda-clear-btn {
+    background: var(--agenda-white);
+    border-color: var(--agenda-border-strong);
+    color: var(--agenda-text-soft);
+    box-shadow: none;
+}
+
+.calendar-nav-btn:hover,
+.calendar-today-btn:hover,
+.modal__close:hover,
+.table-action:hover,
+.icon-btn:hover,
+.view-switch__item:hover {
+    background: var(--agenda-secondary);
+    border-color: var(--agenda-secondary);
+    color: var(--agenda-white);
+}
+
+/* El botón "Limpiar" lleva el rojo institucional en vez del gris que
+   comparten los demás botones utilitarios de arriba, uniforme con
+   mantenimientos.css y bolsa_laboral.css (ver --btn-limpiar-hover en
+   admin.css). */
+.agenda-clear-btn:hover {
+    background: var(--agenda-white);
+    border-color: var(--btn-limpiar-hover, #C90000);
+    color: var(--btn-limpiar-hover, #C90000);
+}
+
+.btn-danger,
+.modal__footer .btn-danger,
+.table-action--danger,
+.icon-btn--danger {
+    background: var(--agenda-danger);
+    border-color: var(--agenda-danger);
+    color: var(--agenda-white);
+}
+
+.btn-danger:hover,
+.modal__footer .btn-danger:hover,
+.table-action--danger:hover,
+.icon-btn--danger:hover {
+    background: var(--agenda-danger-hover);
+    border-color: var(--agenda-danger-hover);
+    color: var(--agenda-white);
+}
+
+.btn-sm {
+    height: 30px;
+    min-height: 30px;
+    padding: 6px 12px;
+    font-size: 12px;
+}
+
+.table-action,
+.icon-btn,
+.modal__close,
+.calendar-nav-btn {
+    width: 34px;
+    min-width: 34px;
+    padding: 0;
+}
+
+/* =========================================================
+   CARDS NUMÉRICAS
+   ========================================================= */
+
+/* El estilo visual de las tarjetas de resumen (grid, colores, hover,
+   estado activo al filtrar) se movió al componente compartido
+   .admin-metrics/.metric-card de admin.css. agenda-stat-card* sigue en
+   el HTML solo porque assets/js/agenda.js lo usa para detectar en qué
+   tarjeta se hizo clic. */
+
+/* =========================================================
+   FILTROS - DISTRIBUCIÓN CORRECTA
+   ========================================================= */
+
+.agenda-toolbar {
+    width: 100%;
+    padding: 14px 16px;
+}
+
+.agenda-toolbar__main {
+    width: 100%;
+}
+
+.filters--agenda {
+    width: 100%;
+    display: grid;
+    grid-template-columns: max-content minmax(360px, 1fr) 220px max-content;
+    align-items: center;
+    gap: 16px;
+}
+
+/* Switch Calendario / Lista */
+.agenda-toolbar__secondary {
+    width: max-content;
+    min-width: max-content;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding-top: 0;
+    margin: 0;
+}
+
+/* Campos */
+.filter-field {
+    min-width: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 0;
+}
+
+/* Buscador
+#filter-field-search,
+.filter-field--search {
+    width: 100%;
+    min-width: 0;
+}
+
+.searchbar {
+    width: 100%;
+}
+
+.searchbar input {
+    width: 100%;
+} */
+
+/* Select 
+.filters--agenda .filter-field select,
+.filters--agenda .custom-select,
+.filters--agenda .custom-select__trigger {
+    width: 100%;
+}*/
+
+/* Botón nuevo */
+#openNuevoModal {
+    white-space: nowrap;
+    justify-self: start;
+}
+
+.form-field label {
+    color: var(--agenda-text);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.field-required {
+    color: var(--agenda-danger);
+}
+
+/* =========================================================
+   BUSCADOR ICS
+   ========================================================= 
+
+.searchbar {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    height: 34px;
+    display: flex;
+    align-items: center;
+}
+
+.searchbar input {
+    width: 100%;
+    height: 34px;
+    min-height: 34px;
+    padding: 0 70px 0 16px;
+    border: 1px solid var(--agenda-border-strong);
+    border-radius: var(--agenda-radius-sm);
+    background: var(--agenda-white);
+    color: var(--agenda-text);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 34px;
+    outline: none;
+    box-shadow: none;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}*/
+
+.searchbar input::placeholder {
+    color: var(--agenda-secondary);
+}
+
+.searchbar input:focus {
+    border-color: #C90000;
+    box-shadow: 0 0 0 3px rgba(201, 0, 0, 0.12);
+}
+
+.searchbar>i,
+.searchbar>.fa-magnifying-glass {
+    position: absolute;
+    top: 50%;
+    right: 16px;
+    left: auto;
+    transform: translateY(-50%);
+    color: var(--agenda-secondary);
+    font-size: 14px;
+    pointer-events: none;
+}
+
+.searchbar .clear-btn {
+    position: absolute;
+    top: 50%;
+    right: 40px;
+    width: 18px;
+    height: 18px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--agenda-secondary);
+    color: var(--agenda-white);
+    font-size: 10px;
+    line-height: 1;
+    cursor: pointer;
+    transform: translateY(-50%);
+}
+
+.searchbar .clear-btn i {
+    position: static;
+    transform: none;
+    color: var(--agenda-white);
+    font-size: 10px;
+    pointer-events: none;
+}
+
+.searchbar.has-value .clear-btn {
+    display: inline-flex;
+}
+
+/* =========================================================
+   INPUTS / SELECTS / TEXTAREA
+   ========================================================= */
+
+.form-field input,
+.form-field select,
+.filter-field input,
+.filter-field select {
+    width: 100%;
+    height: 44px;
+    min-height: 34px;
+    padding: 6px 12px;
+    border: 1px solid var(--agenda-border-strong);
+    border-radius: var(--agenda-radius-sm);
+    background: var(--agenda-white);
+    color: var(--agenda-text);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.form-field textarea {
+    width: 100%;
+    min-height: 96px;
+    padding: 12px;
+    border: 1px solid var(--agenda-border-strong);
+    border-radius: 12px;
+    background: var(--agenda-white);
+    color: var(--agenda-text);
+    font-size: 14px;
+    line-height: 1.35;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus,
+.filter-field input:focus,
+.filter-field select:focus {
+    border-color: #C90000;
+    box-shadow: 0 0 0 3px rgba(201, 0, 0, 0.12);
+
+}
+
+/* El estado .is-invalid de input/select/textarea se define una sola vez,
+   más abajo (junto al color de fondo #FFF7F7); esta era una redefinición
+   duplicada con un rojo ligeramente distinto que, por venir antes,
+   nunca llegaba a pintarse. */
+
+.field-error {
+    min-height: 14px;
+    color: var(--agenda-danger);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.2;
+}
+
+/* =========================================================
+   CUSTOM SELECT
+   ========================================================= */
+
+.custom-select {
+    position: relative;
+    width: 100%;
+}
+
+.custom-select__trigger {
+    width: 100%;
+    height: 34px;
+    min-height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 14px;
+    border: 1px solid var(--agenda-border-strong);
+    border-radius: var(--agenda-radius-sm);
+    background: var(--agenda-white);
+    color: var(--agenda-text);
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.custom-select__trigger span {
+    flex: 1;
+    text-align: left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.custom-select__trigger i {
+    flex-shrink: 0;
+    color: #C90000;
+    font-size: 12px;
+    transition: transform 0.18s ease;
+}
+
+.custom-select__trigger:focus,
+.custom-select.is-open .custom-select__trigger {
+    border-color: #C90000;
+    box-shadow: 0 0 0 3px rgba(201, 0, 0, 0.12);
+
+}
+
+.custom-select.is-open .custom-select__trigger i {
+    transform: rotate(180deg);
+}
+
+.custom-select__menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 40;
+    display: none;
+    padding: 0;
+    /* Mismo look que el combo box de las demás páginas (custom-select.css):
+       borde gris claro y esquinas redondeadas, no el gris casi negro de
+       --agenda-secondary-hover. max-height + overflow-y da el scroll que
+       antes faltaba — con muchos tipos de evento la lista se salía de la
+       pantalla sin forma de verla completa. */
+    max-height: 260px;
+    overflow-y: auto;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background: var(--agenda-white);
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
+}
+
+.custom-select.is-open .custom-select__menu {
+    display: block;
+}
+
+.custom-select__option {
+    width: 100%;
+    min-height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 5px 20px;
+    border: 0;
+    border-radius: 0;
+    background: var(--agenda-white);
+    color: var(--agenda-text);
+    font-size: 15px;
+    text-align: left;
+    cursor: pointer;
+}
+
+/* Antes era azul (#1F6ED4), sin relación con los colores del logo.
+   Se deja en rojo institucional (mismo token que "Limpiar" en
+   admin.css) para que combine con el resto del panel. */
+.custom-select__option:hover,
+.custom-select__option.is-active {
+    background: var(--color-institucional, #C90000);
+    color: var(--agenda-white);
+}
+
+/* =========================================================
+   ALERTAS
+   ========================================================= */
+
+.agenda-alert {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: var(--agenda-radius-md);
+    font-size: 14px;
+    line-height: 1.3;
+}
+
+.agenda-alert--error {
+    background: var(--agenda-danger-bg);
+    color: var(--agenda-danger);
+    border: 1px solid var(--agenda-danger);
+}
+
+/* =========================================================
+   CALENDARIO
+   ========================================================= */
+
+.agenda-panel,
+.calendar-panel,
+.agenda-calendar-card {
+    margin: 0;
+}
+
+.calendar-panel {
+    padding: 16px;
+    border-radius: var(--agenda-radius-lg);
+}
+
+.calendar-panel__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+}
+
+.calendar-panel__title-block {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.calendar-panel__actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.calendar-today-btn {
+    width: auto;
+    padding: 7px 14px;
+}
+
+.agenda-calendar-card {
+    overflow: hidden;
+    border: 1px solid var(--agenda-border);
+    border-radius: var(--agenda-radius-lg);
+    background: var(--agenda-white);
+}
+
+.calendar__weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    background: var(--agenda-soft);
+    border-bottom: 1px solid var(--agenda-border);
+}
+
+.calendar__weekdays span,
+.calendar__weekdays div {
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 6px;
+    border-right: 1px solid var(--agenda-border);
+    color: var(--agenda-text);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    text-align: center;
+}
+
+.calendar__weekdays span:last-child,
+.calendar__weekdays div:last-child {
+    border-right: 0;
+}
+
+.calendar__grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+}
+
+.calendar__day {
+    min-height: 92px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px;
+    border: 0;
+    border-right: 1px solid var(--agenda-border);
+    border-bottom: 1px solid var(--agenda-border);
+    background: var(--agenda-white);
+    color: var(--agenda-text);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.calendar__day:nth-child(7n) {
+    border-right: 0;
+}
+
+.calendar__day:hover {
+    background: #F2F8FF;
+}
+
+.calendar__day.is-empty {
+    background: #F9FAFB;
+    cursor: default;
+}
+
+.calendar__day.is-past {
+    background: #F9FAFB;
+    color: var(--agenda-secondary);
+    cursor: pointer;
+}
+
+.calendar__day.is-selected {
+    box-shadow: inset 0 0 0 2px var(--agenda-primary);
+}
+
+.calendar__day-number {
+    width: 26px;
+    height: 26px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--agenda-radius-pill);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.calendar__day.is-today .calendar__day-number {
+    background: var(--agenda-primary);
+    color: var(--agenda-white);
+}
+
+.calendar__events {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+}
+
+/* =========================================================
+   LEYENDA
+   ========================================================= */
+
+.agenda-legend,
+.calendar-panel__legend-inline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    color: var(--agenda-muted);
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1;
+}
+
+.agenda-legend__item,
+.calendar-panel__legend-inline span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.agenda-legend__dot {
+    width: 10px;
+    height: 10px;
+    display: inline-flex;
+    border-radius: var(--agenda-radius-pill);
+}
+
+.agenda-legend__dot--curso {
+    background: var(--agenda-success);
+}
+
+.agenda-legend__dot--evento {
+    background: var(--agenda-warning);
+}
+
+/* =========================================================
+   CHIPS
+   ========================================================= */
+
+.status-chip {
+    height: 30px;
+    min-height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 7px 14px;
+    border-radius: var(--agenda-radius-pill);
+    border: 1px solid transparent;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.status-chip--activo {
+    background: var(--agenda-success-bg);
+    color: #15803D;
+}
+
+.status-chip--inactivo {
+    background: var(--agenda-neutral-bg);
+    color: #565659;
+}
+
+.event-chip {
+    min-height: 22px;
+    max-width: 100%;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    border-radius: var(--agenda-radius-pill);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.event-chip--curso {
+    background: var(--agenda-success-bg);
+    color: #15803D;
+}
+
+.event-chip--evento {
+    background: var(--agenda-warning-bg);
+    color: #A16207;
+}
+
+.event-chip--more {
+    background: var(--agenda-neutral-bg);
+    color: var(--agenda-text-soft);
+}
+
+/* =========================================================
+   LISTADO
+   ========================================================= */
+
+.panel {
+    padding: 16px;
+}
+
+.panel__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+.list-table {
+    display: grid;
+    gap: 10px;
+}
+
+.list-card,
+.detail-card {
+    display: flex;
+    gap: 12px;
+    background: var(--agenda-white);
+    border: 1px solid var(--agenda-border);
+    border-radius: var(--agenda-radius-lg);
+}
+
+.list-card {
+    min-height: 56px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+}
+
+.list-card__left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.list-card__icon {
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: var(--agenda-radius-pill);
+    background: var(--agenda-info-bg);
+    color: var(--agenda-primary);
+}
+
+.list-card__content {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.list-card__top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.list-card__top h3 {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.list-card__content p {
+    font-size: 13px;
+}
+
+.list-card__meta,
+.detail-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    color: var(--agenda-muted);
+    font-size: 12px;
+    line-height: 1.2;
+}
+
+.list-card__meta span,
+.detail-card__meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.list-card__actions,
+.detail-card__actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+/* =========================================================
+   MODALES
+   ========================================================= */
+
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.42);
+}
+
+.modal-backdrop.is-open {
+    display: flex;
+}
+
+.modal {
+    width: min(389px, 100%);
+    max-height: calc(100vh - 40px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 10px;
+    background: var(--agenda-white);
+    border: 1px solid var(--agenda-border-soft);
+    border-radius: var(--agenda-radius-lg);
+    box-shadow: 0 28px 70px rgba(15, 23, 42, 0.25);
+}
+
+.modal--sm {
+    width: min(389px, 100%);
+}
+
+.modal--lg {
+    width: min(860px, 100%);
+}
+
+.modal__header,
+.modal__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px;
+}
+
+.modal__header-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.modal__body {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 10px;
+    overflow-y: auto;
+}
+
+.modal__footer {
+    justify-content: flex-end;
+    padding-top: 20px;
+}
+
+.modal-section {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 14px;
+    border: 1px solid var(--agenda-border);
+    border-radius: var(--agenda-radius-lg);
+    background: var(--agenda-white);
+}
+
+.modal-section__title {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+/* =========================================================
+   DETALLE DEL DÍA
+   ========================================================= */
+
+.detail-list {
+    display: grid;
+    gap: 12px;
+}
+
+.detail-card {
+    position: relative;
+    overflow: hidden;
+    padding: 12px;
+}
+
+.detail-card__left-bar {
+    width: 4px;
+    flex-shrink: 0;
+    border-radius: var(--agenda-radius-pill);
+    background: var(--agenda-success);
+}
+
+.detail-card__left-bar--evento {
+    background: var(--agenda-warning);
+}
+
+.detail-card__content {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    width: 100%;
+}
+
+.detail-card__top,
+.detail-card__title-wrap,
+.detail-card__title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.detail-card__top {
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+
+.detail-card__title-wrap {
+    flex-wrap: wrap;
+}
+
+.detail-card__title h3 {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.detail-card__footer {
+    color: var(--agenda-muted);
+    font-size: 12px;
+}
+
+/* =========================================================
+   EMPTY / DELETE / TOAST
+   ========================================================= */
+
+.delete-box,
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 24px;
+    text-align: center;
+    border-radius: var(--agenda-radius-lg);
+    background: var(--agenda-soft);
+}
+
+.delete-box i,
+.empty-state i {
+    color: var(--agenda-secondary);
+    font-size: 28px;
+}
+
+.delete-box i {
+    color: var(--agenda-danger);
+}
+
+/* =========================================================
+   TOAST ICS - AGENDA
+   ========================================================= */
+
+.agenda-toast {
+    position: fixed;
+    right: 28px;
+    bottom: 28px;
+    z-index: 99999;
+    width: 389px;
+    min-height: 100px;
+    display: none;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 18px;
+    border-radius: 20px;
+    border: 1.5px solid transparent;
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.agenda-toast.is-visible {
+    display: flex;
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.agenda-toast__icon {
+    width: 64px;
+    min-width: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 58px;
+    line-height: 1;
+}
+
+.agenda-toast__content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+}
+
+.agenda-toast__title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.agenda-toast__message {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.35;
+}
+
+.agenda-toast__button {
+    height: 28px;
+    min-height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Éxito */
+.agenda-toast--success {
+    background: #E9FBEF;
+    border-color: #22C55E;
+    color: #22C55E;
+}
+
+.agenda-toast--success .agenda-toast__icon,
+.agenda-toast--success .agenda-toast__title,
+.agenda-toast--success .agenda-toast__message {
+    color: #22C55E;
+}
+
+.agenda-toast--success .agenda-toast__button {
+    background: #22C55E;
+}
+
+/* Error / Cuidado */
+.agenda-toast--error {
+    background: #FEEAEA;
+    border-color: #FF383C;
+    color: #FF1F2D;
+}
+
+.agenda-toast--error .agenda-toast__icon,
+.agenda-toast--error .agenda-toast__title,
+.agenda-toast--error .agenda-toast__message {
+    color: #FF1F2D;
+}
+
+.agenda-toast--error .agenda-toast__button {
+    background: #FF383C;
+}
+
+/* Advertencia */
+.agenda-toast--warning {
+    background: #FFF4E5;
+    border-color: #FF9500;
+    color: #D97706;
+}
+
+.agenda-toast--warning .agenda-toast__icon,
+.agenda-toast--warning .agenda-toast__title,
+.agenda-toast--warning .agenda-toast__message {
+    color: #D97706;
+}
+
+.agenda-toast--warning .agenda-toast__button {
+    background: #FF9500;
+}
+
+@media (max-width: 640px) {
+    .agenda-toast {
+        left: 16px;
+        right: 16px;
+        bottom: 18px;
+        width: auto;
+ }
+}
+
+/* =========================================================
+   MODAL COMPACTO
+   ========================================================= */
+
+.modal--compact {
+    width: min(820px, 100%);
+    padding: 8px;
+}
+
+.modal--compact .modal__header {
+    padding: 10px 12px 6px;
+}
+
+.modal--compact .modal__header-copy {
+    gap: 4px;
+}
+
+.modal--compact .modal__header h2 {
+    font-size: 28px;
+    line-height: 1;
+}
+
+.modal--compact .modal__header p {
+    font-size: 14px;
+    line-height: 1.2;
+}
+
+.modal--compact .modal__body {
+    gap: 10px;
+    padding: 8px 12px;
+}
+
+.modal--compact .modal-section {
+    gap: 12px;
+    padding: 14px 16px;
+}
+
+.modal--compact .modal-section__title {
+    gap: 4px;
+}
+
+.modal--compact .modal-section__title h3 {
+    font-size: 24px;
+    line-height: 1;
+}
+
+.modal--compact .modal-section__title p {
+    font-size: 14px;
+    line-height: 1.2;
+}
+
+.modal--compact .form-field {
+    gap: 6px;
+}
+
+.modal--compact .form-field label {
+    font-size: 14px;
+    line-height: 1;
+}
+
+.modal--compact .form-field input,
+.modal--compact .form-field select {
+    height: 40px;
+    min-height: 40px;
+    padding: 6px 12px;
+}
+
+.modal--compact .form-field textarea {
+    min-height: 76px;
+    padding: 10px 12px;
+    line-height: 1.25;
+}
+
+.modal--compact .field-error {
+    min-height: 8px;
+    line-height: 1;
+}
+
+.modal--compact .modal__footer {
+    padding: 8px 12px 10px;
+}
+
+.form-field input[type="file"] {
+    width: 100%;
+    min-height: 38px;
+    padding: 7px 10px;
+    border: 1px solid #dbe2ea;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #334155;
+    font-size: 12px;
+    line-height: 1;
+}
+
+.form-field input[type="file"]::file-selector-button {
+    height: 24px;
+    margin-right: 8px;
+    padding: 0 10px;
+    border: none;
+    border-radius: 7px;
+    background: #eef6ff;
+    color: #0088ff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.form-field input[type="file"]::file-selector-button:hover {
+    background: #dceeff;
+    color: #0067c2;
+}
+
+/* =========================================================
+   MODAL DETALLE FECHA
+   ========================================================= */
+
+#modalFecha .modal {
+    max-width: 920px;
+    border-radius: 20px;
+    padding: 10px;
+    background: #ffffff;
+    max-height: calc(100vh - 48px);
+    overflow: hidden;
+}
+
+#modalFecha .modal__header {
+    padding: 18px 18px 12px;
+}
+
+#modalFecha .modal__header h2 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: #000000;
+}
+
+#modalFecha .modal__header p {
+    margin: 6px 0 0;
+    font-size: 14px;
+    font-weight: 400;
+    color: #64748b;
+}
+
+/* =========================================================
+   SCROLL MODAL DETALLE DE FECHA
+   ========================================================= */
+
+#modalFecha .modal {
+    max-height: calc(100vh - 48px);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+#modalFecha .modal__header {
+    flex-shrink: 0;
+}
+
+#modalFecha .modal__body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    max-height: calc(100vh - 190px);
+    padding-right: 16px;
+}
+
+#modalFecha .modal__footer {
+    flex-shrink: 0;
+}
+
+/* Scroll visual */
+#modalFecha .modal__body::-webkit-scrollbar {
+    width: 8px;
+}
+
+#modalFecha .modal__body::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+#modalFecha .modal__body::-webkit-scrollbar-thumb {
+    background: #8E8E93;
+    border-radius: 999px;
+}
+
+#modalFecha .detail-card {
+    position: relative;
+    display: flex;
+    gap: 14px;
+    padding: 16px;
+    border: 1px solid #78787833;
+    border-radius: 20px;
+    background: #ffffff;
+}
+
+#modalFecha .detail-card__left-bar {
+    width: 5px;
+    min-width: 5px;
+    border-radius: 999px;
+    background: #34c759;
+}
+
+#modalFecha .detail-card__left-bar--evento {
+    background: #ff9f0a;
+}
+
+#modalFecha .detail-card__content {
+    width: 100%;
+    min-width: 0;
+}
+
+#modalFecha .detail-card__top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 12px;
+}
+
+#modalFecha .detail-card__title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+#modalFecha .detail-card__title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+#modalFecha .detail-card__title i {
+    font-size: 18px;
+    color: #000000;
+}
+
+#modalFecha .detail-card__title h3 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: #000000;
+}
+
+#modalFecha .status-chip {
+    height: 30px;
+    min-width: 120px;
+    justify-content: center;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1;
+}
+
+#modalFecha .status-chip--activo {
+    background: #d8f5e2;
+    color: #168a43;
+}
+
+#modalFecha .status-chip--inactivo {
+    background: #e5e7eb;
+    color: #565659;
+}
+
+#modalFecha .detail-card__description {
+    margin: 0 0 12px;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.45;
+    color: #64748b;
+}
+
+#modalFecha .detail-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+#modalFecha .detail-card__meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 30px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: #f5f6fa;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1;
+}
+
+#modalFecha .detail-card__meta i {
+    font-size: 14px;
+    color: #64748b;
+}
+
+#modalFecha .detail-card__resources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 4px 0 12px;
+}
+
+#modalFecha .detail-card__resources a {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 30px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: #0088ff33;
+    color: #0088FF;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1;
+    text-decoration: none;
+}
+
+#modalFecha .detail-card__resources a:hover {
+    background: #0088FF;
+    color: #ffffff;
+}
+
+#modalFecha .detail-card__resources a i {
+    font-size: 15px;
+}
+
+#modalFecha .detail-card__footer {
+    display: inline-flex;
+    align-items: center;
+    min-height: 30px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: #0088ff1f;
+    color: #081355;
+    font-size: 13px;
+    font-weight: 400;
+}
+
+#modalFecha .detail-card__actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#modalFecha .detail-card__actions .btn-secondary {
+    height: 34px;
+    min-height: 34px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: #8e8e93;
+    border-color: #8e8e93;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 400;
+    gap: 4px;
+}
+
+#modalFecha .detail-card__actions .btn-secondary:hover {
+    background: #565659;
+    border-color: #565659;
+}
+
+#modalFecha .detail-card__actions .icon-btn--danger {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+    padding: 0;
+    border-radius: 999px;
+    background: #ff383c;
+    border-color: #ff383c;
+    color: #ffffff;
+}
+
+#modalFecha .detail-card__actions .icon-btn--danger:hover {
+    background: #b92a2d;
+    border-color: #b92a2d;
+}
+
+#modalFecha .modal__footer .btn-secondary {
+    height: 34px;
+    min-height: 34px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: #8e8e93;
+    border-color: #8e8e93;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 400;
+}
+
+#modalFecha .modal__footer .btn-secondary:hover {
+    background: #565659;
+    border-color: #565659;
+}
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (max-width: 1280px) {
+    .filters--agenda {
+        grid-template-columns: minmax(280px, 1fr) minmax(220px, 280px) auto auto auto;
+ }
+}
+
+@media (max-width: 1180px) {
+    .filters--agenda {
+        grid-template-columns: 1fr 1fr auto auto;
+ }
+}
+
+@media (max-width: 980px) {
+    .filters--agenda {
+        grid-template-columns: 1fr 1fr;
+ }
+
+    .agenda-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+ }
+}
+
+@media (max-width: 900px) {
+    /* Sin padding propio aquí tampoco: .admin-page (admin.css) no varía
+       su padding por breakpoint, así que Agenda no debería hacerlo. */
+
+    .calendar-panel__header {
+        align-items: flex-start;
+        flex-direction: column;
+ }
+
+    .calendar-panel__actions {
+        width: 100%;
+        justify-content: flex-start;
+ }
+
+    .calendar__weekdays span,
+    .calendar__weekdays div {
+        padding: 8px 4px;
+        font-size: 12px;
+ }
+
+    .calendar__day {
+        min-height: 78px;
+        padding: 6px;
+ }
+
+    .event-chip {
+        padding: 4px 6px;
+        font-size: 10px;
+ }
+
+    .list-card {
+        align-items: flex-start;
+        flex-direction: column;
+ }
+
+    .list-card__actions {
+        width: 100%;
+        justify-content: flex-end;
+ }
+
+    .modal--lg {
+        width: min(720px, 100%);
+ }
+}
+
+@media (max-width: 720px) {
+    #modalFecha .modal__header h2 {
+        font-size: 24px;
+ }
+
+    #modalFecha .detail-card__top {
+        grid-template-columns: 1fr;
+ }
+
+    #modalFecha .detail-card__actions {
+        justify-content: flex-end;
+ }
+
+    #modalFecha .status-chip {
+        min-width: auto;
+ }
+}
+
+@media (max-width: 640px) {
+    .admin-page.page {
+        gap: 12px;
+        /* Sin padding propio: mismo criterio que el breakpoint de 900px
+           -- .admin-page (admin.css) mantiene su padding fijo. */
+ }
+
+    .agenda-stats {
+        grid-template-columns: 1fr;
+ }
+
+    .agenda-toolbar {
+        padding: 10px;
+ }
+
+    .filters--agenda {
+        grid-template-columns: 1fr;
+ }
+
+    .view-switch {
+        width: 100%;
+ }
+
+    .view-switch__item {
+        flex: 1;
+ }
+
+    .calendar-panel {
+        padding: 10px;
+ }
+
+    .calendar__weekdays {
+        display: none;
+ }
+
+    .calendar__grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        padding: 8px;
+ }
+
+    .calendar__day {
+        min-height: auto;
+        border: 1px solid var(--agenda-border);
+        border-radius: 14px;
+ }
+
+    .calendar__day.is-empty {
+        display: none;
+ }
+
+    .modal-backdrop {
+        align-items: flex-end;
+        padding: 10px;
+ }
+
+    .modal {
+        width: 100%;
+        max-height: calc(100vh - 20px);
+ }
+
+    .modal__header,
+    .modal__footer {
+        padding: 8px;
+ }
+
+    .modal__footer {
+        flex-direction: column-reverse;
+ }
+
+    .modal__footer .btn {
+        width: 100%;
+ }
+
+    .toast {
+        left: 14px;
+        right: 14px;
+        bottom: 14px;
+ }
+}
+
+/* =========================================================
+   AGENDA - FILTROS MISMO TAMAÑO
+   Igualar altura con botón Nuevo Curso / Evento
+   ========================================================= */
+
+/* La definición de .filters--agenda (grid, ancho, gap) ya está más
+   arriba -- esta era una redefinición idéntica (solo cambiaba
+   minmax(320px,1fr) a minmax(360px,1fr), ya incorporado allá) que,
+   por venir después en el archivo, pisaba silenciosamente los @media
+   de este mismo selector definidos arriba -- de ahí el !important que
+   tenía el breakpoint de 768px más abajo. */
+
+.filters--agenda>* {
+    align-self: center;
+}
+
+.filter-field {
+    min-width: 0;
+}
+
+/* Contenedor Calendario / Lista */
+.agenda-toolbar__secondary,
+.view-switch {
+    height: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+}
+
+/* width/min-width: max-content ya está en la definición original de
+   .agenda-toolbar__secondary, arriba -- esta era una redefinición
+   idéntica que, por venir después, pisaba silenciosamente el @media de
+   768px que la pone en 100% en mobile (de ahí el !important que tenía). */
+
+/* Switch Calendario / Lista */
+.view-switch {
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid #E5E7EB;
+    border-radius: 999px;
+    background: #FFFFFF;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+
+.view-switch__item {
+    height: 36px;
+    min-height: 36px;
+    padding: 0 16px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: #FFFFFF;
+    color: #0F172A;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-shadow: none;
+}
+
+.view-switch__item i {
+    color: inherit;
+    font-size: 13px;
+}
+
+.view-switch__item.is-active {
+    background: #C90000;
+    border-color: #C90000;
+    color: #FFFFFF;
+}
+
+.view-switch__item:not(.is-active):hover {
+    background: #F8FAFC;
+    color: #0F172A;
+    border-color: #E5E7EB;
+}
+
+.view-switch__item.is-active:hover {
+    background: #A80000;
+    border-color: #A80000;
+    color: #FFFFFF;
+}
+
+/* Buscador: posición del ícono de búsqueda */
+.searchbar {
+    position: relative;
+}
+
+.searchbar>i,
+.searchbar>.fa-magnifying-glass {
+    position: absolute;
+    left: 16px;
+    right: auto;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 15px;
+    color: #8E8E93;
+    pointer-events: none;
+}
+
+.searchbar input {
+    padding-left: 44px;
+    padding-right: 16px;
+}
+
+/* Selects y botón principal */
+.filter-field select,
+.custom-select,
+.custom-select__trigger {
+    height: 44px;
+    min-height: 44px;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.custom-select__trigger {
+    padding: 0 16px;
+}
+
+#openNuevoModal,
+#applyFiltersBtn,
+#clearSelectedDate,
+.agenda-btn-primary--filter {
+    height: 44px;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    white-space: nowrap;
+    box-sizing: border-box;
+}
+
+#openNuevoModal,
+.agenda-btn-primary--filter {
+    min-width: 218px;
+}
+
+#applyFiltersBtn,
+#clearSelectedDate {
+    min-width: 92px;
+}
+
+/* =========================================================
+   MODAL AGENDA - ESTILO BOLSA LABORAL
+   ========================================================= */
+
+#modalNuevo.modal-backdrop,
+#modalEditar.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(15, 23, 42, 0.60);
+    backdrop-filter: blur(5px);
+    z-index: 9999;
+}
+
+#modalNuevo.modal-backdrop.is-open,
+#modalEditar.modal-backdrop.is-open {
+    display: flex;
+}
+
+#modalNuevo .modal,
+#modalEditar .modal {
+    width: min(1100px, calc(100vw - 48px));
+    max-height: calc(100vh - 48px);
+    padding: 0;
+    border: 0;
+    border-radius: 24px;
+    background: #FFFFFF;
+    box-shadow: 0 28px 60px rgba(15, 23, 42, 0.22);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Header */
+#modalNuevo .modal__header,
+#modalEditar .modal__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 18px;
+    padding: 24px 28px;
+    background: #FFFFFF;
+    border-bottom: 1px solid #E5E7EB;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+}
+
+#modalNuevo .modal__header-copy,
+#modalEditar .modal__header-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+#modalNuevo .modal__header h2,
+#modalEditar .modal__header h2 {
+    margin: 0;
+    color: #0F172A;
+    font-size: 1.35rem;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+#modalNuevo .modal__header p,
+#modalEditar .modal__header p {
+    margin: 8px 0 0;
+    color: #64748B;
+    font-size: 0.94rem;
+    font-weight: 400;
+    line-height: 1.35;
+}
+
+#modalNuevo .modal__close,
+#modalEditar .modal__close {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    padding: 0;
+    border: 1px solid #E5E7EB;
+    border-radius: 14px;
+    background: #FFFFFF;
+    color: #475569;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    font-size: 1rem;
+    box-shadow: none;
+    transition: 0.18s ease;
+}
+
+#modalNuevo .modal__close:hover,
+#modalEditar .modal__close:hover {
+    background: #F8FAFC;
+    color: #0F172A;
+}
+
+/* Body */
+#modalNuevo .modal__body,
+#modalEditar .modal__body {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 24px 28px 28px;
+    background: #FFFFFF;
+}
+
+#modalNuevo .modal__body::-webkit-scrollbar,
+#modalEditar .modal__body::-webkit-scrollbar {
+    width: 10px;
+}
+
+#modalNuevo .modal__body::-webkit-scrollbar-track,
+#modalEditar .modal__body::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+#modalNuevo .modal__body::-webkit-scrollbar-thumb,
+#modalEditar .modal__body::-webkit-scrollbar-thumb {
+    background: #8E8E93;
+    border-radius: 999px;
+}
+
+/* Sección interna limpia */
+#modalNuevo .modal-section,
+#modalEditar .modal-section {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+#modalNuevo .modal-section__title,
+#modalEditar .modal-section__title {
+    display: none;
+}
+
+/* =========================================================
+   FIX FINAL FORMULARIO AGENDA - NUEVO Y EDITAR
+   ========================================================= */
+
+#modalNuevo .agenda-create-form,
+#modalEditar .agenda-create-form {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+#modalNuevo .agenda-top-layout,
+#modalEditar .agenda-top-layout,
+#modalNuevo .agenda-top-layout__content,
+#modalEditar .agenda-top-layout__content {
+    width: 100%;
+}
+
+#modalNuevo .agenda-top-layout__content,
+#modalEditar .agenda-top-layout__content {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+#modalNuevo .agenda-row,
+#modalEditar .agenda-row {
+    width: 100%;
+    display: grid;
+    gap: 16px;
+    align-items: start;
+}
+
+#modalNuevo .agenda-row--2,
+#modalEditar .agenda-row--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+#modalNuevo .agenda-row--3,
+#modalEditar .agenda-row--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+#modalNuevo .agenda-row--4,
+#modalEditar .agenda-row--4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+#modalNuevo .agenda-row .form-field,
+#modalEditar .agenda-row .form-field {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+}
+
+#modalNuevo .agenda-top-layout__content>.form-field textarea,
+#modalEditar .agenda-top-layout__content>.form-field textarea {
+    width: 100%;
+    min-height: 96px;
+    height: 96px;
+}
+
+#modalNuevo .agenda-attachments-section,
+#modalEditar .agenda-attachments-section,
+#modalNuevo .agenda-ambiente-card,
+#modalEditar .agenda-ambiente-card {
+    width: 100%;
+}
+
+#modalNuevo .agenda-attachments-grid,
+#modalEditar .agenda-attachments-grid {
+    width: 100%;
+    min-height: 92px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 12px;
+}
+
+#modalNuevo .agenda-attachments-empty,
+#modalEditar .agenda-attachments-empty {
+    grid-column: 1 / -1;
+}
+
+#modalNuevo .agenda-ambiente-card,
+#modalEditar .agenda-ambiente-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1px solid #BFDBFE;
+    border-radius: 10px;
+    background: #EFF6FF;
+}
+
+#modalNuevo .agenda-ambiente-detail--split,
+#modalEditar .agenda-ambiente-detail--split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 18px;
+    align-items: stretch;
+}
+
+#modalNuevo .agenda-ambiente-detail__image,
+#modalEditar .agenda-ambiente-detail__image {
+    width: 100%;
+    min-height: 210px;
+    border-radius: 18px;
+    overflow: hidden;
+}
+
+#modalNuevo .agenda-ambiente-detail__image img,
+#modalEditar .agenda-ambiente-detail__image img {
+    width: 100%;
+    height: 100%;
+    min-height: 210px;
+    object-fit: cover;
+    display: block;
+}
+
+@media (max-width: 1100px) {
+
+    #modalNuevo .agenda-row--4,
+    #modalEditar .agenda-row--4,
+    #modalNuevo .agenda-row--3,
+    #modalEditar .agenda-row--3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+ }
+
+    #modalNuevo .agenda-ambiente-detail--split,
+    #modalEditar .agenda-ambiente-detail--split {
+        grid-template-columns: 1fr;
+ }
+}
+
+@media (max-width: 700px) {
+
+    #modalNuevo .agenda-row--2,
+    #modalNuevo .agenda-row--3,
+    #modalNuevo .agenda-row--4,
+    #modalEditar .agenda-row--2,
+    #modalEditar .agenda-row--3,
+    #modalEditar .agenda-row--4 {
+        grid-template-columns: 1fr;
+ }
+}
+
+/* =========================================================
+   INPUTS / SELECTS / TEXTAREA
+   ========================================================= */
+
+#modalNuevo .form-field input:not([type="file"]),
+#modalNuevo .form-field select,
+#modalEditar .form-field input:not([type="file"]),
+#modalEditar .form-field select {
+    width: 100%;
+    height: 42px;
+    min-height: 42px;
+    padding: 0 12px;
+    border: 1px solid #D1D5DB;
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: #111827;
+    font-size: 14px;
+    font-weight: 400;
+    box-sizing: border-box;
+    outline: none;
+    box-shadow: none;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+#modalNuevo .form-field textarea,
+#modalEditar .form-field textarea {
+    width: 100%;
+    min-height: 130px;
+    padding: 14px;
+    border: 1px solid #D1D5DB;
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: #111827;
+    font-size: 14px;
+    line-height: 1.45;
+    resize: vertical;
+    box-sizing: border-box;
+    outline: none;
+    box-shadow: none;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+#modalNuevo .form-field input::placeholder,
+#modalNuevo .form-field textarea::placeholder,
+#modalEditar .form-field input::placeholder,
+#modalEditar .form-field textarea::placeholder {
+    color: #94A3B8;
+}
+
+#modalNuevo .form-field input:not([type="file"]):focus,
+#modalNuevo .form-field select:focus,
+#modalNuevo .form-field textarea:focus,
+#modalEditar .form-field input:not([type="file"]):focus,
+#modalEditar .form-field select:focus,
+#modalEditar .form-field textarea:focus {
+    outline: none;
+    border-color: #C90000;
+    box-shadow: none;
+}
+
+#modalNuevo .field-error,
+#modalEditar .field-error {
+    min-height: 14px;
+    color: #DC2626;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.2;
+}
+
+#modalNuevo .is-invalid,
+#modalEditar .is-invalid {
+    border-color: #DC2626;
+    box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.08);
+}
+
+/* =========================================================
+   FOOTER Y BOTONES
+   ========================================================= */
+
+#modalNuevo .modal__footer,
+#modalEditar .modal__footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 28px 28px;
+    background: #FFFFFF;
+    flex-shrink: 0;
+}
+
+#modalNuevo .modal__footer .btn,
+#modalEditar .modal__footer .btn {
+    border: none;
+    border-radius: 14px;
+    padding: 12px 18px;
+    min-height: 42px;
+    height: 42px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+    box-shadow: none;
+    line-height: 1;
+    transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease;
+}
+
+#modalNuevo .modal__footer .btn-secondary,
+#modalEditar .modal__footer .btn-secondary {
+    background: #8E8E93;
+    color: #FFFFFF;
+    border: 1px solid #8E8E93;
+}
+
+#modalNuevo .modal__footer .btn-secondary:hover,
+#modalEditar .modal__footer .btn-secondary:hover {
+    background: #565659;
+    border-color: #565659;
+    color: #FFFFFF;
+}
+
+#modalNuevo .modal__footer .btn-primary,
+#modalEditar .modal__footer .btn-primary {
+    background: #C90000;
+    color: #FFFFFF;
+    border: 1px solid #C90000;
+}
+
+#modalNuevo .modal__footer .btn-primary:hover,
+#modalEditar .modal__footer .btn-primary:hover {
+    background: #A80000;
+    border-color: #A80000;
+    color: #FFFFFF;
+    transform: translateY(-1px);
+}
+
+#modalNuevo .modal__footer .btn i,
+#modalEditar .modal__footer .btn i {
+    color: inherit;
+    font-size: 13px;
+}
+
+/* =========================================================
+   RESPONSIVE FINAL
+   ========================================================= */
+
+@media (max-width: 1100px) {
+
+    #modalNuevo .form-field:has(#nuevoTipo),
+    #modalEditar .form-field:has(#editTipo),
+    #modalNuevo .form-field:has(#nuevoTitulo),
+    #modalEditar .form-field:has(#editTitulo),
+    #modalNuevo .form-field:has(#nuevoEstado),
+    #modalEditar .form-field:has(#editEstado),
+    #modalNuevo .form-field:has(#nuevoFechaInicio),
+    #modalEditar .form-field:has(#editFecha),
+    #modalNuevo .form-field:has(#nuevoHoraInicio),
+    #modalEditar .form-field:has(#editHoraInicio),
+    #modalNuevo .form-field:has(#nuevoFechaFin),
+    #modalEditar .form-field:has(#editFechaFin),
+    #modalNuevo .form-field:has(#nuevoHoraFin),
+    #modalEditar .form-field:has(#editHoraFin),
+    #modalNuevo .form-field:has(#nuevoCostoColegiado),
+    #modalEditar .form-field:has(#editCostoColegiado),
+    #modalNuevo .form-field:has(#nuevoCostoExterno),
+    #modalEditar .form-field:has(#editCostoExterno),
+    #modalNuevo .form-field:has(#nuevoHoras),
+    #modalEditar .form-field:has(#editHoras),
+    #modalNuevo .form-field:has(#nuevoCreditos),
+    #modalEditar .form-field:has(#editCreditos) {
+        grid-column: auto;
+        grid-row: auto;
+ }
+}
+
+@media (max-width: 768px) {
+    .filters--agenda {
+        grid-template-columns: 1fr;
+ }
+
+    .agenda-toolbar__secondary,
+    .view-switch {
+        width: 100%;
+ }
+
+    .view-switch__item {
+        flex: 1;
+ }
+
+    #openNuevoModal,
+    .agenda-btn-primary--filter {
+        width: 100%;
+        min-width: 0;
+ }
+
+    #modalNuevo.modal-backdrop,
+    #modalEditar.modal-backdrop {
+        padding: 14px;
+ }
+
+    #modalNuevo .modal,
+    #modalEditar .modal {
+        width: 100%;
+        max-height: calc(100vh - 28px);
+        border-radius: 20px;
+ }
+
+    #modalNuevo .modal__header,
+    #modalEditar .modal__header,
+    #modalNuevo .modal__body,
+    #modalEditar .modal__body {
+        padding: 20px;
+ }
+
+    #modalNuevo .modal__footer,
+    #modalEditar .modal__footer {
+        padding: 0 20px 20px;
+        flex-direction: column;
+        align-items: stretch;
+ }
+
+    #modalNuevo .modal__footer .btn,
+    #modalEditar .modal__footer .btn {
+        width: 100%;
+ }
+}
+
+/* =========================================================
+   MODAL IMAGEN AGENDA - MI COMPUTADORA / MULTIMEDIA
+   ========================================================= */
+
+.agenda-upload-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1300;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(0, 0, 0, 0.45);
+}
+
+.agenda-upload-overlay.is-open {
+    display: flex;
+}
+
+.agenda-upload-modal {
+    width: min(560px, calc(100vw - 24px));
+    max-height: calc(100vh - 32px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 24px 70px rgba(15, 23, 42, 0.28);
+}
+
+.agenda-upload-modal__header {
+    min-height: 64px;
+    padding: 18px 20px;
+    border-bottom: 1px solid #eef0f3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.agenda-upload-modal__header h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+    color: #111827;
+}
+
+.agenda-upload-close {
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 9px;
+    background: #f3f4f6;
+    color: #6b7280;
+    cursor: pointer;
+}
+
+.agenda-upload-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 0 20px;
+    border-bottom: 1px solid #eef0f3;
+}
+
+.agenda-upload-tab {
+    height: 44px;
+    padding: 0 14px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: #6b7280;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.agenda-upload-tab.is-active {
+    color: #c90000;
+    border-bottom-color: #c90000;
+}
+
+.agenda-upload-body {
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.agenda-upload-content {
+    display: none;
+}
+
+.agenda-upload-content.is-active {
+    display: block;
+}
+
+.agenda-drop-area {
+    min-height: 200px;
+    border: 2px dashed #b7d7ff;
+    border-radius: 18px;
+    background: #eef6ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.agenda-drop-area.is-dragging {
+    border-color: #0088ff;
+    background: #e3f1ff;
+}
+
+.agenda-drop-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-align: center;
+}
+
+.agenda-drop-state.is-hidden {
+    display: none;
+}
+
+.agenda-drop-state>i {
+    font-size: 30px;
+    color: #60a5fa;
+}
+
+.agenda-drop-state strong {
+    color: #0088ff;
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.agenda-drop-state small {
+    color: #8a94a6;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.agenda-drop-success-icon,
+.agenda-drop-error-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.agenda-drop-success-icon {
+    background: #22c55e;
+    color: #ffffff;
+}
+
+.agenda-drop-error-icon {
+    background: #fef3c7;
+    color: #d97706;
+}
+
+.agenda-media-search {
+    position: relative;
+    margin-bottom: 16px;
+}
+
+.agenda-media-search i {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #9ca3af;
+    font-size: 14px;
+}
+
+.agenda-media-search input {
+    width: 100%;
+    height: 38px;
+    padding: 0 12px 0 36px;
+    border: 1px solid #d1d5db;
+    border-radius: 9px;
+    font-size: 14px;
+    outline: none;
+}
+
+.agenda-media-search input:focus {
+    border-color: #c90000;
+    box-shadow: 0 0 0 3px rgba(201, 0, 0, 0.12);
+}
+
+.agenda-media-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.agenda-media-chip {
+    height: 28px;
+    padding: 0 13px;
+    border: 0;
+    border-radius: 999px;
+    background: #f3f4f6;
+    color: #6b7280;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.agenda-media-chip.is-active {
+    background: #dbeafe;
+    color: #2563eb;
+    box-shadow: inset 0 0 0 1px #60a5fa;
+}
+
+.agenda-media-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.agenda-media-card {
+    overflow: hidden;
+    padding: 0;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #ffffff;
+    cursor: pointer;
+    text-align: left;
+}
+
+.agenda-media-card.is-selected {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.24);
+}
+
+.agenda-media-card__thumb {
+    position: relative;
+    height: 88px;
+    background: #f3f4f6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #cbd5e1;
+    font-size: 26px;
+}
+
+.agenda-media-card__check {
+    position: absolute;
+    top: 34px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: #93c5fd;
+    color: #ffffff;
+    font-size: 13px;
+}
+
+.agenda-media-card.is-selected .agenda-media-card__check {
+    display: inline-flex;
+}
+
+.agenda-media-card__info {
+    padding: 8px;
+}
+
+.agenda-media-card__info strong {
+    display: block;
+    overflow: hidden;
+    color: #374151;
+    font-size: 12px;
+    font-weight: 800;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.agenda-media-card__info small {
+    color: #9ca3af;
+    font-size: 11px;
+}
+
+.agenda-media-count {
+    margin: 12px 0 0;
+    color: #9ca3af;
+    font-size: 13px;
+}
+
+.agenda-upload-footer {
+    padding: 14px 20px;
+    border-top: 1px solid #eef0f3;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.agenda-upload-footer .btn {
+    min-width: 124px;
+    height: 44px;
+    border-radius: 9px;
+    font-weight: 800;
+}
+
+.agenda-upload-footer .btn-secondary {
+    background: #8e8e93;
+    border-color: #8e8e93;
+    color: #ffffff;
+}
+
+.agenda-upload-footer .btn-primary {
+    background: #c90000;
+    border-color: #c90000;
+    color: #ffffff;
+}
+
+@media (max-width: 560px) {
+    .agenda-media-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+ }
+}
+
+/* =========================================================
+   FIX MODAL IMAGEN AGENDA SOBRE MODAL NUEVO
+   ========================================================= */
+
+#modalImagenAgenda.agenda-upload-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(0, 0, 0, 0.45);
+}
+
+#modalImagenAgenda.agenda-upload-overlay.is-open {
+    display: flex;
+}
+
+#modalImagenAgenda .agenda-upload-modal {
+    position: relative;
+    z-index: 100000;
+}
+
+/* =========================================================
+   ARCHIVOS ADJUNTOS - AGENDA
+   ========================================================= */
+
+.agenda-attachments-section {
+    width: 100%;
+    padding-top: 4px;
+}
+
+.agenda-attachments-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 12px;
+}
+
+.agenda-attachments-header h3 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 800;
+    color: #111827;
+}
+
+.agenda-attachments-header p {
+    margin: 3px 0 0;
+    font-size: 12px;
+    color: #64748b;
+}
+
+.agenda-attachments-add {
+    height: 34px;
+    padding: 0 14px;
+    border: 1px solid #C90000;
+    border-radius: 9px;
+    background: #C90000;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.agenda-attachments-add:hover {
+    background: #ffffff;
+    color: #C90000;
+}
+
+.agenda-attachments-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.agenda-attachments-empty {
+    grid-column: 1 / -1;
+    min-height: 96px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 14px;
+    background: #f8fafc;
+    color: #94a3b8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.agenda-attachment-card {
+    overflow: hidden;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+.agenda-attachment-thumb {
+    position: relative;
+    height: 92px;
+    background: #f3f4f6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.agenda-attachment-thumb img,
+.agenda-attachment-thumb video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.agenda-attachment-thumb--doc {
+    background: #fee2e2;
+    color: #cbd5e1;
+    font-size: 30px;
+}
+
+.agenda-attachment-thumb--pdf {
+    background: #fecaca;
+    color: #cbd5e1;
+    font-size: 30px;
+}
+
+.agenda-attachment-type {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    padding: 4px 7px;
+    border-radius: 7px;
+    background: #fef3c7;
+    color: #92400e;
+    font-size: 10px;
+    font-weight: 900;
+    text-transform: uppercase;
+}
+
+.agenda-attachment-actions {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: flex;
+    gap: 6px;
+}
+
+.agenda-attachment-remove {
+    width: 26px;
+    height: 26px;
+    border: 0;
+    border-radius: 8px;
+    background: #fee2e2;
+    color: #ef4444;
+    cursor: pointer;
+}
+
+.agenda-attachment-info {
+    padding: 9px 10px;
+}
+
+.agenda-attachment-name {
+    margin: 0;
+    overflow: hidden;
+    font-size: 12px;
+    font-weight: 800;
+    color: #334155;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.agenda-attachment-size {
+    margin: 3px 0 0;
+    font-size: 11px;
+    color: #94a3b8;
+}
+
+@media (max-width: 900px) {
+    .agenda-attachments-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+ }
+}
+
+@media (max-width: 620px) {
+    .agenda-attachments-header {
+        align-items: stretch;
+        flex-direction: column;
+ }
+
+    .agenda-attachments-add {
+        justify-content: center;
+        width: 100%;
+ }
+
+    .agenda-attachments-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+ }
+}
+
+/* =========================================================
+   AMBIENTE - DISEÑO CARD CON IMAGEN A LA DERECHA
+   ========================================================= */
+
+.agenda-ambiente-card {
+    margin-top: 8px;
+    padding: 14px 14px 12px;
+    border-radius: 14px;
+    background: #edf4ff;
+    border: 1px solid #d9e6fb;
+}
+
+.agenda-ambiente-card__title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    color: #1d4ed8;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.agenda-ambiente-card #nuevoAmbiente {
+    width: 100%;
+    margin-bottom: 12px;
+}
+
+.agenda-ambiente-preview {
+    min-height: 220px;
+    padding: 12px;
+    border-radius: 16px;
+    background: #ffffff;
+    border: 1px solid #bfd5f6;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    margin-bottom: 12px;
+}
+
+.agenda-ambiente-preview--empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 140px;
+}
+
+.agenda-ambiente-preview__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: #64748b;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    height: 100%;
+}
+
+.agenda-ambiente-preview__empty i {
+    font-size: 26px;
+    color: #94a3b8;
+}
+
+/* Layout principal */
+.agenda-ambiente-detail--split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.8fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.agenda-ambiente-detail__content {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+}
+
+.agenda-ambiente-detail__image {
+    width: 100%;
+    height: 100%;
+    min-height: 260px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #f1f5f9;
+    border: 1px solid #dbeafe;
+}
+
+.agenda-ambiente-detail__image img {
+    width: 100%;
+    height: 100%;
+    min-height: 260px;
+    object-fit: cover;
+    display: block;
+}
+
+.agenda-ambiente-detail__meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+}
+
+.agenda-ambiente-detail__item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.agenda-ambiente-detail__label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #64748b;
+    letter-spacing: 0.02em;
+}
+
+.agenda-ambiente-detail__value {
+    font-size: 14px;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.35;
+}
+
+.agenda-ambiente-detail__value--blue {
+    color: #2563eb;
+}
+
+.agenda-ambiente-detail__value--green {
+    color: #16a34a;
+}
+
+.agenda-ambiente-status {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #dcfce7;
+    color: #16a34a;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: lowercase;
+}
+
+.agenda-ambiente-detail__description p {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: #334155;
+    line-height: 1.5;
+}
+
+.agenda-ambiente-detail__features-block {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.agenda-ambiente-detail__features {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.agenda-ambiente-feature {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #0f172a;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.agenda-map-btn {
+    width: 100%;
+    height: 30px;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: 0.2s ease;
+}
+
+.agenda-map-btn:hover {
+    border-color: #c90000;
+    color: #c90000;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+    .agenda-ambiente-detail--split {
+        grid-template-columns: 1fr;
+ }
+
+    .agenda-ambiente-detail__image {
+        order: -1;
+        min-height: 220px;
+ }
+
+    .agenda-ambiente-detail__image img {
+        min-height: 220px;
+ }
+}
+
+@media (max-width: 680px) {
+    .agenda-ambiente-detail__meta {
+        grid-template-columns: 1fr;
+ }
+}
+
+/* =========================
+   PAGINACIÓN AGENDA
+========================= */
+.agenda-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 0 0;
+    margin-top: 16px;
+    border-top: 1px solid #E5E7EB;
+}
+
+.agenda-pagination__btn {
+    height: 38px;
+    min-width: 112px;
+    padding: 0 14px;
+    border: 1px solid #D1D5DB;
+    border-radius: 10px;
+    background: #FFFFFF;
+    color: #374151;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.agenda-pagination__btn:hover {
+    background: #F3F4F6;
+    border-color: #C90000;
+    color: #C90000;
+}
+
+.agenda-pagination__btn.is-disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.agenda-pagination__pages {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex: 1;
+}
+
+.agenda-pagination__page {
+    width: 36px;
+    height: 36px;
+    border: 1px solid #D1D5DB;
+    border-radius: 10px;
+    background: #FFFFFF;
+    color: #374151;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+/* :not(.is-active): la página actual ya está pintada de rojo sólido
+   (ver .is-active abajo) — no debe reaccionar al pasar el mouse por
+   encima, como si "estás aquí" fuera una acción disponible. */
+.agenda-pagination__page:hover:not(.is-active) {
+    background: #F3F4F6;
+    border-color: #C90000;
+    color: #C90000;
+}
+
+.agenda-pagination__page.is-active {
+    background: #C90000;
+    border-color: #C90000;
+    color: #FFFFFF;
+}
+
+@media (max-width: 640px) {
+    .agenda-pagination {
+        flex-direction: column;
+        align-items: stretch;
+ }
+
+    .agenda-pagination__btn {
+        width: 100%;
+ }
+
+    .agenda-pagination__pages {
+        flex-wrap: wrap;
+ }
+}
+
+.field-error {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 42px;
+    margin-top: 8px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #FDE2E2;
+    color: #B91C1C;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.field-error.is-visible {
+    display: flex;
+}
+
+.field-error i {
+    color: #FF0000;
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+.form-field input.is-invalid,
+.form-field select.is-invalid,
+.form-field textarea.is-invalid {
+    border-color: #FF383C;
+    background: #FFF7F7;
+}
+
+.form-field input.is-invalid:focus,
+.form-field select.is-invalid:focus,
+.form-field textarea.is-invalid:focus {
+    border-color: #C90000;
+    box-shadow: 0 0 0 3px rgba(201, 0, 0, 0.12);
+}
+
+/* =========================================================
+   DETALLE FECHA - ADJUNTOS CON PREVIEW
+   ========================================================= */
+
+.detail-adjuntos {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 10px 0 12px;
+}
+
+.detail-adjuntos h4 {
+    margin: 0;
+    color: #0F172A;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.detail-adjuntos__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+    gap: 10px;
+}
+
+.detail-adjunto {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid #D1D5DB;
+    border-radius: 12px;
+    background: #FFFFFF;
+    color: #0F172A;
+    text-decoration: none;
+    transition: border-color 0.18s ease, transform 0.18s ease;
+}
+
+.detail-adjunto:hover {
+    border-color: #C90000;
+    transform: translateY(-1px);
+}
+
+.detail-adjunto--image {
+    display: flex;
+    flex-direction: column;
+}
+
+.detail-adjunto--image img {
+    width: 100%;
+    height: 92px;
+    display: block;
+    object-fit: cover;
+    background: #F1F5F9;
+}
+
+.detail-adjunto--image span {
+    display: block;
+    padding: 8px 10px;
+    overflow: hidden;
+    color: #0F172A;
+    font-size: 12px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.detail-adjunto--file {
+    min-height: 58px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+}
+
+.detail-adjunto--file i {
+    color: #0088FF;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.detail-adjunto--file span {
+    overflow: hidden;
+    color: #0F172A;
+    font-size: 12px;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* =========================================================
+   FORMULARIO CREAR/EDITAR CURSO O EVENTO - VISTA A PANTALLA
+   COMPLETA
+   ---------------------------------------------------------
+   Con adjuntos + fechas + costos + Ambiente, este formulario
+   sobraba ~440px de alto incluso en su ancho máximo -- una barra
+   de scroll recortada dentro de una caja centrada, en vez de un
+   scroll de página normal. Ensanchar no alcanza porque el
+   problema es la ALTURA del contenido, no el ancho.
+
+   #modalNuevo/#modalEditar ya NO son ".modal-backdrop" (overlay
+   con position:fixed): son vistas normales dentro de <main>,
+   alternadas con la vista de listado vía el atributo hidden --
+   mismo mecanismo de vistas usado en Datos del colegiado/
+   Información laboral/Convocatoria/Curso-Evento/Sanciones/
+   Comisiones/Bolsa laboral. Al ser contenido normal de página,
+   heredan gratis el sidebar/topbar visibles y el scroll natural
+   sin necesitar position:fixed, z-index, ni sincronizar el
+   offset del sidebar colapsado.
+
+   Solo se le quita el límite de ancho de tarjeta flotante
+   (".modal--lg"/".modal--compact" definidas más arriba) para que
+   ocupe el ancho completo del área de contenido, como el resto
+   de vistas del panel. */
+
+#modalNuevo>.modal,
+#modalEditar>.modal {
+    width: 100%;
+    max-width: none;
+    box-shadow: none;
+    border: none;
+}
+
+/* Botón "Volver al listado" -- mismo rol que el botón de regreso de
+   datos_generales.php ("Nuevo colegiado"): reutiliza el propio
+   data-close-modal del botón de cerrar (X), que ya cierra el modal a
+   través de openModal/closeModal sin tocar JS. */
+#modalNuevo .modal__header-actions,
+#modalEditar .modal__header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+#modalNuevo .modal__back-button,
+#modalEditar .modal__back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border: 1px solid var(--agenda-border-strong);
+    border-radius: var(--agenda-radius-sm);
+    background: var(--agenda-white);
+    color: var(--agenda-text-soft);
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+#modalNuevo .modal__back-button:hover,
+#modalEditar .modal__back-button:hover {
+    background: var(--agenda-soft);
+    color: var(--agenda-primary);
+    border-color: var(--agenda-primary);
+}
+
+@media (max-width: 720px) {
+
+    #modalNuevo .modal__back-button span,
+    #modalEditar .modal__back-button span {
+        display: none;
+    }
+}

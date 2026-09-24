@@ -137,7 +137,7 @@ foreach ($selections as $sel) {
             <main class="admin-page page">
                 <!-- Breadcrumb -->
                 <nav class="admin-breadcrumb" aria-label="Breadcrumb">
-                    <a href="<?php echo BASE_PATH; ?>/portal-admin/dashboard.php">Dashboard</a>
+                    <a href="<?php echo BASE_PATH; ?>/portal-admin/dashboard">Dashboard</a>
                     <span class="admin-breadcrumb__separator">&gt;</span>
 
                     <span>Portal web</span>
@@ -841,7 +841,7 @@ foreach ($selections as $sel) {
             handleAccessChange('access1', selectedAccess.access1);
         });
     </script>
-    <script src="<?php echo BASE_PATH; ?>/assets/js/shared/admin-menu.js?v=<?php echo assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+    <script src="<?= asset('/assets/js/shared/admin-menu.js') ?>"></script>
 </body>
 
 </html>

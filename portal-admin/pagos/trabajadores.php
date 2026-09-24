@@ -68,7 +68,7 @@ if (!function_exists('e')) {
 
             <!-- Ruta de navegación -->
             <nav class="admin-breadcrumb" aria-label="Ruta de navegación">
-                <a href="<?= e($basePath . '/portal-admin/dashboard.php'); ?>">Dashboard</a>
+                <a href="<?= e($basePath . '/portal-admin/dashboard'); ?>">Dashboard</a>
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span>Pagos</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
@@ -231,10 +231,13 @@ if (!function_exists('e')) {
                         </div>
 
                         <footer class="maintenance-modal__footer">
-                            <button type="button" class="maintenance-secondary-button" id="btnCancelarTrabajador">Cancelar</button>
-                            <button type="submit" class="maintenance-primary-button" id="btnGuardarTrabajador">
-                                <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
-                                <span id="textoBtnGuardarTrabajador">Guardar trabajador</span>
+                            <button type="button" class="maintenance-secondary-button" id="btnCancelarTrabajador" title="Cancelar">
+                                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                <span>Cancelar</span>
+                            </button>
+                            <button type="submit" class="maintenance-primary-button" id="btnGuardarTrabajador" title="Aceptar">
+                                <i class="fa-solid fa-check" id="iconoBtnGuardarTrabajador" aria-hidden="true"></i>
+                                <span id="textoBtnGuardarTrabajador">Aceptar</span>
                             </button>
                         </footer>
                     </form>
@@ -337,8 +340,8 @@ if (!function_exists('e')) {
     };
 </script>
 
-<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
-<script src="<?= e($basePath); ?>/assets/js/pagos/trabajador.js?v=<?= assetVersion($projectRoot . '/assets/js/pagos/trabajador.js'); ?>"></script>
+<script src="<?= asset('/assets/js/shared/admin-menu.js') ?>"></script>
+<script src="<?= asset('/assets/js/pagos/trabajador.js') ?>"></script>
 
 </body>
 

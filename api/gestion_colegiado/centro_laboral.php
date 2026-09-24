@@ -11,7 +11,7 @@ declare(strict_types=1);
 | Validator y DTO aparte), mismo patrón que api/gestion_colegiado/
 | categorias.php. Este archivo solo hace 3 cosas: sesión/permisos, leer
 | el request, y traducir lo que devuelve CentroLaboralService a JSON. Ver
-| app/Colegiado/Services/CentroLaboralService.php.
+| app/colegiado/Services/CentroLaboralService.php.
 |
 | El contrato JSON (campos, mensajes) se conservó igual al de la versión
 | anterior para no afectar a assets/js/gestion_colegiado/centro_laboral.js.

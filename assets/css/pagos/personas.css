@@ -8,41 +8,49 @@
    en mantenimientos.css, que esta página sigue cargando también.
    ============================================================ */
 
+/* Orden: ID (PK real per_id) | Apellidos y nombres (única columna en negrita) |
+   Documento | Tipo | Celular | Estado | Acciones. */
 .maintenance-data-table--personas th:nth-child(1),
 .maintenance-data-table--personas td:nth-child(1) {
-    width: 16%;
+    width: 8%;
     text-align: center;
 }
 
 .maintenance-data-table--personas th:nth-child(2) {
-    width: 32%;
+    width: 28%;
     text-align: center;
 }
 
 .maintenance-data-table--personas td:nth-child(2) {
-    width: 32%;
+    width: 28%;
 }
 
 .maintenance-data-table--personas th:nth-child(3),
 .maintenance-data-table--personas td:nth-child(3) {
-    width: 12%;
+    width: 14%;
     text-align: center;
 }
 
 .maintenance-data-table--personas th:nth-child(4),
 .maintenance-data-table--personas td:nth-child(4) {
-    width: 14%;
+    width: 12%;
     text-align: center;
 }
 
 .maintenance-data-table--personas th:nth-child(5),
 .maintenance-data-table--personas td:nth-child(5) {
-    width: 10%;
+    width: 12%;
     text-align: center;
 }
 
 .maintenance-data-table--personas th:nth-child(6),
 .maintenance-data-table--personas td:nth-child(6) {
+    width: 10%;
+    text-align: center;
+}
+
+.maintenance-data-table--personas th:nth-child(7),
+.maintenance-data-table--personas td:nth-child(7) {
     width: 16%;
     text-align: center;
 }

@@ -16,20 +16,7 @@ const JSON_OPTIONS = JSON_UNESCAPED_UNICODE
 |--------------------------------------------------------------------------
 */
 
-if (!isLoggedIn()) {
-    http_response_code(401);
-
-    echo json_encode(
-        [
-            'ok' => false,
-            'msg' => 'La sesión ha finalizado.',
-            'data' => [],
-        ],
-        JSON_OPTIONS
-    );
-
-    exit;
-}
+requireApiColegiatura('informacion_laboral');
 
 /*
 |--------------------------------------------------------------------------
@@ -76,7 +63,7 @@ try {
                 );
 
                 if ($nombreCompleto === ',') {
-                    $nombreCompleto = 'Colegiado #' . $f['col_id'];
+                    $nombreCompleto = 'colegiado #' . $f['col_id'];
                 }
 
                 $data[] = [

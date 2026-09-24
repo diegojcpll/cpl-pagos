@@ -12,19 +12,19 @@ if (isset($currentSection) && $currentSection !== 'dashboard') {
 
 // Obtener el usuario de la sesion
 $user = $_SESSION['user'] ?? null;
-$displayName = $user ? htmlspecialchars($user['per_nombres'] . ' ' . $user['per_ape_paterno']) : 'Colegiado';
+$displayName = $user ? htmlspecialchars($user['per_nombres'] . ' ' . $user['per_ape_paterno']) : 'colegiado';
 
 // Lógica para mostrar la foto en el header si existe
 $fotoSidebar = !empty($user['per_foto']) ? BASE_PATH . '/' . $user['per_foto'] : null;
 
 $menuItems = [
     ['key' => 'dashboard', 'icon' => 'fa-solid fa-border-all', 'label' => 'Dashboard', 'url' => BASE_PATH . '/dashboard.php'],
-    ['key' => 'perfil', 'icon' => 'fa-regular fa-user', 'label' => 'Perfil de usuario', 'url' => BASE_PATH . '/perfil/index.php'],
-    ['key' => 'ficha', 'icon' => 'fa-regular fa-address-card', 'label' => 'Ficha Institucional', 'url' => BASE_PATH . '/ficha-institucional/index.php'],
-    ['key' => 'habilidad', 'icon' => 'fa-regular fa-id-card', 'label' => 'Mi habilidad', 'url' => BASE_PATH . '/habilidad/index.php'],
-    ['key' => 'tramites', 'icon' => 'fa-regular fa-folder-open', 'label' => 'Buzon de tramites', 'url' => BASE_PATH . '/tramites/index.php'],
-    ['key' => 'correo', 'icon' => 'fa-regular fa-envelope-open', 'label' => 'Correo institucional', 'url' => BASE_PATH . '/correo/index.php'],
-    ['key' => 'soporte', 'icon' => 'fa-regular fa-circle-question', 'label' => 'Soporte y ayuda', 'url' => BASE_PATH . '/soporte/index.php'],
+    ['key' => 'perfil', 'icon' => 'fa-regular fa-user', 'label' => 'Perfil de usuario', 'url' => BASE_PATH . '/perfil/ambiente.php'],
+    ['key' => 'ficha', 'icon' => 'fa-regular fa-address-card', 'label' => 'Ficha Institucional', 'url' => BASE_PATH . '/ficha-institucional/ambiente.php'],
+    ['key' => 'habilidad', 'icon' => 'fa-regular fa-id-card', 'label' => 'Mi habilidad', 'url' => BASE_PATH . '/habilidad/ambiente.php'],
+    ['key' => 'tramites', 'icon' => 'fa-regular fa-folder-open', 'label' => 'Buzon de tramites', 'url' => BASE_PATH . '/tramites/ambiente.php'],
+    ['key' => 'correo', 'icon' => 'fa-regular fa-envelope-open', 'label' => 'Correo institucional', 'url' => BASE_PATH . '/correo/ambiente.php'],
+    ['key' => 'soporte', 'icon' => 'fa-regular fa-circle-question', 'label' => 'Soporte y ayuda', 'url' => BASE_PATH . '/soporte/ambiente.php'],
 ];
 ?>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">

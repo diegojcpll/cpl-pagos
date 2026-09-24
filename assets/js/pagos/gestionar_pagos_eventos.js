@@ -9,7 +9,7 @@
 | El costo de una inscripción se cobra generando su DEUDA (contra el
 | concepto ING-CUR-EVEN) y pagándola -- exactamente el mismo mecanismo
 | que colegiado_pago.js, hasta el punto de compartir componentes CSS
-| (.maintenance-payment-list, .column-select en mantenimientos.css) y
+| (.maintenance-payment-list, .id-select en mantenimientos.css) y
 | el mismo Service de orquestación (RegistrarPagoService) en el
 | backend. Por eso una inscripción tiene 3 estados posibles: sin deuda
 | generada, pendiente (deuda con saldo > 0) o pagada.
@@ -57,6 +57,7 @@ const pagoInscripcionTrabajador = document.getElementById('pagoInscripcionTrabaj
 const mensajeFormularioPagoInscripcion = document.getElementById('mensajeFormularioPagoInscripcion');
 const btnGuardarPagoInscripcion = document.getElementById('btnGuardarPagoInscripcion');
 const textoBtnGuardarPagoInscripcion = document.getElementById('textoBtnGuardarPagoInscripcion');
+const iconoBtnGuardarPagoInscripcion = document.getElementById('iconoBtnGuardarPagoInscripcion');
 
 let focoAntesModal = null;
 
@@ -138,7 +139,7 @@ function formatearMonto(valor) {
 
 async function cargarEventos() {
     if (tablaEventosBody) {
-        tablaEventosBody.innerHTML = '<tr><td colspan="4" class="maintenance-table-empty"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><span>Cargando eventos...</span></td></tr>';
+        tablaEventosBody.innerHTML = '<tr><td colspan="5" class="maintenance-table-empty"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><span>Cargando eventos...</span></td></tr>';
     }
 
     try {
@@ -152,7 +153,7 @@ async function cargarEventos() {
     } catch (error) {
         console.error('Error al cargar eventos:', error);
         if (tablaEventosBody) {
-            tablaEventosBody.innerHTML = `<tr><td colspan="4" class="maintenance-table-empty"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>${escaparHtml(error.message)}</span></td></tr>`;
+            tablaEventosBody.innerHTML = `<tr><td colspan="5" class="maintenance-table-empty"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>${escaparHtml(error.message)}</span></td></tr>`;
         }
     }
 }
@@ -176,7 +177,7 @@ function renderizarEventos(registros) {
     if (!tablaEventosBody) return;
 
     if (registros.length === 0) {
-        tablaEventosBody.innerHTML = '<tr><td colspan="4" class="maintenance-table-empty"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><span>No se encontraron eventos.</span></td></tr>';
+        tablaEventosBody.innerHTML = '<tr><td colspan="5" class="maintenance-table-empty"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><span>No se encontraron eventos.</span></td></tr>';
         return;
     }
 
@@ -186,6 +187,7 @@ function renderizarEventos(registros) {
 
         return `
             <tr>
+                <td class="column-id">${item.ce_id}</td>
                 <td class="category-name">${nombre}</td>
                 <td>${escaparHtml(item.fecha_inicio || '-')}</td>
                 <td>${item.total_inscritos}</td>
@@ -239,7 +241,7 @@ function volverAEventos() {
 */
 
 function colspanInscripciones() {
-    return window.puedeRegistrarPagoEvento ? 7 : 6;
+    return 7;
 }
 
 async function cargarInscripciones(ceId) {
@@ -249,7 +251,7 @@ async function cargarInscripciones(ceId) {
         tablaInscripcionesBody.innerHTML = `<tr><td colspan="${colspanInscripciones()}" class="maintenance-table-empty"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><span>Cargando inscripciones...</span></td></tr>`;
     }
     if (tablaPagosEventoBody) {
-        tablaPagosEventoBody.innerHTML = '<tr><td colspan="5" class="maintenance-table-empty"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><span>Cargando pagos...</span></td></tr>';
+        tablaPagosEventoBody.innerHTML = '<tr><td colspan="6" class="maintenance-table-empty"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><span>Cargando pagos...</span></td></tr>';
     }
 
     try {
@@ -292,15 +294,16 @@ function renderizarInscripciones(registros) {
             boton = `<button type="button" class="row-actions-button" data-action-inscripcion="generar-deuda" data-ins-id="${i.ins_id}" title="Generar deuda" aria-label="Generar deuda para ${escaparHtml(i.persona)}"><i class="fa-solid fa-file-circle-plus" aria-hidden="true"></i></button>`;
         }
 
-        const columnaSeleccion = window.puedeRegistrarPagoEvento
-            ? `<td class="column-select">${i.pendiente ? `<input type="checkbox" data-deuda-checkbox="${i.deu_id}" aria-label="Seleccionar deuda de ${escaparHtml(i.persona)}" ${deudasSeleccionadas.has(Number(i.deu_id)) ? 'checked' : ''}>` : ''}</td>`
-            : '';
+        // La casilla vive dentro de la celda ID (la tabla siempre empieza por ID).
+        const celdaId = window.puedeRegistrarPagoEvento
+            ? `<label class="id-select">${i.pendiente ? `<input type="checkbox" data-deuda-checkbox="${i.deu_id}" aria-label="Seleccionar deuda de ${escaparHtml(i.persona)}" ${deudasSeleccionadas.has(Number(i.deu_id)) ? 'checked' : ''}>` : '<span class="id-select__hueco"></span>'}<span>${i.ins_id}</span></label>`
+            : i.ins_id;
 
         const saldoTexto = i.tiene_deuda ? formatearMonto(i.deu_saldo) : '-';
 
         return `
             <tr>
-                ${columnaSeleccion}
+                <td class="column-id">${celdaId}</td>
                 <td class="category-name">${escaparHtml(i.persona)}</td>
                 <td>${escaparHtml(i.ins_fecha || '-')}</td>
                 <td>${formatearMonto(i.ins_costo)}</td>
@@ -323,14 +326,15 @@ function renderizarPagosEvento(pagos) {
     if (!tablaPagosEventoBody) return;
 
     if (pagos.length === 0) {
-        tablaPagosEventoBody.innerHTML = '<tr><td colspan="5" class="maintenance-table-empty"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><span>Este evento no tiene pagos registrados.</span></td></tr>';
+        tablaPagosEventoBody.innerHTML = '<tr><td colspan="6" class="maintenance-table-empty"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><span>Este evento no tiene pagos registrados.</span></td></tr>';
         return;
     }
 
     tablaPagosEventoBody.innerHTML = pagos.map((p) => `
         <tr>
-            <td>${escaparHtml(p.fecha || '-')}</td>
+            <td class="column-id">${p.pago_id}</td>
             <td class="category-name">${escaparHtml(p.persona)}</td>
+            <td>${escaparHtml(p.fecha || '-')}</td>
             <td>${formatearMonto(p.monto)}</td>
             <td>${escaparHtml(p.forma_pago || '-')}</td>
             <td>${escaparHtml(p.trabajador || '-')}</td>
@@ -526,6 +530,20 @@ function cerrarModalPago() {
     if (focoAntesModal instanceof HTMLElement) focoAntesModal.focus();
 }
 
+function cambiarEstadoBotonGuardarPago(guardando) {
+    if (!btnGuardarPagoInscripcion) return;
+
+    btnGuardarPagoInscripcion.disabled = guardando;
+
+    // Texto fijo ("Aceptar"): el título del modal ya dice "Registrar pago".
+    const texto = guardando ? 'Guardando...' : 'Aceptar';
+    if (textoBtnGuardarPagoInscripcion) textoBtnGuardarPagoInscripcion.textContent = texto;
+    btnGuardarPagoInscripcion.setAttribute('title', texto);
+    if (iconoBtnGuardarPagoInscripcion) {
+        iconoBtnGuardarPagoInscripcion.className = guardando ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-check';
+    }
+}
+
 async function guardarPago(evento) {
     evento.preventDefault();
     limpiarErroresPago();
@@ -556,8 +574,7 @@ async function guardarPago(evento) {
         return;
     }
 
-    btnGuardarPagoInscripcion.disabled = true;
-    textoBtnGuardarPagoInscripcion.textContent = 'Guardando...';
+    cambiarEstadoBotonGuardarPago(true);
 
     try {
         const respuesta = await fetch(`${API_URL}?action=registrar_pago`, {
@@ -588,8 +605,7 @@ async function guardarPago(evento) {
         console.error('Error al registrar el pago:', error);
         mostrarMensajeFormulario(error.message || 'No se pudo registrar el pago.');
     } finally {
-        btnGuardarPagoInscripcion.disabled = false;
-        textoBtnGuardarPagoInscripcion.textContent = 'Registrar pago';
+        cambiarEstadoBotonGuardarPago(false);
     }
 }
 

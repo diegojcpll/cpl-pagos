@@ -435,7 +435,7 @@ try {
             // Los archivos de trámites se guardan en uploads/tramites/ y
             // uploads/tramites_colegiado/ (raíz del proyecto, no
             // assets/uploads/ — confirmado en portal-colegiado/tramites/
-            // index.php y portal-public/servicios_tramites/
+            // ambiente.php y portal-public/servicios_tramites/
             // colegiatura_formulario.php).
             $carpetaPermitida = realpath($projectRoot . '/uploads');
 

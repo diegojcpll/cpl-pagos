@@ -8,7 +8,7 @@ declare(strict_types=1);
 |--------------------------------------------------------------------------
 |
 | Mismo patrón por capas que api/forma_pago.php. PERSONA es una tabla
-| maestra compartida con Colegiado y el resto de Pagos -- ver
+| maestra compartida con colegiado y el resto de Pagos -- ver
 | App\Pagos\Repositories\PersonaRepository::contarTodasLasRelaciones().
 */
 

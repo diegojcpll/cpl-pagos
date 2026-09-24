@@ -90,7 +90,7 @@ try {
                 );
 
                 if ($nombreCompleto === ',') {
-                    $nombreCompleto = 'Colegiado #' . $f['col_id'];
+                    $nombreCompleto = 'colegiado #' . $f['col_id'];
                 }
 
                 $data[] = [
@@ -167,9 +167,17 @@ try {
 
             if ($colId <= 0 || !$colegiado) {
                 $errores['col_id'] = 'Selecciona un colegiado válido.';
-            } elseif ($colegiado['usu_id'] === null) {
-                $errores['col_id'] = 'Este colegiado no tiene una cuenta de acceso al portal -- no podría descargar la constancia. Créala primero desde Usuarios.';
             }
+
+            /*
+             * TEMPORAL (a pedido de Junior): antes se exigía que el colegiado
+             * tuviera cuenta de acceso (usu_id) y aquí se rechazaba con
+             * "Este colegiado no tiene una cuenta de acceso al portal ...".
+             * Por ahora se permite emitir sin cuenta (tra_usuario_id acepta
+             * NULL); el colegiado solo podrá descargarla cuando tenga una.
+             * Para volver a exigirla: `elseif ($colegiado['usu_id'] === null)`
+             * arriba, con ese mensaje en $errores['col_id'].
+             */
 
             $stmtTipo = $pdo->prepare('
                 SELECT tit_id, tit_nombre, tit_monto FROM TIPO_TRAMITE

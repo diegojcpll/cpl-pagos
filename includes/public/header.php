@@ -156,7 +156,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         </div>
 
         <div class="top-bar__links">
-            <a href="<?php echo BASE_PATH; ?>/portal-admin/dashboard.php" id="linkAdministrador" target="_blank">
+            <a href="<?php echo BASE_PATH; ?>/portal-admin/dashboard" id="linkAdministrador" target="_blank">
                 <i class="fas fa-briefcase"></i>
                 <span>Administrador</span>
             </a>
@@ -290,7 +290,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
         <!-- Links del top-bar exclusivos para móvil (Administrador, Colegiado, Correo) -->
         <li class="top-bar-mobile-links">
-            <a href="<?php echo BASE_PATH; ?>/portal-admin/dashboard.php" class="top-bar-mobile-link">
+            <a href="<?php echo BASE_PATH; ?>/portal-admin/dashboard" class="top-bar-mobile-link">
                 <i class="fas fa-briefcase"></i>
                 <span>Administrador</span>
             </a>

@@ -50,6 +50,7 @@ const regionNombre = document.getElementById('regionNombre');
 const regionAbreviatura = document.getElementById('regionAbreviatura');
 const textoBtnGuardarRegion = document.getElementById('textoBtnGuardarRegion');
 const btnGuardarRegion = document.getElementById('btnGuardarRegion');
+const iconoBtnGuardarRegion = document.getElementById('iconoBtnGuardarRegion');
 const mensajeFormularioRegion = document.getElementById('mensajeFormularioRegion');
 const errorRegionNombre = document.getElementById('errorRegionNombre');
 const errorRegionAbreviatura = document.getElementById('errorRegionAbreviatura');
@@ -500,7 +501,7 @@ function abrirModalNuevaRegion() {
     if (regionId) regionId.value = '';
     if (tituloModalRegion) tituloModalRegion.textContent = 'Nueva región natural';
     if (descripcionModalRegion) descripcionModalRegion.textContent = 'Disponible al registrar ubigeos.';
-    if (textoBtnGuardarRegion) textoBtnGuardarRegion.textContent = 'Guardar registro';
+    cambiarEstadoBotonGuardar(false);
 
     mostrarModalRegion();
 }
@@ -519,7 +520,7 @@ function abrirModalEditarRegion(region) {
     if (regionAbreviatura) regionAbreviatura.value = region.abreviatura ?? '';
     if (tituloModalRegion) tituloModalRegion.textContent = 'Editar región natural';
     if (descripcionModalRegion) descripcionModalRegion.textContent = 'Actualiza los datos de la región natural seleccionada.';
-    if (textoBtnGuardarRegion) textoBtnGuardarRegion.textContent = 'Guardar cambios';
+    cambiarEstadoBotonGuardar(false);
 
     mostrarModalRegion();
 }
@@ -726,13 +727,14 @@ function cambiarEstadoBotonGuardar(guardando) {
 
     btnGuardarRegion.disabled = guardando;
 
-    if (!textoBtnGuardarRegion) return;
-
-    const modo = modoFormularioRegion?.value ?? 'crear';
-
-    textoBtnGuardarRegion.textContent = guardando
-        ? 'Guardando...'
-        : (modo === 'editar' ? 'Guardar cambios' : 'Guardar registro');
+    // Texto fijo ("Aceptar"): ya sea crear o editar lo dice el título del
+    // modal, así que el botón no repite el nombre de la región.
+    const texto = guardando ? 'Guardando...' : 'Aceptar';
+    if (textoBtnGuardarRegion) textoBtnGuardarRegion.textContent = texto;
+    btnGuardarRegion.setAttribute('title', texto);
+    if (iconoBtnGuardarRegion) {
+        iconoBtnGuardarRegion.className = guardando ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-check';
+    }
 }
 
 /*

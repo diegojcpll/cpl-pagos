@@ -73,7 +73,7 @@ try {
                 );
 
                 if ($nombreCompleto === ',') {
-                    $nombreCompleto = 'Colegiado #' . $f['col_id'];
+                    $nombreCompleto = 'colegiado #' . $f['col_id'];
                 }
 
                 $data[] = [
@@ -175,7 +175,7 @@ try {
                     'data' => [
                         'col_id' => (int) $colegiado['col_id'],
                         'num_colegiatura' => trim((string) ($colegiado['col_nro_registro_cpp'] ?? (string) $colegiado['col_id'])),
-                        'nombre_colegiado' => $nombreCompleto !== ',' ? $nombreCompleto : ('Colegiado #' . $colegiado['col_id']),
+                        'nombre_colegiado' => $nombreCompleto !== ',' ? $nombreCompleto : ('colegiado #' . $colegiado['col_id']),
                         'requisitos' => $requisitos,
                     ],
                 ],

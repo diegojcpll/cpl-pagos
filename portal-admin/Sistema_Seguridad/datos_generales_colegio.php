@@ -83,7 +83,7 @@ if (!function_exists('e')) {
 
             <!-- Ruta de navegación -->
             <nav class="admin-breadcrumb" aria-label="Ruta de navegación">
-                <a href="<?= e($basePath . '/portal-admin/dashboard.php'); ?>">Dashboard</a>
+                <a href="<?= e($basePath . '/portal-admin/dashboard'); ?>">Dashboard</a>
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span>Portal web</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
@@ -188,8 +188,8 @@ if (!function_exists('e')) {
     };
 </script>
 
-<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
-<script src="<?= e($basePath); ?>/assets/js/administracion/sistema_seguridad/datos_generales_colegio.js?v=<?= assetVersion($projectRoot . '/assets/js/administracion/sistema_seguridad/datos_generales_colegio.js'); ?>"></script>
+<script src="<?= asset('/assets/js/shared/admin-menu.js') ?>"></script>
+<script src="<?= asset('/assets/js/administracion/sistema_seguridad/datos_generales_colegio.js') ?>"></script>
 
 </body>
 

@@ -55,7 +55,7 @@ $currentSubsection = 'cliente';
                 <nav
                     class="admin-breadcrumb"
                     aria-label="Ruta de navegación">
-                    <a href="<?= htmlspecialchars($basePath . '/portal-admin/dashboard.php', ENT_QUOTES, 'UTF-8'); ?>">
+                    <a href="<?= htmlspecialchars($basePath . '/portal-admin/dashboard', ENT_QUOTES, 'UTF-8'); ?>">
                         Dashboard
                     </a>
 
@@ -127,11 +127,7 @@ $currentSubsection = 'cliente';
 
     </div>
 
-    <script src="<?= htmlspecialchars(
-                        $basePath . '/assets/js/shared/admin-menu.js',
-                        ENT_QUOTES,
-                        'UTF-8'
-                    ); ?>?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+    <script src="<?= asset('/assets/js/shared/admin-menu.js') ?>"></script>
 
 </body>
 

@@ -11,7 +11,7 @@ declare(strict_types=1);
 | Validator y DTO aparte), mismo patrón que api/gestion_colegiado/
 | categorias.php. Este archivo solo hace 3 cosas: sesión, leer el
 | request, y traducir lo que devuelve NacionalidadService a JSON. Ver
-| app/Colegiado/Services/NacionalidadService.php.
+| app/colegiado/Services/NacionalidadService.php.
 |
 | A diferencia de los demás catálogos, nac_nombre es la clave real (no
 | nac_id, que es el código ISO numérico) -- actualizar/cambiar_estado/
@@ -33,14 +33,7 @@ use App\Shared\ValidationException;
 
 header('Content-Type: application/json; charset=utf-8');
 
-if (!isLoggedIn()) {
-    http_response_code(401);
-    echo json_encode(
-        ['ok' => false, 'msg' => 'La sesión ha finalizado.', 'data' => []],
-        JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
-    );
-    exit;
-}
+requireApiColegiatura('nacionalidades');
 
 $action = trim((string) ($_REQUEST['action'] ?? ''));
 

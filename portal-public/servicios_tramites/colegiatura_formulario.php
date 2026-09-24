@@ -15,7 +15,7 @@ $key_sub  = 'centro_tramites';      // Nivel 2
 $key_page = 'colegiatura';          // Nivel 3 
 
 // Sirve para redireccionar el home. Cuando quiera activar, hay que quitar o comentar esa linea
-// header('Location: ' . BASE_PATH . '/portal-public/home/index.php');
+// header('Location: ' . BASE_PATH . '/portal-public/home/ambiente.php');
 
 // FORZAR A LA BASE DE DATOS A GRITAR SI HAY ERROR
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);

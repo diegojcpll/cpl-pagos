@@ -56,7 +56,7 @@ $currentSubsection = 'identidad_visual';
             <main class="admin-page page">
                 <!-- Breadcrumb -->
                 <nav class="admin-breadcrumb" aria-label="Breadcrumb">
-                    <a href="<?php echo BASE_PATH; ?>/portal-admin/dashboard.php">Dashboard</a>
+                    <a href="<?php echo BASE_PATH; ?>/portal-admin/dashboard">Dashboard</a>
                     <span class="admin-breadcrumb__separator">&gt;</span>
 
                     <span>Portal web</span>
@@ -1947,7 +1947,7 @@ $currentSubsection = 'identidad_visual';
         }
     </script>
 
-    <script src="<?php echo $basePath; ?>/assets/js/shared/admin-menu.js?v=<?php echo assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+    <script src="<?= asset('/assets/js/shared/admin-menu.js') ?>"></script>
 
     <div id="toast-container"></div>
 

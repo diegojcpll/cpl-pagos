@@ -1,0 +1,284 @@
+/* ============================================================
+   Asistencias de asamblea (views/eventos/asamblea/asistencias_asamblea.php)
+   ------------------------------------------------------------
+   Solo lo exclusivo de esta pantalla: tarjetas de resumen en 5
+   columnas, anchos del listado, el grupo de opciones A/T/F y el
+   modal de revisión. Tabla, filtros, chips, modales, botones y
+   paginación vienen de shared/mantenimientos.css, como en Colegiatura.
+   ============================================================ */
+
+.maintenance-form__group[hidden] {
+    display: none;
+}
+
+/* ── Resumen ─────────────────────────────────────────────── */
+.admin-metrics.asistencia-resumen {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+@media (max-width: 1200px) {
+    .admin-metrics.asistencia-resumen {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.asistencia-aviso {
+    margin-bottom: 16px;
+}
+
+.asistencia-aviso--exito {
+    border-color: #bbf7d0;
+    background-color: #f0fdf4;
+    color: #166534;
+}
+
+.asistencia-selector {
+    flex: 1 1 340px;
+    min-width: 280px;
+}
+
+/* ── Listado ─────────────────────────────────────────────── */
+/* Columnas contadas desde el final: la de selección solo existe
+   cuando el usuario puede marcar o quitar. */
+.maintenance-data-table--asistencia th,
+.maintenance-data-table--asistencia td {
+    text-align: center;
+}
+
+.maintenance-data-table--asistencia td.category-name {
+    text-align: left;
+}
+
+.maintenance-data-table--asistencia th:nth-last-child(1),
+.maintenance-data-table--asistencia td:nth-last-child(1) { width: 13%; }   /* Acciones / Multa */
+.maintenance-data-table--asistencia th:nth-last-child(2),
+.maintenance-data-table--asistencia td:nth-last-child(2) { width: 21%; }   /* Condición */
+.maintenance-data-table--asistencia th:nth-last-child(3),
+.maintenance-data-table--asistencia td:nth-last-child(3) { width: 13%; }   /* Habilitación */
+.maintenance-data-table--asistencia th:nth-last-child(4),
+.maintenance-data-table--asistencia td:nth-last-child(4) { width: 12%; }   /* N° coleg. */
+.maintenance-data-table--asistencia th:nth-last-child(5),
+.maintenance-data-table--asistencia td:nth-last-child(5) { width: 29%; }   /* Colegiado */
+.maintenance-data-table--asistencia th:nth-last-child(6),
+.maintenance-data-table--asistencia td:nth-last-child(6) { width: 9%; }    /* ID (casilla + número) */
+
+.maintenance-data-table--asistencia .status-badge {
+    white-space: nowrap;
+}
+
+.asistencia-sin-multa {
+    color: #d1d5db;
+}
+
+/* ── Condición: opciones A / T / F (Tf y Fj al cerrar) ───── */
+/* Una sola opción por fila; el encabezado (A T F) queda alineado 1:1
+   con los círculos. */
+.maintenance-data-table--asistencia .cond-rg {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    line-height: 1;
+}
+
+.cond-rg .cond-slot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 36px;
+    min-width: 36px;
+    height: 24px;
+    margin: 0;
+    padding: 0;
+}
+
+.cond-rg label.cond-slot {
+    cursor: pointer;
+}
+
+.cond-rg--head .cond-slot {
+    color: #6b7280;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.maintenance-data-table--asistencia .cond-rg input[type="radio"] {
+    position: relative;
+    flex: none;
+    -webkit-appearance: none;
+    appearance: none;
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    padding: 0;
+    border: 1.6px solid currentColor;
+    border-radius: 50%;
+    background: #fff;
+    color: #9ca3af;
+    cursor: pointer;
+}
+
+.maintenance-data-table--asistencia .cond-rg input[type="radio"]:checked::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    transform: translate(-50%, -50%);
+}
+
+.cond-rg input[type="radio"]:disabled {
+    cursor: not-allowed;
+}
+
+/* Color de la opción marcada (paleta del sistema) */
+.cond-rg input[data-cond="A"]:checked  { color: #15803d; }
+.cond-rg input[data-cond="F"]:checked  { color: #c90000; }
+.cond-rg input[data-cond="T"]:checked  { color: #b45309; }
+.cond-rg input[data-cond="J"]:checked,
+.cond-rg input[data-cond="TJ"]:checked { color: #6b7280; }
+
+/* Asamblea cerrada: el grupo completo es un botón que abre el modal;
+   los círculos solo muestran el estado. */
+.cond-rg--locked {
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.12s;
+}
+
+.cond-rg--locked:hover {
+    background-color: #f3f4f6;
+}
+
+.cond-rg--locked .cond-slot,
+.cond-rg--locked input {
+    pointer-events: none;
+}
+
+/* ── Modal de revisión ───────────────────────────────────── */
+.asistencia-modal-revision {
+    width: min(100%, 520px);
+}
+
+.asistencia-documento {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 18px;
+    border: 1.5px dashed #d1d5db;
+    border-radius: 12px;
+    background-color: #fafafa;
+    text-align: center;
+}
+
+.asistencia-documento > i {
+    color: #d1d5db;
+    font-size: 34px;
+}
+
+.asistencia-documento p {
+    margin: 0;
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.asistencia-documento small {
+    color: #9ca3af;
+    font-size: 12px;
+}
+
+.asistencia-documento .maintenance-secondary-button {
+    margin-top: 6px;
+}
+
+.asistencia-documento__vista {
+    width: 100%;
+    margin-top: 8px;
+    padding: 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background-color: #fff;
+    text-align: left;
+}
+
+.asistencia-documento__vista[hidden] {
+    display: none;
+}
+
+.asistencia-documento__vista p {
+    font-size: 12px;
+}
+
+.asistencia-decision {
+    display: flex;
+    gap: 8px;
+}
+
+.asistencia-decision__opcion {
+    display: inline-flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 10px;
+    border: 1.5px solid #d1d5db;
+    border-radius: 8px;
+    background-color: #fff;
+    color: #6b7280;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+}
+
+.asistencia-decision__opcion.is-on[data-decision="aprobar"] {
+    border-color: #15803d;
+    background-color: #dcfce7;
+    color: #15803d;
+}
+
+.asistencia-decision__opcion.is-on[data-decision="rechazar"] {
+    border-color: #c90000;
+    background-color: #fde8e8;
+    color: #c90000;
+}
+
+.asistencia-decision__opcion:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Encabezado de la tarjeta: botones + tamaño de página + paginación en UNA sola
+   línea (botones más compactos y menos separación). En pantallas angostas vuelve
+   a envolver para no desbordar. */
+.asistencia-encabezado > div:first-child {
+    min-width: 0;
+}
+
+.asistencia-encabezado .maintenance-list-controls {
+    flex-wrap: nowrap;
+    gap: 10px;
+}
+
+.asistencia-encabezado .maintenance-primary-button,
+.asistencia-encabezado .maintenance-secondary-button {
+    padding-inline: 12px;
+    gap: 6px;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+@media (max-width: 1400px) {
+    .asistencia-encabezado {
+        align-items: flex-start;
+    }
+
+    .asistencia-encabezado .maintenance-list-controls {
+        flex-wrap: wrap;
+    }
+}

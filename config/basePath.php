@@ -30,6 +30,24 @@ if (session_status() === PHP_SESSION_NONE) {
     if (session_name() !== $sessionName) {
         session_name($sessionName);
     }
+
+    // Endurecimiento de la cookie de sesión: no legible desde JavaScript
+    // (HttpOnly), no se envía en peticiones entre sitios (SameSite), solo por
+    // HTTPS cuando el sitio se sirve así, y el servidor rechaza ids de sesión
+    // que él no haya emitido (strict mode).
+    $esHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+
+    ini_set('session.use_strict_mode', '1');
+    ini_set('session.use_only_cookies', '1');
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path' => '/',
+        'secure' => $esHttps,
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+
     session_start();
 }
 
@@ -134,7 +152,7 @@ if ($modoMantenimiento === 'true') {
 } else {
     // Si el mantenimiento está apagado, pero alguien entra a mantenimiento.php copiando el link
     if ($archivoActual === 'mantenimiento.php') {
-        header("Location: " . $rutaBaseLimpia . "/portal-public/home/index.php");
+        header("Location: " . $rutaBaseLimpia . "/portal-public/home/ambiente.php");
         exit;
     }
 }

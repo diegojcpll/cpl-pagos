@@ -1,7 +1,14 @@
 {
     "require": {
         "dompdf/dompdf": "^3.1",
-        "phpoffice/phpspreadsheet": "^5.7"
+        "phpoffice/phpspreadsheet": "^5.7",
+        "bramus/router": "^1.6"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/",
+            "PortalAdmin\\": "portal-admin/src/"
+        }
     },
     "config": {
         "platform": {

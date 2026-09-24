@@ -4,6 +4,15 @@
 .env.local
 .env.*.local
 
+# ==================== CLAUDE CODE (herramienta local) ====================
+# Configuración, hooks y worktrees del asistente -- infraestructura de la
+# máquina de quien lo usa, nunca parte del proyecto (llegó a pesar 51 MB
+# por contener una copia entera del repo en un worktree).
+.claude/
+
+# Volcados temporales de "árbol de carpetas" hechos a mano, no del proyecto.
+estructura.txt
+
 # ==================== CONFIGURACIÓN CENTRALIZADA ====================
 # Si prefieres que config/basePath.php sea local por máquina, descomenta:
 # config/basePath.php

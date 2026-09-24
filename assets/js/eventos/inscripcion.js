@@ -55,6 +55,7 @@ const inscripcionCosto = document.getElementById('inscripcionCosto');
 const inscripcionFecha = document.getElementById('inscripcionFecha');
 const inscripcionEstado = document.getElementById('inscripcionEstado');
 const textoBtnGuardarInscripcion = document.getElementById('textoBtnGuardarInscripcion');
+const iconoBtnGuardarInscripcion = document.getElementById('iconoBtnGuardarInscripcion');
 const btnGuardarInscripcion = document.getElementById('btnGuardarInscripcion');
 const mensajeFormularioInscripcion = document.getElementById('mensajeFormularioInscripcion');
 const errorInscripcionPersona = document.getElementById('errorInscripcionPersona');
@@ -512,6 +513,14 @@ function crearFilaInscripcion(inscripcion) {
         `
         : '';
 
+    const botonDuplicar = permisos.canCreate
+        ? `
+            <button type="button" class="row-actions-button" data-action="duplicar" data-id="${id}" title="Duplicar inscripción" aria-label="Duplicar inscripción de ${perNombre}">
+                <i class="fa-regular fa-copy" aria-hidden="true"></i>
+            </button>
+        `
+        : '';
+
     const botonEliminar = permisos.canDelete
         ? `
             <button type="button" class="row-actions-button row-actions-button--danger" data-action="eliminar" data-id="${id}" title="Eliminar inscripción" aria-label="Eliminar inscripción de ${perNombre}">
@@ -524,13 +533,14 @@ function crearFilaInscripcion(inscripcion) {
         <tr>
             <td>${id}</td>
             <td class="category-name">${perNombre !== '' ? perNombre : '-'}</td>
-            <td class="category-name">${ceNombre !== '' ? ceNombre : '-'}</td>
+            <td>${ceNombre !== '' ? ceNombre : '-'}</td>
             <td>S/ ${formatearCosto(inscripcion.costo)}</td>
             <td>${formatearFecha(inscripcion.fecha)}</td>
             <td>${estado !== '' ? estado : '-'}</td>
             <td class="column-actions">
                 <div class="row-actions row-actions--inline">
                     ${botonEditar}
+                    ${botonDuplicar}
                     ${botonEliminar}
                 </div>
             </td>
@@ -558,6 +568,12 @@ function controlarClickDocumento(evento) {
     if (accion === 'editar') {
         cerrarMenusAcciones();
         seleccionarInscripcionParaEditar(id);
+        return;
+    }
+
+    if (accion === 'duplicar') {
+        cerrarMenusAcciones();
+        seleccionarInscripcionParaDuplicar(id);
         return;
     }
 
@@ -611,6 +627,14 @@ function seleccionarInscripcionParaEditar(id) {
     abrirModalEditarInscripcion(inscripcion);
 }
 
+function seleccionarInscripcionParaDuplicar(id) {
+    const inscripcion = obtenerInscripcionPorId(id);
+
+    if (!inscripcion || !window.inscripcionPermissions?.canCreate) return;
+
+    abrirModalDuplicarInscripcion(inscripcion);
+}
+
 function abrirModalNuevaInscripcion() {
     if (!modalInscripcion || !formInscripcion) return;
 
@@ -624,7 +648,7 @@ function abrirModalNuevaInscripcion() {
     if (inscripcionEstado) inscripcionEstado.value = 'I';
     if (tituloModalInscripcion) tituloModalInscripcion.textContent = 'Nueva inscripción';
     if (descripcionModalInscripcion) descripcionModalInscripcion.textContent = 'Registra la inscripción de una persona a un curso.';
-    if (textoBtnGuardarInscripcion) textoBtnGuardarInscripcion.textContent = 'Guardar inscripción';
+    cambiarEstadoBotonGuardar(false);
 
     mostrarModalInscripcion();
 }
@@ -646,9 +670,27 @@ function abrirModalEditarInscripcion(inscripcion) {
     if (inscripcionEstado) inscripcionEstado.value = inscripcion.estado ?? '';
     if (tituloModalInscripcion) tituloModalInscripcion.textContent = 'Editar inscripción';
     if (descripcionModalInscripcion) descripcionModalInscripcion.textContent = 'Actualiza los datos de la inscripción seleccionada.';
-    if (textoBtnGuardarInscripcion) textoBtnGuardarInscripcion.textContent = 'Guardar cambios';
+    cambiarEstadoBotonGuardar(false);
 
     mostrarModalInscripcion();
+}
+
+// Alta nueva precargada con persona, curso y costo de la inscripción elegida.
+// Al ser un registro nuevo, la fecha es la actual y el estado el inicial.
+function abrirModalDuplicarInscripcion(inscripcion) {
+    abrirModalEditarInscripcion(inscripcion);
+
+    if (modoFormularioInscripcion) modoFormularioInscripcion.value = 'crear';
+    if (inscripcionId) inscripcionId.value = '';
+    if (inscripcionFecha) {
+        const ahora = new Date();
+        ahora.setMinutes(ahora.getMinutes() - ahora.getTimezoneOffset());
+        inscripcionFecha.value = ahora.toISOString().slice(0, 16);
+    }
+    if (inscripcionEstado) inscripcionEstado.value = 'I';
+    if (tituloModalInscripcion) tituloModalInscripcion.textContent = 'Duplicar inscripción';
+    if (descripcionModalInscripcion) descripcionModalInscripcion.textContent = 'Se creará una inscripción nueva con estos datos. Cambia la persona o el curso si hace falta.';
+    cambiarEstadoBotonGuardar(false);
 }
 
 function mostrarModalInscripcion() {
@@ -852,13 +894,16 @@ function cambiarEstadoBotonGuardar(guardando) {
 
     btnGuardarInscripcion.disabled = guardando;
 
-    if (!textoBtnGuardarInscripcion) return;
+    // Texto fijo ("Aceptar"): ya sea crear, editar o duplicar lo dice el
+    // título del modal, así que el botón no repite el nombre del tipo.
+    const texto = guardando ? 'Guardando...' : 'Aceptar';
 
-    const modo = modoFormularioInscripcion?.value ?? 'crear';
+    if (textoBtnGuardarInscripcion) textoBtnGuardarInscripcion.textContent = texto;
+    btnGuardarInscripcion.setAttribute('title', texto);
 
-    textoBtnGuardarInscripcion.textContent = guardando
-        ? 'Guardando...'
-        : (modo === 'editar' ? 'Guardar cambios' : 'Guardar inscripción');
+    if (iconoBtnGuardarInscripcion) {
+        iconoBtnGuardarInscripcion.className = guardando ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-check';
+    }
 }
 
 /*

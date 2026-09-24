@@ -43,7 +43,7 @@ if (!function_exists('e')) {
         <main class="admin-page page">
 
             <nav class="admin-breadcrumb" aria-label="Ruta de navegación">
-                <a href="<?= e($basePath . '/portal-admin/dashboard.php'); ?>">Dashboard</a>
+                <a href="<?= e($basePath . '/portal-admin/dashboard'); ?>">Dashboard</a>
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span>Pagos</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
@@ -113,7 +113,7 @@ if (!function_exists('e')) {
                     <table class="maintenance-data-table maintenance-data-table--formas-pago">
                         <thead>
                             <tr>
-                                <th scope="col" class="column-id">Código</th>
+                                <th scope="col" class="column-id">ID</th>
                                 <th scope="col">Nombre</th>
                                 <th scope="col">Estado</th>
                                 <th scope="col" class="column-actions">Acciones</th>
@@ -186,10 +186,13 @@ if (!function_exists('e')) {
                         </div>
 
                         <footer class="maintenance-modal__footer">
-                            <button type="button" class="maintenance-secondary-button" id="btnCancelarFormaPago">Cancelar</button>
-                            <button type="submit" class="maintenance-primary-button" id="btnGuardarFormaPago">
-                                <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
-                                <span id="textoBtnGuardarFormaPago">Guardar forma de pago</span>
+                            <button type="button" class="maintenance-secondary-button" id="btnCancelarFormaPago" title="Cancelar">
+                                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                <span>Cancelar</span>
+                            </button>
+                            <button type="submit" class="maintenance-primary-button" id="btnGuardarFormaPago" title="Aceptar">
+                                <i class="fa-solid fa-check" id="iconoBtnGuardarFormaPago" aria-hidden="true"></i>
+                                <span id="textoBtnGuardarFormaPago">Aceptar</span>
                             </button>
                         </footer>
                     </form>
@@ -284,8 +287,8 @@ if (!function_exists('e')) {
     window.basePath = <?= json_encode($basePath, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
 </script>
 
-<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
-<script src="<?= e($basePath); ?>/assets/js/pagos/forma_pago.js?v=<?= assetVersion($projectRoot . '/assets/js/pagos/forma_pago.js'); ?>"></script>
+<script src="<?= asset('/assets/js/shared/admin-menu.js') ?>"></script>
+<script src="<?= asset('/assets/js/pagos/forma_pago.js') ?>"></script>
 
 </body>
 </html>

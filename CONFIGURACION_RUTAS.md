@@ -2,11 +2,13 @@
 
 ## Problema Resuelto
 
-Anteriormente, la ruta base (`$basePath`) estaba hardcodeada en múltiples archivos del proyecto, causando conflictos cuando diferentes colaboradores ejecutaban el proyecto en entornos distintos (php -S, XAMPP, etc.).
+Anteriormente, la ruta base (`$basePath`) estaba hardcodeada en múltiples archivos del proyecto, causando conflictos
+cuando diferentes colaboradores ejecutaban el proyecto en entornos distintos (php -S, XAMPP, etc.).
 
 ## Solución
 
 Se ha creado un sistema de configuración centralizado con:
+
 - **`config/basePath.php`** : Archivo de configuración que lee desde `.env`
 - **`.env`** : Configuración local de cada máquina (NO se versionan en git)
 - **`.env.example`** : Template de referencia para nuevos colaboradores
@@ -31,7 +33,8 @@ BASE_PATH=/tu-ruta-aqui
 
 ### 2. El sistema automáticamente lee la configuración del `.env`
 
-No tienes que hacer nada más. Cuando PHP inicia, `config/basePath.php` carga automáticamente la variable `BASE_PATH` desde tu `.env` local.
+No tienes que hacer nada más. Cuando PHP inicia, `config/basePath.php` carga automáticamente la variable `BASE_PATH`
+desde tu `.env` local.
 
 ### 3. Usa la variable en tus archivos
 
@@ -108,11 +111,13 @@ DB_NAME=cpl_db
 ## Solución de Problemas
 
 ### El .env no se lee
-- Verifica que el archivo está en la **raíz del proyecto** (junto a `index.php`, `config/`, etc.)
+
+- Verifica que el archivo está en la **raíz del proyecto** (junto a `ambiente.php`, `config/`, etc.)
 - Asegúrate que NO hay espacios alrededor del `=` en las variables
 - Verifica permisos de lectura del archivo
 
 ### Cambios en .env pero PHP no los ve
+
 - Recarga la página o reinicia el servidor `php -S`
 - El archivo se lee en cada request (sin caché)
 

@@ -1,5 +1,7 @@
 <?php
 require_once __DIR__ . '/../../core/db.php';
+require_once __DIR__ . '/../../api/auth.php';
+requireApiPermission([['mod' => 'paginas_institucionales', 'perm' => 'delete']], true);
 $pdo = DB::connect();
 
 header('Content-Type: application/json');

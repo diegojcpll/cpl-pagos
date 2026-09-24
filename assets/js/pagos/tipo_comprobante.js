@@ -36,6 +36,7 @@ const tipoComprobanteAbreviatura = document.getElementById('tipoComprobanteAbrev
 const tituloModalTipoComprobante = document.getElementById('tituloModalTipoComprobante');
 const textoBtnGuardarTipoComprobante = document.getElementById('textoBtnGuardarTipoComprobante');
 const btnGuardarTipoComprobante = document.getElementById('btnGuardarTipoComprobante');
+const iconoBtnGuardarTipoComprobante = document.getElementById('iconoBtnGuardarTipoComprobante');
 const mensajeFormularioTipoComprobante = document.getElementById('mensajeFormularioTipoComprobante');
 const errorTipoComprobanteId = document.getElementById('errorTipoComprobanteId');
 const errorTipoComprobanteNombre = document.getElementById('errorTipoComprobanteNombre');
@@ -442,7 +443,7 @@ function abrirModalNuevoTipoComprobante() {
     modoFormularioTipoComprobante.value = 'crear';
     tipoComprobanteId.disabled = false;
     tituloModalTipoComprobante.textContent = 'Nuevo tipo de comprobante';
-    textoBtnGuardarTipoComprobante.textContent = 'Guardar tipo de comprobante';
+    cambiarEstadoBotonGuardarTipoComprobante(false);
 
     mostrarModalTipoComprobante();
 }
@@ -463,7 +464,7 @@ function abrirModalEditarTipoComprobante(id) {
     tipoComprobanteAbreviatura.value = registro.tcp_abreviatura || '';
 
     tituloModalTipoComprobante.textContent = 'Editar tipo de comprobante';
-    textoBtnGuardarTipoComprobante.textContent = 'Guardar cambios';
+    cambiarEstadoBotonGuardarTipoComprobante(false);
 
     mostrarModalTipoComprobante();
 }
@@ -575,10 +576,13 @@ function cambiarEstadoBotonGuardarTipoComprobante(guardando) {
 
     btnGuardarTipoComprobante.disabled = guardando;
 
-    if (textoBtnGuardarTipoComprobante) {
-        textoBtnGuardarTipoComprobante.textContent = guardando
-            ? 'Guardando...'
-            : (modoFormularioTipoComprobante.value === 'crear' ? 'Guardar tipo de comprobante' : 'Guardar cambios');
+    // Texto fijo ("Aceptar"): ya sea crear o editar lo dice el título del
+    // modal, así que el botón no repite el nombre del tipo de comprobante.
+    const texto = guardando ? 'Guardando...' : 'Aceptar';
+    if (textoBtnGuardarTipoComprobante) textoBtnGuardarTipoComprobante.textContent = texto;
+    btnGuardarTipoComprobante.setAttribute('title', texto);
+    if (iconoBtnGuardarTipoComprobante) {
+        iconoBtnGuardarTipoComprobante.className = guardando ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-check';
     }
 }
 

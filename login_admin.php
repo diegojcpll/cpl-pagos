@@ -23,7 +23,7 @@ if (isset($_GET['cancel'])) {
 */
 
 $adminStartRoute =
-    BASE_PATH . '/portal-admin/inicio.php';
+    BASE_PATH . '/portal-admin/';
 
 $errorMessage = '';
 
@@ -107,8 +107,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Iniciar sesión - CPL</title>
-    <link rel="stylesheet" href="<?php echo BASE_PATH; ?>/assets/css/global.css">
-    <link rel="stylesheet" href="<?php echo BASE_PATH; ?>/assets/css/admin.css">
+    <link rel="stylesheet" href="<?php echo BASE_PATH; ?>/portal-admin/public/assets/css/global.css">
+    <link rel="stylesheet" href="<?php echo BASE_PATH; ?>/portal-admin/public/assets/css/shared/admin.css">
     <style>
         body {
             background: #F3F4F6;

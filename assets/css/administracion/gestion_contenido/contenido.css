@@ -611,5 +611,5 @@
 }
 
 /* El menú "···" (.eti-dropdown/.eti-dd-item) de etiquetas.php se reemplazó
-   por row-actions--inline (mismo patrón que categorias.php/ambiente.php);
+   por row-actions--inline (mismo patrón que categorias.php/Ambiente.php);
    esas reglas ya no las usa nada, ver AUDITORIA_INTRANET.md. */

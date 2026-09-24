@@ -55,6 +55,7 @@ const personaCelular = document.getElementById('personaCelular');
 const personaEmail = document.getElementById('personaEmail');
 const textoBtnGuardarPersona = document.getElementById('textoBtnGuardarPersona');
 const btnGuardarPersona = document.getElementById('btnGuardarPersona');
+const iconoBtnGuardarPersona = document.getElementById('iconoBtnGuardarPersona');
 const mensajeFormularioPersona = document.getElementById('mensajeFormularioPersona');
 
 const CAMPOS_CON_ERROR = {
@@ -181,7 +182,7 @@ async function cargarPersonas() {
 
     try {
         const respuesta = await fetch(`${API_URL}?action=listar`, {
-            headers: { Accept: 'application/json' },
+            headers: {Accept: 'application/json'},
             credentials: 'same-origin'
         });
 
@@ -290,7 +291,7 @@ function cambiarPaginaPersonas(pagina) {
     paginaActualPersonas = pagina;
     renderizarPaginaPersonas();
 
-    document.querySelector('.maintenance-list-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.querySelector('.maintenance-list-card')?.scrollIntoView({behavior: 'smooth', block: 'start'});
 }
 
 function renderizarPaginacionPersonas(totalPaginas) {
@@ -332,7 +333,7 @@ function crearControlesPaginacionPersonas(totalPaginas) {
 
 function obtenerPaginasVisiblesPersonas(totalPaginas) {
     if (totalPaginas <= 5) {
-        return Array.from({ length: totalPaginas }, (_, indice) => indice + 1);
+        return Array.from({length: totalPaginas}, (_, indice) => indice + 1);
     }
     if (paginaActualPersonas <= 3) return [1, 2, 3, '...', totalPaginas];
     if (paginaActualPersonas >= totalPaginas - 2) return [1, '...', totalPaginas - 2, totalPaginas - 1, totalPaginas];
@@ -376,13 +377,13 @@ function actualizarContadoresPersonas(cantidadFiltrada, cantidadTotal) {
 |--------------------------------------------------------------------------
 */
 
-const TEXTO_TIPO_PERSONA = { N: 'Natural', C: 'Colegiado', E: 'Jurídica' };
+const TEXTO_TIPO_PERSONA = {N: 'Natural', C: 'colegiado', E: 'Jurídica'};
 
 function mostrarEstadoCargaPersonas() {
     if (tablaPersonasBody) {
         tablaPersonasBody.innerHTML = `
             <tr>
-                <td colspan="6" class="maintenance-table-empty">
+                <td colspan="7" class="maintenance-table-empty">
                     <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
                     <span>Cargando personas...</span>
                 </td>
@@ -397,7 +398,7 @@ function mostrarEstadoErrorPersonas(mensaje) {
     if (tablaPersonasBody) {
         tablaPersonasBody.innerHTML = `
             <tr>
-                <td colspan="6" class="maintenance-table-empty">
+                <td colspan="7" class="maintenance-table-empty">
                     <i class="fa-regular fa-circle-xmark" aria-hidden="true"></i>
                     <span>${escaparHtml(mensaje)}</span>
                 </td>
@@ -414,7 +415,7 @@ function renderizarPersonas(registros) {
     if (registros.length === 0) {
         tablaPersonasBody.innerHTML = `
             <tr>
-                <td colspan="6" class="maintenance-table-empty">
+                <td colspan="7" class="maintenance-table-empty">
                     <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
                     <span>No se encontraron personas.</span>
                 </td>
@@ -436,8 +437,9 @@ function crearFilaPersona(registro) {
 
     return `
         <tr>
-            <td>${escaparHtml(registro.documento_texto || '-')}</td>
+            <td class="column-id">${registro.per_id}</td>
             <td class="category-name">${nombre}</td>
+            <td>${escaparHtml(registro.documento_texto || '-')}</td>
             <td>${escaparHtml(tipo)}</td>
             <td>${escaparHtml(registro.per_celular || '-')}</td>
             <td><span class="status-badge ${claseEstado}">${activo ? 'Activo' : 'Inactivo'}</span></td>
@@ -469,7 +471,7 @@ async function asegurarCombosCargadosPersona() {
 
     try {
         const respuesta = await fetch(`${API_URL}?action=catalogos`, {
-            headers: { Accept: 'application/json' },
+            headers: {Accept: 'application/json'},
             credentials: 'same-origin'
         });
 
@@ -511,7 +513,7 @@ async function asegurarCombosCargadosPersona() {
 function obtenerValoresUnicosPersona(valores) {
     return [...new Set(
         valores.map((valor) => String(valor ?? '').trim()).filter((valor) => valor !== '')
-    )].sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+    )].sort((a, b) => a.localeCompare(b, 'es', {sensitivity: 'base'}));
 }
 
 function llenarSelectorDepartamentosPersona() {
@@ -650,7 +652,7 @@ async function abrirModalNuevaPersona() {
     personaTipoPersona.value = 'N';
     seleccionarUbigeoPersona('');
     if (tituloVistaFormularioPersona) tituloVistaFormularioPersona.textContent = 'Nueva persona';
-    textoBtnGuardarPersona.textContent = 'Guardar persona';
+    cambiarEstadoBotonGuardarPersona(false);
 
     mostrarModalPersona();
 }
@@ -685,7 +687,7 @@ async function abrirModalEditarPersona(id) {
     personaEmail.value = registro.per_email || '';
 
     if (tituloVistaFormularioPersona) tituloVistaFormularioPersona.textContent = 'Editar persona';
-    textoBtnGuardarPersona.textContent = 'Guardar cambios';
+    cambiarEstadoBotonGuardarPersona(false);
 
     mostrarModalPersona();
 }
@@ -707,7 +709,7 @@ function mostrarModalPersona() {
 
     vistaListaPersonas.hidden = true;
     vistaFormularioPersona.hidden = false;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({top: 0, behavior: 'smooth'});
 
     window.setTimeout(() => personaTipoPersona?.focus(), 0);
 }
@@ -783,7 +785,7 @@ async function manejarSubmitPersona(evento) {
         const accion = payload.per_id > 0 ? 'actualizar' : 'crear';
         const respuesta = await fetch(`${API_URL}?action=${accion}`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            headers: {'Content-Type': 'application/json', Accept: 'application/json'},
             credentials: 'same-origin',
             body: JSON.stringify(payload)
         });
@@ -841,10 +843,13 @@ function cambiarEstadoBotonGuardarPersona(guardando) {
 
     btnGuardarPersona.disabled = guardando;
 
-    if (textoBtnGuardarPersona) {
-        textoBtnGuardarPersona.textContent = guardando
-            ? 'Guardando...'
-            : (Number(personaId.value || 0) > 0 ? 'Guardar cambios' : 'Guardar persona');
+    // Texto fijo ("Aceptar"): ya sea crear o editar lo dice el título de
+    // la vista, así que el botón no repite el nombre de la persona.
+    const texto = guardando ? 'Guardando...' : 'Aceptar';
+    if (textoBtnGuardarPersona) textoBtnGuardarPersona.textContent = texto;
+    btnGuardarPersona.setAttribute('title', texto);
+    if (iconoBtnGuardarPersona) {
+        iconoBtnGuardarPersona.className = guardando ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-check';
     }
 }
 
@@ -898,9 +903,9 @@ async function confirmarCambioEstadoPersona() {
     try {
         const respuesta = await fetch(`${API_URL}?action=cambiar_estado`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            headers: {'Content-Type': 'application/json', Accept: 'application/json'},
             credentials: 'same-origin',
-            body: JSON.stringify({ per_id: id })
+            body: JSON.stringify({per_id: id})
         });
 
         const resultado = await respuesta.json();
@@ -977,9 +982,9 @@ async function confirmarEliminacionPersona() {
     try {
         const respuesta = await fetch(`${API_URL}?action=eliminar`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            headers: {'Content-Type': 'application/json', Accept: 'application/json'},
             credentials: 'same-origin',
-            body: JSON.stringify({ per_id: id })
+            body: JSON.stringify({per_id: id})
         });
 
         const resultado = await respuesta.json();

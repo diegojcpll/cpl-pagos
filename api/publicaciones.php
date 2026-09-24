@@ -18,13 +18,17 @@ $action = $_REQUEST['action'] ?? '';
 // error fatal sin capturar en vez de la respuesta JSON esperada. Se
 // corta aquí mismo con el mismo patrón usado en el resto de módulos.
 $accionesPorPermiso = [
-    'view' => ['listar'],
+    'view' => ['listar', 'obtener'],
     'create' => ['crear'],
     'edit' => ['editar'],
     'change_status' => ['cambiar_estado', 'cambiar_estado_multiple'],
     'duplicate' => ['duplicar'],
     'delete' => ['eliminar', 'eliminar_multiple'],
 ];
+// Toda acción exige sesión, salvo "vista" (contador público de lecturas).
+if ($action !== 'vista') {
+    requireApiPermission();
+}
 foreach ($accionesPorPermiso as $permiso => $acciones) {
     if (in_array($action, $acciones, true) && !hasPermission('publicaciones', $permiso)) {
         http_response_code(403);

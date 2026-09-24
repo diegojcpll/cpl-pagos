@@ -279,8 +279,30 @@ document.addEventListener('click', function (event) {
 
 
 // =====================================================================
-// LÓGICA MODAL: CREAR NUEVO USUARIO
+// LÓGICA VISTA: CREAR NUEVO USUARIO (antes un modal ancho -- con Datos
+// personales + Contacto y cuenta seguía necesitando scroll interno
+// incluso apretando espaciados, así que pasa a su propia pantalla, mismo
+// mecanismo de vistas usado en datos_generales.php).
 // =====================================================================
+function mostrarVistaFormularioUsuario() {
+    const vistaLista = document.getElementById('vistaListaUsuarios');
+    const vistaFormulario = document.getElementById('vistaFormularioUsuario');
+    if (!vistaLista || !vistaFormulario) return;
+
+    vistaLista.hidden = true;
+    vistaFormulario.hidden = false;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function cerrarVistaFormularioUsuario() {
+    const vistaLista = document.getElementById('vistaListaUsuarios');
+    const vistaFormulario = document.getElementById('vistaFormularioUsuario');
+    if (!vistaLista || !vistaFormulario) return;
+
+    vistaFormulario.hidden = true;
+    vistaLista.hidden = false;
+}
+
 function abrirModalNuevoUsuario() {
     document.getElementById('new-tipo-doc').value = '';
     document.getElementById('new-num-doc').value = '';
@@ -309,9 +331,7 @@ function abrirModalNuevoUsuario() {
     checkboxesRoles.forEach(cb => cb.checked = false);
     document.getElementById('roles-texto').textContent = 'Seleccionar...';
 
-    const modal = document.getElementById('modal-nuevo-usuario');
-    modal.hidden = false;
-    document.body.classList.add('maintenance-modal-open');
+    mostrarVistaFormularioUsuario();
 }
 
 function crearNuevoUsuario() {
@@ -434,7 +454,7 @@ function crearNuevoUsuario() {
         .then(data => {
             if (data.success) {
                 showCustomToast('success', '¡Éxito!', data.message);
-                cerrarModalNuevoUsuario();
+                cerrarVistaFormularioUsuario();
                 cargarUsuarios();
                 document.getElementById('roles-texto').textContent = 'Seleccionar...';
             } else {
@@ -445,12 +465,6 @@ function crearNuevoUsuario() {
             console.error('Error:', error);
             showCustomToast('error', '¡Error crítico!', 'Ocurrió un problema al conectar con el servidor.');
         });
-}
-
-function cerrarModalNuevoUsuario() {
-    const modal = document.getElementById('modal-nuevo-usuario');
-    modal.hidden = true;
-    document.body.classList.remove('maintenance-modal-open');
 }
 
 function cerrarModalEditar() {
@@ -863,10 +877,11 @@ function eliminarUsuario(e, id, nombreUsuario) {
     });
 }
 
-// Cerrar modales con la tecla Escape
+// Cerrar modales con la tecla Escape (vistaFormularioUsuario ya no es un
+// modal -- se cierra solo con "Volver al listado", igual que
+// datos_generales.php).
 document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
-        cerrarModalNuevoUsuario();
         cerrarModalSuspender();
         cerrarModalEditar();
         cerrarModalVerUsuario();
@@ -1390,7 +1405,6 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!fondo) return;
 
         const cierres = {
-            'nuevo-usuario': cerrarModalNuevoUsuario,
             'suspender': cerrarModalSuspender,
             'editar-usuario': cerrarModalEditar,
             'ver-usuario': cerrarModalVerUsuario,
@@ -1454,6 +1468,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (btnNuevoUsuario) {
         btnNuevoUsuario.addEventListener('click', abrirModalNuevoUsuario);
     }
+
+    document.getElementById('btnVolverListaUsuario')?.addEventListener('click', cerrarVistaFormularioUsuario);
 
     if (btnExportarUsuarios) {
         btnExportarUsuarios.addEventListener('click', exportarExcel);

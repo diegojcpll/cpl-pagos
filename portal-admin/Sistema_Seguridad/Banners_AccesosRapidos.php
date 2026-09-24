@@ -43,7 +43,7 @@ $currentSubsection = 'accesos_rapidos';
 
             <main class="admin-page page">
                 <nav class="admin-breadcrumb" aria-label="Breadcrumb">
-                    <a href="<?php echo BASE_PATH; ?>/portal-admin/dashboard.php">Dashboard</a>
+                    <a href="<?php echo BASE_PATH; ?>/portal-admin/dashboard">Dashboard</a>
                     <span class="admin-breadcrumb__separator">&gt;</span>
                     <span>Portal web</span>
                     <span class="admin-breadcrumb__separator">&gt;</span>
@@ -363,7 +363,7 @@ $currentSubsection = 'accesos_rapidos';
     </div>
 
     <script src="../../assets/js/administracion/sistema_seguridad/Banners_AccesosRapidos.js?v=<?php echo filemtime(__DIR__ . '/../../assets/js/administracion/sistema_seguridad/Banners_AccesosRapidos.js'); ?>"></script>
-    <script src="<?php echo $basePath; ?>/assets/js/shared/admin-menu.js?v=<?php echo assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
+    <script src="<?= asset('/assets/js/shared/admin-menu.js') ?>"></script>
 </body>
 
 </html>

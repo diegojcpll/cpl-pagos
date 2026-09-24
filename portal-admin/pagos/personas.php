@@ -43,7 +43,7 @@ if (!function_exists('e')) {
         <main class="admin-page page">
 
             <nav class="admin-breadcrumb" aria-label="Ruta de navegación">
-                <a href="<?= e($basePath . '/portal-admin/dashboard.php'); ?>">Dashboard</a>
+                <a href="<?= e($basePath . '/portal-admin/dashboard'); ?>">Dashboard</a>
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span>Pagos</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
@@ -116,8 +116,9 @@ if (!function_exists('e')) {
                         <table class="maintenance-data-table maintenance-data-table--personas">
                             <thead>
                                 <tr>
-                                    <th scope="col">Documento</th>
+                                    <th scope="col" class="column-id">ID</th>
                                     <th scope="col">Apellidos y nombres / Razón social</th>
+                                    <th scope="col">Documento</th>
                                     <th scope="col">Tipo</th>
                                     <th scope="col">Celular</th>
                                     <th scope="col">Estado</th>
@@ -126,7 +127,7 @@ if (!function_exists('e')) {
                             </thead>
                             <tbody id="tablaPersonasBody">
                                 <tr>
-                                    <td colspan="6" class="maintenance-table-empty">
+                                    <td colspan="7" class="maintenance-table-empty">
                                         <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
                                         <span>Cargando personas...</span>
                                     </td>
@@ -319,10 +320,13 @@ if (!function_exists('e')) {
                         </div>
 
                         <footer class="maintenance-modal__footer">
-                            <button type="button" class="maintenance-secondary-button" id="btnCancelarPersona">Cancelar</button>
-                            <button type="submit" class="maintenance-primary-button" id="btnGuardarPersona">
-                                <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
-                                <span id="textoBtnGuardarPersona">Guardar persona</span>
+                            <button type="button" class="maintenance-secondary-button" id="btnCancelarPersona" title="Cancelar">
+                                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                <span>Cancelar</span>
+                            </button>
+                            <button type="submit" class="maintenance-primary-button" id="btnGuardarPersona" title="Aceptar">
+                                <i class="fa-solid fa-check" id="iconoBtnGuardarPersona" aria-hidden="true"></i>
+                                <span id="textoBtnGuardarPersona">Aceptar</span>
                             </button>
                         </footer>
                     </form>
@@ -419,8 +423,8 @@ if (!function_exists('e')) {
     window.basePath = <?= json_encode($basePath, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
 </script>
 
-<script src="<?= e($basePath); ?>/assets/js/shared/admin-menu.js?v=<?= assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
-<script src="<?= e($basePath); ?>/assets/js/pagos/persona.js?v=<?= assetVersion($projectRoot . '/assets/js/pagos/persona.js'); ?>"></script>
+<script src="<?= asset('/assets/js/shared/admin-menu.js') ?>"></script>
+<script src="<?= asset('/assets/js/pagos/persona.js') ?>"></script>
 
 </body>
 </html>

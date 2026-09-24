@@ -56,6 +56,7 @@ const deudaDescripcion = document.getElementById('deudaDescripcion');
 const mensajeFormularioDeuda = document.getElementById('mensajeFormularioDeuda');
 const btnGuardarDeuda = document.getElementById('btnGuardarDeuda');
 const textoBtnGuardarDeuda = document.getElementById('textoBtnGuardarDeuda');
+const iconoBtnGuardarDeuda = document.getElementById('iconoBtnGuardarDeuda');
 
 const modalEliminarDeuda = document.getElementById('modalEliminarDeuda');
 const deudaEliminarId = document.getElementById('deudaEliminarId');
@@ -73,6 +74,7 @@ const pagoTrabajador = document.getElementById('pagoTrabajador');
 const mensajeFormularioPago = document.getElementById('mensajeFormularioPago');
 const btnGuardarPago = document.getElementById('btnGuardarPago');
 const textoBtnGuardarPago = document.getElementById('textoBtnGuardarPago');
+const iconoBtnGuardarPago = document.getElementById('iconoBtnGuardarPago');
 
 let focoAntesModal = null;
 
@@ -191,7 +193,7 @@ async function cargarColegiados() {
     } catch (error) {
         console.error('Error al cargar colegiados:', error);
         if (tablaColegiadosBody) {
-            tablaColegiadosBody.innerHTML = `<tr><td colspan="4" class="maintenance-table-empty"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>${escaparHtml(error.message)}</span></td></tr>`;
+            tablaColegiadosBody.innerHTML = `<tr><td colspan="5" class="maintenance-table-empty"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>${escaparHtml(error.message)}</span></td></tr>`;
         }
     }
 }
@@ -296,7 +298,7 @@ function actualizarContadoresCol(cantidadFiltrada, cantidadTotal) {
 
 function mostrarEstadoCargaColegiados() {
     if (tablaColegiadosBody) {
-        tablaColegiadosBody.innerHTML = '<tr><td colspan="4" class="maintenance-table-empty"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><span>Cargando colegiados...</span></td></tr>';
+        tablaColegiadosBody.innerHTML = '<tr><td colspan="5" class="maintenance-table-empty"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><span>Cargando colegiados...</span></td></tr>';
     }
 }
 
@@ -304,7 +306,7 @@ function renderizarColegiados(registros) {
     if (!tablaColegiadosBody) return;
 
     if (registros.length === 0) {
-        tablaColegiadosBody.innerHTML = '<tr><td colspan="4" class="maintenance-table-empty"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><span>No se encontraron colegiados.</span></td></tr>';
+        tablaColegiadosBody.innerHTML = '<tr><td colspan="5" class="maintenance-table-empty"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><span>No se encontraron colegiados.</span></td></tr>';
         return;
     }
 
@@ -314,8 +316,9 @@ function renderizarColegiados(registros) {
 
         return `
             <tr>
-                <td class="column-id"><strong>${escaparHtml(item.num_colegiatura)}</strong></td>
+                <td class="column-id">${item.col_id}</td>
                 <td class="category-name">${nombre}</td>
+                <td>${escaparHtml(item.num_colegiatura)}</td>
                 <td><span class="status-badge ${conDeuda ? 'status-badge--inactive' : 'status-badge--active'}">${formatearMonto(item.saldo_pendiente)}</span></td>
                 <td class="column-actions">
                     <button type="button" class="row-actions-button" data-action-col="ver-pagos" data-col-id="${item.col_id}" title="Ver deudas y pagos" aria-label="Ver deudas y pagos de ${nombre}">
@@ -367,14 +370,14 @@ function volverAColegiados() {
 */
 
 function colspanDeudas() {
-    return window.puedeRegistrarPago ? 8 : 7;
+    return 8;
 }
 
 async function cargarDeudasYPagos(perId) {
     deudasSeleccionadas.clear();
 
     if (tablaDeudasBody) tablaDeudasBody.innerHTML = `<tr><td colspan="${colspanDeudas()}" class="maintenance-table-empty"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><span>Cargando deudas...</span></td></tr>`;
-    if (tablaPagosBody) tablaPagosBody.innerHTML = '<tr><td colspan="5" class="maintenance-table-empty"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><span>Cargando pagos...</span></td></tr>';
+    if (tablaPagosBody) tablaPagosBody.innerHTML = '<tr><td colspan="6" class="maintenance-table-empty"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><span>Cargando pagos...</span></td></tr>';
 
     try {
         const respuesta = await fetch(`${API_URL}?action=listar_por_colegiado&per_id=${perId}`, { headers: { Accept: 'application/json' }, credentials: 'same-origin' });
@@ -416,13 +419,14 @@ function renderizarDeudas(deudas) {
             acciones.push(`<button type="button" class="row-actions-button row-actions-button--danger" data-action-deuda="eliminar" data-deu-id="${d.deu_id}" title="Eliminar deuda" aria-label="Eliminar deuda"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>`);
         }
 
-        const columnaSeleccion = window.puedeRegistrarPago
-            ? `<td class="column-select">${d.pendiente ? `<input type="checkbox" data-deuda-checkbox="${d.deu_id}" aria-label="Seleccionar deuda de ${escaparHtml(d.concepto || '')}" ${deudasSeleccionadas.has(Number(d.deu_id)) ? 'checked' : ''}>` : ''}</td>`
-            : '';
+        // La casilla vive dentro de la celda ID (la tabla siempre empieza por ID).
+        const celdaId = window.puedeRegistrarPago
+            ? `<label class="id-select">${d.pendiente ? `<input type="checkbox" data-deuda-checkbox="${d.deu_id}" aria-label="Seleccionar deuda de ${escaparHtml(d.concepto || '')}" ${deudasSeleccionadas.has(Number(d.deu_id)) ? 'checked' : ''}>` : '<span class="id-select__hueco"></span>'}<span>${d.deu_id}</span></label>`
+            : d.deu_id;
 
         return `
             <tr>
-                ${columnaSeleccion}
+                <td class="column-id">${celdaId}</td>
                 <td class="category-name">${escaparHtml(d.concepto || '-')}</td>
                 <td>${escaparHtml(d.deu_descripcion || '-')}</td>
                 <td>${formatearMonto(d.deu_monto_original)}</td>
@@ -480,14 +484,15 @@ function renderizarPagos(pagos) {
     if (!tablaPagosBody) return;
 
     if (pagos.length === 0) {
-        tablaPagosBody.innerHTML = '<tr><td colspan="5" class="maintenance-table-empty"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><span>Este colegiado no tiene pagos registrados.</span></td></tr>';
+        tablaPagosBody.innerHTML = '<tr><td colspan="6" class="maintenance-table-empty"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><span>Este colegiado no tiene pagos registrados.</span></td></tr>';
         return;
     }
 
     tablaPagosBody.innerHTML = pagos.map((p) => `
         <tr>
-            <td>${escaparHtml(p.fecha || '-')}</td>
+            <td class="column-id">${p.pago_id}</td>
             <td class="category-name">${escaparHtml(p.deuda_cubierta)}</td>
+            <td>${escaparHtml(p.fecha || '-')}</td>
             <td>${formatearMonto(p.monto)}</td>
             <td>${escaparHtml(p.forma_pago || '-')}</td>
             <td>${escaparHtml(p.trabajador)}</td>
@@ -562,6 +567,20 @@ function cerrarModalDeuda() {
     if (focoAntesModal instanceof HTMLElement) focoAntesModal.focus();
 }
 
+function cambiarEstadoBotonGuardarDeuda(guardando) {
+    if (!btnGuardarDeuda) return;
+
+    btnGuardarDeuda.disabled = guardando;
+
+    // Texto fijo ("Aceptar"): el título del modal ya dice "Nueva deuda".
+    const texto = guardando ? 'Guardando...' : 'Aceptar';
+    if (textoBtnGuardarDeuda) textoBtnGuardarDeuda.textContent = texto;
+    btnGuardarDeuda.setAttribute('title', texto);
+    if (iconoBtnGuardarDeuda) {
+        iconoBtnGuardarDeuda.className = guardando ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-check';
+    }
+}
+
 async function guardarDeuda(evento) {
     evento.preventDefault();
     limpiarErroresDeuda();
@@ -589,8 +608,7 @@ async function guardarDeuda(evento) {
         return;
     }
 
-    btnGuardarDeuda.disabled = true;
-    textoBtnGuardarDeuda.textContent = 'Guardando...';
+    cambiarEstadoBotonGuardarDeuda(true);
 
     try {
         const respuesta = await fetch(`${API_URL}?action=crear_deuda`, {
@@ -614,8 +632,7 @@ async function guardarDeuda(evento) {
         console.error('Error al guardar la deuda:', error);
         mostrarMensajeFormulario(mensajeFormularioDeuda, error.message || 'No se pudo registrar la deuda.');
     } finally {
-        btnGuardarDeuda.disabled = false;
-        textoBtnGuardarDeuda.textContent = 'Guardar deuda';
+        cambiarEstadoBotonGuardarDeuda(false);
     }
 }
 
@@ -780,6 +797,20 @@ function cerrarModalPago() {
     if (focoAntesModal instanceof HTMLElement) focoAntesModal.focus();
 }
 
+function cambiarEstadoBotonGuardarPago(guardando) {
+    if (!btnGuardarPago) return;
+
+    btnGuardarPago.disabled = guardando;
+
+    // Texto fijo ("Aceptar"): el título del modal ya dice "Registrar pago".
+    const texto = guardando ? 'Guardando...' : 'Aceptar';
+    if (textoBtnGuardarPago) textoBtnGuardarPago.textContent = texto;
+    btnGuardarPago.setAttribute('title', texto);
+    if (iconoBtnGuardarPago) {
+        iconoBtnGuardarPago.className = guardando ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-check';
+    }
+}
+
 async function guardarPago(evento) {
     evento.preventDefault();
     limpiarErroresPago();
@@ -810,8 +841,7 @@ async function guardarPago(evento) {
         return;
     }
 
-    btnGuardarPago.disabled = true;
-    textoBtnGuardarPago.textContent = 'Guardando...';
+    cambiarEstadoBotonGuardarPago(true);
 
     try {
         const respuesta = await fetch(`${API_URL}?action=registrar_pago`, {
@@ -845,8 +875,7 @@ async function guardarPago(evento) {
         console.error('Error al registrar el pago:', error);
         mostrarMensajeFormulario(mensajeFormularioPago, error.message || 'No se pudo registrar el pago.');
     } finally {
-        btnGuardarPago.disabled = false;
-        textoBtnGuardarPago.textContent = 'Registrar pago';
+        cambiarEstadoBotonGuardarPago(false);
     }
 }
 

@@ -54,7 +54,7 @@ $currentSubsection = 'gestion_usuarios';
 
                 <!-- Breadcrumb -->
                 <nav class="admin-breadcrumb" aria-label="Breadcrumb">
-                    <a href="<?php echo BASE_PATH; ?>/portal-admin/dashboard.php">Dashboard</a>
+                    <a href="<?php echo BASE_PATH; ?>/portal-admin/dashboard">Dashboard</a>
                     <span class="admin-breadcrumb__separator">&gt;</span>
 
                     <span>Portal web</span>
@@ -64,6 +64,9 @@ $currentSubsection = 'gestion_usuarios';
 
                     <span class="admin-breadcrumb__current">Usuarios</span>
                 </nav>
+
+                <!-- VISTA 1: LISTADO DE USUARIOS -->
+                <div id="vistaListaUsuarios">
 
                 <!-- Encabezado: mismo patrón .maintenance-header que categorias.php -->
                 <div class="maintenance-header">
@@ -238,30 +241,38 @@ $currentSubsection = 'gestion_usuarios';
                     </footer>
                 </section>
 
-            </main>
-        </section>
-    </div>
-
-    <!-- MODAL: NUEVO USUARIO -->
-    <div class="maintenance-modal" id="modal-nuevo-usuario" role="dialog" aria-modal="true" aria-labelledby="tituloModalNuevoUsuario" hidden>
-        <div class="maintenance-modal__backdrop" data-close-modal="nuevo-usuario"></div>
-
-        <div class="maintenance-modal__dialog maintenance-modal__dialog--wide">
-
-            <header class="maintenance-modal__header">
-                <div>
-                    <h2 id="tituloModalNuevoUsuario">Agregar nuevo usuario</h2>
-                    <p>Completa los datos del nuevo usuario del sistema.</p>
                 </div>
+                <!-- FIN VISTA 1 -->
 
-                <button type="button" class="maintenance-modal__close" onclick="cerrarModalNuevoUsuario()" aria-label="Cerrar formulario" title="Cerrar">
-                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-                </button>
-            </header>
+                <?php if ($canCreateUser): ?>
+                <!-- =====================================================
+                    VISTA 2: AGREGAR NUEVO USUARIO, A PANTALLA COMPLETA
+                    (antes era un modal ancho; con Datos personales +
+                    Contacto y cuenta -- 13 campos en total -- seguía
+                    necesitando scroll interno incluso apretando
+                    espaciados, así que pasa a su propia pantalla, mismo
+                    mecanismo de vistas usado en datos_generales.php).
+                ===================================================== -->
+                <div id="vistaFormularioUsuario" hidden>
 
-            <div class="maintenance-modal__body">
+                    <div class="maintenance-header">
+                        <div class="maintenance-header__content">
+                            <h1><i class="fa-solid <?php echo htmlspecialchars($moduleIcon); ?>" aria-hidden="true"></i> Agregar nuevo usuario</h1>
+                            <p>Completa los datos del nuevo usuario del sistema.</p>
+                        </div>
 
-                <!-- DATOS PERSONALES -->
+                        <div class="maintenance-header__actions">
+                            <button type="button" class="maintenance-secondary-button" id="btnVolverListaUsuario">
+                                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                                <span>Volver al listado</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <section class="maintenance-list-card">
+                    <div class="maintenance-modal__body">
+
+                        <!-- DATOS PERSONALES -->
                 <div class="maintenance-form-section">
                     <h3 class="maintenance-form-section__title">Datos personales</h3>
 
@@ -483,14 +494,23 @@ $currentSubsection = 'gestion_usuarios';
                 </div>
             </div>
 
-            <footer class="maintenance-modal__footer">
-                <button type="button" class="maintenance-secondary-button" id="btnCancelarNuevoUsuario" onclick="cerrarModalNuevoUsuario()">Cancelar</button>
-                <button type="button" class="maintenance-primary-button" id="btnGuardarNuevoUsuario" onclick="crearNuevoUsuario()">
-                    <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
-                    <span>Guardar</span>
-                </button>
-            </footer>
-        </div>
+                    <footer class="maintenance-modal__footer">
+                        <button type="button" class="maintenance-secondary-button" id="btnCancelarNuevoUsuario" onclick="cerrarVistaFormularioUsuario()" title="Cancelar">
+                            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                            <span>Cancelar</span>
+                        </button>
+                        <button type="button" class="maintenance-primary-button" id="btnGuardarNuevoUsuario" onclick="crearNuevoUsuario()" title="Aceptar">
+                            <i class="fa-solid fa-check" id="iconoBtnGuardarNuevoUsuario" aria-hidden="true"></i>
+                            <span id="textoBtnGuardarNuevoUsuario">Aceptar</span>
+                        </button>
+                    </footer>
+                    </section>
+                </div>
+                <!-- FIN VISTA 2 -->
+                <?php endif; ?>
+
+            </main>
+        </section>
     </div>
 
     <!-- MODAL: SUSPENDER USUARIO -->
@@ -719,10 +739,13 @@ $currentSubsection = 'gestion_usuarios';
             </div>
 
             <footer class="maintenance-modal__footer">
-                <button type="button" class="maintenance-secondary-button" id="btnCancelarEditarUsuario" onclick="cerrarModalEditar()">Cancelar</button>
-                <button type="button" class="maintenance-primary-button" id="btnGuardarEditarUsuario" onclick="guardarEdicionUsuario()">
-                    <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
-                    <span>Guardar</span>
+                <button type="button" class="maintenance-secondary-button" id="btnCancelarEditarUsuario" onclick="cerrarModalEditar()" title="Cancelar">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    <span>Cancelar</span>
+                </button>
+                <button type="button" class="maintenance-primary-button" id="btnGuardarEditarUsuario" onclick="guardarEdicionUsuario()" title="Aceptar">
+                    <i class="fa-solid fa-check" id="iconoBtnGuardarEditarUsuario" aria-hidden="true"></i>
+                    <span id="textoBtnGuardarEditarUsuario">Aceptar</span>
                 </button>
             </footer>
         </div>
@@ -805,8 +828,8 @@ $currentSubsection = 'gestion_usuarios';
     <script>
         window.basePath = <?php echo json_encode($basePath, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
     </script>
-    <script src="<?php echo $basePath; ?>/assets/js/shared/admin-menu.js?v=<?php echo assetVersion($projectRoot . '/assets/js/shared/admin-menu.js'); ?>"></script>
-    <script src="<?php echo $basePath; ?>/assets/js/administracion/sistema_seguridad/usuarios.js?v=<?php echo assetVersion($projectRoot . '/assets/js/administracion/sistema_seguridad/usuarios.js'); ?>"></script>
+    <script src="<?= asset('/assets/js/shared/admin-menu.js') ?>"></script>
+    <script src="<?= asset('/assets/js/administracion/sistema_seguridad/usuarios.js') ?>"></script>
 </body>
 
 </html>

@@ -52,6 +52,7 @@ const trabajadorDocumento = document.getElementById('trabajadorDocumento');
 const trabajadorEstado = document.getElementById('trabajadorEstado');
 const textoBtnGuardarTrabajador = document.getElementById('textoBtnGuardarTrabajador');
 const btnGuardarTrabajador = document.getElementById('btnGuardarTrabajador');
+const iconoBtnGuardarTrabajador = document.getElementById('iconoBtnGuardarTrabajador');
 const mensajeFormularioTrabajador = document.getElementById('mensajeFormularioTrabajador');
 const errorTrabajadorNombre = document.getElementById('errorTrabajadorNombre');
 const errorTrabajadorDocumento = document.getElementById('errorTrabajadorDocumento');
@@ -568,7 +569,7 @@ function abrirModalNuevoTrabajador() {
     if (trabajadorEstado) trabajadorEstado.checked = true;
     if (tituloModalTrabajador) tituloModalTrabajador.textContent = 'Nuevo trabajador';
     if (descripcionModalTrabajador) descripcionModalTrabajador.textContent = 'Disponible al registrar colegiados.';
-    if (textoBtnGuardarTrabajador) textoBtnGuardarTrabajador.textContent = 'Guardar trabajador';
+    cambiarEstadoBotonGuardar(false);
 
     mostrarModalTrabajador();
 }
@@ -588,7 +589,7 @@ function abrirModalEditarTrabajador(trabajador) {
     if (trabajadorEstado) trabajadorEstado.checked = String(trabajador.estado) === '1';
     if (tituloModalTrabajador) tituloModalTrabajador.textContent = 'Editar trabajador';
     if (descripcionModalTrabajador) descripcionModalTrabajador.textContent = 'Actualiza los datos del trabajador seleccionado.';
-    if (textoBtnGuardarTrabajador) textoBtnGuardarTrabajador.textContent = 'Guardar cambios';
+    cambiarEstadoBotonGuardar(false);
 
     mostrarModalTrabajador();
 }
@@ -798,13 +799,14 @@ function cambiarEstadoBotonGuardar(guardando) {
 
     btnGuardarTrabajador.disabled = guardando;
 
-    if (!textoBtnGuardarTrabajador) return;
-
-    const modo = modoFormularioTrabajador?.value ?? 'crear';
-
-    textoBtnGuardarTrabajador.textContent = guardando
-        ? 'Guardando...'
-        : (modo === 'editar' ? 'Guardar cambios' : 'Guardar trabajador');
+    // Texto fijo ("Aceptar"): ya sea crear o editar lo dice el título del
+    // modal, así que el botón no repite el nombre del trabajador.
+    const texto = guardando ? 'Guardando...' : 'Aceptar';
+    if (textoBtnGuardarTrabajador) textoBtnGuardarTrabajador.textContent = texto;
+    btnGuardarTrabajador.setAttribute('title', texto);
+    if (iconoBtnGuardarTrabajador) {
+        iconoBtnGuardarTrabajador.className = guardando ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-check';
+    }
 }
 
 /*

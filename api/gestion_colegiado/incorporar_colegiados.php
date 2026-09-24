@@ -45,7 +45,7 @@ if (!isLoggedIn()) {
 $action = trim((string) ($_REQUEST['action'] ?? ''));
 
 // Cargo de acceso al portal-colegiado que ya existe sembrado en el
-// sistema de permisos (ver CARGO: cargo_id 21 = "Colegiado").
+// sistema de permisos (ver CARGO: cargo_id 21 = "colegiado").
 const CARGO_COLEGIADO_ID = 21;
 
 function nombreCompletoTramite(array $t): string
@@ -106,7 +106,7 @@ try {
                     tc.tc_id, tc.tra_id, tc.tipo_dociden_id, tc.per_nro_dociden,
                     tc.per_ape_paterno, tc.per_ape_materno, tc.per_nombres,
                     tc.per_email, tc.per_celular,
-                    td.tipo_dociden_nombre,
+                    td.tipo_dociden_nombre, td.tipo_dociden_abreviatura,
                     t.tra_estado, t.tra_fecha_creacion
                 FROM TRAMITE_COLEGIATURA tc
                 LEFT JOIN TRAMITE t ON t.tra_id = tc.tra_id
@@ -125,6 +125,7 @@ try {
                     'tra_id' => $f['tra_id'] !== null ? (int) $f['tra_id'] : null,
                     'nombre_completo' => nombreCompletoTramite($f) ?: '(Sin nombre registrado)',
                     'tipo_documento' => trim((string) ($f['tipo_dociden_nombre'] ?? '')) ?: '-',
+                    'tipo_documento_abrev' => trim((string) ($f['tipo_dociden_abreviatura'] ?? '')) ?: '',
                     'nro_documento' => trim((string) ($f['per_nro_dociden'] ?? '')) ?: '-',
                     'email' => trim((string) ($f['per_email'] ?? '')) ?: '-',
                     'celular' => trim((string) ($f['per_celular'] ?? '')) ?: '-',
@@ -428,7 +429,7 @@ try {
             echo json_encode(
                 [
                     'ok' => true,
-                    'msg' => 'Colegiado incorporado correctamente.',
+                    'msg' => 'colegiado incorporado correctamente.',
                     'data' => [
                         'col_id' => $colId,
                         'per_id' => $perId,

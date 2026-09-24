@@ -1,11 +1,14 @@
 <?php
 // /api/auth.php
+// basePath.php va primero: es quien abre la sesión con la cookie endurecida
+// (HttpOnly, SameSite, strict mode). Abrirla antes aquí saltaba ese endurecimiento.
+require_once __DIR__ . '/../config/basePath.php';
+require_once __DIR__ . '/../core/db.php';
+
 if (session_status() === PHP_SESSION_NONE) {
     session_name('ADMIN_SESSION');
     session_start();
 }
-require_once __DIR__ . '/../config/basePath.php';
-require_once __DIR__ . '/../core/db.php';
 
 date_default_timezone_set('America/Lima');
 
@@ -55,20 +58,33 @@ function authLogin(string $username, string $password): array|bool
     $storedPassword = $user['usu_password'] ?? '';
     $passwordIsValid = false;
 
+    $needsRehash = false;
+
     if ($storedPassword !== '') {
         if (password_verify($password, $storedPassword)) {
             $passwordIsValid = true;
-        } elseif (hash('sha256', $password) === $storedPassword) {
+            $needsRehash = password_needs_rehash($storedPassword, PASSWORD_DEFAULT);
+        } elseif (hash_equals($storedPassword, hash('sha256', $password))) {
             // Compatibilidad con hashes SHA256 usados anteriormente
             $passwordIsValid = true;
-        } elseif ($password === $storedPassword) {
+            $needsRehash = true;
+        } elseif (hash_equals($storedPassword, $password)) {
             // Compatibilidad con contraseñas almacenadas en texto plano (no recomendado)
             $passwordIsValid = true;
+            $needsRehash = true;
         }
     }
 
     if (!$passwordIsValid) {
         return false;
+    }
+
+    // Una contraseña que estaba en texto plano o en SHA256 se guarda ahora con
+    // el hash seguro de PHP (bcrypt), de modo que esas formas antiguas dejan
+    // de existir en la base a medida que cada usuario ingresa.
+    if ($needsRehash) {
+        $pdo->prepare('UPDATE usuario SET usu_password = ? WHERE usu_id = ?')
+            ->execute([password_hash($password, PASSWORD_DEFAULT), $user['usu_id']]);
     }
 
     // Calculamos la hora exacta en PHP según la zona horaria configurada
@@ -166,6 +182,10 @@ function authCompleteLogin(array $tempUserData, int $roleId): array
         session_start();
     }
 
+    // Un id de sesión nuevo al autenticarse impide la "fijación de sesión":
+    // un id que el atacante conociera antes del login deja de servir.
+    session_regenerate_id(true);
+
     // Establecer sesión autenticada definitiva
     $_SESSION['user'] = [
         'id' => $tempUserData['id'],
@@ -177,6 +197,7 @@ function authCompleteLogin(array $tempUserData, int $roleId): array
         'active_role' => $chosenRole,       // Rol activo con el que ingresa
         'permisos' => $permissions,        // Permisos del rol activo
         'logged_at' => $tempUserData['logged_at'],
+        'pv' => currentPermisosVersion(),   // versión de accesos con la que se cargaron
     ];
 
     unset($_SESSION['temp_login']);
@@ -221,7 +242,51 @@ function isLoggedIn(): bool
         return false;
     }
 
-    return true;
+    // Si cambiaron permisos, cargos o el estado del usuario desde que se cargó
+    // esta sesión, se recargan ahora (o se cierra la sesión si ya no puede
+    // ingresar): una revocación de acceso surte efecto en la siguiente petición.
+    syncSessionPermissions();
+
+    return !empty($_SESSION['user']['id']) && !empty($_SESSION['user']['active_role']);
+}
+
+/**
+ * Versión de accesos vigente en la base (ver extra_sql/adicional15). Sube por
+ * trigger ante cualquier cambio de permisos, cargos o estado de usuarios.
+ * Devuelve -1 si no se pudo leer (no se refresca, para no romper el servicio).
+ */
+function currentPermisosVersion(): int
+{
+    static $version = null;
+
+    if ($version !== null) {
+        return $version;
+    }
+
+    try {
+        $valor = DB::connect()->query('SELECT pv_version FROM permisos_version WHERE id = 1')->fetchColumn();
+        $version = $valor === false ? -1 : (int) $valor;
+    } catch (Throwable $e) {
+        error_log('permisos_version: ' . $e->getMessage());
+        $version = -1;
+    }
+
+    return $version;
+}
+
+function syncSessionPermissions(): void
+{
+    $actual = currentPermisosVersion();
+
+    if ($actual < 0 || (int) ($_SESSION['user']['pv'] ?? -1) === $actual) {
+        return;
+    }
+
+    refreshUserRolesAndPermissions();
+
+    if (!empty($_SESSION['user']['id'])) {
+        $_SESSION['user']['pv'] = $actual;
+    }
 }
 
 function requireLogin(string $redirect = '/login_admin.php'): void
@@ -322,6 +387,25 @@ function refreshUserRolesAndPermissions(): void
     }
 
     $pdo = DB::connect();
+
+    // El usuario debe seguir pudiendo ingresar (mismas reglas que authLogin):
+    // habilitado, o suspendido con la suspensión ya vencida.
+    $stmtUsuario = $pdo->prepare('SELECT usu_estado, usu_suspension_fin FROM usuario WHERE usu_id = ?');
+    $stmtUsuario->execute([$userId]);
+    $usuario = $stmtUsuario->fetch(PDO::FETCH_ASSOC);
+
+    $puedeIngresar = $usuario && (
+        (int) $usuario['usu_estado'] === 1
+        || ((int) $usuario['usu_estado'] === 2
+            && !empty($usuario['usu_suspension_fin'])
+            && date('Y-m-d') >= $usuario['usu_suspension_fin'])
+    );
+
+    if (!$puedeIngresar) {
+        authLogout();
+        return;
+    }
+
     $stmt = $pdo->prepare(
         "SELECT c.cargo_id, c.cargo_nombre
          FROM CARGO c
@@ -378,7 +462,7 @@ function hasAnyPermission(array $permissions): bool
  * Recorre los 2 formatos de submenú que usa admin_menu.php:
  * - 'children': submenú plano de 1 nivel (Contenido/Gestión operativa/
  *   Configuración dentro de Portal web).
- * - 'groups': submenú de "grupo con nombre" -> ítems (Colegiado/
+ * - 'groups': submenú de "grupo con nombre" -> ítems (colegiado/
  *   Colegiatura/Eventos/Pagos), donde cada grupo puede o no tener label.
  *
  * Antes esta función solo miraba el nivel superior de $adminMenu y
@@ -427,10 +511,10 @@ function getFirstAccessibleAdminRoute(): ?string
     }
 
     $basePath = BASE_PATH;
-    require_once __DIR__ . '/../portal-admin/partials/admin_menu.php';
+    require_once __DIR__ . '/../portal-admin/views/layout/admin_menu.php';
 
     if (!isset($adminMenu) || !is_array($adminMenu)) {
-        return BASE_PATH . '/portal-admin/dashboard.php';
+        return BASE_PATH . '/portal-admin/dashboard';
     }
 
     foreach ($adminMenu as $item) {
@@ -462,6 +546,109 @@ function requirePermission(string $modKey, string $permKey, ?string $redirect = 
         header('Location: ' . $redirect);
         exit;
     }
+}
+
+/**
+ * Guardián de los endpoints JSON sueltos (api/*.php, portal-admin/estructura/*.php).
+ * Se llama al inicio, antes de leer o escribir cualquier dato:
+ *  - 401 si no hay sesión iniciada,
+ *  - 405 si $soloPost y el método no es POST (para acciones que modifican datos:
+ *    un GET que borra se puede disparar desde otro sitio con solo un enlace),
+ *  - 403 si se piden permisos y el usuario no tiene ninguno de ellos,
+ *  - 403 si es una escritura que no viene de este mismo sitio (anti-CSRF).
+ *
+ * @param array<int,array{mod:string,perm:string}> $permisos alcanza con uno; vacío = solo sesión
+ */
+function requireApiPermission(array $permisos = [], bool $soloPost = false): void
+{
+    header('Content-Type: application/json; charset=utf-8');
+
+    $rechazar = static function (int $codigo, string $mensaje): never {
+        http_response_code($codigo);
+        echo json_encode([
+            'ok' => false, 'msg' => $mensaje,
+            'success' => false, 'message' => $mensaje,
+        ], JSON_UNESCAPED_UNICODE);
+        exit;
+    };
+
+    $metodo = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+
+    if (!isLoggedIn()) {
+        $rechazar(401, 'Sesión no iniciada o expirada.');
+    }
+
+    if ($soloPost && $metodo !== 'POST') {
+        header('Allow: POST');
+        $rechazar(405, 'Método no permitido.');
+    }
+
+    if ($permisos !== [] && !hasAnyPermission($permisos)) {
+        $rechazar(403, 'No tienes permisos para realizar esta acción.');
+    }
+
+    if (!in_array($metodo, ['GET', 'HEAD', 'OPTIONS'], true)) {
+        $origen = $_SERVER['HTTP_ORIGIN'] ?? '';
+
+        if ($origen !== '') {
+            $hostOrigen = strtolower((string) parse_url($origen, PHP_URL_HOST));
+            $hostActual = strtolower(explode(':', (string) ($_SERVER['HTTP_HOST'] ?? ''))[0]);
+            $mismo = $hostOrigen !== '' && $hostOrigen === $hostActual;
+        } else {
+            $sitio = $_SERVER['HTTP_SEC_FETCH_SITE'] ?? '';
+            $mismo = $sitio === '' || in_array($sitio, ['same-origin', 'none'], true);
+        }
+
+        if (!$mismo) {
+            $rechazar(403, 'Solicitud no permitida.');
+        }
+    }
+}
+
+/**
+ * Guardián de las APIs del área Colegiatura (api/gestion_colegiado/*.php).
+ *  - Escrituras: exigen el permiso del módulo dueño de la API según la acción
+ *    (crear, editar, cambiar estado, eliminar).
+ *  - Lecturas (listar, obtener, catálogos): basta con poder ver alguna pantalla
+ *    del área, porque los combos de una API los comparten varias pantallas.
+ *
+ * Además de la sesión, requireApiPermission() valida el origen de las escrituras.
+ */
+function requireApiColegiatura(string $modulo): void
+{
+    $accion = trim((string) ($_REQUEST['action'] ?? ''));
+
+    $permisosDeEscritura = [
+        'crear' => ['create'],
+        'guardar' => ['create', 'edit'],
+        'actualizar' => ['edit'],
+        'editar' => ['edit'],
+        'cambiar_estado' => ['change_status', 'edit'],
+        'eliminar' => ['delete'],
+    ];
+
+    if (isset($permisosDeEscritura[$accion])) {
+        requireApiPermission(array_map(
+            static fn (string $permiso): array => ['mod' => $modulo, 'perm' => $permiso],
+            $permisosDeEscritura[$accion]
+        ));
+
+        return;
+    }
+
+    $modulosDelArea = [
+        'colegiatura_dashboard', 'categorias', 'config_constancias', 'estados_habilitacion', 'nacionalidades',
+        'requisitos', 'establecer_requisitos', 'ver_requisitos', 'generar_constancias', 'expediente_colegiado',
+        'incorporar_colegiados', 'reportes_colegiatura', 'reportes_colegiado', 'colegiados', 'centros_estudio',
+        'familiar', 'formaciones_profesionales', 'informacion_laboral', 'miembros_vitalicios', 'sanciones',
+        'aseguradora', 'centro_laboral', 'estado_civil', 'tipo_grado_academico', 'situaciones_laborales', 'ubigeo',
+        'vinculo_familiar', 'redes_sociales', $modulo,
+    ];
+
+    requireApiPermission(array_map(
+        static fn (string $clave): array => ['mod' => $clave, 'perm' => 'view'],
+        array_values(array_unique($modulosDelArea))
+    ));
 }
 
 function userFullName(): string

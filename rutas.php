@@ -9,7 +9,7 @@ require_once __DIR__ . '/config/basePath.php';
 
 <ul>
     <li>
-        <a href="<?php echo "portal-public/home/index.php" ?>" >Portal público</a>
+        <a href="<?php echo "portal-public/home/ambiente.php" ?>" >Portal público</a>
         <!-- <a href="portal-public/home/index.php">Portal público</a> -->
     </li>
     <li>

@@ -11,7 +11,7 @@ $key_sub = 'mesa_partes';     // Nivel 2
 $key_page = 'index';           // Nivel 3 
 
 // Sirve para redireccionar el home. Cuando quiera activar, hay que quitar o comentar esa linea
-// header('Location: ' . BASE_PATH . '/portal-public/home/index.php');
+// header('Location: ' . BASE_PATH . '/portal-public/home/ambiente.php');
 
 $stmt = $pdo->query("SELECT ubigeo_id, ubigeo_dep, ubigeo_prov, ubigeo_dis FROM UBIGEO");
 $ubigeos = $stmt->fetchAll(PDO::FETCH_ASSOC);

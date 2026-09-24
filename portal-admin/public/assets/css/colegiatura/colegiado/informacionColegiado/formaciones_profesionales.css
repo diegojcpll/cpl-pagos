@@ -1,0 +1,74 @@
+/* ============================================================
+   Formación profesional -- listado y detalle (portal-admin/gestion_colegiado/formaciones_profesionales.php)
+   ------------------------------------------------------------
+   Anchos y alineación de columnas de ESTA tabla -- extraído de
+   mantenimientos.css porque es contenido exclusivo de esta página
+   (no se reutiliza en ninguna otra). Los componentes compartidos
+   (modal, paginación, switch, status-badge, etc.) siguen viviendo
+   en mantenimientos.css, que esta página sigue cargando también.
+   ============================================================ */
+
+/* Orden de columnas: ID, Nombres y apellidos, Nº de colegiatura,
+   Acciones -- la columna ID (nth-child(1)) ya la centra/angosta
+   .column-id en mantenimientos.css, así que aquí solo se reparten los
+   3 anchos restantes (mismas proporciones que Tipo de situación
+   laboral / demás catálogos: nombre dominante, columnas cortas
+   angostas). */
+.maintenance-data-table--formaciones-colegiados th:nth-child(2) {
+    width: 52%;
+    text-align: center;
+}
+
+.maintenance-data-table--formaciones-colegiados td:nth-child(2) {
+    width: 52%;
+}
+
+.maintenance-data-table--formaciones-colegiados th:nth-child(3),
+.maintenance-data-table--formaciones-colegiados td:nth-child(3) {
+    width: 20%;
+    text-align: center;
+}
+
+.maintenance-data-table--formaciones-colegiados th:nth-child(4),
+.maintenance-data-table--formaciones-colegiados td:nth-child(4) {
+    width: 20%;
+    text-align: center;
+}
+
+
+
+.maintenance-data-table--formaciones-detalle th:nth-child(1) {
+    width: 28%;
+    text-align: center;
+}
+
+.maintenance-data-table--formaciones-detalle td:nth-child(1) {
+    width: 28%;
+}
+
+.maintenance-data-table--formaciones-detalle th:nth-child(2),
+.maintenance-data-table--formaciones-detalle td:nth-child(2) {
+    width: 16%;
+    text-align: center;
+}
+
+.maintenance-data-table--formaciones-detalle th:nth-child(3),
+.maintenance-data-table--formaciones-detalle td:nth-child(3) {
+    width: 20%;
+    text-align: center;
+}
+
+.maintenance-data-table--formaciones-detalle th:nth-child(4) {
+    width: 24%;
+    text-align: center;
+}
+
+.maintenance-data-table--formaciones-detalle td:nth-child(4) {
+    width: 24%;
+}
+
+.maintenance-data-table--formaciones-detalle th:nth-child(5),
+.maintenance-data-table--formaciones-detalle td:nth-child(5) {
+    width: 12%;
+    text-align: center;
+}

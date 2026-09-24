@@ -8,11 +8,11 @@ declare(strict_types=1);
 |--------------------------------------------------------------------------
 |
 | Piloto de la arquitectura por capas (Controller -> Service ->
-| Repository, con Validator y DTO aparte) aplicado a Colegiado, usando el
+| Repository, con Validator y DTO aparte) aplicado a colegiado, usando el
 | mismo patrón ya probado en Pagos (ver api/forma_pago.php). Este archivo
 | solo hace 3 cosas: sesión, leer el request, y traducir lo que devuelve
 | CategoriaService a JSON -- nada de SQL ni de reglas de validación aquí.
-| Ver app/Colegiado/Services/CategoriaService.php.
+| Ver app/colegiado/Services/CategoriaService.php.
 |
 | El contrato JSON (campos, mensajes, códigos de estado) se conservó
 | igual al de la versión anterior de este archivo para no afectar a
@@ -31,14 +31,7 @@ use App\Shared\ValidationException;
 
 header('Content-Type: application/json; charset=utf-8');
 
-if (!isLoggedIn()) {
-    http_response_code(401);
-    echo json_encode(
-        ['ok' => false, 'msg' => 'La sesión ha finalizado.', 'data' => []],
-        JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
-    );
-    exit;
-}
+requireApiColegiatura('categorias');
 
 $action = trim((string) ($_REQUEST['action'] ?? ''));
 

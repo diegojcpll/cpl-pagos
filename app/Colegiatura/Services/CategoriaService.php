@@ -17,7 +17,7 @@ use App\Shared\ValidationException;
  * reglas de abajo, solo llama a estos métodos y traduce las excepciones
  * a respuestas HTTP. Piloto de la arquitectura por capas de Pagos
  * (app/Pagos/Services/FormaPagoService.php) aplicado a un catálogo de
- * Colegiado, conservando el mismo contrato JSON y los mismos mensajes
+ * colegiado, conservando el mismo contrato JSON y los mismos mensajes
  * que ya tenía api/gestion_colegiado/categorias.php.
  */
 final class CategoriaService
