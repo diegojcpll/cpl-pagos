@@ -107,6 +107,9 @@ $cssSectionMap = [
     'incorporar_colegiados' =>
     ['/assets/css/shared/mantenimientos.css', '/assets/css/colegiatura/colegiatura/incorporar/incorporar_colegiados.css'],
 
+    'trazabilidad_expedientes' =>
+    ['/assets/css/shared/mantenimientos.css', '/assets/css/colegiatura/colegiatura/incorporar/trazabilidad_expedientes.css'],
+
     'generar_constancias' =>
     ['/assets/css/shared/mantenimientos.css', '/assets/css/colegiatura/colegiatura/constancias/generar_constancias.css'],
 
@@ -374,6 +377,7 @@ $moduleIconMap = [
     'ver_requisitos'            => 'fa-eye',
     'expediente'                => 'fa-folder-open',
     'incorporar_colegiados'     => 'fa-user-plus',
+    'trazabilidad_expedientes'  => 'fa-timeline',
     'generar_constancias'       => 'fa-file-invoice',
     'datos_generales'           => 'fa-user',
     'familiar'                  => 'fa-people-roof',

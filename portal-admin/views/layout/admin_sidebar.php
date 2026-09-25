@@ -44,6 +44,27 @@ $adminAreaPorSeccion = [
 
 $currentArea = $adminAreaPorSeccion[$currentSection] ?? 'administracion';
 
+/*
+|--------------------------------------------------------------------------
+| Piloto de navegación AJAX (ver assets/js/shared/admin-ajax-nav.js)
+|--------------------------------------------------------------------------
+| Solo estas 2 páginas navegan sin recarga completa por ahora -- el resto
+| del sidebar sigue con <a> normal hasta validar que el piloto no rompe
+| formularios/modales. Generalizar de a poco, agregando keys acá.
+*/
+if (!function_exists('esAjaxNavPiloto')) {
+    function esAjaxNavPiloto(string $key): string
+    {
+        // No se pasa por variable (global/parámetro): las vistas se
+        // renderizan dentro de una closure aislada (ver View::render()),
+        // así que una variable asignada aquí arriba no llega a
+        // $GLOBALS -- se hardcodea la whitelist dentro de la función.
+        static $piloto = ['colegiatura_dashboard', 'categorias'];
+
+        return in_array($key, $piloto, true) ? '1' : '0';
+    }
+}
+
 function adminMenuItemVisible(array $item): bool
 {
     if (!empty($item['permission'])) {
@@ -222,6 +243,7 @@ foreach ($adminMenu as $item) {
                                                         <a
                                                             href="<?php echo htmlspecialchars($groupItem['url']); ?>"
                                                             class="admin-sidebar__sublink <?php echo $currentSubsection === $groupItem['key'] ? 'is-active' : ''; ?>"
+                                                            data-ajax-nav="<?php echo esAjaxNavPiloto($groupItem['key']); ?>"
                                                         >
                                                             <i class="<?php echo htmlspecialchars($groupItem['icon']); ?>"></i>
                                                             <span class="admin-sidebar__link-text"><?php echo htmlspecialchars($groupItem['label']); ?></span>
@@ -242,6 +264,7 @@ foreach ($adminMenu as $item) {
                                                 <a
                                                     href="<?php echo htmlspecialchars($groupItem['url']); ?>"
                                                     class="admin-sidebar__sublink <?php echo $currentSubsection === $groupItem['key'] ? 'is-active' : ''; ?>"
+                                                    data-ajax-nav="<?php echo esAjaxNavPiloto($groupItem['key']); ?>"
                                                 >
                                                     <i class="<?php echo htmlspecialchars($groupItem['icon']); ?>"></i>
                                                     <span class="admin-sidebar__link-text"><?php echo htmlspecialchars($groupItem['label']); ?></span>
@@ -255,6 +278,7 @@ foreach ($adminMenu as $item) {
                                     <a
                                         href="<?php echo htmlspecialchars($child['url']); ?>"
                                         class="admin-sidebar__sublink <?php echo $currentSubsection === $child['key'] ? 'is-active' : ''; ?>"
+                                        data-ajax-nav="<?php echo esAjaxNavPiloto($child['key']); ?>"
                                     >
                                         <i class="<?php echo htmlspecialchars($child['icon']); ?>"></i>
                                         <span class="admin-sidebar__link-text"><?php echo htmlspecialchars($child['label']); ?></span>
@@ -266,6 +290,7 @@ foreach ($adminMenu as $item) {
                         <a
                             href="<?php echo htmlspecialchars($item['url']); ?>"
                             class="admin-sidebar__link <?php echo $isParentActive ? 'is-active' : ''; ?>"
+                            data-ajax-nav="<?php echo esAjaxNavPiloto($item['key']); ?>"
                         >
                             <span class="admin-sidebar__link-main">
                                 <i class="<?php echo htmlspecialchars($item['icon']); ?>"></i>
@@ -301,4 +326,5 @@ foreach ($adminMenu as $item) {
             }
         })();
     </script>
+    <script src="<?php echo asset('/assets/js/shared/admin-ajax-nav.js'); ?>"></script>
 </aside>

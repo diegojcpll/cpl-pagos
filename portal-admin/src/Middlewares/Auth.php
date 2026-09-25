@@ -1,87 +1,59 @@
 <?php
-/**
- * PROPOSITO: Filtro de seguridad de las rutas del portal-admin.
- * Verifica sesión y permiso ANTES de que el Controller haga nada.
- *  - pagina(): para pantallas HTML -> redirige al login / a "sin permisos".
- *  - json():   para endpoints AJAX  -> responde 401/403 en JSON (redirigir
- *              rompería el fetch() del cliente, que esperaría JSON) y, en
- *              peticiones que modifican datos, rechaza las que vengan de
- *              otro origen (defensa contra CSRF).
- */
+
 declare(strict_types=1);
 
 namespace PortalAdmin\Middlewares;
 
+/**
+ * Filtro de seguridad para los Controllers migrados a MVC completo.
+ * Envuelve las funciones de api/auth.php (requireLogin, requirePermission,
+ * hasPermission, requireApiPermission) -- no las reemplaza, los ~80
+ * Controllers "puente" existentes que las llaman directo se quedan igual.
+ *
+ * Tres formas de proteger una acción, según qué responde el Controller:
+ * - pagina(): la acción renderiza HTML (View::render) -- sin sesión o sin
+ *   permiso, redirige a login_admin.php (comportamiento normal de página).
+ * - json(): la acción responde JSON (API/AJAX) -- sin sesión o sin
+ *   permiso, responde 401/403 en JSON en vez de redirigir (igual que
+ *   requireApiPermission(), ya usado en api/gestion_colegiado/*.php).
+ * - sesion(): solo exige que haya sesión iniciada, sin exigir un permiso
+ *   de módulo concreto (ej. /permisos/refrescar, que cualquier usuario
+ *   logueado puede consultar sobre sí mismo).
+ */
 final class Auth
 {
-    public static function pagina(string $modulo, string $permiso): void
+    private static function cargar(): void
     {
+        require_once PROJECT_ROOT . '/api/auth.php';
+
+        if (!function_exists('requireLogin')) {
+            http_response_code(500);
+            die('Error crítico: el motor de autenticación no está disponible.');
+        }
+    }
+
+    public static function pagina(string $modulo, string $accion): void
+    {
+        self::cargar();
         requireLogin('/login_admin.php');
-        requirePermission($modulo, $permiso);
+        requirePermission($modulo, $accion);
     }
 
-    public static function json(string $modulo, string $permiso): void
+    public static function json(string $modulo, string $accion): void
     {
-        header('Content-Type: application/json; charset=utf-8');
-
-        if (!isLoggedIn()) {
-            self::rechazar(401, 'Sesión no iniciada o expirada.');
-        }
-
-        if (!hasPermission($modulo, $permiso)) {
-            self::rechazar(403, 'No tienes permisos para realizar esta acción.');
-        }
-
-        if (!in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD', 'OPTIONS'], true)
-            && !self::mismoOrigen()) {
-            self::rechazar(403, 'Solicitud no permitida.');
-        }
+        self::cargar();
+        requireApiPermission([['mod' => $modulo, 'perm' => $accion]]);
     }
 
-    /** Endpoint JSON que solo exige una sesión iniciada (sin permiso de módulo). */
     public static function sesion(): void
     {
-        header('Content-Type: application/json; charset=utf-8');
-
-        if (!isLoggedIn()) {
-            self::rechazar(401, 'Sesión no iniciada o expirada.');
-        }
+        self::cargar();
+        requireLogin('/login_admin.php');
     }
 
-    /**
-     * La petición que modifica datos debe originarse en este mismo sitio.
-     * Se usa Origin (o Sec-Fetch-Site cuando el navegador no envía Origin);
-     * si ninguno viene (herramientas de línea de comandos) se deja pasar,
-     * porque no llevan la cookie de sesión de un usuario engañado.
-     */
-    private static function mismoOrigen(): bool
+    public static function can(string $modulo, string $accion): bool
     {
-        $origen = $_SERVER['HTTP_ORIGIN'] ?? '';
-
-        if ($origen !== '') {
-            $hostOrigen = strtolower((string) parse_url($origen, PHP_URL_HOST));
-            $hostActual = strtolower(explode(':', (string) ($_SERVER['HTTP_HOST'] ?? ''))[0]);
-
-            return $hostOrigen !== '' && $hostOrigen === $hostActual;
-        }
-
-        $sitio = $_SERVER['HTTP_SEC_FETCH_SITE'] ?? '';
-
-        return $sitio === '' || in_array($sitio, ['same-origin', 'none'], true);
-    }
-
-    private static function rechazar(int $codigo, string $mensaje): never
-    {
-        http_response_code($codigo);
-
-        // Se emiten las dos convenciones que ya usa el front (ok/msg en los
-        // listados y success/message en los CRUD) para no tocar el JS.
-        echo json_encode([
-            'ok' => false,
-            'msg' => $mensaje,
-            'success' => false,
-            'message' => $mensaje,
-        ], JSON_UNESCAPED_UNICODE);
-        exit;
+        self::cargar();
+        return hasPermission($modulo, $accion);
     }
 }

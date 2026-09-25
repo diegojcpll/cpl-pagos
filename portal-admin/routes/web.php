@@ -155,6 +155,7 @@ $router->get('/expediente', 'PortalAdmin\Controllers\Colegiatura\Colegiatura\Exp
 
 //Incorporar colegiado
 $router->get('/incorporar_colegiados', 'PortalAdmin\Controllers\Colegiatura\Colegiatura\Incorporar\IncorporarColegiadosController@index');
+$router->get('/trazabilidad_expedientes', 'PortalAdmin\Controllers\Colegiatura\Colegiatura\Incorporar\TrazabilidadExpedientesController@index');
 
 //Constancias
 $router->get('/generar_constancias', 'PortalAdmin\Controllers\Colegiatura\Colegiatura\Constancias\GenerarConstanciasController@index');

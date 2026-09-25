@@ -107,7 +107,6 @@ function aplicarFiltros(reiniciarPagina = true) {
             .includes(texto);
     });
 
-    limpiarSeleccion();
     paginacion.mostrar(filtradas, asambleas.length, reiniciarPagina);
 }
 
@@ -196,7 +195,6 @@ function pintarFilas(registros) {
     }
 
     cuerpoTabla.innerHTML = registros.map(crearFila).join('');
-    actualizarSeleccion();
 }
 
 function crearFila(a) {
@@ -209,8 +207,6 @@ function crearFila(a) {
         .filter(Boolean)
         .map(escaparHtml)
         .join(' · ');
-
-    const puedeSeleccionar = PERMISOS.canChangeStatus || PERMISOS.canDelete;
 
     const acciones = [`
         <button type="button" class="row-actions-button" data-action="asistencias" data-id="${id}"
@@ -245,9 +241,7 @@ function crearFila(a) {
 
     return `
         <tr data-id="${id}">
-            <td>${puedeSeleccionar
-                ? `<label class="id-select"><input type="checkbox" class="asamblea-check" data-id="${id}" aria-label="Seleccionar ${titulo}"><span>${id}</span></label>`
-                : id}</td>
+            <td>${id}</td>
             <td class="category-name">
                 ${titulo}
                 ${detalle ? `<small class="asamblea-detalle">${detalle}</small>` : ''}
@@ -259,44 +253,6 @@ function crearFila(a) {
             <td><span class="status-badge status-badge--${activa ? 'active' : 'inactive'}">${activa ? 'Activa' : 'Inactiva'}</span></td>
             <td class="column-actions"><div class="row-actions row-actions--inline">${acciones.join('')}</div></td>
         </tr>`;
-}
-
-/*
-|--------------------------------------------------------------------------
-| Selección múltiple
-|--------------------------------------------------------------------------
-*/
-
-function idsSeleccionados() {
-    return [...document.querySelectorAll('.asamblea-check:checked')].map((c) => Number(c.dataset.id));
-}
-
-function actualizarSeleccion() {
-    const cantidad = idsSeleccionados().length;
-    const todas = document.querySelectorAll('.asamblea-check');
-
-    const contador = $('contadorSeleccionAsamblea');
-    if (contador) contador.textContent = String(cantidad);
-
-    const eliminar = $('btnEliminarSeleccionAsamblea');
-    if (eliminar) eliminar.disabled = cantidad === 0;
-
-    const estadoMasivo = $('estadoMasivoAsamblea');
-    if (estadoMasivo) {
-        estadoMasivo.disabled = cantidad === 0;
-        estadoMasivo.value = ''; // vuelve a "Cambiar estado…" y refresca el combo visual
-    }
-
-    const marcarTodas = $('checkTodasAsambleas');
-    if (marcarTodas) {
-        marcarTodas.checked = todas.length > 0 && cantidad === todas.length;
-    }
-}
-
-function limpiarSeleccion() {
-    document.querySelectorAll('.asamblea-check').forEach((c) => { c.checked = false; });
-    const marcarTodas = $('checkTodasAsambleas');
-    if (marcarTodas) marcarTodas.checked = false;
 }
 
 /*
@@ -691,18 +647,6 @@ function pedirCambioEstado(id) {
     );
 }
 
-function pedirCambioEstadoMasivo(valor) {
-    const ids = idsSeleccionados();
-
-    if (!PERMISOS.canChangeStatus || ids.length === 0 || valor === '') return;
-
-    abrirConfirmacionEstado(
-        ids,
-        Number(valor),
-        `¿Deseas ${valor === '1' ? 'activar' : 'desactivar'} ${ids.length} asamblea(s) seleccionada(s)?`
-    );
-}
-
 async function confirmarEstado() {
     if (!accionPendiente || accionPendiente.tipo !== 'estado') return;
 
@@ -743,14 +687,6 @@ function pedirEliminar(id) {
     if (!PERMISOS.canDelete || !asamblea) return;
 
     abrirConfirmacionEliminar([id], `¿Deseas eliminar permanentemente la asamblea "${asamblea.asam_titulo}"?`);
-}
-
-function pedirEliminarSeleccion() {
-    const ids = idsSeleccionados();
-
-    if (!PERMISOS.canDelete || ids.length === 0) return;
-
-    abrirConfirmacionEliminar(ids, `¿Deseas eliminar permanentemente ${ids.length} asamblea(s) seleccionada(s)?`);
 }
 
 async function confirmarEliminacion() {
@@ -837,25 +773,6 @@ function configurarEventos() {
             pedirEliminar(id);
         }
     });
-
-    cuerpoTabla.addEventListener('change', (e) => {
-        if (e.target.classList.contains('asamblea-check')) actualizarSeleccion();
-    });
-
-    $('checkTodasAsambleas')?.addEventListener('change', (e) => {
-        document.querySelectorAll('.asamblea-check').forEach((c) => { c.checked = e.target.checked; });
-        actualizarSeleccion();
-    });
-
-    $('estadoMasivoAsamblea')?.addEventListener('change', (e) => {
-        const valor = e.target.value;
-
-        if (valor === '') return;
-
-        e.target.value = '';
-        pedirCambioEstadoMasivo(valor);
-    });
-    $('btnEliminarSeleccionAsamblea')?.addEventListener('click', pedirEliminarSeleccion);
 
     // Modales
     const modalEstado = $('modalEstadoAsamblea');

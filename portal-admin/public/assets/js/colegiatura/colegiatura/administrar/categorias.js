@@ -416,8 +416,8 @@ async function cargarCategorias() {
 
     try {
         const endpoint =
-            `${window.basePath}/api/gestion_colegiado/` +
-            'categorias.php?action=listar';
+            `${window.basePath}/portal-admin/api/colegiatura/administrar/categorias` +
+            '?action=listar';
 
         const respuesta = await fetch(endpoint, {
             method: 'GET',
@@ -1392,8 +1392,8 @@ async function crearCategoria(datosCategoria) {
 
     try {
         const endpoint =
-            `${window.basePath}/api/gestion_colegiado/` +
-            'categorias.php?action=crear';
+            `${window.basePath}/portal-admin/api/colegiatura/administrar/categorias` +
+            '?action=crear';
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',
@@ -1448,8 +1448,8 @@ async function actualizarCategoria(datosCategoria) {
 
     try {
         const endpoint =
-            `${window.basePath}/api/gestion_colegiado/` +
-            'categorias.php?action=actualizar';
+            `${window.basePath}/portal-admin/api/colegiatura/administrar/categorias` +
+            '?action=actualizar';
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',
@@ -1813,8 +1813,8 @@ async function confirmarEstadoCategoriaTemporalmente() {
 
     try {
         const endpoint =
-            `${window.basePath}/api/gestion_colegiado/` +
-            'categorias.php?action=cambiar_estado';
+            `${window.basePath}/portal-admin/api/colegiatura/administrar/categorias` +
+            '?action=cambiar_estado';
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',
@@ -2057,8 +2057,8 @@ async function confirmarEliminacionTemporalmente() {
 
     try {
         const endpoint =
-            `${window.basePath}/api/gestion_colegiado/` +
-            'categorias.php?action=eliminar';
+            `${window.basePath}/portal-admin/api/colegiatura/administrar/categorias` +
+            '?action=eliminar';
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',

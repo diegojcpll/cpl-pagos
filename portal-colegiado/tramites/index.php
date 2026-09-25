@@ -29,7 +29,7 @@ if ($action) {
         try {
             $stmt = $pdo->prepare("
                 SELECT t.tra_id, t.tra_titulo, t.tra_descripcion, t.tra_estado, t.tra_costo,
-                        t.tra_fecha_creacion, tt.tit_id, tt.tit_nombre, tt.tit_grupo, tt.tit_monto
+                        t.tra_fecha_creacion, t.tra_archivo_path, tt.tit_id, tt.tit_nombre, tt.tit_grupo, tt.tit_monto
                 FROM tramite t
                 LEFT JOIN tipo_tramite tt ON t.tra_tipo_tramite_id = tt.tit_id
                 WHERE t.tra_id = ? AND t.tra_usuario_id = ?
@@ -54,7 +54,8 @@ if ($action) {
                     'costo' => 'S/ ' . number_format($tramite['tra_costo'], 2),
                     'fecha' => date('d/m/Y H:i', strtotime($tramite['tra_fecha_creacion'])),
                     'tipo_nombre' => $tramite['tit_nombre'],
-                    'grupo' => ucfirst(str_replace('_', ' ', $tramite['tit_grupo']))
+                    'grupo' => ucfirst(str_replace('_', ' ', $tramite['tit_grupo'])),
+                    'archivo' => $tramite['tra_archivo_path'] ? (BASE_PATH . '/' . $tramite['tra_archivo_path']) : null
                 ]
             ]);
             exit;
@@ -78,34 +79,89 @@ if ($action) {
         }
         
         try {
-            $checkStmt = $pdo->prepare("SELECT tra_id FROM tramite WHERE tra_id = ? AND tra_usuario_id = ?");
+            $checkStmt = $pdo->prepare("SELECT tra_id, tra_estado, tra_archivo_path FROM tramite WHERE tra_id = ? AND tra_usuario_id = ?");
             $checkStmt->execute([$tramiteId, $user['usu_id']]);
-            
-            if (!$checkStmt->fetch()) {
+            $tramiteActual = $checkStmt->fetch();
+
+            if (!$tramiteActual) {
                 http_response_code(403);
                 echo json_encode(['success' => false, 'error' => 'No tienes permiso para modificar este trámite']);
                 exit;
             }
-            
+
+            if (strtolower($tramiteActual['tra_estado']) !== 'pendiente') {
+                http_response_code(400);
+                echo json_encode(['success' => false, 'error' => 'Solo puedes modificar un trámite mientras está Pendiente']);
+                exit;
+            }
+
             $updateFields = ['tra_descripcion = ?'];
             $params = [$descripcion];
-            
+
             if (!empty($estado)) {
                 $updateFields[] = 'tra_estado = ?';
                 $params[] = $estado;
             }
-            
+
+            // Reemplazo opcional del voucher (mismas reglas que al crear el trámite)
+            $rutaBdNueva = null;
+            $rutaFisicaAnterior = null;
+            $archivoNuevo = $_FILES['archivo'] ?? null;
+            if ($archivoNuevo && isset($archivoNuevo['error']) && (int) $archivoNuevo['error'] === UPLOAD_ERR_OK) {
+                $ext = strtolower(pathinfo((string) $archivoNuevo['name'], PATHINFO_EXTENSION));
+                $maxBytes = 50 * 1024 * 1024;
+
+                if (!in_array($ext, ['pdf', 'jpg', 'jpeg', 'png'], true)) {
+                    http_response_code(400);
+                    echo json_encode(['success' => false, 'error' => 'Formato de voucher no permitido']);
+                    exit;
+                }
+                if ((int) $archivoNuevo['size'] > $maxBytes) {
+                    http_response_code(400);
+                    echo json_encode(['success' => false, 'error' => 'El voucher supera el límite de 50 MB']);
+                    exit;
+                }
+
+                $directorioDestino = __DIR__ . '/../../uploads/tramites_colegiado/';
+                if (!is_dir($directorioDestino)) {
+                    mkdir($directorioDestino, 0755, true);
+                }
+
+                $nombreBase = preg_replace('/[^a-zA-Z0-9_-]/', '_', pathinfo((string) $archivoNuevo['name'], PATHINFO_FILENAME));
+                $nombreArchivo = date('Ymd_His') . '_' . $nombreBase . '.' . $ext;
+                $rutaFisica = $directorioDestino . $nombreArchivo;
+                $rutaBdNueva = 'uploads/tramites_colegiado/' . $nombreArchivo;
+
+                if (!move_uploaded_file((string) $archivoNuevo['tmp_name'], $rutaFisica)) {
+                    http_response_code(500);
+                    echo json_encode(['success' => false, 'error' => 'No se pudo guardar el nuevo voucher en el servidor']);
+                    exit;
+                }
+
+                if (!empty($tramiteActual['tra_archivo_path'])) {
+                    $rutaFisicaAnterior = __DIR__ . '/../../' . $tramiteActual['tra_archivo_path'];
+                }
+
+                $updateFields[] = 'tra_archivo_path = ?';
+                $params[] = $rutaBdNueva;
+            }
+
             $params[] = $tramiteId;
             $params[] = $user['usu_id'];
-            
+
             $updateStmt = $pdo->prepare("
-                UPDATE tramite 
+                UPDATE tramite
                 SET " . implode(', ', $updateFields) . "
                 WHERE tra_id = ? AND tra_usuario_id = ?
             ");
-            
+
             $updateStmt->execute($params);
-            
+
+            // Solo se borra el voucher anterior una vez que el nuevo quedó guardado en la BD
+            if ($rutaFisicaAnterior && is_file($rutaFisicaAnterior)) {
+                @unlink($rutaFisicaAnterior);
+            }
+
             echo json_encode(['success' => true, 'message' => 'Trámite actualizado exitosamente']);
             exit;
         } catch (Exception $e) {
@@ -136,9 +192,9 @@ if ($action) {
                 exit;
             }
             
-            if (in_array(strtolower($tramite['tra_estado']), ['aceptado', 'rechazado'])) {
+            if (strtolower($tramite['tra_estado']) !== 'pendiente') {
                 http_response_code(400);
-                echo json_encode(['success' => false, 'error' => 'No puedes eliminar un trámite que ya ha sido procesado']);
+                echo json_encode(['success' => false, 'error' => 'Solo puedes eliminar un trámite mientras está Pendiente']);
                 exit;
             }
             
@@ -403,15 +459,15 @@ $metricCards = [
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <?php foreach ($metricCards as $card): ?>
-                    <div class="rounded-[18px] border p-4 flex items-center gap-4 <?php echo $card['boxClass']; ?>">
-                        <div class="w-11 h-11 rounded-[12px] border border-current/30 flex items-center justify-center text-[23px] shrink-0 <?php echo $card['iconClass']; ?>">
+                    <div class="rounded-[17px] border px-5 py-4 flex items-center gap-3.5 <?php echo $card['boxClass']; ?>">
+                        <div class="w-11 h-11 rounded-[11px] border border-current/30 flex items-center justify-center text-[19px] shrink-0 <?php echo $card['iconClass']; ?>">
                             <i class="fa-solid <?php echo $card['icon']; ?>"></i>
                         </div>
-                        <div class="leading-tight">
-                            <div class="text-[30px] font-[900] tracking-tight"><?php echo $card['value']; ?></div>
-                            <div class="text-[16px] font-[700]"><?php echo $card['label']; ?></div>
+                        <div class="leading-snug min-w-0">
+                            <div class="text-[20px] font-[800] tracking-tight whitespace-nowrap"><?php echo $card['value']; ?></div>
+                            <div class="text-[12.5px] font-[700] opacity-90 whitespace-nowrap"><?php echo $card['label']; ?></div>
                         </div>
                     </div>
                 <?php endforeach; ?>
@@ -529,16 +585,19 @@ $metricCards = [
                                             <button class="btn-acciones w-10 h-10 rounded-full bg-slate-200 hover:bg-slate-300 flex items-center justify-center text-slate-600 transition-colors" data-tramite-id="<?php echo $t['id']; ?>">
                                                 <i class="fa-solid fa-ellipsis text-lg"></i>
                                             </button>
+                                            <?php $esPendiente = strtolower($t['estado']) === 'pendiente'; ?>
                                             <div class="dropdown-acciones hidden fixed w-44 rounded-xl bg-white shadow-lg border border-slate-200 z-[9999]">
-                                                <button class="btnVistaPreviaTrami w-full px-4 py-2.5 text-left text-[13px] text-slate-700 hover:bg-slate-50 flex items-center gap-2 rounded-t-xl" data-tramite-id="<?php echo $t['id']; ?>">
+                                                <button class="btnVistaPreviaTrami w-full px-4 py-2.5 text-left text-[13px] text-slate-700 hover:bg-slate-50 flex items-center gap-2 rounded-t-xl<?php echo $esPendiente ? '' : ' rounded-b-xl'; ?>" data-tramite-id="<?php echo $t['id']; ?>">
                                                     <i class="fa-solid fa-eye text-slate-400"></i> Vista previa
                                                 </button>
+                                                <?php if ($esPendiente): ?>
                                                 <button class="btnModificarTramite w-full px-4 py-2.5 text-left text-[13px] text-slate-700 hover:bg-slate-50 flex items-center gap-2 border-t border-slate-100" data-tramite-id="<?php echo $t['id']; ?>">
                                                     <i class="fa-solid fa-pencil-square text-slate-400"></i> Modificar
                                                 </button>
                                                 <button class="btnEliminarTramite w-full px-4 py-2.5 text-left text-[13px] text-red-600 hover:bg-red-50 flex items-center gap-2 border-t border-slate-100 rounded-b-xl" data-tramite-id="<?php echo $t['id']; ?>">
                                                     <i class="fa-solid fa-trash text-red-400"></i> Eliminar
                                                 </button>
+                                                <?php endif; ?>
                                             </div>
                                         </div>
                                     </td>
@@ -583,7 +642,7 @@ $metricCards = [
                     <div>
                         <label class="block text-[14px] font-[700] text-slate-700 mb-1.5">Asunto de trámite</label>
                         <textarea id="descripcionTramite" name="descripcion" rows="4" placeholder="Describe brevemente el asunto de tu trámite."
-                                  class="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 outline-none focus:border-[#ED1925] transition-all text-[14px] resize-none" required></textarea>
+                                  class="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 outline-none focus:border-[#ED1925] transition-all text-[14px] resize-y min-h-[104px]" required></textarea>
                     </div>
 
                     <div>
@@ -637,18 +696,18 @@ $metricCards = [
 
         <!-- Modal Vista Previa -->
         <div id="modalVistaPreviaTrami" class="modal-overlay">
-            <div class="modal-content !p-8 max-w-[600px] w-[min(100%,600px)]">
-                <div class="flex justify-between items-start gap-4 mb-6 border-b border-slate-100 pb-4">
+            <div class="modal-content !p-6 max-w-[600px] w-[min(100%,600px)]">
+                <div class="flex justify-between items-start gap-4 mb-4 border-b border-slate-100 pb-3">
                     <div>
-                        <h2 class="text-[24px] font-[700] text-slate-900 m-0">Detalles del trámite</h2>
-                        <p class="text-[14px] text-slate-500 mt-1">Información completa del trámite solicitado.</p>
+                        <h2 class="text-[22px] font-[700] text-slate-900 m-0">Detalles del trámite</h2>
+                        <p class="text-[13px] text-slate-500 mt-1">Información completa del trámite solicitado.</p>
                     </div>
                     <button onclick="toggleModal('modalVistaPreviaTrami', false)" class="text-slate-400 hover:text-red-500 text-2xl transition-colors leading-none shrink-0">&times;</button>
                 </div>
-                <div class="space-y-4">
+                <div class="space-y-3">
                     <!-- Contenido dinamico -->
                 </div>
-                <div class="flex justify-end gap-2 pt-4 border-t border-slate-100 mt-6">
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100 mt-4">
                     <button type="button" onclick="toggleModal('modalVistaPreviaTrami', false)" class="btn-secundario px-8">Cerrar</button>
                 </div>
             </div>
@@ -778,7 +837,7 @@ $metricCards = [
                 const descripcion  = document.getElementById('descripcionTramite').value;
 
                 if (!tipo_tramite || !descripcion) {
-                    alert('Por favor completa todos los campos');
+                    await cplAlert('Por favor completa todos los campos', { tipo: 'warning' });
                     return;
                 }
 
@@ -790,7 +849,7 @@ $metricCards = [
 
                     const voucherFile = fileInput.files[0];
                     if (!voucherFile) {
-                        alert('Por favor adjunta un voucher antes de guardar');
+                        await cplAlert('Por favor adjunta un voucher antes de guardar', { tipo: 'warning' });
                         return;
                     }
 
@@ -804,15 +863,15 @@ $metricCards = [
                     const result = await response.json();
 
                     if (result.success) {
-                        alert('Trámite registrado exitosamente');
+                        await cplAlert('Trámite registrado exitosamente', { tipo: 'success' });
                         toggleModal('modalNuevoTramite', false);
                         setTimeout(() => location.reload(), 500);
                     } else {
-                        alert('Error: ' + result.error);
+                        await cplAlert('Error: ' + result.error, { tipo: 'error' });
                     }
                 } catch (error) {
                     console.error('Error:', error);
-                    alert('Error al guardar trámite: ' + error.message);
+                    await cplAlert('Error al guardar trámite: ' + error.message, { tipo: 'error' });
                 }
             });
         }
@@ -829,7 +888,9 @@ $metricCards = [
                 if (dropdown.classList.contains('hidden')) {
                     const rect = this.getBoundingClientRect();
                     const anchoMenu = 176; // w-44
-                    const altoMenu  = dropdown.offsetHeight || 132;
+                    // dropdown.offsetHeight da 0 mientras tiene la clase "hidden" (display:none);
+                    // se calcula por cantidad de botones reales en vez de un alto fijo pensado para 3.
+                    const altoMenu  = dropdown.children.length * 42;
 
                     // Lo mantenemos siempre dentro de la pantalla (clave en móvil):
                     // si no hay espacio abajo, se abre hacia arriba.
@@ -867,73 +928,86 @@ $metricCards = [
                         const data = result.data;
                         
                         // Determinar color del estado
-                        let estadoColor = 'bg-slate-100 text-slate-700';
+                        let estadoBox = 'bg-slate-50 border-slate-300 text-slate-700';
+                        let estadoIconTxt = 'text-slate-500';
                         let estadoIcon = 'fa-circle-info';
                         const est = data.estado.toLowerCase();
                         if (est === 'pendiente') {
-                            estadoColor = 'bg-amber-100 text-amber-700';
+                            estadoBox = 'bg-amber-50 border-amber-400 text-amber-700';
+                            estadoIconTxt = 'text-amber-600';
                             estadoIcon = 'fa-clock';
                         } else if (est === 'en revisión') {
-                            estadoColor = 'bg-blue-100 text-blue-700';
+                            estadoBox = 'bg-blue-50 border-blue-400 text-blue-700';
+                            estadoIconTxt = 'text-blue-600';
                             estadoIcon = 'fa-magnifying-glass';
                         } else if (est === 'observados') {
-                            estadoColor = 'bg-red-100 text-red-700';
+                            estadoBox = 'bg-red-50 border-red-400 text-red-700';
+                            estadoIconTxt = 'text-red-600';
                             estadoIcon = 'fa-circle-exclamation';
                         } else if (est === 'aprobados') {
-                            estadoColor = 'bg-green-100 text-green-700';
+                            estadoBox = 'bg-green-50 border-green-400 text-green-700';
+                            estadoIconTxt = 'text-green-600';
                             estadoIcon = 'fa-circle-check';
                         }
-                        
+
+                        const tarjeta = (icono, iconoClase, cajaClase, valor, etiqueta) => `
+                            <div class="rounded-[15px] border px-4 py-3 flex items-center gap-3 ${cajaClase}">
+                                <div class="w-10 h-10 rounded-[10px] border border-current/30 flex items-center justify-center text-[17px] shrink-0 ${iconoClase}">
+                                    <i class="fa-solid ${icono}"></i>
+                                </div>
+                                <div class="leading-snug min-w-0">
+                                    <div class="text-[15px] font-[800] tracking-tight truncate">${valor}</div>
+                                    <div class="text-[12px] font-[700] opacity-90 whitespace-nowrap">${etiqueta}</div>
+                                </div>
+                            </div>
+                        `;
+
                         let html = `
-                            <div class="space-y-4">
+                            <div class="space-y-3">
                                 <!-- Header con ID y Estado -->
-                                <div class="grid grid-cols-2 gap-4">
-                                    <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
-                                        <p class="text-[11px] font-[700] text-slate-500 uppercase tracking-wide mb-2">ID del Trámite</p>
-                                        <p class="text-[28px] font-[900] text-slate-900">Tram-${String(data.id).padStart(3, '0')}</p>
-                                    </div>
-                                    <div class="rounded-xl p-4 border ${estadoColor.split(' ')[0]} border-current/30 flex flex-col justify-center">
-                                        <p class="text-[11px] font-[700] uppercase tracking-wide mb-3 opacity-70">Estado</p>
-                                        <div class="inline-flex items-center gap-2">
-                                            <i class="fa-solid ${estadoIcon} text-lg"></i>
-                                            <span class="text-[18px] font-[700]">${data.estado}</span>
-                                        </div>
-                                    </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    ${tarjeta('fa-hashtag', 'text-slate-500', 'bg-slate-50 border-slate-300 text-slate-700', 'Tram-' + String(data.id).padStart(3, '0'), 'ID del trámite')}
+                                    ${tarjeta(estadoIcon, estadoIconTxt, estadoBox, data.estado, 'Estado')}
                                 </div>
 
                                 <!-- Tipo y Fecha -->
-                                <div class="grid grid-cols-2 gap-4">
-                                    <div class="bg-blue-50 rounded-xl p-4 border border-blue-200">
-                                        <p class="text-[11px] font-[700] text-blue-600 uppercase tracking-wide mb-2">Tipo de Trámite</p>
-                                        <p class="text-[15px] font-[700] text-blue-900">${data.titulo}</p>
-                                    </div>
-                                    <div class="bg-teal-50 rounded-xl p-4 border border-teal-200">
-                                        <p class="text-[11px] font-[700] text-teal-600 uppercase tracking-wide mb-2">Fecha de Solicitud</p>
-                                        <p class="text-[15px] font-[700] text-teal-900">${data.fecha}</p>
-                                    </div>
+                                <div class="grid grid-cols-2 gap-3">
+                                    ${tarjeta('fa-file-invoice', 'text-blue-600', 'bg-blue-50 border-blue-400 text-blue-700', data.titulo, 'Tipo de trámite')}
+                                    ${tarjeta('fa-calendar-days', 'text-teal-600', 'bg-teal-50 border-teal-400 text-teal-700', data.fecha, 'Fecha de solicitud')}
                                 </div>
 
                                 <!-- Asunto -->
-                                <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
-                                    <p class="text-[11px] font-[700] text-slate-600 uppercase tracking-wide mb-3">Asunto del Trámite</p>
-                                    <p class="text-[14px] text-slate-700 leading-relaxed whitespace-pre-wrap">${data.descripcion}</p>
+                                <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+                                    <p class="text-[11px] font-[700] text-slate-600 uppercase tracking-wide mb-2">Asunto del Trámite</p>
+                                    <p class="text-[13px] text-slate-700 leading-relaxed whitespace-pre-wrap">${data.descripcion}</p>
+                                </div>
+
+                                <!-- Comprobante -->
+                                <div class="bg-slate-50 rounded-xl p-3 border border-slate-200">
+                                    <p class="text-[11px] font-[700] text-slate-600 uppercase tracking-wide mb-2">Comprobante adjunto</p>
+                                    ${data.archivo
+                                        ? `<a href="${data.archivo}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 text-[13px] font-[700] text-[#ED1925] hover:underline">
+                                               <i class="fa-solid fa-file-arrow-down"></i> Ver / descargar voucher
+                                           </a>`
+                                        : `<p class="text-[12px] text-slate-400 italic">No se adjuntó ningún comprobante.</p>`
+                                    }
                                 </div>
                             </div>
                         `;
                         
-                        const modalContent = document.querySelector('#modalVistaPreviaTrami .space-y-4');
+                        const modalContent = document.querySelector('#modalVistaPreviaTrami .space-y-3');
                         if (modalContent) {
                             modalContent.innerHTML = html;
                             toggleModal('modalVistaPreviaTrami', true);
                         } else {
-                            alert('Error: No se encontró el modal');
+                            await cplAlert('Error: No se encontró el modal', { tipo: 'error' });
                         }
                     } else {
-                        alert('Error: ' + result.error);
+                        await cplAlert('Error: ' + result.error, { tipo: 'error' });
                     }
                 } catch (error) {
                     console.error('Error:', error);
-                    alert('Error al cargar detalles: ' + error.message);
+                    await cplAlert('Error al cargar detalles: ' + error.message, { tipo: 'error' });
                 }
             });
         });
@@ -952,23 +1026,41 @@ $metricCards = [
                         const data = result.data;
 
                         let html = `
-                            <form id="formEditarTramite" class="space-y-6">
-                                <div>
-                                    <label class="block text-[14px] font-[700] text-slate-700 mb-2">ID del trámite</label>
-                                    <input type="text" disabled value="${data.id}" class="w-full h-[48px] px-4 rounded-xl border border-slate-200 bg-slate-50 text-slate-500 cursor-not-allowed">
-                                    <input type="hidden" name="id" value="${data.id}">
+                            <form id="formEditarTramite" class="space-y-4">
+                                <div class="grid grid-cols-[96px_1fr] gap-3">
+                                    <div>
+                                        <label class="block text-[14px] font-[700] text-slate-700 mb-1.5">ID</label>
+                                        <input type="text" disabled value="${data.id}" class="w-full h-[44px] px-3 rounded-xl border border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed text-center text-[14px]">
+                                        <input type="hidden" name="id" value="${data.id}">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[14px] font-[700] text-slate-700 mb-1.5">Tipo</label>
+                                        <input type="text" disabled value="${data.tipo_nombre}" class="w-full h-[44px] px-4 rounded-xl border border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed text-[14px]">
+                                    </div>
                                 </div>
                                 <div>
-                                    <label class="block text-[14px] font-[700] text-slate-700 mb-2">Tipo</label>
-                                    <input type="text" disabled value="${data.tipo_nombre}" class="w-full h-[48px] px-4 rounded-xl border border-slate-200 bg-slate-50 text-slate-500 cursor-not-allowed">
+                                    <label class="block text-[14px] font-[700] text-slate-700 mb-1.5">Descripción</label>
+                                    <textarea name="descripcion" rows="4" class="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 outline-none focus:border-[#ED1925] transition-all text-[14px] resize-y min-h-[104px]" required>${data.descripcion}</textarea>
                                 </div>
                                 <div>
-                                    <label class="block text-[14px] font-[700] text-slate-700 mb-2">Descripción</label>
-                                    <textarea name="descripcion" rows="5" class="w-full p-4 rounded-xl border border-slate-200 bg-slate-50 outline-none focus:border-[#ED1925] transition-all text-[14px] resize-none" required>${data.descripcion}</textarea>
+                                    <label class="block text-[14px] font-[700] text-slate-700 mb-1.5">Voucher de pago</label>
+                                    ${data.archivo ? `<a href="${data.archivo}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 text-[13px] font-[600] text-[#ED1925] hover:underline mb-2"><i class="fa-solid fa-file-arrow-down"></i> Ver voucher actual</a>` : ''}
+                                    <div id="uploadContainerEditar" class="relative min-h-[100px] rounded-xl border-2 border-dashed border-sky-400 bg-white transition-all flex flex-col items-center justify-center p-3 cursor-pointer group overflow-hidden">
+                                        <input type="file" id="fileInputEditar" name="archivo" accept=".pdf,.jpg,.jpeg,.png" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-20">
+                                        <div id="stateDefaultEditar" class="flex flex-col items-center text-center">
+                                            <i class="fa-solid fa-file-arrow-up text-sky-500 text-2xl mb-1"></i>
+                                            <p class="text-[13px] font-bold text-sky-500 m-0">${data.archivo ? 'reemplazar voucher (opcional)' : 'selecciona o arrastra tu voucher'}</p>
+                                            <p class="text-[11px] text-slate-400 mt-0.5 uppercase font-black">PDF, JPG o PNG max 50mb</p>
+                                        </div>
+                                        <div id="stateSuccessEditar" class="hidden w-full flex items-center justify-center gap-3">
+                                            <i class="fa-solid fa-check text-green-500"></i>
+                                            <p id="successFileNameEditar" class="text-[13px] font-bold text-slate-800 m-0 truncate max-w-[240px]"></p>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div class="flex gap-2">
-                                    <button type="button" onclick="toggleModal('modalEditarTrami', false)" class="flex-1 h-[48px] rounded-xl border border-slate-200 text-slate-700 font-[600] hover:bg-slate-50 transition-colors">Cancelar</button>
-                                    <button type="submit" class="flex-1 h-[48px] rounded-xl bg-[#ED1925] text-white font-[600] hover:bg-red-600 transition-colors">Guardar cambios</button>
+                                <div class="flex gap-2 pt-1">
+                                    <button type="button" onclick="toggleModal('modalEditarTrami', false)" class="flex-1 h-[44px] rounded-xl border border-slate-200 text-slate-700 font-[600] text-[14px] hover:bg-slate-50 transition-colors">Cancelar</button>
+                                    <button type="submit" class="flex-1 h-[44px] rounded-xl bg-[#ED1925] text-white font-[600] text-[14px] hover:bg-red-600 transition-colors">Guardar cambios</button>
                                 </div>
                             </form>
                         `;
@@ -976,7 +1068,20 @@ $metricCards = [
                         const modalContent = document.querySelector('#modalEditarTrami .space-y-4');
                         if (modalContent) {
                             modalContent.innerHTML = html;
-                            
+
+                            // Feedback visual del voucher seleccionado (opcional)
+                            const fileInputEditar = document.getElementById('fileInputEditar');
+                            if (fileInputEditar) {
+                                fileInputEditar.addEventListener('change', function (e) {
+                                    const file = e.target.files[0];
+                                    if (!file) return;
+                                    document.getElementById('stateDefaultEditar').classList.add('hidden');
+                                    document.getElementById('uploadContainerEditar').className = 'relative min-h-[100px] rounded-2xl border-2 border-dashed border-green-500 bg-green-50 flex flex-col items-center justify-center p-3';
+                                    document.getElementById('stateSuccessEditar').classList.remove('hidden');
+                                    document.getElementById('successFileNameEditar').textContent = file.name;
+                                });
+                            }
+
                             // Event listener para el formulario
                             const formEditar = document.getElementById('formEditarTramite');
                             if (formEditar) {
@@ -994,25 +1099,25 @@ $metricCards = [
                                     const resultEdit = await responseEdit.json();
                                     
                                     if (resultEdit.success) {
-                                        alert('Trámite actualizado exitosamente');
+                                        await cplAlert('Trámite actualizado exitosamente', { tipo: 'success' });
                                         toggleModal('modalEditarTrami', false);
                                         setTimeout(() => location.reload(), 500);
                                     } else {
-                                        alert('Error: ' + resultEdit.error);
+                                        await cplAlert('Error: ' + resultEdit.error, { tipo: 'error' });
                                     }
                                 });
                             }
-                            
+
                             toggleModal('modalEditarTrami', true);
                         } else {
-                            alert('Error: No se encontró el modal');
+                            await cplAlert('Error: No se encontró el modal', { tipo: 'error' });
                         }
                     } else {
-                        alert('Error: ' + result.error);
+                        await cplAlert('Error: ' + result.error, { tipo: 'error' });
                     }
                 } catch (error) {
                     console.error('Error:', error);
-                    alert('Error al cargar trámite: ' + error.message);
+                    await cplAlert('Error al cargar trámite: ' + error.message, { tipo: 'error' });
                 }
             });
         });
@@ -1022,35 +1127,37 @@ $metricCards = [
             btn.addEventListener('click', async function(e) {
                 e.preventDefault();
                 const tramiteId = this.dataset.tramiteId;
-                
-                if (!confirm('¿Estás seguro de que deseas eliminar este trámite? Esta acción no se puede deshacer.')) {
+
+                const confirmado = await cplConfirm('¿Estás seguro de que deseas eliminar este trámite? Esta acción no se puede deshacer.', { titulo: 'Eliminar trámite', tipo: 'error', textoAceptar: 'Eliminar' });
+                if (!confirmado) {
                     return;
                 }
-                
+
                 try {
                     const formData = new FormData();
                     formData.append('action', 'eliminar');
                     formData.append('id', tramiteId);
-                    
+
                     const response = await fetch('./?action=eliminar', {
                         method: 'POST',
                         body: formData
                     });
-                    
+
                     const result = await response.json();
-                    
+
                     if (result.success) {
-                        alert('Trámite eliminado exitosamente');
+                        await cplAlert('Trámite eliminado exitosamente', { tipo: 'success' });
                         setTimeout(() => location.reload(), 500);
                     } else {
-                        alert('Error: ' + result.error);
+                        await cplAlert('Error: ' + result.error, { tipo: 'error' });
                     }
                 } catch (error) {
                     console.error('Error:', error);
-                    alert('Error al eliminar trámite: ' + error.message);
+                    await cplAlert('Error al eliminar trámite: ' + error.message, { tipo: 'error' });
                 }
             });
         });
     </script>
+    <?php include __DIR__ . '/../partials/cpl_dialog.php'; ?>
 </body>
 </html>

@@ -10,6 +10,10 @@ require_once dirname(__DIR__, 2) . '/api/auth.php';
 requireLogin('/login_admin.php');
 requirePermission('convenios', 'view');
 
+// Bug preexistente que quedó oculto mientras la página era accesible sin
+// sesión (nadie llegaba a usarlo con datos reales): $pdo nunca se definía.
+$pdo = DB::connect();
+
 $pageTitle = 'Gestión de Convenios';
 $basePath = BASE_PATH;
 $currentSection = 'contenido';

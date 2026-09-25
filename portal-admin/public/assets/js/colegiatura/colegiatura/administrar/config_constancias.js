@@ -6,7 +6,7 @@
 |--------------------------------------------------------------------------
 */
 
-const API_URL = `${window.basePath}/api/gestion_colegiado/config_constancias.php`;
+const API_URL = `${window.basePath}/portal-admin/api/colegiatura/administrar/config_constancias`;
 
 let listadoConfig = [];
 

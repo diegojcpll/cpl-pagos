@@ -1,6 +1,8 @@
 <?php
 namespace PortalAdmin\Controllers\Colegiatura\Colegiado\Administrar;
 
+use App\Colegiado\Repositories\VinculoFamiliarRepository;
+use App\Colegiado\Services\VinculoFamiliarService;
 use PortalAdmin\Support\View;
 
 class VinculoFamiliarController
@@ -42,5 +44,46 @@ class VinculoFamiliarController
         }
 
         View::render($vista, get_defined_vars());
+    }
+
+    /**
+     * GET /api/colegiatura/colegiado/administrar/vinculo_familiar --
+     * listar. Migrado desde api/gestion_colegiado/vinculos_familiares.php
+     * (catálogo de solo lectura, sin crear/actualizar/eliminar).
+     */
+    public function api(): void
+    {
+        require_once PROJECT_ROOT . '/api/auth.php';
+        require_once PROJECT_ROOT . '/core/db.php';
+        require_once PROJECT_ROOT . '/app/autoload.php';
+
+        header('Content-Type: application/json; charset=utf-8');
+
+        requireApiColegiatura('vinculo_familiar');
+
+        $action = trim((string) ($_REQUEST['action'] ?? ''));
+
+        try {
+            $servicio = new VinculoFamiliarService(new VinculoFamiliarRepository(\DB::connect()));
+
+            switch ($action) {
+                case 'listar':
+                    $datos = array_map(static fn ($dto) => $dto->toArray(), $servicio->listar());
+
+                    echo json_encode(
+                        ['ok' => true, 'msg' => 'Registros obtenidos correctamente.', 'data' => $datos, 'total' => count($datos)],
+                        JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+                    );
+                    break;
+
+                default:
+                    http_response_code(400);
+                    echo json_encode(['ok' => false, 'msg' => 'Acción no válida.', 'data' => []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                    break;
+            }
+        } catch (\Throwable $e) {
+            http_response_code(500);
+            echo json_encode(['ok' => false, 'msg' => $e->getMessage(), 'data' => []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        }
     }
 }

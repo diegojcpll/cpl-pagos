@@ -398,8 +398,7 @@ async function cargarSituacionesLaborales() {
 
     try {
         const endpoint =
-            `${window.basePath}/api/gestion_colegiado/` +
-            'situaciones_laborales.php?action=listar';
+            `${window.basePath}/portal-admin/api/colegiatura/colegiado/administrar/situaciones_laborales?action=listar`;
 
         const respuesta = await fetch(endpoint, {
             method: 'GET',
@@ -1226,8 +1225,7 @@ async function crearSituacionLaboral(datosSituacionLaboral) {
 
     try {
         const endpoint =
-            `${window.basePath}/api/gestion_colegiado/` +
-            'situaciones_laborales.php?action=crear';
+            `${window.basePath}/portal-admin/api/colegiatura/colegiado/administrar/situaciones_laborales?action=crear`;
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',
@@ -1282,8 +1280,7 @@ async function actualizarSituacionLaboral(datosSituacionLaboral) {
 
     try {
         const endpoint =
-            `${window.basePath}/api/gestion_colegiado/` +
-            'situaciones_laborales.php?action=actualizar';
+            `${window.basePath}/portal-admin/api/colegiatura/colegiado/administrar/situaciones_laborales?action=actualizar`;
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',
@@ -1632,8 +1629,7 @@ async function confirmarEstadoSituacionLaboralTemporalmente() {
 
     try {
         const endpoint =
-            `${window.basePath}/api/gestion_colegiado/` +
-            'situaciones_laborales.php?action=cambiar_estado';
+            `${window.basePath}/portal-admin/api/colegiatura/colegiado/administrar/situaciones_laborales?action=cambiar_estado`;
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',
@@ -1876,8 +1872,7 @@ async function confirmarEliminacionTemporalmente() {
 
     try {
         const endpoint =
-            `${window.basePath}/api/gestion_colegiado/` +
-            'situaciones_laborales.php?action=eliminar';
+            `${window.basePath}/portal-admin/api/colegiatura/colegiado/administrar/situaciones_laborales?action=eliminar`;
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',

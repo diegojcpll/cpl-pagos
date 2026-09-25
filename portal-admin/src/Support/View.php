@@ -8,6 +8,18 @@ namespace PortalAdmin\Support;
  * Renderiza una vista de views/ pasándole las variables que armó el
  * controlador. Las vistas no tienen lógica de negocio: solo pintan lo que
  * reciben ($pageTitle, $canCreateX, etc.) más $basePath y $assetUrl.
+ *
+ * Soporte de navegación AJAX (ver assets/js/shared/admin-ajax-nav.js):
+ * cuando la petición trae el header X-Requested-With: XMLHttpRequest, en
+ * vez de imprimir el documento HTML completo (doctype/head/topbar/
+ * sidebar/main/scripts) se captura, se recorta solo <section
+ * class="admin-content"> (que ya incluye <main> y sus modales -- todas
+ * las vistas los anidan ahí) y los <script> que la vista agrega después
+ * de #adminLayout (los específicos de esa página), y se devuelve como
+ * JSON. No hay que tocar cada vista para esto: todas ya siguen el mismo
+ * layout (admin_head/admin_topbar/admin_sidebar + <section
+ * class="admin-content">), así que el recorte funciona igual para
+ * cualquiera.
  */
 final class View
 {
@@ -24,10 +36,77 @@ final class View
             'assetUrl' => BASE_PATH . '/portal-admin/public',
         ];
 
+        $esAjax = ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'XMLHttpRequest';
+
+        if (!$esAjax) {
+            self::incluir($vista, $datos);
+            return;
+        }
+
+        ob_start();
+        self::incluir($vista, $datos);
+        $html = ob_get_clean();
+
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(self::recortarFragmento($html), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    }
+
+    /** @param array<string,mixed> $datos */
+    private static function incluir(string $vista, array $datos): void
+    {
         // Closure estática: la vista solo ve $datos, no el controlador ($this).
         (static function (string $__vista, array $__datos): void {
             extract($__datos, EXTR_SKIP);
             require $__vista;
         })($vista, $datos);
+    }
+
+    /** @return array{title: string, content: string, scripts: list<array{src: ?string, inline: ?string}>} */
+    private static function recortarFragmento(string $html): array
+    {
+        $doc = new \DOMDocument();
+        libxml_use_internal_errors(true);
+        $doc->loadHTML('<?xml encoding="utf-8">' . $html, LIBXML_NOERROR | LIBXML_NOWARNING);
+        libxml_clear_errors();
+        $xpath = new \DOMXPath($doc);
+
+        $titulo = $xpath->query('//title')->item(0);
+        $contenido = $xpath->query("//*[contains(concat(' ', normalize-space(@class), ' '), ' admin-content ')]")->item(0);
+        $layout = $xpath->query('//*[@id="adminLayout"]')->item(0);
+
+        $scripts = [];
+        if ($layout !== null) {
+            // Scripts que la vista agrega DESPUÉS de #adminLayout (los
+            // específicos de esa página) -- los compartidos (admin-menu.js,
+            // etc.) también se repiten ahí, el cliente los deduplica por
+            // src antes de reinyectarlos, así que no hace falta filtrarlos
+            // aquí.
+            $nodo = $layout->nextSibling;
+            while ($nodo !== null) {
+                if ($nodo instanceof \DOMElement && strtolower($nodo->tagName) === 'script') {
+                    $scripts[] = [
+                        'src' => $nodo->getAttribute('src') ?: null,
+                        'inline' => $nodo->getAttribute('src') ? null : $nodo->textContent,
+                    ];
+                }
+                $nodo = $nodo->nextSibling;
+            }
+        }
+
+        return [
+            'title' => $titulo !== null ? $titulo->textContent : '',
+            'content' => $contenido !== null ? self::innerHtml($contenido) : $html,
+            'scripts' => $scripts,
+        ];
+    }
+
+    private static function innerHtml(\DOMElement $nodo): string
+    {
+        $html = '';
+        foreach ($nodo->childNodes as $hijo) {
+            $html .= $nodo->ownerDocument->saveHTML($hijo);
+        }
+
+        return $html;
     }
 }

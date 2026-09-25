@@ -92,23 +92,6 @@
                             </div>
 
                             <div class="maintenance-list-controls">
-                                <?php if ($canChangeEstadoAsamblea): ?>
-                                    <div class="maintenance-filter asamblea-accion-masiva">
-                                        <select id="estadoMasivoAsamblea" name="estadoMasivoAsamblea" data-cs-select aria-label="Cambiar estado de las seleccionadas" disabled>
-                                            <option value="">Cambiar estado…</option>
-                                            <option value="1">Activar</option>
-                                            <option value="0">Desactivar</option>
-                                        </select>
-                                    </div>
-                                <?php endif; ?>
-
-                                <?php if ($canDeleteAsamblea): ?>
-                                    <button type="button" class="maintenance-secondary-button" id="btnEliminarSeleccionAsamblea" disabled>
-                                        <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
-                                        <span>Eliminar (<span id="contadorSeleccionAsamblea">0</span>)</span>
-                                    </button>
-                                <?php endif; ?>
-
                                 <div class="maintenance-pagination" id="paginacionAsambleasSuperior" aria-label="Paginación superior de asambleas"></div>
 
                                 <div class="maintenance-page-size">
@@ -127,16 +110,7 @@
                             <table class="maintenance-data-table maintenance-data-table--asambleas">
                                 <thead>
                                     <tr>
-                                        <th scope="col" class="column-id">
-                                            <?php if ($canChangeEstadoAsamblea || $canDeleteAsamblea): ?>
-                                                <label class="id-select">
-                                                    <input type="checkbox" id="checkTodasAsambleas" aria-label="Seleccionar todas las asambleas de la página">
-                                                    <span>ID</span>
-                                                </label>
-                                            <?php else: ?>
-                                                ID
-                                            <?php endif; ?>
-                                        </th>
+                                        <th scope="col" class="column-id">ID</th>
                                         <th scope="col">Título</th>
                                         <th scope="col">Tipo</th>
                                         <th scope="col">Fecha</th>
@@ -148,7 +122,7 @@
                                 </thead>
                                 <tbody id="tablaAsambleasBody">
                                     <tr>
-                                        <td colspan="9" class="maintenance-table-empty">
+                                        <td colspan="8" class="maintenance-table-empty">
                                             <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
                                             <span>Cargando asambleas...</span>
                                         </td>

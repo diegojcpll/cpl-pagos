@@ -22,7 +22,7 @@ let paginaActualColegiados = 1;
 let registrosPorPaginaColegiados = 5;
 
 const API_MIEMBROS_VITALICIOS = `${window.basePath}/api/gestion_colegiado/miembros_vitalicios.php`;
-const API_CATEGORIAS = `${window.basePath}/api/gestion_colegiado/categorias.php`;
+const API_CATEGORIAS = `${window.basePath}/portal-admin/api/colegiatura/administrar/categorias`;
 
 /*
 |--------------------------------------------------------------------------

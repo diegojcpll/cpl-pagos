@@ -124,7 +124,7 @@ async function cargarVinculosFamiliares() {
     mostrarEstadoCargaVinculoFamiliar();
 
     try {
-        const endpoint = `${window.basePath}/api/gestion_colegiado/vinculos_familiares.php?action=listar`;
+        const endpoint = `${window.basePath}/portal-admin/api/colegiatura/colegiado/administrar/vinculo_familiar?action=listar`;
         const respuesta = await fetch(endpoint, {
             method: 'GET',
             headers: { Accept: 'application/json' },

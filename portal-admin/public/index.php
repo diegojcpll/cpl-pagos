@@ -32,5 +32,6 @@ $router = new \Bramus\Router\Router();
 $router->setBasePath(BASE_PATH . '/portal-admin');
 
 require PORTAL_ADMIN_ROOT . '/routes/web.php';
+require PORTAL_ADMIN_ROOT . '/routes/api.php';
 
 $router->run();

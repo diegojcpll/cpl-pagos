@@ -214,16 +214,6 @@ if (!function_exists('e')) {
                                 </div>
 
                                 <div class="maintenance-form__group">
-                                    <label for="personaGenero">Género</label>
-                                    <select id="personaGenero" data-cs-select>
-                                        <option value="">Sin especificar</option>
-                                        <option value="M">Masculino</option>
-                                        <option value="F">Femenino</option>
-                                    </select>
-                                    <small class="maintenance-form__error" id="errorPersonaGenero" aria-live="polite"></small>
-                                </div>
-
-                                <div class="maintenance-form__group">
                                     <label for="personaApePaterno">Apellido paterno</label>
                                     <input type="text" id="personaApePaterno" maxlength="255" placeholder="Ej: Acevedo" autocomplete="off">
                                     <small class="maintenance-form__error" id="errorPersonaApePaterno" aria-live="polite"></small>
@@ -235,17 +225,27 @@ if (!function_exists('e')) {
                                     <small class="maintenance-form__error" id="errorPersonaApeMaterno" aria-live="polite"></small>
                                 </div>
 
-                                <div class="maintenance-form__group maintenance-form__group--full">
+                                <div class="maintenance-form__group">
                                     <label for="personaNombres">Nombres</label>
                                     <input type="text" id="personaNombres" maxlength="255" placeholder="Ej: Víctor Manuel" autocomplete="off">
                                     <small class="maintenance-form__error" id="errorPersonaNombres" aria-live="polite"></small>
                                 </div>
 
-                                <div class="maintenance-form__group maintenance-form__group--full">
+                                <div class="maintenance-form__group maintenance-form__group--span2">
                                     <label for="personaRazonSocial">Razón social</label>
                                     <input type="text" id="personaRazonSocial" maxlength="255" placeholder="Ej: Comunicaciones Norte S.A.C." autocomplete="off">
                                     <small class="maintenance-form__help">Obligatoria solo si el tipo de persona es "Empresa / Jurídica".</small>
                                     <small class="maintenance-form__error" id="errorPersonaRazonSocial" aria-live="polite"></small>
+                                </div>
+
+                                <div class="maintenance-form__group">
+                                    <label for="personaGenero">Género</label>
+                                    <select id="personaGenero" data-cs-select>
+                                        <option value="">Sin especificar</option>
+                                        <option value="M">Masculino</option>
+                                        <option value="F">Femenino</option>
+                                    </select>
+                                    <small class="maintenance-form__error" id="errorPersonaGenero" aria-live="polite"></small>
                                 </div>
 
                                 <div class="maintenance-form__group">

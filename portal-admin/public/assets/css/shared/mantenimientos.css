@@ -1090,6 +1090,15 @@ CONTROLES Y PAGINACIÓN DEL LISTADO
     grid-column: 1 / -1;
 }
 
+/* Campo que ocupa 2 de las 3 columnas de .maintenance-form__grid--3
+   (ej. "Razón social" junto a "Género" en personas.php), en vez de
+   ocupar toda la fila como --full. En pantallas angostas, la media
+   query de --grid--3 ya colapsa todo a 1 columna -- este span deja
+   de aplicar por sí solo. */
+.maintenance-form__group--span2 {
+    grid-column: span 2;
+}
+
 .maintenance-form__group {
     display: flex;
     flex-direction: column;

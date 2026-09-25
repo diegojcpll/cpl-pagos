@@ -8,7 +8,7 @@ $pageTitle = 'Soporte y Ayuda';
 $currentSection = 'soporte';
 
 $displayName = trim(($user['per_nombres'] ?? '') . ' ' . ($user['per_ape_paterno'] ?? ''));
-$displayName = $displayName !== '' ? $displayName : 'colegiado';
+$displayName = $displayName !== '' ? $displayName : 'Colegiado';
 
 $pdo = get_db_connection();
 $usuId = (int)($user['usu_id'] ?? 0);

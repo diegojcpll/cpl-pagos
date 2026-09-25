@@ -4,7 +4,7 @@ require_once __DIR__ . '/core/funciones.php';
 portal_start_session();
 
 if (isset($_SESSION['user']) && is_array($_SESSION['user'])) {
-    header('Location: ' . BASE_PATH . '/dashboard.php');
+    header('Location: ' . BASE_PATH . '/portal-colegiado/dashboard.php');
     exit;
 }
 
@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $user = authenticate_user($usuario, $contrasena);
         if ($user) {
             $_SESSION['user'] = $user;
-            header('Location: ' . BASE_PATH . '/dashboard.php');
+            header('Location: ' . BASE_PATH . '/portal-colegiado/dashboard.php');
             exit;
         } else {
             $errorMessage = 'Credenciales incorrectas. Verifica tu usuario y contraseña.';

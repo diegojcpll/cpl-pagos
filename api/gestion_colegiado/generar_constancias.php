@@ -35,16 +35,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../auth.php';
 require_once __DIR__ . '/../../core/db.php';
 
-header('Content-Type: application/json; charset=utf-8');
-
-if (!isLoggedIn()) {
-    http_response_code(401);
-    echo json_encode(
-        ['ok' => false, 'msg' => 'La sesión ha finalizado.', 'data' => []],
-        JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
-    );
-    exit;
-}
+requireApiColegiatura('generar_constancias');
 
 $action = trim((string) ($_REQUEST['action'] ?? ''));
 
@@ -142,6 +133,8 @@ try {
                 echo json_encode(['ok' => false, 'msg' => 'Método no permitido.', 'data' => []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
                 break;
             }
+
+            requireApiPermission([['mod' => 'generar_constancias', 'perm' => 'create']]);
 
             $inputJson = json_decode(file_get_contents('php://input'), true);
             $input = is_array($inputJson) ? $inputJson : $_POST;

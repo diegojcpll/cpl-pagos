@@ -396,8 +396,8 @@ async function cargarGradosAcademicos() {
 
     try {
         const endpoint =
-            `${window.basePath}/api/gestion_colegiado/` +
-            'grados_academicos.php?action=listar';
+            `${window.basePath}/portal-admin/api/colegiatura/colegiado/administrar/grados_academicos` +
+            '?action=listar';
 
         const respuesta = await fetch(endpoint, {
             method: 'GET',
@@ -1223,8 +1223,8 @@ async function crearGradoAcademico(datosGradoAcademico) {
 
     try {
         const endpoint =
-            `${window.basePath}/api/gestion_colegiado/` +
-            'grados_academicos.php?action=crear';
+            `${window.basePath}/portal-admin/api/colegiatura/colegiado/administrar/grados_academicos` +
+            '?action=crear';
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',
@@ -1279,8 +1279,8 @@ async function actualizarGradoAcademico(datosGradoAcademico) {
 
     try {
         const endpoint =
-            `${window.basePath}/api/gestion_colegiado/` +
-            'grados_academicos.php?action=actualizar';
+            `${window.basePath}/portal-admin/api/colegiatura/colegiado/administrar/grados_academicos` +
+            '?action=actualizar';
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',
@@ -1630,8 +1630,8 @@ async function confirmarEstadoGradoAcademicoTemporalmente() {
 
     try {
         const endpoint =
-            `${window.basePath}/api/gestion_colegiado/` +
-            'grados_academicos.php?action=cambiar_estado';
+            `${window.basePath}/portal-admin/api/colegiatura/colegiado/administrar/grados_academicos` +
+            '?action=cambiar_estado';
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',
@@ -1874,8 +1874,8 @@ async function confirmarEliminacionTemporalmente() {
 
     try {
         const endpoint =
-            `${window.basePath}/api/gestion_colegiado/` +
-            'grados_academicos.php?action=eliminar';
+            `${window.basePath}/portal-admin/api/colegiatura/colegiado/administrar/grados_academicos` +
+            '?action=eliminar';
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',

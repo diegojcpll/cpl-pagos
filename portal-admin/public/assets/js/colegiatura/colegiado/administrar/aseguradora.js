@@ -189,7 +189,7 @@ async function cargarAseguradoras() {
     mostrarEstadoCarga();
 
     try {
-        const endpoint = `${window.basePath}/api/aseguradora.php?action=listar`;
+        const endpoint = `${window.basePath}/portal-admin/api/colegiatura/colegiado/administrar/aseguradora?action=listar`;
 
         const respuesta = await fetch(endpoint, {
             method: 'GET',
@@ -694,7 +694,7 @@ async function crearAseguradora(datosAseguradora) {
     cambiarEstadoBotonGuardar(true);
 
     try {
-        const endpoint = `${window.basePath}/api/aseguradora.php?action=crear`;
+        const endpoint = `${window.basePath}/portal-admin/api/colegiatura/colegiado/administrar/aseguradora?action=crear`;
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',
@@ -730,7 +730,7 @@ async function actualizarAseguradora(datosAseguradora) {
     cambiarEstadoBotonGuardar(true);
 
     try {
-        const endpoint = `${window.basePath}/api/aseguradora.php?action=actualizar`;
+        const endpoint = `${window.basePath}/portal-admin/api/colegiatura/colegiado/administrar/aseguradora?action=actualizar`;
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',
@@ -923,7 +923,7 @@ async function confirmarEstadoAseguradora() {
     cambiarEstadoBotonConfirmacion(true);
 
     try {
-        const endpoint = `${window.basePath}/api/aseguradora.php?action=cambiar_estado`;
+        const endpoint = `${window.basePath}/portal-admin/api/colegiatura/colegiado/administrar/aseguradora?action=cambiar_estado`;
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',
@@ -1049,7 +1049,7 @@ async function confirmarEliminacionAseguradora() {
     cambiarEstadoBotonEliminar(true);
 
     try {
-        const endpoint = `${window.basePath}/api/aseguradora.php?action=eliminar`;
+        const endpoint = `${window.basePath}/portal-admin/api/colegiatura/colegiado/administrar/aseguradora?action=eliminar`;
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',

@@ -197,7 +197,7 @@ function configurarEventos() {
 
 async function cargarUbigeos() {
     try {
-        const endpoint = `${window.basePath}/api/gestion_colegiado/centro_laboral.php?action=ubigeos`;
+        const endpoint = `${window.basePath}/portal-admin/api/colegiatura/colegiado/administrar/centro_laboral?action=ubigeos`;
 
         const respuesta = await fetch(endpoint, { credentials: 'same-origin' });
         const resultado = await respuesta.json();
@@ -342,7 +342,7 @@ async function cargarCentrosLaborales() {
     mostrarEstadoCarga();
 
     try {
-        const endpoint = `${window.basePath}/api/gestion_colegiado/centro_laboral.php?action=listar`;
+        const endpoint = `${window.basePath}/portal-admin/api/colegiatura/colegiado/administrar/centro_laboral?action=listar`;
 
         const respuesta = await fetch(endpoint, {
             method: 'GET',
@@ -850,7 +850,7 @@ async function crearCentroLaboral(datosCentroLaboral) {
     cambiarEstadoBotonGuardar(true);
 
     try {
-        const endpoint = `${window.basePath}/api/gestion_colegiado/centro_laboral.php?action=crear`;
+        const endpoint = `${window.basePath}/portal-admin/api/colegiatura/colegiado/administrar/centro_laboral?action=crear`;
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',
@@ -886,7 +886,7 @@ async function actualizarCentroLaboral(datosCentroLaboral) {
     cambiarEstadoBotonGuardar(true);
 
     try {
-        const endpoint = `${window.basePath}/api/gestion_colegiado/centro_laboral.php?action=actualizar`;
+        const endpoint = `${window.basePath}/portal-admin/api/colegiatura/colegiado/administrar/centro_laboral?action=actualizar`;
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',
@@ -1079,7 +1079,7 @@ async function confirmarEstadoCentroLaboral() {
     cambiarEstadoBotonConfirmacion(true);
 
     try {
-        const endpoint = `${window.basePath}/api/gestion_colegiado/centro_laboral.php?action=cambiar_estado`;
+        const endpoint = `${window.basePath}/portal-admin/api/colegiatura/colegiado/administrar/centro_laboral?action=cambiar_estado`;
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',
@@ -1205,7 +1205,7 @@ async function confirmarEliminacionCentroLaboral() {
     cambiarEstadoBotonEliminar(true);
 
     try {
-        const endpoint = `${window.basePath}/api/gestion_colegiado/centro_laboral.php?action=eliminar`;
+        const endpoint = `${window.basePath}/portal-admin/api/colegiatura/colegiado/administrar/centro_laboral?action=eliminar`;
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',

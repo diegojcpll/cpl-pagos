@@ -1,0 +1,188 @@
+/* =========================================================
+   TRAZABILIDAD DE EXPEDIENTES
+   Línea de tiempo de las 5 etapas procesales (Art. 8, 19, 20
+   del Estatuto) y chip de documento del historial. El resto de
+   la pantalla (tablas, filtros, paginación, modal) reutiliza
+   mantenimientos.css sin overrides.
+   ========================================================= */
+
+/* Tabla del listado: Postulante es texto libre (nombre completo,
+   puede envolver), va sin centrar -- el resto son valores cortos
+   de catálogo/fecha/número, sí van centrados (misma convención que
+   tickets_admin.css). */
+.maintenance-data-table--trazabilidad-expedientes th:nth-child(1),
+.maintenance-data-table--trazabilidad-expedientes td:nth-child(1) { width: 6%; text-align: center; }
+.maintenance-data-table--trazabilidad-expedientes th:nth-child(2),
+.maintenance-data-table--trazabilidad-expedientes td:nth-child(2) { width: 26%; }
+.maintenance-data-table--trazabilidad-expedientes th:nth-child(3),
+.maintenance-data-table--trazabilidad-expedientes td:nth-child(3) { width: 16%; text-align: center; }
+.maintenance-data-table--trazabilidad-expedientes th:nth-child(4),
+.maintenance-data-table--trazabilidad-expedientes td:nth-child(4) { width: 14%; text-align: center; }
+.maintenance-data-table--trazabilidad-expedientes th:nth-child(5),
+.maintenance-data-table--trazabilidad-expedientes td:nth-child(5) { width: 14%; text-align: center; }
+.maintenance-data-table--trazabilidad-expedientes th:nth-child(6),
+.maintenance-data-table--trazabilidad-expedientes td:nth-child(6) { width: 14%; text-align: center; }
+.maintenance-data-table--trazabilidad-expedientes th:nth-child(7),
+.maintenance-data-table--trazabilidad-expedientes td:nth-child(7) { width: 10%; text-align: center; }
+
+/* Tabla de historial (detalle): Etapa es el "nombre" protagonista de
+   la fila (negrita, sin centrar); Responsable y Acción realizada son
+   texto libre que puede envolver, tampoco se centran. Fecha/hora,
+   Estado y Documento sí, por ser valores cortos. */
+.maintenance-data-table--trazabilidad-historial th:nth-child(2),
+.maintenance-data-table--trazabilidad-historial td:nth-child(2) { text-align: center; }
+.maintenance-data-table--trazabilidad-historial th:nth-child(5),
+.maintenance-data-table--trazabilidad-historial td:nth-child(5) { text-align: center; }
+.maintenance-data-table--trazabilidad-historial th:nth-child(6),
+.maintenance-data-table--trazabilidad-historial td:nth-child(6) { text-align: center; }
+
+.timeline-tracker-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 24px 20px;
+    margin-bottom: 20px;
+}
+
+.timeline-tracker {
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.timeline-step {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 0 8px;
+}
+
+.timeline-step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 18px;
+    left: 50%;
+    width: 100%;
+    height: 3px;
+    background-color: #e5e7eb;
+    z-index: 0;
+}
+
+.timeline-step--completed:not(:last-child)::after {
+    background-color: #c90000;
+}
+
+.timeline-step__icon {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: #f3f4f6;
+    border: 2px solid #e5e7eb;
+    color: #6b7280;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.timeline-step--completed .timeline-step__icon {
+    background-color: #c90000;
+    border-color: #c90000;
+    color: #ffffff;
+}
+
+.timeline-step--current .timeline-step__icon {
+    background-color: #ffffff;
+    border-color: #c90000;
+    color: #c90000;
+}
+
+.timeline-step--observed .timeline-step__icon {
+    background-color: #fee2e2;
+    border-color: #991b1b;
+    color: #991b1b;
+}
+
+.timeline-step__title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #111827;
+    max-width: 130px;
+}
+
+.timeline-step__date {
+    font-size: 12px;
+    color: #6b7280;
+    margin-top: 2px;
+}
+
+@media (max-width: 900px) {
+    .timeline-tracker {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 20px;
+    }
+
+    .timeline-step {
+        flex-direction: row;
+        align-items: center;
+        text-align: left;
+        width: 100%;
+        padding: 0;
+    }
+
+    .timeline-step:not(:last-child)::after {
+        display: none;
+    }
+
+    .timeline-step__icon {
+        margin-bottom: 0;
+        margin-right: 12px;
+        flex-shrink: 0;
+    }
+
+    .timeline-step__title {
+        max-width: none;
+    }
+}
+
+/* Chip de documento dentro del historial de la tabla */
+.doc-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid #e5e7eb;
+    background-color: #f9fafb;
+    color: #374151;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    max-width: 220px;
+}
+
+.doc-chip span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+a.doc-chip:hover {
+    border-color: #c90000;
+    color: #c90000;
+}
+
+.doc-chip--empty {
+    color: #9ca3af;
+    background: transparent;
+    border-style: dashed;
+}

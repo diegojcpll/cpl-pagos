@@ -422,8 +422,8 @@ async function cargarNacionalidades() {
 
     try {
         const endpoint =
-            `${window.basePath}/api/gestion_colegiado/` +
-            'nacionalidades.php?action=listar';
+            `${window.basePath}/portal-admin/api/colegiatura/administrar/nacionalidades` +
+            '?action=listar';
 
         const respuesta = await fetch(endpoint, {
             method: 'GET',
@@ -1453,8 +1453,8 @@ async function crearNacionalidad(datosNacionalidad) {
 
     try {
         const endpoint =
-            `${window.basePath}/api/gestion_colegiado/` +
-            'nacionalidades.php?action=crear';
+            `${window.basePath}/portal-admin/api/colegiatura/administrar/nacionalidades` +
+            '?action=crear';
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',
@@ -1509,8 +1509,8 @@ async function actualizarNacionalidad(datosNacionalidad) {
 
     try {
         const endpoint =
-            `${window.basePath}/api/gestion_colegiado/` +
-            'nacionalidades.php?action=actualizar';
+            `${window.basePath}/portal-admin/api/colegiatura/administrar/nacionalidades` +
+            '?action=actualizar';
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',
@@ -1884,8 +1884,8 @@ async function confirmarEstadoNacionalidad() {
 
     try {
         const endpoint =
-            `${window.basePath}/api/gestion_colegiado/` +
-            'nacionalidades.php?action=cambiar_estado';
+            `${window.basePath}/portal-admin/api/colegiatura/administrar/nacionalidades` +
+            '?action=cambiar_estado';
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',
@@ -2118,8 +2118,8 @@ async function confirmarEliminacion() {
 
     try {
         const endpoint =
-            `${window.basePath}/api/gestion_colegiado/` +
-            'nacionalidades.php?action=eliminar';
+            `${window.basePath}/portal-admin/api/colegiatura/administrar/nacionalidades` +
+            '?action=eliminar';
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',

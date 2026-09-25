@@ -416,8 +416,8 @@ async function cargarEstadosHabilitacion() {
 
     try {
         const endpoint =
-            `${window.basePath}/api/gestion_colegiado/` +
-            'estados_habilitacion.php?action=listar';
+            `${window.basePath}/portal-admin/api/colegiatura/administrar/estados_habilitacion` +
+            '?action=listar';
 
         const respuesta = await fetch(endpoint, {
             method: 'GET',
@@ -1299,8 +1299,8 @@ async function crearEstadoHabilitacion(datosEstadoHabilitacion) {
 
     try {
         const endpoint =
-            `${window.basePath}/api/gestion_colegiado/` +
-            'estados_habilitacion.php?action=crear';
+            `${window.basePath}/portal-admin/api/colegiatura/administrar/estados_habilitacion` +
+            '?action=crear';
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',
@@ -1355,8 +1355,8 @@ async function actualizarEstadoHabilitacion(datosEstadoHabilitacion) {
 
     try {
         const endpoint =
-            `${window.basePath}/api/gestion_colegiado/` +
-            'estados_habilitacion.php?action=actualizar';
+            `${window.basePath}/portal-admin/api/colegiatura/administrar/estados_habilitacion` +
+            '?action=actualizar';
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',
@@ -1720,8 +1720,8 @@ async function confirmarEstadoEstadoHabilitacionTemporalmente() {
 
     try {
         const endpoint =
-            `${window.basePath}/api/gestion_colegiado/` +
-            'estados_habilitacion.php?action=cambiar_estado';
+            `${window.basePath}/portal-admin/api/colegiatura/administrar/estados_habilitacion` +
+            '?action=cambiar_estado';
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',
@@ -1964,8 +1964,8 @@ async function confirmarEliminacionTemporalmente() {
 
     try {
         const endpoint =
-            `${window.basePath}/api/gestion_colegiado/` +
-            'estados_habilitacion.php?action=eliminar';
+            `${window.basePath}/portal-admin/api/colegiatura/administrar/estados_habilitacion` +
+            '?action=eliminar';
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',

@@ -264,6 +264,14 @@ $adminMenu = [
                     // extra_sql/adicional12_incorporar_colegiados.sql)
                     // para saber que postulantes ya fueron incorporados.
                     ['key' => 'incorporar_colegiados', 'label' => 'Incorporar colegiados', 'icon' => 'fa-solid fa-user-plus', 'url' => $basePath . '/portal-admin/incorporar_colegiados'],
+                    // Nuevo: el "expediente" es TRAMITE_COLEGIATURA (no se
+                    // crea ninguna tabla EXPEDIENTE nueva). Las etapas
+                    // procesales (Mesa de Partes/Comisión Calificadora/
+                    // Notificación/Dictamen Final/Derivación al Consejo
+                    // Nacional -- Art. 8, 19, 20 del Estatuto) se registran
+                    // en tramite_colegiatura_etapa, ver
+                    // extra_sql/adicional16_trazabilidad_expedientes.sql.
+                    ['key' => 'trazabilidad_expedientes', 'label' => 'Trazabilidad de expedientes', 'icon' => 'fa-solid fa-timeline', 'url' => $basePath . '/portal-admin/trazabilidad_expedientes'],
                 ],
             ],
             [

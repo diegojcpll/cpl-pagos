@@ -22,16 +22,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../auth.php';
 require_once __DIR__ . '/../../core/db.php';
 
-header('Content-Type: application/json; charset=utf-8');
-
-if (!isLoggedIn()) {
-    http_response_code(401);
-    echo json_encode(
-        ['ok' => false, 'msg' => 'La sesión ha finalizado.', 'data' => []],
-        JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
-    );
-    exit;
-}
+requireApiColegiatura('expediente_colegiado');
 
 $action = trim((string) ($_REQUEST['action'] ?? ''));
 

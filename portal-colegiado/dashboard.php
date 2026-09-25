@@ -20,7 +20,7 @@ $currentSection = 'dashboard';
 
 // --- 1. LÓGICA DE AVISOS (Base de datos) ---
 try {
-    $sqlAvisos = "SELECT avi_titulo, avi_mensaje, avi_tipo, avi_fecha
+    $sqlAvisos = "SELECT avi_titulo, avi_mensaje, avi_tipo, avi_seccion, avi_fecha
                   FROM aviso_intranet
                   WHERE avi_estado = 1
                   ORDER BY avi_fecha DESC
@@ -36,12 +36,14 @@ $meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 
 
 // --- 2. LÓGICA DE ACCESOS FRECUENTES (Sesión) ---
 $seccionesInfo = [
-    'perfil' => ['icon' => 'fa-solid fa-id-badge', 'label' => 'Ver perfil', 'url' => 'perfil/ambiente.php'],
-    'ficha' => ['icon' => 'fa-regular fa-address-card', 'label' => 'Ficha Institucional', 'url' => 'ficha-institucional/ambiente.php'],
-    'habilidad' => ['icon' => 'fa-solid fa-id-card-clip', 'label' => 'Mi habilidad', 'url' => 'habilidad/ambiente.php'],
-    'tramites' => ['icon' => 'fa-solid fa-file-invoice', 'label' => 'Ir a trámites', 'url' => 'tramites/ambiente.php'],
-    'correo' => ['icon' => 'fa-regular fa-envelope-open', 'label' => 'Correo institucional', 'url' => 'correo/ambiente.php'],
-    'soporte' => ['icon' => 'fa-regular fa-circle-question', 'label' => 'Soporte y ayuda', 'url' => 'soporte/ambiente.php']
+    'perfil' => ['icon' => 'fa-solid fa-id-badge', 'label' => 'Ver perfil', 'url' => 'perfil/index.php'],
+    'ficha' => ['icon' => 'fa-regular fa-address-card', 'label' => 'Ficha Institucional', 'url' => 'ficha-institucional/index.php'],
+    'habilidad' => ['icon' => 'fa-solid fa-id-card-clip', 'label' => 'Mi habilidad', 'url' => 'habilidad/index.php'],
+    'eventos' => ['icon' => 'fa-solid fa-chalkboard-user', 'label' => 'Cursos y eventos', 'url' => 'eventos/index.php'],
+    'pagos' => ['icon' => 'fa-solid fa-credit-card', 'label' => 'Mis pagos', 'url' => 'pagos/index.php'],
+    'tramites' => ['icon' => 'fa-solid fa-file-invoice', 'label' => 'Ir a trámites', 'url' => 'tramites/index.php'],
+    'correo' => ['icon' => 'fa-regular fa-envelope-open', 'label' => 'Correo institucional', 'url' => 'correo/index.php'],
+    'soporte' => ['icon' => 'fa-regular fa-circle-question', 'label' => 'Soporte y ayuda', 'url' => 'soporte/index.php']
 ];
 
 $accesosFrecuentes = [];
@@ -116,14 +118,21 @@ if (isset($_SESSION['accesos_frecuentes']) && !empty($_SESSION['accesos_frecuent
                                 No hay avisos recientes por el momento.
                             </div>
                         <?php else: ?>
-                            <?php foreach ($avisos as $ann): 
+                            <?php foreach ($avisos as $ann):
                                 $ts = strtotime($ann['avi_fecha']);
                                 $fechaFormat = date('d', $ts) . ' ' . $meses[(int)date('n', $ts) - 1] . '. ' . date('Y', $ts);
+                                $destino = $seccionesInfo[$ann['avi_seccion']] ?? null;
+                                $tag = $destino ? 'a' : 'div';
                             ?>
-                            <div class="ann-card p-2 rounded-2xl border border-slate-100 bg-slate-50 transition-all-200">
-                                <div class="font-bold text-slate-900 text-[15px]"><?php echo htmlspecialchars($ann['avi_titulo']); ?></div>
+                            <<?php echo $tag; ?><?php echo $destino ? ' href="' . htmlspecialchars($destino['url']) . '"' : ''; ?> class="ann-card p-2 rounded-2xl border border-slate-100 bg-slate-50 transition-all-200 block no-underline text-inherit<?php echo $destino ? ' hover:bg-slate-100 hover:border-red-200 cursor-pointer' : ''; ?>">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="font-bold text-slate-900 text-[15px]"><?php echo htmlspecialchars($ann['avi_titulo']); ?></div>
+                                    <?php if ($destino): ?>
+                                        <i class="fa-solid fa-chevron-right text-slate-300 text-[12px] shrink-0"></i>
+                                    <?php endif; ?>
+                                </div>
                                 <div class="mt-1 text-slate-500 text-[12px]"><?php echo $fechaFormat; ?></div>
-                            </div>
+                            </<?php echo $tag; ?>>
                             <?php endforeach; ?>
                         <?php endif; ?>
                         

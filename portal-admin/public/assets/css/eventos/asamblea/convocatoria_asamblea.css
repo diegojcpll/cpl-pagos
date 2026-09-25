@@ -8,8 +8,8 @@
    ============================================================ */
 
 /* ── Listado ─────────────────────────────────────────────── */
-/* Columnas contadas desde el final porque la de selección (checkbox)
-   solo existe cuando el usuario puede cambiar estado o eliminar. */
+/* Sin selección en lote: cambiar estado y eliminar se hacen fila por fila,
+   igual que en el resto del sistema (columna Acciones). */
 .maintenance-data-table--asambleas th,
 .maintenance-data-table--asambleas td {
     text-align: center;
@@ -32,22 +32,18 @@
 .maintenance-data-table--asambleas th:nth-last-child(4),
 .maintenance-data-table--asambleas td:nth-last-child(4) { width: 10%; }   /* Multa */
 .maintenance-data-table--asambleas th:nth-last-child(5),
-.maintenance-data-table--asambleas td:nth-last-child(5) { width: 13%; }   /* Fecha */
+.maintenance-data-table--asambleas td:nth-last-child(5) { width: 14%; white-space: nowrap; }   /* Fecha -- nowrap: "9:04 am" no cabía en una línea y el "am" caía abajo */
 .maintenance-data-table--asambleas th:nth-last-child(6),
 .maintenance-data-table--asambleas td:nth-last-child(6) { width: 11%; }   /* Tipo */
 .maintenance-data-table--asambleas th:nth-last-child(7),
-.maintenance-data-table--asambleas td:nth-last-child(7) { width: 21%; }   /* Título */
+.maintenance-data-table--asambleas td:nth-last-child(7) { width: 23%; }   /* Título */
 .maintenance-data-table--asambleas th:nth-last-child(8),
-.maintenance-data-table--asambleas td:nth-last-child(8) { width: 8%; }    /* ID (casilla + número) */
+.maintenance-data-table--asambleas td:nth-last-child(8) { width: 6%; }    /* ID */
 
 .asamblea-multa-generada {
     margin-left: 4px;
     color: #15803d;
     font-size: 12px;
-}
-
-.asamblea-accion-masiva {
-    min-width: 190px;
 }
 
 /* ── Formulario a pantalla completa ──────────────────────── */
