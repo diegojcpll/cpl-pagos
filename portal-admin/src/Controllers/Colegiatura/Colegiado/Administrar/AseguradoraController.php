@@ -50,7 +50,7 @@ class AseguradoraController
     }
 
     /**
-     * GET/POST /api/colegiatura/colegiado/administrar/aseguradora --
+     * GET/POST /api/colegiatura/colegiado/Administrar/aseguradora --
      * listar/crear/actualizar/cambiar_estado/eliminar. Migrado desde
      * api/aseguradora.php.
      */

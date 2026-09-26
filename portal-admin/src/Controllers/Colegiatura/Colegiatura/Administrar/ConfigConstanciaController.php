@@ -45,7 +45,7 @@ class ConfigConstanciaController
     }
 
     /**
-     * GET/POST /api/colegiatura/administrar/config_constancias --
+     * GET/POST /api/colegiatura/Administrar/config_constancias --
      * listar/actualizar. Migrado desde
      * api/gestion_colegiado/config_constancias.php.
      */

@@ -8,7 +8,7 @@ namespace App\Pagos\Validators;
  * Reglas de validación para registrar un pago aplicado a una o varias
  * deudas (PAGO + N x DETALLE_PAGO) -- ver
  * App\Pagos\Services\RegistrarPagoService, compartido por Gestionar
- * pagos del colegiado y Gestionar pagos de eventos.
+ * Pagos del colegiado y Gestionar Pagos de eventos.
  */
 final class PagoValidator
 {

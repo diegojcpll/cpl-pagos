@@ -1,0 +1,59 @@
+/* ============================================================
+   Conceptos de cobro (portal-admin/Pagos/conceptos_cobro.php)
+   ------------------------------------------------------------
+   Anchos y alineación de columnas de ESTA tabla -- extraído de
+   mantenimientos.css porque es contenido exclusivo de esta página
+   (no se reutiliza en ninguna otra). Los componentes compartidos
+   (modal, paginación, switch, status-badge, etc.) siguen viviendo
+   en mantenimientos.css, que esta página sigue cargando también.
+   ============================================================ */
+
+/* Orden: ID (PK real conc_id) | Nombre (única columna en negrita) |
+   Código (conc_codigo, campo aparte) | Descripción | ... | Acciones. */
+.maintenance-data-table--conceptos-cobro th:nth-child(1),
+.maintenance-data-table--conceptos-cobro td:nth-child(1) {
+    width: 8%;
+    text-align: center;
+}
+
+.maintenance-data-table--conceptos-cobro th:nth-child(2) {
+    width: 22%;
+    text-align: center;
+}
+
+.maintenance-data-table--conceptos-cobro td:nth-child(2) {
+    width: 22%;
+}
+
+.maintenance-data-table--conceptos-cobro th:nth-child(3),
+.maintenance-data-table--conceptos-cobro td:nth-child(3) {
+    width: 10%;
+    text-align: center;
+}
+
+.maintenance-data-table--conceptos-cobro th:nth-child(4) {
+    width: 24%;
+    text-align: center;
+}
+
+.maintenance-data-table--conceptos-cobro td:nth-child(4) {
+    width: 24%;
+}
+
+.maintenance-data-table--conceptos-cobro th:nth-child(5),
+.maintenance-data-table--conceptos-cobro td:nth-child(5) {
+    width: 10%;
+    text-align: center;
+}
+
+.maintenance-data-table--conceptos-cobro th:nth-child(6),
+.maintenance-data-table--conceptos-cobro td:nth-child(6) {
+    width: 10%;
+    text-align: center;
+}
+
+.maintenance-data-table--conceptos-cobro th:nth-child(7),
+.maintenance-data-table--conceptos-cobro td:nth-child(7) {
+    width: 16%;
+    text-align: center;
+}

@@ -94,10 +94,10 @@
                     </div>
                 </a>
 
-                <!-- Pagos (aún no migrado a rutas: sigue siendo una página .php directa) -->
+                <!-- Pagos -->
                 <a
                     class="module-card module-card--pagos"
-                    href="<?= e($basePath . '/portal-admin/pagos/dashboard.php'); ?>"
+                    href="<?= e($basePath . '/portal-admin/pagos_dashboard'); ?>"
                     aria-labelledby="modulePagosTitle">
                     <div class="module-card__visual">
                         <div class="module-card__placeholder">

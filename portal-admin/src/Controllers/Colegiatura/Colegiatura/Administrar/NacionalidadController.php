@@ -50,7 +50,7 @@ class NacionalidadController
     }
 
     /**
-     * GET/POST /api/colegiatura/administrar/nacionalidades --
+     * GET/POST /api/colegiatura/Administrar/nacionalidades --
      * listar/crear/actualizar/cambiar_estado/eliminar. Migrado desde
      * api/gestion_colegiado/nacionalidades.php. La clave del registro
      * es nac_nombre (no un id numérico) en actualizar/cambiar_estado/

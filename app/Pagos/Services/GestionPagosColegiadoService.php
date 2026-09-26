@@ -16,9 +16,9 @@ use App\Shared\RegistroNoEncontradoException;
 use App\Shared\ValidationException;
 
 /**
- * Orquesta "Gestionar pagos del colegiado": para un colegiado (identificado
+ * Orquesta "Gestionar Pagos del colegiado": para un colegiado (identificado
  * por su per_id, que es lo que realmente referencian DEUDA y PAGO) permite
- * ver sus deudas y pagos, registrar una deuda manual y registrar un pago
+ * ver sus deudas y Pagos, registrar una deuda manual y registrar un pago
  * que la cubre.
  *
  * Un pago puede cubrir una o varias deudas a la vez (1 PAGO -> N
@@ -66,7 +66,7 @@ final class GestionPagosColegiadoService
         return $data;
     }
 
-    /** @return array{deudas: DeudaDto[], pagos: PagoDto[]} */
+    /** @return array{deudas: DeudaDto[], Pagos: PagoDto[]} */
     public function listarDeudasYPagos(int $perId): array
     {
         return [
@@ -74,7 +74,7 @@ final class GestionPagosColegiadoService
                 static fn (array $f): DeudaDto => DeudaDto::desdeFila($f),
                 $this->deudas->listarPorPersona($perId)
             ),
-            'pagos' => array_map(
+            'Pagos' => array_map(
                 static fn (array $f): PagoDto => PagoDto::desdeFila($f),
                 $this->pagos->listarPorPersona($perId)
             ),
@@ -120,7 +120,7 @@ final class GestionPagosColegiadoService
 
         if ($pagosAplicados > 0) {
             throw new RegistroEnUsoException(
-                'No se puede eliminar: ya tiene ' . $pagosAplicados . ($pagosAplicados === 1 ? ' pago aplicado.' : ' pagos aplicados.'),
+                'No se puede eliminar: ya tiene ' . $pagosAplicados . ($pagosAplicados === 1 ? ' pago aplicado.' : ' Pagos aplicados.'),
                 $pagosAplicados
             );
         }

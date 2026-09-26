@@ -8,7 +8,7 @@ use RuntimeException;
 
 /**
  * Se lanza al intentar eliminar un registro que otra tabla referencia
- * por FK (ej. una forma de pago con pagos ya registrados). El
+ * por FK (ej. una forma de pago con Pagos ya registrados). El
  * Controller la atrapa y responde 409, igual que ya hacía
  * api/trabajador.php antes de tener esta capa.
  */

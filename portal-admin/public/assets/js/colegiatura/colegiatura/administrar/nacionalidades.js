@@ -727,12 +727,12 @@ function crearControlesPaginacionNacionalidades(
             type="button"
             class="maintenance-pagination__button"
             data-pagination-page="${paginaActualNacionalidades - 1
-        }"
+    }"
             aria-label="Página anterior"
             title="Página anterior"
             ${paginaActualNacionalidades <= 1
-            ? 'disabled'
-            : ''}
+        ? 'disabled'
+        : ''}
         >
             <i
                 class="fa-solid fa-chevron-left"
@@ -746,12 +746,12 @@ function crearControlesPaginacionNacionalidades(
             type="button"
             class="maintenance-pagination__button"
             data-pagination-page="${paginaActualNacionalidades + 1
-        }"
+    }"
             aria-label="Página siguiente"
             title="Página siguiente"
             ${paginaActualNacionalidades >= paginasDisponibles
-            ? 'disabled'
-            : ''}
+        ? 'disabled'
+        : ''}
         >
             <i
                 class="fa-solid fa-chevron-right"
@@ -766,7 +766,7 @@ function obtenerPaginasVisiblesNacionalidades(
 ) {
     if (totalPaginas <= 5) {
         return Array.from(
-            { length: totalPaginas },
+            {length: totalPaginas},
             (_, indice) => indice + 1
         );
     }
@@ -1262,7 +1262,7 @@ function cerrarModalNacionalidad() {
 
 /*
 |--------------------------------------------------------------------------
-| Eventos internos del modal
+| eventos internos del modal
 |--------------------------------------------------------------------------
 */
 
@@ -1791,9 +1791,9 @@ function configurarAparienciaModalEstado(
         iconoModalEstadoNacionalidad.innerHTML = `
             <i
                 class="fa-solid ${seVaAActivar
-                ? 'fa-circle-check'
-                : 'fa-circle-exclamation'
-            }"
+            ? 'fa-circle-check'
+            : 'fa-circle-exclamation'
+        }"
                 aria-hidden="true"
             ></i>
         `;

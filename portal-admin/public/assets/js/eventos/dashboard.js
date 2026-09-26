@@ -2,7 +2,7 @@
 
 /*
 |--------------------------------------------------------------------------
-| Dashboard de Eventos -- gráficos (Chart.js)
+| Dashboard de eventos -- gráficos (Chart.js)
 |--------------------------------------------------------------------------
 |
 | Los datos ya vienen calculados desde PHP en window.DASHBOARD_EVENTOS

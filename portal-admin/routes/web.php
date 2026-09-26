@@ -29,35 +29,39 @@ $router->get('/dashboard', 'PortalAdmin\Controllers\PortalWeb\DashboardControlle
 
 //Contenido
 // Agenda
-$router->get('/agenda', 'PortalAdmin\Controllers\PortalWeb\AgendaController@index');
+$router->get('/agenda', 'PortalAdmin\Controllers\PortalWeb\Contenido\AgendaController@index');
 
 //bolsa laboral
-$router->get('/bolsa_laboral', 'PortalAdmin\Controllers\PortalWeb\BolsaLaboralController@index');
+$router->get('/bolsa_laboral', 'PortalAdmin\Controllers\PortalWeb\Contenido\BolsaLaboralController@index');
 
 //comisiones
-$router->get('/comisiones', 'PortalAdmin\Controllers\PortalWeb\ComisionController@index');
+$router->get('/comisiones', 'PortalAdmin\Controllers\PortalWeb\Contenido\ComisionController@index');
 
 //documentos institucionales
-$router->get('/documentos', 'PortalAdmin\Controllers\PortalWeb\DocumentoInstitucionalController@index');
+$router->get('/documentos', 'PortalAdmin\Controllers\PortalWeb\Contenido\DocumentoInstitucionalController@index');
 
 //multimedia
-$router->get('/multimedia', 'PortalAdmin\Controllers\PortalWeb\MultimediaController@index');
+$router->get('/multimedia', 'PortalAdmin\Controllers\PortalWeb\Contenido\MultimediaController@index');
 
 //publicaciones
-$router->get('/publicaciones', 'PortalAdmin\Controllers\PortalWeb\PublicacionController@index');
+$router->get('/publicaciones', 'PortalAdmin\Controllers\PortalWeb\Contenido\PublicacionController@index');
+
+//nueva publicación (crear/editar, ?id= activa modo edición)
+$router->get('/gestion_contenido/nueva_publicacion.php', function () { header('Location: ' . BASE_PATH . '/portal-admin/publicaciones/nueva' . (isset($_GET['id']) ? '?id=' . urlencode($_GET['id']) : ''), true, 301); exit; });
+$router->get('/publicaciones/nueva', 'PortalAdmin\Controllers\PortalWeb\Contenido\NuevaPublicacionController@index');
 
 //Gestión operativa
 //mesa de partes
-$router->get('/mesa_partes', 'PortalAdmin\Controllers\PortalWeb\MesaPartesController@index');
+$router->get('/mesa_partes', 'PortalAdmin\Controllers\PortalWeb\GestionOperativa\MesaPartesController@index');
 
 //tikets
-$router->get('/tickets', 'PortalAdmin\Controllers\PortalWeb\TicketController@index');
+$router->get('/tickets', 'PortalAdmin\Controllers\PortalWeb\GestionOperativa\TicketController@index');
 
 //tipo tramites
-$router->get('/tipo_tramites', 'PortalAdmin\Controllers\PortalWeb\TipoTramiteController@index');
+$router->get('/tipo_tramites', 'PortalAdmin\Controllers\PortalWeb\GestionOperativa\TipoTramiteController@index');
 
 //tramites
-$router->get('/tramites', 'PortalAdmin\Controllers\PortalWeb\TramiteController@index');
+$router->get('/tramites', 'PortalAdmin\Controllers\PortalWeb\GestionOperativa\TramiteController@index');
 
 //Configuración
 //Ambiente
@@ -77,6 +81,34 @@ $router->get('/permisos/asignados', 'PortalAdmin\Controllers\PortalWeb\Configura
 $router->post('/permisos/guardar', 'PortalAdmin\Controllers\PortalWeb\Configuracion\PermisoController@guardar');
 $router->get('/permisos/refrescar', 'PortalAdmin\Controllers\PortalWeb\Configuracion\PermisoController@refrescar');
 
+//etiquetas -- mismo patrón de redirect 301 que Sistema_Seguridad/Permisos.php arriba
+$router->get('/gestion_contenido/etiquetas.php', function () { header('Location: ' . BASE_PATH . '/portal-admin/etiquetas', true, 301); exit; });
+$router->get('/etiquetas', 'PortalAdmin\Controllers\PortalWeb\Configuracion\EtiquetaController@index');
+
+//datos generales del colegio (identidad legal)
+$router->get('/Sistema_Seguridad/datos_generales_colegio.php', function () { header('Location: ' . BASE_PATH . '/portal-admin/datos_generales_colegio', true, 301); exit; });
+$router->get('/datos_generales_colegio', 'PortalAdmin\Controllers\PortalWeb\Configuracion\DatosGeneralesColegioController@index');
+
+//banners y accesos rápidos
+$router->get('/Sistema_Seguridad/Banners_AccesosRapidos.php', function () { header('Location: ' . BASE_PATH . '/portal-admin/accesos_rapidos', true, 301); exit; });
+$router->get('/accesos_rapidos', 'PortalAdmin\Controllers\PortalWeb\Configuracion\BannerAccesoRapidoController@index');
+
+//cargos (roles institucionales)
+$router->get('/Sistema_Seguridad/Roles.php', function () { header('Location: ' . BASE_PATH . '/portal-admin/cargos', true, 301); exit; });
+$router->get('/cargos', 'PortalAdmin\Controllers\PortalWeb\Configuracion\CargoController@index');
+
+//usuarios
+$router->get('/Sistema_Seguridad/Usuarios.php', function () { header('Location: ' . BASE_PATH . '/portal-admin/usuarios', true, 301); exit; });
+$router->get('/usuarios', 'PortalAdmin\Controllers\PortalWeb\Configuracion\UsuarioController@index');
+
+//identidad visual
+$router->get('/Sistema_Seguridad/configuracion.php', function () { header('Location: ' . BASE_PATH . '/portal-admin/identidad_visual', true, 301); exit; });
+$router->get('/identidad_visual', 'PortalAdmin\Controllers\PortalWeb\Configuracion\IdentidadVisualController@index');
+
+//página de inicio del portal
+$router->get('/estructura/pagina_inicio.php', function () { header('Location: ' . BASE_PATH . '/portal-admin/pagina_inicio', true, 301); exit; });
+$router->get('/pagina_inicio', 'PortalAdmin\Controllers\PortalWeb\Configuracion\PaginaInicioController@index');
+
 
 //Colegiatura
 //Administrar
@@ -92,6 +124,12 @@ $router->get('/estado_civil', 'PortalAdmin\Controllers\Colegiatura\Colegiado\Adm
 
 //grado académico
 $router->get('/grados_academicos', 'PortalAdmin\Controllers\Colegiatura\Colegiado\Administrar\GradoAcademicoController@index');
+
+//redes sociales (catálogo) -- sin enlace en el sidebar, ver RedSocialController
+$router->get('/redes_sociales', 'PortalAdmin\Controllers\Colegiatura\Colegiado\Administrar\RedSocialController@index');
+
+//redes sociales del colegio (enlaces) -- sin enlace en el sidebar, el docente aún no indica el menú, ver CdlRedSocialController
+$router->get('/cdl_redes_sociales', 'PortalAdmin\Controllers\Colegiatura\Colegiado\Administrar\CdlRedSocialController@index');
 
 //vinculo familiar
 $router->get('/vinculo_familiar', 'PortalAdmin\Controllers\Colegiatura\Colegiado\Administrar\VinculoFamiliarController@index');
@@ -200,3 +238,49 @@ $router->post('/convocatoria_asamblea/estado', 'PortalAdmin\Controllers\Eventos\
 $router->post('/convocatoria_asamblea/estado_multiple', 'PortalAdmin\Controllers\Eventos\Asamblea\ConvocatoriaAsambleaController@estadoMultiple');
 $router->post('/convocatoria_asamblea/eliminar', 'PortalAdmin\Controllers\Eventos\Asamblea\ConvocatoriaAsambleaController@eliminar');
 $router->post('/convocatoria_asamblea/eliminar_multiple', 'PortalAdmin\Controllers\Eventos\Asamblea\ConvocatoriaAsambleaController@eliminarMultiple');
+
+//Pagos
+//Administrar
+$router->get('/pagos/formas_pago.php', function () { header('Location: ' . BASE_PATH . '/portal-admin/formas_pago', true, 301); exit; });
+$router->get('/formas_pago', 'PortalAdmin\Controllers\Pagos\Administrar\FormaPagoController@index');
+
+$router->get('/pagos/conceptos_cobro.php', function () { header('Location: ' . BASE_PATH . '/portal-admin/conceptos_cobro', true, 301); exit; });
+$router->get('/conceptos_cobro', 'PortalAdmin\Controllers\Pagos\Administrar\ConceptoCobroController@index');
+
+$router->get('/pagos/personas.php', function () { header('Location: ' . BASE_PATH . '/portal-admin/personas', true, 301); exit; });
+$router->get('/personas', 'PortalAdmin\Controllers\Pagos\Administrar\PersonaController@index');
+
+$router->get('/pagos/tipos_comprobante.php', function () { header('Location: ' . BASE_PATH . '/portal-admin/tipos_comprobante', true, 301); exit; });
+$router->get('/tipos_comprobante', 'PortalAdmin\Controllers\Pagos\Administrar\TipoComprobanteController@index');
+
+$router->get('/pagos/tipos_documento_identidad.php', function () { header('Location: ' . BASE_PATH . '/portal-admin/tipos_documento_identidad', true, 301); exit; });
+$router->get('/tipos_documento_identidad', 'PortalAdmin\Controllers\Pagos\Administrar\TipoDocumentoController@index');
+
+$router->get('/pagos/regiones.php', function () { header('Location: ' . BASE_PATH . '/portal-admin/regiones', true, 301); exit; });
+$router->get('/regiones', 'PortalAdmin\Controllers\Pagos\Administrar\RegionController@index');
+
+//trabajador -- sin enlace en el sidebar, accesible por URL directa
+$router->get('/pagos/trabajadores.php', function () { header('Location: ' . BASE_PATH . '/portal-admin/trabajadores', true, 301); exit; });
+$router->get('/trabajadores', 'PortalAdmin\Controllers\Pagos\TrabajadorController@index');
+
+//dashboard
+$router->get('/pagos/dashboard.php', function () { header('Location: ' . BASE_PATH . '/portal-admin/pagos_dashboard', true, 301); exit; });
+$router->get('/pagos_dashboard', 'PortalAdmin\Controllers\Pagos\DashboardController@index');
+
+//colegiado
+$router->get('/pagos/colegiados.php', function () { header('Location: ' . BASE_PATH . '/portal-admin/colegiado_pago', true, 301); exit; });
+$router->get('/colegiado_pago', 'PortalAdmin\Controllers\Pagos\Colegiado\ColegiadoPagoController@index');
+
+$router->get('/pagos/reportes_pagos_colegiado.php', function () { header('Location: ' . BASE_PATH . '/portal-admin/reportes_pagos_colegiado', true, 301); exit; });
+$router->get('/reportes_pagos_colegiado', 'PortalAdmin\Controllers\Pagos\Colegiado\ReportesPagosColegiadoController@index');
+
+//eventos
+$router->get('/pagos/gestionar_pagos_eventos.php', function () { header('Location: ' . BASE_PATH . '/portal-admin/gestionar_pagos_eventos', true, 301); exit; });
+$router->get('/gestionar_pagos_eventos', 'PortalAdmin\Controllers\Pagos\Eventos\GestionarPagosEventosController@index');
+
+$router->get('/pagos/reportes_pagos_eventos.php', function () { header('Location: ' . BASE_PATH . '/portal-admin/reportes_pagos_eventos', true, 301); exit; });
+$router->get('/reportes_pagos_eventos', 'PortalAdmin\Controllers\Pagos\Eventos\ReportesPagosEventosController@index');
+
+//cliente -- sin enlace en el sidebar, cascarón pendiente de implementación
+$router->get('/pagos/clientes.php', function () { header('Location: ' . BASE_PATH . '/portal-admin/clientes', true, 301); exit; });
+$router->get('/clientes', 'PortalAdmin\Controllers\Pagos\ClienteController@index');

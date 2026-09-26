@@ -243,7 +243,7 @@ async function iniciarInformacionLaboral() {
 
 /*
 |--------------------------------------------------------------------------
-| Eventos
+| eventos
 |--------------------------------------------------------------------------
 */
 
@@ -370,7 +370,7 @@ async function cargarColegiados() {
 
     try {
         const respuesta = await fetch(`${API_URL}?action=listar_colegiados`, {
-            headers: { Accept: 'application/json' },
+            headers: {Accept: 'application/json'},
             credentials: 'same-origin'
         });
 
@@ -485,7 +485,7 @@ function cambiarPaginaCol(pagina) {
 
     renderizarPaginaCol();
 
-    document.querySelector('.maintenance-list-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.querySelector('.maintenance-list-card')?.scrollIntoView({behavior: 'smooth', block: 'start'});
 }
 
 function renderizarPaginacionCol(totalPaginas) {
@@ -627,7 +627,7 @@ function crearControlesPaginacion(totalPaginas, paginaActual, grupo) {
 
 function obtenerPaginasVisibles(totalPaginas, paginaActual) {
     if (totalPaginas <= 5) {
-        return Array.from({ length: totalPaginas }, (_, indice) => indice + 1);
+        return Array.from({length: totalPaginas}, (_, indice) => indice + 1);
     }
 
     if (paginaActual <= 3) {
@@ -728,7 +728,7 @@ async function cargarInformacionLaboralDelColegiado(colId) {
         const respuesta = await fetch(
             `${API_URL}?action=listar_por_colegiado&col_id=${colId}`,
             {
-                headers: { Accept: 'application/json' },
+                headers: {Accept: 'application/json'},
                 credentials: 'same-origin'
             }
         );
@@ -914,7 +914,7 @@ function cambiarPaginaInformacionLaboral(pagina) {
 
     document
         .querySelector('.maintenance-list-card')
-        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        ?.scrollIntoView({behavior: 'smooth', block: 'start'});
 }
 
 function renderizarPaginacionInformacionLaboral(totalPaginas) {
@@ -1353,7 +1353,7 @@ function mostrarVistaFormularioInformacionLaboral() {
 
     vistaInformacionLaboralColegiado.hidden = true;
     vistaFormularioInformacionLaboral.hidden = false;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({top: 0, behavior: 'smooth'});
 
     window.setTimeout(() => {
         informacionLaboralCentro?.focus();
@@ -1636,6 +1636,7 @@ function mostrarErroresApi(errors) {
         );
     }
 }
+
 /*
 |--------------------------------------------------------------------------
 | Acciones de tabla

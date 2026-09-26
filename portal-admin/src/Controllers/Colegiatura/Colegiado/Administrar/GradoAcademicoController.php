@@ -50,7 +50,7 @@ class GradoAcademicoController
     }
 
     /**
-     * GET/POST /api/colegiatura/colegiado/administrar/grados_academicos
+     * GET/POST /api/colegiatura/colegiado/Administrar/grados_academicos
      * -- listar/crear/actualizar/cambiar_estado/eliminar. Migrado desde
      * api/gestion_colegiado/grados_academicos.php.
      */

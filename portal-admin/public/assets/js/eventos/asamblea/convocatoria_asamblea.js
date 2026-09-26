@@ -15,10 +15,10 @@
 const ASAMBLEA_BASE = (window.asambleaRutas && window.asambleaRutas.base) || '';
 const PERMISOS = window.asambleaPermissions || {};
 
-const TIPOS = { O: 'Ordinaria', E: 'Extraordinaria' };
-const MODALIDADES = { P: 'Presencial', V: 'Virtual', M: 'Mixta' };
-const REGISTROS = { C: 'Convocada', E: 'En curso', R: 'Realizada', A: 'Anulada' };
-const CLASE_REGISTRO = { C: 'neutral', E: 'info', R: 'active', A: 'inactive' };
+const TIPOS = {O: 'Ordinaria', E: 'Extraordinaria'};
+const MODALIDADES = {P: 'Presencial', V: 'Virtual', M: 'Mixta'};
+const REGISTROS = {C: 'Convocada', E: 'En curso', R: 'Realizada', A: 'Anulada'};
+const CLASE_REGISTRO = {C: 'neutral', E: 'info', R: 'active', A: 'inactive'};
 
 let asambleas = [];
 let agenda = [];
@@ -47,7 +47,7 @@ async function leerRespuesta(respuesta) {
 
 async function pedir(accion) {
     const respuesta = await fetch(`${ASAMBLEA_BASE}/${accion}`, {
-        headers: { Accept: 'application/json' },
+        headers: {Accept: 'application/json'},
         credentials: 'same-origin'
     });
 
@@ -58,7 +58,7 @@ async function enviar(accion, cuerpo) {
     const respuesta = await fetch(`${ASAMBLEA_BASE}/${accion}`, {
         method: 'POST',
         credentials: 'same-origin',
-        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+        headers: {Accept: 'application/json', 'Content-Type': 'application/json'},
         body: JSON.stringify(cuerpo)
     });
 
@@ -142,7 +142,7 @@ function formatearFecha(iso) {
 }
 
 function formatearMonto(valor) {
-    return Number(valor || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return Number(valor || 0).toLocaleString('es-PE', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 }
 
 function formatearHoraAgenda(hhmm) {
@@ -264,13 +264,13 @@ function crearFila(a) {
 function mostrarLista() {
     vistaFormulario.hidden = true;
     vistaLista.hidden = false;
-    window.scrollTo({ top: 0 });
+    window.scrollTo({top: 0});
 }
 
 function mostrarFormulario() {
     vistaLista.hidden = true;
     vistaFormulario.hidden = false;
-    window.scrollTo({ top: 0 });
+    window.scrollTo({top: 0});
     $('asambleaTitulo')?.focus();
 }
 
@@ -286,11 +286,11 @@ function establecerSelect(id, valor) {
 }
 
 function partirFecha(iso) {
-    if (!iso) return { d: '', t: '' };
+    if (!iso) return {d: '', t: ''};
 
     const dt = new Date(String(iso).replace(' ', 'T'));
 
-    if (Number.isNaN(dt.getTime())) return { d: '', t: '' };
+    if (Number.isNaN(dt.getTime())) return {d: '', t: ''};
 
     const p = (n) => String(n).padStart(2, '0');
 
@@ -371,7 +371,7 @@ function agregarItemAgenda() {
     }
 
     ocultarMensaje('mensajeFormularioAsamblea');
-    agenda.push({ hora, descripcion });
+    agenda.push({hora, descripcion});
     $('agendaAsambleaHora').value = '';
     $('agendaAsambleaDescripcion').value = '';
     $('agendaAsambleaDescripcion').focus();
@@ -582,7 +582,7 @@ async function guardarAsamblea(evento) {
         await cargarAsambleas();
     } catch (error) {
         mostrarMensaje('mensajeFormularioAsamblea', error.message);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        window.scrollTo({top: 0, behavior: 'smooth'});
     } finally {
         cambiarEstadoBotonGuardar(false);
     }
@@ -614,7 +614,7 @@ function cerrarModal(modal) {
 function abrirConfirmacionEstado(ids, nuevoEstado, descripcion) {
     const activar = nuevoEstado === 1;
 
-    accionPendiente = { tipo: 'estado', ids, nuevoEstado };
+    accionPendiente = {tipo: 'estado', ids, nuevoEstado};
 
     $('tituloModalEstadoAsamblea').textContent = `${activar ? 'Activar' : 'Desactivar'} ${ids.length > 1 ? 'asambleas' : 'asamblea'}`;
     $('descripcionModalEstadoAsamblea').textContent = descripcion;
@@ -650,15 +650,15 @@ function pedirCambioEstado(id) {
 async function confirmarEstado() {
     if (!accionPendiente || accionPendiente.tipo !== 'estado') return;
 
-    const { ids, nuevoEstado } = accionPendiente;
+    const {ids, nuevoEstado} = accionPendiente;
     const boton = $('btnConfirmarEstadoAsamblea');
 
     boton.disabled = true;
 
     try {
         const resultado = ids.length === 1
-            ? await enviar('estado', { asam_id: ids[0] })
-            : await enviar('estado_multiple', { ids, estado: nuevoEstado });
+            ? await enviar('estado', {asam_id: ids[0]})
+            : await enviar('estado_multiple', {ids, estado: nuevoEstado});
 
         if (!resultado.ok) {
             throw new Error(resultado.msg || 'No se pudo cambiar el estado.');
@@ -674,7 +674,7 @@ async function confirmarEstado() {
 }
 
 function abrirConfirmacionEliminar(ids, descripcion) {
-    accionPendiente = { tipo: 'eliminar', ids };
+    accionPendiente = {tipo: 'eliminar', ids};
 
     $('descripcionModalEliminarAsamblea').textContent = descripcion;
     ocultarMensaje('mensajeEliminarAsamblea');
@@ -692,15 +692,15 @@ function pedirEliminar(id) {
 async function confirmarEliminacion() {
     if (!accionPendiente || accionPendiente.tipo !== 'eliminar') return;
 
-    const { ids } = accionPendiente;
+    const {ids} = accionPendiente;
     const boton = $('btnConfirmarEliminarAsamblea');
 
     boton.disabled = true;
 
     try {
         const resultado = ids.length === 1
-            ? await enviar('eliminar', { asam_id: ids[0] })
-            : await enviar('eliminar_multiple', { ids });
+            ? await enviar('eliminar', {asam_id: ids[0]})
+            : await enviar('eliminar_multiple', {ids});
 
         if (!resultado.ok) {
             throw new Error(resultado.msg || 'No se pudo eliminar.');
@@ -717,7 +717,7 @@ async function confirmarEliminacion() {
 
 /*
 |--------------------------------------------------------------------------
-| Eventos
+| eventos
 |--------------------------------------------------------------------------
 */
 
@@ -734,7 +734,9 @@ function configurarEventos() {
     $('btnLimpiarFiltrosAsamblea')?.addEventListener('click', limpiarFiltros);
 
     $('asambleaConcepto')?.addEventListener('change', autocompletarMonto);
-    $('asambleaMonto')?.addEventListener('input', (e) => { e.target.dataset.auto = ''; });
+    $('asambleaMonto')?.addEventListener('input', (e) => {
+        e.target.dataset.auto = '';
+    });
 
     $('btnAgregarAgendaAsamblea')?.addEventListener('click', agregarItemAgenda);
     $('agendaAsambleaDescripcion')?.addEventListener('keydown', (e) => {

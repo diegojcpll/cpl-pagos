@@ -50,7 +50,7 @@ class CentroLaboralController
     }
 
     /**
-     * GET/POST /api/colegiatura/colegiado/administrar/centro_laboral --
+     * GET/POST /api/colegiatura/colegiado/Administrar/centro_laboral --
      * listar/ubigeos/crear/actualizar/cambiar_estado/eliminar. Migrado
      * desde api/gestion_colegiado/centro_laboral.php.
      */

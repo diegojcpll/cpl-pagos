@@ -151,11 +151,11 @@ final class PersonaService
             // Plurales explícitos: las etiquetas de
             // PersonaRepository::contarTodasLasRelaciones() no se
             // pluralizan agregando "s" ("comprobante de pago" ->
-            // "comprobantes de pago", no "comprobante de pagos";
+            // "comprobantes de pago", no "comprobante de Pagos";
             // "inscripción a evento" -> "inscripciones a evento").
             $plurales = [
                 'colegiado' => 'colegiados',
-                'pago' => 'pagos',
+                'pago' => 'Pagos',
                 'comprobante de pago' => 'comprobantes de pago',
                 'deuda' => 'deudas',
                 'inscripción a evento' => 'inscripciones a evento',

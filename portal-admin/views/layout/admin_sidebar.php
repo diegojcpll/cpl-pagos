@@ -34,12 +34,12 @@ $adminAreaPorSeccion = [
     'colegiatura_dashboard' => 'colegiatura',
     'eventos' => 'eventos',
     // Dashboard del área: ítem plano de nivel superior, ya no anidado
-    // dentro del acordeón "Eventos" (ver admin_menu.php).
+    // dentro del acordeón "eventos" (ver admin_menu.php).
     'eventos_dashboard' => 'eventos',
-    'pagos' => 'pagos',
+    'Pagos' => 'Pagos',
     // Dashboard del área: ítem plano de nivel superior, ya no anidado
     // dentro del acordeón "Pagos" (ver admin_menu.php).
-    'pagos_dashboard' => 'pagos',
+    'pagos_dashboard' => 'Pagos',
 ];
 
 $currentArea = $adminAreaPorSeccion[$currentSection] ?? 'administracion';

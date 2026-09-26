@@ -56,7 +56,7 @@ function resolverEnlacePublicacion($pub_id, $pub_tc_id, $basePath): array {
             ];
         case 2: // Comunicados
             return ['url' => $basePath . '/portal-public/prensa_multimedia/comunicados.php', 'post' => []];
-        case 3: // Eventos
+        case 3: // eventos
             return ['url' => $basePath . '/portal-public/prensa_multimedia/galeria_fotos.php', 'post' => []];
         case 4: // Boletines
             return ['url' => $basePath . '/portal-public/prensa_multimedia/boletines.php', 'post' => []];

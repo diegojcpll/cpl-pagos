@@ -364,7 +364,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
     </script>
 
     <script src="<?= asset('/assets/js/shared/admin-menu.js') ?>"></script>
-    <script src="<?= asset('/assets/js/configuracion/ambiente.js') ?>"></script>
+    <script src="<?= asset('/assets/js/portalWeb/configuracion/ambiente.js') ?>"></script>
 </body>
 
 </html>

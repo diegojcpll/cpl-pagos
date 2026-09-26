@@ -40,7 +40,7 @@ $seccionesInfo = [
     'ficha' => ['icon' => 'fa-regular fa-address-card', 'label' => 'Ficha Institucional', 'url' => 'ficha-institucional/index.php'],
     'habilidad' => ['icon' => 'fa-solid fa-id-card-clip', 'label' => 'Mi habilidad', 'url' => 'habilidad/index.php'],
     'eventos' => ['icon' => 'fa-solid fa-chalkboard-user', 'label' => 'Cursos y eventos', 'url' => 'eventos/index.php'],
-    'pagos' => ['icon' => 'fa-solid fa-credit-card', 'label' => 'Mis pagos', 'url' => 'pagos/index.php'],
+    'Pagos' => ['icon' => 'fa-solid fa-credit-card', 'label' => 'Mis Pagos', 'url' => 'Pagos/index.php'],
     'tramites' => ['icon' => 'fa-solid fa-file-invoice', 'label' => 'Ir a trámites', 'url' => 'tramites/index.php'],
     'correo' => ['icon' => 'fa-regular fa-envelope-open', 'label' => 'Correo institucional', 'url' => 'correo/index.php'],
     'soporte' => ['icon' => 'fa-regular fa-circle-question', 'label' => 'Soporte y ayuda', 'url' => 'soporte/index.php']

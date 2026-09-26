@@ -50,7 +50,7 @@ class EstadoHabilitacionController
     }
 
     /**
-     * GET/POST /api/colegiatura/administrar/estados_habilitacion --
+     * GET/POST /api/colegiatura/Administrar/estados_habilitacion --
      * listar/crear/actualizar/cambiar_estado/eliminar. Migrado desde
      * api/gestion_colegiado/estados_habilitacion.php.
      */

@@ -609,7 +609,7 @@ function cambiarPaginaEstadosHabilitacion(pagina) {
 
     document
         .querySelector('.maintenance-list-card')
-        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        ?.scrollIntoView({behavior: 'smooth', block: 'start'});
 }
 
 function renderizarPaginacionEstadosHabilitacion(totalPaginas) {
@@ -693,7 +693,7 @@ function crearControlesPaginacionEstadosHabilitacion(totalPaginas) {
 
 function obtenerPaginasVisiblesEstadosHabilitacion(totalPaginas) {
     if (totalPaginas <= 5) {
-        return Array.from({ length: totalPaginas }, (_, indice) => indice + 1);
+        return Array.from({length: totalPaginas}, (_, indice) => indice + 1);
     }
 
     if (paginaActualEstadosHabilitacion <= 3) {
@@ -1145,7 +1145,7 @@ function cerrarModalEstadoHabilitacion() {
 
 /*
 |--------------------------------------------------------------------------
-| Eventos internos del modal
+| eventos internos del modal
 |--------------------------------------------------------------------------
 */
 
@@ -1399,6 +1399,7 @@ async function actualizarEstadoHabilitacion(datosEstadoHabilitacion) {
         cambiarEstadoBotonGuardar(false);
     }
 }
+
 /*
 |--------------------------------------------------------------------------
 | Mostrar errores devueltos por la API
@@ -1619,9 +1620,9 @@ function configurarAparienciaModalEstado(
         iconoModalEstadoRegistroHabilitacion.innerHTML = `
             <i
                 class="fa-solid ${seVaAActivar
-                ? 'fa-circle-check'
-                : 'fa-circle-exclamation'
-            }"
+            ? 'fa-circle-check'
+            : 'fa-circle-exclamation'
+        }"
                 aria-hidden="true"
             ></i>
         `;

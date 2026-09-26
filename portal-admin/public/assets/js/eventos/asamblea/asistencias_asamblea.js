@@ -20,8 +20,8 @@
 const ASISTENCIA_BASE = (window.asistenciaRutas && window.asistenciaRutas.base) || '';
 const PERMISOS = window.asistenciaAsambleaPermissions || {};
 
-const COND_ETIQUETA = { A: 'Asistió', F: 'Falta', J: 'Falta justificada', T: 'Tardanza', TJ: 'Tardanza justificada' };
-const COND_CORTA = { A: 'A', F: 'F', J: 'Fj', T: 'T', TJ: 'Tf' };
+const COND_ETIQUETA = {A: 'Asistió', F: 'Falta', J: 'Falta justificada', T: 'Tardanza', TJ: 'Tardanza justificada'};
+const COND_CORTA = {A: 'A', F: 'F', J: 'Fj', T: 'T', TJ: 'Tf'};
 const COND_TODAS = ['A', 'T', 'TJ', 'F', 'J'];
 const COND_ABIERTA = ['A', 'T', 'F'];
 
@@ -58,7 +58,7 @@ async function leerRespuesta(respuesta) {
 async function pedir(accion, parametros) {
     const consulta = parametros ? `?${parametros.toString()}` : '';
     const respuesta = await fetch(`${ASISTENCIA_BASE}/${accion}${consulta}`, {
-        headers: { Accept: 'application/json' },
+        headers: {Accept: 'application/json'},
         credentials: 'same-origin'
     });
 
@@ -69,7 +69,7 @@ async function enviar(accion, cuerpo) {
     const respuesta = await fetch(`${ASISTENCIA_BASE}/${accion}`, {
         method: 'POST',
         credentials: 'same-origin',
-        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+        headers: {Accept: 'application/json', 'Content-Type': 'application/json'},
         body: JSON.stringify(cuerpo)
     });
 
@@ -98,7 +98,7 @@ function formatearFecha(iso) {
 }
 
 function formatearMonto(valor) {
-    return Number(valor || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return Number(valor || 0).toLocaleString('es-PE', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 }
 
 function normalizar(valor) {
@@ -117,7 +117,9 @@ function avisar(texto, correcto = true) {
     aviso.classList.toggle('asistencia-aviso--exito', correcto);
     aviso.hidden = false;
 
-    temporizadorAviso = window.setTimeout(() => { aviso.hidden = true; }, 7000);
+    temporizadorAviso = window.setTimeout(() => {
+        aviso.hidden = true;
+    }, 7000);
 }
 
 function mostrarMensaje(id, texto) {
@@ -238,7 +240,7 @@ async function cargarPadron(reiniciarPagina = false) {
         </td></tr>`;
 
     try {
-        const resultado = await pedir('listar', new URLSearchParams({ asam_id: asambleaId }));
+        const resultado = await pedir('listar', new URLSearchParams({asam_id: asambleaId}));
 
         if (!resultado.ok) {
             throw new Error(resultado.msg || 'No se pudo cargar la asistencia.');
@@ -451,8 +453,8 @@ function crearFila(r) {
     return `
         <tr data-id="${id}">
             <td>${puedeSeleccionar
-                ? `<label class="id-select">${cerrada ? '<span class="id-select__hueco"></span>' : `<input type="checkbox" class="asistencia-check" data-id="${id}" aria-label="Seleccionar a ${nombre}">`}<span>${id}</span></label>`
-                : id}</td>
+        ? `<label class="id-select">${cerrada ? '<span class="id-select__hueco"></span>' : `<input type="checkbox" class="asistencia-check" data-id="${id}" aria-label="Seleccionar a ${nombre}">`}<span>${id}</span></label>`
+        : id}</td>
             <td class="category-name">
                 ${nombre}
                 <small class="asamblea-detalle">${detalle}</small>
@@ -483,7 +485,9 @@ function actualizarSeleccion() {
 }
 
 function limpiarSeleccion() {
-    document.querySelectorAll('.asistencia-check').forEach((c) => { c.checked = false; });
+    document.querySelectorAll('.asistencia-check').forEach((c) => {
+        c.checked = false;
+    });
     const marcarTodas = $('checkTodasAsistencias');
     if (marcarTodas) marcarTodas.checked = false;
 }
@@ -492,14 +496,14 @@ function limpiarSeleccion() {
 function subconjunto() {
     const seleccion = idsSeleccionados();
 
-    if (seleccion.length) return { ids: seleccion, alcance: `${seleccion.length} seleccionado(s)` };
+    if (seleccion.length) return {ids: seleccion, alcance: `${seleccion.length} seleccionado(s)`};
 
     if (hayFiltroActivo()) {
         const filtrados = filtrar();
-        return { ids: filtrados.map((r) => Number(r.asis_id)), alcance: `${filtrados.length} filtrado(s)` };
+        return {ids: filtrados.map((r) => Number(r.asis_id)), alcance: `${filtrados.length} filtrado(s)`};
     }
 
-    return { ids: null, alcance: 'TODA la asistencia' };
+    return {ids: null, alcance: 'TODA la asistencia'};
 }
 
 /*
@@ -618,7 +622,7 @@ function generarAsistencia() {
         titulo: 'Generar asistencia',
         texto: 'Se agregará a TODOS los colegiados (habilitados y no) a la asistencia de esta asamblea. ¿Continuar?',
         boton: 'Generar',
-        alAceptar: () => accion('generar', { asam_id: asambleaId }, true)
+        alAceptar: () => accion('generar', {asam_id: asambleaId}, true)
     });
 }
 
@@ -630,7 +634,7 @@ async function marcarCondicion(asisId, condicion) {
     }
 
     try {
-        const resultado = await enviar('marcar', { asis_id: asisId, condicion });
+        const resultado = await enviar('marcar', {asis_id: asisId, condicion});
 
         if (!resultado.ok) throw new Error(resultado.msg);
     } catch (error) {
@@ -644,13 +648,13 @@ function marcarTodos() {
     if (!PERMISOS.canMark) return avisar('Sin permisos.', false);
     if (!padron.length) return avisar('La asistencia está vacía.', false);
 
-    const { ids, alcance } = subconjunto();
+    const {ids, alcance} = subconjunto();
 
     confirmar({
         titulo: 'Marcar asistencia a todos',
         texto: `Se marcará ASISTIÓ a ${alcance} de "${asambleaActual?.asam_titulo || 'la asamblea'}" (no toca a las faltas justificadas ni a los ya multados). ¿Continuar?`,
         boton: 'Marcar',
-        alAceptar: () => accion('marcar_todos', ids ? { asam_id: asambleaId, ids } : { asam_id: asambleaId })
+        alAceptar: () => accion('marcar_todos', ids ? {asam_id: asambleaId, ids} : {asam_id: asambleaId})
     });
 }
 
@@ -658,14 +662,14 @@ function reiniciar() {
     if (!PERMISOS.canMark) return avisar('Sin permisos.', false);
     if (!padron.length) return avisar('La asistencia está vacía.', false);
 
-    const { ids, alcance } = subconjunto();
+    const {ids, alcance} = subconjunto();
 
     confirmar({
         titulo: 'Reiniciar a falta',
         texto: `Se pondrá FALTA a ${alcance} (sólo lo aún no multado). ¿Continuar?`,
         boton: 'Reiniciar',
         variante: 'aviso',
-        alAceptar: () => accion('reiniciar', ids ? { asam_id: asambleaId, ids } : { asam_id: asambleaId })
+        alAceptar: () => accion('reiniciar', ids ? {asam_id: asambleaId, ids} : {asam_id: asambleaId})
     });
 }
 
@@ -685,7 +689,7 @@ function cerrarAsamblea() {
             + `Ahora mismo hay ~${faltas} falta(s) y ~${tardanzas} tardanza(s) sin multar. Esta acción NO se puede deshacer. ¿Continuar?`,
         boton: 'Cerrar y generar multas',
         variante: 'peligro',
-        alAceptar: () => accion('cerrar', { asam_id: asambleaId }, true)
+        alAceptar: () => accion('cerrar', {asam_id: asambleaId}, true)
     });
 }
 
@@ -697,7 +701,7 @@ function quitarDeAsistencia(asisId) {
         texto: 'Se quitará a este colegiado de la asistencia de la asamblea. ¿Continuar?',
         boton: 'Quitar',
         variante: 'peligro',
-        alAceptar: () => accion('eliminar', { asis_id: asisId }, true)
+        alAceptar: () => accion('eliminar', {asis_id: asisId}, true)
     });
 }
 
@@ -829,7 +833,7 @@ async function guardarRevisionReal() {
     let mensajePorDefecto = '';
 
     if (modoRevision === 'pago') {
-        resultado = await enviar('verificar_pago', { asis_id: id, decision });
+        resultado = await enviar('verificar_pago', {asis_id: id, decision});
     } else {
         const esTardanza = familiaRevision === 'tardanza';
         const condicion = decision === 'aprobar' ? (esTardanza ? 'TJ' : 'J') : (esTardanza ? 'T' : 'F');
@@ -854,7 +858,7 @@ async function guardarRevisionReal() {
 
 /*
 |--------------------------------------------------------------------------
-| Eventos
+| eventos
 |--------------------------------------------------------------------------
 */
 
@@ -871,7 +875,9 @@ function configurarEventos() {
     $('btnReiniciar')?.addEventListener('click', reiniciar);
 
     $('checkTodasAsistencias')?.addEventListener('change', (e) => {
-        document.querySelectorAll('.asistencia-check').forEach((c) => { c.checked = e.target.checked; });
+        document.querySelectorAll('.asistencia-check').forEach((c) => {
+            c.checked = e.target.checked;
+        });
     });
 
     cuerpoTabla.addEventListener('change', (e) => {

@@ -9,7 +9,7 @@
 |--------------------------------------------------------------------------
 |
 | Los 4 módulos de nivel superior (tarjetas de inicio.php) ahora son:
-| Administración / Colegiatura / Eventos / Pagos. Antes "Portal web" ERA
+| Administración / Colegiatura / eventos / Pagos. Antes "Portal web" ERA
 | el módulo de nivel superior (area 'portal_web', con Dashboard/
 | Contenido/Gestión operativa/Configuración como ítems planos); ahora
 | "Administración" es el módulo, y "Portal web" pasa a ser un ítem con
@@ -22,11 +22,11 @@
 | - Aseguradora y Ubigeo: antes en Colegiatura > "Otros catálogos" ahora
 |   en colegiado > Administrar (currentSection de aseguradora.php/
 |   ubigeo.php actualizado de 'colegiatura' a 'colegiado').
-| - Tipo de Evento: antes en Eventos > "Otros catálogos" (junto con
-|   Regiones), ahora en su propio grupo Eventos > Administrar.
-| - Regiones: antes en Eventos > "Otros catálogos", ahora en
+| - Tipo de Evento: antes en eventos > "Otros catálogos" (junto con
+|   Regiones), ahora en su propio grupo eventos > Administrar.
+| - Regiones: antes en eventos > "Otros catálogos", ahora en
 |   Pagos > Administrar (currentSection de regiones.php actualizado de
-|   'eventos' a 'pagos').
+|   'eventos' a 'Pagos').
 | - Persona ("Datos generales de personas" en el documento), Concepto de
 |   cobro y Forma de pago: antes sueltos/en otro grupo de Pagos, ahora
 |   los 3 junto con Regiones/Tipo de comprobante/Tipo de documento de
@@ -104,14 +104,14 @@ $adminMenu = [
                 'items' => [
                     ['key' => 'ambientes', 'label' => 'Ambientes', 'icon' => 'fa-solid fa-building', 'url' => $basePath . '/portal-admin/ambiente', 'permission' => ['mod' => 'ambientes', 'perm' => 'view']],
                     ['key' => 'gestion_permisos', 'label' => 'Asignar permisos', 'icon' => 'fa-solid fa-key', 'url' => $basePath . '/portal-admin/permisos', 'permission' => ['mod' => 'gestion_permisos', 'perm' => 'view']],
-                    ['key' => 'accesos_rapidos', 'label' => 'Banners y accesos rápidos', 'icon' => 'fa-solid fa-images', 'url' => $basePath . '/portal-admin/Sistema_Seguridad/Banners_AccesosRapidos.php', 'permission' => ['mod' => 'accesos_rapidos', 'perm' => 'view']],
-                    ['key' => 'gestion_cargos', 'label' => 'Cargos', 'icon' => 'fa-solid fa-user-tag', 'url' => $basePath . '/portal-admin/Sistema_Seguridad/Roles.php', 'permission' => ['mod' => 'gestion_cargos', 'perm' => 'view']],
-                    ['key' => 'datos_generales_colegio', 'label' => 'Datos generales del colegio', 'icon' => 'fa-solid fa-landmark', 'url' => $basePath . '/portal-admin/Sistema_Seguridad/datos_generales_colegio.php', 'permission' => ['mod' => 'datos_generales_colegio', 'perm' => 'view']],
-                    ['key' => 'etiquetas', 'label' => 'Etiquetas', 'icon' => 'fa-solid fa-tags', 'url' => $basePath . '/portal-admin/gestion_contenido/etiquetas.php', 'permission' => ['mod' => 'etiquetas', 'perm' => 'view']],
-                    ['key' => 'identidad_visual', 'label' => 'Identidad visual', 'icon' => 'fa-solid fa-palette', 'url' => $basePath . '/portal-admin/Sistema_Seguridad/configuracion.php', 'permission' => ['mod' => 'identidad_visual', 'perm' => 'view']],
-                    ['key' => 'pagina_inicio', 'label' => 'Página de Inicio', 'icon' => 'fa-solid fa-house', 'url' => $basePath . '/portal-admin/estructura/pagina_inicio.php', 'permission' => ['mod' => 'pagina_inicio', 'perm' => 'view']],
+                    ['key' => 'accesos_rapidos', 'label' => 'Banners y accesos rápidos', 'icon' => 'fa-solid fa-images', 'url' => $basePath . '/portal-admin/accesos_rapidos', 'permission' => ['mod' => 'accesos_rapidos', 'perm' => 'view']],
+                    ['key' => 'gestion_cargos', 'label' => 'Cargos', 'icon' => 'fa-solid fa-user-tag', 'url' => $basePath . '/portal-admin/cargos', 'permission' => ['mod' => 'gestion_cargos', 'perm' => 'view']],
+                    ['key' => 'datos_generales_colegio', 'label' => 'Datos generales del colegio', 'icon' => 'fa-solid fa-landmark', 'url' => $basePath . '/portal-admin/datos_generales_colegio', 'permission' => ['mod' => 'datos_generales_colegio', 'perm' => 'view']],
+                    ['key' => 'etiquetas', 'label' => 'Etiquetas', 'icon' => 'fa-solid fa-tags', 'url' => $basePath . '/portal-admin/etiquetas', 'permission' => ['mod' => 'etiquetas', 'perm' => 'view']],
+                    ['key' => 'identidad_visual', 'label' => 'Identidad visual', 'icon' => 'fa-solid fa-palette', 'url' => $basePath . '/portal-admin/identidad_visual', 'permission' => ['mod' => 'identidad_visual', 'perm' => 'view']],
+                    ['key' => 'pagina_inicio', 'label' => 'Página de Inicio', 'icon' => 'fa-solid fa-house', 'url' => $basePath . '/portal-admin/pagina_inicio', 'permission' => ['mod' => 'pagina_inicio', 'perm' => 'view']],
                     ['key' => 'tipo_tramites', 'label' => 'Tipo de trámites', 'icon' => 'fa-solid fa-list-check', 'url' => $basePath . '/portal-admin/tipo_tramites', 'permission' => ['mod' => 'tipo_tramites', 'perm' => 'view']],
-                    ['key' => 'gestion_usuarios', 'label' => 'Usuarios', 'icon' => 'fa-solid fa-users', 'url' => $basePath . '/portal-admin/Sistema_Seguridad/Usuarios.php', 'permission' => ['mod' => 'gestion_usuarios', 'perm' => 'view']],
+                    ['key' => 'gestion_usuarios', 'label' => 'Usuarios', 'icon' => 'fa-solid fa-users', 'url' => $basePath . '/portal-admin/usuarios', 'permission' => ['mod' => 'gestion_usuarios', 'perm' => 'view']],
                 ],
             ],
         ],
@@ -161,10 +161,11 @@ $adminMenu = [
                     //
                     // 'cdl_redes_sociales' (Redes sociales del colegio) NO
                     // aparece en el documento -- se quitó del menú a
-                    // pedido de Junior (100% alineado al Word). El archivo
-                    // portal-admin/gestion_colegiado/cdl_redes_sociales.php
-                    // (y su api/js) NO se borraron, solo quedan sin enlace
-                    // en el sidebar.
+                    // pedido de Junior (100% alineado al Word). Ya migrado
+                    // a CdlRedSocialController (Colegiatura/Colegiado/
+                    // Administrar), accesible por URL directa
+                    // (/portal-admin/cdl_redes_sociales) hasta que el
+                    // docente indique en qué menú debe mostrarse.
                     ['key' => 'datos_generales', 'label' => 'Datos del colegiado', 'icon' => 'fa-solid fa-user-gear', 'url' => $basePath . '/portal-admin/datos_generales'],
                     ['key' => 'centros_estudio', 'label' => 'Centros de estudios', 'icon' => 'fa-solid fa-school', 'url' => $basePath . '/portal-admin/centros_estudio'],
                     ['key' => 'familiar', 'label' => 'Familiares', 'icon' => 'fa-solid fa-people-roof', 'url' => $basePath . '/portal-admin/familiar'],
@@ -325,16 +326,16 @@ $adminMenu = [
 
     /*
     |----------------------------------------------------------------
-    | Módulo Eventos
+    | Módulo eventos
     |----------------------------------------------------------------
     */
 
     [
         // Ítem plano de nivel superior (sin 'groups'/'children'), igual
-        // que Eventos -- antes vivía ANIDADO dentro del acordeón
-        // "Eventos" (primer grupo sin nombre). Mismo fix que
+        // que eventos -- antes vivía ANIDADO dentro del acordeón
+        // "eventos" (primer grupo sin nombre). Mismo fix que
         // 'colegiatura_dashboard' arriba: ahora es su propio ítem, por
-        // encima de "Eventos" en el sidebar.
+        // encima de "eventos" en el sidebar.
         'area' => 'eventos',
         'key' => 'eventos_dashboard',
         'label' => 'Dashboard',
@@ -411,18 +412,18 @@ $adminMenu = [
         // Ítem plano de nivel superior (sin 'groups'), igual que
         // 'colegiatura_dashboard' y 'eventos_dashboard': el punto de
         // entrada del área, por encima de "Pagos" en el sidebar.
-        'area' => 'pagos',
+        'area' => 'Pagos',
         'key' => 'pagos_dashboard',
         'label' => 'Dashboard',
         'icon' => 'fa-solid fa-money-bill-trend-up',
         // Pagos aún no tiene rutas en routes/web.php: sigue siendo página .php directa.
-        'url' => $basePath . '/portal-admin/pagos/dashboard.php',
+        'url' => $basePath . '/portal-admin/pagos_dashboard',
         'permission' => ['mod' => 'pagos_dashboard', 'perm' => 'view'],
     ],
 
     [
-        'area' => 'pagos',
-        'key' => 'pagos',
+        'area' => 'Pagos',
+        'key' => 'Pagos',
         'label' => 'Pagos',
         'icon' => 'fa-solid fa-money-check-dollar',
         'groups' => [
@@ -434,44 +435,44 @@ $adminMenu = [
                 //
                 // 'trabajador' (Trabajadores) NO aparece en el documento
                 // -- se quitó del menú a pedido de Junior (100% alineado
-                // al Word). portal-admin/pagos/trabajadores.php (y su
+                // al Word). portal-admin/Pagos/trabajadores.php (y su
                 // api/js) NO se borraron, solo quedan sin enlace.
                 'label' => 'Administrar',
                 'items' => [
-                    ['key' => 'concepto_cobro', 'label' => 'Concepto de cobro', 'icon' => 'fa-solid fa-file-invoice-dollar', 'url' => $basePath . '/portal-admin/pagos/conceptos_cobro.php'],
-                    ['key' => 'persona', 'label' => 'Datos generales de personas', 'icon' => 'fa-solid fa-user', 'url' => $basePath . '/portal-admin/pagos/personas.php'],
-                    ['key' => 'forma_pago', 'label' => 'Formas de pago', 'icon' => 'fa-solid fa-credit-card', 'url' => $basePath . '/portal-admin/pagos/formas_pago.php'],
-                    ['key' => 'tipo_comprobante_pago', 'label' => 'Tipo de Comprobante de Pago', 'icon' => 'fa-solid fa-receipt', 'url' => $basePath . '/portal-admin/pagos/tipos_comprobante.php'],
-                    ['key' => 'tipo_documento_identidad', 'label' => 'Tipo de Documento de Identidad', 'icon' => 'fa-solid fa-id-badge', 'url' => $basePath . '/portal-admin/pagos/tipos_documento_identidad.php'],
-                    // Físicamente reubicado a portal-admin/pagos/ (antes
+                    ['key' => 'concepto_cobro', 'label' => 'Concepto de cobro', 'icon' => 'fa-solid fa-file-invoice-dollar', 'url' => $basePath . '/portal-admin/conceptos_cobro'],
+                    ['key' => 'persona', 'label' => 'Datos generales de personas', 'icon' => 'fa-solid fa-user', 'url' => $basePath . '/portal-admin/personas'],
+                    ['key' => 'forma_pago', 'label' => 'Formas de pago', 'icon' => 'fa-solid fa-credit-card', 'url' => $basePath . '/portal-admin/formas_pago'],
+                    ['key' => 'tipo_comprobante_pago', 'label' => 'Tipo de Comprobante de Pago', 'icon' => 'fa-solid fa-receipt', 'url' => $basePath . '/portal-admin/tipos_comprobante'],
+                    ['key' => 'tipo_documento_identidad', 'label' => 'Tipo de Documento de Identidad', 'icon' => 'fa-solid fa-id-badge', 'url' => $basePath . '/portal-admin/tipos_documento_identidad'],
+                    // Físicamente reubicado a portal-admin/Pagos/ (antes
                     // en portal-admin/eventos/) para que coincida con su
-                    // propio currentSection ('pagos'), que ya apuntaba
+                    // propio currentSection ('Pagos'), que ya apuntaba
                     // aquí desde antes -- el archivo había quedado atrás.
-                    ['key' => 'regiones', 'label' => 'Regiones', 'icon' => 'fa-solid fa-map-location-dot', 'url' => $basePath . '/portal-admin/pagos/regiones.php'],
+                    ['key' => 'regiones', 'label' => 'Regiones', 'icon' => 'fa-solid fa-map-location-dot', 'url' => $basePath . '/portal-admin/regiones'],
                 ],
             ],
             [
                 'label' => 'colegiado',
                 'items' => [
-                    ['key' => 'colegiado_pago', 'label' => 'Gestionar pagos del colegiado', 'icon' => 'fa-solid fa-address-card', 'url' => $basePath . '/portal-admin/pagos/colegiados.php'],
+                    ['key' => 'colegiado_pago', 'label' => 'Gestionar Pagos del colegiado', 'icon' => 'fa-solid fa-address-card', 'url' => $basePath . '/portal-admin/colegiado_pago'],
                     [
                         'key' => 'reportes_pagos_colegiado',
                         'label' => 'Reportes',
                         'icon' => 'fa-solid fa-chart-column',
-                        'url' => $basePath . '/portal-admin/pagos/reportes_pagos_colegiado.php',
+                        'url' => $basePath . '/portal-admin/reportes_pagos_colegiado',
                         'permission' => ['mod' => 'reportes_pagos_colegiado', 'perm' => 'view'],
                     ],
                 ],
             ],
             [
-                'label' => 'Eventos',
+                'label' => 'eventos',
                 'items' => [
-                    ['key' => 'gestionar_pagos_eventos', 'label' => 'Gestionar pagos de eventos', 'icon' => 'fa-solid fa-calendar-days', 'url' => $basePath . '/portal-admin/pagos/gestionar_pagos_eventos.php'],
+                    ['key' => 'gestionar_pagos_eventos', 'label' => 'Gestionar Pagos de eventos', 'icon' => 'fa-solid fa-calendar-days', 'url' => $basePath . '/portal-admin/gestionar_pagos_eventos'],
                     [
                         'key' => 'reportes_pagos_eventos',
                         'label' => 'Reportes',
                         'icon' => 'fa-solid fa-chart-column',
-                        'url' => $basePath . '/portal-admin/pagos/reportes_pagos_eventos.php',
+                        'url' => $basePath . '/portal-admin/reportes_pagos_eventos',
                         'permission' => ['mod' => 'reportes_pagos_eventos', 'perm' => 'view'],
                     ],
                 ],
@@ -482,7 +483,7 @@ $adminMenu = [
                     ['key' => 'contabilidad', 'label' => 'Contabilidad', 'icon' => 'fa-solid fa-calculator', 'disabled' => true],
                 ],
             ],
-            // "Cliente" (portal-admin/pagos/clientes.php) NO aparece en
+            // "Cliente" (portal-admin/Pagos/clientes.php) NO aparece en
             // el documento -- se quitó del menú a pedido de Junior (100%
             // alineado al Word). El archivo (y su api/js) NO se borraron,
             // solo quedan sin enlace en el sidebar.

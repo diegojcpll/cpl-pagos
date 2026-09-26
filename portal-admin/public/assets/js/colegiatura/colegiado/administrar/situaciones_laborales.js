@@ -109,7 +109,6 @@ const situacionLaboralNombre = document.getElementById(
 );
 
 
-
 const textoBtnGuardarSituacionLaboral = document.getElementById(
     'textoBtnGuardarSituacionLaboral'
 );
@@ -323,7 +322,6 @@ function configurarEventos() {
             }
         }
     );
-
 
 
     formSituacionLaboral?.addEventListener(
@@ -585,7 +583,7 @@ function cambiarPaginaSituacionesLaborales(pagina) {
 
     document
         .querySelector('.maintenance-list-card')
-        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        ?.scrollIntoView({behavior: 'smooth', block: 'start'});
 }
 
 function renderizarPaginacionSituacionesLaborales(totalPaginas) {
@@ -669,7 +667,7 @@ function crearControlesPaginacionSituacionesLaborales(totalPaginas) {
 
 function obtenerPaginasVisiblesSituacionesLaborales(totalPaginas) {
     if (totalPaginas <= 5) {
-        return Array.from({ length: totalPaginas }, (_, indice) => indice + 1);
+        return Array.from({length: totalPaginas}, (_, indice) => indice + 1);
     }
 
     if (paginaActualSituacionesLaborales <= 3) {
@@ -1110,7 +1108,7 @@ function cerrarModalSituacionLaboral() {
 
 /*
 |--------------------------------------------------------------------------
-| Eventos internos del modal
+| eventos internos del modal
 |--------------------------------------------------------------------------
 */
 
@@ -1123,7 +1121,6 @@ function controlarClickModal(evento) {
         cerrarModalSituacionLaboral();
     }
 }
-
 
 
 /*
@@ -1323,6 +1320,7 @@ async function actualizarSituacionLaboral(datosSituacionLaboral) {
         cambiarEstadoBotonGuardar(false);
     }
 }
+
 /*
 |--------------------------------------------------------------------------
 | Mostrar errores devueltos por la API
@@ -1528,9 +1526,9 @@ function configurarAparienciaModalEstado(
         iconoModalEstadoRegistroHabilitacion.innerHTML = `
             <i
                 class="fa-solid ${seVaAActivar
-                ? 'fa-circle-check'
-                : 'fa-circle-exclamation'
-            }"
+            ? 'fa-circle-check'
+            : 'fa-circle-exclamation'
+        }"
                 aria-hidden="true"
             ></i>
         `;
@@ -1861,7 +1859,7 @@ async function confirmarEliminacionTemporalmente() {
 
     if (!situacionLaboral) {
         mostrarMensajeEliminarSituacionLaboral(
-                'No se pudo identificar la situación laboral seleccionada.'
+            'No se pudo identificar la situación laboral seleccionada.'
         );
 
         return;
@@ -2084,7 +2082,7 @@ function mostrarEstadoError(mensaje) {
 
     if (totalSituacionesLaborales) {
         totalSituacionesLaborales.textContent =
-                'No se pudieron consultar las situaciones laborales.';
+            'No se pudieron consultar las situaciones laborales.';
     }
 
     if (resumenSituacionesLaborales) {

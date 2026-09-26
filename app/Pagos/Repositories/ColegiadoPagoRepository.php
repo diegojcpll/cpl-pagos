@@ -7,7 +7,7 @@ namespace App\Pagos\Repositories;
 use App\Shared\Repository;
 
 /**
- * Vista de solo lectura de COLEGIADO para "Gestionar pagos del
+ * Vista de solo lectura de COLEGIADO para "Gestionar Pagos del
  * colegiado" -- DEUDA y PAGO cuelgan de PERSONA.per_id, no de
  * COLEGIADO.col_id directamente, así que aquí solo se resuelve
  * COLEGIADO -> PERSONA y se agrega el resumen de deuda.

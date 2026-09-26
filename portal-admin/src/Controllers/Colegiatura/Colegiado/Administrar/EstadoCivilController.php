@@ -49,7 +49,7 @@ class EstadoCivilController
     }
 
     /**
-     * GET/POST /api/colegiatura/colegiado/administrar/estado_civil --
+     * GET/POST /api/colegiatura/colegiado/Administrar/estado_civil --
      * listar/crear/actualizar/cambiar_estado/eliminar. Migrado desde
      * api/estado_civil.php.
      */

@@ -32,8 +32,8 @@ $cssSectionMap = [
     // .maintenance-header__content -- para que el título y el breadcrumb
     // de Agenda usen la misma tipografía que el resto del panel (mismo
     // criterio que Comisiones/Documentos/Multimedia/Tickets/etc.).
-    'agenda' => ['/assets/css/contenido/agenda.css', '/assets/css/shared/mantenimientos.css'],
-    'bolsa_laboral'  => '/assets/css/contenido/bolsa_laboral.css',
+    'agenda' => ['/assets/css/portalWeb/contenido/agenda.css', '/assets/css/shared/mantenimientos.css'],
+    'bolsa_laboral'  => '/assets/css/portalWeb/contenido/bolsa_laboral.css',
     // tramites.php se convirtió por completo a maintenance-* (mismo
     // criterio que mesa_partes.php/tickets.php). El tramites.css viejo
     // NO se toca ni se elimina — tipo_tramites.php lo sigue necesitando
@@ -60,7 +60,7 @@ $cssSectionMap = [
     // cargo x módulo es exclusiva de esta página; el encabezado, filtros, tabla,
     // chips y modal vienen de mantenimientos.css, como el resto de páginas.
     'gestion_permisos' =>
-    ['/assets/css/shared/mantenimientos.css', '/assets/css/configuracion/permisos.css'],
+    ['/assets/css/shared/mantenimientos.css', '/assets/css/portalWeb/configuracion/permisos.css'],
 
     //mantenimiento de gestión de colegiado
     'categorias' =>
@@ -134,7 +134,7 @@ $cssSectionMap = [
     // Tabla propia de 6 columnas (ID/Colegio/Red social/Enlace/Estado/
     // Acciones) -- no coincide con ninguna forma existente.
     'cdl_redes_sociales' =>
-    ['/assets/css/shared/mantenimientos.css', '/assets/css/colegiatura/colegiado/cdl_redes_sociales.css'],
+    ['/assets/css/shared/mantenimientos.css', '/assets/css/colegiatura/colegiado/administrar/cdl_redes_sociales.css'],
 
     'familiar' =>
     ['/assets/css/shared/mantenimientos.css', '/assets/css/colegiatura/colegiado/informacionColegiado/familiar.css'],
@@ -157,7 +157,7 @@ $cssSectionMap = [
     'requisitos' =>
     ['/assets/css/shared/mantenimientos.css', '/assets/css/colegiatura/colegiatura/administrar/requisitos.css'],
 
-    //mantenimientos de colegiatura, eventos y pagos (mismo patrón de listado)
+    //mantenimientos de colegiatura, eventos y Pagos (mismo patrón de listado)
     'ubigeo' =>
     ['/assets/css/shared/mantenimientos.css', '/assets/css/colegiatura/colegiado/administrar/ubigeo.css'],
 
@@ -172,12 +172,12 @@ $cssSectionMap = [
     ['/assets/css/shared/mantenimientos.css', '/assets/css/shared/categorias.css', '/assets/css/eventos/administrar/tipo_evento.css'],
 
     'regiones' =>
-    ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/regiones.css'],
+    ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/administrar/regiones.css'],
 
     // Tabla propia de 6 columnas (ID/Nombre/Abreviatura/Uso/Estado/Acciones)
     // -- no coincide con ninguna forma existente.
     'redes_sociales' =>
-    ['/assets/css/shared/mantenimientos.css', '/assets/css/colegiatura/colegiado/redes_sociales.css'],
+    ['/assets/css/shared/mantenimientos.css', '/assets/css/colegiatura/colegiado/administrar/redes_sociales.css'],
 
     // Tabla propia de 7 columnas (ID/Nombre/Tipo/Fecha inicio/Fecha fin/
     // Estado/Acciones) -- no coincide con ninguna forma existente.
@@ -196,28 +196,28 @@ $cssSectionMap = [
     ['/assets/css/shared/mantenimientos.css', '/assets/css/eventos/asamblea/asamblea-comun.css', '/assets/css/eventos/asamblea/asistencias_asamblea.css'],
 
     'persona' =>
-    ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/personas.css'],
+    ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/administrar/personas.css'],
 
     'cliente' =>
     '/assets/css/shared/mantenimientos.css',
 
     'colegiado_pago' =>
-    ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/colegiado_pago.css'],
+    ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/colegiado/colegiado_pago.css'],
 
     'gestionar_pagos_eventos' =>
-    ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/gestionar_pagos_eventos.css'],
+    ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/eventos/gestionar_pagos_eventos.css'],
 
     'concepto_cobro' =>
-    ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/conceptos_cobro.css'],
+    ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/administrar/conceptos_cobro.css'],
 
     'forma_pago' =>
-    ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/formas_pago.css'],
+    ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/administrar/formas_pago.css'],
 
     'tipo_comprobante_pago' =>
-    ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/tipos_comprobante.css'],
+    ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/administrar/tipos_comprobante.css'],
 
     'tipo_documento_identidad' =>
-    ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/tipos_documento_identidad.css'],
+    ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/administrar/tipos_documento_identidad.css'],
 
     'trabajador' =>
     ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/trabajadores.css'],
@@ -230,21 +230,21 @@ $cssSectionMap = [
     // comisiones.css/comisiones_admin.css quedan solo con lo específico de
     // esta página (icono, funciones dinámicas).
     'comisiones' =>
-    ['/assets/css/contenido/comisiones.css', '/assets/css/administracion/gestion_contenido/comisiones_admin.css', '/assets/css/shared/mantenimientos.css', '/assets/css/administracion/gestion_contenido/comisiones_tabla.css'],
+    ['/assets/css/portalWeb/contenido/comisiones.css', '/assets/css/administracion/gestion_contenido/comisiones_admin.css', '/assets/css/shared/mantenimientos.css', '/assets/css/administracion/gestion_contenido/comisiones_tabla.css'],
 
     // Documentos ahora reutiliza el sistema de tabla/paginación/modales
     // "maintenance-*" (mismo pedido del docente: quedarse con categorias.php
     // como plantilla base) — documentos.css queda solo con lo específico
     // de esta página (zona de subida de PDF, chips de categoría, etc.).
     'documentos' =>
-    ['/assets/css/contenido/documentos.css', '/assets/css/shared/mantenimientos.css', '/assets/css/contenido/documentos_tabla.css'],
+    ['/assets/css/portalWeb/contenido/documentos.css', '/assets/css/shared/mantenimientos.css', '/assets/css/portalWeb/contenido/documentos_tabla.css'],
 
     // Multimedia (biblioteca de solo lectura) también reutiliza el sistema
     // maintenance-* — su CSS/JS vivían enteros dentro del .php; ahora
     // multimedia_admin.css queda solo con lo específico de esta página
     // (vista lista/tarjetas, chips de etiqueta, selección múltiple).
     'multimedia' =>
-    ['/assets/css/contenido/multimedia_admin.css', '/assets/css/shared/mantenimientos.css'],
+    ['/assets/css/portalWeb/contenido/multimedia_admin.css', '/assets/css/shared/mantenimientos.css'],
 
     // Publicaciones también reutiliza el sistema maintenance-* (mismo pedido
     // del docente: quedarse con categorias.php como plantilla base).
@@ -252,7 +252,7 @@ $cssSectionMap = [
     // (cselect, modal-overlay); publicaciones_admin.css tiene solo lo
     // específico de esta página (chip de tipo, avatar, barra de selección).
     'publicaciones' =>
-    ['/assets/css/contenido/public.css', '/assets/css/contenido/publicaciones_admin.css', '/assets/css/shared/mantenimientos.css', '/assets/css/contenido/publicaciones.css'],
+    ['/assets/css/portalWeb/contenido/public.css', '/assets/css/portalWeb/contenido/publicaciones_admin.css', '/assets/css/shared/mantenimientos.css', '/assets/css/portalWeb/contenido/publicaciones.css'],
 
     // Mesa de Partes también reutiliza el sistema maintenance-* (mismo
     // pedido del docente: quedarse con categorias.php como plantilla base).
@@ -261,7 +261,7 @@ $cssSectionMap = [
     // que sigue vivo: las 3 tarjetas de indicadores de arriba y el visor
     // de PDFs adjuntos.
     'mesa_partes' =>
-    ['/assets/css/gestion_operativa/mesa_partes_admin.css', '/assets/css/shared/mantenimientos.css', '/assets/css/gestion_operativa/mesa_partes.css'],
+    ['/assets/css/portalWeb/gestion_operativa/mesa_partes_admin.css', '/assets/css/shared/mantenimientos.css', '/assets/css/portalWeb/gestion_operativa/mesa_partes.css'],
 
     // Tickets también convertido al sistema maintenance-* (mismo pedido del
     // docente: categorias.php como plantilla base, ya extendido a
@@ -269,7 +269,7 @@ $cssSectionMap = [
     // tickets.css se reemplazó por tickets_admin.css, con solo lo específico
     // que sigue vivo: las 6 tarjetas de indicadores de arriba.
     'gestion_tickets' =>
-    ['/assets/css/gestion_operativa/tickets_admin.css', '/assets/css/shared/mantenimientos.css'],
+    ['/assets/css/portalWeb/gestion_operativa/tickets_admin.css', '/assets/css/shared/mantenimientos.css'],
 
     // El encabezado (breadcrumb > título > subtítulo) usaba clases
     // Tailwind sueltas en vez de .maintenance-header (mismo caso que
@@ -277,7 +277,7 @@ $cssSectionMap = [
     // el resto de la página (pestañas, grids, modales) sigue siendo
     // exclusivo de Banners_AccesosRapidos.css.
     'accesos_rapidos' =>
-    ['/assets/css/administracion/sistema_seguridad/Banners_AccesosRapidos.css', '/assets/css/shared/mantenimientos.css'],
+    ['/assets/css/portalWeb/configuracion/banners_accesos_rapidos.css', '/assets/css/shared/mantenimientos.css'],
 
     // Mismo caso que gestion_permisos/accesos_rapidos: el encabezado
     // tenía sus propias clases (.pi-page-header*) con tamaño/espaciado
@@ -299,14 +299,14 @@ $cssSectionMap = [
     // siendo su propia implementación (.Ambiente-modal, .Ambiente-toast,
     // .chip-estado), sin convertir todavía.
     'ambientes' =>
-    ['/assets/css/administracion/usuarios.css', '/assets/css/configuracion/ambiente.css', '/assets/css/shared/mantenimientos.css', '/assets/css/configuracion/ambientes.css'],
+    ['/assets/css/administracion/usuarios.css', '/assets/css/portalWeb/configuracion/ambiente.css', '/assets/css/shared/mantenimientos.css', '/assets/css/portalWeb/configuracion/ambientes.css'],
 
     // Roles.php (Gestión de Cargos) solo agrega mantenimientos.css por
     // .maintenance-header -- el resto de la página (panel de cargos, tabla
     // de personal, modales) sigue siendo su propia implementación en
     // Tailwind, no convertida al sistema maintenance-* todavía.
     'gestion_cargos' =>
-    ['/assets/css/administracion/sistema_seguridad/gestion_cargos.css', '/assets/css/shared/mantenimientos.css'],
+    ['/assets/css/portalWeb/configuracion/gestion_cargos.css', '/assets/css/shared/mantenimientos.css'],
 
     // etiquetas.php usa contenido.js (modal-overlay, toggle-label/dot, eti-dropdown)
     // pero nunca cargaba su hoja de estilos — causa real de varios "bugs" que
@@ -316,7 +316,7 @@ $cssSectionMap = [
     // sigue siendo su propia implementación, no convertida al sistema
     // maintenance-* todavía.
     'etiquetas' =>
-    ['/assets/css/administracion/gestion_contenido/contenido.css', '/assets/css/administracion/gestion_contenido/etiquetas.css', '/assets/css/shared/mantenimientos.css', '/assets/css/administracion/gestion_contenido/etiquetas_tabla.css'],
+    ['/assets/css/portalWeb/configuracion/contenido.css', '/assets/css/portalWeb/configuracion/etiquetas.css', '/assets/css/shared/mantenimientos.css', '/assets/css/portalWeb/configuracion/etiquetas_tabla.css'],
 
     // Usuarios.php se convierte a la arquitectura maintenance-* (mismo
     // patrón que categorias.php: encabezado, filtros, tabla, paginación y
@@ -327,6 +327,8 @@ $cssSectionMap = [
     // sistema de toasts, que no forman parte del patrón base.
     'gestion_usuarios' =>
     ['/assets/css/administracion/usuarios.css', '/assets/css/shared/mantenimientos.css', '/assets/css/administracion/sistema_seguridad/usuarios_tabla.css'],
+    // ^ Rutas relativas iguales a antes (portal-admin/public/assets/...);
+    // adminAsset() ya las resuelve ahí primero, no hace falta tocarlas.
 ];
 
 $cssFiles = $cssBase;
@@ -392,7 +394,7 @@ $moduleIconMap = [
     'nacionalidades'            => 'fa-flag',
     'requisitos'                => 'fa-clipboard-check',
 
-    // Colegiatura / Eventos / Pagos (mismo ícono que ya usa admin_menu.php)
+    // Colegiatura / eventos / Pagos (mismo ícono que ya usa admin_menu.php)
     'ubigeo'                   => 'fa-location-dot',
     'aseguradora'              => 'fa-shield-halved',
     'redes_sociales'           => 'fa-share-nodes',

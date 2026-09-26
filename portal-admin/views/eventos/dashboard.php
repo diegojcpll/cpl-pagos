@@ -1,7 +1,7 @@
 <?php
 // ==============================================================================
-// VISTA: Dashboard de Eventos
-// NOTA: Configuración y datos gestionados por PortalAdmin\Controllers\Eventos\DashboardController.
+// VISTA: Dashboard de eventos
+// NOTA: Configuración y datos gestionados por PortalAdmin\Controllers\eventos\DashboardController.
 // ==============================================================================
 ?>
 <!DOCTYPE html>

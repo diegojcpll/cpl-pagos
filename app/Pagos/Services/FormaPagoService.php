@@ -102,7 +102,7 @@ final class FormaPagoService
 
         if ($pagosAsociados > 0) {
             throw new RegistroEnUsoException(
-                'No se puede eliminar: tiene ' . $pagosAsociados . ($pagosAsociados === 1 ? ' pago registrado.' : ' pagos registrados.'),
+                'No se puede eliminar: tiene ' . $pagosAsociados . ($pagosAsociados === 1 ? ' pago registrado.' : ' Pagos registrados.'),
                 $pagosAsociados
             );
         }

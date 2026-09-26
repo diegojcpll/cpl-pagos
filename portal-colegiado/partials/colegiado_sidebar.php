@@ -23,7 +23,7 @@ $menuItems = [
     ['key' => 'ficha', 'icon' => 'fa-regular fa-address-card', 'label' => 'Ficha Institucional', 'url' => BASE_PATH . '/portal-colegiado/ficha-institucional/index.php'],
     ['key' => 'habilidad', 'icon' => 'fa-regular fa-id-card', 'label' => 'Mi habilidad', 'url' => BASE_PATH . '/portal-colegiado/habilidad/index.php'],
     ['key' => 'eventos', 'icon' => 'fa-solid fa-chalkboard-user', 'label' => 'Cursos y eventos', 'url' => BASE_PATH . '/portal-colegiado/eventos/index.php'],
-    ['key' => 'pagos', 'icon' => 'fa-solid fa-credit-card', 'label' => 'Mis pagos', 'url' => BASE_PATH . '/portal-colegiado/pagos/index.php'],
+    ['key' => 'Pagos', 'icon' => 'fa-solid fa-credit-card', 'label' => 'Mis Pagos', 'url' => BASE_PATH . '/portal-colegiado/Pagos/index.php'],
     ['key' => 'tramites', 'icon' => 'fa-regular fa-folder-open', 'label' => 'Buzon de tramites', 'url' => BASE_PATH . '/portal-colegiado/tramites/index.php'],
     ['key' => 'correo', 'icon' => 'fa-regular fa-envelope-open', 'label' => 'Correo institucional', 'url' => BASE_PATH . '/portal-colegiado/correo/index.php'],
     ['key' => 'soporte', 'icon' => 'fa-regular fa-circle-question', 'label' => 'Soporte y ayuda', 'url' => BASE_PATH . '/portal-colegiado/soporte/index.php'],

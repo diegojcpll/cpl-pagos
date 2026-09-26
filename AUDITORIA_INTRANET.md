@@ -15,7 +15,8 @@ por grep, `tipo_tramites.php` (el CRUD de tipos de trámite) reutiliza la misma 
 `.modal-backdrop`, `.tramite-chip`, `.tramites-table`, etc.) para sí mismo. Por eso, a diferencia de `mesa_partes.css`/
 `tickets.css` (que sí se pudieron eliminar), **`tramites.css` se dejó completamente intacto** — `tipo_tramites.php` lo
 sigue cargando sin ningún cambio. El nuevo `assets/css/tramites_admin.css` es la única hoja que carga
-`portal-admin/views/portalWeb/tramites.php` de aquí en adelante. Verificado en vivo después de la conversión:
+`portal-admin/views/portalWeb/gestionOperativa/tramites.php` de aquí en adelante. Verificado en vivo después de la
+conversión:
 `tipo_tramites.php` sigue
 funcionando exactamente igual.
 
@@ -1594,7 +1595,7 @@ Verifiqué con `grep` en **todo** el proyecto — cero referencias a estos dos a
 lugar:
 
 - `portal-admin/bolsa_laboral/bolsa_laboral.php` — el menú en realidad usa
-  `portal-admin/src/Controllers/PortalWeb/bolsa_laboral.php`. Además, este archivo huérfano tiene
+  `portal-admin/src/Controllers/PortalWeb/Contenido/bolsa_laboral.php`. Además, este archivo huérfano tiene
   `$basePath = '/portal_cpl_1';`
   **hardcodeado**, sin pasar por el sistema centralizado de rutas — señal de que es una versión vieja abandonada.
 - `portal-admin/gestion_contenido/eventos.php` — el menú de "Eventos" apunta a

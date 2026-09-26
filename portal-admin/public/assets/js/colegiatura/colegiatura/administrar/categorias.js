@@ -723,12 +723,12 @@ function crearControlesPaginacionCategorias(
             type="button"
             class="maintenance-pagination__button"
             data-pagination-page="${paginaActualCategorias - 1
-        }"
+    }"
             aria-label="Página anterior"
             title="Página anterior"
             ${paginaActualCategorias <= 1
-            ? 'disabled'
-            : ''}
+        ? 'disabled'
+        : ''}
         >
             <i
                 class="fa-solid fa-chevron-left"
@@ -742,12 +742,12 @@ function crearControlesPaginacionCategorias(
             type="button"
             class="maintenance-pagination__button"
             data-pagination-page="${paginaActualCategorias + 1
-        }"
+    }"
             aria-label="Página siguiente"
             title="Página siguiente"
             ${paginaActualCategorias >= paginasDisponibles
-            ? 'disabled'
-            : ''}
+        ? 'disabled'
+        : ''}
         >
             <i
                 class="fa-solid fa-chevron-right"
@@ -762,7 +762,7 @@ function obtenerPaginasVisiblesCategorias(
 ) {
     if (totalPaginas <= 5) {
         return Array.from(
-            { length: totalPaginas },
+            {length: totalPaginas},
             (_, indice) => indice + 1
         );
     }
@@ -1238,7 +1238,7 @@ function cerrarModalCategoria() {
 
 /*
 |--------------------------------------------------------------------------
-| Eventos internos del modal
+| eventos internos del modal
 |--------------------------------------------------------------------------
 */
 
@@ -1492,6 +1492,7 @@ async function actualizarCategoria(datosCategoria) {
         cambiarEstadoBotonGuardar(false);
     }
 }
+
 /*
 |--------------------------------------------------------------------------
 | Mostrar errores devueltos por la API
@@ -1712,9 +1713,9 @@ function configurarAparienciaModalEstado(
         iconoModalEstadoCategoria.innerHTML = `
             <i
                 class="fa-solid ${seVaAActivar
-                ? 'fa-circle-check'
-                : 'fa-circle-exclamation'
-            }"
+            ? 'fa-circle-check'
+            : 'fa-circle-exclamation'
+        }"
                 aria-hidden="true"
             ></i>
         `;
@@ -2215,7 +2216,6 @@ function actualizarContadoresPaginados(
         `Mostrando ${inicio} a ${fin} `
         + `de ${cantidadFiltrada} registros`;
 }
-
 
 
 function actualizarContadores(

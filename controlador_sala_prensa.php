@@ -9,7 +9,7 @@
  * IDs de tipo_contenido:
  *   1  = Noticias (Notas de Prensa)
  *   2  = Comunicados Oficiales
- *   3  = Eventos (Galería de Fotos)
+ *   3  = eventos (Galería de Fotos)
  *   4  = Boletines
  *   13 = Pronunciamientos Oficiales
  *   14 = Videos Institucionales

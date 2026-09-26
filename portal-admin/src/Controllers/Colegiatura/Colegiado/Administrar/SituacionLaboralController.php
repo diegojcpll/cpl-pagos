@@ -50,7 +50,7 @@ class SituacionLaboralController
     }
 
     /**
-     * GET/POST /api/colegiatura/colegiado/administrar/situaciones_laborales --
+     * GET/POST /api/colegiatura/colegiado/Administrar/situaciones_laborales --
      * listar/crear/actualizar/cambiar_estado/eliminar. Migrado desde
      * api/gestion_colegiado/situaciones_laborales.php.
      */

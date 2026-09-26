@@ -13,7 +13,7 @@ $perId = (int) ($user['per_id'] ?? 0);
 // ====== API ENDPOINT (inscripción propia) ======
 // api/inscripcion.php usa la sesión ADMIN_SESSION (permisos de panel); el portal
 // colegiado corre en COLEGIADO_SESSION, así que este flujo vive aquí mismo y solo
-// puede inscribir a la persona logueada (nunca a otra), igual que tramites/pagos.
+// puede inscribir a la persona logueada (nunca a otra), igual que tramites/Pagos.
 $action = $_REQUEST['action'] ?? '';
 if ($action === 'inscribirme' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     header('Content-Type: application/json; charset=utf-8');

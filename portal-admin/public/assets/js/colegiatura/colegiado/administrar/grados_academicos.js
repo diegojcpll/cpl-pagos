@@ -1109,7 +1109,7 @@ function cerrarModalGradoAcademico() {
 
 /*
 |--------------------------------------------------------------------------
-| Eventos internos del modal
+| eventos internos del modal
 |--------------------------------------------------------------------------
 */
 

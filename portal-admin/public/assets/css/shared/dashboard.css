@@ -19,7 +19,7 @@
     max-height: 2.8em;
 }
 
-/* ===== GRÁFICOS (dashboard de Eventos) =====
+/* ===== GRÁFICOS (dashboard de eventos) =====
    Grilla de 2 columnas para los gráficos Chart.js; el tercero (línea de
    tendencia) ocupa las 2 columnas con .chart-panel--wide. Reutiliza
    .admin-panel como tarjeta contenedora -- solo se agrega el alto fijo

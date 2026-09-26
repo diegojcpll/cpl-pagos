@@ -50,7 +50,7 @@ class RequisitoController
     }
 
     /**
-     * GET/POST /api/colegiatura/administrar/requisitos --
+     * GET/POST /api/colegiatura/Administrar/requisitos --
      * listar/obtener/crear/actualizar/cambiar_estado/eliminar. Migrado
      * desde api/gestion_colegiado/requisitos.php.
      */

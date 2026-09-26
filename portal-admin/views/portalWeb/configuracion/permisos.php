@@ -152,6 +152,6 @@
         window.permisosPuedeEditar = <?= json_encode($canEditPermisos ?? false); ?>;
     </script>
     <script src="<?= asset('/assets/js/shared/admin-menu.js') ?>"></script>
-    <script src="<?= asset('/assets/js/configuracion/permisos.js') ?>"></script>
+    <script src="<?= asset('/assets/js/portalWeb/configuracion/permisos.js') ?>"></script>
 </body>
 </html>

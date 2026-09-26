@@ -8,7 +8,7 @@ use App\Shared\Repository;
 
 /**
  * Vista de solo lectura de CURSO_EVENTO + INSCRIPCION para "Gestionar
- * pagos de eventos". El costo de cada inscripción ya viene fijado en
+ * Pagos de eventos". El costo de cada inscripción ya viene fijado en
  * INSCRIPCION.ins_costo (capturado de CURSO_EVENTO al inscribirse), pero
  * eso solo se vuelve cobrable cuando se genera su DEUDA (contra el
  * concepto ING-CUR-EVEN, enlazada por DEUDA.ins_id -- ver

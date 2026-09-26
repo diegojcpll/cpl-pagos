@@ -463,7 +463,7 @@ function hasAnyPermission(array $permissions): bool
  * - 'children': submenú plano de 1 nivel (Contenido/Gestión operativa/
  *   Configuración dentro de Portal web).
  * - 'groups': submenú de "grupo con nombre" -> ítems (colegiado/
- *   Colegiatura/Eventos/Pagos), donde cada grupo puede o no tener label.
+ *   Colegiatura/eventos/Pagos), donde cada grupo puede o no tener label.
  *
  * Antes esta función solo miraba el nivel superior de $adminMenu y
  * 'children' de 1 nivel -- cualquier permiso que solo existiera dentro de

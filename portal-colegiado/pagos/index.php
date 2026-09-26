@@ -6,7 +6,7 @@ require_once __DIR__ . '/../../core/db.php';
 $user = portal_require_auth();
 $pdo = get_db_connection();
 $pageTitle = 'Mis Pagos';
-$currentSection = 'pagos';
+$currentSection = 'Pagos';
 
 $perId = (int) ($user['per_id'] ?? 0);
 
@@ -27,7 +27,7 @@ try {
     error_log('Error al traer deudas: ' . $e->getMessage());
 }
 
-// Historial de pagos realizados
+// Historial de Pagos realizados
 $pagos = [];
 try {
     $stmt = $pdo->prepare("
@@ -49,7 +49,7 @@ try {
     $stmt->execute([$perId]);
     $pagos = $stmt->fetchAll(PDO::FETCH_ASSOC);
 } catch (Exception $e) {
-    error_log('Error al traer historial de pagos: ' . $e->getMessage());
+    error_log('Error al traer historial de Pagos: ' . $e->getMessage());
 }
 
 $totalAdeudado = 0.0;

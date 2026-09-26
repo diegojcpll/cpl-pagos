@@ -52,3 +52,156 @@ $router->post('/api/colegiatura/colegiado/administrar/estado_civil', 'PortalAdmi
  */
 $router->get('/api/colegiatura/colegiatura/requisitos/establecer_requisitos', 'PortalAdmin\Controllers\Colegiatura\Colegiatura\Requisitos\EstablecerRequisitosController@api');
 $router->post('/api/colegiatura/colegiatura/requisitos/establecer_requisitos', 'PortalAdmin\Controllers\Colegiatura\Colegiatura\Requisitos\EstablecerRequisitosController@api');
+
+/**
+ * Descarga de PDF (no responde JSON) -- migrado desde
+ * api/gestion_colegiado/descargar_constancia.php.
+ */
+$router->get('/api/colegiatura/colegiatura/constancias/generar_constancias/descargar', 'PortalAdmin\Controllers\Colegiatura\Colegiatura\Constancias\GenerarConstanciasController@descargar');
+
+/**
+ * Primera migración "completa" (página + API) de una carpeta legacy
+ * suelta dentro de portal-admin/ (gestion_colegiado/, no api/gestion_colegiado/).
+ * Ver portal-admin/src/Controllers/Colegiatura/Colegiado/Administrar/RedSocialController.php.
+ */
+$router->get('/api/colegiatura/colegiado/administrar/redes_sociales', 'PortalAdmin\Controllers\Colegiatura\Colegiado\Administrar\RedSocialController@api');
+$router->post('/api/colegiatura/colegiado/administrar/redes_sociales', 'PortalAdmin\Controllers\Colegiatura\Colegiado\Administrar\RedSocialController@api');
+
+/**
+ * Enlaces del colegio hacia cada red social (portal-admin/gestion_colegiado/
+ * cdl_redes_sociales.php + api/cdl_redes_sociales.php). Sin enlace en el
+ * sidebar todavía -- ver CdlRedSocialController.
+ */
+$router->get('/api/colegiatura/colegiado/administrar/cdl_redes_sociales', 'PortalAdmin\Controllers\Colegiatura\Colegiado\Administrar\CdlRedSocialController@api');
+$router->post('/api/colegiatura/colegiado/administrar/cdl_redes_sociales', 'PortalAdmin\Controllers\Colegiatura\Colegiado\Administrar\CdlRedSocialController@api');
+
+/**
+ * Migrado desde portal-admin/gestion_contenido/etiquetas.php +
+ * api/etiquetas.php. Contrato JSON preservado 1:1 (ver EtiquetaController).
+ */
+$router->get('/api/portalweb/configuracion/etiquetas', 'PortalAdmin\Controllers\PortalWeb\Configuracion\EtiquetaController@api');
+$router->post('/api/portalweb/configuracion/etiquetas', 'PortalAdmin\Controllers\PortalWeb\Configuracion\EtiquetaController@api');
+
+/**
+ * Migrado desde portal-admin/Sistema_Seguridad/datos_generales_colegio.php
+ * + api/datos_generales_colegio.php.
+ */
+$router->get('/api/portalweb/configuracion/datos_generales_colegio', 'PortalAdmin\Controllers\PortalWeb\Configuracion\DatosGeneralesColegioController@api');
+$router->post('/api/portalweb/configuracion/datos_generales_colegio', 'PortalAdmin\Controllers\PortalWeb\Configuracion\DatosGeneralesColegioController@api');
+
+/**
+ * Migrado desde portal-admin/Sistema_Seguridad/Banners_AccesosRapidos.php
+ * + api/banners_accesos.php. Incluye subida de archivo (subir_imagen,
+ * multipart/form-data) -- no confundir con el resto de rutas JSON puras.
+ */
+$router->get('/api/portalweb/configuracion/banners_accesos_rapidos', 'PortalAdmin\Controllers\PortalWeb\Configuracion\BannerAccesoRapidoController@api');
+$router->post('/api/portalweb/configuracion/banners_accesos_rapidos', 'PortalAdmin\Controllers\PortalWeb\Configuracion\BannerAccesoRapidoController@api');
+
+/**
+ * Migrado desde portal-admin/Sistema_Seguridad/Roles.php + api/cargos.php.
+ * Su vista todavía llama a api/usuarios.php (aún no migrado) para el
+ * listado de personal -- ver el comentario en views/portalWeb/
+ * configuracion/cargos.php.
+ */
+$router->get('/api/portalweb/configuracion/cargos', 'PortalAdmin\Controllers\PortalWeb\Configuracion\CargoController@api');
+$router->post('/api/portalweb/configuracion/cargos', 'PortalAdmin\Controllers\PortalWeb\Configuracion\CargoController@api');
+
+/**
+ * Migrado desde portal-admin/Sistema_Seguridad/Usuarios.php +
+ * api/usuarios.php. Incluye 'exportar' (CSV, no JSON -- ver
+ * UsuarioController::exportarCsv()).
+ */
+$router->get('/api/portalweb/configuracion/usuarios', 'PortalAdmin\Controllers\PortalWeb\Configuracion\UsuarioController@api');
+$router->post('/api/portalweb/configuracion/usuarios', 'PortalAdmin\Controllers\PortalWeb\Configuracion\UsuarioController@api');
+
+/**
+ * Migrado desde portal-admin/Sistema_Seguridad/configuracion.php +
+ * api/configuracion.php. 'guardar' es multipart/form-data (logos +
+ * iconos de redes + imágenes de simbología, todo en una transacción).
+ */
+$router->get('/api/portalweb/configuracion/identidad_visual', 'PortalAdmin\Controllers\PortalWeb\Configuracion\IdentidadVisualController@api');
+$router->post('/api/portalweb/configuracion/identidad_visual', 'PortalAdmin\Controllers\PortalWeb\Configuracion\IdentidadVisualController@api');
+
+/**
+ * Migrado desde portal-admin/estructura/pagina_inicio.php +
+ * guardar_home_config.php. Único endpoint de escritura (sin parámetro
+ * 'action'), igual que el archivo original.
+ */
+$router->post('/api/portalweb/configuracion/pagina_inicio', 'PortalAdmin\Controllers\PortalWeb\Configuracion\PaginaInicioController@guardar');
+
+/**
+ * Migrado desde api/publicaciones.php. Compartido por Publicaciones
+ * (listar/duplicar/cambiar_estado/eliminar) y Nueva publicación
+ * (obtener/crear/editar) -- antes ambas páginas llamaban al mismo
+ * archivo suelto.
+ */
+$router->get('/api/portalweb/contenido/publicaciones', 'PortalAdmin\Controllers\PortalWeb\Contenido\PublicacionController@api');
+$router->post('/api/portalweb/contenido/publicaciones', 'PortalAdmin\Controllers\PortalWeb\Contenido\PublicacionController@api');
+
+/**
+ * Migrado desde api/multimedia.php. Compartido por Multimedia
+ * (listar/eliminar) y Nueva publicación (subir/vincular/desvincular).
+ * 'subir' es multipart/form-data.
+ */
+$router->get('/api/portalweb/contenido/multimedia', 'PortalAdmin\Controllers\PortalWeb\Contenido\MultimediaController@api');
+$router->post('/api/portalweb/contenido/multimedia', 'PortalAdmin\Controllers\PortalWeb\Contenido\MultimediaController@api');
+
+/**
+ * Migrado desde api/tipo_contenido.php. Catálogo de tipos de
+ * publicación -- sin página propia en el sidebar, consumido por
+ * Publicaciones y Nueva publicación.
+ */
+$router->get('/api/portalweb/contenido/tipo_contenido', 'PortalAdmin\Controllers\PortalWeb\Contenido\TipoContenidoController@api');
+$router->post('/api/portalweb/contenido/tipo_contenido', 'PortalAdmin\Controllers\PortalWeb\Contenido\TipoContenidoController@api');
+
+/**
+ * Migrado desde api/forma_pago.php, api/concepto_cobro.php, api/persona.php,
+ * api/tipo_comprobante.php, api/tipo_documento_identidad.php --
+ * Controller/Service/Repository ya existían (piloto de la arquitectura
+ * por capas de Pagos), solo se movió el switch a un Controller MVC real.
+ */
+$router->get('/api/pagos/administrar/formas_pago', 'PortalAdmin\Controllers\Pagos\Administrar\FormaPagoController@api');
+$router->post('/api/pagos/administrar/formas_pago', 'PortalAdmin\Controllers\Pagos\Administrar\FormaPagoController@api');
+
+$router->get('/api/pagos/administrar/conceptos_cobro', 'PortalAdmin\Controllers\Pagos\Administrar\ConceptoCobroController@api');
+$router->post('/api/pagos/administrar/conceptos_cobro', 'PortalAdmin\Controllers\Pagos\Administrar\ConceptoCobroController@api');
+
+$router->get('/api/pagos/administrar/personas', 'PortalAdmin\Controllers\Pagos\Administrar\PersonaController@api');
+$router->post('/api/pagos/administrar/personas', 'PortalAdmin\Controllers\Pagos\Administrar\PersonaController@api');
+
+$router->get('/api/pagos/administrar/tipos_comprobante', 'PortalAdmin\Controllers\Pagos\Administrar\TipoComprobanteController@api');
+$router->post('/api/pagos/administrar/tipos_comprobante', 'PortalAdmin\Controllers\Pagos\Administrar\TipoComprobanteController@api');
+
+$router->get('/api/pagos/administrar/tipos_documento_identidad', 'PortalAdmin\Controllers\Pagos\Administrar\TipoDocumentoController@api');
+$router->post('/api/pagos/administrar/tipos_documento_identidad', 'PortalAdmin\Controllers\Pagos\Administrar\TipoDocumentoController@api');
+
+/**
+ * Migrado desde api/regiones.php -- primera de las 2 APIs de Pagos que
+ * no tenían capas todavía (SQL directo en el switch), se le construyó
+ * Repository/Service nuevos siguiendo el mismo patrón del resto.
+ */
+$router->get('/api/pagos/administrar/regiones', 'PortalAdmin\Controllers\Pagos\Administrar\RegionController@api');
+$router->post('/api/pagos/administrar/regiones', 'PortalAdmin\Controllers\Pagos\Administrar\RegionController@api');
+
+/**
+ * Migrado desde api/trabajador.php -- sin página en el sidebar, pero
+ * App\Pagos\Repositories\CatalogoRepository::trabajadoresActivos() ya
+ * depende de esta misma tabla TRABAJADOR.
+ */
+$router->get('/api/pagos/trabajadores', 'PortalAdmin\Controllers\Pagos\TrabajadorController@api');
+$router->post('/api/pagos/trabajadores', 'PortalAdmin\Controllers\Pagos\TrabajadorController@api');
+
+/**
+ * Migrado desde api/colegiado_pago.php. Maestro/detalle colegiados ->
+ * deudas/pagos, transacción en App\Pagos\Services\RegistrarPagoService.
+ */
+$router->get('/api/pagos/colegiado/colegiados', 'PortalAdmin\Controllers\Pagos\Colegiado\ColegiadoPagoController@api');
+$router->post('/api/pagos/colegiado/colegiados', 'PortalAdmin\Controllers\Pagos\Colegiado\ColegiadoPagoController@api');
+
+/**
+ * Migrado desde api/gestionar_pagos_eventos.php. Maestro/detalle
+ * eventos -> inscripciones/pagos, comparte RegistrarPagoService con
+ * colegiado_pago.
+ */
+$router->get('/api/pagos/eventos/gestionar_pagos_eventos', 'PortalAdmin\Controllers\Pagos\Eventos\GestionarPagosEventosController@api');
+$router->post('/api/pagos/eventos/gestionar_pagos_eventos', 'PortalAdmin\Controllers\Pagos\Eventos\GestionarPagosEventosController@api');

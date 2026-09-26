@@ -47,7 +47,7 @@ class VinculoFamiliarController
     }
 
     /**
-     * GET /api/colegiatura/colegiado/administrar/vinculo_familiar --
+     * GET /api/colegiatura/colegiado/Administrar/vinculo_familiar --
      * listar. Migrado desde api/gestion_colegiado/vinculos_familiares.php
      * (catálogo de solo lectura, sin crear/actualizar/eliminar).
      */

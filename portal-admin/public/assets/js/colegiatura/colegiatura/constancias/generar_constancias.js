@@ -649,7 +649,7 @@ async function descargarConstanciaGenerada() {
 
     try {
         const respuesta = await fetch(
-            `${window.basePath}/api/gestion_colegiado/descargar_constancia.php?tra_id=${traId}&col_id=${colId}`,
+            `${window.basePath}/portal-admin/api/colegiatura/colegiatura/constancias/generar_constancias/descargar?tra_id=${traId}&col_id=${colId}`,
             { credentials: 'same-origin' }
         );
 

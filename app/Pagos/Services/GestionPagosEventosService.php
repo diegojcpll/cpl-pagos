@@ -15,12 +15,12 @@ use App\Shared\ValidationException;
 use RuntimeException;
 
 /**
- * Orquesta "Gestionar pagos de eventos": por curso/evento
+ * Orquesta "Gestionar Pagos de eventos": por curso/evento
  * (maestro/detalle) se ven sus inscripciones y se cobra el costo de
  * cada una -- que ya viene fijado en INSCRIPCION.ins_costo desde que la
  * persona se inscribió.
  *
- * Igual que Gestionar pagos del colegiado, el costo se cobra como una
+ * Igual que Gestionar Pagos del colegiado, el costo se cobra como una
  * DEUDA (contra el concepto ING-CUR-EVEN, enlazada por DEUDA.ins_id --
  * ver extra_sql/adicional15_deuda_inscripcion.sql), no con un mecanismo
  * aparte: así un mismo pago puede cubrir a la vez una cuota de
@@ -167,7 +167,7 @@ final class GestionPagosEventosService
     /**
      * Registra un pago que cubre una o varias deudas de inscripción a
      * eventos en una sola transacción (misma orquestación que
-     * Gestionar pagos del colegiado, ver RegistrarPagoService).
+     * Gestionar Pagos del colegiado, ver RegistrarPagoService).
      *
      * @param array<int,array{deu_id:int,monto:float}> $aplicaciones
      * @return \App\Pagos\Dto\PagoDto[]
