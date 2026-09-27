@@ -83,6 +83,9 @@
 
         function cerrar() {
             wrapper.classList.remove('is-open');
+            // menu ya no es descendiente de wrapper (ver reparentado más
+            // abajo): necesita su propia clase para mostrarse/ocultarse.
+            menu.classList.remove('is-open');
             trigger.setAttribute('aria-expanded', 'false');
         }
 
@@ -92,6 +95,13 @@
         // abajo sin importar la posición, así que un <select> cerca
         // del final del formulario/modal empujaba scroll extra solo
         // para poder ver sus propias opciones.
+        //
+        // El menú vive en document.body (ver más abajo) con
+        // position:fixed, así que aquí también se calculan sus
+        // top/left/width en píxeles de viewport a partir del trigger --
+        // un <select> dentro de un modal (cuyo cuerpo hace scroll con
+        // overflow-y:auto) ya no queda recortado por ese overflow ni
+        // tapado por el pie del modal.
         function posicionar() {
             const rectTrigger = trigger.getBoundingClientRect();
             const espacioAbajo = window.innerHeight - rectTrigger.bottom;
@@ -105,17 +115,27 @@
             // recortado por quedarse abajo por error.
             const ALTO_MAXIMO_MENU = 260;
             const entraAbajo = espacioAbajo >= ALTO_MAXIMO_MENU;
+            const abrirHaciaArriba = !entraAbajo && espacioArriba > espacioAbajo;
 
-            wrapper.classList.toggle(
-                'cs-select--up',
-                !entraAbajo && espacioArriba > espacioAbajo
-            );
+            wrapper.classList.toggle('cs-select--up', abrirHaciaArriba);
+
+            menu.style.left = `${rectTrigger.left}px`;
+            menu.style.width = `${rectTrigger.width}px`;
+
+            if (abrirHaciaArriba) {
+                menu.style.top = 'auto';
+                menu.style.bottom = `${window.innerHeight - rectTrigger.top + 6}px`;
+            } else {
+                menu.style.bottom = 'auto';
+                menu.style.top = `${rectTrigger.bottom + 6}px`;
+            }
         }
 
         function abrir() {
             if (wrapper.classList.contains('is-disabled')) return;
-            posicionar();
             wrapper.classList.add('is-open');
+            menu.classList.add('is-open');
+            posicionar();
             trigger.setAttribute('aria-expanded', 'true');
 
             if (buscable) {
@@ -182,11 +202,29 @@
         }
 
         document.addEventListener('click', (evento) => {
-            if (!wrapper.contains(evento.target)) cerrar();
+            // menu vive en document.body (reparentado más abajo), no
+            // dentro de wrapper -- hay que revisarlo aparte o un click
+            // en una opción cerraría el combo antes de tiempo.
+            if (!wrapper.contains(evento.target) && !menu.contains(evento.target)) cerrar();
         });
 
         document.addEventListener('keydown', (evento) => {
             if (evento.key === 'Escape') cerrar();
+        });
+
+        // El menú es position:fixed anclado en píxeles de viewport: si
+        // el usuario hace scroll (de la página o de un contenedor
+        // interno, como el cuerpo de un modal) o cambia el tamaño de la
+        // ventana mientras está abierto, hay que recalcular su posición
+        // para que siga pegado al trigger. { capture: true } es
+        // necesario para enterarse también del scroll de contenedores
+        // internos (no burbujea hasta document/window).
+        document.addEventListener('scroll', () => {
+            if (wrapper.classList.contains('is-open')) posicionar();
+        }, true);
+
+        window.addEventListener('resize', () => {
+            if (wrapper.classList.contains('is-open')) posicionar();
         });
 
         // El <select> sigue siendo la fuente de verdad: si algo externo
@@ -217,7 +255,12 @@
         new MutationObserver(sincronizarOpciones).observe(select, { childList: true });
 
         select.insertAdjacentElement('afterend', wrapper);
-        wrapper.append(trigger, menu);
+        wrapper.append(trigger);
+        // menu se reparenta a document.body (no queda dentro de wrapper):
+        // así, con position:fixed, nunca lo recorta el overflow de un
+        // ancestro (ej. el cuerpo de un modal) ni queda tapado por algo
+        // con más z-index que el propio wrapper.
+        document.body.appendChild(menu);
         select.classList.add('cs-select__native');
 
         sincronizarOpciones();

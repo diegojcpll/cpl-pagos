@@ -100,12 +100,18 @@
     opacity: 0.6;
 }
 
+/* position:fixed (no absolute) + reparentado a document.body en
+   custom-select.js: un <select> dentro de un modal (.maintenance-modal__body
+   tiene overflow-y:auto) quedaba con su menú recortado por ese overflow
+   del ancestro -- se veía "tapado" por el pie del modal aunque técnicamente
+   entraba en la ventana. Con fixed + reparentado, el menú ya no vive dentro
+   de ningún contenedor con overflow, así que nunca lo recorta.
+   top/left/width se calculan en JS (posicionar()) a partir del
+   getBoundingClientRect() del trigger -- con position:fixed, un top/left en
+   porcentaje aquí se resolvería contra el viewport, no contra el trigger. */
 .cs-select__menu {
-    position: absolute;
-    top: calc(100% + 6px);
-    left: 0;
-    right: 0;
-    z-index: 40;
+    position: fixed;
+    z-index: 1400;
 
     display: none;
     max-height: 260px;
@@ -117,17 +123,12 @@
     box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
 }
 
-.cs-select.is-open .cs-select__menu {
+/* .cs-select__menu.is-open (no ".cs-select.is-open .cs-select__menu"):
+   el menú vive en document.body, ya no es descendiente de .cs-select,
+   así que un selector descendiente nunca lo alcanzaría -- el propio
+   menú lleva su estado abierto/cerrado. */
+.cs-select__menu.is-open {
     display: block;
-}
-
-/* Volteo hacia arriba: cuando custom-select.js calcula que el menú no
-   entra debajo del trigger (por ejemplo, un <select> cerca del final
-   del formulario) pero sí hay más espacio arriba, se abre hacia arriba
-   en vez de forzar scroll de la página o del modal para verlo completo. */
-.cs-select--up .cs-select__menu {
-    top: auto;
-    bottom: calc(100% + 6px);
 }
 
 .cs-select__option {
