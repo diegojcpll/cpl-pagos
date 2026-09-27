@@ -2,8 +2,8 @@
 
 namespace PortalAdmin\Controllers\Pagos;
 
-use App\Pagos\Repositories\PagoDashboardRepository;
-use App\Pagos\Services\PagoDashboardService;
+use PortalAdmin\Repositories\Pagos\PagoDashboardRepository;
+use PortalAdmin\Services\Pagos\PagoDashboardService;
 use PortalAdmin\Support\View;
 
 /**
@@ -18,7 +18,6 @@ class DashboardController
     {
         require_once PROJECT_ROOT . '/api/auth.php';
         require_once PROJECT_ROOT . '/core/db.php';
-        require_once PROJECT_ROOT . '/app/autoload.php';
 
         if (!function_exists('requireLogin')) {
             die("Error crítico: El motor de autenticación no está disponible.");

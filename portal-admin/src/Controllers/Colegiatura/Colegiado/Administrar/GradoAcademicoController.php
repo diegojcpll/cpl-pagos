@@ -1,11 +1,11 @@
 <?php
 namespace PortalAdmin\Controllers\Colegiatura\Colegiado\Administrar;
 
-use App\Colegiado\Repositories\GradoAcademicoRepository;
-use App\Colegiado\Services\GradoAcademicoService;
-use App\Shared\RegistroEnUsoException;
-use App\Shared\RegistroNoEncontradoException;
-use App\Shared\ValidationException;
+use PortalAdmin\Repositories\Colegiatura\Colegiado\Administrar\GradoAcademicoRepository;
+use PortalAdmin\Services\Colegiatura\Colegiado\Administrar\GradoAcademicoService;
+use PortalAdmin\Shared\RegistroEnUsoException;
+use PortalAdmin\Shared\RegistroNoEncontradoException;
+use PortalAdmin\Shared\ValidationException;
 use PortalAdmin\Support\View;
 
 class GradoAcademicoController
@@ -58,7 +58,6 @@ class GradoAcademicoController
     {
         require_once PROJECT_ROOT . '/api/auth.php';
         require_once PROJECT_ROOT . '/core/db.php';
-        require_once PROJECT_ROOT . '/app/autoload.php';
 
         header('Content-Type: application/json; charset=utf-8');
 

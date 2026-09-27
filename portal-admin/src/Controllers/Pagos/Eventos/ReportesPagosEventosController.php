@@ -2,7 +2,7 @@
 
 namespace PortalAdmin\Controllers\Pagos\Eventos;
 
-use App\Pagos\Repositories\PagoReporteRepository;
+use PortalAdmin\Repositories\Pagos\PagoReporteRepository;
 use PortalAdmin\Support\View;
 
 /**
@@ -17,7 +17,6 @@ class ReportesPagosEventosController
     {
         require_once PROJECT_ROOT . '/api/auth.php';
         require_once PROJECT_ROOT . '/core/db.php';
-        require_once PROJECT_ROOT . '/app/autoload.php';
 
         if (!function_exists('requireLogin')) {
             die("Error crítico: El motor de autenticación no está disponible.");

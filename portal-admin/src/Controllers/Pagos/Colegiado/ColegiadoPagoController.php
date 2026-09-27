@@ -2,15 +2,15 @@
 
 namespace PortalAdmin\Controllers\Pagos\Colegiado;
 
-use App\Pagos\Repositories\CatalogoRepository;
-use App\Pagos\Repositories\ColegiadoPagoRepository;
-use App\Pagos\Repositories\DeudaRepository;
-use App\Pagos\Repositories\PagoRepository;
-use App\Pagos\Services\GestionPagosColegiadoService;
-use App\Pagos\Services\RegistrarPagoService;
-use App\Shared\RegistroEnUsoException;
-use App\Shared\RegistroNoEncontradoException;
-use App\Shared\ValidationException;
+use PortalAdmin\Repositories\Pagos\CatalogoRepository;
+use PortalAdmin\Repositories\Pagos\Colegiado\ColegiadoPagoRepository;
+use PortalAdmin\Repositories\Pagos\DeudaRepository;
+use PortalAdmin\Repositories\Pagos\PagoRepository;
+use PortalAdmin\Services\Pagos\Colegiado\GestionPagosColegiadoService;
+use PortalAdmin\Services\Pagos\RegistrarPagoService;
+use PortalAdmin\Shared\RegistroEnUsoException;
+use PortalAdmin\Shared\RegistroNoEncontradoException;
+use PortalAdmin\Shared\ValidationException;
 use PortalAdmin\Support\View;
 
 /**
@@ -64,7 +64,6 @@ class ColegiadoPagoController
     {
         require_once PROJECT_ROOT . '/api/auth.php';
         require_once PROJECT_ROOT . '/core/db.php';
-        require_once PROJECT_ROOT . '/app/autoload.php';
 
         header('Content-Type: application/json; charset=utf-8');
 

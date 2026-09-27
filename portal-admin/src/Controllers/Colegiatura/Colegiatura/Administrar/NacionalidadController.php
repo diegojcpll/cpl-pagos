@@ -1,11 +1,11 @@
 <?php
 namespace PortalAdmin\Controllers\Colegiatura\Colegiatura\Administrar;
 
-use App\Colegiatura\Repositories\NacionalidadRepository;
-use App\Colegiatura\Services\NacionalidadService;
-use App\Shared\RegistroEnUsoException;
-use App\Shared\RegistroNoEncontradoException;
-use App\Shared\ValidationException;
+use PortalAdmin\Repositories\Colegiatura\Colegiatura\Administrar\NacionalidadRepository;
+use PortalAdmin\Services\Colegiatura\Colegiatura\Administrar\NacionalidadService;
+use PortalAdmin\Shared\RegistroEnUsoException;
+use PortalAdmin\Shared\RegistroNoEncontradoException;
+use PortalAdmin\Shared\ValidationException;
 use PortalAdmin\Support\View;
 
 class NacionalidadController
@@ -60,7 +60,6 @@ class NacionalidadController
     {
         require_once PROJECT_ROOT . '/api/auth.php';
         require_once PROJECT_ROOT . '/core/db.php';
-        require_once PROJECT_ROOT . '/app/autoload.php';
 
         header('Content-Type: application/json; charset=utf-8');
 

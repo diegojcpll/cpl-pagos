@@ -1,8 +1,8 @@
 <?php
 namespace PortalAdmin\Controllers\Colegiatura\Colegiado\Administrar;
 
-use App\Colegiado\Repositories\VinculoFamiliarRepository;
-use App\Colegiado\Services\VinculoFamiliarService;
+use PortalAdmin\Repositories\Colegiatura\Colegiado\Administrar\VinculoFamiliarRepository;
+use PortalAdmin\Services\Colegiatura\Colegiado\Administrar\VinculoFamiliarService;
 use PortalAdmin\Support\View;
 
 class VinculoFamiliarController
@@ -55,7 +55,6 @@ class VinculoFamiliarController
     {
         require_once PROJECT_ROOT . '/api/auth.php';
         require_once PROJECT_ROOT . '/core/db.php';
-        require_once PROJECT_ROOT . '/app/autoload.php';
 
         header('Content-Type: application/json; charset=utf-8');
 

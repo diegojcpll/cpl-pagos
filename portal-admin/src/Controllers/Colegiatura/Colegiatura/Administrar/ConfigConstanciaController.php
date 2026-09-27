@@ -1,9 +1,9 @@
 <?php
 namespace PortalAdmin\Controllers\Colegiatura\Colegiatura\Administrar;
 
-use App\Colegiatura\Repositories\ConfigConstanciaRepository;
-use App\Colegiatura\Services\ConfigConstanciaService;
-use App\Shared\ValidationException;
+use PortalAdmin\Repositories\Colegiatura\Colegiatura\Administrar\ConfigConstanciaRepository;
+use PortalAdmin\Services\Colegiatura\Colegiatura\Administrar\ConfigConstanciaService;
+use PortalAdmin\Shared\ValidationException;
 use PortalAdmin\Support\View;
 
 class ConfigConstanciaController
@@ -53,7 +53,6 @@ class ConfigConstanciaController
     {
         require_once PROJECT_ROOT . '/api/auth.php';
         require_once PROJECT_ROOT . '/core/db.php';
-        require_once PROJECT_ROOT . '/app/autoload.php';
 
         header('Content-Type: application/json; charset=utf-8');
 

@@ -2,9 +2,9 @@
 
 namespace PortalAdmin\Controllers\PortalWeb\Configuracion;
 
-use App\PortalWeb\Repositories\DatosGeneralesColegioRepository;
-use App\PortalWeb\Services\DatosGeneralesColegioService;
-use App\Shared\ValidationException;
+use PortalAdmin\Repositories\PortalWeb\Configuracion\DatosGeneralesColegioRepository;
+use PortalAdmin\Services\PortalWeb\Configuracion\DatosGeneralesColegioService;
+use PortalAdmin\Shared\ValidationException;
 use PortalAdmin\Support\View;
 
 /**
@@ -59,7 +59,6 @@ class DatosGeneralesColegioController
     {
         require_once PROJECT_ROOT . '/api/auth.php';
         require_once PROJECT_ROOT . '/core/db.php';
-        require_once PROJECT_ROOT . '/app/autoload.php';
 
         header('Content-Type: application/json; charset=utf-8');
 

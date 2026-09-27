@@ -2,11 +2,11 @@
 
 namespace PortalAdmin\Controllers\Pagos\Administrar;
 
-use App\Pagos\Repositories\RegionRepository;
-use App\Pagos\Services\RegionService;
-use App\Shared\RegistroEnUsoException;
-use App\Shared\RegistroNoEncontradoException;
-use App\Shared\ValidationException;
+use PortalAdmin\Repositories\Pagos\Administrar\RegionRepository;
+use PortalAdmin\Services\Pagos\Administrar\RegionService;
+use PortalAdmin\Shared\RegistroEnUsoException;
+use PortalAdmin\Shared\RegistroNoEncontradoException;
+use PortalAdmin\Shared\ValidationException;
 use PortalAdmin\Support\View;
 
 /**
@@ -59,7 +59,6 @@ class RegionController
     {
         require_once PROJECT_ROOT . '/api/auth.php';
         require_once PROJECT_ROOT . '/core/db.php';
-        require_once PROJECT_ROOT . '/app/autoload.php';
 
         header('Content-Type: application/json; charset=utf-8');
 

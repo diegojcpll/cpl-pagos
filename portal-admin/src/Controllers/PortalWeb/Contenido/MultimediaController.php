@@ -1,9 +1,9 @@
 <?php
 namespace PortalAdmin\Controllers\PortalWeb\Contenido;
 
-use App\PortalWeb\Repositories\MultimediaRepository;
-use App\PortalWeb\Services\MultimediaService;
-use App\Shared\ValidationException;
+use PortalAdmin\Repositories\PortalWeb\Contenido\MultimediaRepository;
+use PortalAdmin\Services\PortalWeb\Contenido\MultimediaService;
+use PortalAdmin\Shared\ValidationException;
 use PortalAdmin\Support\View;
 
 class MultimediaController
@@ -64,7 +64,6 @@ class MultimediaController
 
         require_once PROJECT_ROOT . '/api/auth.php';
         require_once PROJECT_ROOT . '/core/db.php';
-        require_once PROJECT_ROOT . '/app/autoload.php';
 
         header('Content-Type: application/json; charset=utf-8');
 

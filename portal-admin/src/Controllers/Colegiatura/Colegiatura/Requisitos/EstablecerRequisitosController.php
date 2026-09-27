@@ -1,10 +1,10 @@
 <?php
 namespace PortalAdmin\Controllers\Colegiatura\Colegiatura\Requisitos;
 
-use App\Colegiatura\Repositories\RequisitoColegiadoRepository;
-use App\Colegiatura\Services\RequisitoColegiadoService;
-use App\Shared\RegistroNoEncontradoException;
-use App\Shared\ValidationException;
+use PortalAdmin\Repositories\Colegiatura\Colegiatura\Requisitos\RequisitoColegiadoRepository;
+use PortalAdmin\Services\Colegiatura\Colegiatura\Requisitos\RequisitoColegiadoService;
+use PortalAdmin\Shared\RegistroNoEncontradoException;
+use PortalAdmin\Shared\ValidationException;
 use PortalAdmin\Support\View;
 
 class EstablecerRequisitosController
@@ -54,7 +54,6 @@ class EstablecerRequisitosController
     {
         require_once PROJECT_ROOT . '/api/auth.php';
         require_once PROJECT_ROOT . '/core/db.php';
-        require_once PROJECT_ROOT . '/app/autoload.php';
 
         header('Content-Type: application/json; charset=utf-8');
 

@@ -2,9 +2,9 @@
 
 namespace PortalAdmin\Controllers\PortalWeb\Configuracion;
 
-use App\PortalWeb\Repositories\CargoRepository;
-use App\PortalWeb\Services\CargoService;
-use App\Shared\ValidationException;
+use PortalAdmin\Repositories\PortalWeb\Configuracion\CargoRepository;
+use PortalAdmin\Services\PortalWeb\Configuracion\CargoService;
+use PortalAdmin\Shared\ValidationException;
 use PortalAdmin\Support\View;
 
 /**
@@ -70,7 +70,6 @@ class CargoController
     {
         require_once PROJECT_ROOT . '/api/auth.php';
         require_once PROJECT_ROOT . '/core/db.php';
-        require_once PROJECT_ROOT . '/app/autoload.php';
 
         header('Content-Type: application/json; charset=utf-8');
 

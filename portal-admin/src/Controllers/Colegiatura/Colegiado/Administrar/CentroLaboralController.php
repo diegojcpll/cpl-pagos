@@ -1,11 +1,11 @@
 <?php
 namespace PortalAdmin\Controllers\Colegiatura\Colegiado\Administrar;
 
-use App\Colegiado\Repositories\CentroLaboralRepository;
-use App\Colegiado\Services\CentroLaboralService;
-use App\Shared\RegistroEnUsoException;
-use App\Shared\RegistroNoEncontradoException;
-use App\Shared\ValidationException;
+use PortalAdmin\Repositories\Colegiatura\Colegiado\Administrar\CentroLaboralRepository;
+use PortalAdmin\Services\Colegiatura\Colegiado\Administrar\CentroLaboralService;
+use PortalAdmin\Shared\RegistroEnUsoException;
+use PortalAdmin\Shared\RegistroNoEncontradoException;
+use PortalAdmin\Shared\ValidationException;
 use PortalAdmin\Support\View;
 
 class CentroLaboralController
@@ -58,7 +58,6 @@ class CentroLaboralController
     {
         require_once PROJECT_ROOT . '/api/auth.php';
         require_once PROJECT_ROOT . '/core/db.php';
-        require_once PROJECT_ROOT . '/app/autoload.php';
 
         header('Content-Type: application/json; charset=utf-8');
 

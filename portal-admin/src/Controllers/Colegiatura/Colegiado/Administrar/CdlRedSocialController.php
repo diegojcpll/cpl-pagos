@@ -2,10 +2,10 @@
 
 namespace PortalAdmin\Controllers\Colegiatura\Colegiado\Administrar;
 
-use App\Colegiado\Repositories\CdlRedSocialRepository;
-use App\Colegiado\Services\CdlRedSocialService;
-use App\Shared\RegistroNoEncontradoException;
-use App\Shared\ValidationException;
+use PortalAdmin\Repositories\Colegiatura\Colegiado\Administrar\CdlRedSocialRepository;
+use PortalAdmin\Services\Colegiatura\Colegiado\Administrar\CdlRedSocialService;
+use PortalAdmin\Shared\RegistroNoEncontradoException;
+use PortalAdmin\Shared\ValidationException;
 use PortalAdmin\Support\View;
 
 /**
@@ -64,7 +64,6 @@ class CdlRedSocialController
     {
         require_once PROJECT_ROOT . '/api/auth.php';
         require_once PROJECT_ROOT . '/core/db.php';
-        require_once PROJECT_ROOT . '/app/autoload.php';
 
         header('Content-Type: application/json; charset=utf-8');
 

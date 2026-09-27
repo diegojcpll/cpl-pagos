@@ -2,11 +2,11 @@
 
 namespace PortalAdmin\Controllers\Pagos\Administrar;
 
-use App\Pagos\Repositories\TipoDocumentoRepository;
-use App\Pagos\Services\TipoDocumentoService;
-use App\Shared\RegistroEnUsoException;
-use App\Shared\RegistroNoEncontradoException;
-use App\Shared\ValidationException;
+use PortalAdmin\Repositories\Pagos\Administrar\TipoDocumentoRepository;
+use PortalAdmin\Services\Pagos\Administrar\TipoDocumentoService;
+use PortalAdmin\Shared\RegistroEnUsoException;
+use PortalAdmin\Shared\RegistroNoEncontradoException;
+use PortalAdmin\Shared\ValidationException;
 use PortalAdmin\Support\View;
 
 /** Migrado desde portal-admin/pagos/tipos_documento_identidad.php + api/tipo_documento_identidad.php. */
@@ -52,7 +52,6 @@ class TipoDocumentoController
     {
         require_once PROJECT_ROOT . '/api/auth.php';
         require_once PROJECT_ROOT . '/core/db.php';
-        require_once PROJECT_ROOT . '/app/autoload.php';
 
         header('Content-Type: application/json; charset=utf-8');
 

@@ -1,11 +1,11 @@
 <?php
 namespace PortalAdmin\Controllers\Colegiatura\Colegiado\Administrar;
 
-use App\Colegiado\Repositories\SituacionLaboralRepository;
-use App\Colegiado\Services\SituacionLaboralService;
-use App\Shared\RegistroEnUsoException;
-use App\Shared\RegistroNoEncontradoException;
-use App\Shared\ValidationException;
+use PortalAdmin\Repositories\Colegiatura\Colegiado\Administrar\SituacionLaboralRepository;
+use PortalAdmin\Services\Colegiatura\Colegiado\Administrar\SituacionLaboralService;
+use PortalAdmin\Shared\RegistroEnUsoException;
+use PortalAdmin\Shared\RegistroNoEncontradoException;
+use PortalAdmin\Shared\ValidationException;
 use PortalAdmin\Support\View;
 
 class SituacionLaboralController
@@ -58,7 +58,6 @@ class SituacionLaboralController
     {
         require_once PROJECT_ROOT . '/api/auth.php';
         require_once PROJECT_ROOT . '/core/db.php';
-        require_once PROJECT_ROOT . '/app/autoload.php';
 
         header('Content-Type: application/json; charset=utf-8');
 

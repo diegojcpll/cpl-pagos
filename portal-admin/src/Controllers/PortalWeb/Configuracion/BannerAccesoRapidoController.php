@@ -2,12 +2,12 @@
 
 namespace PortalAdmin\Controllers\PortalWeb\Configuracion;
 
-use App\PortalWeb\Repositories\AccesoRapidoRepository;
-use App\PortalWeb\Repositories\BannerRepository;
-use App\PortalWeb\Services\AccesoRapidoService;
-use App\PortalWeb\Services\BannerService;
-use App\Shared\RegistroNoEncontradoException;
-use App\Shared\ValidationException;
+use PortalAdmin\Repositories\PortalWeb\Configuracion\AccesoRapidoRepository;
+use PortalAdmin\Repositories\PortalWeb\Configuracion\BannerRepository;
+use PortalAdmin\Services\PortalWeb\Configuracion\AccesoRapidoService;
+use PortalAdmin\Services\PortalWeb\Configuracion\BannerService;
+use PortalAdmin\Shared\RegistroNoEncontradoException;
+use PortalAdmin\Shared\ValidationException;
 use PortalAdmin\Support\View;
 
 /**
@@ -67,7 +67,6 @@ class BannerAccesoRapidoController
     {
         require_once PROJECT_ROOT . '/api/auth.php';
         require_once PROJECT_ROOT . '/core/db.php';
-        require_once PROJECT_ROOT . '/app/autoload.php';
 
         header('Content-Type: application/json; charset=utf-8');
 

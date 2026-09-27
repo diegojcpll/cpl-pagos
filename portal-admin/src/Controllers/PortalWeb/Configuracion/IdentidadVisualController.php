@@ -2,8 +2,8 @@
 
 namespace PortalAdmin\Controllers\PortalWeb\Configuracion;
 
-use App\PortalWeb\Repositories\IdentidadVisualRepository;
-use App\PortalWeb\Services\IdentidadVisualService;
+use PortalAdmin\Repositories\PortalWeb\Configuracion\IdentidadVisualRepository;
+use PortalAdmin\Services\PortalWeb\Configuracion\IdentidadVisualService;
 use PortalAdmin\Support\View;
 
 /**
@@ -59,7 +59,6 @@ class IdentidadVisualController
     {
         require_once PROJECT_ROOT . '/api/auth.php';
         require_once PROJECT_ROOT . '/core/db.php';
-        require_once PROJECT_ROOT . '/app/autoload.php';
 
         header('Content-Type: application/json; charset=utf-8');
 

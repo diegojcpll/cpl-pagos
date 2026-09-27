@@ -1,11 +1,11 @@
 <?php
 namespace PortalAdmin\Controllers\Colegiatura\Colegiatura\Administrar;
 
-use App\Colegiatura\Repositories\EstadoHabilitacionRepository;
-use App\Colegiatura\Services\EstadoHabilitacionService;
-use App\Shared\RegistroEnUsoException;
-use App\Shared\RegistroNoEncontradoException;
-use App\Shared\ValidationException;
+use PortalAdmin\Repositories\Colegiatura\Colegiatura\Administrar\EstadoHabilitacionRepository;
+use PortalAdmin\Services\Colegiatura\Colegiatura\Administrar\EstadoHabilitacionService;
+use PortalAdmin\Shared\RegistroEnUsoException;
+use PortalAdmin\Shared\RegistroNoEncontradoException;
+use PortalAdmin\Shared\ValidationException;
 use PortalAdmin\Support\View;
 
 class EstadoHabilitacionController
@@ -58,7 +58,6 @@ class EstadoHabilitacionController
     {
         require_once PROJECT_ROOT . '/api/auth.php';
         require_once PROJECT_ROOT . '/core/db.php';
-        require_once PROJECT_ROOT . '/app/autoload.php';
 
         header('Content-Type: application/json; charset=utf-8');
 

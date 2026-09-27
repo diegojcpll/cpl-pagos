@@ -2,8 +2,8 @@
 
 namespace PortalAdmin\Controllers\PortalWeb\Configuracion;
 
-use App\PortalWeb\Repositories\PaginaInicioRepository;
-use App\PortalWeb\Services\PaginaInicioService;
+use PortalAdmin\Repositories\PortalWeb\Configuracion\PaginaInicioRepository;
+use PortalAdmin\Services\PortalWeb\Configuracion\PaginaInicioService;
 use PortalAdmin\Support\View;
 
 /**
@@ -33,7 +33,6 @@ class PaginaInicioController
         $currentSubsection = 'pagina_inicio';
 
         require_once PROJECT_ROOT . '/core/db.php';
-        require_once PROJECT_ROOT . '/app/autoload.php';
 
         $servicio = new PaginaInicioService(new PaginaInicioRepository(\DB::connect()));
         extract($servicio->obtenerParaVista());
@@ -56,7 +55,6 @@ class PaginaInicioController
     {
         require_once PROJECT_ROOT . '/api/auth.php';
         require_once PROJECT_ROOT . '/core/db.php';
-        require_once PROJECT_ROOT . '/app/autoload.php';
 
         header('Content-Type: application/json');
 

@@ -2,9 +2,9 @@
 
 namespace PortalAdmin\Controllers\PortalWeb\Contenido;
 
-use App\PortalWeb\Repositories\TipoContenidoRepository;
-use App\PortalWeb\Services\TipoContenidoService;
-use App\Shared\ValidationException;
+use PortalAdmin\Repositories\PortalWeb\Contenido\TipoContenidoRepository;
+use PortalAdmin\Services\PortalWeb\Contenido\TipoContenidoService;
+use PortalAdmin\Shared\ValidationException;
 
 /**
  * Catálogo de tipos de publicación -- sin vista propia (consumido por
@@ -20,7 +20,6 @@ class TipoContenidoController
     {
         require_once PROJECT_ROOT . '/api/auth.php';
         require_once PROJECT_ROOT . '/core/db.php';
-        require_once PROJECT_ROOT . '/app/autoload.php';
 
         header('Content-Type: application/json; charset=utf-8');
 

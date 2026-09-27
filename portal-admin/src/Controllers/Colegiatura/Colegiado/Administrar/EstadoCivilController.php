@@ -1,10 +1,10 @@
 <?php
 namespace PortalAdmin\Controllers\Colegiatura\Colegiado\Administrar;
 
-use App\Colegiado\Repositories\EstadoCivilRepository;
-use App\Colegiado\Services\EstadoCivilService;
-use App\Shared\RegistroNoEncontradoException;
-use App\Shared\ValidationException;
+use PortalAdmin\Repositories\Colegiatura\Colegiado\Administrar\EstadoCivilRepository;
+use PortalAdmin\Services\Colegiatura\Colegiado\Administrar\EstadoCivilService;
+use PortalAdmin\Shared\RegistroNoEncontradoException;
+use PortalAdmin\Shared\ValidationException;
 use PortalAdmin\Support\View;
 
 class EstadoCivilController
@@ -57,7 +57,6 @@ class EstadoCivilController
     {
         require_once PROJECT_ROOT . '/api/auth.php';
         require_once PROJECT_ROOT . '/core/db.php';
-        require_once PROJECT_ROOT . '/app/autoload.php';
 
         header('Content-Type: application/json; charset=utf-8');
 

@@ -2,10 +2,10 @@
 
 namespace PortalAdmin\Controllers\PortalWeb\Configuracion;
 
-use App\PortalWeb\Repositories\UsuarioRepository;
-use App\PortalWeb\Services\UsuarioService;
-use App\Shared\RegistroNoEncontradoException;
-use App\Shared\ValidationException;
+use PortalAdmin\Repositories\PortalWeb\Configuracion\UsuarioRepository;
+use PortalAdmin\Services\PortalWeb\Configuracion\UsuarioService;
+use PortalAdmin\Shared\RegistroNoEncontradoException;
+use PortalAdmin\Shared\ValidationException;
 use PortalAdmin\Support\View;
 
 /**
@@ -67,7 +67,6 @@ class UsuarioController
     {
         require_once PROJECT_ROOT . '/api/auth.php';
         require_once PROJECT_ROOT . '/core/db.php';
-        require_once PROJECT_ROOT . '/app/autoload.php';
 
         $action = trim((string) ($_REQUEST['action'] ?? ''));
 

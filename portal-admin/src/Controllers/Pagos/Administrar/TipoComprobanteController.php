@@ -2,11 +2,11 @@
 
 namespace PortalAdmin\Controllers\Pagos\Administrar;
 
-use App\Pagos\Repositories\TipoComprobanteRepository;
-use App\Pagos\Services\TipoComprobanteService;
-use App\Shared\RegistroEnUsoException;
-use App\Shared\RegistroNoEncontradoException;
-use App\Shared\ValidationException;
+use PortalAdmin\Repositories\Pagos\Administrar\TipoComprobanteRepository;
+use PortalAdmin\Services\Pagos\Administrar\TipoComprobanteService;
+use PortalAdmin\Shared\RegistroEnUsoException;
+use PortalAdmin\Shared\RegistroNoEncontradoException;
+use PortalAdmin\Shared\ValidationException;
 use PortalAdmin\Support\View;
 
 /** Migrado desde portal-admin/pagos/tipos_comprobante.php + api/tipo_comprobante.php. */
@@ -52,7 +52,6 @@ class TipoComprobanteController
     {
         require_once PROJECT_ROOT . '/api/auth.php';
         require_once PROJECT_ROOT . '/core/db.php';
-        require_once PROJECT_ROOT . '/app/autoload.php';
 
         header('Content-Type: application/json; charset=utf-8');
 
