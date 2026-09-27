@@ -1,3 +1,4 @@
+(function () {
 document.addEventListener('DOMContentLoaded', () => {
     const $ = (id) => document.getElementById(id);
 
@@ -3010,3 +3011,4 @@ document.addEventListener('DOMContentLoaded', () => {
 
     init();
 });
+})();

@@ -1,5 +1,6 @@
 'use strict';
 
+(function () {
 /*
 |--------------------------------------------------------------------------
 | Estado local
@@ -324,3 +325,4 @@ function cambiarEstadoBotonGuardar(guardando) {
 function mostrarEstadoCarga() {
     if (estadoCargaDatosGeneralesColegio) estadoCargaDatosGeneralesColegio.textContent = 'Consultando datos generales...';
 }
+})();

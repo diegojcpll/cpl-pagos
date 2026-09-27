@@ -1,5 +1,6 @@
 'use strict';
 
+(function () {
 /*
 |--------------------------------------------------------------------------
 | Dashboard de Colegiatura -- gráficos (Chart.js)
@@ -148,3 +149,4 @@ function mostrarSinDatosColegiatura(canvas) {
     mensaje.textContent = 'Aún no hay datos suficientes para este gráfico.';
     contenedor.appendChild(mensaje);
 }
+})();

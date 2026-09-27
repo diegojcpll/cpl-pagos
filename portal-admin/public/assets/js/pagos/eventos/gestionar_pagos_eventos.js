@@ -1,5 +1,6 @@
 'use strict';
 
+(function () {
 /*
 |--------------------------------------------------------------------------
 | Gestionar Pagos de eventos -- maestro/detalle (eventos -> sus
@@ -655,4 +656,4 @@ function mostrarMensajeFormulario(mensaje) {
 | Utilidades
 |--------------------------------------------------------------------------
 */
-
+})();

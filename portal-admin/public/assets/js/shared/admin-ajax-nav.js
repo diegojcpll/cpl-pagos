@@ -8,12 +8,13 @@
 | dejar que el navegador destruya el documento y descargue uno nuevo,
 | intercepta el clic, pide el fragmento vía fetch (View::render() del
 | servidor ya sabe devolver solo el contenido cuando ve el header
-| X-Requested-With), reemplaza #adminLayout .admin-content y actualiza la
-| URL con pushState.
+| X-Requested-With), agrega la CSS propia de la página que aún falte,
+| reemplaza #adminLayout .admin-content, re-ejecuta el JS de la página
+| (ver reejecutarScripts()) y actualiza la URL con pushState.
 |
 | Piloto: solo intercepta enlaces marcados explícitamente con
-| data-ajax-nav="1" (ver admin_sidebar.php) -- así se puede probar en 1-2
-| páginas antes de generalizarlo a todo el sidebar.
+| data-ajax-nav="1" (ver admin_sidebar.php) -- así se puede probar de a
+| poco antes de generalizarlo a todo el sidebar.
 */
 
 (function () {
@@ -54,6 +55,7 @@
 
             var datos = await respuesta.json();
 
+            aplicarEstilos(datos.styles || []);
             destino.innerHTML = datos.content;
             if (datos.title) {
                 document.title = datos.title;
@@ -76,16 +78,70 @@
         }
     }
 
+    // Scripts que, aunque viven fuera de /assets/js/shared/, todavía
+    // exponen sus funciones como globales porque su vista las llama desde
+    // atributos onclick="..."/onchange="..." inline en el HTML (en vez de
+    // addEventListener) -- envolverlos en una función los sacaría del
+    // alcance global y esos botones dejarían de funcionar. Se tratan
+    // igual que los compartidos (se ejecutan una sola vez) hasta que esas
+    // vistas se migren a addEventListener.
+    var SCRIPTS_GLOBALES_LEGACY = [
+        '/assets/js/portalWeb/configuracion/ambiente.js',
+        '/assets/js/administracion/sistema_seguridad/Banners_AccesosRapidos.js',
+        '/assets/js/portalWeb/contenido/contenido.js',
+        '/assets/js/administracion/sistema_seguridad/usuarios.js',
+        '/assets/js/portalWeb/contenido/nueva_publicacion_api.js',
+        '/assets/js/portalWeb/contenido/bolsa_laboral.js',
+    ];
+
+    function esScriptDeUnaSolaEjecucion(src) {
+        if (src.indexOf('/assets/js/shared/') !== -1) {
+            return true;
+        }
+        return SCRIPTS_GLOBALES_LEGACY.some(function (ruta) {
+            return src.indexOf(ruta) !== -1;
+        });
+    }
+
+    function aplicarEstilos(hrefs) {
+        hrefs.forEach(function (href) {
+            if (document.querySelector('link[rel="stylesheet"][href="' + href + '"]')) {
+                return;
+            }
+            var link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.href = href;
+            document.head.appendChild(link);
+        });
+    }
+
     function reejecutarScripts(scripts) {
         scripts.forEach(function (item) {
             if (item.src) {
-                // No duplicar un script compartido que ya está cargado
-                // (ej. admin-menu.js) -- si ya hay un <script> con ese src
-                // en el documento, se salta.
-                var yaCargado = document.querySelector('script[src="' + item.src + '"]');
-                if (yaCargado) {
-                    return;
+                var existente = document.querySelector('script[src="' + item.src + '"]');
+
+                if (esScriptDeUnaSolaEjecucion(item.src)) {
+                    // Compartido (o vista todavía sin migrar a
+                    // addEventListener): nunca se duplica.
+                    if (existente) {
+                        return;
+                    }
+                } else if (existente) {
+                    // Propio de la página: SIEMPRE se re-ejecuta al volver
+                    // a entrar por AJAX -- si no, los elementos recién
+                    // insertados por el innerHTML de arriba quedarían sin
+                    // sus event listeners (los que el primer insert
+                    // registró apuntaban a nodos que ya no existen). Se
+                    // quita el <script> viejo e inserta uno nuevo:
+                    // insertar un <script src> siempre dispara su
+                    // ejecución, aunque el navegador ya tenga el archivo
+                    // en caché. Cada uno de estos archivos está envuelto
+                    // en su propia IIFE, así que volver a ejecutarlos no
+                    // choca con un "Identifier ya declarado" de un
+                    // let/const de nivel superior.
+                    existente.remove();
                 }
+
                 var externo = document.createElement('script');
                 externo.src = item.src;
                 document.body.appendChild(externo);

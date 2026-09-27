@@ -1,5 +1,6 @@
 'use strict';
 
+(function () {
 /*
 |--------------------------------------------------------------------------
 | Asignar permisos
@@ -763,3 +764,4 @@ async function iniciar() {
 }
 
 iniciar();
+})();

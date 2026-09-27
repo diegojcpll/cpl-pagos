@@ -1,5 +1,6 @@
 'use strict';
 
+(function () {
 /*
 |--------------------------------------------------------------------------
 | Asistencias de asamblea
@@ -939,3 +940,4 @@ function configurarEventos() {
 configurarEventos();
 paginacion.mostrar([], 0, true);
 cargarAsambleas();
+})();

@@ -1,5 +1,6 @@
 'use strict';
 
+(function () {
 /*
 |--------------------------------------------------------------------------
 | Gestionar Pagos del colegiado -- maestro/detalle (colegiados -> sus
@@ -950,4 +951,4 @@ function mostrarMensajeFormulario(elemento, mensaje) {
 | Utilidades
 |--------------------------------------------------------------------------
 */
-
+})();

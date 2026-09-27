@@ -1,5 +1,6 @@
 'use strict';
 
+(function () {
 /*
 |--------------------------------------------------------------------------
 | Estado local
@@ -1194,4 +1195,4 @@ function normalizarTexto(valor) {
         .trim()
         .toLowerCase();
 }
-
+})();

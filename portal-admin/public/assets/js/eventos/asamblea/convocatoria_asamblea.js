@@ -1,5 +1,6 @@
 'use strict';
 
+(function () {
 /*
 |--------------------------------------------------------------------------
 | Convocatoria de asambleas
@@ -805,3 +806,4 @@ function configurarEventos() {
 
 configurarEventos();
 cargarAsambleas();
+})();

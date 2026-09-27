@@ -1,5 +1,6 @@
 'use strict';
 
+(function () {
 /*
 |--------------------------------------------------------------------------
 | Estado local
@@ -2070,3 +2071,4 @@ async function leerRespuestaJson(respuesta) {
         );
     }
 }
+})();

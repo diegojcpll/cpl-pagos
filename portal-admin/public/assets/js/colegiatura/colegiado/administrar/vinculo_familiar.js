@@ -1,5 +1,6 @@
 'use strict';
 
+(function () {
 const registrosVinculoFamiliar = [];
 
 let vinculosFamiliaresFiltradosActuales = [];
@@ -592,4 +593,4 @@ function mostrarEstadoCargaVinculoFamiliar() {
 function normalizarTexto(valor) {
     return String(valor ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
 }
-
+})();

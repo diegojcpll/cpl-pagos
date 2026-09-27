@@ -1,5 +1,6 @@
 'use strict';
 
+(function () {
 /*
 |--------------------------------------------------------------------------
 | Comisiones — reescrito para usar la misma arquitectura maintenance-*
@@ -1090,3 +1091,4 @@ function cambiarEstadoBotonEliminar(procesando) {
     if (!btnConfirmarEliminarComision) return;
     btnConfirmarEliminarComision.disabled = procesando;
 }
+})();

@@ -1,5 +1,6 @@
 'use strict';
 
+(function () {
 /*
 |--------------------------------------------------------------------------
 | Conceptos de cobro -- listado plano (catálogo simple, sin maestro/
@@ -770,4 +771,4 @@ function limpiarMensajeEliminarConceptoCobro() {
 | Utilidades
 |--------------------------------------------------------------------------
 */
-
+})();

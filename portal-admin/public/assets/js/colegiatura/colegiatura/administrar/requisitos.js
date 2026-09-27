@@ -1,5 +1,6 @@
 'use strict';
 
+(function () {
 /*
 |--------------------------------------------------------------------------
 | Estado local
@@ -970,4 +971,4 @@ function mostrarEstadoError(mensaje) {
         resumenRequisitos.textContent = 'No hay información disponible.';
     }
 }
-
+})();

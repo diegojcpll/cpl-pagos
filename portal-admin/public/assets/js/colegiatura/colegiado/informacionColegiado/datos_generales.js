@@ -1,5 +1,6 @@
 'use strict';
 
+(function () {
 /*
 |--------------------------------------------------------------------------
 | Datos generales de colegiado -- lista y CRUD real de COLEGIADO. Consume
@@ -636,4 +637,4 @@ async function confirmarEliminarColegiado() {
 | Utilidades
 |--------------------------------------------------------------------------
 */
-
+})();

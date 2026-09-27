@@ -1,5 +1,6 @@
 'use strict';
 
+(function () {
 /*
 |--------------------------------------------------------------------------
 | Familiares -- maestro/detalle (colegiado -> sus familiares)
@@ -1574,4 +1575,4 @@ function limpiarMensajeEliminar() {
 | Utilidades
 |--------------------------------------------------------------------------
 */
-
+})();

@@ -14,12 +14,15 @@ namespace PortalAdmin\Support;
  * vez de imprimir el documento HTML completo (doctype/head/topbar/
  * sidebar/main/scripts) se captura, se recorta solo <section
  * class="admin-content"> (que ya incluye <main> y sus modales -- todas
- * las vistas los anidan ahí) y los <script> que la vista agrega después
- * de #adminLayout (los específicos de esa página), y se devuelve como
- * JSON. No hay que tocar cada vista para esto: todas ya siguen el mismo
- * layout (admin_head/admin_topbar/admin_sidebar + <section
- * class="admin-content">), así que el recorte funciona igual para
- * cualquiera.
+ * las vistas los anidan ahí), los <link rel="stylesheet"> del <head>
+ * (la CSS propia de la página, ver $cssSectionMap en admin_head.php --
+ * el cliente solo reemplaza .admin-content, así que sin esto una página
+ * cuya hoja de estilos nunca se cargó antes se vería sin estilos) y los
+ * <script> que la vista agrega después de #adminLayout (los específicos
+ * de esa página), y se devuelve todo como JSON. No hay que tocar cada
+ * vista para esto: todas ya siguen el mismo layout (admin_head/
+ * admin_topbar/admin_sidebar + <section class="admin-content">), así
+ * que el recorte funciona igual para cualquiera.
  */
 final class View
 {
@@ -61,7 +64,7 @@ final class View
         })($vista, $datos);
     }
 
-    /** @return array{title: string, content: string, scripts: list<array{src: ?string, inline: ?string}>} */
+    /** @return array{title: string, content: string, styles: list<string>, scripts: list<array{src: ?string, inline: ?string}>} */
     private static function recortarFragmento(string $html): array
     {
         $doc = new \DOMDocument();
@@ -73,6 +76,21 @@ final class View
         $titulo = $xpath->query('//title')->item(0);
         $contenido = $xpath->query("//*[contains(concat(' ', normalize-space(@class), ' '), ' admin-content ')]")->item(0);
         $layout = $xpath->query('//*[@id="adminLayout"]')->item(0);
+
+        // CSS propia de la página (ej. categorias.css, agregada por
+        // $cssSectionMap en admin_head.php -- ver ese archivo): el cliente
+        // solo reemplaza .admin-content, nunca el <head>, así que si el
+        // usuario llega por AJAX a una página cuya hoja de estilos nunca se
+        // cargó antes, se vería sin esos estilos. Se manda la lista de
+        // <link rel="stylesheet"> del <head> para que el cliente agregue
+        // los que falten (ver aplicarEstilos() en admin-ajax-nav.js).
+        $styles = [];
+        foreach ($xpath->query('//link[@rel="stylesheet"]') as $link) {
+            $href = $link->getAttribute('href');
+            if ($href !== '') {
+                $styles[] = $href;
+            }
+        }
 
         $scripts = [];
         if ($layout !== null) {
@@ -96,6 +114,7 @@ final class View
         return [
             'title' => $titulo !== null ? $titulo->textContent : '',
             'content' => $contenido !== null ? self::innerHtml($contenido) : $html,
+            'styles' => $styles,
             'scripts' => $scripts,
         ];
     }

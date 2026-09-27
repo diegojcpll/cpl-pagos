@@ -1,5 +1,6 @@
 'use strict';
 
+(function () {
 /*
 |--------------------------------------------------------------------------
 | Personas -- listado plano (catálogo maestro, sin maestro/detalle).
@@ -1030,4 +1031,4 @@ function limpiarMensajeEliminarPersona() {
 | Utilidades
 |--------------------------------------------------------------------------
 */
-
+})();

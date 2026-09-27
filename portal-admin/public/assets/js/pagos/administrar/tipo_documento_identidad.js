@@ -1,5 +1,6 @@
 'use strict';
 
+(function () {
 /*
 |--------------------------------------------------------------------------
 | Tipos de documento de identidad -- listado plano (catálogo simple, PK
@@ -763,4 +764,4 @@ function limpiarMensajeEliminarTipoDocumento() {
 | Utilidades
 |--------------------------------------------------------------------------
 */
-
+})();

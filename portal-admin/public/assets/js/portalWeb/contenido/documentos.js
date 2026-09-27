@@ -1,5 +1,6 @@
 'use strict';
 
+(function () {
 /*
 |--------------------------------------------------------------------------
 | Documentos institucionales — reescrito para usar la misma arquitectura
@@ -1074,3 +1075,4 @@ function cambiarEstadoBotonEliminar(procesando) {
     if (!btnConfirmarEliminarDocumento) return;
     btnConfirmarEliminarDocumento.disabled = procesando;
 }
+})();

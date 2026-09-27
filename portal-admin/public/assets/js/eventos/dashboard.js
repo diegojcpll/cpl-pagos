@@ -1,5 +1,6 @@
 'use strict';
 
+(function () {
 /*
 |--------------------------------------------------------------------------
 | Dashboard de eventos -- gráficos (Chart.js)
@@ -149,3 +150,4 @@ function mostrarSinDatos(canvas) {
     mensaje.textContent = 'Aún no hay datos suficientes para este gráfico.';
     contenedor.appendChild(mensaje);
 }
+})();

@@ -1,5 +1,6 @@
 'use strict';
 
+(function () {
 /*
 |--------------------------------------------------------------------------
 | Estado local
@@ -700,3 +701,4 @@ function escaparHtml(texto) {
 function escaparAtributo(texto) {
     return escaparHtml(texto);
 }
+})();

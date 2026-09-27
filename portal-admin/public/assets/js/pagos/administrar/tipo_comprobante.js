@@ -1,5 +1,6 @@
 'use strict';
 
+(function () {
 /*
 |--------------------------------------------------------------------------
 | Tipos de comprobante de pago -- listado plano (catálogo simple, PK
@@ -763,4 +764,4 @@ function limpiarMensajeEliminarTipoComprobante() {
 | Utilidades
 |--------------------------------------------------------------------------
 */
-
+})();

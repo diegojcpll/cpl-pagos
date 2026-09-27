@@ -1,5 +1,6 @@
 'use strict';
 
+(function () {
 /*
 |--------------------------------------------------------------------------
 | Estado local
@@ -968,4 +969,4 @@ function mostrarEstadoError(mensaje) {
         resumenCentrosEstudio.textContent = 'No hay información disponible.';
     }
 }
-
+})();

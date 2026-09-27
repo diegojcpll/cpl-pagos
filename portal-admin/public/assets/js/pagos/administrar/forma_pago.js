@@ -1,5 +1,6 @@
 'use strict';
 
+(function () {
 /*
 |--------------------------------------------------------------------------
 | Formas de pago -- listado plano (sin maestro/detalle, es un catálogo
@@ -762,4 +763,4 @@ function limpiarMensajeEliminarFormaPago() {
 | Utilidades
 |--------------------------------------------------------------------------
 */
-
+})();
