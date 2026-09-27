@@ -1,4 +1,5 @@
 'use strict';
+(function () {
 
 /*
 |--------------------------------------------------------------------------
@@ -82,6 +83,21 @@ function configurarEventosAmbiente() {
     registrosPorPaginaAmbientesInferiorSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaAmbientes);
 
     btnNuevoAmbiente?.addEventListener('click', abrirModalNuevoAmbiente);
+
+    document.getElementById('btnCerrarModalNuevoAmbiente')?.addEventListener('click', cerrarModalNuevoAmbiente);
+    document.getElementById('btnCerrarModalEditarAmbiente')?.addEventListener('click', cerrarModalEditar);
+    document.getElementById('btnCancelarNuevoAmbiente')?.addEventListener('click', cerrarModalNuevoAmbiente);
+    document.getElementById('btnCrearAmbiente')?.addEventListener('click', crearNuevoAmbiente);
+    document.getElementById('btnCancelarEditarAmbiente')?.addEventListener('click', cerrarModalEditar);
+    document.getElementById('btnGuardarEditarAmbiente')?.addEventListener('click', guardarEdicionAmbiente);
+
+    // Antes onclick="event.stopPropagation()" en el HTML: evita que un
+    // click dentro del cuadro del modal se confunda con un click en el
+    // fondo (el mismo listener de fondo no llegó a agregarse en esta
+    // página, pero se mantiene por si algo lo asume).
+    document.querySelectorAll('.ambiente-modal').forEach((caja) => {
+        caja.addEventListener('click', (evento) => evento.stopPropagation());
+    });
 
     document.querySelectorAll('#modal-nuevo-ambiente input, #modal-nuevo-ambiente select').forEach((input) => {
         input.addEventListener('input', () => limpiarErrorCampo(input));
@@ -1140,18 +1156,4 @@ function cerrarToastAmbiente() {
 
     toast.classList.remove('is-visible');
 }
-
-/*
-|--------------------------------------------------------------------------
-| Exponer funciones globales para los onclick del PHP
-|--------------------------------------------------------------------------
-| Solo lo que sigue viviendo como onclick="..." inline dentro de los 2
-| modales (que no cambian de arquitectura en esta conversión). Las
-| acciones de la tabla ahora se disparan por delegación de eventos
-| (data-action), no por onclick.
-*/
-
-window.cerrarModalNuevoAmbiente = cerrarModalNuevoAmbiente;
-window.crearNuevoAmbiente = crearNuevoAmbiente;
-window.cerrarModalEditar = cerrarModalEditar;
-window.guardarEdicionAmbiente = guardarEdicionAmbiente;
+})();

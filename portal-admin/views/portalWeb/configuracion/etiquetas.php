@@ -145,10 +145,10 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                 <!-- =====================================================
                     MODAL CREAR / EDITAR ETIQUETA
                 ===================================================== -->
-                <div id="eti-modal" class="modal-overlay" onclick="etiCerrarModalFuera(event)">
+                <div id="eti-modal" class="modal-overlay">
                     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 relative">
 
-                        <button onclick="etiCerrarModal()"
+                        <button id="btnCerrarEtiModal"
                             class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 z-10 eti-modal-close">
                             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24"
                                 stroke="currentColor" stroke-width="2">
@@ -226,9 +226,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                                 'tag' => 'button',
                                 'type' => 'button',
                                 'slot' => 'Cancelar',
-                                'onclick' => 'etiCerrarModal()',
-
-                                'bgColor' => '#858585',
+                                                                'bgColor' => '#858585',
                                 'textColor' => '#FFFFFF',
                                 'borderColor' => '#858585',
                                 'hoverBgColor' => '#FFFFFF',
@@ -241,9 +239,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                                 'tag' => 'button',
                                 'type' => 'button',
                                 'slot' => '✓ Aceptar',
-                                'onclick' => 'etiGuardar()',
-
-                                'bgColor' => '#C90000',
+                                                                'bgColor' => '#C90000',
                                 'textColor' => '#FFFFFF',
                                 'borderColor' => '#C90000',
                                 'hoverBgColor' => '#FFFFFF',
@@ -259,7 +255,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                 <!-- =====================================================
                     MODAL ELIMINAR ETIQUETA
                 ===================================================== -->
-                <div id="eti-modal-del" class="modal-overlay" onclick="if(event.target===this)etiCerrarDel()">
+                <div id="eti-modal-del" class="modal-overlay">
                     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 p-6">
                         <div class="flex items-center gap-3 mb-4">
                             <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center shrink-0">
@@ -277,7 +273,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                         <p class="text-sm text-gray-500 mb-5">Esta acción eliminará la etiqueta y la desvinculará de
                             todas las publicaciones que la usen.</p>
                         <div class="flex justify-end gap-3">
-                            <button onclick="etiCerrarDel()" class="eti-btn-cancelar-del">
+                            <button id="btnCancelarEtiDel" class="eti-btn-cancelar-del">
                                 Cancelar
                             </button>
                             <button id="eti-btn-confirmar-del" class="eti-btn-confirmar-del">

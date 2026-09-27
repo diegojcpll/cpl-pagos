@@ -104,7 +104,7 @@
             // página real) sin acoplarlos a este archivo.
             document.dispatchEvent(new CustomEvent('ajaxnav:contentswapped'));
 
-            reejecutarScripts(datos.scripts || []);
+            await reejecutarScripts(datos.scripts || []);
             marcarLinkActivo(url);
 
             if (agregarHistorial) {
@@ -128,21 +128,12 @@
     // alcance global y esos botones dejarían de funcionar. Se tratan
     // igual que los compartidos (se ejecutan una sola vez) hasta que esas
     // vistas se migren a addEventListener.
-    // agenda.js: mismo motivo que la lista de arriba, pero por una causa
-    // distinta -- envuelve TODO su código en un solo
-    // document.addEventListener('DOMContentLoaded', ...), que ya se
-    // disparó una sola vez durante la carga real de la página. Si se
-    // re-ejecutara este archivo, ese listener nunca volvería a dispararse
-    // (DOMContentLoaded no se repite en el mismo documento) y la página
-    // quedaría sin ningún bind en la segunda visita.
     var SCRIPTS_GLOBALES_LEGACY = [
-        '/assets/js/portalWeb/configuracion/ambiente.js',
         '/assets/js/administracion/sistema_seguridad/Banners_AccesosRapidos.js',
         '/assets/js/portalWeb/contenido/contenido.js',
         '/assets/js/administracion/sistema_seguridad/usuarios.js',
         '/assets/js/portalWeb/contenido/nueva_publicacion_api.js',
         '/assets/js/portalWeb/contenido/bolsa_laboral.js',
-        '/assets/js/portalWeb/contenido/agenda.js',
     ];
 
     function esScriptDeUnaSolaEjecucion(src) {
@@ -166,55 +157,65 @@
         });
     }
 
-    function reejecutarScripts(scripts) {
-        scripts.forEach(function (item) {
-            if (item.src) {
-                var existente = document.querySelector('script[src="' + item.src + '"]');
-
-                if (esScriptDeUnaSolaEjecucion(item.src)) {
-                    // Compartido (o vista todavía sin migrar a
-                    // addEventListener): nunca se duplica.
-                    if (existente) {
-                        return;
-                    }
-                } else if (existente) {
-                    // Propio de la página: SIEMPRE se re-ejecuta al volver
-                    // a entrar por AJAX -- si no, los elementos recién
-                    // insertados por el innerHTML de arriba quedarían sin
-                    // sus event listeners (los que el primer insert
-                    // registró apuntaban a nodos que ya no existen). Se
-                    // quita el <script> viejo e inserta uno nuevo:
-                    // insertar un <script src> siempre dispara su
-                    // ejecución, aunque el navegador ya tenga el archivo
-                    // en caché. Cada uno de estos archivos está envuelto
-                    // en su propia IIFE, así que volver a ejecutarlos no
-                    // choca con un "Identifier ya declarado" de un
-                    // let/const de nivel superior.
-                    existente.remove();
-                }
-
-                var externo = document.createElement('script');
-                // Un <script> creado por JS es async por defecto: el
-                // navegador lo ejecuta apenas termina de descargarlo, sin
-                // importar el orden en que se insertó. Con async=false
-                // vuelve a comportarse como un <script> normal del HTML
-                // parseado -- se ejecuta en el mismo orden en que se
-                // insertó, esperando a que el anterior termine. Sin esto,
-                // una librería (ej. chart.umd.min.js) y el script de la
-                // página que la usa (dashboard.js) podían ejecutarse en
-                // cualquier orden.
-                externo.async = false;
-                externo.src = item.src;
-                document.body.appendChild(externo);
-                return;
-            }
-
-            if (item.inline) {
+    // Un <script src> creado por JS es async por defecto: el navegador lo
+    // ejecuta apenas termina de descargarlo, no en el orden en que se
+    // insertó. Poner async=false arregla el orden ENTRE scripts externos
+    // (ver comentario más abajo), pero no basta para intercalar con los
+    // inline: appendChild() de uno externo vuelve al toque (no espera la
+    // descarga), así que un forEach que fuera insertando todo sin esperar
+    // ejecutaba cualquier <script> inline ANTES de que un externo previo
+    // (ej. contenido.js, que define initToggles()) terminara de cargar --
+    // "initToggles is not defined". Por eso esta función recorre la lista
+    // en orden estricto y con await, esperando el 'load' de cada externo
+    // antes de seguir con el siguiente, igual que haría el parser del HTML
+    // con un documento normal.
+    function cargarScript(item) {
+        return new Promise(function (resolve) {
+            if (!item.src) {
                 var inline = document.createElement('script');
                 inline.textContent = item.inline;
                 document.body.appendChild(inline);
+                resolve();
+                return;
             }
+
+            var existente = document.querySelector('script[src="' + item.src + '"]');
+
+            if (esScriptDeUnaSolaEjecucion(item.src)) {
+                // Compartido (o vista todavía sin migrar a
+                // addEventListener): nunca se duplica.
+                if (existente) {
+                    resolve();
+                    return;
+                }
+            } else if (existente) {
+                // Propio de la página: SIEMPRE se re-ejecuta al volver a
+                // entrar por AJAX -- si no, los elementos recién
+                // insertados por el innerHTML de arriba quedarían sin sus
+                // event listeners (los que el primer insert registró
+                // apuntaban a nodos que ya no existen). Se quita el
+                // <script> viejo e inserta uno nuevo: insertar un
+                // <script src> siempre dispara su ejecución, aunque el
+                // navegador ya tenga el archivo en caché. Cada uno de
+                // estos archivos está envuelto en su propia IIFE, así que
+                // volver a ejecutarlos no choca con un "Identifier ya
+                // declarado" de un let/const de nivel superior.
+                existente.remove();
+            }
+
+            var externo = document.createElement('script');
+            externo.async = false;
+            externo.src = item.src;
+            externo.onload = resolve;
+            externo.onerror = resolve;
+            document.body.appendChild(externo);
         });
+    }
+
+    async function reejecutarScripts(scripts) {
+        for (var i = 0; i < scripts.length; i++) {
+            await cargarScript(scripts[i]);
+        }
     }
 
     function marcarLinkActivo(url) {

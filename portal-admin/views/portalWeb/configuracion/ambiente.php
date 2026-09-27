@@ -148,13 +148,11 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                 </section>
 
             </main>
-        </section>
-    </div>
     <!-- ===================== MODAL: NUEVO AMBIENTE ===================== -->
     <div id="modal-nuevo-ambiente" class="fixed inset-0 bg-black/40 z-50 hidden items-center justify-center">
-        <div class="ambiente-modal" onclick="event.stopPropagation()">
+        <div class="ambiente-modal">
 
-            <button type="button" onclick="cerrarModalNuevoAmbiente()" class="ambiente-modal__close">
+            <button type="button" id="btnCerrarModalNuevoAmbiente" class="ambiente-modal__close">
                 <i class="fa-solid fa-xmark"></i>
             </button>
 
@@ -216,8 +214,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                     'id' => 'btnCancelarNuevoAmbiente',
                     'tag' => 'button',
                     'type' => 'button',
-                    'onclick' => 'cerrarModalNuevoAmbiente()',
-                    // Antes decía "X Cancelar" -- una "X" mayúscula suelta
+                                        // Antes decía "X Cancelar" -- una "X" mayúscula suelta
                     // (parece un intento fallido de símbolo "✗" a juego con
                     // el "✓" de "Aceptar" de abajo) que quedó como texto
                     // literal. El otro modal de esta página (Editar
@@ -236,8 +233,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                     'id' => 'btnCrearAmbiente',
                     'tag' => 'button',
                     'type' => 'button',
-                    'onclick' => 'crearNuevoAmbiente()',
-
+                    
                     'slot' => '✓ Aceptar',
                     'bgColor' => '#C90000',
                     'textColor' => '#FFFFFF',
@@ -255,9 +251,9 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
 
     <!-- ===================== MODAL: EDITAR AMBIENTE ===================== -->
     <div id="modal-editar-ambiente" class="fixed inset-0 bg-black/40 z-50 hidden items-center justify-center">
-        <div class="ambiente-modal" onclick="event.stopPropagation()">
+        <div class="ambiente-modal">
 
-            <button type="button" onclick="cerrarModalEditar()" class="ambiente-modal__close">
+            <button type="button" id="btnCerrarModalEditarAmbiente" class="ambiente-modal__close">
                 <i class="fa-solid fa-xmark"></i>
             </button>
 
@@ -319,8 +315,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                     'id' => 'btnCancelarEditarAmbiente',
                     'tag' => 'button',
                     'type' => 'button',
-                    'onclick' => 'cerrarModalEditar()',
-                    'slot' => 'Cancelar',
+                                        'slot' => 'Cancelar',
                     'bgColor' => '#8E8E93',
                     'textColor' => '#FFFFFF',
                     'borderColor' => '#8E8E93',
@@ -334,8 +329,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                     'id' => 'btnGuardarEditarAmbiente',
                     'tag' => 'button',
                     'type' => 'button',
-                    'onclick' => 'guardarEdicionAmbiente()',
-                    'icon' => $basePath . '/assets/img/save_app.svg',
+                                        'icon' => $basePath . '/assets/img/save_app.svg',
                     'slot' => 'Guardar Cambios',
                     'bgColor' => '#C90000',
                     'textColor' => '#FFFFFF',
@@ -350,12 +344,17 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
 
         </div>
     </div>
+        </section>
+    </div>
 
     <script>
         window.ambienteRoutes = <?php echo json_encode($ambienteRoutes, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
 
-        // Permisos disponibles para el usuario actual
-        const ambientesPermissions = {
+        // Permisos disponibles para el usuario actual (window.X, no
+        // const: este bloque se re-ejecuta al volver a esta página por
+        // la navegación AJAX del sidebar -- un const de nivel superior
+        // tiraría "ya declarado" la segunda vez).
+        window.ambientesPermissions = {
             canCreate: <?php echo $ambientePermissions['canCreate'] ? 'true' : 'false'; ?>,
             canEdit: <?php echo $ambientePermissions['canEdit'] ? 'true' : 'false'; ?>,
             canDisable: <?php echo $ambientePermissions['canDisable'] ? 'true' : 'false'; ?>,

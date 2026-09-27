@@ -2555,6 +2555,34 @@ function etiCrearFila(e) {
 
 /* ── Delegación de clics de acciones por fila ────── */
 function etiControlarClickDocumento(evento) {
+    // Antes onclick="..." inline en cada elemento del HTML -- se pasó a
+    // delegación en document (se registra UNA sola vez, dentro del
+    // DOMContentLoaded de más abajo, y sigue funcionando aunque los
+    // elementos se reemplacen por la navegación AJAX del sidebar, ya que
+    // el propio document nunca se destruye). El backdrop del modal de
+    // borrar solo cierra si el click fue directo sobre él (no sobre su
+    // contenido), igual que antes con "if(event.target===this)".
+    if (evento.target === document.getElementById('eti-modal')) {
+        etiCerrarModalFuera(evento);
+        return;
+    }
+    if (evento.target.closest('#btnCerrarEtiModal, #btnCancelarEtiqueta')) {
+        etiCerrarModal();
+        return;
+    }
+    if (evento.target === document.getElementById('eti-modal-del')) {
+        etiCerrarDel();
+        return;
+    }
+    if (evento.target.closest('#btnCancelarEtiDel')) {
+        etiCerrarDel();
+        return;
+    }
+    if (evento.target.closest('#eti-btn-guardar')) {
+        etiGuardar();
+        return;
+    }
+
     const elementoAccion = evento.target.closest('[data-action]');
     if (!elementoAccion) return;
 
@@ -2715,7 +2743,7 @@ function etiCerrarDel() {
     _etiDelId = null;
 }
 
-document.addEventListener('DOMContentLoaded', function () {
+function iniciarEtiquetas() {
     // "Nueva etiqueta" ya no se muestra/oculta por JS -- ahora el propio
     // PHP solo la imprime cuando $canCreateEtiqueta es true, igual que el
     // resto de páginas unificadas (categorias.php, Ambiente.php).
@@ -2756,6 +2784,27 @@ document.addEventListener('DOMContentLoaded', function () {
     if (document.getElementById('eti-tbody')) {
         etiCargarTabla();
     }
+}
+
+// contenido.js se comparte con nueva_publicacion.php (que todavía no
+// navega por AJAX), así que no se puede envolver en una IIFE ni forzar su
+// re-ejecución completa como con otros scripts propios de página -- se
+// rompería el resto de sus funciones, que ese archivo sigue llamando por
+// onclick="..." inline. En cambio, iniciarEtiquetas() -- que solo toca
+// elementos con prefijo eti-, inofensivo en cualquier otra página -- se
+// llama tanto al cargar (si el documento ya terminó de parsear, este
+// <script> se insertó por la navegación AJAX del sidebar y
+// DOMContentLoaded ya pasó hace rato) como en cada
+// 'ajaxnav:contentswapped' (ver admin-ajax-nav.js), para que los
+// filtros/tabla/modal de Etiquetas se re-liguen a los elementos nuevos
+// en cada visita, sin depender de que este archivo se re-ejecute entero.
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', iniciarEtiquetas);
+} else {
+    iniciarEtiquetas();
+}
+document.addEventListener('ajaxnav:contentswapped', () => {
+    if (document.getElementById('eti-tbody')) iniciarEtiquetas();
 });
 
 /* ── Preview de video YouTube / Vimeo / Facebook / Local ── */

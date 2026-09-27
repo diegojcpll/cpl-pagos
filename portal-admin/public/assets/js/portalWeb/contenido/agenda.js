@@ -1,5 +1,5 @@
 (function () {
-document.addEventListener('DOMContentLoaded', () => {
+function iniciarAgenda() {
     const $ = (id) => document.getElementById(id);
 
     const MONTHS_ES = [
@@ -3010,5 +3010,18 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     init();
-});
+}
+
+// Antes: document.addEventListener('DOMContentLoaded', ...) envolviendo
+// todo el archivo -- funcionaba en la carga real (el script, al final de
+// <body>, corre justo antes de que se dispare DOMContentLoaded), pero al
+// re-ejecutarse por la navegación AJAX del sidebar (ver admin-ajax-nav.js)
+// ese evento ya había pasado hace rato y no se vuelve a disparar nunca:
+// iniciarAgenda() no corría nunca en la segunda visita. Con este chequeo
+// se comporta igual en ambos casos.
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', iniciarAgenda);
+} else {
+    iniciarAgenda();
+}
 })();
