@@ -1,3 +1,5 @@
+(function () {
+'use strict';
 // ─── LÓGICA DE NOTIFICACIONES TOAST (UI) ─────────────────────
 function getToastContainer() {
   let container = document.getElementById('toast-container');
@@ -96,7 +98,7 @@ let editandoBannerId = null;
 let editandoAccesoId = null;
 let rutaImagenActual = null;
 
-document.addEventListener("DOMContentLoaded", () => {
+function iniciarBannersAccesosRapidos() {
   renderIconPicker();
   cargarBanners();
   cargarAccesos();
@@ -104,7 +106,30 @@ document.addEventListener("DOMContentLoaded", () => {
   bindForms();
   bindImagePreview();
   inicializarSelectsAnimados();
-});
+  bindUIEstatica();
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", iniciarBannersAccesosRapidos);
+} else {
+  iniciarBannersAccesosRapidos();
+}
+
+// ─── UI ESTÁTICA (antes onclick inline en la vista) ──────────
+function bindUIEstatica() {
+  document.getElementById("tab-banners")?.addEventListener("click", () => switchTab("banners"));
+  document.getElementById("tab-accesos")?.addEventListener("click", () => switchTab("accesos"));
+  document.getElementById("btn-crear-banner-interno")?.addEventListener("click", () => openBannerModal());
+  document.getElementById("btn-crear-acceso-interno")?.addEventListener("click", () => openAccessModal());
+
+  document.getElementById("btnCerrarModalBanner")?.addEventListener("click", () => closeBannerModal());
+  document.getElementById("btnCancelarModalBanner")?.addEventListener("click", () => closeBannerModal());
+  document.getElementById("modal-banner-content")?.addEventListener("click", (e) => e.stopPropagation());
+
+  document.getElementById("btnCerrarModalAcceso")?.addEventListener("click", () => closeAccessModal());
+  document.getElementById("btnCancelarAcceso")?.addEventListener("click", () => closeAccessModal());
+  document.getElementById("modal-acceso-content")?.addEventListener("click", (e) => e.stopPropagation());
+}
 
 // ─── TABS ────────────────────────────────────────────────────
 window.switchTab = function (tabName) {
@@ -837,3 +862,4 @@ function inicializarSelectsAnimados() {
     });
   });
 }
+})();

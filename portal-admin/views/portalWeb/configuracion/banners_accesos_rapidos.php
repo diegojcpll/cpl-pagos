@@ -54,11 +54,11 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                 </div>
 
                 <div class="flex border-b border-gray-200 mb-6 gap-6">
-                    <button onclick="switchTab('banners')" id="tab-banners"
+                    <button id="tab-banners"
                         class="pb-3 text-[14px] font-medium border-b-[3px] border-[#C90000] text-[#C90000] transition-colors">
                         Banners principales
                     </button>
-                    <button onclick="switchTab('accesos')" id="tab-accesos"
+                    <button id="tab-accesos"
                         class="pb-3 text-[14px] font-medium border-b-[3px] border-transparent text-gray-500 hover:text-gray-800 transition-colors">
                         Accesos rápidos
                     </button>
@@ -105,7 +105,6 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                                             'id' => 'btn-crear-banner-interno',
                                             'tag' => 'button',
                                             'type' => 'button',
-                                            'onclick' => 'openBannerModal()',
                                             'slot' => 'Nuevo banner',
                                             'bgColor' => '#C90000',
                                             'textColor' => '#FFFFFF',
@@ -154,7 +153,6 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                                             'id' => 'btn-crear-acceso-interno',
                                             'tag' => 'button',
                                             'type' => 'button',
-                                            'onclick' => 'openAccessModal()',
                                             'slot' => 'Nuevo acceso',
                                             'bgColor' => '#C90000',
                                             'textColor' => '#FFFFFF',
@@ -175,15 +173,12 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                     </div>
                 </div>
             </main>
-        </section>
-    </div>
 
     <div id="modal-banner" class="fixed inset-0 bg-black/40 hidden items-center justify-center p-4 modal-overlay-topmost">
-        <div class="bg-white rounded-[20px] shadow-2xl w-full max-w-[760px] relative flex flex-col"
-            onclick="event.stopPropagation()">
+        <div id="modal-banner-content" class="bg-white rounded-[20px] shadow-2xl w-full max-w-[760px] relative flex flex-col">
             <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
                 <h2 id="modal-banner-title" class="text-[20px] font-bold text-black">Agregar nuevo banner</h2>
-                <button onclick="closeBannerModal()" class="text-gray-400 hover:text-red-500 transition-colors">
+                <button id="btnCerrarModalBanner" class="text-gray-400 hover:text-red-500 transition-colors">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                     </svg>
@@ -279,7 +274,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
 
                 <div
                     class="px-6 py-4 flex items-center justify-end gap-3 border-t border-gray-100 bg-gray-50 rounded-b-[20px]">
-                    <button type="button" onclick="closeBannerModal()"
+                    <button type="button" id="btnCancelarModalBanner"
                         class="btn btn-secondary rounded-full">Cancelar</button>
                     <button type="submit" class="btn btn-primary rounded-full">Guardar banner</button>
                 </div>
@@ -288,11 +283,10 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
     </div>
 
     <div id="modal-acceso" class="fixed inset-0 bg-black/40 z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-[20px] shadow-2xl w-full max-w-[500px] relative flex flex-col"
-            onclick="event.stopPropagation()">
+        <div id="modal-acceso-content" class="bg-white rounded-[20px] shadow-2xl w-full max-w-[500px] relative flex flex-col">
             <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
                 <h2 id="modal-acceso-title" class="text-[20px] font-bold text-black">Agregar acceso rápido</h2>
-                <button onclick="closeAccessModal()" class="text-gray-400 hover:text-red-500 transition-colors">
+                <button id="btnCerrarModalAcceso" class="text-gray-400 hover:text-red-500 transition-colors">
                     <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                     </svg>
@@ -326,7 +320,6 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                         'tag' => 'button',
                         'type' => 'button',
                         'slot' => 'Cancelar',
-                        'onclick' => 'closeAccessModal()',
                         'bgColor' => '#858585',
                         'textColor' => '#FFFFFF',
                         'borderColor' => '#858585',
@@ -351,6 +344,9 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                 </div>
             </form>
         </div>
+    </div>
+            </main>
+        </section>
     </div>
 
     <script src="<?= asset('/assets/js/administracion/sistema_seguridad/Banners_AccesosRapidos.js') ?>"></script>
