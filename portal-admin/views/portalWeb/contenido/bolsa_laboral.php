@@ -391,9 +391,8 @@ if (!function_exists('claseEstado')) {
 
                             <div class="form-group">
                                 <label for="ol_archivo">Archivo PDF de la oferta</label>
-                                <div class="bolsa-upload-pdf" onclick="document.getElementById('ol_archivo').click()">
-                                    <input type="file" id="ol_archivo" name="ol_archivo" accept=".pdf" hidden
-                                        onchange="previewBolsaPdf(this)">
+                                <div class="bolsa-upload-pdf" id="zone-ol-archivo">
+                                    <input type="file" id="ol_archivo" name="ol_archivo" accept=".pdf" hidden>
                                     <div class="bolsa-upload-pdf__icon">
                                         <i class="fa-regular fa-file-pdf"></i>
                                     </div>
@@ -437,8 +436,6 @@ if (!function_exists('claseEstado')) {
                 <!-- FIN VISTA 2 -->
 
             </main>
-        </section>
-    </div>
 
     <div class="modal-overlay" id="detalleOfertaModal">
         <div class="modal-card modal-card--detalle oferta-detalle-modal">
@@ -539,6 +536,8 @@ if (!function_exists('claseEstado')) {
                 </button>
             </form>
         </div>
+    </div>
+        </section>
     </div>
 
     <?php if ($flash): ?>
