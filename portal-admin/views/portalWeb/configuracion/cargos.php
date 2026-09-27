@@ -47,7 +47,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                             <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50/30">
                                 <h3 class="font-semibold text-gray-800 text-sm">Lista de cargos</h3>
                                 <?php if ($canCreate): ?>
-                                    <button onclick="cargoAbrirModal()" class="w-8 h-8 flex items-center justify-center bg-[#C90000] text-white rounded-lg hover:bg-white hover:text-[#C90000] border border-[#C90000] transition-all">
+                                    <button id="btnNuevoCargo" class="w-8 h-8 flex items-center justify-center bg-[#C90000] text-white rounded-lg hover:bg-white hover:text-[#C90000] border border-[#C90000] transition-all">
                                         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
                                             <path d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
                                         </svg>
@@ -57,7 +57,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
 
                             <div class="p-4 border-b border-gray-100">
                                 <div class="relative">
-                                    <input type="text" id="cargo-search" oninput="cargoFiltrar()" placeholder="Buscar cargo..." class="w-full pl-9 pr-4 py-2 bg-white border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-[#C90000]/10 focus:border-[#C90000] outline-none transition-all">
+                                    <input type="text" id="cargo-search" placeholder="Buscar cargo..." class="w-full pl-9 pr-4 py-2 bg-white border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-[#C90000]/10 focus:border-[#C90000] outline-none transition-all">
                                     <svg class="w-4 h-4 text-gray-400 absolute left-3 top-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                         <circle cx="11" cy="11" r="8" />
                                         <path d="M21 21l-4.35-4.35" />
@@ -85,7 +85,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                                 </div>
                                 <div class="flex items-center gap-3">
                                     <div class="relative w-full md:w-96">
-                                        <input type="text" id="user-search" oninput="userFiltrar()" placeholder="Buscar por nombre, apellidos, email o cargo..." class="w-full pl-9 pr-4 py-2 bg-white border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-[#C90000]/10 focus:border-[#C90000] outline-none transition-all">
+                                        <input type="text" id="user-search" placeholder="Buscar por nombre, apellidos, email o cargo..." class="w-full pl-9 pr-4 py-2 bg-white border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-[#C90000]/10 focus:border-[#C90000] outline-none transition-all">
                                         <svg class="w-4 h-4 text-gray-400 absolute left-3 top-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                             <circle cx="11" cy="11" r="8" />
                                             <path d="M21 21l-4.35-4.35" />
@@ -117,68 +117,68 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                     </div>
                 </div>
             </main>
+
+            <!-- MODAL: Configurar Cargo -->
+            <div id="modal-cargo" class="modal-overlay">
+                <div class="modal-card" id="modal-cargo-content">
+                    <div class="p-6 border-b border-gray-100 flex items-center justify-between">
+                        <div>
+                            <h2 class="text-base font-bold text-gray-900" id="cargo-modal-title">Configurar cargo</h2>
+                            <p class="text-sm text-gray-400 mt-0.5">Define los detalles del rol institucional</p>
+                        </div>
+                        <button id="btnCerrarModalCargo" class="text-gray-400 hover:text-gray-600 transition-colors">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                    <form id="form-cargo" class="p-6 space-y-4">
+                        <input type="hidden" id="cargo-id">
+                        <div>
+                            <label class="block text-[13px] font-medium text-[#374151] mb-1.5">Nombre descriptivo <span class="text-red-400">*</span></label>
+                            <input type="text" id="inp-cargo-nombre" required placeholder="Ej: Director de Economía" class="w-full h-[44px] px-3 border border-gray-300 rounded-xl text-sm focus:border-[#C90000] focus:ring-2 focus:ring-[#C90000]/10 outline-none transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-[13px] font-medium text-[#374151] mb-1.5">Siglas / Abreviatura</label>
+                            <input type="text" id="inp-cargo-siglas" placeholder="Ej: DE" readonly class="w-full h-[44px] px-3 border border-gray-300 rounded-xl text-sm bg-gray-100 cursor-not-allowed focus:border-[#C90000] focus:ring-2 focus:ring-[#C90000]/10 outline-none transition-all">
+                        </div>
+                        <div class="px-0 pb-0 flex justify-end gap-3 pt-4">
+                            <button type="button" id="btnCancelarModalCargo" class="h-[42px] px-5 rounded-[8px] text-[14px] font-semibold bg-[#858585] text-white hover:bg-white hover:text-[#858585] border border-[#858585] transition-all">Cancelar</button>
+                            <button type="submit" class="h-[42px] px-[18px] rounded-[8px] text-[14px] font-semibold bg-[#C90000] text-white hover:bg-white hover:text-[#C90000] border border-[#C90000] transition-all">✓ Aceptar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- MODAL: Asignar Cargos (Múltiple) -->
+            <div id="modal-asignacion" class="modal-overlay">
+                <div class="modal-card max-w-xl" id="modal-asignacion-content">
+                    <div class="p-6 border-b border-gray-100 flex items-center justify-between">
+                        <div>
+                            <h2 class="text-base font-bold text-gray-900">Gestión de Asignaciones</h2>
+                            <p class="text-sm text-gray-400 mt-0.5" id="asig-subtitle">Usuario: <span class="font-bold text-[#C90000]" id="asig-user-name">...</span></p>
+                        </div>
+                        <button id="btnCerrarModalAsignacion" class="text-gray-400 hover:text-gray-600 transition-colors">
+                            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div class="p-6 max-h-[50vh] overflow-y-auto custom-scrollbar border-b border-gray-50" id="asig-cargo-grid">
+                        <!-- Checklist de cargos dinámico -->
+                    </div>
+
+                    <div class="p-6 bg-gray-50 border-t border-gray-100 flex items-center justify-between">
+                        <p class="text-xs text-gray-500 font-medium italic">* Los cambios se aplican al confirmar</p>
+                        <div class="flex gap-3">
+                            <button id="btnCancelarModalAsignacion" class="h-[42px] px-5 rounded-[8px] text-[14px] font-semibold bg-[#858585] text-white hover:bg-white hover:text-[#858585] border border-[#858585] transition-all">Cancelar</button>
+                            <button id="btnAsigConfirmar" class="h-[42px] px-[18px] rounded-[8px] text-[14px] font-semibold bg-[#C90000] text-white hover:bg-white hover:text-[#C90000] border border-[#C90000] transition-all">✓ Actualizar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </section>
-    </div>
-
-    <!-- MODAL: Configurar Cargo -->
-    <div id="modal-cargo" class="modal-overlay" onclick="cerrarAlClickearFuera(event, 'modal-cargo')">
-        <div class="modal-card" id="modal-cargo-content" onclick="event.stopPropagation()">
-            <div class="p-6 border-b border-gray-100 flex items-center justify-between">
-                <div>
-                    <h2 class="text-base font-bold text-gray-900" id="cargo-modal-title">Configurar cargo</h2>
-                    <p class="text-sm text-gray-400 mt-0.5">Define los detalles del rol institucional</p>
-                </div>
-                <button onclick="cargoCerrarModal()" class="text-gray-400 hover:text-gray-600 transition-colors">
-                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
-            </div>
-            <form onsubmit="cargoGuardar(event)" class="p-6 space-y-4">
-                <input type="hidden" id="cargo-id">
-                <div>
-                    <label class="block text-[13px] font-medium text-[#374151] mb-1.5">Nombre descriptivo <span class="text-red-400">*</span></label>
-                    <input type="text" id="inp-cargo-nombre" required placeholder="Ej: Director de Economía" class="w-full h-[44px] px-3 border border-gray-300 rounded-xl text-sm focus:border-[#C90000] focus:ring-2 focus:ring-[#C90000]/10 outline-none transition-all">
-                </div>
-                <div>
-                    <label class="block text-[13px] font-medium text-[#374151] mb-1.5">Siglas / Abreviatura</label>
-                    <input type="text" id="inp-cargo-siglas" placeholder="Ej: DE" readonly class="w-full h-[44px] px-3 border border-gray-300 rounded-xl text-sm bg-gray-100 cursor-not-allowed focus:border-[#C90000] focus:ring-2 focus:ring-[#C90000]/10 outline-none transition-all">
-                </div>
-                <div class="px-0 pb-0 flex justify-end gap-3 pt-4">
-                    <button type="button" onclick="cargoCerrarModal()" class="h-[42px] px-5 rounded-[8px] text-[14px] font-semibold bg-[#858585] text-white hover:bg-white hover:text-[#858585] border border-[#858585] transition-all">Cancelar</button>
-                    <button type="submit" class="h-[42px] px-[18px] rounded-[8px] text-[14px] font-semibold bg-[#C90000] text-white hover:bg-white hover:text-[#C90000] border border-[#C90000] transition-all">✓ Aceptar</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- MODAL: Asignar Cargos (Múltiple) -->
-    <div id="modal-asignacion" class="modal-overlay" onclick="cerrarAlClickearFuera(event, 'modal-asignacion')">
-        <div class="modal-card max-w-xl" id="modal-asignacion-content" onclick="event.stopPropagation()">
-            <div class="p-6 border-b border-gray-100 flex items-center justify-between">
-                <div>
-                    <h2 class="text-base font-bold text-gray-900">Gestión de Asignaciones</h2>
-                    <p class="text-sm text-gray-400 mt-0.5" id="asig-subtitle">Usuario: <span class="font-bold text-[#C90000]" id="asig-user-name">...</span></p>
-                </div>
-                <button onclick="asigCerrarModal()" class="text-gray-400 hover:text-gray-600 transition-colors">
-                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
-            </div>
-
-            <div class="p-6 max-h-[50vh] overflow-y-auto custom-scrollbar border-b border-gray-50" id="asig-cargo-grid">
-                <!-- Checklist de cargos dinámico -->
-            </div>
-
-            <div class="p-6 bg-gray-50 border-t border-gray-100 flex items-center justify-between">
-                <p class="text-xs text-gray-500 font-medium italic">* Los cambios se aplican al confirmar</p>
-                <div class="flex gap-3">
-                    <button onclick="asigCerrarModal()" class="h-[42px] px-5 rounded-[8px] text-[14px] font-semibold bg-[#858585] text-white hover:bg-white hover:text-[#858585] border border-[#858585] transition-all">Cancelar</button>
-                    <button onclick="asigConfirmar()" class="h-[42px] px-[18px] rounded-[8px] text-[14px] font-semibold bg-[#C90000] text-white hover:bg-white hover:text-[#C90000] border border-[#C90000] transition-all">✓ Actualizar</button>
-                </div>
-            </div>
-        </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -187,6 +187,8 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
     <div id="toast-container"></div>
 
     <script>
+        (function () {
+        'use strict';
         let allCargos = [];
         let allUsers = [];
         let cargoCurrentPage = 1;
@@ -209,9 +211,39 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
         const CARGOS_API = `${window.basePath}/portal-admin/api/portalweb/configuracion/cargos`;
         const USUARIOS_API = `${window.basePath}/portal-admin/api/portalweb/configuracion/usuarios`;
 
-        document.addEventListener('DOMContentLoaded', () => {
+        function iniciarCargos() {
             cargarDatos();
-        });
+            bindUIEstatica();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', iniciarCargos);
+        } else {
+            iniciarCargos();
+        }
+
+        // ─── UI ESTÁTICA (antes onclick/oninput/onsubmit inline) ─────
+        function bindUIEstatica() {
+            document.getElementById('btnNuevoCargo')?.addEventListener('click', () => cargoAbrirModal());
+            document.getElementById('cargo-search')?.addEventListener('input', cargoFiltrar);
+            document.getElementById('user-search')?.addEventListener('input', userFiltrar);
+
+            document.getElementById('modal-cargo')?.addEventListener('click', (e) => {
+                if (e.target.id === 'modal-cargo') cargoCerrarModal();
+            });
+            document.getElementById('modal-cargo-content')?.addEventListener('click', (e) => e.stopPropagation());
+            document.getElementById('btnCerrarModalCargo')?.addEventListener('click', () => cargoCerrarModal());
+            document.getElementById('btnCancelarModalCargo')?.addEventListener('click', () => cargoCerrarModal());
+            document.getElementById('form-cargo')?.addEventListener('submit', cargoGuardar);
+
+            document.getElementById('modal-asignacion')?.addEventListener('click', (e) => {
+                if (e.target.id === 'modal-asignacion') asigCerrarModal();
+            });
+            document.getElementById('modal-asignacion-content')?.addEventListener('click', (e) => e.stopPropagation());
+            document.getElementById('btnCerrarModalAsignacion')?.addEventListener('click', () => asigCerrarModal());
+            document.getElementById('btnCancelarModalAsignacion')?.addEventListener('click', () => asigCerrarModal());
+            document.getElementById('btnAsigConfirmar')?.addEventListener('click', () => asigConfirmar());
+        }
 
         async function cargarDatos() {
             try {
@@ -301,7 +333,9 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
             `;
         }
 
-        function cargoGoToPage(p) {
+        // Expuesta como global: se llama desde el onclick="..." que
+        // renderCargoPagination() genera dinámicamente en cada render.
+        window.cargoGoToPage = function cargoGoToPage(p) {
             cargoCurrentPage = p;
             renderCargos();
         }
@@ -381,7 +415,9 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
             `;
         }
 
-        function userGoToPage(p) {
+        // Expuesta como global: se llama desde el onclick="..." que
+        // renderUserPagination() genera dinámicamente en cada render.
+        window.userGoToPage = function userGoToPage(p) {
             userCurrentPage = p;
             renderUsers();
         }
@@ -403,7 +439,10 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
             }
         });
 
-        function cargoAbrirModal(id = null) {
+        // Expuesta como global: además del botón "Nuevo cargo" (con
+        // addEventListener), el botón "Editar" que renderCargos() genera
+        // dinámicamente la llama vía onclick="..." con el id del cargo.
+        window.cargoAbrirModal = function cargoAbrirModal(id = null) {
             const form = document.querySelector('#modal-cargo form');
             form.reset();
             document.getElementById('cargo-id').value = '';
@@ -458,7 +497,9 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
             }
         }
 
-        async function cargoEliminar(id) {
+        // Expuesta como global: se llama desde el onclick="..." que
+        // renderCargos() genera dinámicamente.
+        window.cargoEliminar = async function cargoEliminar(id) {
             showConfirmAction('¿Estás seguro de eliminar este cargo? Esta acción no se puede deshacer.', async () => {
                 try {
                     const r = await fetch(`${CARGOS_API}?action=eliminar`, {
@@ -481,7 +522,9 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
             });
         }
 
-        function asigAbrirModal(userId) {
+        // Expuesta como global: se llama desde el onclick="..." que
+        // renderUsers() genera dinámicamente.
+        window.asigAbrirModal = function asigAbrirModal(userId) {
             currentEditingUserId = userId;
             const u = allUsers.find(x => x.usu_id == userId);
             document.getElementById('asig-user-name').textContent = `${u.per_nombres} ${u.per_ape_paterno}`;
@@ -509,7 +552,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
         }
 
         async function asigConfirmar() {
-            const btn = document.querySelector('#modal-asignacion button[onclick="asigConfirmar()"]');
+            const btn = document.getElementById('btnAsigConfirmar');
             const originalText = btn.innerHTML;
             btn.disabled = true;
             btn.innerHTML = 'Procesando...';
@@ -586,13 +629,6 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
             };
         }
 
-        function cerrarAlClickearFuera(event, modalId) {
-            if (event.target.id === modalId) {
-                if (modalId === 'modal-cargo') cargoCerrarModal();
-                if (modalId === 'modal-asignacion') asigCerrarModal();
-            }
-        }
-
         /* Toast Helpers */
         function getToastContainer() {
             let container = document.getElementById('toast-container');
@@ -619,6 +655,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                 toast.addEventListener('animationend', () => toast.remove());
             }, 3500);
         }
+        })();
     </script>
 </body>
 
