@@ -9,7 +9,7 @@ use PortalAdmin\Shared\Repository;
 /**
  * Trabajadores del colegio (quién registra un pago en caja). Migrado
  * desde api/trabajador.php. Mismas columnas que ya lee
- * App\Pagos\Repositories\CatalogoRepository::trabajadoresActivos()
+ * PortalAdmin\Repositories\Pagos\CatalogoRepository::trabajadoresActivos()
  * (tra_id/tra_apellidos_nombres/tra_estado) -- no renombrar.
  */
 final class TrabajadorRepository extends Repository

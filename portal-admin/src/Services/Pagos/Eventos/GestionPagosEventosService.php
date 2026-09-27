@@ -9,6 +9,7 @@ use PortalAdmin\Dto\Pagos\Eventos\InscripcionPagoDto;
 use PortalAdmin\Repositories\Pagos\CatalogoRepository;
 use PortalAdmin\Repositories\Pagos\DeudaRepository;
 use PortalAdmin\Repositories\Pagos\Eventos\EventoPagoRepository;
+use PortalAdmin\Services\Pagos\RegistrarPagoService;
 use PortalAdmin\Shared\RegistroEnUsoException;
 use PortalAdmin\Shared\RegistroNoEncontradoException;
 use PortalAdmin\Shared\ValidationException;
@@ -170,7 +171,7 @@ final class GestionPagosEventosService
      * Gestionar Pagos del colegiado, ver RegistrarPagoService).
      *
      * @param array<int,array{deu_id:int,monto:float}> $aplicaciones
-     * @return \App\Pagos\Dto\PagoDto[]
+     * @return \PortalAdmin\Dto\Pagos\PagoDto[]
      */
     public function registrarPago(array $aplicaciones, string $fpCodigo, int $traId): array
     {

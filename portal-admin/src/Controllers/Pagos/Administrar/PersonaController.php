@@ -13,7 +13,7 @@ use PortalAdmin\Support\View;
 /**
  * Migrado desde portal-admin/pagos/personas.php + api/persona.php. PERSONA
  * es la tabla maestra compartida con colegiado y el resto de Pagos -- ver
- * App\Pagos\Repositories\PersonaRepository::contarTodasLasRelaciones().
+ * PortalAdmin\Repositories\Pagos\Administrar\PersonaRepository::contarTodasLasRelaciones().
  */
 class PersonaController
 {

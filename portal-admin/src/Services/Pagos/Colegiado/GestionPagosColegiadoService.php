@@ -10,6 +10,7 @@ use PortalAdmin\Repositories\Pagos\CatalogoRepository;
 use PortalAdmin\Repositories\Pagos\Colegiado\ColegiadoPagoRepository;
 use PortalAdmin\Repositories\Pagos\DeudaRepository;
 use PortalAdmin\Repositories\Pagos\PagoRepository;
+use PortalAdmin\Services\Pagos\RegistrarPagoService;
 use PortalAdmin\Validators\Pagos\Colegiado\DeudaValidator;
 use PortalAdmin\Shared\RegistroEnUsoException;
 use PortalAdmin\Shared\RegistroNoEncontradoException;

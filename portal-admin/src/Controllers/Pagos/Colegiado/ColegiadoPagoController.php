@@ -17,7 +17,7 @@ use PortalAdmin\Support\View;
  * Maestro/detalle: colegiados -> sus deudas y pagos. Migrado desde
  * portal-admin/pagos/colegiados.php + api/colegiado_pago.php. La
  * lógica de negocio (crear deuda, registrar pago con su transacción)
- * vive en App\Pagos\Services\GestionPagosColegiadoService.
+ * vive en PortalAdmin\Services\Pagos\Colegiado\GestionPagosColegiadoService.
  */
 class ColegiadoPagoController
 {

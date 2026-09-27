@@ -46,7 +46,7 @@ $router->post('/api/colegiatura/colegiado/administrar/estado_civil', 'PortalAdmi
 
 /**
  * Fase 4 (backlog): primera API migrada que aún no tenía capas -- se le
- * extrajo Repository/Service (App\Colegiatura\...\RequisitoColegiado*)
+ * extrajo Repository/Service (PortalAdmin\...\Colegiatura\Colegiatura\Requisitos\RequisitoColegiado*)
  * antes de mover el Controller. Ver app/Colegiatura/Repositories/
  * RequisitoColegiadoRepository.php.
  */
@@ -324,7 +324,7 @@ $router->post('/api/pagos/administrar/regiones', 'PortalAdmin\Controllers\Pagos\
 
 /**
  * Migrado desde api/trabajador.php -- sin página en el sidebar, pero
- * App\Pagos\Repositories\CatalogoRepository::trabajadoresActivos() ya
+ * PortalAdmin\Repositories\Pagos\CatalogoRepository::trabajadoresActivos() ya
  * depende de esta misma tabla TRABAJADOR.
  */
 $router->get('/api/pagos/trabajadores', 'PortalAdmin\Controllers\Pagos\TrabajadorController@api');
@@ -332,7 +332,7 @@ $router->post('/api/pagos/trabajadores', 'PortalAdmin\Controllers\Pagos\Trabajad
 
 /**
  * Migrado desde api/colegiado_pago.php. Maestro/detalle colegiados ->
- * deudas/pagos, transacción en App\Pagos\Services\RegistrarPagoService.
+ * deudas/pagos, transacción en PortalAdmin\Services\Pagos\RegistrarPagoService.
  */
 $router->get('/api/pagos/colegiado/colegiados', 'PortalAdmin\Controllers\Pagos\Colegiado\ColegiadoPagoController@api');
 $router->post('/api/pagos/colegiado/colegiados', 'PortalAdmin\Controllers\Pagos\Colegiado\ColegiadoPagoController@api');

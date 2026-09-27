@@ -53,7 +53,7 @@ class CategoriaController
      * GET/POST /api/colegiatura/Administrar/categorias -- listar/crear/
      * actualizar/cambiar_estado/eliminar. Migrado desde
      * api/gestion_colegiado/categorias.php (patrón puente delgado sobre
-     * App\Colegiatura\Services\CategoriaService, sin cambios de lógica
+     * PortalAdmin\Services\Colegiatura\Colegiatura\Administrar\CategoriaService, sin cambios de lógica
      * ni de contrato JSON -- assets/js/.../categorias.js sigue igual).
      */
     public function api(): void

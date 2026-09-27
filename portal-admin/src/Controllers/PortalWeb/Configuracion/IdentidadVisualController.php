@@ -13,7 +13,7 @@ use PortalAdmin\Support\View;
  *
  * Contrato JSON (success/message/data) conservado 1:1. La validación
  * MIME real + saneo de SVG contra XSS vive intacta en
- * App\PortalWeb\Services\IdentidadVisualUploader.
+ * PortalAdmin\Services\PortalWeb\Configuracion\IdentidadVisualUploader.
  */
 class IdentidadVisualController
 {

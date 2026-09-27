@@ -12,7 +12,7 @@ use PortalAdmin\Support\View;
 /**
  * Trabajadores del colegio -- sin enlace en el sidebar (el documento no
  * lo lista, pedido explícito de Junior), pero la página sigue
- * accesible por URL directa; App\Pagos\Repositories\CatalogoRepository
+ * accesible por URL directa; PortalAdmin\Repositories\Pagos\CatalogoRepository
  * ya depende de esta misma tabla para el <select> "Registrado por" de
  * colegiado_pago/gestionar_pagos_eventos. Migrado desde
  * portal-admin/pagos/trabajadores.php + api/trabajador.php.
