@@ -79,10 +79,10 @@ $botonTerciarioRojoConfig = [
 
                         <?php if ($canEditVisual): ?>
                             <div class="maintenance-header__actions">
-                                <button type="button" class="maintenance-secondary-button" id="btnCancelarIdentidad" onclick="cancelarCambios()">
+                                <button type="button" class="maintenance-secondary-button" id="btnCancelarIdentidad">
                                     <span>Cancelar</span>
                                 </button>
-                                <button type="button" class="maintenance-primary-button" id="btnGuardar" onclick="guardarIdentidad()">
+                                <button type="button" class="maintenance-primary-button" id="btnGuardar">
                                     <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
                                     <span>Guardar cambios</span>
                                 </button>
@@ -143,7 +143,6 @@ $botonTerciarioRojoConfig = [
                             <div class="field-group">
                                 <label class="field-label">Logo principal</label>
                                 <div class="upload-zone relative overflow-hidden"
-                                    onclick="document.getElementById('logo-principal-input').click()"
                                     id="zone-logo-principal">
                                     <div class="upload-content flex flex-col items-center justify-center gap-2">
                                         <div class="upload-icon">
@@ -163,8 +162,7 @@ $botonTerciarioRojoConfig = [
                                     <span
                                         class="replace-label hidden absolute bottom-2 left-2 text-white text-xs px-2 py-1 rounded">Subir nuevo logo</span>
                                     <input type="file" id="logo-principal-input" class="hidden"
-                                        accept=".png,.jpg,.jpeg,.svg"
-                                        onchange="handleImagePreview(this, 'preview-logo-principal')" />
+                                        accept=".png,.jpg,.jpeg,.svg" />
                                 </div>
                             </div>
 
@@ -174,7 +172,6 @@ $botonTerciarioRojoConfig = [
                                     <h3>Logo modo oscuro</h3>
                                 </label>
                                 <div class="upload-zone relative overflow-hidden"
-                                    onclick="document.getElementById('logo-oscuro-input').click()"
                                     id="zone-logo-oscuro">
                                     <div class="upload-content flex flex-col items-center justify-center gap-2">
                                         <div class="upload-icon">
@@ -194,8 +191,7 @@ $botonTerciarioRojoConfig = [
                                     <span
                                         class="replace-label hidden absolute bottom-2 left-2 text-white text-xs px-2 py-1 rounded">Subir nuevo logo</span>
                                     <input type="file" id="logo-oscuro-input" class="hidden"
-                                        accept=".png,.jpg,.jpeg,.svg"
-                                        onchange="handleImagePreview(this, 'preview-logo-oscuro')" />
+                                        accept=".png,.jpg,.jpeg,.svg" />
                                 </div>
                             </div>
 
@@ -204,8 +200,7 @@ $botonTerciarioRojoConfig = [
                                 <label class="field-label">
                                     <h3>Favicon</h3>
                                 </label>
-                                <div class="upload-zone relative overflow-hidden"
-                                    onclick="document.getElementById('favicon-input').click()" id="zone-favicon">
+                                <div class="upload-zone relative overflow-hidden" id="zone-favicon">
                                     <div class="upload-content flex flex-col items-center justify-center gap-2">
                                         <div class="upload-icon">
                                             <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-blue-300"
@@ -224,8 +219,7 @@ $botonTerciarioRojoConfig = [
                                     <span
                                         class="replace-label hidden absolute bottom-2 left-2 text-white text-xs px-2 py-1 rounded">Subir nuevo favicon</span>
                                     <input type="file" id="favicon-input" class="hidden"
-                                        accept=".ico,.png,.jpg,.jpeg,.svg"
-                                        onchange="handleImagePreview(this, 'preview-favicon')" />
+                                        accept=".ico,.png,.jpg,.jpeg,.svg" />
                                 </div>
                             </div>
 
@@ -257,9 +251,9 @@ $botonTerciarioRojoConfig = [
                                     <h3 class="text-lg font-semibold text-gray-800">Lista de símbolos</h3>
                                     <?php if ($canEditVisual): ?>
                                         <?php renderBotonTerciario(array_merge($botonTerciarioRojoConfig, [
+                                            'id' => 'btnAddSimbologiaRow',
                                             'tag' => 'button',
                                             'type' => 'button',
-                                            'onclick' => 'addSimbologiaRow()',
                                             'slot' => 'Agregar símbolo',
                                         ])); ?>
                                     <?php endif; ?>
@@ -272,9 +266,9 @@ $botonTerciarioRojoConfig = [
                                     <h3 class="text-lg font-semibold text-gray-800">Colores de la simbología</h3>
                                     <?php if ($canEditVisual): ?>
                                         <?php renderBotonTerciario(array_merge($botonTerciarioRojoConfig, [
+                                            'id' => 'btnAddSimbologiaColorRow',
                                             'tag' => 'button',
                                             'type' => 'button',
-                                            'onclick' => 'addSimbologiaColorRow()',
                                             'slot' => 'Agregar color',
                                         ])); ?>
                                     <?php endif; ?>
@@ -438,7 +432,6 @@ $botonTerciarioRojoConfig = [
                                     'id' => 'btnAgregarRedSocial',
                                     'tag' => 'button',
                                     'type' => 'button',
-                                    'onclick' => 'abrirModalRedesSociales()',
                                     'slot' => 'Agregar red social',
                                 ])); ?>
                             <?php endif; ?>
@@ -467,7 +460,7 @@ $botonTerciarioRojoConfig = [
                         <div class="flex flex-col gap-3 border-b border-slate-200 px-6 py-4">
                             <div class="flex items-center justify-between gap-4">
                                 <h3 class="text-lg font-semibold text-slate-900">Seleccionar red social</h3>
-                                <button type="button" onclick="cerrarModalRedesSociales()"
+                                <button type="button" id="btnCerrarModalRedesSociales"
                                     class="text-slate-500 hover:text-slate-900">
                                     <span aria-hidden="true">×</span>
                                 </button>
@@ -539,9 +532,9 @@ $botonTerciarioRojoConfig = [
                             <h2 class="text-[20px] font-bold text-gray-800 m-0">Preguntas frecuentes</h2>
                             <?php if ($canEditVisual): ?>
                                 <?php renderBotonTerciario(array_merge($botonTerciarioRojoConfig, [
+                                    'id' => 'btnAddFaqRow',
                                     'tag' => 'button',
                                     'type' => 'button',
-                                    'onclick' => 'addFaqRow()',
                                     'slot' => 'Agregar pregunta',
                                 ])); ?>
                             <?php endif; ?>
@@ -557,12 +550,14 @@ $botonTerciarioRojoConfig = [
     <!-- JS externo -->
     <script src="https://cdn.jsdelivr.net/npm/@simonwep/pickr/dist/pickr.min.js"></script>
     <script>
+        (function () {
+        'use strict';
         /* =============================================
            TABS PRINCIPALES
            ============================================= */
         const pickrInstances = {};
 
-        document.addEventListener('DOMContentLoaded', function() {
+        function iniciarIdentidadVisual() {
             // Inicializar Pickr en todos los selectores
             document.querySelectorAll('.color-picker').forEach((el) => {
                 const input = el.nextElementSibling;
@@ -653,7 +648,45 @@ $botonTerciarioRojoConfig = [
                     }
                 }
             });
-        });
+
+            bindUIEstaticaIdentidad();
+        }
+
+        // UI ESTÁTICA: elementos fijos de la vista (antes onclick/onchange
+        // inline) -- se conectan con addEventListener acá para que sigan
+        // funcionando ahora que el script se re-ejecuta en cada navegación
+        // AJAX (necesario para reiniciar Pickr sobre los nuevos elementos).
+        function bindUIEstaticaIdentidad() {
+            document.getElementById('btnCancelarIdentidad')?.addEventListener('click', cancelarCambios);
+            document.getElementById('btnGuardar')?.addEventListener('click', guardarIdentidad);
+
+            document.getElementById('zone-logo-principal')?.addEventListener('click', () => {
+                document.getElementById('logo-principal-input').click();
+            });
+            document.getElementById('logo-principal-input')?.addEventListener('change', function () {
+                handleImagePreview(this, 'preview-logo-principal');
+            });
+
+            document.getElementById('zone-logo-oscuro')?.addEventListener('click', () => {
+                document.getElementById('logo-oscuro-input').click();
+            });
+            document.getElementById('logo-oscuro-input')?.addEventListener('change', function () {
+                handleImagePreview(this, 'preview-logo-oscuro');
+            });
+
+            document.getElementById('zone-favicon')?.addEventListener('click', () => {
+                document.getElementById('favicon-input').click();
+            });
+            document.getElementById('favicon-input')?.addEventListener('change', function () {
+                handleImagePreview(this, 'preview-favicon');
+            });
+
+            document.getElementById('btnAddSimbologiaRow')?.addEventListener('click', () => addSimbologiaRow());
+            document.getElementById('btnAddSimbologiaColorRow')?.addEventListener('click', () => addSimbologiaColorRow());
+            document.getElementById('btnAgregarRedSocial')?.addEventListener('click', abrirModalRedesSociales);
+            document.getElementById('btnCerrarModalRedesSociales')?.addEventListener('click', cerrarModalRedesSociales);
+            document.getElementById('btnAddFaqRow')?.addEventListener('click', () => addFaqRow());
+        }
 
         /* =============================================
            LOGOS — PREVIEW
@@ -682,7 +715,9 @@ $botonTerciarioRojoConfig = [
             }
         }
 
-        function handleSimbologiaImagePreview(event) {
+        // Expuesta como global: se llama desde el onchange="..." que
+        // createSimbologiaRow() genera dinámicamente en cada fila.
+        window.handleSimbologiaImagePreview = function handleSimbologiaImagePreview(event) {
             const input = event.target;
             const previewId = input.dataset.previewId;
             const preview = document.getElementById(previewId);
@@ -833,7 +868,9 @@ $botonTerciarioRojoConfig = [
             list.insertAdjacentHTML('beforeend', createSimbologiaRow(item, index));
         }
 
-        function removeSimbologiaRow(button) {
+        // Expuesta como global: se llama desde el onclick="..." que
+        // createSimbologiaRow() genera dinámicamente en cada fila.
+        window.removeSimbologiaRow = function removeSimbologiaRow(button) {
             const row = button.closest('.simbologia-row');
             if (!row) return;
             const list = document.getElementById('simbologia-list');
@@ -974,7 +1011,9 @@ $botonTerciarioRojoConfig = [
             pickrInstances[key] = pickr;
         }
 
-        function removeSimbologiaColorRow(button) {
+        // Expuesta como global: se llama desde el onclick="..." que se
+        // genera dinámicamente en cada fila de color (renderSimbologiaColorRows()).
+        window.removeSimbologiaColorRow = function removeSimbologiaColorRow(button) {
             const row = button.closest('.simbologia-row');
             if (!row) return;
             const campo = row.dataset.campo;
@@ -1200,7 +1239,9 @@ $botonTerciarioRojoConfig = [
             });
         }
 
-        function seleccionarRedSocial(nombre) {
+        // Expuesta como global: se llama desde el onclick="..." que
+        // renderRedesDisponibles() genera dinámicamente.
+        window.seleccionarRedSocial = function seleccionarRedSocial(nombre) {
             if (hasSocialRow(nombre)) {
                 if (typeof showCustomToast === 'function') {
                     showCustomToast('warning', '¡Atención!', 'La red ya fue agregada.');
@@ -1854,11 +1895,17 @@ $botonTerciarioRojoConfig = [
             });
         }
 
-        function eliminarRedSocial(btn) {
+        // Expuesta como global: se llama desde el onclick="..." que
+        // agregarRedSocial()/agregarRedSocialExistente() generan
+        // dinámicamente en cada fila.
+        window.eliminarRedSocial = function eliminarRedSocial(btn) {
             btn.closest('tr').remove();
         }
 
-        function toggleVisibilidad(checkbox) {
+        // Expuesta como global: se llama desde el onchange="..." que
+        // agregarRedSocial()/agregarRedSocialExistente() generan
+        // dinámicamente en cada fila.
+        window.toggleVisibilidad = function toggleVisibilidad(checkbox) {
             const row = checkbox.closest('tr');
             const nombre = row.querySelector('.red-nombre');
             const link = row.querySelector('.red-link');
@@ -1919,12 +1966,16 @@ $botonTerciarioRojoConfig = [
             list.insertAdjacentHTML('beforeend', createFaqRow(item, faqRowCounter++));
         }
 
-        function removeFaqRow(button) {
+        // Expuesta como global: se llama desde el onclick="..." que
+        // createFaqRow() genera dinámicamente en cada fila.
+        window.removeFaqRow = function removeFaqRow(button) {
             const row = button.closest('.faq-row');
             if (row) row.remove();
         }
 
-        function toggleFaqRow(checkbox) {
+        // Expuesta como global: se llama desde el onchange="..." que
+        // createFaqRow() genera dinámicamente en cada fila.
+        window.toggleFaqRow = function toggleFaqRow(checkbox) {
             const row = checkbox.closest('.faq-row');
             if (row) {
                 row.classList.toggle('simbologia-row-disabled', !checkbox.checked);
@@ -1944,6 +1995,23 @@ $botonTerciarioRojoConfig = [
                 addFaqRow(); // Añadir una fila vacía por defecto
             }
         }
+
+        // Se dispara acá, al final del script, después de que todas las
+        // demás declaraciones de nivel superior (const IDENTIDAD_VISUAL_API,
+        // etc.) ya se ejecutaron -- si se llamara antes (como pasaba cuando
+        // este bloque vivía arriba, donde antes estaba el
+        // DOMContentLoaded original) y document.readyState ya no fuera
+        // "loading" (el caso de cada navegación AJAX después de la
+        // primera), iniciarIdentidadVisual() habría llamado a
+        // cargarIdentidad() antes de que const IDENTIDAD_VISUAL_API se
+        // inicializara, y esa referencia todavía en su zona muerta
+        // temporal ("TDZ") habría lanzado un ReferenceError.
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', iniciarIdentidadVisual);
+        } else {
+            iniciarIdentidadVisual();
+        }
+        })();
     </script>
 
     <script src="<?= asset('/assets/js/shared/admin-menu.js') ?>"></script>

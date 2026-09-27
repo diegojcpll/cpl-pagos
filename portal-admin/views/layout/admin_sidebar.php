@@ -59,7 +59,7 @@ $currentArea = $adminAreaPorSeccion[$currentSection] ?? 'administracion';
 | el HTML (ver SCRIPTS_GLOBALES_LEGACY en admin-ajax-nav.js: no se puede
 | re-ejecutar su script sin romper esos botones) hasta que se migren a
 | addEventListener:
-|   identidad_visual, pagina_inicio
+|   pagina_inicio
 */
 if (!function_exists('esAjaxNavPiloto')) {
     function esAjaxNavPiloto(string $key): string
@@ -69,7 +69,7 @@ if (!function_exists('esAjaxNavPiloto')) {
         // así que una variable asignada aquí arriba no llega a
         // $GLOBALS -- se hardcodea la whitelist dentro de la función.
         static $piloto = [
-            'agenda', 'ambientes', 'etiquetas', 'accesos_rapidos', 'gestion_cargos', 'gestion_usuarios', 'comisiones', 'documentos', 'multimedia', 'publicaciones', 'mesa_partes',
+            'agenda', 'ambientes', 'etiquetas', 'accesos_rapidos', 'gestion_cargos', 'gestion_usuarios', 'identidad_visual', 'comisiones', 'documentos', 'multimedia', 'publicaciones', 'mesa_partes',
             'gestion_tickets', 'tramites', 'gestion_permisos', 'datos_generales_colegio',
             'tipo_tramites', 'aseguradora', 'centro_laboral', 'estado_civil',
             'grados_academicos', 'vinculo_familiar', 'situaciones_laborales', 'ubigeo',

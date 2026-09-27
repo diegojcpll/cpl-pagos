@@ -71,11 +71,48 @@ final class View
     /** @return array{title: string, content: string, styles: list<string>, modales: string, scripts: list<array{src: ?string, inline: ?string}>} */
     private static function recortarFragmento(string $html): array
     {
+        // El parser HTML de libxml2 no trata <script> como texto crudo: si
+        // su contenido incluye un "<" o ">" suelto (ej. "a > b", o una
+        // regex /</g -- visto en vivo en identidad_visual.php, corrompía el
+        // JS con "SyntaxError: missing ) after argument list"), lo
+        // interpreta como el inicio/fin de una etiqueta HTML y descarta lo
+        // que hay en el medio. Se guarda el contenido real de cada <script>
+        // aparte (por regex, sobre el HTML crudo) y se reinyecta después de
+        // parsear, en vez de confiar en $nodo->textContent.
+        // La alternativa "<!--.*?-->" evita que un <script>...</script> que
+        // esté comentado (ej. admin_head.php trae uno de ejemplo dentro de
+        // un comentario) se cuente como script real: sin ella, el regex lo
+        // encuentra igual que uno de verdad y el conteo queda desalineado
+        // con los <script> que sí ve DOMDocument, mezclando el contenido
+        // de un script con el de otro.
+        $scriptsCrudos = [];
+        $htmlParaDom = preg_replace_callback(
+            '/<!--.*?-->|(<script\b[^>]*>)(.*?)(<\/script>)/is',
+            function (array $m) use (&$scriptsCrudos): string {
+                if (!isset($m[1])) {
+                    return $m[0];
+                }
+                $scriptsCrudos[] = $m[2];
+                return $m[1] . $m[3];
+            },
+            $html
+        );
+        $htmlParaDom = $htmlParaDom ?? $html;
+
         $doc = new \DOMDocument();
         libxml_use_internal_errors(true);
-        $doc->loadHTML('<?xml encoding="utf-8">' . $html, LIBXML_NOERROR | LIBXML_NOWARNING);
+        $doc->loadHTML('<?xml encoding="utf-8">' . $htmlParaDom, LIBXML_NOERROR | LIBXML_NOWARNING);
         libxml_clear_errors();
         $xpath = new \DOMXPath($doc);
+
+        // Empareja cada <script> del DOM ya parseado (vacío de contenido)
+        // con su texto crudo original, en el mismo orden en que aparecen.
+        $scriptCrudoPorNodo = new \SplObjectStorage();
+        $i = 0;
+        foreach ($xpath->query('//script') as $nodoScript) {
+            $scriptCrudoPorNodo[$nodoScript] = $scriptsCrudos[$i] ?? '';
+            $i++;
+        }
 
         $titulo = $xpath->query('//title')->item(0);
         $contenido = $xpath->query("//*[contains(concat(' ', normalize-space(@class), ' '), ' admin-content ')]")->item(0);
@@ -127,7 +164,7 @@ final class View
                 if ($nodo instanceof \DOMElement && strtolower($nodo->tagName) === 'script') {
                     $scripts[] = [
                         'src' => $nodo->getAttribute('src') ?: null,
-                        'inline' => $nodo->getAttribute('src') ? null : $nodo->textContent,
+                        'inline' => $nodo->getAttribute('src') ? null : ($scriptCrudoPorNodo[$nodo] ?? $nodo->textContent),
                     ];
                 }
                 $nodo = $nodo->nextSibling;
