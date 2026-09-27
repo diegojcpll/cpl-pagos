@@ -65,21 +65,21 @@ function resolverEnlacePublicacion($pub_id, $pub_tc_id, $basePath): array {
         case 6: // Cursos
             return ['url' => $basePath . '/portal-public/comunidad_formacion/AgendaEventos/cursos.php', 'post' => []];
         case 8: // Historia
-            return ['url' => $basePath . '/portal-public/institucional/historia/ambiente.php', 'post' => []];
+            return ['url' => $basePath . '/portal-public/institucional/historia/index.php', 'post' => []];
         case 9: // Misión, Visión, Valores
-            return ['url' => $basePath . '/portal-public/institucional/mision/ambiente.php', 'post' => []];
+            return ['url' => $basePath . '/portal-public/institucional/mision/index.php', 'post' => []];
         case 10: // Junta Directiva
-            return ['url' => $basePath . '/portal-public/institucional/directiva/ambiente.php', 'post' => []];
+            return ['url' => $basePath . '/portal-public/institucional/directiva/index.php', 'post' => []];
         case 11: // Galería de Decanos
-            return ['url' => $basePath . '/portal-public/institucional/decanos/ambiente.php', 'post' => []];
+            return ['url' => $basePath . '/portal-public/institucional/decanos/index.php', 'post' => []];
         case 12: // Organigrama
-            return ['url' => $basePath . '/portal-public/institucional/organigrama/ambiente.php', 'post' => []];
+            return ['url' => $basePath . '/portal-public/institucional/organigrama/index.php', 'post' => []];
         case 13: // Pronunciamientos
             return ['url' => $basePath . '/portal-public/prensa_multimedia/Pronunciamientos.php', 'post' => []];
         case 14: // Videos
             return ['url' => $basePath . '/portal-public/prensa_multimedia/videos_institucionales.php', 'post' => []];
         case 21: // Simbología
-            return ['url' => $basePath . '/portal-public/institucional/simbologia/ambiente.php', 'post' => []];
+            return ['url' => $basePath . '/portal-public/institucional/simbologia/index.php', 'post' => []];
         default:
             return ['url' => $basePath . '/', 'post' => []];
     }
