@@ -6,7 +6,7 @@
 |--------------------------------------------------------------------------
 */
 
-const API_URL = `${window.basePath}/api/gestion_colegiado/incorporar_colegiados.php`;
+const API_URL = `${window.basePath}/portal-admin/api/colegiatura/colegiatura/incorporar/incorporar_colegiados`;
 
 let listadoPostulantes = [];
 let filtradosPostulantes = [];

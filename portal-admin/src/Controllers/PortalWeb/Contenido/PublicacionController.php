@@ -3,6 +3,8 @@ namespace PortalAdmin\Controllers\PortalWeb\Contenido;
 
 use App\PortalWeb\Repositories\PublicacionRepository;
 use App\PortalWeb\Services\PublicacionService;
+use PortalAdmin\Repositories\PortalWeb\Contenido\ColegiadoSelectRepository;
+use PortalAdmin\Services\PortalWeb\Contenido\ColegiadoSelectService;
 use App\Shared\RegistroEnUsoException;
 use App\Shared\RegistroNoEncontradoException;
 use App\Shared\ValidationException;
@@ -78,9 +80,19 @@ class PublicacionController
             'eliminar_multiple' => 'delete',
         ];
 
+        // Catálogos de solo lectura para el Consejo Directivo (Misión/Visión):
+        // basta con poder crear O editar publicaciones -- igual que
+        // api/colegiados_select.php exigía view/create/edit indistintamente.
+        $accionesCatalogo = ['colegiados', 'cargos', 'periodos'];
+
         // 'vista' (contador público de lecturas) es la única acción sin guard.
         if ($action !== 'vista') {
-            if (isset($permisosPorAccion[$action])) {
+            if (in_array($action, $accionesCatalogo, true)) {
+                requireApiPermission([
+                    ['mod' => 'publicaciones', 'perm' => 'create'],
+                    ['mod' => 'publicaciones', 'perm' => 'edit'],
+                ]);
+            } elseif (isset($permisosPorAccion[$action])) {
                 requireApiPermission([['mod' => 'publicaciones', 'perm' => $permisosPorAccion[$action]]]);
             } else {
                 requireApiPermission();
@@ -97,6 +109,21 @@ class PublicacionController
             $servicio = new PublicacionService(new PublicacionRepository(\DB::connect()));
 
             switch ($action) {
+                case 'colegiados':
+                    $servicioCatalogo = new ColegiadoSelectService(new ColegiadoSelectRepository(\DB::connect()));
+                    echo json_encode(['ok' => true, 'data' => $servicioCatalogo->listarColegiados()], JSON_UNESCAPED_UNICODE);
+                    break;
+
+                case 'cargos':
+                    $servicioCatalogo = new ColegiadoSelectService(new ColegiadoSelectRepository(\DB::connect()));
+                    echo json_encode(['ok' => true, 'data' => $servicioCatalogo->listarCargos()], JSON_UNESCAPED_UNICODE);
+                    break;
+
+                case 'periodos':
+                    $servicioCatalogo = new ColegiadoSelectService(new ColegiadoSelectRepository(\DB::connect()));
+                    echo json_encode(['ok' => true, 'data' => $servicioCatalogo->listarPeriodos()], JSON_UNESCAPED_UNICODE);
+                    break;
+
                 case 'listar':
                     $data = $servicio->listar([
                         'tipo' => $_GET['tipo'] ?? '',

@@ -6,7 +6,7 @@
 |--------------------------------------------------------------------------
 */
 
-const API_URL = `${window.basePath}/api/gestion_colegiado/formaciones_profesionales.php`;
+const API_URL = `${window.basePath}/portal-admin/api/colegiatura/colegiado/informacioncolegiado/formaciones_profesionales`;
 
 let listadoColegiados = [];
 let filtradosColegiados = [];

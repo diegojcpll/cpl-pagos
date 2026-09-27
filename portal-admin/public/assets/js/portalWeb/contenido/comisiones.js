@@ -10,7 +10,7 @@
 |--------------------------------------------------------------------------
 */
 
-const API_URL = `${window.basePath}/api/comisiones.php`;
+const API_URL = `${window.basePath}/portal-admin/api/portalweb/contenido/comisiones`;
 
 let listadoComisiones = [];
 let filtradosComisiones = [];

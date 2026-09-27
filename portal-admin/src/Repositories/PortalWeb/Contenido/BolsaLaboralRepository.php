@@ -104,4 +104,89 @@ class BolsaLaboralRepository extends BaseRepository
         $stmt->execute($filtros['params']);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    /** @return array<string,mixed>|null Fila cruda (columnas ol_* tal cual), usada por la API JSON. */
+    public function buscarPorId(int $id): ?array
+    {
+        return $this->consultarUna('SELECT * FROM OPORTUNIDAD_LABORAL WHERE ol_id = ? LIMIT 1', [$id]);
+    }
+
+    /** @return array{sql:string,params:array<int,mixed>} Filtros de la API JSON: estado ya normalizado a 0/1, sin distinguir "cerrada". */
+    private function buildFiltrosCrudos(string $busqueda, string $filtroTipo, ?int $filtroEstado): array
+    {
+        $where = ['1 = 1'];
+        $params = [];
+
+        if ($busqueda !== '') {
+            $like = '%' . $busqueda . '%';
+            $where[] = '(ol_nombre LIKE ? OR ol_descripcion LIKE ? OR ol_ubicacion LIKE ? OR ol_tipo LIKE ?)';
+            array_push($params, $like, $like, $like, $like);
+        }
+
+        if ($filtroEstado !== null) {
+            $where[] = 'ol_estado = ?';
+            $params[] = $filtroEstado;
+        }
+
+        if ($filtroTipo !== '') {
+            $where[] = 'ol_tipo = ?';
+            $params[] = $filtroTipo;
+        }
+
+        return ['sql' => implode(' AND ', $where), 'params' => $params];
+    }
+
+    public function contarCrudo(string $busqueda, string $filtroTipo, ?int $filtroEstado): int
+    {
+        $filtros = $this->buildFiltrosCrudos($busqueda, $filtroTipo, $filtroEstado);
+        $fila = $this->consultarUna('SELECT COUNT(*) AS total FROM OPORTUNIDAD_LABORAL WHERE ' . $filtros['sql'], $filtros['params']);
+
+        return (int) ($fila['total'] ?? 0);
+    }
+
+    /** @return array<int,array<string,mixed>> Filas crudas (ol_*), tal como las devolvía bolsa_laboral_api.php. */
+    public function listarCrudo(string $busqueda, string $filtroTipo, ?int $filtroEstado, int $limit, int $offset): array
+    {
+        $filtros = $this->buildFiltrosCrudos($busqueda, $filtroTipo, $filtroEstado);
+        $sql = 'SELECT * FROM OPORTUNIDAD_LABORAL WHERE ' . $filtros['sql'] . '
+                ORDER BY ol_fecha_publicacion DESC, ol_id DESC
+                LIMIT ' . $limit . ' OFFSET ' . $offset;
+
+        return $this->consultar($sql, $filtros['params']);
+    }
+
+    public function crear(array $datos): int
+    {
+        $this->ejecutar('
+            INSERT INTO OPORTUNIDAD_LABORAL
+                (ol_nombre, ol_descripcion, ol_ubicacion, ol_tipo, ol_imagen, ol_archivo, ol_enlace, ol_destacado, ol_fecha_publicacion, ol_estado, ol_fecha_finalizacion)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?, ?)
+        ', [
+            $datos['nombre'], $datos['descripcion'], $datos['ubicacion'], $datos['tipo'],
+            $datos['imagen'], $datos['archivo'], $datos['enlace'], $datos['destacado'],
+            $datos['estado'], $datos['fecha_finalizacion'],
+        ]);
+
+        return (int) $this->getConnection()->lastInsertId();
+    }
+
+    public function actualizar(int $id, array $datos): void
+    {
+        $this->ejecutar('
+            UPDATE OPORTUNIDAD_LABORAL
+            SET ol_nombre = ?, ol_descripcion = ?, ol_ubicacion = ?, ol_tipo = ?,
+                ol_imagen = ?, ol_archivo = ?, ol_enlace = ?, ol_destacado = ?,
+                ol_estado = ?, ol_fecha_finalizacion = ?
+            WHERE ol_id = ?
+        ', [
+            $datos['nombre'], $datos['descripcion'], $datos['ubicacion'], $datos['tipo'],
+            $datos['imagen'], $datos['archivo'], $datos['enlace'], $datos['destacado'],
+            $datos['estado'], $datos['fecha_finalizacion'], $id,
+        ]);
+    }
+
+    public function eliminar(int $id): void
+    {
+        $this->ejecutar('DELETE FROM OPORTUNIDAD_LABORAL WHERE ol_id = ?', [$id]);
+    }
 }

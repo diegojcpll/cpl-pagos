@@ -8,7 +8,7 @@
 |--------------------------------------------------------------------------
 */
 
-const API_URL = `${window.basePath}/api/gestion_colegiado/datos_generales.php`;
+const API_URL = `${window.basePath}/portal-admin/api/colegiatura/colegiado/informacioncolegiado/datos_generales`;
 
 const registrosColegiados = [];
 let colegiadosFiltradosActuales = [];

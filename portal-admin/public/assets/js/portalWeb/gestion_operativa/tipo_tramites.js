@@ -182,7 +182,7 @@ async function cargarTiposTramite() {
     mostrarEstadoCarga();
 
     try {
-        const endpoint = `${window.basePath}/api/tipo_tramites.php?action=listar`;
+        const endpoint = `${window.basePath}/portal-admin/api/portalweb/gestionoperativa/tipo_tramites?action=listar`;
 
         const respuesta = await fetch(endpoint, {
             method: 'GET',
@@ -757,7 +757,7 @@ async function crearTipoTramite(datos) {
     cambiarEstadoBotonGuardar(true);
 
     try {
-        const endpoint = `${window.basePath}/api/tipo_tramites.php?action=crear`;
+        const endpoint = `${window.basePath}/portal-admin/api/portalweb/gestionoperativa/tipo_tramites?action=crear`;
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',
@@ -787,7 +787,7 @@ async function actualizarTipoTramite(datos) {
     cambiarEstadoBotonGuardar(true);
 
     try {
-        const endpoint = `${window.basePath}/api/tipo_tramites.php?action=actualizar`;
+        const endpoint = `${window.basePath}/portal-admin/api/portalweb/gestionoperativa/tipo_tramites?action=actualizar`;
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',
@@ -1002,7 +1002,7 @@ async function confirmarEstadoTipoTramite() {
     cambiarEstadoBotonConfirmacion(true);
 
     try {
-        const endpoint = `${window.basePath}/api/tipo_tramites.php?action=cambiar_estado`;
+        const endpoint = `${window.basePath}/portal-admin/api/portalweb/gestionoperativa/tipo_tramites?action=cambiar_estado`;
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',
@@ -1151,7 +1151,7 @@ async function confirmarEliminacionTipoTramite() {
     cambiarEstadoBotonEliminar(true);
 
     try {
-        const endpoint = `${window.basePath}/api/tipo_tramites.php?action=eliminar`;
+        const endpoint = `${window.basePath}/portal-admin/api/portalweb/gestionoperativa/tipo_tramites?action=eliminar`;
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',

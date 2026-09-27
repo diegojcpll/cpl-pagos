@@ -10,7 +10,7 @@
 |--------------------------------------------------------------------------
 */
 
-const API_URL = `${window.basePath}/api/documentos.php`;
+const API_URL = `${window.basePath}/portal-admin/api/portalweb/contenido/documentos`;
 
 let listadoDocumentos = [];
 let filtradosDocumentos = [];

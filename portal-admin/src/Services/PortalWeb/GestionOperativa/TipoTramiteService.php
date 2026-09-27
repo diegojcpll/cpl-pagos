@@ -1,0 +1,132 @@
+<?php
+
+declare(strict_types=1);
+
+namespace PortalAdmin\Services\PortalWeb\GestionOperativa;
+
+use PortalAdmin\Repositories\PortalWeb\GestionOperativa\TipoTramiteRepository;
+use PortalAdmin\Validators\PortalWeb\GestionOperativa\TipoTramiteValidator;
+use PortalAdmin\Validators\RegistroEnUsoException;
+use PortalAdmin\Validators\RegistroNoEncontradoException;
+use PortalAdmin\Validators\ValidationException;
+use RuntimeException;
+
+/** Orquesta validar -> repositorio para Tipo de trámites. Migrado desde api/tipo_tramites.php. */
+final class TipoTramiteService
+{
+    public function __construct(private readonly TipoTramiteRepository $repositorio)
+    {
+    }
+
+    /** @return array<int,array<string,mixed>> */
+    public function listar(): array
+    {
+        return array_map([$this, 'formatear'], $this->repositorio->listar());
+    }
+
+    /** @return array<string,mixed> */
+    public function crear(string $grupo, string $nombre, float $monto): array
+    {
+        [$grupo, $nombre] = $this->normalizar($grupo, $nombre);
+
+        $errores = TipoTramiteValidator::validar($grupo, $nombre, $monto);
+        if ($errores !== []) {
+            throw new ValidationException('Revisa los campos señalados.', $errores);
+        }
+
+        $id = $this->repositorio->crear($grupo, $nombre, $monto);
+
+        return $this->formatear($this->repositorio->buscarPorId($id));
+    }
+
+    /** @return array<string,mixed> */
+    public function actualizar(int $id, string $grupo, string $nombre, float $monto): array
+    {
+        if ($id <= 0) {
+            throw new ValidationException('Revisa los campos señalados.', ['tit_id' => 'No se recibió un identificador válido.']);
+        }
+
+        [$grupo, $nombre] = $this->normalizar($grupo, $nombre);
+
+        $errores = TipoTramiteValidator::validar($grupo, $nombre, $monto);
+        if ($errores !== []) {
+            throw new ValidationException('Revisa los campos señalados.', $errores);
+        }
+
+        if ($this->repositorio->buscarPorId($id) === null) {
+            throw new RegistroNoEncontradoException('El tipo de trámite no fue encontrado.');
+        }
+
+        $this->repositorio->actualizar($id, $grupo, $nombre, $monto);
+
+        return $this->formatear($this->repositorio->buscarPorId($id));
+    }
+
+    /** @return array<string,mixed> */
+    public function cambiarEstado(int $id): array
+    {
+        $actual = $this->repositorio->buscarPorId($id);
+
+        if ($actual === null) {
+            throw new RegistroNoEncontradoException('El tipo de trámite no fue encontrado.');
+        }
+
+        $nuevoEstado = ((int) $actual['tit_estado']) === 1 ? 0 : 1;
+        $this->repositorio->cambiarEstado($id, $nuevoEstado);
+
+        return $this->formatear([...$actual, 'tit_estado' => $nuevoEstado]);
+    }
+
+    /** @return array<string,mixed> */
+    public function eliminar(int $id): array
+    {
+        $actual = $this->repositorio->buscarPorId($id);
+
+        if ($actual === null) {
+            throw new RegistroNoEncontradoException('El tipo de trámite no fue encontrado.');
+        }
+
+        $cantidad = $this->repositorio->contarTramitesAsociados($id);
+
+        if ($cantidad > 0) {
+            throw new RegistroEnUsoException(
+                'No se puede eliminar el tipo de trámite porque tiene ' . $cantidad
+                    . ($cantidad === 1 ? ' trámite registrado.' : ' trámites registrados.')
+                    . ' Puedes desactivarlo.',
+                $cantidad
+            );
+        }
+
+        if ($this->repositorio->eliminar($id) !== 1) {
+            throw new RuntimeException('No se pudo confirmar la eliminación del tipo de trámite.');
+        }
+
+        return ['id' => $id, 'nombre' => (string) ($actual['tit_nombre'] ?? '')];
+    }
+
+    /** @return array{0:string,1:string} */
+    private function normalizar(string $grupo, string $nombre): array
+    {
+        $grupo = trim($grupo);
+        $nombre = trim($nombre);
+        $nombre = preg_replace('/\s+/u', ' ', $nombre) ?? $nombre;
+
+        return [$grupo, $nombre];
+    }
+
+    /** @param array<string,mixed> $fila @return array<string,mixed> */
+    private function formatear(array $fila): array
+    {
+        $estado = ((int) ($fila['tit_estado'] ?? 0)) === 1;
+
+        return [
+            'id' => (int) $fila['tit_id'],
+            'grupo' => (string) ($fila['tit_grupo'] ?? ''),
+            'nombre' => (string) ($fila['tit_nombre'] ?? ''),
+            'monto' => number_format((float) ($fila['tit_monto'] ?? 0), 2, '.', ''),
+            'estado' => $estado ? '1' : '0',
+            'estado_texto' => $estado ? 'Activo' : 'Inactivo',
+            'fecha_creacion' => $fila['tit_fecha_creacion'] ?? null,
+        ];
+    }
+}

@@ -49,4 +49,43 @@ abstract class BaseRepository
             throw $e;
         }
     }
+
+    /** @return array<int,array<string,mixed>> */
+    protected function consultar(string $sql, array $parametros = []): array
+    {
+        $stmt = $this->getConnection()->prepare($sql);
+        $stmt->execute($parametros);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /** @return array<string,mixed>|null */
+    protected function consultarUna(string $sql, array $parametros = []): ?array
+    {
+        $stmt = $this->getConnection()->prepare($sql);
+        $stmt->execute($parametros);
+        $fila = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $fila === false ? null : $fila;
+    }
+
+    protected function ejecutar(string $sql, array $parametros = []): \PDOStatement
+    {
+        $stmt = $this->getConnection()->prepare($sql);
+        $stmt->execute($parametros);
+
+        return $stmt;
+    }
+
+    /**
+     * Cuenta cuántas filas de $tablaHija referencian $valor por
+     * $columnaFk -- para bloquear un DELETE que rompería una FK real.
+     */
+    protected function contarRelaciones(string $tablaHija, string $columnaFk, string|int $valor): int
+    {
+        $stmt = $this->getConnection()->prepare("SELECT COUNT(*) FROM `$tablaHija` WHERE `$columnaFk` = ?");
+        $stmt->execute([$valor]);
+
+        return (int) $stmt->fetchColumn();
+    }
 }

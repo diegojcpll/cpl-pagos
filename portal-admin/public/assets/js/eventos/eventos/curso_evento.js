@@ -204,7 +204,7 @@ function configurarEventos() {
 
 async function cargarTipos() {
     try {
-        const endpoint = `${window.basePath}/api/curso_evento.php?action=tipos`;
+        const endpoint = `${window.basePath}/portal-admin/api/eventos/eventos/curso_evento?action=tipos`;
 
         const respuesta = await fetch(endpoint, { credentials: 'same-origin' });
         const resultado = await respuesta.json();
@@ -241,7 +241,7 @@ async function cargarCursosEventos() {
     mostrarEstadoCarga();
 
     try {
-        const endpoint = `${window.basePath}/api/curso_evento.php?action=listar`;
+        const endpoint = `${window.basePath}/portal-admin/api/eventos/eventos/curso_evento?action=listar`;
 
         const respuesta = await fetch(endpoint, {
             method: 'GET',
@@ -843,7 +843,7 @@ async function crearCursoEvento(datosCursoEvento) {
     cambiarEstadoBotonGuardar(true);
 
     try {
-        const endpoint = `${window.basePath}/api/curso_evento.php?action=crear`;
+        const endpoint = `${window.basePath}/portal-admin/api/eventos/eventos/curso_evento?action=crear`;
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',
@@ -879,7 +879,7 @@ async function actualizarCursoEvento(datosCursoEvento) {
     cambiarEstadoBotonGuardar(true);
 
     try {
-        const endpoint = `${window.basePath}/api/curso_evento.php?action=actualizar`;
+        const endpoint = `${window.basePath}/portal-admin/api/eventos/eventos/curso_evento?action=actualizar`;
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',
@@ -1078,7 +1078,7 @@ async function confirmarEstadoCursoEvento() {
     cambiarEstadoBotonConfirmacion(true);
 
     try {
-        const endpoint = `${window.basePath}/api/curso_evento.php?action=cambiar_estado`;
+        const endpoint = `${window.basePath}/portal-admin/api/eventos/eventos/curso_evento?action=cambiar_estado`;
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',
@@ -1204,7 +1204,7 @@ async function confirmarEliminacionCursoEvento() {
     cambiarEstadoBotonEliminar(true);
 
     try {
-        const endpoint = `${window.basePath}/api/curso_evento.php?action=eliminar`;
+        const endpoint = `${window.basePath}/portal-admin/api/eventos/eventos/curso_evento?action=eliminar`;
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',

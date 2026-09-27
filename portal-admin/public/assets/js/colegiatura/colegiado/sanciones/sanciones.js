@@ -6,7 +6,7 @@
 |--------------------------------------------------------------------------
 */
 
-const API_URL = `${window.basePath}/api/gestion_colegiado/sanciones.php`;
+const API_URL = `${window.basePath}/portal-admin/api/colegiatura/colegiado/sanciones/sanciones`;
 
 let listadoColegiados = [];
 let filtradosColegiados = [];

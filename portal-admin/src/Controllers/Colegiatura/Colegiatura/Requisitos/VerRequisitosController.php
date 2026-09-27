@@ -1,7 +1,11 @@
 <?php
 namespace PortalAdmin\Controllers\Colegiatura\Colegiatura\Requisitos;
 
+use PortalAdmin\Repositories\Colegiatura\Colegiatura\Requisitos\VerRequisitosRepository;
+use PortalAdmin\Services\Colegiatura\Colegiatura\Requisitos\VerRequisitosService;
 use PortalAdmin\Support\View;
+use PortalAdmin\Validators\RegistroNoEncontradoException;
+use PortalAdmin\Validators\ValidationException;
 
 class VerRequisitosController
 {
@@ -36,5 +40,65 @@ class VerRequisitosController
         }
 
         View::render($vista, get_defined_vars());
+    }
+
+    /**
+     * GET /api/colegiatura/colegiatura/requisitos/ver_requisitos --
+     * listar_colegiados/obtener_detalle (solo lectura, sin acciones de
+     * escritura -- ver_requisitos.php nunca las tuvo).
+     * Migrado desde api/gestion_colegiado/ver_requisitos.php.
+     */
+    public function api(): void
+    {
+        require_once PROJECT_ROOT . '/api/auth.php';
+        require_once PROJECT_ROOT . '/core/db.php';
+
+        header('Content-Type: application/json; charset=utf-8');
+
+        requireApiColegiatura('ver_requisitos');
+
+        $action = trim((string) ($_REQUEST['action'] ?? ''));
+
+        try {
+            $servicio = new VerRequisitosService(new VerRequisitosRepository());
+
+            switch ($action) {
+                case 'listar_colegiados':
+                    $resultado = $servicio->listarColegiados();
+
+                    echo json_encode([
+                        'ok' => true,
+                        'msg' => 'Colegiados listados.',
+                        'data' => $resultado['data'],
+                        'total' => $resultado['total'],
+                        'total_requisitos_activos' => $resultado['total_requisitos_activos'],
+                    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                    break;
+
+                case 'obtener_detalle':
+                    $data = $servicio->obtenerDetalle((int) ($_REQUEST['col_id'] ?? 0));
+
+                    echo json_encode(['ok' => true, 'msg' => 'Checklist obtenido.', 'data' => $data], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                    break;
+
+                default:
+                    http_response_code(400);
+                    echo json_encode(['ok' => false, 'msg' => 'Acción no reconocida.', 'data' => []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            }
+        } catch (ValidationException $error) {
+            http_response_code(422);
+            echo json_encode(['ok' => false, 'msg' => $error->getMessage(), 'data' => []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        } catch (RegistroNoEncontradoException $error) {
+            http_response_code(404);
+            echo json_encode(['ok' => false, 'msg' => $error->getMessage(), 'data' => []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        } catch (\PDOException $error) {
+            error_log('Error de base de datos en Ver requisitos: ' . $error->getMessage());
+            http_response_code(500);
+            echo json_encode(['ok' => false, 'msg' => 'No se pudo consultar la información.', 'data' => []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        } catch (\Throwable $error) {
+            error_log('Error inesperado en Ver requisitos: ' . $error->getMessage());
+            http_response_code(500);
+            echo json_encode(['ok' => false, 'msg' => 'Ocurrió un error inesperado.', 'data' => []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        }
     }
 }

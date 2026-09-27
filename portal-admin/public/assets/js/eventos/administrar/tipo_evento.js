@@ -189,7 +189,7 @@ async function cargarTiposEvento() {
     mostrarEstadoCarga();
 
     try {
-        const endpoint = `${window.basePath}/api/tipo_evento.php?action=listar`;
+        const endpoint = `${window.basePath}/portal-admin/api/eventos/administrar/tipo_evento?action=listar`;
 
         const respuesta = await fetch(endpoint, {
             method: 'GET',
@@ -694,7 +694,7 @@ async function crearTipoEvento(datosTipoEvento) {
     cambiarEstadoBotonGuardar(true);
 
     try {
-        const endpoint = `${window.basePath}/api/tipo_evento.php?action=crear`;
+        const endpoint = `${window.basePath}/portal-admin/api/eventos/administrar/tipo_evento?action=crear`;
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',
@@ -730,7 +730,7 @@ async function actualizarTipoEvento(datosTipoEvento) {
     cambiarEstadoBotonGuardar(true);
 
     try {
-        const endpoint = `${window.basePath}/api/tipo_evento.php?action=actualizar`;
+        const endpoint = `${window.basePath}/portal-admin/api/eventos/administrar/tipo_evento?action=actualizar`;
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',
@@ -923,7 +923,7 @@ async function confirmarEstadoTipoEvento() {
     cambiarEstadoBotonConfirmacion(true);
 
     try {
-        const endpoint = `${window.basePath}/api/tipo_evento.php?action=cambiar_estado`;
+        const endpoint = `${window.basePath}/portal-admin/api/eventos/administrar/tipo_evento?action=cambiar_estado`;
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',
@@ -1049,7 +1049,7 @@ async function confirmarEliminacionTipoEvento() {
     cambiarEstadoBotonEliminar(true);
 
     try {
-        const endpoint = `${window.basePath}/api/tipo_evento.php?action=eliminar`;
+        const endpoint = `${window.basePath}/portal-admin/api/eventos/administrar/tipo_evento?action=eliminar`;
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',

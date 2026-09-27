@@ -566,8 +566,10 @@ function requireApiPermission(array $permisos = [], bool $soloPost = false): voi
     $rechazar = static function (int $codigo, string $mensaje): never {
         http_response_code($codigo);
         echo json_encode([
-            'ok' => false, 'msg' => $mensaje,
-            'success' => false, 'message' => $mensaje,
+            'ok' => false,
+            'msg' => $mensaje,
+            'success' => false,
+            'message' => $mensaje,
         ], JSON_UNESCAPED_UNICODE);
         exit;
     };
@@ -629,7 +631,7 @@ function requireApiColegiatura(string $modulo): void
 
     if (isset($permisosDeEscritura[$accion])) {
         requireApiPermission(array_map(
-            static fn (string $permiso): array => ['mod' => $modulo, 'perm' => $permiso],
+            static fn(string $permiso): array => ['mod' => $modulo, 'perm' => $permiso],
             $permisosDeEscritura[$accion]
         ));
 
@@ -637,16 +639,39 @@ function requireApiColegiatura(string $modulo): void
     }
 
     $modulosDelArea = [
-        'colegiatura_dashboard', 'categorias', 'config_constancias', 'estados_habilitacion', 'nacionalidades',
-        'requisitos', 'establecer_requisitos', 'ver_requisitos', 'generar_constancias', 'expediente_colegiado',
-        'incorporar_colegiados', 'reportes_colegiatura', 'reportes_colegiado', 'colegiados', 'centros_estudio',
-        'familiar', 'formaciones_profesionales', 'informacion_laboral', 'miembros_vitalicios', 'sanciones',
-        'aseguradora', 'centro_laboral', 'estado_civil', 'tipo_grado_academico', 'situaciones_laborales', 'ubigeo',
-        'vinculo_familiar', 'redes_sociales', $modulo,
+        'colegiatura_dashboard',
+        'categorias',
+        'config_constancias',
+        'estados_habilitacion',
+        'nacionalidades',
+        'requisitos',
+        'establecer_requisitos',
+        'ver_requisitos',
+        'generar_constancias',
+        'expediente_colegiado',
+        'incorporar_colegiados',
+        'reportes_colegiatura',
+        'reportes_colegiado',
+        'colegiados',
+        'centros_estudio',
+        'familiar',
+        'formaciones_profesionales',
+        'informacion_laboral',
+        'miembros_vitalicios',
+        'sanciones',
+        'aseguradora',
+        'centro_laboral',
+        'estado_civil',
+        'tipo_grado_academico',
+        'situaciones_laborales',
+        'ubigeo',
+        'vinculo_familiar',
+        'redes_sociales',
+        $modulo,
     ];
 
     requireApiPermission(array_map(
-        static fn (string $clave): array => ['mod' => $clave, 'perm' => 'view'],
+        static fn(string $clave): array => ['mod' => $clave, 'perm' => 'view'],
         array_values(array_unique($modulosDelArea))
     ));
 }

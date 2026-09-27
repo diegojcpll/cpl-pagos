@@ -6,7 +6,7 @@
 |--------------------------------------------------------------------------
 */
 
-const API_URL = `${window.basePath}/api/gestion_colegiado/ver_requisitos.php`;
+const API_URL = `${window.basePath}/portal-admin/api/colegiatura/colegiatura/requisitos/ver_requisitos`;
 
 let listadoColegiados = [];
 let filtradosColegiados = [];

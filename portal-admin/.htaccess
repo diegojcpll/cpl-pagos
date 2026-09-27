@@ -10,7 +10,7 @@
     RewriteBase /CPL/portal-admin/
 
     # 1b. Capas internas del MVC: las carga PHP por include, jamás se piden por URL
-    RewriteRule ^(src|views|routes|partials)(/|$) - [F,L,NC]
+    RewriteRule ^(src|views|routes)(/|$) - [F,L,NC]
 
     # 2. Si lo que piden NO es un archivo físico (como una imagen o CSS)
     RewriteCond %{REQUEST_FILENAME} !-f

@@ -1,7 +1,10 @@
 <?php
 namespace PortalAdmin\Controllers\Colegiatura\Colegiatura\Constancias;
 
+use PortalAdmin\Repositories\Colegiatura\Colegiatura\Constancias\GenerarConstanciaRepository;
+use PortalAdmin\Services\Colegiatura\Colegiatura\Constancias\GenerarConstanciaService;
 use PortalAdmin\Support\View;
+use PortalAdmin\Validators\ValidationException;
 
 class GenerarConstanciasController
 {
@@ -124,5 +127,75 @@ class GenerarConstanciasController
             'emision' => $emision,
             'correlativo' => constancia_pdf_correlativo($pdo, (string) $row['tit_nombre'], $emision, $traId),
         ]);
+    }
+
+    /**
+     * GET/POST /api/colegiatura/colegiatura/constancias/generar_constancias --
+     * listar_colegiados/catalogos/generar. Migrado desde
+     * api/gestion_colegiado/generar_constancias.php.
+     */
+    public function api(): void
+    {
+        require_once PROJECT_ROOT . '/api/auth.php';
+        require_once PROJECT_ROOT . '/core/db.php';
+
+        requireApiColegiatura('generar_constancias');
+
+        header('Content-Type: application/json; charset=utf-8');
+
+        $action = trim((string) ($_REQUEST['action'] ?? ''));
+
+        try {
+            $servicio = new GenerarConstanciaService(new GenerarConstanciaRepository());
+
+            switch ($action) {
+                case 'listar_colegiados':
+                    $data = $servicio->listarColegiados();
+
+                    echo json_encode(['ok' => true, 'msg' => 'Colegiados listados.', 'data' => $data, 'total' => count($data)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                    break;
+
+                case 'catalogos':
+                    $tipos = $servicio->listarTiposConstancia();
+
+                    echo json_encode(['ok' => true, 'data' => ['tipos' => $tipos]], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                    break;
+
+                case 'generar':
+                    if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'POST') {
+                        http_response_code(405);
+                        echo json_encode(['ok' => false, 'msg' => 'Método no permitido.', 'data' => []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                        break;
+                    }
+
+                    requireApiPermission([['mod' => 'generar_constancias', 'perm' => 'create']]);
+
+                    $inputJson = json_decode(file_get_contents('php://input'), true);
+                    $input = is_array($inputJson) ? $inputJson : $_POST;
+
+                    $resultado = $servicio->generar($input);
+
+                    echo json_encode(
+                        ['ok' => true, 'msg' => 'Constancia generada y aprobada. El colegiado ya puede descargarla desde su portal.', 'data' => $resultado],
+                        JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+                    );
+                    break;
+
+                default:
+                    http_response_code(400);
+                    echo json_encode(['ok' => false, 'msg' => 'Acción no reconocida.', 'data' => []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            }
+        } catch (ValidationException $error) {
+            http_response_code(422);
+            echo json_encode(['ok' => false, 'msg' => $error->getMessage(), 'errors' => $error->errores], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        } catch (\PDOException $error) {
+            error_log('Error de base de datos en Generar constancias: ' . $error->getMessage());
+            http_response_code(500);
+            echo json_encode(['ok' => false, 'msg' => 'No se pudo consultar la información.', 'data' => []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        } catch (\Throwable $error) {
+            error_log('Error inesperado en Generar constancias: ' . $error->getMessage());
+            http_response_code(500);
+            echo json_encode(['ok' => false, 'msg' => 'Ocurrió un error inesperado.', 'data' => []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        }
     }
 }

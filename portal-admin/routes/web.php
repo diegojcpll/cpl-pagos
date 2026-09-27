@@ -12,6 +12,7 @@
 $router->get('/', 'PortalAdmin\Controllers\HomeController@index');
 
 // URLs antiguas (.php) que aún pueden estar en favoritos o en enlaces viejos
+$router->get('/inicio.php', function () { header('Location: ' . BASE_PATH . '/portal-admin/', true, 301); exit; });
 $router->get('/dashboard.php', function () { header('Location: ' . BASE_PATH . '/portal-admin/dashboard', true, 301); exit; });
 $router->get('/colegiatura/dashboard.php', function () { header('Location: ' . BASE_PATH . '/portal-admin/colegiatura_dashboard', true, 301); exit; });
 $router->get('/eventos/dashboard.php', function () { header('Location: ' . BASE_PATH . '/portal-admin/eventos_dashboard', true, 301); exit; });

@@ -1,0 +1,87 @@
+<?php
+
+declare(strict_types=1);
+
+namespace PortalAdmin\Repositories\Colegiatura\Colegiatura\Constancias;
+
+use PortalAdmin\Repositories\BaseRepository;
+
+/** Migrado desde api/gestion_colegiado/generar_constancias.php. */
+final class GenerarConstanciaRepository extends BaseRepository
+{
+    /** Mismo filtro que config_constancias.php -- replica el enrutamiento por nombre de constancia_pdf.php. */
+    private const FILTRO_TIPOS_CONSTANCIA = "
+        LOWER(tit_nombre) LIKE '%habilidad%'
+        OR LOWER(tit_nombre) LIKE '%certificado%'
+        OR LOWER(tit_nombre) LIKE '%adeudo%'
+    ";
+
+    /** @return array<int,array<string,mixed>> Colegiados con su acceso al portal y habilitación. */
+    public function listarColegiados(): array
+    {
+        return $this->consultar('
+            SELECT
+                c.col_id, c.col_nro_registro_cpp,
+                p.per_ape_paterno, p.per_ape_materno, p.per_nombres,
+                eh.esthab_nombre,
+                u.usu_id
+            FROM COLEGIADO c
+            INNER JOIN PERSONA p ON c.per_id = p.per_id
+            LEFT JOIN ESTADO_HABILITACION eh ON eh.esthab_id = c.esthab_id
+            LEFT JOIN usuario u ON u.per_id = c.per_id
+            ORDER BY c.col_nro_registro_cpp ASC, p.per_ape_paterno ASC
+        ');
+    }
+
+    /** @return array<int,array<string,mixed>> */
+    public function listarTiposConstancia(): array
+    {
+        return $this->consultar('
+            SELECT tit_id, tit_nombre, tit_monto
+            FROM TIPO_TRAMITE
+            WHERE (' . self::FILTRO_TIPOS_CONSTANCIA . ') AND tit_estado = 1
+            ORDER BY tit_nombre ASC
+        ');
+    }
+
+    /** @return array<string,mixed>|null */
+    public function buscarColegiadoParaGenerar(int $colId): ?array
+    {
+        return $this->consultarUna('
+            SELECT c.col_id, c.esthab_id, eh.esthab_abreviatura, u.usu_id,
+                   p.per_nombres, p.per_ape_paterno, p.per_ape_materno
+            FROM COLEGIADO c
+            INNER JOIN PERSONA p ON c.per_id = p.per_id
+            LEFT JOIN ESTADO_HABILITACION eh ON eh.esthab_id = c.esthab_id
+            LEFT JOIN usuario u ON u.per_id = c.per_id
+            WHERE c.col_id = ?
+            LIMIT 1
+        ', [$colId]);
+    }
+
+    /** @return array<string,mixed>|null */
+    public function buscarTipoConstancia(int $titId): ?array
+    {
+        return $this->consultarUna('
+            SELECT tit_id, tit_nombre, tit_monto FROM TIPO_TRAMITE
+            WHERE tit_id = ? AND (' . self::FILTRO_TIPOS_CONSTANCIA . ') AND tit_estado = 1
+            LIMIT 1
+        ', [$titId]);
+    }
+
+    /** @param array<string,mixed> $datos */
+    public function crearTramiteAprobado(array $datos): int
+    {
+        $this->ejecutar("
+            INSERT INTO tramite (
+                tra_usuario_id, tra_tipo_tramite_id, tra_titulo, tra_descripcion,
+                tra_costo, tra_estado, tra_comentarios, tra_fecha_creacion, tra_fecha_actualizacion
+            ) VALUES (?, ?, ?, ?, ?, 'Aprobados', ?, NOW(), NOW())
+        ", [
+            $datos['usu_id'], $datos['tit_id'], $datos['titulo'], $datos['descripcion'],
+            $datos['monto'], $datos['comentario'],
+        ]);
+
+        return (int) $this->getConnection()->lastInsertId();
+    }
+}

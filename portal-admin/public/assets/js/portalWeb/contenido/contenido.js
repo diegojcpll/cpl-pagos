@@ -1347,11 +1347,11 @@ window._bdPeriodos = null;
 async function _cargarCatalogos() {
     if (window._bdColegiados && window._bdCargos && window._bdPeriodos) return;
     try {
-        const base = (window.APP_BASE || '../..').replace(/\/$/, '');
+        const endpoint = (window.APP_BASE || '../..').replace(/\/$/, '') + '/portal-admin/api/portalweb/contenido/publicaciones';
         const [rC, rCg, rP] = await Promise.all([
-            fetch(base + '/api/colegiados_select.php?action=colegiados'),
-            fetch(base + '/api/colegiados_select.php?action=cargos'),
-            fetch(base + '/api/colegiados_select.php?action=periodos'),
+            fetch(endpoint + '?action=colegiados'),
+            fetch(endpoint + '?action=cargos'),
+            fetch(endpoint + '?action=periodos'),
         ]);
         const [jC, jCg, jP] = await Promise.all([rC.json(), rCg.json(), rP.json()]);
         if (jC.ok) window._bdColegiados = jC.data;

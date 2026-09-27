@@ -16,7 +16,7 @@ let elementoConFocoAntesDelModal = null;
 let idAEliminarMesa = null;
 let idAGestionarMesa = null;
 
-const API_URL = `${window.basePath}/api/mesa_partes.php`;
+const API_URL = `${window.basePath}/portal-admin/api/portalweb/gestionoperativa/mesa_partes`;
 
 const PERMISOS_MESA = window.__PERMISOS_MESA_PARTES || {
     view: true, accept: false, observe: false, reject: false, derive: false, delete: false

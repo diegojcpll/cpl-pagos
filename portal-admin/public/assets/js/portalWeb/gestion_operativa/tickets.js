@@ -15,7 +15,7 @@ let elementoConFocoAntesDelModal = null;
 let idAEliminarTickets = null;
 let idAGestionarTickets = null;
 
-const API_URL = `${window.basePath}/api/tickets.php`;
+const API_URL = `${window.basePath}/portal-admin/api/portalweb/gestionoperativa/tickets`;
 
 const PERMISOS_TICKETS = window.__PERMISOS_TICKETS || {
     view: true, accept: false, observe: false, reject: false, derive: false, delete: false

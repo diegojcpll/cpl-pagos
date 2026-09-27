@@ -12,7 +12,7 @@
 | guardar nada; ver api/gestion_colegiado/familiares.php para el detalle.
 */
 
-const API_URL = `${window.basePath}/api/gestion_colegiado/familiares.php`;
+const API_URL = `${window.basePath}/portal-admin/api/colegiatura/colegiado/informacioncolegiado/familiares`;
 
 let listadoColegiados = [];
 let filtradosColegiados = [];

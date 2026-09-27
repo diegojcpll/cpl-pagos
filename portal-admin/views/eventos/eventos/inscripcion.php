@@ -246,6 +246,6 @@
         };
     </script>
     <script src="<?= asset('/assets/js/shared/admin-menu.js') ?>"></script>
-    <script src="<?= asset('/assets/js/eventos/inscripcion.js') ?>"></script>
+    <script src="<?= asset('/assets/js/eventos/eventos/inscripcion.js') ?>"></script>
 </body>
 </html>

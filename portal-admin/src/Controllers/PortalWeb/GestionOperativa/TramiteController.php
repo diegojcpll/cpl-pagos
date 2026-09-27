@@ -1,7 +1,11 @@
 <?php
 namespace PortalAdmin\Controllers\PortalWeb\GestionOperativa;
 
+use PortalAdmin\Repositories\PortalWeb\GestionOperativa\TramiteRepository;
+use PortalAdmin\Services\PortalWeb\GestionOperativa\TramiteService;
 use PortalAdmin\Support\View;
+use PortalAdmin\Validators\RegistroNoEncontradoException;
+use PortalAdmin\Validators\ValidationException;
 
 class TramiteController
 {
@@ -43,5 +47,85 @@ class TramiteController
         }
 
         View::render($vista, get_defined_vars());
+    }
+
+    /**
+     * GET/POST /api/portalweb/gestionoperativa/tramites --
+     * listar/detalle/gestionar(en_revision,aceptar,rechazar,observar)/eliminar.
+     * Migrado desde api/tramites.php.
+     */
+    public function api(): void
+    {
+        require_once PROJECT_ROOT . '/api/auth.php';
+        require_once PROJECT_ROOT . '/core/db.php';
+
+        header('Content-Type: application/json; charset=utf-8');
+
+        if (!isLoggedIn()) {
+            http_response_code(401);
+            echo json_encode(['ok' => false, 'msg' => 'Sesión no iniciada o expirada.']);
+            return;
+        }
+
+        $action = $_REQUEST['action'] ?? '';
+
+        $accionesPorPermiso = [
+            'view' => ['listar', 'detalle'],
+            'delete' => ['eliminar'],
+        ];
+
+        foreach ($accionesPorPermiso as $permiso => $acciones) {
+            if (in_array($action, $acciones, true) && !hasPermission('tramites', $permiso)) {
+                http_response_code(403);
+                echo json_encode(['ok' => false, 'msg' => 'No tienes permisos para realizar esta acción.']);
+                return;
+            }
+        }
+
+        try {
+            $servicio = new TramiteService(new TramiteRepository(\DB::connect()));
+
+            switch ($action) {
+                case 'listar':
+                    $resultado = $servicio->listar();
+                    echo json_encode(['ok' => true, 'data' => $resultado['data'], 'stats' => $resultado['stats']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                    break;
+
+                case 'detalle':
+                    $data = $servicio->detalle((int) ($_GET['id'] ?? 0));
+                    echo json_encode(['ok' => true, 'data' => $data], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                    break;
+
+                case 'gestionar':
+                    $input = json_decode(file_get_contents('php://input'), true) ?: $_POST;
+                    $nuevoEstado = $servicio->gestionar(
+                        (int) ($input['tra_id'] ?? 0),
+                        (string) ($input['accion'] ?? ''),
+                        trim((string) ($input['comentario'] ?? ''))
+                    );
+
+                    echo json_encode(['ok' => true, 'estado' => $nuevoEstado, 'msg' => 'Trámite actualizado correctamente.']);
+                    break;
+
+                case 'eliminar':
+                    $input = json_decode(file_get_contents('php://input'), true) ?: $_POST;
+                    $servicio->eliminar((int) ($input['tra_id'] ?? 0), PROJECT_ROOT);
+
+                    echo json_encode(['ok' => true, 'msg' => 'Trámite eliminado correctamente.']);
+                    break;
+
+                default:
+                    echo json_encode(['ok' => false, 'msg' => 'Acción no reconocida']);
+            }
+        } catch (ValidationException $error) {
+            echo json_encode(['ok' => false, 'msg' => $error->getMessage()]);
+        } catch (RegistroNoEncontradoException $error) {
+            http_response_code(404);
+            echo json_encode(['ok' => false, 'msg' => $error->getMessage()]);
+        } catch (\Throwable $error) {
+            http_response_code(500);
+            error_log('api/tramites: ' . $error->getMessage());
+            echo json_encode(['ok' => false, 'msg' => 'Ocurrió un error al procesar la solicitud.']);
+        }
     }
 }

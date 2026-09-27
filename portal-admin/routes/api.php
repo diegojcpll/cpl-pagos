@@ -147,6 +147,145 @@ $router->get('/api/portalweb/contenido/multimedia', 'PortalAdmin\Controllers\Por
 $router->post('/api/portalweb/contenido/multimedia', 'PortalAdmin\Controllers\PortalWeb\Contenido\MultimediaController@api');
 
 /**
+ * Migrado desde api/tickets.php.
+ */
+$router->get('/api/portalweb/gestionoperativa/tickets', 'PortalAdmin\Controllers\PortalWeb\GestionOperativa\TicketController@api');
+$router->post('/api/portalweb/gestionoperativa/tickets', 'PortalAdmin\Controllers\PortalWeb\GestionOperativa\TicketController@api');
+
+/**
+ * Migrado desde api/comisiones.php. 'crear'/'editar' pueden llegar como
+ * multipart/form-data (com_icono_file), por eso no se fuerza JSON.
+ */
+$router->get('/api/portalweb/contenido/comisiones', 'PortalAdmin\Controllers\PortalWeb\Contenido\ComisionController@api');
+$router->post('/api/portalweb/contenido/comisiones', 'PortalAdmin\Controllers\PortalWeb\Contenido\ComisionController@api');
+
+/**
+ * Migrado desde api/mesa_partes.php.
+ */
+$router->get('/api/portalweb/gestionoperativa/mesa_partes', 'PortalAdmin\Controllers\PortalWeb\GestionOperativa\MesaPartesController@api');
+$router->post('/api/portalweb/gestionoperativa/mesa_partes', 'PortalAdmin\Controllers\PortalWeb\GestionOperativa\MesaPartesController@api');
+
+/**
+ * Migrado desde api/documentos.php. 'crear' llega como multipart/form-data
+ * (archivo pdf), por eso no se fuerza JSON.
+ */
+$router->get('/api/portalweb/contenido/documentos', 'PortalAdmin\Controllers\PortalWeb\Contenido\DocumentoInstitucionalController@api');
+$router->post('/api/portalweb/contenido/documentos', 'PortalAdmin\Controllers\PortalWeb\Contenido\DocumentoInstitucionalController@api');
+
+/**
+ * Migrado desde api/tipo_tramites.php.
+ */
+$router->get('/api/portalweb/gestionoperativa/tipo_tramites', 'PortalAdmin\Controllers\PortalWeb\GestionOperativa\TipoTramiteController@api');
+$router->post('/api/portalweb/gestionoperativa/tipo_tramites', 'PortalAdmin\Controllers\PortalWeb\GestionOperativa\TipoTramiteController@api');
+
+/**
+ * Migrado desde api/ubigeo.php.
+ */
+$router->get('/api/colegiatura/colegiado/administrar/ubigeo', 'PortalAdmin\Controllers\Colegiatura\Colegiado\Administrar\UbigeoController@api');
+$router->post('/api/colegiatura/colegiado/administrar/ubigeo', 'PortalAdmin\Controllers\Colegiatura\Colegiado\Administrar\UbigeoController@api');
+
+/**
+ * Migrado desde api/tipo_evento.php.
+ */
+$router->get('/api/eventos/administrar/tipo_evento', 'PortalAdmin\Controllers\Eventos\Administrar\TipoEventoController@api');
+$router->post('/api/eventos/administrar/tipo_evento', 'PortalAdmin\Controllers\Eventos\Administrar\TipoEventoController@api');
+
+/**
+ * Migrado desde api/curso_evento.php.
+ */
+$router->get('/api/eventos/eventos/curso_evento', 'PortalAdmin\Controllers\Eventos\Eventos\CursoEventoController@api');
+$router->post('/api/eventos/eventos/curso_evento', 'PortalAdmin\Controllers\Eventos\Eventos\CursoEventoController@api');
+
+/**
+ * Migrado desde api/inscripcion.php.
+ */
+$router->get('/api/eventos/eventos/inscripcion', 'PortalAdmin\Controllers\Eventos\Eventos\InscripcionController@api');
+$router->post('/api/eventos/eventos/inscripcion', 'PortalAdmin\Controllers\Eventos\Eventos\InscripcionController@api');
+
+/**
+ * Migrado desde api/tramites.php.
+ */
+$router->get('/api/portalweb/gestionoperativa/tramites', 'PortalAdmin\Controllers\PortalWeb\GestionOperativa\TramiteController@api');
+$router->post('/api/portalweb/gestionoperativa/tramites', 'PortalAdmin\Controllers\PortalWeb\GestionOperativa\TramiteController@api');
+
+/**
+ * Migrado desde api/bolsa_laboral_api.php.
+ */
+$router->get('/api/portalweb/contenido/bolsa_laboral', 'PortalAdmin\Controllers\PortalWeb\Contenido\BolsaLaboralController@api');
+$router->post('/api/portalweb/contenido/bolsa_laboral', 'PortalAdmin\Controllers\PortalWeb\Contenido\BolsaLaboralController@api');
+
+/**
+ * Migrado desde api/gestion_colegiado/ver_requisitos.php. Solo lectura,
+ * sin POST -- ver comentario en el Controller.
+ */
+$router->get('/api/colegiatura/colegiatura/requisitos/ver_requisitos', 'PortalAdmin\Controllers\Colegiatura\Colegiatura\Requisitos\VerRequisitosController@api');
+
+/**
+ * Migrado desde api/gestion_colegiado/trazabilidad_expedientes.php.
+ */
+$router->get('/api/colegiatura/colegiatura/incorporar/trazabilidad_expedientes', 'PortalAdmin\Controllers\Colegiatura\Colegiatura\Incorporar\TrazabilidadExpedientesController@api');
+$router->post('/api/colegiatura/colegiatura/incorporar/trazabilidad_expedientes', 'PortalAdmin\Controllers\Colegiatura\Colegiatura\Incorporar\TrazabilidadExpedientesController@api');
+
+/**
+ * Migrado desde api/gestion_colegiado/generar_constancias.php.
+ */
+$router->get('/api/colegiatura/colegiatura/constancias/generar_constancias', 'PortalAdmin\Controllers\Colegiatura\Colegiatura\Constancias\GenerarConstanciasController@api');
+$router->post('/api/colegiatura/colegiatura/constancias/generar_constancias', 'PortalAdmin\Controllers\Colegiatura\Colegiatura\Constancias\GenerarConstanciasController@api');
+
+/**
+ * Migrado desde api/gestion_colegiado/expediente.php. Solo lectura.
+ */
+$router->get('/api/colegiatura/colegiatura/expedientecolegiado/expediente', 'PortalAdmin\Controllers\Colegiatura\Colegiatura\ExpedienteColegiado\ExpedienteController@api');
+
+/**
+ * Migrado desde api/gestion_colegiado/datos_generales.php.
+ */
+$router->get('/api/colegiatura/colegiado/informacioncolegiado/datos_generales', 'PortalAdmin\Controllers\Colegiatura\Colegiado\InformacionColegiado\ColegiadoController@api');
+$router->post('/api/colegiatura/colegiado/informacioncolegiado/datos_generales', 'PortalAdmin\Controllers\Colegiatura\Colegiado\InformacionColegiado\ColegiadoController@api');
+
+/**
+ * Migrado desde api/gestion_colegiado/centros_estudio.php.
+ */
+$router->get('/api/colegiatura/colegiado/informacioncolegiado/centros_estudio', 'PortalAdmin\Controllers\Colegiatura\Colegiado\InformacionColegiado\CentroEstudioController@api');
+$router->post('/api/colegiatura/colegiado/informacioncolegiado/centros_estudio', 'PortalAdmin\Controllers\Colegiatura\Colegiado\InformacionColegiado\CentroEstudioController@api');
+
+/**
+ * Migrado desde api/gestion_colegiado/familiares.php.
+ */
+$router->get('/api/colegiatura/colegiado/informacioncolegiado/familiares', 'PortalAdmin\Controllers\Colegiatura\Colegiado\InformacionColegiado\FamiliarController@api');
+$router->post('/api/colegiatura/colegiado/informacioncolegiado/familiares', 'PortalAdmin\Controllers\Colegiatura\Colegiado\InformacionColegiado\FamiliarController@api');
+
+/**
+ * Migrado desde api/gestion_colegiado/formaciones_profesionales.php.
+ */
+$router->get('/api/colegiatura/colegiado/informacioncolegiado/formaciones_profesionales', 'PortalAdmin\Controllers\Colegiatura\Colegiado\InformacionColegiado\FormacionProfesionalController@api');
+$router->post('/api/colegiatura/colegiado/informacioncolegiado/formaciones_profesionales', 'PortalAdmin\Controllers\Colegiatura\Colegiado\InformacionColegiado\FormacionProfesionalController@api');
+
+/**
+ * Migrado desde api/gestion_colegiado/sanciones.php.
+ */
+$router->get('/api/colegiatura/colegiado/sanciones/sanciones', 'PortalAdmin\Controllers\Colegiatura\Colegiado\Sanciones\SancionController@api');
+$router->post('/api/colegiatura/colegiado/sanciones/sanciones', 'PortalAdmin\Controllers\Colegiatura\Colegiado\Sanciones\SancionController@api');
+
+/**
+ * Migrado desde api/gestion_colegiado/incorporar_colegiados.php.
+ */
+$router->get('/api/colegiatura/colegiatura/incorporar/incorporar_colegiados', 'PortalAdmin\Controllers\Colegiatura\Colegiatura\Incorporar\IncorporarColegiadosController@api');
+$router->post('/api/colegiatura/colegiatura/incorporar/incorporar_colegiados', 'PortalAdmin\Controllers\Colegiatura\Colegiatura\Incorporar\IncorporarColegiadosController@api');
+
+/**
+ * Migrado desde api/gestion_colegiado/miembros_vitalicios.php.
+ */
+$router->get('/api/colegiatura/colegiado/miembrosvitalicios/miembros_vitalicios', 'PortalAdmin\Controllers\Colegiatura\Colegiado\MiembrosVitalicios\MiembrosVitaliciosController@api');
+$router->post('/api/colegiatura/colegiado/miembrosvitalicios/miembros_vitalicios', 'PortalAdmin\Controllers\Colegiatura\Colegiado\MiembrosVitalicios\MiembrosVitaliciosController@api');
+
+/**
+ * Migrado desde api/gestion_colegiado/informaciones_laborales.php.
+ */
+$router->get('/api/colegiatura/colegiado/informacioncolegiado/informaciones_laborales', 'PortalAdmin\Controllers\Colegiatura\Colegiado\InformacionColegiado\InformacionLaboralController@api');
+$router->post('/api/colegiatura/colegiado/informacioncolegiado/informaciones_laborales', 'PortalAdmin\Controllers\Colegiatura\Colegiado\InformacionColegiado\InformacionLaboralController@api');
+
+/**
  * Migrado desde api/tipo_contenido.php. Catálogo de tipos de
  * publicación -- sin página propia en el sidebar, consumido por
  * Publicaciones y Nueva publicación.

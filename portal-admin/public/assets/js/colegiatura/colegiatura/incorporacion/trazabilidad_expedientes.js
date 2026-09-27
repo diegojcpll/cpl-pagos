@@ -6,7 +6,7 @@
 |--------------------------------------------------------------------------
 */
 
-const API_URL = `${window.basePath}/api/gestion_colegiado/trazabilidad_expedientes.php`;
+const API_URL = `${window.basePath}/portal-admin/api/colegiatura/colegiatura/incorporar/trazabilidad_expedientes`;
 
 const ETAPAS_ESTATUTO = [
     'Mesa de Partes',

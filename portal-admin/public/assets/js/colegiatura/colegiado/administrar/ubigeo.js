@@ -203,7 +203,7 @@ function configurarEventos() {
 
 async function cargarRegionesNaturales() {
     try {
-        const endpoint = `${window.basePath}/api/ubigeo.php?action=regiones`;
+        const endpoint = `${window.basePath}/portal-admin/api/colegiatura/colegiado/administrar/ubigeo?action=regiones`;
 
         const respuesta = await fetch(endpoint, {
             method: 'GET',
@@ -253,7 +253,7 @@ async function cargarUbigeos() {
     mostrarEstadoCarga();
 
     try {
-        const endpoint = `${window.basePath}/api/ubigeo.php?action=listar`;
+        const endpoint = `${window.basePath}/portal-admin/api/colegiatura/colegiado/administrar/ubigeo?action=listar`;
 
         const respuesta = await fetch(endpoint, {
             method: 'GET',
@@ -764,7 +764,7 @@ async function crearUbigeo(datosUbigeo) {
     cambiarEstadoBotonGuardar(true);
 
     try {
-        const endpoint = `${window.basePath}/api/ubigeo.php?action=crear`;
+        const endpoint = `${window.basePath}/portal-admin/api/colegiatura/colegiado/administrar/ubigeo?action=crear`;
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',
@@ -794,7 +794,7 @@ async function actualizarUbigeo(datosUbigeo) {
     cambiarEstadoBotonGuardar(true);
 
     try {
-        const endpoint = `${window.basePath}/api/ubigeo.php?action=actualizar`;
+        const endpoint = `${window.basePath}/portal-admin/api/colegiatura/colegiado/administrar/ubigeo?action=actualizar`;
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',
@@ -939,7 +939,7 @@ async function confirmarRegionUbigeo() {
     cambiarEstadoBotonConfirmarRegion(true);
 
     try {
-        const endpoint = `${window.basePath}/api/ubigeo.php?action=asignar_region`;
+        const endpoint = `${window.basePath}/portal-admin/api/colegiatura/colegiado/administrar/ubigeo?action=asignar_region`;
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',
@@ -1062,7 +1062,7 @@ async function confirmarEliminacionUbigeo() {
     cambiarEstadoBotonEliminar(true);
 
     try {
-        const endpoint = `${window.basePath}/api/ubigeo.php?action=eliminar`;
+        const endpoint = `${window.basePath}/portal-admin/api/colegiatura/colegiado/administrar/ubigeo?action=eliminar`;
 
         const respuesta = await fetch(endpoint, {
             method: 'POST',

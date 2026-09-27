@@ -21,7 +21,7 @@ let colegiadosFiltradosActuales = [];
 let paginaActualColegiados = 1;
 let registrosPorPaginaColegiados = 5;
 
-const API_MIEMBROS_VITALICIOS = `${window.basePath}/api/gestion_colegiado/miembros_vitalicios.php`;
+const API_MIEMBROS_VITALICIOS = `${window.basePath}/portal-admin/api/colegiatura/colegiado/miembrosvitalicios/miembros_vitalicios`;
 const API_CATEGORIAS = `${window.basePath}/portal-admin/api/colegiatura/administrar/categorias`;
 
 /*

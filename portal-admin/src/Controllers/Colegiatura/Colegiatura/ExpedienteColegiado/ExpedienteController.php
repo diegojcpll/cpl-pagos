@@ -1,7 +1,11 @@
 <?php
 namespace PortalAdmin\Controllers\Colegiatura\Colegiatura\ExpedienteColegiado;
 
+use PortalAdmin\Repositories\Colegiatura\Colegiatura\ExpedienteColegiado\ExpedienteRepository;
+use PortalAdmin\Services\Colegiatura\Colegiatura\ExpedienteColegiado\ExpedienteService;
 use PortalAdmin\Support\View;
+use PortalAdmin\Validators\RegistroNoEncontradoException;
+use PortalAdmin\Validators\ValidationException;
 
 class ExpedienteController
 {
@@ -36,5 +40,58 @@ class ExpedienteController
         }
 
         View::render($vista, get_defined_vars());
+    }
+
+    /**
+     * GET /api/colegiatura/colegiatura/expedientecolegiado/expediente --
+     * listar_colegiados/obtener_expediente (solo lectura). Migrado desde
+     * api/gestion_colegiado/expediente.php.
+     */
+    public function api(): void
+    {
+        require_once PROJECT_ROOT . '/api/auth.php';
+        require_once PROJECT_ROOT . '/core/db.php';
+
+        header('Content-Type: application/json; charset=utf-8');
+
+        requireApiColegiatura('expediente_colegiado');
+
+        $action = trim((string) ($_REQUEST['action'] ?? ''));
+
+        try {
+            $servicio = new ExpedienteService(new ExpedienteRepository());
+
+            switch ($action) {
+                case 'listar_colegiados':
+                    $data = $servicio->listarColegiados();
+
+                    echo json_encode(['ok' => true, 'msg' => 'Colegiados listados.', 'data' => $data, 'total' => count($data)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                    break;
+
+                case 'obtener_expediente':
+                    $data = $servicio->obtenerExpediente((int) ($_REQUEST['col_id'] ?? 0));
+
+                    echo json_encode(['ok' => true, 'msg' => 'Expediente obtenido.', 'data' => $data], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                    break;
+
+                default:
+                    http_response_code(400);
+                    echo json_encode(['ok' => false, 'msg' => 'Acción no reconocida.', 'data' => []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            }
+        } catch (ValidationException $error) {
+            http_response_code(422);
+            echo json_encode(['ok' => false, 'msg' => $error->getMessage(), 'data' => []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        } catch (RegistroNoEncontradoException $error) {
+            http_response_code(404);
+            echo json_encode(['ok' => false, 'msg' => $error->getMessage(), 'data' => []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        } catch (\PDOException $error) {
+            error_log('Error de base de datos en Expediente: ' . $error->getMessage());
+            http_response_code(500);
+            echo json_encode(['ok' => false, 'msg' => 'No se pudo consultar la información.', 'data' => []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        } catch (\Throwable $error) {
+            error_log('Error inesperado en Expediente: ' . $error->getMessage());
+            http_response_code(500);
+            echo json_encode(['ok' => false, 'msg' => 'Ocurrió un error inesperado.', 'data' => []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        }
     }
 }

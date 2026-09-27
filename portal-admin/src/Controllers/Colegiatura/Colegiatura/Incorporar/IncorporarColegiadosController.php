@@ -1,7 +1,12 @@
 <?php
 namespace PortalAdmin\Controllers\Colegiatura\Colegiatura\Incorporar;
 
+use PortalAdmin\Repositories\Colegiatura\Colegiatura\Incorporar\IncorporarColegiadoRepository;
+use PortalAdmin\Services\Colegiatura\Colegiatura\Incorporar\IncorporarColegiadoService;
 use PortalAdmin\Support\View;
+use PortalAdmin\Validators\RegistroEnUsoException;
+use PortalAdmin\Validators\RegistroNoEncontradoException;
+use PortalAdmin\Validators\ValidationException;
 
 class IncorporarColegiadosController
 {
@@ -39,5 +44,82 @@ class IncorporarColegiadosController
         }
 
         View::render($vista, get_defined_vars());
+    }
+
+    /**
+     * GET/POST /api/colegiatura/colegiatura/incorporar/incorporar_colegiados --
+     * listar/catalogos/obtener/incorporar. Migrado desde
+     * api/gestion_colegiado/incorporar_colegiados.php.
+     */
+    public function api(): void
+    {
+        require_once PROJECT_ROOT . '/api/auth.php';
+        require_once PROJECT_ROOT . '/core/db.php';
+
+        header('Content-Type: application/json; charset=utf-8');
+
+        requireApiColegiatura('incorporar_colegiados');
+
+        $action = trim((string) ($_REQUEST['action'] ?? ''));
+
+        try {
+            $servicio = new IncorporarColegiadoService(new IncorporarColegiadoRepository());
+
+            switch ($action) {
+                case 'listar':
+                    $data = $servicio->listarPendientes();
+
+                    echo json_encode(['ok' => true, 'msg' => 'Postulantes listados.', 'data' => $data, 'total' => count($data)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                    break;
+
+                case 'catalogos':
+                    echo json_encode(['ok' => true, 'data' => $servicio->catalogos()], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                    break;
+
+                case 'obtener':
+                    $data = $servicio->obtener((int) ($_REQUEST['tc_id'] ?? 0), BASE_PATH);
+
+                    echo json_encode(['ok' => true, 'data' => $data], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                    break;
+
+                case 'incorporar':
+                    if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'POST') {
+                        http_response_code(405);
+                        echo json_encode(['ok' => false, 'msg' => 'Método no permitido.', 'data' => []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                        break;
+                    }
+
+                    requireApiPermission([['mod' => 'incorporar_colegiados', 'perm' => 'create']]);
+
+                    $inputJson = json_decode(file_get_contents('php://input'), true);
+                    $input = is_array($inputJson) ? $inputJson : $_POST;
+
+                    $resultado = $servicio->incorporar($input);
+
+                    echo json_encode(['ok' => true, 'msg' => 'colegiado incorporado correctamente.', 'data' => $resultado], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                    break;
+
+                default:
+                    http_response_code(400);
+                    echo json_encode(['ok' => false, 'msg' => 'Acción no reconocida.', 'data' => []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            }
+        } catch (ValidationException $error) {
+            http_response_code(422);
+            echo json_encode(['ok' => false, 'msg' => $error->getMessage(), 'errors' => $error->errores], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        } catch (RegistroNoEncontradoException $error) {
+            http_response_code(404);
+            echo json_encode(['ok' => false, 'msg' => $error->getMessage(), 'data' => []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        } catch (RegistroEnUsoException $error) {
+            http_response_code(409);
+            echo json_encode(['ok' => false, 'msg' => $error->getMessage(), 'data' => []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        } catch (\PDOException $error) {
+            error_log('Error de base de datos en Incorporar colegiados: ' . $error->getMessage());
+            http_response_code(500);
+            echo json_encode(['ok' => false, 'msg' => 'No se pudo consultar la información.', 'data' => []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        } catch (\Throwable $error) {
+            error_log('Error inesperado en Incorporar colegiados: ' . $error->getMessage());
+            http_response_code(500);
+            echo json_encode(['ok' => false, 'msg' => 'Ocurrió un error inesperado.', 'data' => []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        }
     }
 }

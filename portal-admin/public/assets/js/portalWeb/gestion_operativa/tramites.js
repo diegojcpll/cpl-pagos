@@ -15,7 +15,7 @@ let elementoConFocoAntesDelModal = null;
 let idAEliminarTramites = null;
 let idAGestionarTramites = null;
 
-const API_URL = `${window.basePath}/api/tramites.php`;
+const API_URL = `${window.basePath}/portal-admin/api/portalweb/gestionoperativa/tramites`;
 
 const PERMISOS_TRAMITES = window.__PERMISOS_TRAMITES || {
     view: true, review: false, approve: false, reject: false, observe: false, delete: false
