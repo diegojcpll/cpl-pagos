@@ -130,7 +130,6 @@
     // vistas se migren a addEventListener.
     var SCRIPTS_GLOBALES_LEGACY = [
         '/assets/js/portalWeb/contenido/contenido.js',
-        '/assets/js/administracion/sistema_seguridad/usuarios.js',
         '/assets/js/portalWeb/contenido/nueva_publicacion_api.js',
         '/assets/js/portalWeb/contenido/bolsa_laboral.js',
     ];

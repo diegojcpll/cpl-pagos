@@ -11,23 +11,6 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
 <html lang="es">
 <?php require_once VIEWS_PATH . '/layout/admin_head.php'; ?>
 
-<script>
-    // Guardamos el ID del usuario actual en sesión
-    const currentUserId = <?php echo $_SESSION['user']['id'] ?? 'null'; ?>;
-
-    // Variables de permisos para el JavaScript
-    const userPermissions = {
-        canCreate: <?php echo $canCreateUser ? 'true' : 'false'; ?>,
-        canEdit: <?php echo $canEditUser ? 'true' : 'false'; ?>,
-        canExport: <?php echo $canExportUser ? 'true' : 'false'; ?>,
-        canDisable: <?php echo $canDisableUser ? 'true' : 'false'; ?>,
-        canSuspend: <?php echo $canSuspendUser ? 'true' : 'false'; ?>,
-        canDelete: <?php echo $canDeleteUser ? 'true' : 'false'; ?>,
-        canAnyAction: <?php echo $hasUserActions ? 'true' : 'false'; ?>
-    };
-</script>
-
-
 <!-- Sin "font-sans": ver el comentario en Sistema_Seguridad/configuracion.php
      -- esa clase, sin tailwind.config personalizado, pisaba la tipografía
      institucional (Inter) de global.css en toda la página, topbar/sidebar
@@ -432,7 +415,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
 
                     <div class="maintenance-form__group maintenance-form__group--roles">
                         <label for="btn-roles">Rol <span class="maintenance-form__required" aria-hidden="true">*</span></label>
-                        <button type="button" id="btn-roles" class="maintenance-roles-select" onclick="toggleRolesDropdown(event)">
+                        <button type="button" id="btn-roles" class="maintenance-roles-select">
                             <span id="roles-texto">Seleccionar</span>
                             <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
                         </button>
@@ -464,7 +447,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                                 'textColor' => '#374151',
                                 'attributes' => ['type' => 'password', 'autocomplete' => 'new-password'],
                             ]); ?>
-                            <button type="button" class="maintenance-password-toggle" onclick="toggleVerContrasena('new-contrasena', this)" aria-label="Mostrar contraseña">
+                            <button type="button" id="btnTogglePassNew" class="maintenance-password-toggle" aria-label="Mostrar contraseña">
                                 <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
@@ -484,11 +467,11 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
             </div>
 
                     <footer class="maintenance-modal__footer">
-                        <button type="button" class="maintenance-secondary-button" id="btnCancelarNuevoUsuario" onclick="cerrarVistaFormularioUsuario()" title="Cancelar">
+                        <button type="button" class="maintenance-secondary-button" id="btnCancelarNuevoUsuario" title="Cancelar">
                             <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                             <span>Cancelar</span>
                         </button>
-                        <button type="button" class="maintenance-primary-button" id="btnGuardarNuevoUsuario" onclick="crearNuevoUsuario()" title="Aceptar">
+                        <button type="button" class="maintenance-primary-button" id="btnGuardarNuevoUsuario" title="Aceptar">
                             <i class="fa-solid fa-check" id="iconoBtnGuardarNuevoUsuario" aria-hidden="true"></i>
                             <span id="textoBtnGuardarNuevoUsuario">Aceptar</span>
                         </button>
@@ -511,7 +494,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                 <div>
                     <h2 id="tituloModalSuspender">Suspender usuario</h2>
                 </div>
-                <button type="button" class="maintenance-modal__close" onclick="cerrarModalSuspender()" aria-label="Cerrar" title="Cerrar">
+                <button type="button" id="btnCerrarModalSuspender" class="maintenance-modal__close" aria-label="Cerrar" title="Cerrar">
                     <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                 </button>
             </header>
@@ -522,10 +505,10 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                 </p>
 
                 <div class="maintenance-form__grid maintenance-suspension-duration">
-                    <button type="button" onclick="seleccionarDuracion(this, 'dias')" class="btn-duracion suspension-duration-btn active">Por días</button>
-                    <button type="button" onclick="seleccionarDuracion(this, 'semanas')" class="btn-duracion suspension-duration-btn">Por semanas</button>
-                    <button type="button" onclick="seleccionarDuracion(this, 'meses')" class="btn-duracion suspension-duration-btn">Por meses</button>
-                    <button type="button" onclick="seleccionarDuracion(this, 'fecha')" class="btn-duracion suspension-duration-btn">Hasta fecha</button>
+                    <button type="button" id="btnDuracionDias" data-duracion="dias" class="btn-duracion suspension-duration-btn active">Por días</button>
+                    <button type="button" id="btnDuracionSemanas" data-duracion="semanas" class="btn-duracion suspension-duration-btn">Por semanas</button>
+                    <button type="button" id="btnDuracionMeses" data-duracion="meses" class="btn-duracion suspension-duration-btn">Por meses</button>
+                    <button type="button" id="btnDuracionFecha" data-duracion="fecha" class="btn-duracion suspension-duration-btn">Hasta fecha</button>
                 </div>
 
                 <div class="maintenance-form__group">
@@ -541,7 +524,6 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                             'type' => 'number',
                             'value' => '7',
                             'min' => '1',
-                            'oninput' => 'actualizarResumenSuspension()',
                         ],
                     ]); ?>
                 </div>
@@ -558,8 +540,8 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
             </div>
 
             <footer class="maintenance-modal__footer">
-                <button type="button" class="maintenance-secondary-button" id="btnCancelarSuspension" onclick="cerrarModalSuspender()">Cancelar</button>
-                <button type="button" class="maintenance-primary-button maintenance-primary-button--delete" id="btn-confirmar-suspension" onclick="confirmarSuspension()">
+                <button type="button" class="maintenance-secondary-button" id="btnCancelarSuspension">Cancelar</button>
+                <button type="button" class="maintenance-primary-button maintenance-primary-button--delete" id="btn-confirmar-suspension">
                     <i class="fa-solid fa-ban" aria-hidden="true"></i>
                     <span>Confirmar suspensión</span>
                 </button>
@@ -576,7 +558,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                 <div>
                     <h2 id="tituloModalEditarUsuario">Editar datos de usuario</h2>
                 </div>
-                <button type="button" class="maintenance-modal__close" onclick="cerrarModalEditar()" aria-label="Cerrar" title="Cerrar">
+                <button type="button" id="btnCerrarModalEditarUsuario" class="maintenance-modal__close" aria-label="Cerrar" title="Cerrar">
                     <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                 </button>
             </header>
@@ -676,7 +658,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
 
                         <div class="maintenance-form__group maintenance-form__group--roles">
                             <label for="edit-btn-roles">Roles asignados <span class="maintenance-form__required" aria-hidden="true">*</span></label>
-                            <button type="button" id="edit-btn-roles" class="maintenance-roles-select" onclick="toggleRolesDropdownEdit(event)">
+                            <button type="button" id="edit-btn-roles" class="maintenance-roles-select">
                                 <span id="edit-roles-texto">Seleccionar</span>
                                 <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
                             </button>
@@ -699,7 +681,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
 
                     <!-- Botón para revelar el campo de contraseña -->
                     <div id="edit-btn-cambiar-contrasena-container" class="maintenance-form__group">
-                        <button type="button" class="maintenance-secondary-button" onclick="mostrarCampoContrasenaEdit()">
+                        <button type="button" id="btnMostrarCambiarContrasenaEdit" class="maintenance-secondary-button">
                             <i class="fa-solid fa-key" aria-hidden="true"></i>
                             <span>Cambiar contraseña</span>
                         </button>
@@ -717,7 +699,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                             'textColor' => '#374151',
                             'attributes' => ['type' => 'password', 'autocomplete' => 'new-password'],
                         ]); ?>
-                        <button type="button" class="maintenance-password-toggle" onclick="toggleVerContrasena('edit-contrasena', this)" aria-label="Mostrar contraseña">
+                        <button type="button" id="btnTogglePassEdit" class="maintenance-password-toggle" aria-label="Mostrar contraseña">
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
@@ -728,11 +710,11 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
             </div>
 
             <footer class="maintenance-modal__footer">
-                <button type="button" class="maintenance-secondary-button" id="btnCancelarEditarUsuario" onclick="cerrarModalEditar()" title="Cancelar">
+                <button type="button" class="maintenance-secondary-button" id="btnCancelarEditarUsuario" title="Cancelar">
                     <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                     <span>Cancelar</span>
                 </button>
-                <button type="button" class="maintenance-primary-button" id="btnGuardarEditarUsuario" onclick="guardarEdicionUsuario()" title="Aceptar">
+                <button type="button" class="maintenance-primary-button" id="btnGuardarEditarUsuario" title="Aceptar">
                     <i class="fa-solid fa-check" id="iconoBtnGuardarEditarUsuario" aria-hidden="true"></i>
                     <span id="textoBtnGuardarEditarUsuario">Aceptar</span>
                 </button>
@@ -749,7 +731,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                 <div>
                     <h2 id="tituloModalVerUsuario">Detalles del usuario</h2>
                 </div>
-                <button type="button" class="maintenance-modal__close" onclick="cerrarModalVerUsuario()" aria-label="Cerrar" title="Cerrar">
+                <button type="button" id="btnCerrarModalVerUsuario" class="maintenance-modal__close" aria-label="Cerrar" title="Cerrar">
                     <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                 </button>
             </header>
@@ -809,13 +791,31 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
             </div>
 
             <footer class="maintenance-modal__footer">
-                <button type="button" class="maintenance-secondary-button" onclick="cerrarModalVerUsuario()">Cerrar</button>
+                <button type="button" id="btnCerrarFooterVerUsuario" class="maintenance-secondary-button">Cerrar</button>
             </footer>
         </div>
     </div>
 
     <script>
         window.basePath = <?php echo json_encode($basePath, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
+
+        // Guardamos el ID del usuario actual en sesión.
+        // (window.X, no const: este bloque vive DESPUÉS de #adminLayout a
+        // propósito -- ver el comentario en View::recortarFragmento() --
+        // así que se re-ejecuta en cada navegación AJAX; un "const" aquí
+        // rompería con "already declared" en la segunda visita.)
+        window.currentUserId = <?php echo $_SESSION['user']['id'] ?? 'null'; ?>;
+
+        // Variables de permisos para el JavaScript
+        window.userPermissions = {
+            canCreate: <?php echo $canCreateUser ? 'true' : 'false'; ?>,
+            canEdit: <?php echo $canEditUser ? 'true' : 'false'; ?>,
+            canExport: <?php echo $canExportUser ? 'true' : 'false'; ?>,
+            canDisable: <?php echo $canDisableUser ? 'true' : 'false'; ?>,
+            canSuspend: <?php echo $canSuspendUser ? 'true' : 'false'; ?>,
+            canDelete: <?php echo $canDeleteUser ? 'true' : 'false'; ?>,
+            canAnyAction: <?php echo $hasUserActions ? 'true' : 'false'; ?>
+        };
     </script>
     <script src="<?= asset('/assets/js/shared/admin-menu.js') ?>"></script>
     <script src="<?= asset('/assets/js/administracion/sistema_seguridad/usuarios.js') ?>"></script>

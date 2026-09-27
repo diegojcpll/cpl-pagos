@@ -1,3 +1,5 @@
+(function () {
+'use strict';
 // --- VARIABLES DE PAGINACIÓN DE USUARIOS ---
 // Mismo motor de paginación (con números de página y selector "por
 // página") que categorias.js -- reemplaza al anterior, que solo tenía
@@ -193,7 +195,9 @@ function cerrarMenus() {
 }
 
 // Abrir/Cerrar menú de 3 puntos (.row-actions-menu)
-function toggleMenuTresPuntos(event) {
+// Expuesta como global: se llama desde el onclick="..." que renderUsuarios()
+// genera dinámicamente en cada fila.
+window.toggleMenuTresPuntos = function toggleMenuTresPuntos(event) {
 
     event.stopPropagation();
 
@@ -595,7 +599,9 @@ document.addEventListener('click', function (event) {
 });
 
 // --- Lógica Principal de Edición ---
-async function editarUsuario(e, usu_id) {
+// Expuesta como global: se llama desde el onclick="..." que renderUsuarios()
+// genera dinámicamente en el menú de acciones de cada fila.
+window.editarUsuario = async function editarUsuario(e, usu_id) {
     e.preventDefault(); e.stopPropagation(); cerrarMenus();
 
     try {
@@ -719,7 +725,9 @@ function guardarEdicionUsuario() {
 // redefinición duplicada e idéntica que, por hoisting, pisaba a la
 // primera; se elimina para no tener dos fuentes de verdad.)
 
-async function verDetallesUsuario(e, usu_id) {
+// Expuesta como global: se llama desde el onclick="..." que renderUsuarios()
+// genera dinámicamente en cada fila.
+window.verDetallesUsuario = async function verDetallesUsuario(e, usu_id) {
     if (e) {
         e.preventDefault();
         e.stopPropagation();
@@ -833,7 +841,9 @@ function cambiarContrasena(e) {
     console.log('Cambiar contraseña');
 }
 
-function cambiarEstadoUsuario(e, id, nuevoEstado) {
+// Expuesta como global: se llama desde el onclick="..." que renderUsuarios()
+// genera dinámicamente en el menú de acciones de cada fila.
+window.cambiarEstadoUsuario = function cambiarEstadoUsuario(e, id, nuevoEstado) {
     e.preventDefault(); e.stopPropagation(); cerrarMenus();
 
     fetch(`${window.basePath}/portal-admin/api/portalweb/configuracion/usuarios?action=cambiar_estado`, {
@@ -853,7 +863,9 @@ function cambiarEstadoUsuario(e, id, nuevoEstado) {
         .catch(err => console.error("Error cambiando estado:", err));
 }
 
-function eliminarUsuario(e, id, nombreUsuario) {
+// Expuesta como global: se llama desde el onclick="..." que renderUsuarios()
+// genera dinámicamente en el menú de acciones de cada fila.
+window.eliminarUsuario = function eliminarUsuario(e, id, nombreUsuario) {
     e.preventDefault(); e.stopPropagation(); cerrarMenus();
 
     // Reemplazamos el confirm() nativo por showConfirmAction
@@ -1383,7 +1395,7 @@ function inicializarFiltros() {
 }
 
 // Inicializar cuando se carga la página
-document.addEventListener('DOMContentLoaded', function () {
+function iniciarUsuariosPrincipal() {
     cargarOpciones();
     inicializarFiltros();
     cargarUsuarios();
@@ -1412,7 +1424,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         cierres[fondo.dataset.closeModal]?.();
     });
-});
+}
 
 function limpiarFiltrosUsuarios() {
     const inputBusqueda = document.getElementById('filtro-busqueda');
@@ -1444,7 +1456,7 @@ function separarNombresCompletos(nombreCompleto) {
     return { nombres, apePaterno, apeMaterno };
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+function iniciarUsuariosSecundario() {
     const inputNombres = document.getElementById('new-nombres-completos');
     if (inputNombres) {
         inputNombres.addEventListener('input', function (e) {
@@ -1496,8 +1508,53 @@ document.addEventListener('DOMContentLoaded', () => {
         const data = await res.json();
         data.data.forEach(d => distSelect.innerHTML += `<option value="${d.ubigeo_id}">${d.ubigeo_dis}</option>`);
     });
-});
+}
 
+// UI ESTÁTICA: elementos fijos de la vista (antes onclick/oninput
+// inline) -- se conectan con addEventListener acá para que sigan
+// funcionando ahora que el script se re-ejecuta en cada navegación AJAX.
+function bindUIEstaticaUsuarios() {
+    document.getElementById('btn-roles')?.addEventListener('click', toggleRolesDropdown);
+    document.getElementById('btnTogglePassNew')?.addEventListener('click', function (e) {
+        toggleVerContrasena('new-contrasena', e.currentTarget);
+    });
+    document.getElementById('btnCancelarNuevoUsuario')?.addEventListener('click', cerrarVistaFormularioUsuario);
+    document.getElementById('btnGuardarNuevoUsuario')?.addEventListener('click', crearNuevoUsuario);
+
+    document.getElementById('btnCerrarModalSuspender')?.addEventListener('click', cerrarModalSuspender);
+    document.getElementById('btnCancelarSuspension')?.addEventListener('click', cerrarModalSuspender);
+    document.getElementById('btn-confirmar-suspension')?.addEventListener('click', confirmarSuspension);
+    document.querySelectorAll('.suspension-duration-btn[data-duracion]').forEach(function (boton) {
+        boton.addEventListener('click', function () {
+            seleccionarDuracion(boton, boton.dataset.duracion);
+        });
+    });
+    document.getElementById('input-duracion')?.addEventListener('input', actualizarResumenSuspension);
+
+    document.getElementById('btnCerrarModalEditarUsuario')?.addEventListener('click', cerrarModalEditar);
+    document.getElementById('btnCancelarEditarUsuario')?.addEventListener('click', cerrarModalEditar);
+    document.getElementById('btnGuardarEditarUsuario')?.addEventListener('click', guardarEdicionUsuario);
+    document.getElementById('edit-btn-roles')?.addEventListener('click', toggleRolesDropdownEdit);
+    document.getElementById('btnMostrarCambiarContrasenaEdit')?.addEventListener('click', mostrarCampoContrasenaEdit);
+    document.getElementById('btnTogglePassEdit')?.addEventListener('click', function (e) {
+        toggleVerContrasena('edit-contrasena', e.currentTarget);
+    });
+
+    document.getElementById('btnCerrarModalVerUsuario')?.addEventListener('click', cerrarModalVerUsuario);
+    document.getElementById('btnCerrarFooterVerUsuario')?.addEventListener('click', cerrarModalVerUsuario);
+}
+
+function iniciarUsuarios() {
+    iniciarUsuariosPrincipal();
+    iniciarUsuariosSecundario();
+    bindUIEstaticaUsuarios();
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', iniciarUsuarios);
+} else {
+    iniciarUsuarios();
+}
 
 // 1. Mostrar/Ocultar el dropdown personalizado de Roles
 function toggleRolesDropdown(e) {
@@ -1549,7 +1606,9 @@ function exportarExcel() {
 let usuarioIdASuspender = null;
 let tipoDuracionSeleccionada = 'dias';
 
-function abrirModalSuspender(event, id, nombreUsuario) {
+// Expuesta como global: se llama desde el onclick="..." que renderUsuarios()
+// genera dinámicamente en el menú de acciones de cada fila.
+window.abrirModalSuspender = function abrirModalSuspender(event, id, nombreUsuario) {
     if (event) { event.preventDefault(); event.stopPropagation(); }
     cerrarMenus();
 
@@ -1771,3 +1830,4 @@ function configurarValidacionesFormulario() {
         });
     }
 }
+})();
