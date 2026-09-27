@@ -1,4 +1,6 @@
-document.addEventListener('DOMContentLoaded', function () {
+(function () {
+'use strict';
+function iniciarBolsaLaboralPrincipal() {
     const body = document.body;
 
     const detalleModal = document.getElementById('detalleOfertaModal');
@@ -849,7 +851,13 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-});
+    // Zona de subida del PDF de la oferta (antes onclick/onchange inline).
+    const zonaOlArchivo = document.getElementById('zone-ol-archivo');
+    if (zonaOlArchivo && olArchivo) {
+        zonaOlArchivo.addEventListener('click', () => olArchivo.click());
+        olArchivo.addEventListener('change', function () { previewBolsaPdf(this); });
+    }
+}
 
 const logoDropZone = document.getElementById('logoDropZone');
 const logoInputGlobal = document.getElementById('logoInput');
@@ -922,7 +930,7 @@ function activarLimpiezaErroresEnTiempoReal() {
 }
 activarLimpiezaErroresEnTiempoReal();
 
-document.addEventListener('DOMContentLoaded', () => {
+function iniciarBolsaLaboralBusqueda() {
     const inputBusqueda = document.getElementById('inputBusqueda');
     const btnLimpiarBusqueda = document.getElementById('btnLimpiarBusqueda');
     const bolsaSearch = document.querySelector('.bolsa-search');
@@ -978,4 +986,16 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     filtrarOfertasDinamico();
-});
+}
+
+function iniciarBolsaLaboral() {
+    iniciarBolsaLaboralPrincipal();
+    iniciarBolsaLaboralBusqueda();
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', iniciarBolsaLaboral);
+} else {
+    iniciarBolsaLaboral();
+}
+})();

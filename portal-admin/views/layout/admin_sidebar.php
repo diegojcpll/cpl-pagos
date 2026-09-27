@@ -68,7 +68,7 @@ if (!function_exists('esAjaxNavPiloto')) {
         // así que una variable asignada aquí arriba no llega a
         // $GLOBALS -- se hardcodea la whitelist dentro de la función.
         static $piloto = [
-            'agenda', 'ambientes', 'etiquetas', 'accesos_rapidos', 'gestion_cargos', 'gestion_usuarios', 'identidad_visual', 'pagina_inicio', 'comisiones', 'documentos', 'multimedia', 'publicaciones', 'mesa_partes',
+            'agenda', 'ambientes', 'etiquetas', 'accesos_rapidos', 'gestion_cargos', 'gestion_usuarios', 'identidad_visual', 'pagina_inicio', 'bolsa_laboral', 'comisiones', 'documentos', 'multimedia', 'publicaciones', 'mesa_partes',
             'gestion_tickets', 'tramites', 'gestion_permisos', 'datos_generales_colegio',
             'tipo_tramites', 'aseguradora', 'centro_laboral', 'estado_civil',
             'grados_academicos', 'vinculo_familiar', 'situaciones_laborales', 'ubigeo',
