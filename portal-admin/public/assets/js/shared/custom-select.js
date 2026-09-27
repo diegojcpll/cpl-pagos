@@ -275,4 +275,24 @@
     } else {
         inicializar();
     }
+
+    // Navegación AJAX del sidebar (ver admin-ajax-nav.js): cada <select
+    // data-cs-select> que trae la página nueva es un elemento recién creado
+    // por el innerHTML de .admin-content, así que nunca tiene
+    // dataset.csListo -- inicializar() de arriba solo corrió una vez, al
+    // cargar la página real, y no vuelve a escanear por su cuenta. Sin
+    // esto, los <select> de una página a la que se llega por AJAX se ven
+    // como <select> nativos en vez del combo estilizado.
+    //
+    // Todo <select data-cs-select> del proyecto vive dentro de
+    // .admin-content (nunca en el sidebar/topbar, que no se reemplazan), así
+    // que su .cs-select__menu (reparentado a document.body, ver
+    // crearCombo()) queda huérfano en cada navegación -- se limpian antes
+    // de re-escanear para no acumular menús ocultos sin dueño.
+    document.addEventListener('ajaxnav:contentswapped', function () {
+        document.querySelectorAll('.cs-select__menu').forEach(function (menu) {
+            menu.remove();
+        });
+        inicializar();
+    });
 })();

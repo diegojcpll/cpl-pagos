@@ -13,16 +13,20 @@ namespace PortalAdmin\Support;
  * cuando la petición trae el header X-Requested-With: XMLHttpRequest, en
  * vez de imprimir el documento HTML completo (doctype/head/topbar/
  * sidebar/main/scripts) se captura, se recorta solo <section
- * class="admin-content"> (que ya incluye <main> y sus modales -- todas
- * las vistas los anidan ahí), los <link rel="stylesheet"> del <head>
- * (la CSS propia de la página, ver $cssSectionMap en admin_head.php --
- * el cliente solo reemplaza .admin-content, así que sin esto una página
- * cuya hoja de estilos nunca se cargó antes se vería sin estilos) y los
- * <script> que la vista agrega después de #adminLayout (los específicos
- * de esa página), y se devuelve todo como JSON. No hay que tocar cada
- * vista para esto: todas ya siguen el mismo layout (admin_head/
- * admin_topbar/admin_sidebar + <section class="admin-content">), así
- * que el recorte funciona igual para cualquiera.
+ * class="admin-content"> (que incluye <main>), los <div
+ * class="maintenance-modal"> que queden FUERA de ese contenedor (varias
+ * vistas los ponen como hermanos de #adminLayout a nivel de <body> a
+ * propósito, para que el overflow/scroll de .admin-content no los
+ * recorte -- ver recortarFragmento()), los <link rel="stylesheet"> del
+ * <head> (la CSS propia de la página, ver $cssSectionMap en
+ * admin_head.php -- el cliente solo reemplaza .admin-content, así que
+ * sin esto una página cuya hoja de estilos nunca se cargó antes se
+ * vería sin estilos) y los <script> que la vista agrega después de
+ * #adminLayout (los específicos de esa página), y se devuelve todo como
+ * JSON. No hay que tocar cada vista para esto: todas ya siguen el mismo
+ * layout (admin_head/admin_topbar/admin_sidebar + <section
+ * class="admin-content">), así que el recorte funciona igual para
+ * cualquiera.
  */
 final class View
 {
@@ -64,7 +68,7 @@ final class View
         })($vista, $datos);
     }
 
-    /** @return array{title: string, content: string, styles: list<string>, scripts: list<array{src: ?string, inline: ?string}>} */
+    /** @return array{title: string, content: string, styles: list<string>, modales: string, scripts: list<array{src: ?string, inline: ?string}>} */
     private static function recortarFragmento(string $html): array
     {
         $doc = new \DOMDocument();
@@ -92,6 +96,25 @@ final class View
             }
         }
 
+        // Modales que viven FUERA de .admin-content: bastantes vistas (ej.
+        // familiar.php, sanciones.php, tickets.php -- ~20 de las ~65) ponen
+        // sus <div class="maintenance-modal"> como hermanos de #adminLayout,
+        // a nivel de <body>, en vez de anidarlos dentro de .admin-content
+        // como el resto. Es a propósito (evita que el overflow/scroll de
+        // .admin-content los recorte, mismo motivo por el que el menú
+        // desplegable de un <select> se movió a position:fixed en
+        // document.body -- ver custom-select.js), pero significa que
+        // recortar solo .admin-content los deja afuera del fragmento. Se
+        // capturan aparte (los que YA están dentro de .admin-content no se
+        // duplican acá) para que el cliente los reinserte en <body>.
+        $modales = '';
+        foreach ($xpath->query("//*[contains(concat(' ', normalize-space(@class), ' '), ' maintenance-modal ')]") as $modal) {
+            if ($contenido !== null && $xpath->query('ancestor::*[contains(concat(" ", normalize-space(@class), " "), " admin-content ")]', $modal)->length > 0) {
+                continue;
+            }
+            $modales .= $doc->saveHTML($modal);
+        }
+
         $scripts = [];
         if ($layout !== null) {
             // Scripts que la vista agrega DESPUÉS de #adminLayout (los
@@ -115,6 +138,7 @@ final class View
             'title' => $titulo !== null ? $titulo->textContent : '',
             'content' => $contenido !== null ? self::innerHtml($contenido) : $html,
             'styles' => $styles,
+            'modales' => $modales,
             'scripts' => $scripts,
         ];
     }

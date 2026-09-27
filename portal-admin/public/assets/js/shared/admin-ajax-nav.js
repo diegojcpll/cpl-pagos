@@ -9,8 +9,9 @@
 | intercepta el clic, pide el fragmento vía fetch (View::render() del
 | servidor ya sabe devolver solo el contenido cuando ve el header
 | X-Requested-With), agrega la CSS propia de la página que aún falte,
-| reemplaza #adminLayout .admin-content, re-ejecuta el JS de la página
-| (ver reejecutarScripts()) y actualiza la URL con pushState.
+| reemplaza #adminLayout .admin-content y los modales que vivan fuera de
+| ese contenedor (ver obtenerContenedorModales()), re-ejecuta el JS de
+| la página (ver reejecutarScripts()) y actualiza la URL con pushState.
 |
 | Piloto: solo intercepta enlaces marcados explícitamente con
 | data-ajax-nav="1" (ver admin_sidebar.php) -- así se puede probar de a
@@ -19,6 +20,7 @@
 
 (function () {
     var contenedor = null;
+    var contenedorModales = null;
     var navegando = false;
 
     function obtenerContenedor() {
@@ -26,6 +28,40 @@
             contenedor = document.querySelector('#adminLayout .admin-content');
         }
         return contenedor;
+    }
+
+    // Varias vistas (ver comentario en View::recortarFragmento()) ponen sus
+    // modales como hermanos de #adminLayout, a nivel de <body>, en vez de
+    // anidarlos dentro de .admin-content -- a propósito, para que el
+    // overflow/scroll de .admin-content no los recorte. Se junta a esos
+    // modales en un contenedor propio para poder reemplazarlos en cada
+    // navegación igual que a .admin-content.
+    function obtenerContenedorModales() {
+        if (contenedorModales) {
+            return contenedorModales;
+        }
+
+        contenedorModales = document.getElementById('ajaxNavModales');
+        if (contenedorModales) {
+            return contenedorModales;
+        }
+
+        contenedorModales = document.createElement('div');
+        contenedorModales.id = 'ajaxNavModales';
+        document.body.appendChild(contenedorModales);
+
+        // La carga inicial (completa, no AJAX) puede traer sus propios
+        // modales sueltos fuera de .admin-content -- se mudan acá para que
+        // la primera navegación por AJAX también los reemplace, en vez de
+        // dejarlos duplicados o sin actualizar para siempre.
+        var destino = obtenerContenedor();
+        document.querySelectorAll('.maintenance-modal').forEach(function (modal) {
+            if (!destino || !destino.contains(modal)) {
+                contenedorModales.appendChild(modal);
+            }
+        });
+
+        return contenedorModales;
     }
 
     function esNavegableAjax(link) {
@@ -57,9 +93,16 @@
 
             aplicarEstilos(datos.styles || []);
             destino.innerHTML = datos.content;
+            obtenerContenedorModales().innerHTML = datos.modales || '';
             if (datos.title) {
                 document.title = datos.title;
             }
+
+            // Aviso genérico para componentes compartidos que necesitan
+            // re-escanear el DOM nuevo (ej. custom-select.js, que solo
+            // inicializa los <select data-cs-select> una vez al cargar la
+            // página real) sin acoplarlos a este archivo.
+            document.dispatchEvent(new CustomEvent('ajaxnav:contentswapped'));
 
             reejecutarScripts(datos.scripts || []);
             marcarLinkActivo(url);
@@ -85,6 +128,13 @@
     // alcance global y esos botones dejarían de funcionar. Se tratan
     // igual que los compartidos (se ejecutan una sola vez) hasta que esas
     // vistas se migren a addEventListener.
+    // agenda.js: mismo motivo que la lista de arriba, pero por una causa
+    // distinta -- envuelve TODO su código en un solo
+    // document.addEventListener('DOMContentLoaded', ...), que ya se
+    // disparó una sola vez durante la carga real de la página. Si se
+    // re-ejecutara este archivo, ese listener nunca volvería a dispararse
+    // (DOMContentLoaded no se repite en el mismo documento) y la página
+    // quedaría sin ningún bind en la segunda visita.
     var SCRIPTS_GLOBALES_LEGACY = [
         '/assets/js/portalWeb/configuracion/ambiente.js',
         '/assets/js/administracion/sistema_seguridad/Banners_AccesosRapidos.js',
@@ -92,6 +142,7 @@
         '/assets/js/administracion/sistema_seguridad/usuarios.js',
         '/assets/js/portalWeb/contenido/nueva_publicacion_api.js',
         '/assets/js/portalWeb/contenido/bolsa_laboral.js',
+        '/assets/js/portalWeb/contenido/agenda.js',
     ];
 
     function esScriptDeUnaSolaEjecucion(src) {
