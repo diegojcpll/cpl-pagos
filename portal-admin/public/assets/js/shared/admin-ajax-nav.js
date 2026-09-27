@@ -215,17 +215,66 @@
         }
     }
 
+    // El sidebar (admin_sidebar.php) nunca se reemplaza entre navegaciones
+    // por AJAX -- solo .admin-content -- así que las clases is-active/
+    // has-active/is-open que PHP calcula en la carga completa
+    // ($isParentActive/$hasActiveChild/$isSubgroupActive) se quedan
+    // pegadas a la sección anterior si esta función no las recalcula
+    // también en el propio cliente: antes solo se marcaba el <a> final
+    // (ítem hoja), nunca el botón toggle de su grupo/subgrupo ("carpeta"),
+    // así que esa carpeta dejaba de verse resaltada/abierta al llegar por
+    // AJAX en vez de por una carga completa.
     function marcarLinkActivo(url) {
         var ruta = new URL(url, window.location.origin).pathname;
+
+        document.querySelectorAll('.admin-sidebar__group.has-active').forEach(function (grupo) {
+            grupo.classList.remove('has-active', 'is-open');
+        });
+        document.querySelectorAll('[data-toggle-menu].is-active').forEach(function (boton) {
+            boton.classList.remove('is-active');
+            boton.setAttribute('aria-expanded', 'false');
+        });
+
+        var linkActivo = null;
+
         document.querySelectorAll('.admin-sidebar__link, .admin-sidebar__sublink').forEach(function (link) {
+            // Los botones toggle ("Colegiado", "Administrar", etc.) no
+            // tienen href real -- su estado se recalcula más abajo, a
+            // partir de si son ancestros del <a> que sí coincide con la
+            // ruta actual.
+            if (link.matches('[data-toggle-menu]')) {
+                return;
+            }
             var linkRuta;
             try {
                 linkRuta = new URL(link.getAttribute('href'), window.location.origin).pathname;
             } catch (e) {
                 return;
             }
-            link.classList.toggle('is-active', linkRuta === ruta);
+            var esActivo = linkRuta === ruta;
+            link.classList.toggle('is-active', esActivo);
+            if (esActivo) {
+                linkActivo = link;
+            }
         });
+
+        if (!linkActivo) {
+            return;
+        }
+
+        // Resalta y despliega toda la "carpeta" del link activo: cada
+        // .admin-sidebar__group ancestro (hasta 2 niveles -- grupo y
+        // subgrupo, ver admin_sidebar.php) y su propio botón toggle.
+        var grupo = linkActivo.closest('.admin-sidebar__group');
+        while (grupo) {
+            grupo.classList.add('has-active', 'is-open');
+            var boton = grupo.querySelector(':scope > [data-toggle-menu]');
+            if (boton) {
+                boton.classList.add('is-active');
+                boton.setAttribute('aria-expanded', 'true');
+            }
+            grupo = grupo.parentElement ? grupo.parentElement.closest('.admin-sidebar__group') : null;
+        }
     }
 
     document.addEventListener('click', function (evento) {
