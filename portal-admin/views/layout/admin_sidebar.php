@@ -54,12 +54,11 @@ $currentArea = $adminAreaPorSeccion[$currentSection] ?? 'administracion';
 | segunda visita) y se corrigieron de forma genérica en View::render()/
 | admin-ajax-nav.js/custom-select.js -- no hizo falta tocar cada vista.
 |
-| Quedan afuera (siguen con <a> normal, recarga completa) las páginas
-| cuyo JS expone funciones globales llamadas por onclick="..." inline en
-| el HTML (ver SCRIPTS_GLOBALES_LEGACY en admin-ajax-nav.js: no se puede
-| re-ejecutar su script sin romper esos botones) hasta que se migren a
-| addEventListener:
-|   pagina_inicio
+| Las páginas cuyo JS exponía funciones globales llamadas por
+| onclick="..." inline en el HTML (ver SCRIPTS_GLOBALES_LEGACY en
+| admin-ajax-nav.js) ya se migraron todas a addEventListener: agenda,
+| ambientes, etiquetas, accesos_rapidos, gestion_cargos,
+| gestion_usuarios, identidad_visual, pagina_inicio.
 */
 if (!function_exists('esAjaxNavPiloto')) {
     function esAjaxNavPiloto(string $key): string
@@ -69,7 +68,7 @@ if (!function_exists('esAjaxNavPiloto')) {
         // así que una variable asignada aquí arriba no llega a
         // $GLOBALS -- se hardcodea la whitelist dentro de la función.
         static $piloto = [
-            'agenda', 'ambientes', 'etiquetas', 'accesos_rapidos', 'gestion_cargos', 'gestion_usuarios', 'identidad_visual', 'comisiones', 'documentos', 'multimedia', 'publicaciones', 'mesa_partes',
+            'agenda', 'ambientes', 'etiquetas', 'accesos_rapidos', 'gestion_cargos', 'gestion_usuarios', 'identidad_visual', 'pagina_inicio', 'comisiones', 'documentos', 'multimedia', 'publicaciones', 'mesa_partes',
             'gestion_tickets', 'tramites', 'gestion_permisos', 'datos_generales_colegio',
             'tipo_tramites', 'aseguradora', 'centro_laboral', 'estado_civil',
             'grados_academicos', 'vinculo_familiar', 'situaciones_laborales', 'ubigeo',

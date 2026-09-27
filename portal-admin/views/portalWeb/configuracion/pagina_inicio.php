@@ -39,7 +39,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                         <p>Personaliza las secciones y el contenido que se muestra en la página de inicio del portal.</p>
                     </div>
                     <?php if ($canEditHome): ?>
-                        <button type="button" class="maintenance-primary-button" id="btnGuardarHome" onclick="saveHomeConfig()">
+                        <button type="button" class="maintenance-primary-button" id="btnGuardarHome">
                             <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
                             <span>Guardar</span>
                         </button>
@@ -71,11 +71,9 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                                         </div>
                                         <div class="pi-home-section__actions">
                                             <?php if ($canEditHome): ?>
-                                                <button class="pi-icon-btn" type="button"
-                                                    onclick="selectSection('<?php echo htmlspecialchars($section['id']); ?>')"><i
+                                                <button class="pi-icon-btn" type="button" data-action="select-section"><i
                                                         class="fa-solid fa-gear"></i></button>
-                                                <button class="pi-icon-btn" type="button"
-                                                    onclick="toggleSection('<?php echo htmlspecialchars($section['id']); ?>')"><i
+                                                <button class="pi-icon-btn" type="button" data-action="toggle-section"><i
                                                         class="fa-solid <?php echo $section['enabled'] ? 'fa-eye' : 'fa-eye-slash'; ?>"></i></button>
                                             <?php endif; ?>
                                         </div>
@@ -105,9 +103,9 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                                             <div class="pi-search-container" id="bannerSearchContainer">
                                                 <div class="pi-search-wrapper">
                                                     <input type="text" class="pi-search-input" id="bannerFilter"
-                                                        placeholder="Buscar banner..." oninput="filterBanners(this.value)">
+                                                        placeholder="Buscar banner...">
                                                     <i class="fa-solid fa-magnifying-glass pi-search-icon-inside"></i>
-                                                    <button class="pi-search-clear" onclick="clearSearch('bannerFilter')">
+                                                    <button class="pi-search-clear" id="btnClearBannerFilter">
                                                         <i class="fa-solid fa-xmark"></i>
                                                     </button>
                                                 </div>
@@ -119,9 +117,8 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                                                 <?php foreach ($availableBanners as $banner): ?>
                                                     <label class="pi-selection-item banner-item"
                                                         data-name="<?php echo htmlspecialchars(mb_strtolower($banner['name'], 'UTF-8')); ?>">
-                                                        <input type="checkbox"
-                                                            value="<?php echo htmlspecialchars($banner['id']); ?>" <?php echo in_array($banner['id'], $selectedBanners) ? 'checked' : ''; ?>
-                                                            onclick="toggleBannerSelection('<?php echo htmlspecialchars($banner['id']); ?>')">
+                                                        <input type="checkbox" class="toggle-banner-selection"
+                                                            value="<?php echo htmlspecialchars($banner['id']); ?>" <?php echo in_array($banner['id'], $selectedBanners) ? 'checked' : ''; ?>>
                                                         <span><?php echo htmlspecialchars($banner['name']); ?></span>
                                                     </label>
                                                 <?php endforeach; ?>
@@ -132,11 +129,11 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                                             <label>Orden de rotación <span class="pi-required">*</span></label>
                                             <div class="pi-radio-group">
                                                 <label><input type="radio" name="rotationOrder" value="aleatorio" <?php echo $rotOrder == 'aleatorio' ? 'checked' : ''; ?>
-                                                        onchange="setRotationOrder(this.value)"> Aleatorio</label>
+                                                        class="rotation-order-radio"> Aleatorio</label>
                                                 <label><input type="radio" name="rotationOrder" value="fijo" <?php echo $rotOrder == 'fijo' ? 'checked' : ''; ?>
-                                                        onchange="setRotationOrder(this.value)"> Fijo</label>
+                                                        class="rotation-order-radio"> Fijo</label>
                                                 <label><input type="radio" name="rotationOrder" value="secuencial" <?php echo $rotOrder == 'secuencial' ? 'checked' : ''; ?>
-                                                        onchange="setRotationOrder(this.value)"> Secuencial</label>
+                                                        class="rotation-order-radio"> Secuencial</label>
                                             </div>
                                         </div>
 
@@ -145,7 +142,6 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                                                 'id' => 'btnLimpiarBanner',
                                                 'tag' => 'button',
                                                 'type' => 'button',
-                                                'onclick' => 'clearBannerSelection()',
                                                 'slot' => 'Limpiar',
                                                 'bgColor' => '#8E8E93',
                                                 'textColor' => '#FFFFFF',
@@ -165,9 +161,9 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                                             <div class="pi-search-container" id="popupSearchContainer">
                                                 <div class="pi-search-wrapper">
                                                     <input type="text" class="pi-search-input" id="popupFilter"
-                                                        placeholder="Buscar publicidad..." oninput="filterPopups(this.value)">
+                                                        placeholder="Buscar publicidad...">
                                                     <i class="fa-solid fa-magnifying-glass pi-search-icon-inside"></i>
-                                                    <button class="pi-search-clear" onclick="clearSearch('popupFilter')">
+                                                    <button class="pi-search-clear" id="btnClearPopupFilter">
                                                         <i class="fa-solid fa-xmark"></i>
                                                     </button>
                                                 </div>
@@ -179,9 +175,8 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                                                 <?php foreach ($availablePopups as $popup): ?>
                                                     <label class="pi-selection-item popup-item"
                                                         data-name="<?php echo htmlspecialchars(mb_strtolower($popup['name'], 'UTF-8')); ?>">
-                                                        <input type="checkbox"
-                                                            value="<?php echo htmlspecialchars($popup['id']); ?>" <?php echo in_array($popup['id'], $selectedPopups) ? 'checked' : ''; ?>
-                                                            onclick="togglePopupSelection('<?php echo htmlspecialchars($popup['id']); ?>')">
+                                                        <input type="checkbox" class="toggle-popup-selection"
+                                                            value="<?php echo htmlspecialchars($popup['id']); ?>" <?php echo in_array($popup['id'], $selectedPopups) ? 'checked' : ''; ?>>
                                                         <span><?php echo htmlspecialchars($popup['name']); ?></span>
                                                     </label>
                                                 <?php endforeach; ?>
@@ -193,7 +188,6 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                                                 'id' => 'btnNuevoPopup',
                                                 'tag' => 'button',
                                                 'type' => 'button',
-                                                'onclick' => 'clearPopupSelection()',
                                                 'slot' => 'Limpiar',
                                                 'bgColor' => '#8E8E93',
                                                 'textColor' => '#FFFFFF',
@@ -208,8 +202,8 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                                     </div>
 
                                     <div id="quickAccessConfig" class="pi-section-config pi-hidden">
-                                        <div class="pi-form-group"><label>Acceso 1</label><select class="pi-select"
-                                                id="access1" onchange="handleAccessChange('access1', this.value)">
+                                        <div class="pi-form-group"><label>Acceso 1</label><select class="pi-select access-select"
+                                                id="access1">
                                                 <option value="">Seleccionar acceso</option>
                                                 <?php foreach ($availableQuickAccess as $access): ?>
                                                     <option value="<?php echo htmlspecialchars($access['id']); ?>" <?php echo $selectedAccess['access1'] == $access['id'] ? 'selected' : ''; ?>>
@@ -217,8 +211,8 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                                                     </option>
                                                 <?php endforeach; ?>
                                             </select></div>
-                                        <div class="pi-form-group"><label>Acceso 2</label><select class="pi-select"
-                                                id="access2" onchange="handleAccessChange('access2', this.value)">
+                                        <div class="pi-form-group"><label>Acceso 2</label><select class="pi-select access-select"
+                                                id="access2">
                                                 <option value="">Seleccionar acceso</option>
                                                 <?php foreach ($availableQuickAccess as $access): ?>
                                                     <option value="<?php echo htmlspecialchars($access['id']); ?>" <?php echo $selectedAccess['access2'] == $access['id'] ? 'selected' : ''; ?>>
@@ -226,8 +220,8 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                                                     </option>
                                                 <?php endforeach; ?>
                                             </select></div>
-                                        <div class="pi-form-group"><label>Acceso 3</label><select class="pi-select"
-                                                id="access3" onchange="handleAccessChange('access3', this.value)">
+                                        <div class="pi-form-group"><label>Acceso 3</label><select class="pi-select access-select"
+                                                id="access3">
                                                 <option value="">Seleccionar acceso</option>
                                                 <?php foreach ($availableQuickAccess as $access): ?>
                                                     <option value="<?php echo htmlspecialchars($access['id']); ?>" <?php echo $selectedAccess['access3'] == $access['id'] ? 'selected' : ''; ?>>
@@ -235,8 +229,8 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                                                     </option>
                                                 <?php endforeach; ?>
                                             </select></div>
-                                        <div class="pi-form-group"><label>Acceso 4</label><select class="pi-select"
-                                                id="access4" onchange="handleAccessChange('access4', this.value)">
+                                        <div class="pi-form-group"><label>Acceso 4</label><select class="pi-select access-select"
+                                                id="access4">
                                                 <option value="">Seleccionar acceso</option>
                                                 <?php foreach ($availableQuickAccess as $access): ?>
                                                     <option value="<?php echo htmlspecialchars($access['id']); ?>" <?php echo $selectedAccess['access4'] == $access['id'] ? 'selected' : ''; ?>>
@@ -249,7 +243,6 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                                                 'id' => 'btnNuevoAccess',
                                                 'tag' => 'button',
                                                 'type' => 'button',
-                                                'onclick' => 'clearAccessSelection()',
                                                 'slot' => 'Limpiar',
                                                 'bgColor' => '#8E8E93',
                                                 'textColor' => '#FFFFFF',
@@ -268,9 +261,9 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                                             <label>Fuente de reconocimientos <span class="pi-required">*</span></label>
                                             <div class="pi-radio-group">
                                                 <label><input type="radio" name="recognitionSource" value="automatico" <?php echo $recModo == 'automatico' ? 'checked' : ''; ?>
-                                                        onchange="setRecognitionSource(this.value)"> Automático</label>
+                                                        class="recognition-source-radio"> Automático</label>
                                                 <label><input type="radio" name="recognitionSource" value="manual" <?php echo $recModo == 'manual' ? 'checked' : ''; ?>
-                                                        onchange="setRecognitionSource(this.value)"> Selección
+                                                        class="recognition-source-radio"> Selección
                                                     manual</label>
                                             </div>
                                         </div>
@@ -279,9 +272,9 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                                             class="pi-form-group<?php echo $recModo == 'automatico' ? '' : ' pi-hidden'; ?>">
                                             <label>Cantidad de publicaciones a mostrar</label>
                                             <div class="pi-stepper"><button type="button"
-                                                    onclick="changeRecognitionCount(-1)">−</button><span
+                                                    id="btnRecognitionCountMinus">−</button><span
                                                     id="recognitionCountValue"><?php echo $recCant; ?></span><button
-                                                    type="button" onclick="changeRecognitionCount(1)">+</button></div>
+                                                    type="button" id="btnRecognitionCountPlus">+</button></div>
                                             <p class="pi-help-text">Se mostrarán los reconocimientos más recientes</p>
                                         </div>
 
@@ -292,11 +285,10 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                                                 <div class="pi-search-container" id="recognitionSearchContainer">
                                                     <div class="pi-search-wrapper">
                                                         <input type="text" class="pi-search-input" id="recognitionFilter"
-                                                            placeholder="Buscar reconocimiento..."
-                                                            oninput="filterRecognitions(this.value)">
+                                                            placeholder="Buscar reconocimiento...">
                                                         <i class="fa-solid fa-magnifying-glass pi-search-icon-inside"></i>
                                                         <button class="pi-search-clear"
-                                                            onclick="clearSearch('recognitionFilter')">
+                                                            id="btnClearRecognitionFilter">
                                                             <i class="fa-solid fa-xmark"></i>
                                                         </button>
                                                     </div>
@@ -309,10 +301,9 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                                                     <?php foreach ($availableRecognitions as $recognition): ?>
                                                         <label class="pi-selection-item recognition-item"
                                                             data-name="<?php echo htmlspecialchars(mb_strtolower($recognition['name'], 'UTF-8')); ?>">
-                                                            <input type="checkbox"
+                                                            <input type="checkbox" class="toggle-recognition-selection"
                                                                 value="<?php echo htmlspecialchars($recognition['id']); ?>"
-                                                                <?php echo in_array($recognition['id'], $selectedRecognitions) ? 'checked' : ''; ?>
-                                                                onclick="toggleRecognitionSelection('<?php echo htmlspecialchars($recognition['id']); ?>')">
+                                                                <?php echo in_array($recognition['id'], $selectedRecognitions) ? 'checked' : ''; ?>>
                                                             <span><?php echo htmlspecialchars($recognition['name']); ?></span>
                                                         </label>
                                                     <?php endforeach; ?>
@@ -325,7 +316,6 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                                                 'id' => 'btnNuevoRecognition',
                                                 'tag' => 'button',
                                                 'type' => 'button',
-                                                'onclick' => 'clearRecognitionSelection()',
                                                 'slot' => 'Limpiar',
                                                 'bgColor' => '#8E8E93',
                                                 'textColor' => '#FFFFFF',
@@ -344,9 +334,9 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                                             <label>Fuente de convenios <span class="pi-required">*</span></label>
                                             <div class="pi-radio-group">
                                                 <label><input type="radio" name="convenioSource" value="automatico" <?php echo $convModo == 'automatico' ? 'checked' : ''; ?>
-                                                        onchange="setConvenioSource(this.value)"> Automático</label>
+                                                        class="convenio-source-radio"> Automático</label>
                                                 <label><input type="radio" name="convenioSource" value="manual" <?php echo $convModo == 'manual' ? 'checked' : ''; ?>
-                                                        onchange="setConvenioSource(this.value)"> Selección manual</label>
+                                                        class="convenio-source-radio"> Selección manual</label>
                                             </div>
                                         </div>
 
@@ -354,9 +344,9 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                                             class="pi-form-group<?php echo $convModo == 'automatico' ? '' : ' pi-hidden'; ?>">
                                             <label>Cantidad de convenios a mostrar</label>
                                             <div class="pi-stepper"><button type="button"
-                                                    onclick="changeConvenioCount(-1)">−</button><span
+                                                    id="btnConvenioCountMinus">−</button><span
                                                     id="convenioCountValue"><?php echo $convCant; ?></span><button
-                                                    type="button" onclick="changeConvenioCount(1)">+</button></div>
+                                                    type="button" id="btnConvenioCountPlus">+</button></div>
                                             <p class="pi-help-text">Se mostrarán los convenios más recientes</p>
                                         </div>
 
@@ -367,11 +357,10 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                                                 <div class="pi-search-container" id="convenioSearchContainer">
                                                     <div class="pi-search-wrapper">
                                                         <input type="text" class="pi-search-input" id="convenioFilter"
-                                                            placeholder="Buscar convenio..."
-                                                            oninput="filterConvenios(this.value)">
+                                                            placeholder="Buscar convenio...">
                                                         <i class="fa-solid fa-magnifying-glass pi-search-icon-inside"></i>
                                                         <button class="pi-search-clear"
-                                                            onclick="clearSearch('convenioFilter')">
+                                                            id="btnClearConvenioFilter">
                                                             <i class="fa-solid fa-xmark"></i>
                                                         </button>
                                                     </div>
@@ -383,9 +372,8 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                                                     <?php foreach ($availableConvenios as $convenio): ?>
                                                         <label class="pi-selection-item convenio-item"
                                                             data-name="<?php echo htmlspecialchars(mb_strtolower($convenio['name'], 'UTF-8')); ?>">
-                                                            <input type="checkbox"
-                                                                value="<?php echo htmlspecialchars($convenio['id']); ?>" <?php echo in_array($convenio['id'], $selectedConvenios) ? 'checked' : ''; ?>
-                                                                onclick="toggleConvenioSelection('<?php echo htmlspecialchars($convenio['id']); ?>')">
+                                                            <input type="checkbox" class="toggle-convenio-selection"
+                                                                value="<?php echo htmlspecialchars($convenio['id']); ?>" <?php echo in_array($convenio['id'], $selectedConvenios) ? 'checked' : ''; ?>>
                                                             <span><?php echo htmlspecialchars($convenio['name']); ?></span>
                                                         </label>
                                                     <?php endforeach; ?>
@@ -398,7 +386,6 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                                                 'id' => 'btnNuevoConvenio',
                                                 'tag' => 'button',
                                                 'type' => 'button',
-                                                'onclick' => 'clearConvenioSelection()',
                                                 'slot' => 'Limpiar',
                                                 'bgColor' => '#8E8E93',
                                                 'textColor' => '#FFFFFF',
@@ -421,6 +408,8 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
     </div>
 
     <script>
+        (function () {
+        'use strict';
         const sections = <?php echo json_encode($sections, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;
         let currentSections = sections.map((section) => ({
             ...section
@@ -705,12 +694,86 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
             filterConvenios('');
         }
 
-        document.addEventListener('DOMContentLoaded', () => {
+        // UI ESTÁTICA (antes onclick/onchange/oninput/'onclick'=>config
+        // inline) -- se conecta acá con addEventListener/delegación de
+        // eventos para que siga funcionando ahora que el script se
+        // re-ejecuta en cada navegación AJAX.
+        function bindUIEstaticaPaginaInicio() {
+            document.getElementById('btnGuardarHome')?.addEventListener('click', saveHomeConfig);
+
+            // Botones de sección (uno por cada $sections -- delegados en
+            // el contenedor porque se generan en un foreach de PHP, no
+            // tienen un id individual).
+            document.querySelector('.pi-home-sections')?.addEventListener('click', (evento) => {
+                const boton = evento.target.closest('[data-action]');
+                if (!boton) return;
+                const sectionId = boton.closest('.pi-home-section')?.dataset.id;
+                if (!sectionId) return;
+                if (boton.dataset.action === 'select-section') selectSection(sectionId);
+                if (boton.dataset.action === 'toggle-section') toggleSection(sectionId);
+            });
+
+            document.getElementById('bannerFilter')?.addEventListener('input', function () { filterBanners(this.value); });
+            document.getElementById('btnClearBannerFilter')?.addEventListener('click', () => clearSearch('bannerFilter'));
+            document.getElementById('bannerList')?.addEventListener('click', (evento) => {
+                if (evento.target.matches('.toggle-banner-selection')) toggleBannerSelection(evento.target.value);
+            });
+            document.querySelectorAll('input[name="rotationOrder"]').forEach((radio) => {
+                radio.addEventListener('change', function () { setRotationOrder(this.value); });
+            });
+            document.getElementById('btnLimpiarBanner')?.addEventListener('click', clearBannerSelection);
+
+            document.getElementById('popupFilter')?.addEventListener('input', function () { filterPopups(this.value); });
+            document.getElementById('btnClearPopupFilter')?.addEventListener('click', () => clearSearch('popupFilter'));
+            document.getElementById('popupList')?.addEventListener('click', (evento) => {
+                if (evento.target.matches('.toggle-popup-selection')) togglePopupSelection(evento.target.value);
+            });
+            document.getElementById('btnNuevoPopup')?.addEventListener('click', clearPopupSelection);
+
+            document.querySelectorAll('.access-select').forEach((select) => {
+                select.addEventListener('change', function () { handleAccessChange(this.id, this.value); });
+            });
+            document.getElementById('btnNuevoAccess')?.addEventListener('click', clearAccessSelection);
+
+            document.querySelectorAll('input[name="recognitionSource"]').forEach((radio) => {
+                radio.addEventListener('change', function () { setRecognitionSource(this.value); });
+            });
+            document.getElementById('btnRecognitionCountMinus')?.addEventListener('click', () => changeRecognitionCount(-1));
+            document.getElementById('btnRecognitionCountPlus')?.addEventListener('click', () => changeRecognitionCount(1));
+            document.getElementById('recognitionFilter')?.addEventListener('input', function () { filterRecognitions(this.value); });
+            document.getElementById('btnClearRecognitionFilter')?.addEventListener('click', () => clearSearch('recognitionFilter'));
+            document.getElementById('recognitionList')?.addEventListener('click', (evento) => {
+                if (evento.target.matches('.toggle-recognition-selection')) toggleRecognitionSelection(evento.target.value);
+            });
+            document.getElementById('btnNuevoRecognition')?.addEventListener('click', clearRecognitionSelection);
+
+            document.querySelectorAll('input[name="convenioSource"]').forEach((radio) => {
+                radio.addEventListener('change', function () { setConvenioSource(this.value); });
+            });
+            document.getElementById('btnConvenioCountMinus')?.addEventListener('click', () => changeConvenioCount(-1));
+            document.getElementById('btnConvenioCountPlus')?.addEventListener('click', () => changeConvenioCount(1));
+            document.getElementById('convenioFilter')?.addEventListener('input', function () { filterConvenios(this.value); });
+            document.getElementById('btnClearConvenioFilter')?.addEventListener('click', () => clearSearch('convenioFilter'));
+            document.getElementById('convenioList')?.addEventListener('click', (evento) => {
+                if (evento.target.matches('.toggle-convenio-selection')) toggleConvenioSelection(evento.target.value);
+            });
+            document.getElementById('btnNuevoConvenio')?.addEventListener('click', clearConvenioSelection);
+        }
+
+        function iniciarPaginaInicio() {
             updateActiveCount();
             if (currentSections[0]) selectSection(currentSections[0].id);
             // Inicializar visibilidad de opciones en selects de acceso
             handleAccessChange('access1', selectedAccess.access1);
-        });
+            bindUIEstaticaPaginaInicio();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', iniciarPaginaInicio);
+        } else {
+            iniciarPaginaInicio();
+        }
+        })();
     </script>
     <script src="<?= asset('/assets/js/shared/admin-menu.js') ?>"></script>
 </body>
