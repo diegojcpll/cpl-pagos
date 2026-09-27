@@ -220,13 +220,13 @@
                     <div id="mensajeFormularioFamiliar" class="maintenance-form-message" role="alert" aria-live="assertive" hidden></div>
 
                     <div class="maintenance-form__grid">
-                        <div class="maintenance-form__group maintenance-form__group--full">
+                        <div class="maintenance-form__group">
                             <label for="familiarNombre">Nombre completo <span class="maintenance-form__required">*</span></label>
                             <input type="text" id="familiarNombre" name="fam_apenom" maxlength="255" placeholder="Ejemplo: Juan Pérez Gómez" autocomplete="off" required>
                             <small class="maintenance-form__error" id="errorFamiliarNombre" aria-live="polite"></small>
                         </div>
 
-                        <div class="maintenance-form__group maintenance-form__group--full">
+                        <div class="maintenance-form__group">
                             <label for="familiarVinculo">Vínculo <span class="maintenance-form__required">*</span></label>
                             <select id="familiarVinculo" name="vf_id" required data-cs-select>
                                 <option value="">Selecciona un vínculo</option>
