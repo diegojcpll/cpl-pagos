@@ -46,11 +46,23 @@ $currentArea = $adminAreaPorSeccion[$currentSection] ?? 'administracion';
 
 /*
 |--------------------------------------------------------------------------
-| Piloto de navegación AJAX (ver assets/js/shared/admin-ajax-nav.js)
+| Navegación AJAX (ver assets/js/shared/admin-ajax-nav.js)
 |--------------------------------------------------------------------------
-| Solo estas 2 páginas navegan sin recarga completa por ahora -- el resto
-| del sidebar sigue con <a> normal hasta validar que el piloto no rompe
-| formularios/modales. Generalizar de a poco, agregando keys acá.
+| Generalizado tras auditar las ~65 páginas del sidebar: se revisó cada
+| vista por 3 motivos de ruptura (modal fuera de .admin-content, <select
+| data-cs-select> sin re-inicializar, JS propio sin re-ejecutar en la
+| segunda visita) y se corrigieron de forma genérica en View::render()/
+| admin-ajax-nav.js/custom-select.js -- no hizo falta tocar cada vista.
+|
+| Quedan afuera (siguen con <a> normal, recarga completa) las páginas
+| cuyo JS expone funciones globales llamadas por onclick="..." inline en
+| el HTML (ver SCRIPTS_GLOBALES_LEGACY en admin-ajax-nav.js: no se puede
+| re-ejecutar su script sin romper esos botones) hasta que se migren a
+| addEventListener:
+|   accesos_rapidos, gestion_cargos, etiquetas, gestion_usuarios,
+|   identidad_visual, pagina_inicio, ambientes
+| y agenda (todo su JS vive dentro de un solo DOMContentLoaded que ya se
+| disparó una vez -- re-ejecutarlo no reinicia nada).
 */
 if (!function_exists('esAjaxNavPiloto')) {
     function esAjaxNavPiloto(string $key): string
@@ -59,7 +71,23 @@ if (!function_exists('esAjaxNavPiloto')) {
         // renderizan dentro de una closure aislada (ver View::render()),
         // así que una variable asignada aquí arriba no llega a
         // $GLOBALS -- se hardcodea la whitelist dentro de la función.
-        static $piloto = ['colegiatura_dashboard', 'categorias'];
+        static $piloto = [
+            'comisiones', 'documentos', 'multimedia', 'publicaciones', 'mesa_partes',
+            'gestion_tickets', 'tramites', 'gestion_permisos', 'datos_generales_colegio',
+            'tipo_tramites', 'aseguradora', 'centro_laboral', 'estado_civil',
+            'grados_academicos', 'vinculo_familiar', 'situaciones_laborales', 'ubigeo',
+            'datos_generales', 'centros_estudio', 'familiar', 'formaciones_profesionales',
+            'informacion_laboral', 'expediente', 'categorias', 'config_constancias',
+            'estados_habilitacion', 'nacionalidades', 'requisitos', 'incorporar_colegiados',
+            'trazabilidad_expedientes', 'establecer_requisitos', 'ver_requisitos',
+            'generar_constancias', 'tipo_evento', 'curso_evento', 'inscripcion',
+            'asistencias_asamblea', 'convocatoria_asamblea', 'concepto_cobro', 'persona',
+            'forma_pago', 'tipo_comprobante_pago', 'tipo_documento_identidad', 'regiones',
+            'colegiado_pago', 'gestionar_pagos_eventos', 'dashboard', 'colegiatura_dashboard',
+            'eventos_dashboard', 'pagos_dashboard', 'sanciones', 'miembros_vitalicios',
+            'reportes_colegiado', 'reportes_colegiatura', 'reportes_pagos_colegiado',
+            'reportes_pagos_eventos',
+        ];
 
         return in_array($key, $piloto, true) ? '1' : '0';
     }

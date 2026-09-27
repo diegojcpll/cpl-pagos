@@ -194,6 +194,16 @@
                 }
 
                 var externo = document.createElement('script');
+                // Un <script> creado por JS es async por defecto: el
+                // navegador lo ejecuta apenas termina de descargarlo, sin
+                // importar el orden en que se insertó. Con async=false
+                // vuelve a comportarse como un <script> normal del HTML
+                // parseado -- se ejecuta en el mismo orden en que se
+                // insertó, esperando a que el anterior termine. Sin esto,
+                // una librería (ej. chart.umd.min.js) y el script de la
+                // página que la usa (dashboard.js) podían ejecutarse en
+                // cualquier orden.
+                externo.async = false;
                 externo.src = item.src;
                 document.body.appendChild(externo);
                 return;
