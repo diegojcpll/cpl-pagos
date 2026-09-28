@@ -13,7 +13,7 @@ $scriptBase = basename($scriptPath);
 $normalizedPath = str_replace('\\', '/', $scriptPath);
 
 if (
-    strpos($normalizedPath, '/portal-admin/') !== false
+    strpos($normalizedPath, '/portal-intranet/') !== false
     || strpos($normalizedPath, '/api/') !== false
     || $scriptBase === 'login_admin.php'
 ) {
@@ -101,6 +101,33 @@ if (empty($basePath)) {
     $basePath = '';  // Convertir "" en cadena vacía real
 }
 define('BASE_PATH', $basePath);
+
+// ════════════════════════════════════════════════════════════
+// 2b. DEFINIR INTRANET_BASE (prefijo de URL hasta la raíz de portal-intranet)
+// ════════════════════════════════════════════════════════════
+// Por defecto (sin declarar INTRANET_BASE_PATH en el .env): portal-intranet/
+// es la raíz de SU PROPIO dominio (ej. intranet.cpplambayeque.pe con su
+// DocumentRoot apuntando directo a esa carpeta) -- no hace falta ningún
+// prefijo extra en los enlaces internos.
+// En local (XAMPP, con /CPL/ compartido con portal-public y portal-colegiado)
+// portal-intranet/ SÍ es una subcarpeta anidada, así que hay que declarar
+// INTRANET_BASE_PATH=/CPL/portal-intranet en el .env de cada máquina.
+$intranetBase = $_ENV['INTRANET_BASE_PATH'] ?? '';
+define('INTRANET_BASE', $intranetBase);
+
+// ════════════════════════════════════════════════════════════
+// 2c. DEFINIR INTRANET_URL (para enlazar AL intranet DESDE fuera de él,
+//     ej. el botón "Administrador" del portal público)
+// ════════════════════════════════════════════════════════════
+// portal-public/portal-colegiado siguen bajo el dominio principal, así que
+// un enlace hacia el intranet ya no puede ser una ruta relativa una vez que
+// portal-intranet/ vive en su propio dominio -- tiene que ser una URL
+// absoluta a ese otro dominio (ej. https://intranet.cpplambayeque.pe).
+// Por defecto (sin declarar INTRANET_URL en el .env) se usa la ruta
+// relativa de siempre, que es lo correcto mientras todo viva bajo el mismo
+// docroot compartido (como en local).
+$intranetUrl = $_ENV['INTRANET_URL'] ?? (BASE_PATH . '/portal-intranet');
+define('INTRANET_URL', rtrim($intranetUrl, '/'));
 
 // ════════════════════════════════════════════════════════════
 // 3. VERIFICAR QUE BD ESTÁ CONFIGURADA (OPCIONAL PERO RECOMENDADO)

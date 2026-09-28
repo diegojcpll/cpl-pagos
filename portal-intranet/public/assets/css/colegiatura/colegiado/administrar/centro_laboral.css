@@ -1,0 +1,61 @@
+/* ============================================================
+   Centro laboral (portal-intranet/gestion_colegiado/centro_laboral.php)
+   ------------------------------------------------------------
+   Anchos y alineación de columnas de ESTA tabla -- contenido
+   exclusivo de esta página. Los componentes compartidos (modal,
+   paginación, status-badge, etc.) siguen viviendo en
+   mantenimientos.css, que esta página también carga.
+
+   "Nombre" y "Ubicación" son texto libre (su largo varía), por eso
+   solo el encabezado va centrado y el dato se deja a la izquierda.
+   "RUC" y "Estado" son valores cortos/fijos, por eso se centran
+   tanto el encabezado como el dato.
+   ============================================================ */
+
+/* ID 8% */
+.maintenance-data-table--centro-laboral th:nth-child(1),
+.maintenance-data-table--centro-laboral td:nth-child(1) {
+    width: 8%;
+    text-align: center;
+}
+
+/* Nombre 32% -- texto libre */
+.maintenance-data-table--centro-laboral th:nth-child(2) {
+    width: 32%;
+    text-align: center;
+}
+
+.maintenance-data-table--centro-laboral td:nth-child(2) {
+    width: 32%;
+}
+
+/* RUC 14% */
+.maintenance-data-table--centro-laboral th:nth-child(3),
+.maintenance-data-table--centro-laboral td:nth-child(3) {
+    width: 14%;
+    text-align: center;
+}
+
+/* Ubicación 22% -- texto libre (distrito, provincia, departamento) */
+.maintenance-data-table--centro-laboral th:nth-child(4) {
+    width: 22%;
+    text-align: center;
+}
+
+.maintenance-data-table--centro-laboral td:nth-child(4) {
+    width: 22%;
+}
+
+/* Estado 10% */
+.maintenance-data-table--centro-laboral th:nth-child(5),
+.maintenance-data-table--centro-laboral td:nth-child(5) {
+    width: 10%;
+    text-align: center;
+}
+
+/* Acciones 14% */
+.maintenance-data-table--centro-laboral th:nth-child(6),
+.maintenance-data-table--centro-laboral td:nth-child(6) {
+    width: 14%;
+    text-align: center;
+}

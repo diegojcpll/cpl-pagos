@@ -1,0 +1,80 @@
+<?php
+
+declare(strict_types=1);
+
+namespace PortalIntranet\Repositories\Pagos;
+
+use PortalIntranet\Shared\Repository;
+
+/**
+ * Catálogos de referencia reutilizados por varios formularios de Pagos
+ * (Persona, Deuda, Pago...). Solo lecturas de listas activas para
+ * poblar <select>; cada catálogo real (Tipo de documento, Concepto de
+ * cobro, Forma de pago, Trabajador) sigue teniendo su propio módulo
+ * con CRUD completo en otro lado -- esto es solo la vista de solo
+ * lectura que necesitan los formularios de otras entidades.
+ */
+final class CatalogoRepository extends Repository
+{
+    /** @return array<int,array{tipo_dociden_id:string,tipo_dociden_nombre:string,tipo_dociden_abreviatura:string}> */
+    public function tiposDocumentoActivos(): array
+    {
+        return $this->consultar(
+            'SELECT tipo_dociden_id, tipo_dociden_nombre, tipo_dociden_abreviatura
+             FROM TIPO_DOC_IDENTIDAD WHERE tipo_dociden_estado = 1 ORDER BY tipo_dociden_nombre ASC'
+        );
+    }
+
+    /** @return array<int,array{nac_nombre:string}> */
+    public function nacionalidades(): array
+    {
+        return $this->consultar(
+            "SELECT DISTINCT nac_nombre FROM NACIONALIDAD WHERE nac_nombre IS NOT NULL AND nac_nombre <> '' ORDER BY nac_nombre ASC"
+        );
+    }
+
+    /** @return array<int,array{ubigeo_id:string,ubigeo_dep:string,ubigeo_prov:string,ubigeo_dis:string}> */
+    public function ubigeos(): array
+    {
+        return $this->consultar(
+            'SELECT ubigeo_id, ubigeo_dep, ubigeo_prov, ubigeo_dis FROM UBIGEO ORDER BY ubigeo_dep ASC, ubigeo_prov ASC, ubigeo_dis ASC'
+        );
+    }
+
+    /** @return array<int,array{conc_id:int,conc_nombre:string}> */
+    public function conceptosCobroActivos(): array
+    {
+        return $this->consultar(
+            'SELECT conc_id, conc_nombre FROM CONCEPTO_COBRO WHERE conc_estado = 1 ORDER BY conc_nombre ASC'
+        );
+    }
+
+    /**
+     * Resuelve el conc_id de un concepto de cobro por su código fijo
+     * (ej. 'ING-CUR-EVEN', el concepto contra el que se generan las
+     * deudas de inscripción a cursos/eventos -- ver
+     * GestionPagosEventosService::asegurarDeudaDeInscripcion()).
+     */
+    public function idConceptoPorCodigo(string $codigo): ?int
+    {
+        $fila = $this->consultarUna('SELECT conc_id FROM CONCEPTO_COBRO WHERE conc_codigo = ? LIMIT 1', [$codigo]);
+
+        return $fila !== null ? (int) $fila['conc_id'] : null;
+    }
+
+    /** @return array<int,array{fp_codigo:string,fp_nombre:string}> */
+    public function formasPagoActivas(): array
+    {
+        return $this->consultar(
+            'SELECT fp_codigo, fp_nombre FROM FORMA_DE_PAGO WHERE fp_estado = 1 ORDER BY fp_nombre ASC'
+        );
+    }
+
+    /** @return array<int,array{tra_id:int,tra_apellidos_nombres:string}> */
+    public function trabajadoresActivos(): array
+    {
+        return $this->consultar(
+            'SELECT tra_id, tra_apellidos_nombres FROM TRABAJADOR WHERE tra_estado = 1 ORDER BY tra_apellidos_nombres ASC'
+        );
+    }
+}

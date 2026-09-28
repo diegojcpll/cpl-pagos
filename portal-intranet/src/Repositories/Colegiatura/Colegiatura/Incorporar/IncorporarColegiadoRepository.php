@@ -1,0 +1,141 @@
+<?php
+
+declare(strict_types=1);
+
+namespace PortalIntranet\Repositories\Colegiatura\Colegiatura\Incorporar;
+
+use PortalIntranet\Repositories\BaseRepository;
+
+/**
+ * Convierte un postulante ya aprobado (TRAMITE_COLEGIATURA) en un
+ * COLEGIADO real -- Art. 8, 19, 20 del ESTATUTO-2024. Migrado desde
+ * api/gestion_colegiado/incorporar_colegiados.php.
+ */
+final class IncorporarColegiadoRepository extends BaseRepository
+{
+    /** Cargo de acceso al portal-colegiado ya sembrado en el sistema de permisos. */
+    public const CARGO_COLEGIADO_ID = 21;
+
+    /** @return array<int,array<string,mixed>> Postulantes con col_id IS NULL (pendientes de incorporar). */
+    public function listarPendientes(): array
+    {
+        return $this->consultar('
+            SELECT
+                tc.tc_id, tc.tra_id, tc.tipo_dociden_id, tc.per_nro_dociden,
+                tc.per_ape_paterno, tc.per_ape_materno, tc.per_nombres,
+                tc.per_email, tc.per_celular,
+                td.tipo_dociden_nombre, td.tipo_dociden_abreviatura,
+                t.tra_estado, t.tra_fecha_creacion
+            FROM TRAMITE_COLEGIATURA tc
+            LEFT JOIN TRAMITE t ON t.tra_id = tc.tra_id
+            LEFT JOIN TIPO_DOC_IDENTIDAD td ON td.tipo_dociden_id = tc.tipo_dociden_id
+            WHERE tc.col_id IS NULL
+            ORDER BY tc.tc_id DESC
+        ');
+    }
+
+    /** @return array<int,array<string,mixed>> */
+    public function listarCategorias(): array
+    {
+        return $this->consultar('SELECT cat_id, cat_nombre FROM CATEGORIA ORDER BY cat_id ASC');
+    }
+
+    /** @return array<string,mixed>|null */
+    public function buscarPostulantePorId(int $tcId): ?array
+    {
+        return $this->consultarUna('
+            SELECT
+                tc.*, td.tipo_dociden_nombre, ga.ga_nombre, aseg.aseg_nombre, sl.sl_nombre,
+                u.ubigeo_dep, u.ubigeo_prov, u.ubigeo_dis,
+                t.tra_estado, t.tra_fecha_creacion
+            FROM TRAMITE_COLEGIATURA tc
+            LEFT JOIN TIPO_DOC_IDENTIDAD td ON td.tipo_dociden_id = tc.tipo_dociden_id
+            LEFT JOIN GRADO_ACADEMICO ga ON ga.ga_id = tc.ga_id
+            LEFT JOIN ASEGURADORA aseg ON aseg.aseg_id = tc.aseg_id
+            LEFT JOIN SITUACION_LABORAL sl ON sl.sl_id = tc.sl_id
+            LEFT JOIN UBIGEO u ON u.ubigeo_id = tc.per_ubigeo
+            LEFT JOIN TRAMITE t ON t.tra_id = tc.tra_id
+            WHERE tc.tc_id = ?
+            LIMIT 1
+        ', [$tcId]);
+    }
+
+    public function existeNombreUsuario(string $nombre): bool
+    {
+        return (int) ($this->consultarUna('SELECT COUNT(*) AS total FROM usuario WHERE usu_nombre_usuario = ?', [$nombre])['total'] ?? 0) > 0;
+    }
+
+    public function existeNumeroColegiatura(string $numero): bool
+    {
+        return (int) ($this->consultarUna('SELECT COUNT(*) AS total FROM COLEGIADO WHERE col_nro_registro_cpp = ?', [$numero])['total'] ?? 0) > 0;
+    }
+
+    public function existePersonaConDocumento(string $tipoDociden, string $nroDociden): bool
+    {
+        return (int) ($this->consultarUna('SELECT COUNT(*) AS total FROM PERSONA WHERE tipo_dociden_id = ? AND per_nro_dociden = ?', [$tipoDociden, $nroDociden])['total'] ?? 0) > 0;
+    }
+
+    public function existeCategoria(int $catId): bool
+    {
+        return $this->consultarUna('SELECT cat_id FROM CATEGORIA WHERE cat_id = ? LIMIT 1', [$catId]) !== null;
+    }
+
+    public function idEstadoHabilitacionPorAbreviatura(string $abreviatura): ?int
+    {
+        $fila = $this->consultarUna('SELECT esthab_id FROM ESTADO_HABILITACION WHERE esthab_abreviatura = ? LIMIT 1', [$abreviatura]);
+
+        return $fila !== null ? (int) $fila['esthab_id'] : null;
+    }
+
+    /** @param array<string,mixed> $datos */
+    public function crearPersona(array $datos): int
+    {
+        $this->ejecutar('
+            INSERT INTO PERSONA (
+                tipo_dociden_id, per_nro_dociden, per_ape_paterno, per_ape_materno, per_nombres,
+                nac_nombre, per_genero, per_fecha_nacimiento, per_direccion, ubigeo_id,
+                per_telefono, per_celular, per_email, per_estado
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+        ', [
+            $datos['tipo_dociden_id'], $datos['per_nro_dociden'], $datos['per_ape_paterno'], $datos['per_ape_materno'], $datos['per_nombres'],
+            $datos['nac_nombre'], $datos['per_genero'], $datos['per_fecha_nacimiento'], $datos['per_direccion'], $datos['ubigeo_id'],
+            $datos['per_telefono'], $datos['per_celular'], $datos['per_email'],
+        ]);
+
+        return (int) $this->getConnection()->lastInsertId();
+    }
+
+    /** @param array<string,mixed> $datos */
+    public function crearColegiado(array $datos): int
+    {
+        $this->ejecutar('
+            INSERT INTO COLEGIADO (
+                per_id, col_nro_registro_cpp, col_estciv, col_nro_hijos_depend,
+                aseg_id, cat_id, esthab_id, col_fecha_registro, ga_id, sl_id
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ', [
+            $datos['per_id'], $datos['col_nro_registro_cpp'], $datos['col_estciv'], $datos['col_nro_hijos_depend'],
+            $datos['aseg_id'], $datos['cat_id'], $datos['esthab_id'], $datos['col_fecha_registro'],
+            $datos['ga_id'], $datos['sl_id'],
+        ]);
+
+        return (int) $this->getConnection()->lastInsertId();
+    }
+
+    public function vincularTramiteAColegiado(int $tcId, int $colId): void
+    {
+        $this->ejecutar('UPDATE TRAMITE_COLEGIATURA SET col_id = ? WHERE tc_id = ?', [$colId, $tcId]);
+    }
+
+    public function crearUsuario(int $perId, string $nombreUsuario, string $hashPassword): int
+    {
+        $this->ejecutar('INSERT INTO usuario (per_id, usu_nombre_usuario, usu_password, usu_estado) VALUES (?, ?, ?, 1)', [$perId, $nombreUsuario, $hashPassword]);
+
+        return (int) $this->getConnection()->lastInsertId();
+    }
+
+    public function asignarCargo(int $usuId, int $cargoId): void
+    {
+        $this->ejecutar('INSERT INTO usuario_cargo (usu_id, cargo_id) VALUES (?, ?)', [$usuId, $cargoId]);
+    }
+}

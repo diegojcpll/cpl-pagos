@@ -1,0 +1,36 @@
+/* ============================================================
+   Grados académicos (portal-intranet/gestion_colegiado/tipoGradoAcademico.php)
+   ------------------------------------------------------------
+   Anchos y alineación de columnas de ESTA tabla -- extraído de
+   mantenimientos.css porque es contenido exclusivo de esta página
+   (no se reutiliza en ninguna otra). Los componentes compartidos
+   (modal, paginación, switch, status-badge, etc.) siguen viviendo
+   en mantenimientos.css, que esta página sigue cargando también.
+   ============================================================ */
+
+.maintenance-data-table--grados-academicos th:nth-child(1),
+.maintenance-data-table--grados-academicos td:nth-child(1) {
+    width: 8%;
+    text-align: center;
+}
+
+.maintenance-data-table--grados-academicos th:nth-child(2) {
+    width: 52%;
+    text-align: center;
+}
+
+.maintenance-data-table--grados-academicos td:nth-child(2) {
+    width: 52%;
+}
+
+.maintenance-data-table--grados-academicos th:nth-child(3),
+.maintenance-data-table--grados-academicos td:nth-child(3) {
+    width: 20%;
+    text-align: center;
+}
+
+.maintenance-data-table--grados-academicos th:nth-child(4),
+.maintenance-data-table--grados-academicos td:nth-child(4) {
+    width: 20%;
+    text-align: center;
+}

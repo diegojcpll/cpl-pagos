@@ -1,0 +1,66 @@
+/* ============================================================
+   Mesa de partes (portal-intranet/gestion_operativa/mesa_partes.php)
+   ------------------------------------------------------------
+   Anchos y alineación de columnas de ESTA tabla -- extraído de
+   mantenimientos.css porque es contenido exclusivo de esta página
+   (no se reutiliza en ninguna otra). Los componentes compartidos
+   (modal, paginación, switch, status-badge, etc.) siguen viviendo
+   en mantenimientos.css, que esta página sigue cargando también.
+   ============================================================ */
+
+/* Mesa de partes: ID 6% / Solicitante 22% / Tipo persona 12% /
+   Asunto 22% / Estado 10% / Fecha límite 10% / Acciones 22% (esta
+   última necesita más espacio real: hasta 6 íconos de acción por fila).
+   table-layout:fixed + max-width:0 en las celdas de texto largo desde
+   el inicio (lección aprendida en publicaciones.php: table-layout:auto
+   ignora estos anchos por completo con texto sin cortar). */
+.maintenance-data-table--mesa-partes {
+    table-layout: fixed;
+    min-width: 960px;
+}
+
+.maintenance-data-table--mesa-partes th:nth-child(1),
+.maintenance-data-table--mesa-partes td:nth-child(1) {
+    width: 4%;
+    text-align: center;
+}
+
+.maintenance-data-table--mesa-partes th:nth-child(2),
+.maintenance-data-table--mesa-partes td:nth-child(2) {
+    width: 22%;
+}
+
+.maintenance-data-table--mesa-partes th:nth-child(3),
+.maintenance-data-table--mesa-partes td:nth-child(3) {
+    width: 10%;
+    text-align: center;
+}
+
+.maintenance-data-table--mesa-partes th:nth-child(4),
+.maintenance-data-table--mesa-partes td:nth-child(4) {
+    width: 22%;
+}
+
+.maintenance-data-table--mesa-partes th:nth-child(5),
+.maintenance-data-table--mesa-partes td:nth-child(5) {
+    width: 10%;
+    text-align: center;
+}
+
+.maintenance-data-table--mesa-partes th:nth-child(6),
+.maintenance-data-table--mesa-partes td:nth-child(6) {
+    width: 10%;
+    text-align: center;
+}
+
+.maintenance-data-table--mesa-partes th:nth-child(7),
+.maintenance-data-table--mesa-partes td:nth-child(7) {
+    width: 22%;
+    text-align: center;
+}
+
+.maintenance-data-table--mesa-partes td:nth-child(2),
+.maintenance-data-table--mesa-partes td:nth-child(4) {
+    max-width: 0;
+    overflow: hidden;
+}

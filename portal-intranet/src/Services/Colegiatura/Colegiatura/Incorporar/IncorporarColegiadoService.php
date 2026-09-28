@@ -1,0 +1,277 @@
+<?php
+
+declare(strict_types=1);
+
+namespace PortalIntranet\Services\Colegiatura\Colegiatura\Incorporar;
+
+use PortalIntranet\Repositories\Colegiatura\Colegiatura\Incorporar\IncorporarColegiadoRepository;
+use PortalIntranet\Validators\RegistroEnUsoException;
+use PortalIntranet\Validators\RegistroNoEncontradoException;
+use PortalIntranet\Validators\ValidationException;
+
+/** Migrado desde api/gestion_colegiado/incorporar_colegiados.php. */
+final class IncorporarColegiadoService
+{
+    public function __construct(private readonly IncorporarColegiadoRepository $repositorio)
+    {
+    }
+
+    /** @return array<int,array<string,mixed>> */
+    public function listarPendientes(): array
+    {
+        $filas = $this->repositorio->listarPendientes();
+
+        $data = [];
+        foreach ($filas as $f) {
+            $data[] = [
+                'tc_id' => (int) $f['tc_id'],
+                'tra_id' => $f['tra_id'] !== null ? (int) $f['tra_id'] : null,
+                'nombre_completo' => $this->nombreCompletoTramite($f) ?: '(Sin nombre registrado)',
+                'tipo_documento' => trim((string) ($f['tipo_dociden_nombre'] ?? '')) ?: '-',
+                'tipo_documento_abrev' => trim((string) ($f['tipo_dociden_abreviatura'] ?? '')) ?: '',
+                'nro_documento' => trim((string) ($f['per_nro_dociden'] ?? '')) ?: '-',
+                'email' => trim((string) ($f['per_email'] ?? '')) ?: '-',
+                'celular' => trim((string) ($f['per_celular'] ?? '')) ?: '-',
+                // 'tra_estado' es null cuando el tramite general quedó
+                // huérfano (sin tra_id vinculado) -- se muestra igual como
+                // "Sin trámite vinculado" en vez de bloquear el registro.
+                'estado_tramite' => trim((string) ($f['tra_estado'] ?? '')) ?: null,
+                'fecha_solicitud' => $f['tra_fecha_creacion'] ?? null,
+            ];
+        }
+
+        return $data;
+    }
+
+    /** @return array{categorias:array<int,array<string,mixed>>} */
+    public function catalogos(): array
+    {
+        return ['categorias' => $this->repositorio->listarCategorias()];
+    }
+
+    /** @return array<string,mixed> */
+    public function obtener(int $tcId, string $basePath): array
+    {
+        if ($tcId <= 0) {
+            throw new ValidationException('Identificador no válido.');
+        }
+
+        $tc = $this->repositorio->buscarPostulantePorId($tcId);
+
+        if ($tc === null) {
+            throw new RegistroNoEncontradoException('El postulante no fue encontrado.');
+        }
+
+        if ($tc['col_id'] !== null) {
+            throw new RegistroEnUsoException('Este postulante ya fue incorporado.', 0);
+        }
+
+        $ubicacion = implode(', ', array_filter([
+            trim((string) ($tc['ubigeo_dep'] ?? '')),
+            trim((string) ($tc['ubigeo_prov'] ?? '')),
+            trim((string) ($tc['ubigeo_dis'] ?? '')),
+        ]));
+
+        $generoTexto = ((string) ($tc['per_genero'] ?? '')) === 'F' ? 'Femenino' : (((string) ($tc['per_genero'] ?? '')) === 'M' ? 'Masculino' : '-');
+        $estcivMap = ['S' => 'Soltero(a)', 'C' => 'Casado(a)', 'D' => 'Divorciado(a)', 'V' => 'Viudo(a)'];
+        $estcivTexto = $estcivMap[(string) ($tc['per_estciv'] ?? '')] ?? '-';
+
+        $rutas = array_filter(array_map('trim', explode(',', (string) ($tc['rutas_pdf'] ?? ''))));
+        $documentos = [];
+
+        foreach ($rutas as $ruta) {
+            $documentos[] = ['ruta' => $basePath . '/' . ltrim($ruta, '/'), 'nombre' => basename($ruta)];
+        }
+
+        $nombres = trim((string) ($tc['per_nombres'] ?? ''));
+        $apePaterno = trim((string) ($tc['per_ape_paterno'] ?? ''));
+
+        return [
+            'tc_id' => (int) $tc['tc_id'],
+            'nombre_completo' => $this->nombreCompletoTramite($tc) ?: '(Sin nombre registrado)',
+            'tipo_documento' => trim((string) ($tc['tipo_dociden_nombre'] ?? '')) ?: '-',
+            'nro_documento' => trim((string) ($tc['per_nro_dociden'] ?? '')) ?: '-',
+            'nacionalidad' => trim((string) ($tc['nac_nombre'] ?? '')) ?: '-',
+            'genero' => $generoTexto,
+            'estado_civil' => $estcivTexto,
+            'num_hijos' => (int) ($tc['per_num_hijos'] ?? 0),
+            'fecha_nacimiento' => trim((string) ($tc['per_fecnac'] ?? '')) ?: '-',
+            'direccion' => trim((string) ($tc['per_direccion'] ?? '')) ?: '-',
+            'ubicacion' => $ubicacion ?: '-',
+            'telefono' => trim((string) ($tc['per_telefono'] ?? '')) ?: '-',
+            'celular' => trim((string) ($tc['per_celular'] ?? '')) ?: '-',
+            'email' => trim((string) ($tc['per_email'] ?? '')) ?: '-',
+            'grado_academico' => trim((string) ($tc['ga_nombre'] ?? '')) ?: '-',
+            'aseguradora' => trim((string) ($tc['aseg_nombre'] ?? '')) ?: '-',
+            'situacion_laboral' => trim((string) ($tc['sl_nombre'] ?? '')) ?: '-',
+            'estado_tramite' => trim((string) ($tc['tra_estado'] ?? '')) ?: null,
+            'documentos' => $documentos,
+            // Sugerencias para el formulario de incorporación (el admin las
+            // puede editar antes de guardar).
+            'sugerencia_usuario' => $this->generarNombreUsuario($nombres, $apePaterno),
+            'sugerencia_contrasena' => $this->generarContrasenaTemporal(),
+        ];
+    }
+
+    /**
+     * @param array<string,mixed> $input
+     * @return array{col_id:int,per_id:int,num_colegiatura:string,usuario:array{usu_id:int,usu_nombre_usuario:string}|null}
+     */
+    public function incorporar(array $input): array
+    {
+        $tcId = (int) ($input['tc_id'] ?? 0);
+        $numColegiatura = trim((string) ($input['col_nro_registro_cpp'] ?? ''));
+        $fechaIncorporacion = trim((string) ($input['fecha_incorporacion'] ?? ''));
+        $catId = (int) ($input['cat_id'] ?? 0);
+        $crearUsuario = (bool) ($input['crear_usuario'] ?? false);
+        $usuNombre = trim((string) ($input['usu_nombre_usuario'] ?? ''));
+        $usuPassword = (string) ($input['usu_password'] ?? '');
+
+        $tc = $this->repositorio->buscarPostulantePorId($tcId);
+
+        if ($tc === null) {
+            throw new RegistroNoEncontradoException('El postulante no fue encontrado.');
+        }
+
+        if ($tc['col_id'] !== null) {
+            throw new RegistroEnUsoException('Este postulante ya fue incorporado.', 0);
+        }
+
+        $errores = [];
+
+        if ($numColegiatura === '') {
+            $errores['col_nro_registro_cpp'] = 'Ingresa el número de colegiatura asignado por el padrón nacional.';
+        } elseif ($this->repositorio->existeNumeroColegiatura($numColegiatura)) {
+            $errores['col_nro_registro_cpp'] = 'Ya existe un colegiado con ese número de colegiatura.';
+        }
+
+        if (
+            $fechaIncorporacion === ''
+            || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $fechaIncorporacion)
+            || !checkdate((int) substr($fechaIncorporacion, 5, 2), (int) substr($fechaIncorporacion, 8, 2), (int) substr($fechaIncorporacion, 0, 4))
+        ) {
+            $errores['fecha_incorporacion'] = 'Ingresa una fecha de incorporación válida.';
+        }
+
+        if ($catId <= 0 || !$this->repositorio->existeCategoria($catId)) {
+            $errores['cat_id'] = 'Selecciona una categoría válida.';
+        }
+
+        // El propio expediente (Requisito 2 del Estatuto, Art. 13): no debe
+        // existir ya una PERSONA con el mismo documento -- evita duplicar
+        // identidades si el formulario se procesa dos veces por error.
+        $tipoDociden = (string) ($tc['tipo_dociden_id'] ?? '');
+        $nroDociden = trim((string) ($tc['per_nro_dociden'] ?? ''));
+
+        if ($nroDociden !== '' && $this->repositorio->existePersonaConDocumento($tipoDociden, $nroDociden)) {
+            $errores['general'] = 'Ya existe una persona registrada con ese mismo documento de identidad. Revisa manualmente antes de continuar.';
+        }
+
+        if ($crearUsuario) {
+            if ($usuNombre === '') {
+                $errores['usu_nombre_usuario'] = 'Ingresa el nombre de usuario.';
+            } elseif ($this->repositorio->existeNombreUsuario($usuNombre)) {
+                $errores['usu_nombre_usuario'] = 'Ese nombre de usuario ya está en uso.';
+            }
+
+            if (mb_strlen($usuPassword, 'UTF-8') < 8) {
+                $errores['usu_password'] = 'La contraseña debe tener al menos 8 caracteres.';
+            }
+        }
+
+        if ($errores !== []) {
+            throw new ValidationException('Revisa los campos señalados.', $errores);
+        }
+
+        return $this->repositorio->transaccion(function () use ($tc, $tcId, $numColegiatura, $fechaIncorporacion, $catId, $crearUsuario, $usuNombre, $usuPassword) {
+            $perId = $this->repositorio->crearPersona([
+                'tipo_dociden_id' => $tc['tipo_dociden_id'] !== '' ? $tc['tipo_dociden_id'] : null,
+                'per_nro_dociden' => (string) ($tc['per_nro_dociden'] ?? '') !== '' ? $tc['per_nro_dociden'] : null,
+                'per_ape_paterno' => $tc['per_ape_paterno'],
+                'per_ape_materno' => $tc['per_ape_materno'],
+                'per_nombres' => $tc['per_nombres'],
+                'nac_nombre' => $tc['nac_nombre'],
+                'per_genero' => $tc['per_genero'],
+                'per_fecha_nacimiento' => $tc['per_fecnac'],
+                'per_direccion' => $tc['per_direccion'],
+                'ubigeo_id' => $tc['per_ubigeo'],
+                'per_telefono' => $tc['per_telefono'],
+                'per_celular' => $tc['per_celular'],
+                'per_email' => $tc['per_email'],
+            ]);
+
+            // Estado de habilitación inicial: "Habilitado" -- recién
+            // incorporado, sin ninguna sanción ni deuda todavía.
+            $esthabId = $this->repositorio->idEstadoHabilitacionPorAbreviatura('HAB');
+
+            $colId = $this->repositorio->crearColegiado([
+                'per_id' => $perId,
+                'col_nro_registro_cpp' => $numColegiatura,
+                'col_estciv' => $tc['per_estciv'],
+                'col_nro_hijos_depend' => $tc['per_num_hijos'],
+                'aseg_id' => $tc['aseg_id'],
+                'cat_id' => $catId,
+                'esthab_id' => $esthabId,
+                'col_fecha_registro' => $fechaIncorporacion,
+                'ga_id' => $tc['ga_id'],
+                'sl_id' => $tc['sl_id'],
+            ]);
+
+            $this->repositorio->vincularTramiteAColegiado($tcId, $colId);
+
+            $usuarioCreado = null;
+
+            if ($crearUsuario) {
+                $hash = password_hash($usuPassword, PASSWORD_DEFAULT);
+                $usuId = $this->repositorio->crearUsuario($perId, $usuNombre, $hash);
+                $this->repositorio->asignarCargo($usuId, IncorporarColegiadoRepository::CARGO_COLEGIADO_ID);
+
+                $usuarioCreado = ['usu_id' => $usuId, 'usu_nombre_usuario' => $usuNombre];
+            }
+
+            return [
+                'col_id' => $colId,
+                'per_id' => $perId,
+                'num_colegiatura' => $numColegiatura,
+                'usuario' => $usuarioCreado,
+            ];
+        });
+    }
+
+    /** @param array<string,mixed> $t */
+    private function nombreCompletoTramite(array $t): string
+    {
+        return trim(($t['per_nombres'] ?? '') . ' ' . ($t['per_ape_paterno'] ?? '') . ' ' . ($t['per_ape_materno'] ?? ''));
+    }
+
+    private function generarNombreUsuario(string $nombres, string $apePaterno): string
+    {
+        $primerNombre = trim(explode(' ', trim($nombres))[0] ?? '');
+        $base = strtolower(trim($primerNombre . '.' . $apePaterno));
+        $base = preg_replace('/[^a-z0-9.]/', '', iconv('UTF-8', 'ASCII//TRANSLIT', $base) ?: $base);
+        $base = $base !== '' ? $base : 'colegiado';
+
+        $candidato = $base;
+        $sufijo = 1;
+
+        while ($this->repositorio->existeNombreUsuario($candidato)) {
+            $sufijo++;
+            $candidato = $base . $sufijo;
+        }
+
+        return $candidato;
+    }
+
+    private function generarContrasenaTemporal(): string
+    {
+        // 10 caracteres alfanuméricos, sin ambigüedades visuales (0/O, 1/l/I).
+        $alfabeto = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+        $contrasena = '';
+
+        for ($i = 0; $i < 10; $i++) {
+            $contrasena .= $alfabeto[random_int(0, strlen($alfabeto) - 1)];
+        }
+
+        return $contrasena;
+    }
+}

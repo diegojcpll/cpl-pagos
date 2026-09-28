@@ -6,7 +6,7 @@
     },
     "autoload": {
         "psr-4": {
-            "PortalAdmin\\": "portal-admin/src/"
+            "PortalIntranet\\": "portal-intranet/src/"
         }
     },
     "config": {

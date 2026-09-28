@@ -292,7 +292,7 @@ function syncSessionPermissions(): void
 function requireLogin(string $redirect = '/login_admin.php'): void
 {
     if (!isLoggedIn()) {
-        header('Location: ' . BASE_PATH . $redirect);
+        header('Location: ' . INTRANET_BASE . $redirect);
         exit;
     }
 }
@@ -510,11 +510,11 @@ function getFirstAccessibleAdminRoute(): ?string
         return null;
     }
 
-    $basePath = BASE_PATH;
-    require_once __DIR__ . '/../portal-admin/views/layout/admin_menu.php';
+    $basePath = INTRANET_BASE;
+    require_once __DIR__ . '/../portal-intranet/views/layout/admin_menu.php';
 
     if (!isset($adminMenu) || !is_array($adminMenu)) {
-        return BASE_PATH . '/portal-admin/dashboard';
+        return INTRANET_BASE . '/dashboard';
     }
 
     foreach ($adminMenu as $item) {
@@ -535,12 +535,12 @@ function requirePermission(string $modKey, string $permKey, ?string $redirect = 
             if ($targetRoute === null) {
                 // Previene bucle infinito (ERR_TOO_MANY_REDIRECTS) borrando la sesión
                 authLogout();
-                header('Location: ' . BASE_PATH . '/login_admin.php?error=no_permissions');
+                header('Location: ' . INTRANET_BASE . '/login_admin.php?error=no_permissions');
                 exit;
             }
             $redirect = $targetRoute;
         } else {
-            $redirect = BASE_PATH . $redirect;
+            $redirect = INTRANET_BASE . $redirect;
         }
 
         header('Location: ' . $redirect);
@@ -549,7 +549,7 @@ function requirePermission(string $modKey, string $permKey, ?string $redirect = 
 }
 
 /**
- * Guardián de los endpoints JSON sueltos (api/*.php, portal-admin/estructura/*.php).
+ * Guardián de los endpoints JSON sueltos (api/*.php, portal-intranet/estructura/*.php).
  * Se llama al inicio, antes de leer o escribir cualquier dato:
  *  - 401 si no hay sesión iniciada,
  *  - 405 si $soloPost y el método no es POST (para acciones que modifican datos:
@@ -688,6 +688,6 @@ function userFullName(): string
 // Handler para peticiones de logout vía GET
 if (isset($_GET['logout'])) {
     authLogout();
-    header('Location: ' . BASE_PATH . '/login_admin.php');
+    header('Location: ' . INTRANET_BASE . '/login_admin.php');
     exit;
 }

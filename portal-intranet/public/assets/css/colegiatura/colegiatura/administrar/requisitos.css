@@ -1,0 +1,56 @@
+/* ============================================================
+   Requisitos (portal-intranet/gestion_colegiado/requisitos.php)
+   ------------------------------------------------------------
+   Anchos y alineación de columnas de ESTA tabla -- extraído de
+   mantenimientos.css porque es contenido exclusivo de esta página
+   (no se reutiliza en ninguna otra). Los componentes compartidos
+   (modal, paginación, switch, status-badge, etc.) siguen viviendo
+   en mantenimientos.css, que esta página sigue cargando también.
+   ============================================================ */
+
+/* ID 8% / Nombre web 30% / Nombre app 22% / Abreviatura 12% / Estado 10% /
+   Acciones 18% -- "Nombre web" y "Nombre app" son texto libre (pueden
+   variar de largo), por eso solo el encabezado va centrado y el dato
+   se deja a la izquierda, igual que el resto de columnas "Nombre" del
+   sistema. Faltaba por completo la regla de Acciones (6ta columna). */
+.maintenance-data-table--requisitos th:nth-child(1),
+.maintenance-data-table--requisitos td:nth-child(1) {
+    width: 8%;
+    text-align: center;
+}
+
+.maintenance-data-table--requisitos th:nth-child(2) {
+    width: 30%;
+    text-align: center;
+}
+
+.maintenance-data-table--requisitos td:nth-child(2) {
+    width: 30%;
+}
+
+.maintenance-data-table--requisitos th:nth-child(3) {
+    width: 22%;
+    text-align: center;
+}
+
+.maintenance-data-table--requisitos td:nth-child(3) {
+    width: 22%;
+}
+
+.maintenance-data-table--requisitos th:nth-child(4),
+.maintenance-data-table--requisitos td:nth-child(4) {
+    width: 12%;
+    text-align: center;
+}
+
+.maintenance-data-table--requisitos th:nth-child(5),
+.maintenance-data-table--requisitos td:nth-child(5) {
+    width: 10%;
+    text-align: center;
+}
+
+.maintenance-data-table--requisitos th:nth-child(6),
+.maintenance-data-table--requisitos td:nth-child(6) {
+    width: 18%;
+    text-align: center;
+}

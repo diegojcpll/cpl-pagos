@@ -1,0 +1,63 @@
+/* ============================================================
+   Redes sociales del colegio (portal-intranet/gestion_colegiado/
+   cdl_redes_sociales.php)
+   ------------------------------------------------------------
+   Anchos y alineación de columnas de ESTA tabla -- contenido
+   exclusivo de esta página. Los componentes compartidos (modal,
+   paginación, status-badge, etc.) siguen viviendo en
+   mantenimientos.css, que esta página también carga.
+
+   "Colegio" y "Enlace" son texto libre (su largo varía), por eso
+   solo el encabezado va centrado y el dato se deja a la izquierda.
+   "Red social" es un valor de catálogo (viene de un <select>), por
+   eso sí se centra tanto el encabezado como el dato.
+   ============================================================ */
+
+/* ID 6% */
+.maintenance-data-table--cdl-redes-sociales th:nth-child(1),
+.maintenance-data-table--cdl-redes-sociales td:nth-child(1) {
+    width: 6%;
+    text-align: center;
+}
+
+/* Colegio 20% -- texto libre */
+.maintenance-data-table--cdl-redes-sociales th:nth-child(2) {
+    width: 20%;
+    text-align: center;
+}
+
+.maintenance-data-table--cdl-redes-sociales td:nth-child(2) {
+    width: 20%;
+}
+
+/* Red social 16% -- valor de catálogo */
+.maintenance-data-table--cdl-redes-sociales th:nth-child(3),
+.maintenance-data-table--cdl-redes-sociales td:nth-child(3) {
+    width: 16%;
+    text-align: center;
+}
+
+/* Enlace 38% -- texto libre (URL) */
+.maintenance-data-table--cdl-redes-sociales th:nth-child(4) {
+    width: 38%;
+    text-align: center;
+}
+
+.maintenance-data-table--cdl-redes-sociales td:nth-child(4) {
+    width: 38%;
+    overflow-wrap: anywhere;
+}
+
+/* Estado 8% */
+.maintenance-data-table--cdl-redes-sociales th:nth-child(5),
+.maintenance-data-table--cdl-redes-sociales td:nth-child(5) {
+    width: 8%;
+    text-align: center;
+}
+
+/* Acciones 12% */
+.maintenance-data-table--cdl-redes-sociales th:nth-child(6),
+.maintenance-data-table--cdl-redes-sociales td:nth-child(6) {
+    width: 12%;
+    text-align: center;
+}

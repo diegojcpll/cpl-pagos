@@ -1,0 +1,95 @@
+/* ============================================================
+   Información laboral -- listado y detalle (portal-intranet/gestion_colegiado/informacion_laboral.php)
+   ------------------------------------------------------------
+   Anchos y alineación de columnas de ESTA tabla -- extraído de
+   mantenimientos.css porque es contenido exclusivo de esta página
+   (no se reutiliza en ninguna otra). Los componentes compartidos
+   (modal, paginación, switch, status-badge, etc.) siguen viviendo
+   en mantenimientos.css, que esta página sigue cargando también.
+
+   Se pasó de un único listado plano a un maestro/detalle (colegiados
+   -> su información laboral), igual que formaciones_profesionales.css
+   y sanciones.css -- de ahí las 2 tablas de este archivo.
+   ============================================================ */
+
+/* Orden de columnas: ID, Nombres y apellidos, Nº de colegiatura,
+   Acciones -- la columna ID (nth-child(1)) ya la centra/angosta
+   .column-id en mantenimientos.css, así que aquí solo se reparten los
+   3 anchos restantes. */
+.maintenance-data-table--informacion-laboral-colegiados th:nth-child(2) {
+    width: 52%;
+    text-align: center;
+}
+
+.maintenance-data-table--informacion-laboral-colegiados td:nth-child(2) {
+    width: 52%;
+}
+
+.maintenance-data-table--informacion-laboral-colegiados th:nth-child(3),
+.maintenance-data-table--informacion-laboral-colegiados td:nth-child(3) {
+    width: 20%;
+    text-align: center;
+}
+
+.maintenance-data-table--informacion-laboral-colegiados th:nth-child(4),
+.maintenance-data-table--informacion-laboral-colegiados td:nth-child(4) {
+    width: 20%;
+    text-align: center;
+}
+
+/* Centro laboral, Cargo y Ubicación son texto libre digitado por el
+   usuario (no un catálogo fijo) -- solo el encabezado va centrado. */
+.maintenance-data-table--informacion-laboral-detalle th:nth-child(1) {
+    width: 26%;
+    text-align: center;
+}
+
+.maintenance-data-table--informacion-laboral-detalle td:nth-child(1) {
+    width: 26%;
+}
+
+.maintenance-data-table--informacion-laboral-detalle th:nth-child(2) {
+    width: 18%;
+    text-align: center;
+}
+
+.maintenance-data-table--informacion-laboral-detalle td:nth-child(2) {
+    width: 18%;
+}
+
+.maintenance-data-table--informacion-laboral-detalle th:nth-child(3) {
+    width: 20%;
+    text-align: center;
+}
+
+.maintenance-data-table--informacion-laboral-detalle td:nth-child(3) {
+    width: 20%;
+}
+
+.maintenance-data-table--informacion-laboral-detalle th:nth-child(4),
+.maintenance-data-table--informacion-laboral-detalle td:nth-child(4) {
+    width: 16%;
+    text-align: center;
+}
+
+.maintenance-data-table--informacion-laboral-detalle th:nth-child(5),
+.maintenance-data-table--informacion-laboral-detalle td:nth-child(5) {
+    width: 10%;
+    text-align: center;
+}
+
+.maintenance-data-table--informacion-laboral-detalle th:nth-child(6),
+.maintenance-data-table--informacion-laboral-detalle td:nth-child(6) {
+    width: 10%;
+    text-align: center;
+}
+
+/* El RUC del formulario ya no se digita: se completa solo con el RUC
+   registrado del centro laboral elegido (ver informacion_laboral.js).
+   Mismo criterio visual que .maintenance-form__group select:disabled
+   en mantenimientos.css, para que se note que no es editable. */
+#informacionLaboralRuc[readonly] {
+    cursor: not-allowed;
+    background-color: #f3f4f6;
+    color: #9ca3af;
+}

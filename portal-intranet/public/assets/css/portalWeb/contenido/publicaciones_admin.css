@@ -1,0 +1,136 @@
+/* publicaciones_admin.css
+   Panel admin de Publicaciones (portal-intranet/gestion_contenido/publicaciones.php).
+   El header, la barra de filtros, la tabla, la paginación y los modales
+   reutilizan por completo el sistema maintenance-* de mantenimientos.css
+   (mismo pedido del docente: quedarse con categorias.php como plantilla
+   base). Esta hoja cubre solo lo específico de Publicaciones: la insignia
+   de tipo de contenido (con un color por tipo) y la barra de selección
+   múltiple — funcionalidad real sin equivalente en categorias.php.
+   (chip-publicado/borrador/programado y chip-tipo/-noticia/etc. de
+   public.css quedaron reemplazados por .status-badge y estas clases). */
+
+/* ── Insignia de tipo de contenido ───────────────────────────── */
+.pub-chip-tipo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    max-width: 100%;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.pub-chip-tipo svg {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+}
+
+/* La columna Tipo trunca con "..." (algunos nombres, como "Simbología
+   Institucional", no caben enteros) — el título del <span> conserva el
+   nombre completo como tooltip nativo del navegador. */
+.pub-chip-tipo__text {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    min-width: 0;
+}
+
+.pub-chip-tipo--noticia { background: #ede9fe; color: #5b21b6; }
+.pub-chip-tipo--comunicado { background: #dbeafe; color: #1e40af; }
+.pub-chip-tipo--evento { background: #fce7f3; color: #9d174d; }
+.pub-chip-tipo--boletin { background: #d1fae5; color: #065f46; }
+.pub-chip-tipo--convenio { background: #fef9c3; color: #713f12; }
+.pub-chip-tipo--curso { background: #ffedd5; color: #9a3412; }
+.pub-chip-tipo--reconocimiento { background: #e0f2fe; color: #0369a1; }
+.pub-chip-tipo--historia { background: #f5f3ff; color: #6d28d9; }
+.pub-chip-tipo--mision { background: #f0fdf4; color: #15803d; }
+.pub-chip-tipo--junta { background: #fff7ed; color: #c2410c; }
+.pub-chip-tipo--galeria { background: #fdf2f8; color: #9d174d; }
+.pub-chip-tipo--organigrama { background: #f8fafc; color: #475569; }
+.pub-chip-tipo--pronunciamiento { background: #fee2e2; color: #b91c1c; }
+.pub-chip-tipo--video { background: #e0e7ff; color: #4338ca; }
+.pub-chip-tipo--opinion { background: #ccfbf1; color: #0f766e; }
+.pub-chip-tipo--simbologia { background: #fef3c7; color: #92400e; }
+.pub-chip-tipo--tribunal { background: #ffe4e6; color: #9f1239; }
+
+/* ── Estrella de destacado ───────────────────────────────────── */
+.pub-star {
+    color: #fbbf24;
+    flex-shrink: 0;
+}
+
+/* ── Autor (avatar + nombre) ─────────────────────────────────── */
+.pub-autor {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    max-width: 100%;
+}
+
+.pub-autor__nombre {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    min-width: 0;
+}
+
+.pub-avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 600;
+    color: #fff;
+    flex-shrink: 0;
+}
+
+/* ── Título de la fila ────────────────────────────────────────── */
+.pub-titulo-cell {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.pub-titulo-link {
+    color: #1f2937;
+    font-weight: 500;
+    font-size: 13px;
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.pub-titulo-link:hover {
+    color: #c90000;
+}
+
+/* ── Barra de selección múltiple ─────────────────────────────── */
+.pub-sel-bar {
+    display: none;
+    align-items: center;
+    gap: 12px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    padding: 10px 16px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    color: #1e40af;
+}
+
+.pub-sel-bar.is-visible {
+    display: flex;
+}
+
+.pub-sel-bar__spacer {
+    flex: 1;
+}

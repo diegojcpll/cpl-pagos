@@ -1,0 +1,47 @@
+/* ============================================================
+   Trabajadores (portal-intranet/Pagos/trabajadores.php)
+   ------------------------------------------------------------
+   Anchos y alineación de columnas de ESTA tabla -- extraído de
+   mantenimientos.css porque es contenido exclusivo de esta página
+   (no se reutiliza en ninguna otra). Los componentes compartidos
+   (modal, paginación, switch, status-badge, etc.) siguen viviendo
+   en mantenimientos.css, que esta página sigue cargando también.
+   ============================================================ */
+
+/* ID 8% / Apellidos y nombres 38% / N° documento 20% / Estado 16% /
+   Acciones 18% -- "Apellidos y nombres" es texto libre (puede variar
+   bastante de largo), por eso solo el encabezado va centrado y el dato
+   se deja a la izquierda, igual que el resto de columnas "Nombre" del
+   sistema. "N° documento" es un valor corto de formato fijo -> centrado. */
+.maintenance-data-table--trabajadores th:nth-child(1),
+.maintenance-data-table--trabajadores td:nth-child(1) {
+    width: 8%;
+    text-align: center;
+}
+
+.maintenance-data-table--trabajadores th:nth-child(2) {
+    width: 38%;
+    text-align: center;
+}
+
+.maintenance-data-table--trabajadores td:nth-child(2) {
+    width: 38%;
+}
+
+.maintenance-data-table--trabajadores th:nth-child(3),
+.maintenance-data-table--trabajadores td:nth-child(3) {
+    width: 20%;
+    text-align: center;
+}
+
+.maintenance-data-table--trabajadores th:nth-child(4),
+.maintenance-data-table--trabajadores td:nth-child(4) {
+    width: 16%;
+    text-align: center;
+}
+
+.maintenance-data-table--trabajadores th:nth-child(5),
+.maintenance-data-table--trabajadores td:nth-child(5) {
+    width: 18%;
+    text-align: center;
+}

@@ -1,0 +1,45 @@
+/* ============================================================
+   Documentos (portal-intranet/gestion_contenido/documentos.php)
+   ------------------------------------------------------------
+   Anchos y alineación de columnas de ESTA tabla -- extraído de
+   mantenimientos.css porque es contenido exclusivo de esta página
+   (no se reutiliza en ninguna otra). Los componentes compartidos
+   (modal, paginación, switch, status-badge, etc.) siguen viviendo
+   en mantenimientos.css, que esta página sigue cargando también.
+   ============================================================ */
+
+/* Documentos: Documento 34% / Categoría 16% / Páginas 10% / Descargas 12% / Estado 14% / Acciones 14% */
+.maintenance-data-table--documentos th:nth-child(1),
+.maintenance-data-table--documentos td:nth-child(1) {
+    width: 34%;
+}
+
+.maintenance-data-table--documentos th:nth-child(2),
+.maintenance-data-table--documentos td:nth-child(2) {
+    width: 16%;
+    text-align: center;
+}
+
+.maintenance-data-table--documentos th:nth-child(3),
+.maintenance-data-table--documentos td:nth-child(3) {
+    width: 10%;
+    text-align: center;
+}
+
+.maintenance-data-table--documentos th:nth-child(4),
+.maintenance-data-table--documentos td:nth-child(4) {
+    width: 12%;
+    text-align: center;
+}
+
+.maintenance-data-table--documentos th:nth-child(5),
+.maintenance-data-table--documentos td:nth-child(5) {
+    width: 14%;
+    text-align: center;
+}
+
+.maintenance-data-table--documentos th:nth-child(6),
+.maintenance-data-table--documentos td:nth-child(6) {
+    width: 14%;
+    text-align: center;
+}

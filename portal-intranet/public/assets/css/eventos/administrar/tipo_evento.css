@@ -1,0 +1,27 @@
+/* ============================================================
+   Tipo de evento (portal-intranet/views/eventos/Administrar/tipo_evento.php)
+   ------------------------------------------------------------
+   El resto del sistema usa naranja para "Desactivar" (.maintenance-
+   confirmation-icon--deactivate / .maintenance-primary-button--deactivate,
+   en mantenimientos.css) -- a pedido de Junior, SOLO en esta pantalla el
+   modal de "Desactivar tipo de evento" va en rojo, igual que "Eliminar".
+   Se acota al modal (#modalEstadoTipoEvento) para no afectar el resto
+   del sistema, que sigue usando el naranja compartido.
+   ============================================================ */
+
+#modalEstadoTipoEvento .maintenance-confirmation-icon--deactivate {
+    background-color: #fef2f2;
+    color: #b91c1c;
+}
+
+#modalEstadoTipoEvento .maintenance-primary-button--deactivate {
+    border-color: #b91c1c;
+    background-color: #b91c1c;
+    color: #ffffff;
+}
+
+#modalEstadoTipoEvento .maintenance-primary-button--deactivate:hover {
+    border-color: #b91c1c;
+    background-color: #ffffff;
+    color: #b91c1c;
+}

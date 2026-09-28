@@ -17,11 +17,11 @@ require_once __DIR__ . '/config/basePath.php';
         <!-- <a href="portal-colegiado/correo/index.php">Portal colegiado</a> -->
     </li>
     <li>
-         <a href="<?php echo "portal-admin/dashboard.php" ?>">Portal administradores</a>
-         <!-- <a href="portal-admin/dashboard.php">Portal administradores</a> -->
+         <a href="<?php echo "portal-intranet/dashboard.php" ?>">Portal administradores</a>
+         <!-- <a href="portal-intranet/dashboard.php">Portal administradores</a> -->
     </li>
     <li>
          <a href="<?php echo "test_cargos.php" ?>">Prueba de conexión</a>
-         <!-- <a href="portal-admin/dashboard.php">Portal administradores</a> -->
+         <!-- <a href="portal-intranet/dashboard.php">Portal administradores</a> -->
     </li>
 </ul>
