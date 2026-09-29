@@ -503,6 +503,46 @@ function buscarPrimeraUrlAccesible(array $item): ?string
     return null;
 }
 
+/**
+ * Detecta si quien llamó a getFirstAccessibleAdminRoute()/requirePermission()
+ * vive dentro de portal-intranet/ o es el sistema viejo (portal-admin/, o el
+ * login_admin.php de la raíz) -- mientras el profe mantenga ambos
+ * conviviendo en el mismo servidor, con este mismo api/auth.php compartido.
+ * Recorre la pila de llamadas hasta el primer archivo que NO sea este mismo
+ * (api/auth.php), para que funcione igual si se llamó directo o a través de
+ * requirePermission(). Así ninguno de los dos sistemas tiene que pasar
+ * parámetros nuevos ni hay que tocar el código viejo de portal-admin/.
+ *
+ * @return array{prefijo: string, menu: string, login: string}
+ */
+function _contextoAdminLegado(): array
+{
+    $archivoAuth = __FILE__;
+    $llamador = '';
+    foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
+        if (($frame['file'] ?? '') !== $archivoAuth) {
+            $llamador = $frame['file'] ?? '';
+            break;
+        }
+    }
+
+    $esIntranet = strpos(str_replace('\\', '/', $llamador), '/portal-intranet/') !== false;
+
+    if ($esIntranet) {
+        return [
+            'prefijo' => INTRANET_BASE,
+            'menu' => __DIR__ . '/../portal-intranet/views/layout/admin_menu.php',
+            'login' => INTRANET_BASE . '/login_admin.php',
+        ];
+    }
+
+    return [
+        'prefijo' => BASE_PATH . '/portal-admin',
+        'menu' => __DIR__ . '/../portal-admin/views/layout/admin_menu.php',
+        'login' => BASE_PATH . '/login_admin.php',
+    ];
+}
+
 function getFirstAccessibleAdminRoute(): ?string
 {
     $permissions = getUserPermissions();
@@ -510,11 +550,17 @@ function getFirstAccessibleAdminRoute(): ?string
         return null;
     }
 
-    $basePath = INTRANET_BASE;
-    require_once __DIR__ . '/../portal-intranet/views/layout/admin_menu.php';
+    $contexto = _contextoAdminLegado();
+
+    if (!is_file($contexto['menu'])) {
+        return null;
+    }
+
+    $basePath = $contexto['prefijo'];
+    require $contexto['menu'];
 
     if (!isset($adminMenu) || !is_array($adminMenu)) {
-        return INTRANET_BASE . '/dashboard';
+        return $contexto['prefijo'] . '/dashboard';
     }
 
     foreach ($adminMenu as $item) {
@@ -530,17 +576,19 @@ function getFirstAccessibleAdminRoute(): ?string
 function requirePermission(string $modKey, string $permKey, ?string $redirect = null): void
 {
     if (!hasPermission($modKey, $permKey)) {
+        $contexto = _contextoAdminLegado();
+
         if ($redirect === null) {
             $targetRoute = getFirstAccessibleAdminRoute();
             if ($targetRoute === null) {
                 // Previene bucle infinito (ERR_TOO_MANY_REDIRECTS) borrando la sesión
                 authLogout();
-                header('Location: ' . INTRANET_BASE . '/login_admin.php?error=no_permissions');
+                header('Location: ' . $contexto['login'] . '?error=no_permissions');
                 exit;
             }
             $redirect = $targetRoute;
         } else {
-            $redirect = INTRANET_BASE . $redirect;
+            $redirect = $contexto['prefijo'] . $redirect;
         }
 
         header('Location: ' . $redirect);
