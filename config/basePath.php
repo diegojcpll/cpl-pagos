@@ -14,6 +14,7 @@ $normalizedPath = str_replace('\\', '/', $scriptPath);
 
 if (
     strpos($normalizedPath, '/portal-intranet/') !== false
+    || strpos($normalizedPath, '/portal-admin/') !== false
     || strpos($normalizedPath, '/api/') !== false
     || $scriptBase === 'login_admin.php'
 ) {

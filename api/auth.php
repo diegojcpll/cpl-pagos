@@ -513,7 +513,7 @@ function buscarPrimeraUrlAccesible(array $item): ?string
  * requirePermission(). Así ninguno de los dos sistemas tiene que pasar
  * parámetros nuevos ni hay que tocar el código viejo de portal-admin/.
  *
- * @return array{prefijo: string, menu: string, login: string}
+ * @return array{prefijo: string, menu: string, login: string, dashboardFallback: string}
  */
 function _contextoAdminLegado(): array
 {
@@ -533,13 +533,19 @@ function _contextoAdminLegado(): array
             'prefijo' => INTRANET_BASE,
             'menu' => __DIR__ . '/../portal-intranet/views/layout/admin_menu.php',
             'login' => INTRANET_BASE . '/login_admin.php',
+            'dashboardFallback' => INTRANET_BASE . '/dashboard',
         ];
     }
 
+    // portal-admin/partials/admin_menu.php (el viejo, pre-MVC) ya arma cada
+    // 'url' con "/portal-admin/..." adentro -- por eso aquí $basePath tiene
+    // que ser la raíz pelada (BASE_PATH), no BASE_PATH . '/portal-admin'
+    // (eso duplicaría el prefijo).
     return [
-        'prefijo' => BASE_PATH . '/portal-admin',
-        'menu' => __DIR__ . '/../portal-admin/views/layout/admin_menu.php',
+        'prefijo' => BASE_PATH,
+        'menu' => __DIR__ . '/../portal-admin/partials/admin_menu.php',
         'login' => BASE_PATH . '/login_admin.php',
+        'dashboardFallback' => BASE_PATH . '/portal-admin/dashboard.php',
     ];
 }
 
@@ -560,7 +566,7 @@ function getFirstAccessibleAdminRoute(): ?string
     require $contexto['menu'];
 
     if (!isset($adminMenu) || !is_array($adminMenu)) {
-        return $contexto['prefijo'] . '/dashboard';
+        return $contexto['dashboardFallback'];
     }
 
     foreach ($adminMenu as $item) {
