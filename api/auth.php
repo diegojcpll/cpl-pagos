@@ -292,7 +292,12 @@ function syncSessionPermissions(): void
 function requireLogin(string $redirect = '/login_admin.php'): void
 {
     if (!isLoggedIn()) {
-        header('Location: ' . INTRANET_BASE . $redirect);
+        // Mismo detector de contexto que getFirstAccessibleAdminRoute()/
+        // requirePermission() (ver más abajo) -- portal-admin/ pasa
+        // '/login_admin.php' igual que portal-intranet/, pero cada uno
+        // necesita el prefijo del login que le corresponde.
+        $contexto = _contextoAdminLegado();
+        header('Location: ' . $contexto['prefijo'] . $redirect);
         exit;
     }
 }
