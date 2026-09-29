@@ -11,7 +11,7 @@ class MultimediaController
     public function index()
     {
         // 1. Cargar dependencias core y seguridad
-        require_once PROJECT_ROOT . '/api/auth.php';
+        require_once PROJECT_ROOT . '/portal-intranet/src/Support/auth.php';
 
         if (!function_exists('requireLogin')) {
             die("Error crítico: El motor de autenticación no está disponible.");
@@ -62,7 +62,7 @@ class MultimediaController
         @ini_set('max_input_time', '2700');
         @ini_set('memory_limit', '512M');
 
-        require_once PROJECT_ROOT . '/api/auth.php';
+        require_once PROJECT_ROOT . '/portal-intranet/src/Support/auth.php';
         require_once PROJECT_ROOT . '/core/db.php';
 
         header('Content-Type: application/json; charset=utf-8');

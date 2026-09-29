@@ -1,6 +1,6 @@
 <?php
 include __DIR__ . '/admin_menu.php';
-require_once PROJECT_ROOT . '/api/auth.php';
+require_once PROJECT_ROOT . '/portal-intranet/src/Support/auth.php';
 
 $currentSection = $currentSection ?? null;
 $currentSubsection = $currentSubsection ?? null;

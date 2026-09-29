@@ -12,7 +12,7 @@ class ComisionController
     public function index()
     {
         // 1. Cargar dependencias de seguridad y UI legacy
-        require_once PROJECT_ROOT . '/api/auth.php';
+        require_once PROJECT_ROOT . '/portal-intranet/src/Support/auth.php';
         require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
 
         // 2. Blindaje de ruta
@@ -57,7 +57,7 @@ class ComisionController
      */
     public function api(): void
     {
-        require_once PROJECT_ROOT . '/api/auth.php';
+        require_once PROJECT_ROOT . '/portal-intranet/src/Support/auth.php';
         require_once PROJECT_ROOT . '/core/db.php';
 
         header('Content-Type: application/json; charset=utf-8');

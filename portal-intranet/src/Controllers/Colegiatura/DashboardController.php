@@ -12,7 +12,7 @@ class DashboardController
     public function index()
     {
         // 1. Cargar dependencias core y seguridad
-        require_once PROJECT_ROOT . '/api/auth.php';
+        require_once PROJECT_ROOT . '/portal-intranet/src/Support/auth.php';
         require_once PROJECT_ROOT . '/core/db.php';
 
         if (!function_exists('requireLogin')) {

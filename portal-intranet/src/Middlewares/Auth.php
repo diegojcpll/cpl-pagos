@@ -24,7 +24,7 @@ final class Auth
 {
     private static function cargar(): void
     {
-        require_once PROJECT_ROOT . '/api/auth.php';
+        require_once PROJECT_ROOT . '/portal-intranet/src/Support/auth.php';
 
         if (!function_exists('requireLogin')) {
             http_response_code(500);

@@ -16,7 +16,7 @@ class DashboardController
 {
     public function index()
     {
-        require_once PROJECT_ROOT . '/api/auth.php';
+        require_once PROJECT_ROOT . '/portal-intranet/src/Support/auth.php';
         require_once PROJECT_ROOT . '/core/db.php';
 
         if (!function_exists('requireLogin')) {

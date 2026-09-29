@@ -20,7 +20,7 @@ class PaginaInicioController
 {
     public function index()
     {
-        require_once PROJECT_ROOT . '/api/auth.php';
+        require_once PROJECT_ROOT . '/portal-intranet/src/Support/auth.php';
 
         requireLogin('/login_admin.php');
         requirePermission('pagina_inicio', 'view');
@@ -53,7 +53,7 @@ class PaginaInicioController
      */
     public function guardar(): void
     {
-        require_once PROJECT_ROOT . '/api/auth.php';
+        require_once PROJECT_ROOT . '/portal-intranet/src/Support/auth.php';
         require_once PROJECT_ROOT . '/core/db.php';
 
         header('Content-Type: application/json');

@@ -12,7 +12,7 @@ class DocumentoInstitucionalController
     public function index()
     {
         // 1. Cargar dependencias core
-        require_once PROJECT_ROOT . '/api/auth.php';
+        require_once PROJECT_ROOT . '/portal-intranet/src/Support/auth.php';
 
         // 2. Seguridad estricta
         if (!function_exists('requireLogin')) {
@@ -57,7 +57,7 @@ class DocumentoInstitucionalController
      */
     public function api(): void
     {
-        require_once PROJECT_ROOT . '/api/auth.php';
+        require_once PROJECT_ROOT . '/portal-intranet/src/Support/auth.php';
         require_once PROJECT_ROOT . '/core/db.php';
 
         header('Content-Type: application/json; charset=utf-8');

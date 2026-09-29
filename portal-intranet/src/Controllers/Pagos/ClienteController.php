@@ -14,7 +14,7 @@ class ClienteController
 {
     public function index()
     {
-        require_once PROJECT_ROOT . '/api/auth.php';
+        require_once PROJECT_ROOT . '/portal-intranet/src/Support/auth.php';
 
         if (!function_exists('requireLogin')) {
             die("Error crítico: El motor de autenticación no está disponible.");

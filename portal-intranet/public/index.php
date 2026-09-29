@@ -23,7 +23,7 @@ require_once PROJECT_ROOT . '/config/basePath.php';
 require_once PROJECT_ROOT . '/vendor/autoload.php';
 
 // requireLogin(), hasPermission(), etc.
-require_once PROJECT_ROOT . '/api/auth.php';
+require_once PROJECT_ROOT . '/portal-intranet/src/Support/auth.php';
 
 // e(), asset(), url()
 require_once PORTAL_INTRANET_ROOT . '/src/Support/helpers.php';

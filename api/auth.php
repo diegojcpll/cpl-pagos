@@ -292,12 +292,7 @@ function syncSessionPermissions(): void
 function requireLogin(string $redirect = '/login_admin.php'): void
 {
     if (!isLoggedIn()) {
-        // Mismo detector de contexto que getFirstAccessibleAdminRoute()/
-        // requirePermission() (ver más abajo) -- portal-admin/ pasa
-        // '/login_admin.php' igual que portal-intranet/, pero cada uno
-        // necesita el prefijo del login que le corresponde.
-        $contexto = _contextoAdminLegado();
-        header('Location: ' . $contexto['prefijo'] . $redirect);
+        header('Location: ' . BASE_PATH . $redirect);
         exit;
     }
 }
@@ -508,52 +503,6 @@ function buscarPrimeraUrlAccesible(array $item): ?string
     return null;
 }
 
-/**
- * Detecta si quien llamó a getFirstAccessibleAdminRoute()/requirePermission()
- * vive dentro de portal-intranet/ o es el sistema viejo (portal-admin/, o el
- * login_admin.php de la raíz) -- mientras el profe mantenga ambos
- * conviviendo en el mismo servidor, con este mismo api/auth.php compartido.
- * Recorre la pila de llamadas hasta el primer archivo que NO sea este mismo
- * (api/auth.php), para que funcione igual si se llamó directo o a través de
- * requirePermission(). Así ninguno de los dos sistemas tiene que pasar
- * parámetros nuevos ni hay que tocar el código viejo de portal-admin/.
- *
- * @return array{prefijo: string, menu: string, login: string, dashboardFallback: string}
- */
-function _contextoAdminLegado(): array
-{
-    $archivoAuth = __FILE__;
-    $llamador = '';
-    foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
-        if (($frame['file'] ?? '') !== $archivoAuth) {
-            $llamador = $frame['file'] ?? '';
-            break;
-        }
-    }
-
-    $esIntranet = strpos(str_replace('\\', '/', $llamador), '/portal-intranet/') !== false;
-
-    if ($esIntranet) {
-        return [
-            'prefijo' => INTRANET_BASE,
-            'menu' => __DIR__ . '/../portal-intranet/views/layout/admin_menu.php',
-            'login' => INTRANET_BASE . '/login_admin.php',
-            'dashboardFallback' => INTRANET_BASE . '/dashboard',
-        ];
-    }
-
-    // portal-admin/partials/admin_menu.php (el viejo, pre-MVC) ya arma cada
-    // 'url' con "/portal-admin/..." adentro -- por eso aquí $basePath tiene
-    // que ser la raíz pelada (BASE_PATH), no BASE_PATH . '/portal-admin'
-    // (eso duplicaría el prefijo).
-    return [
-        'prefijo' => BASE_PATH,
-        'menu' => __DIR__ . '/../portal-admin/partials/admin_menu.php',
-        'login' => BASE_PATH . '/login_admin.php',
-        'dashboardFallback' => BASE_PATH . '/portal-admin/dashboard.php',
-    ];
-}
-
 function getFirstAccessibleAdminRoute(): ?string
 {
     $permissions = getUserPermissions();
@@ -561,17 +510,11 @@ function getFirstAccessibleAdminRoute(): ?string
         return null;
     }
 
-    $contexto = _contextoAdminLegado();
-
-    if (!is_file($contexto['menu'])) {
-        return null;
-    }
-
-    $basePath = $contexto['prefijo'];
-    require $contexto['menu'];
+    $basePath = BASE_PATH;
+    require_once __DIR__ . '/../portal-admin/partials/admin_menu.php';
 
     if (!isset($adminMenu) || !is_array($adminMenu)) {
-        return $contexto['dashboardFallback'];
+        return BASE_PATH . '/portal-admin/dashboard.php';
     }
 
     foreach ($adminMenu as $item) {
@@ -587,19 +530,17 @@ function getFirstAccessibleAdminRoute(): ?string
 function requirePermission(string $modKey, string $permKey, ?string $redirect = null): void
 {
     if (!hasPermission($modKey, $permKey)) {
-        $contexto = _contextoAdminLegado();
-
         if ($redirect === null) {
             $targetRoute = getFirstAccessibleAdminRoute();
             if ($targetRoute === null) {
                 // Previene bucle infinito (ERR_TOO_MANY_REDIRECTS) borrando la sesión
                 authLogout();
-                header('Location: ' . $contexto['login'] . '?error=no_permissions');
+                header('Location: ' . BASE_PATH . '/login_admin.php?error=no_permissions');
                 exit;
             }
             $redirect = $targetRoute;
         } else {
-            $redirect = $contexto['prefijo'] . $redirect;
+            $redirect = BASE_PATH . $redirect;
         }
 
         header('Location: ' . $redirect);
@@ -608,7 +549,7 @@ function requirePermission(string $modKey, string $permKey, ?string $redirect = 
 }
 
 /**
- * Guardián de los endpoints JSON sueltos (api/*.php, portal-intranet/estructura/*.php).
+ * Guardián de los endpoints JSON sueltos (api/*.php, portal-admin/estructura/*.php).
  * Se llama al inicio, antes de leer o escribir cualquier dato:
  *  - 401 si no hay sesión iniciada,
  *  - 405 si $soloPost y el método no es POST (para acciones que modifican datos:
@@ -747,6 +688,6 @@ function userFullName(): string
 // Handler para peticiones de logout vía GET
 if (isset($_GET['logout'])) {
     authLogout();
-    header('Location: ' . INTRANET_BASE . '/login_admin.php');
+    header('Location: ' . BASE_PATH . '/login_admin.php');
     exit;
 }

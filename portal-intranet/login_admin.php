@@ -2,7 +2,7 @@
 
 <?php
 require_once __DIR__ . '/../config/basePath.php';
-require_once __DIR__ . '/../api/auth.php';
+require_once __DIR__ . '/src/Support/auth.php';
 
 if (session_status() === PHP_SESSION_NONE) {
     session_name('ADMIN_SESSION');

@@ -19,7 +19,7 @@ class AgendaController
     public function index()
     {
         // 1. Cargar dependencias legacy necesarias para la vista (Permisos y Componentes UI)
-        require_once PROJECT_ROOT . '/api/auth.php';
+        require_once PROJECT_ROOT . '/portal-intranet/src/Support/auth.php';
         require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
 
         // 2. Control de Acceso Estricto

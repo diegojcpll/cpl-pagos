@@ -21,7 +21,7 @@ class UsuarioController
 {
     public function index()
     {
-        require_once PROJECT_ROOT . '/api/auth.php';
+        require_once PROJECT_ROOT . '/portal-intranet/src/Support/auth.php';
 
         if (!function_exists('requireLogin')) {
             die("Error crítico: El motor de autenticación no está disponible.");
@@ -65,7 +65,7 @@ class UsuarioController
      */
     public function api(): void
     {
-        require_once PROJECT_ROOT . '/api/auth.php';
+        require_once PROJECT_ROOT . '/portal-intranet/src/Support/auth.php';
         require_once PROJECT_ROOT . '/core/db.php';
 
         $action = trim((string) ($_REQUEST['action'] ?? ''));

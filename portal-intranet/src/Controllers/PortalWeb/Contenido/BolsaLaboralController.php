@@ -17,7 +17,7 @@ class BolsaLaboralController
     }
 
     public function index() {
-        require_once PROJECT_ROOT . '/api/auth.php';
+        require_once PROJECT_ROOT . '/portal-intranet/src/Support/auth.php';
         require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
         if (!function_exists('requireLogin')) die("Error: auth.php no cargado");
         requireLogin('/login_admin.php');
@@ -96,7 +96,7 @@ class BolsaLaboralController
      */
     public function api(): void
     {
-        require_once PROJECT_ROOT . '/api/auth.php';
+        require_once PROJECT_ROOT . '/portal-intranet/src/Support/auth.php';
 
         requireLogin('/login_admin.php');
 
