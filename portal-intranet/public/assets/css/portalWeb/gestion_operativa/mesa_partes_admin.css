@@ -14,6 +14,30 @@
    admin.css. mesa-stat-card* sigue en el HTML solo porque
    assets/js/mesa_partes.js lo usa como selector y para leer data-tipo. */
 
+/* A pedido explícito del docente, estas 3 tarjetas deben verse como en
+   portal-admin/gestion_operativa/mesa_partes.php (.tramite-stat-card):
+   fondo blanco, borde fino neutro y texto oscuro -- NO el fondo/borde
+   teñido del color de categoría que sí llevan el resto de .metric-card--*
+   en otras páginas (Trámites, Tickets, Agenda). Selector con 3 clases
+   para ganarle en especificidad a admin.css sin depender del orden de
+   carga de las hojas. */
+.mesa-stats .mesa-stat-card.metric-card--orange,
+.mesa-stats .mesa-stat-card.metric-card--green,
+.mesa-stats .mesa-stat-card.metric-card--red {
+    background: #FFFFFF;
+    border-color: #D1D5DB;
+    color: inherit;
+}
+
+.mesa-stats .mesa-stat-card .metric-card__value {
+    color: #111827;
+}
+
+.mesa-stats .mesa-stat-card .metric-card__label {
+    color: #334155;
+    font-weight: 800;
+}
+
 /* La grilla clave-valor del modal "Ver detalle" (antes .mesa-detail-*)
    ahora vive en mantenimientos.css como .maintenance-detail-* — es
    genérica, no específica de Mesa de Partes (tickets.php ya la
