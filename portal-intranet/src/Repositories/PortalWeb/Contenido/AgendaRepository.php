@@ -34,7 +34,7 @@ class AgendaRepository extends BaseRepository
     {
         try {
             $sql = "SELECT id, nombre, capacidad, precio_base, ruta_imagen, estado
-                    FROM Ambiente WHERE estado = 1 ORDER BY nombre ASC";
+                    FROM ambiente WHERE estado = 1 ORDER BY nombre ASC";
             return $this->getConnection()->query($sql)->fetchAll(PDO::FETCH_ASSOC);
         } catch (Exception $e) {
             return [];

@@ -32,7 +32,7 @@ final class AmbienteRepository
     {
         $resultado = $this->conexion()->query(
             'SELECT id, nombre, capacidad, precio_base, ruta_imagen, estado
-             FROM Ambiente
+             FROM ambiente
              ORDER BY id DESC'
         );
 
@@ -50,7 +50,7 @@ final class AmbienteRepository
     public function guardar(AmbienteDto $dto): int
     {
         $stmt = $this->preparar(
-            'INSERT INTO Ambiente (nombre, capacidad, precio_base, ruta_imagen, estado)
+            'INSERT INTO ambiente (nombre, capacidad, precio_base, ruta_imagen, estado)
              VALUES (?, ?, ?, ?, ?)'
         );
 
@@ -76,7 +76,7 @@ final class AmbienteRepository
     public function actualizar(AmbienteDto $dto): void
     {
         $stmt = $this->preparar(
-            'UPDATE Ambiente
+            'UPDATE ambiente
              SET nombre = ?, capacidad = ?, precio_base = ?, ruta_imagen = ?, estado = ?
              WHERE id = ?'
         );
@@ -99,7 +99,7 @@ final class AmbienteRepository
 
     public function cambiarEstado(int $id, int $estado): bool
     {
-        $stmt = $this->preparar('UPDATE Ambiente SET estado = ? WHERE id = ?');
+        $stmt = $this->preparar('UPDATE ambiente SET estado = ? WHERE id = ?');
         $stmt->bind_param('ii', $estado, $id);
 
         $ok = $stmt->execute();
@@ -110,7 +110,7 @@ final class AmbienteRepository
 
     public function eliminar(int $id): bool
     {
-        $stmt = $this->preparar('DELETE FROM Ambiente WHERE id = ?');
+        $stmt = $this->preparar('DELETE FROM ambiente WHERE id = ?');
         $stmt->bind_param('i', $id);
 
         $ok = $stmt->execute();
