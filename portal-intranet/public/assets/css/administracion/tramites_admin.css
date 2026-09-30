@@ -13,7 +13,7 @@
    la arquitectura original de este archivo). Esta hoja es la única que
    carga portal-intranet/tramites.php de aquí en adelante.
 
-   Esta hoja cubre solo lo específico de Trámites: las 6 tarjetas de
+   Esta hoja cubre solo lo específico de Trámites: las 5 tarjetas de
    indicadores (colores por estado, calcados del tramites.css original
    para no perder esa distinción visual) y las tarjetas de resumen del
    modal "Ver detalle" (con su acento de color por tipo de solicitante:
@@ -25,6 +25,14 @@
    movió al componente compartido .admin-metrics/.metric-card de
    admin.css. tramite-stat-card* sigue en el HTML solo porque
    assets/js/tramites.js lo usa como selector y para leer data-estado. */
+
+/* El viejo (tramites.php) no tiene tarjeta "Total" -- son 5: Pendientes/
+   En revisión/Observados/Rechazados/Aprobados, una sola fila de 5
+   columnas. .admin-metrics trae 4 por defecto, lo que dejaba a esta
+   quinta tarjeta sola en una segunda fila con espacio vacío. */
+.tramites-stats.admin-metrics {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+}
 
 /* ── Celda de asunto en la tabla (trunca con elipsis) ───────────── */
 .maintenance-data-table--tramites {

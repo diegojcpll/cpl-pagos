@@ -39,17 +39,7 @@
 
                     <!-- Indicadores -->
                     <section class="tramites-stats admin-metrics" aria-label="Indicadores de trámites">
-                        <button type="button" class="metric-card metric-card--gray metric-card--clickable tramite-stat-card is-active" data-estado="">
-                            <div class="metric-card__icon tramite-stat-card__icon tramite-stat-card__icon--total">
-                                <i class="fa-solid fa-folder-open" aria-hidden="true"></i>
-                            </div>
-                            <div class="metric-card__data tramite-stat-card__content">
-                                <strong class="metric-card__value" id="tramitesStatTotal">0</strong>
-                                <span class="metric-card__label">Total trámites</span>
-                            </div>
-                        </button>
-
-                        <button type="button" class="metric-card metric-card--cyan metric-card--clickable tramite-stat-card" data-estado="Pendiente">
+                        <button type="button" class="metric-card metric-card--cyan metric-card--clickable tramite-stat-card is-active" data-estado="Pendiente">
                             <div class="metric-card__icon tramite-stat-card__icon tramite-stat-card__icon--pendiente">
                                 <i class="fa-solid fa-clock" aria-hidden="true"></i>
                             </div>
