@@ -464,7 +464,7 @@ function crearFilaComision(com) {
     const titulo = escaparHtml(com.com_titulo);
     const responsable = escaparHtml(com.com_responsable || '—');
     const numFunciones = (com.funciones || []).length;
-    const iconoUrl = com.com_icono ? `${window.basePath}/${String(com.com_icono).replace(/^\/+/, '')}` : '';
+    const iconoUrl = com.com_icono ? `${window.__MAIN_SITE_URL}/${String(com.com_icono).replace(/^\/+/, '')}` : '';
 
     const iconoCelda = iconoUrl
         ? `<div class="com-table-icon"><img src="${escaparHtml(iconoUrl)}" alt="Icono de ${titulo}"></div>`
@@ -546,7 +546,7 @@ function abrirModalVer(id) {
     tituloModalVerComision.textContent = com.com_titulo || '';
     comisionVerResponsable.textContent = com.com_responsable ? `Responsable: ${com.com_responsable}` : '';
 
-    const iconoUrl = com.com_icono ? `${window.basePath}/${String(com.com_icono).replace(/^\/+/, '')}` : '';
+    const iconoUrl = com.com_icono ? `${window.__MAIN_SITE_URL}/${String(com.com_icono).replace(/^\/+/, '')}` : '';
     comisionVerIcono.innerHTML = iconoUrl
         ? `<img src="${escaparHtml(iconoUrl)}" alt="Icono de ${escaparHtml(com.com_titulo)}">`
         : '<i class="fa-regular fa-image" aria-hidden="true"></i>';
@@ -649,7 +649,7 @@ async function abrirModalEditar(id) {
         comisionActiva.checked = String(com.com_activo) === '1';
 
         _selectedIconoFile = null;
-        _iconoActualUrl = com.com_icono ? `${window.basePath}/${String(com.com_icono).replace(/^\/+/, '')}` : '';
+        _iconoActualUrl = com.com_icono ? `${window.__MAIN_SITE_URL}/${String(com.com_icono).replace(/^\/+/, '')}` : '';
         _mostrarVistaPreviaIcono(_iconoActualUrl);
 
         comisionFuncionesLista.innerHTML = '';

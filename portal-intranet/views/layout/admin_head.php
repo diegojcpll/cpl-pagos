@@ -472,6 +472,11 @@ if (class_exists('DB')) {
         // portal-intranet/, como uploads/multimedia/ (ver _getAbsoluteImageUrl
         // en nueva_publicacion_api.js).
         window.__GLOBAL_BASE_PATH = <?php echo json_encode(BASE_PATH, JSON_UNESCAPED_SLASHES); ?>;
+        // Para mostrar archivos subidos (banners, íconos de comisiones,
+        // adjuntos de trámites/tickets, etc.) que se guardan en
+        // uploads/ de la raíz COMPARTIDA, no dentro de portal-intranet/ --
+        // ver MAIN_SITE_URL en config/basePath.php.
+        window.__MAIN_SITE_URL = <?php echo json_encode(MAIN_SITE_URL, JSON_UNESCAPED_SLASHES); ?>;
         window.__ADMIN_USER_ID = <?php echo json_encode($_SESSION['user']['id'] ?? null); ?>;
     </script>
 

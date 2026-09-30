@@ -550,7 +550,7 @@ async function abrirModalVerTramites(id) {
         if (documentoBox) {
             if (archivos.length > 0) {
                 documentoBox.innerHTML = archivos.map((ruta, indice) => {
-                    const url = `${window.basePath}/${String(ruta).replace(/^\/+/, '')}`;
+                    const url = `${window.__MAIN_SITE_URL}/${String(ruta).replace(/^\/+/, '')}`;
                     const nombreArchivo = escaparHtml(String(ruta).split('/').pop());
                     return `
                         <a href="${escaparHtml(url)}" target="_blank" rel="noopener" class="tramite-document-link">

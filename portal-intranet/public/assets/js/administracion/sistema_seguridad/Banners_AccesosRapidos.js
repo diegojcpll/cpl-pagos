@@ -361,7 +361,7 @@ window.openBannerModal = function (id = null) {
 
       rutaImagenActual = b.ban_imagen;
       if (b.ban_imagen) {
-        mostrarPrevisualizacion(`${window.basePath}/` + b.ban_imagen);
+        mostrarPrevisualizacion(`${window.__MAIN_SITE_URL}/` + b.ban_imagen);
       }
     }
   }
@@ -585,7 +585,7 @@ function renderBanners() {
       (b) => `
         <div class="banner-card bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm">
             <div class="relative h-36 bg-gray-100">
-                <img src="${window.basePath}/${b.ban_imagen}" alt="${b.ban_nombre}"
+                <img src="${window.__MAIN_SITE_URL}/${b.ban_imagen}" alt="${b.ban_nombre}"
                   class="w-full h-full object-cover"
                   onerror="this.src='https://placehold.co/400x144?text=Sin+imagen'">
                 <div class="absolute top-2 right-2 flex flex-col gap-1 items-end">

@@ -469,7 +469,7 @@ function abrirModalVerTickets(id) {
     const enlaceArchivo = document.getElementById('verTicketArchivo');
     if (filaArchivo && enlaceArchivo) {
         if (item.archivo) {
-            enlaceArchivo.href = `${window.basePath}/${item.archivo}`.replace(/([^:])\/{2,}/g, '$1/');
+            enlaceArchivo.href = `${window.__MAIN_SITE_URL}/${item.archivo}`.replace(/([^:])\/{2,}/g, '$1/');
             filaArchivo.hidden = false;
         } else {
             filaArchivo.hidden = true;
