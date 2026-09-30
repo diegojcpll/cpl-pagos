@@ -11,6 +11,53 @@
    en assets/css/admin.css — no redefinir aquí. */
 
 /* ============================================================
+   CELDA "DOCUMENTO" — ícono + título + descripción + archivo.
+   Antes .doc-nombre/.doc-descripcion/.doc-archivo-info no tenían
+   ninguna regla propia, así que heredaban el negrita+negro de
+   .category-name (mantenimientos.css) sin distinguirse entre sí.
+   ============================================================ */
+.doc-cell {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.doc-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: #fef2f2;
+    color: #ef4444;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+    font-size: 15px;
+}
+
+.doc-nombre {
+    margin: 0;
+    font-weight: 600;
+    color: #111827;
+    line-height: 1.35;
+}
+
+.doc-descripcion {
+    margin: 2px 0 0;
+    font-size: 12px;
+    font-weight: 400;
+    color: #9ca3af;
+}
+
+.doc-archivo-info {
+    margin: 2px 0 0;
+    font-size: 12px;
+    font-weight: 400;
+    color: #d1d5db;
+}
+
+/* ============================================================
    CHIPS DE CATEGORÍA — columna "Categoría" de la tabla
    ============================================================ */
 .doc-cat-chip {
@@ -53,7 +100,8 @@
     white-space: nowrap;
 }
 
-.chip-estado svg { width: 13px; height: 13px; flex-shrink: 0; }
+.chip-estado svg,
+.chip-estado i { width: 13px; height: 13px; flex-shrink: 0; font-size: 11px; }
 .chip-publicado { background: #dcfce7; color: #166534; }
 .chip-borrador { background: #f3f4f6; color: #4b5563; }
 

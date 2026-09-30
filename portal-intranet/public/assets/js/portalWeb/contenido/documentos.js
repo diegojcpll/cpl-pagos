@@ -480,9 +480,14 @@ function crearFilaDocumento(doc) {
     return `
         <tr>
             <td class="category-name">
-                <p class="doc-nombre">${nombre}</p>
-                ${descripcion ? `<p class="doc-descripcion">${descripcion}</p>` : ''}
-                <p class="doc-archivo-info">${escaparHtml(nombreArchivo)} · ${tamanio}</p>
+                <div class="doc-cell">
+                    <div class="doc-icon"><i class="fa-regular fa-file-lines" aria-hidden="true"></i></div>
+                    <div class="doc-cell-text">
+                        <p class="doc-nombre">${nombre}</p>
+                        ${descripcion ? `<p class="doc-descripcion">${descripcion}</p>` : ''}
+                        <p class="doc-archivo-info">${escaparHtml(nombreArchivo)} · ${tamanio}</p>
+                    </div>
+                </div>
             </td>
             <td>
                 <span class="doc-cat-chip ${claseCategoria}">${categoria}</span>
@@ -490,7 +495,10 @@ function crearFilaDocumento(doc) {
             <td>${doc.di_paginas || '—'}</td>
             <td>${doc.di_descargas || 0}</td>
             <td>
-                <span class="chip-estado ${claseEstado}">${textoEstado}</span>
+                <span class="chip-estado ${claseEstado}">
+                    <i class="${estaPublicado ? 'fa-solid fa-earth-americas' : 'fa-regular fa-pen-to-square'}" aria-hidden="true"></i>
+                    ${textoEstado}
+                </span>
             </td>
             <td class="column-actions">
                 <div class="row-actions row-actions--inline">
