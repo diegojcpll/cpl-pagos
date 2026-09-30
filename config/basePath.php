@@ -131,6 +131,22 @@ $intranetUrl = $_ENV['INTRANET_URL'] ?? (BASE_PATH . '/portal-intranet');
 define('INTRANET_URL', rtrim($intranetUrl, '/'));
 
 // ════════════════════════════════════════════════════════════
+// 2d. DEFINIR MAIN_SITE_URL (para enlazar DESDE portal-intranet/ HACIA
+//     recursos que viven en la raíz compartida, ej. assets/uploads/logos/)
+// ════════════════════════════════════════════════════════════
+// El inverso de INTRANET_URL: cosas que suben los admins desde
+// portal-intranet/ (logo institucional, íconos de redes sociales, etc. --
+// ver IdentidadVisualService) se guardan en la raíz compartida con
+// portal-public/portal-colegiado, no dentro de portal-intranet/. Ahora que
+// portal-intranet/ vive en su propio subdominio, esas rutas necesitan ser
+// absolutas al dominio principal para poder mostrarlas.
+// Por defecto (sin declarar MAIN_SITE_URL en el .env) usa BASE_PATH --
+// correcto mientras todo viva bajo el mismo docroot compartido (como en
+// local).
+$mainSiteUrl = $_ENV['MAIN_SITE_URL'] ?? BASE_PATH;
+define('MAIN_SITE_URL', rtrim($mainSiteUrl, '/'));
+
+// ════════════════════════════════════════════════════════════
 // 3. VERIFICAR QUE BD ESTÁ CONFIGURADA (OPCIONAL PERO RECOMENDADO)
 // ════════════════════════════════════════════════════════════
 

@@ -12,14 +12,15 @@ if (class_exists('DB')) {
         $pdo = DB::connect();
         $stmtLogo = $pdo->query("SELECT cdl_logo_principal FROM CDL_DATOS_GENERALES LIMIT 1");
         $rowLogo = $stmtLogo->fetch(PDO::FETCH_ASSOC);
-        // OJO: el logo institucional que sube el admin desde "Identidad
-        // visual" se guarda en assets/uploads/logos/ de la RAÍZ compartida
-        // (ver IdentidadVisualService::$rutaBase = PROJECT_ROOT), fuera del
-        // alcance de este subdominio -- por eso NO se usa BASE_PATH aquí
-        // todavía. Mientras eso no se resuelva (¿duplicar el logo hacia acá,
-        // o servirlo con una URL absoluta al dominio principal?), este
-        // bloque queda sin efecto y siempre se ve el logo por defecto de
-        // arriba en portal-intranet/.
+        if (!empty($rowLogo['cdl_logo_principal'])) {
+            // El logo institucional que sube el admin desde "Identidad
+            // visual" se guarda en assets/uploads/logos/ de la RAÍZ
+            // compartida (ver IdentidadVisualService::$rutaBase =
+            // PROJECT_ROOT), fuera del alcance de este subdominio -- por
+            // eso se usa MAIN_SITE_URL (apunta al dominio principal) en
+            // vez de INTRANET_BASE.
+            $adminLogoPath = rtrim(MAIN_SITE_URL, '/') . '/' . ltrim($rowLogo['cdl_logo_principal'], '/');
+        }
     } catch (Throwable $e) {
         // Usar logo por defecto si falla la consulta
     }
