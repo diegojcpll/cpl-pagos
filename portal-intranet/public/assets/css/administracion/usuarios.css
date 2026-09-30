@@ -464,7 +464,9 @@ body {
    (ver AUDITORIA_INTRANET.md)
    ========================================================= */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+/* La fuente Inter ya se carga globalmente vía <link> en admin_head.php
+   -- este @import (además de estar a mitad del archivo, donde el
+   navegador lo ignora) era una carga duplicada muerta. */
 
 :root {
     --usuarios-black: #000000;

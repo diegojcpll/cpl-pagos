@@ -429,7 +429,10 @@ if (class_exists('DB')) {
         $stmtFavicon = $pdo->query("SELECT cdl_favicon FROM CDL_DATOS_GENERALES LIMIT 1");
         $faviconData = $stmtFavicon->fetch(PDO::FETCH_ASSOC);
         if (!empty($faviconData['cdl_favicon'])) {
-            $faviconPath = rtrim($basePath, '/') . '/' . ltrim($faviconData['cdl_favicon'], '/');
+            // cdl_favicon vive en la carpeta compartida (assets/uploads/logos/...),
+            // no dentro de portal-intranet/ -- necesita MAIN_SITE_URL, igual que
+            // el logo institucional en admin_topbar.php (no $basePath/INTRANET_BASE).
+            $faviconPath = rtrim(MAIN_SITE_URL, '/') . '/' . ltrim($faviconData['cdl_favicon'], '/');
         }
     } catch (Throwable $e) {
         // Ignorar fallos de favicon
