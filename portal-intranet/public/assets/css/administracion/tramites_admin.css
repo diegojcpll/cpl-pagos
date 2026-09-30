@@ -34,6 +34,14 @@
     grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
+/* El viejo tampoco resalta con un anillo la tarjeta activa
+   (.tramite-stat-card.is-active { box-shadow: none }, igual que en
+   Mesa de partes) -- se quita el anillo rojo de 2px que trae por
+   defecto .metric-card--clickable.is-active. */
+.tramites-stats .tramite-stat-card.is-active {
+    box-shadow: none;
+}
+
 /* ── Celda de asunto en la tabla (trunca con elipsis) ───────────── */
 .maintenance-data-table--tramites {
     table-layout: fixed;
