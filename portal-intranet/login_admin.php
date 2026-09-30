@@ -205,7 +205,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <!-- Formulario de Selección de Rol -->
                 <div style="margin-bottom: 0px; text-align: center; color: #475569;">
                     <div style="flex flex-row content-center items-center; margin-bottom: 6px;">
-                        <img src="<?php echo BASE_PATH; ?>/assets/img/logo-cpl.png" alt="Logo CPL" style="height: 70px; display: block; margin: 0 auto;">
+                        <img src="<?php echo INTRANET_BASE; ?>/public/assets/img/logo-cpl.png" alt="Logo CPL" style="height: 70px; display: block; margin: 0 auto;">
                         <h1 style="margin-top: 10px; font-size: 22px; font-weight: 800; color: #111827;">Seleccionar Rol</h1>
                     </div>
                     <div style="gap:0; margin-bottom: 15px; font-size: 14px; line-height: 1.5;">
@@ -259,7 +259,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div style="margin-bottom: 0px; text-align: center; color: #475569;">
                     <div style="flex flex-row content-center items-center; margin-bottom: 6px;">
                         <a href="https://cpplambayeque.pe/">
-                            <img src="<?php echo BASE_PATH; ?>/assets/img/logo-cpl.png" alt="Logo CPL" style="height: 70px; display: block; margin: 0 auto;">
+                            <img src="<?php echo INTRANET_BASE; ?>/public/assets/img/logo-cpl.png" alt="Logo CPL" style="height: 70px; display: block; margin: 0 auto;">
                         </a>
                         <h1 style="margin-top: 10px; font-size: 22px; font-weight: 800; color: #111827;">Iniciar sesión</h1>
                     </div>
