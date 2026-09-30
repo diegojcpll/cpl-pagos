@@ -110,14 +110,7 @@ class TicketController
         } catch (\Throwable $error) {
             http_response_code(500);
             error_log('Tickets api(): ' . $error->getMessage());
-            echo json_encode([
-                'ok' => false,
-                'msg' => 'Ocurrió un error al procesar la solicitud.',
-                // TEMPORAL -- solo para diagnosticar el 500 en el servidor real sin
-                // acceso a su error_log. QUITAR este campo en cuanto se identifique
-                // la causa (no debe quedar en producción a largo plazo).
-                'debug' => $error->getMessage() . ' en ' . basename($error->getFile()) . ':' . $error->getLine(),
-            ]);
+            echo json_encode(['ok' => false, 'msg' => 'Ocurrió un error al procesar la solicitud.']);
         }
     }
 
