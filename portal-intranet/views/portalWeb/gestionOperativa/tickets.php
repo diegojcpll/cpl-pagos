@@ -76,26 +76,6 @@
                             <span class="metric-card__label">Observados</span>
                         </div>
                     </button>
-
-                    <button type="button" class="metric-card metric-card--purple metric-card--clickable ticket-stat-card" data-estado="Derivado">
-                        <div class="metric-card__icon ticket-stat-card__icon ticket-stat-card__icon--derivado">
-                            <i class="fa-solid fa-share" aria-hidden="true"></i>
-                        </div>
-                        <div class="metric-card__data ticket-stat-card__content">
-                            <strong class="metric-card__value" id="ticketsStatDerivados">0</strong>
-                            <span class="metric-card__label">Derivados</span>
-                        </div>
-                    </button>
-
-                    <button type="button" class="metric-card metric-card--red metric-card--clickable ticket-stat-card" data-estado="Rechazado">
-                        <div class="metric-card__icon ticket-stat-card__icon ticket-stat-card__icon--rechazado">
-                            <i class="fa-solid fa-ban" aria-hidden="true"></i>
-                        </div>
-                        <div class="metric-card__data ticket-stat-card__content">
-                            <strong class="metric-card__value" id="ticketsStatRechazados">0</strong>
-                            <span class="metric-card__label">Rechazados</span>
-                        </div>
-                    </button>
                 </section>
 
                 <!-- Filtros -->
