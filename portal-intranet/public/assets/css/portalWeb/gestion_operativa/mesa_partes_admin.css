@@ -38,6 +38,22 @@
     font-weight: 800;
 }
 
+/* El viejo pone el número y la etiqueta en la misma línea
+   (.tramite-stat-card__content { display:flex; align-items:center }),
+   no apilados como el resto de .metric-card__data del sistema nuevo. */
+.mesa-stats .mesa-stat-card .metric-card__data {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+}
+
+/* El viejo tampoco resalta con un anillo la tarjeta cuyo filtro está
+   activo (.tramite-stat-card.is-active { box-shadow: none }) -- se
+   quita el anillo rojo que sí llevan Trámites/Tickets/Agenda. */
+.mesa-stats .mesa-stat-card.is-active {
+    box-shadow: none;
+}
+
 /* La grilla clave-valor del modal "Ver detalle" (antes .mesa-detail-*)
    ahora vive en mantenimientos.css como .maintenance-detail-* — es
    genérica, no específica de Mesa de Partes (tickets.php ya la
