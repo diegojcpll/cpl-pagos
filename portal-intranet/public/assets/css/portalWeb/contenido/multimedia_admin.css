@@ -351,6 +351,14 @@
     padding: 20px;
 }
 
+/* .med-grid siempre gana el empate de especificidad con el [hidden]
+   del navegador (misma especificidad, esta regla es la última en
+   cargar) -- sin esto, el JS pone hidden al cambiar a "Vista lista"
+   pero las tarjetas se ven igual, mezcladas debajo de las filas. */
+.med-grid[hidden] {
+    display: none;
+}
+
 .med-card {
     position: relative;
     border: 1.5px solid #e5e7eb;
