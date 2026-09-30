@@ -1,5 +1,8 @@
 <?php
-$adminLogoPath = BASE_PATH . '/assets/img/logo-cpl.png';
+// Logo por defecto: vive dentro de portal-intranet/, así que sí es alcanzable
+// desde su propio subdominio (a diferencia de assets/img/ en la raíz
+// compartida, que solo ve portal-public/portal-colegiado).
+$adminLogoPath = INTRANET_BASE . '/public/assets/img/logo-cpl.png';
 $dbFile = __DIR__ . '/../../../core/db.php';
 if (!class_exists('DB') && file_exists($dbFile)) {
     require_once $dbFile;
@@ -9,9 +12,14 @@ if (class_exists('DB')) {
         $pdo = DB::connect();
         $stmtLogo = $pdo->query("SELECT cdl_logo_principal FROM CDL_DATOS_GENERALES LIMIT 1");
         $rowLogo = $stmtLogo->fetch(PDO::FETCH_ASSOC);
-        if (!empty($rowLogo['cdl_logo_principal'])) {
-            $adminLogoPath = rtrim(BASE_PATH, '/') . '/' . ltrim($rowLogo['cdl_logo_principal'], '/');
-        }
+        // OJO: el logo institucional que sube el admin desde "Identidad
+        // visual" se guarda en assets/uploads/logos/ de la RAÍZ compartida
+        // (ver IdentidadVisualService::$rutaBase = PROJECT_ROOT), fuera del
+        // alcance de este subdominio -- por eso NO se usa BASE_PATH aquí
+        // todavía. Mientras eso no se resuelva (¿duplicar el logo hacia acá,
+        // o servirlo con una URL absoluta al dominio principal?), este
+        // bloque queda sin efecto y siempre se ve el logo por defecto de
+        // arriba en portal-intranet/.
     } catch (Throwable $e) {
         // Usar logo por defecto si falla la consulta
     }
@@ -33,8 +41,8 @@ if (class_exists('DB')) {
             <i class="fa-solid fa-house" aria-hidden="true"></i>
         </a>
 
-        <button onclick = "window.open('<?php echo BASE_PATH; ?>/manuales_de_usuario/manual_de_usuario_portal_admin.mp4')" type="button" class="admin-topbar__notif" aria-label="Ver ayuda" data-tooltip="Ayuda">
-            <img src="<?php echo BASE_PATH; ?>/assets/img/ayuda_2.svg" alt="" class="admin-topbar__notif-icon" aria-hidden="true">
+        <button onclick = "window.open('https://cpplambayeque.pe/manuales_de_usuario/manual_de_usuario_portal_admin.mp4')" type="button" class="admin-topbar__notif" aria-label="Ver ayuda" data-tooltip="Ayuda">
+            <img src="<?php echo INTRANET_BASE; ?>/public/assets/img/ayuda_2.svg" alt="" class="admin-topbar__notif-icon" aria-hidden="true">
         </button>
 
         <!-- <button type="button" class="admin-topbar__notif" aria-label="Notificaciones">
