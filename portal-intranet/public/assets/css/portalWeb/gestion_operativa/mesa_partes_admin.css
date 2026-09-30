@@ -14,6 +14,14 @@
    admin.css. mesa-stat-card* sigue en el HTML solo porque
    assets/js/mesa_partes.js lo usa como selector y para leer data-tipo. */
 
+/* .admin-metrics trae grid-template-columns: repeat(4, 1fr) porque hay
+   paneles con 4 tarjetas -- Mesa de partes solo tiene 3, así que la 4ta
+   columna quedaba vacía como un espacio grande a la derecha. El viejo
+   usa grid-template-columns: repeat(3, ...), sin columna sobrante. */
+.mesa-stats.admin-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 /* A pedido explícito del docente, estas 3 tarjetas deben verse como en
    portal-admin/gestion_operativa/mesa_partes.php (.tramite-stat-card):
    fondo blanco, borde fino neutro y texto oscuro -- NO el fondo/borde
