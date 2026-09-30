@@ -370,14 +370,20 @@ function crearFilaMesa(item) {
         <tr data-id="${item.id}">
             <td>${item.id}</td>
             <td>
-                <div class="pub-titulo-cell">
+                <div class="mesa-user-cell">
                     <strong>${escaparHtml(item.solicitante || 'Sin nombre')}</strong>
+                    <span>${escaparHtml(item.correo || 'Sin correo')}</span>
                 </div>
             </td>
             <td><span class="status-badge status-badge--info">${escaparHtml(item.tipo_persona || 'No definido')}</span></td>
             <td>${escaparHtml(item.asunto) || '—'}</td>
             <td><span class="status-badge ${badge}">${escaparHtml(estado)}</span></td>
-            <td>${fechaLimite}</td>
+            <td>
+                <div class="mesa-fecha-cell">
+                    <strong>${fechaLimite}</strong>
+                    <span>10 días hábiles</span>
+                </div>
+            </td>
             <td>
                 <div class="row-actions row-actions--inline">${acciones.join('')}</div>
             </td>

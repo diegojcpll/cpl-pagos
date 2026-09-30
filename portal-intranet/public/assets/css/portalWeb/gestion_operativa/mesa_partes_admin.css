@@ -8,6 +8,27 @@
    adjuntos del modal de detalle — funcionalidad real sin equivalente en
    categorias.php. */
 
+/* ── Celdas "Solicitante" y "Fecha límite" de la tabla ──────────── */
+/* El viejo (.tramite-user, .tramite-fecha-limite) siempre muestra una
+   segunda línea gris debajo: el correo del solicitante, y el texto fijo
+   "10 días hábiles" debajo de la fecha (no es un cálculo real, es texto
+   fijo tal cual está en portal-admin/gestion_operativa/mesa_partes.php). */
+.mesa-user-cell strong,
+.mesa-fecha-cell strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: #111827;
+}
+
+.mesa-user-cell span,
+.mesa-fecha-cell span {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    color: #6b7280;
+}
+
 /* ── Tarjetas de indicadores ─────────────────────────────────── */
 /* El estilo visual (grid, colores, hover, estado activo al filtrar) se
    movió al componente compartido .admin-metrics/.metric-card de
