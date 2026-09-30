@@ -46,6 +46,7 @@ const MESA_ACCION_TEXTOS = {
 */
 
 const mesaSearchInput = document.getElementById('mesaSearch');
+const mesaFiltroTipoSelect = document.getElementById('mesaFiltroTipo');
 const btnLimpiarFiltrosMesa = document.getElementById('btnLimpiarFiltrosMesa');
 
 const totalMesaPartes = document.getElementById('totalMesaPartes');
@@ -91,6 +92,10 @@ function configurarEventosMesa() {
     mesaSearchInput?.addEventListener('input', () => {
         paginaActualMesa = 1;
         aplicarFiltrosMesa();
+    });
+
+    mesaFiltroTipoSelect?.addEventListener('change', () => {
+        filtrarPorTipoMesa(mesaFiltroTipoSelect.value);
     });
 
     btnLimpiarFiltrosMesa?.addEventListener('click', limpiarFiltrosMesa);
@@ -195,6 +200,10 @@ function filtrarPorTipoMesa(tipo) {
     document.querySelectorAll('.mesa-stat-card').forEach((card) => {
         card.classList.toggle('is-active', (card.dataset.tipo || '') === tipo);
     });
+
+    if (mesaFiltroTipoSelect && mesaFiltroTipoSelect.value !== tipo) {
+        mesaFiltroTipoSelect.value = tipo;
+    }
 
     aplicarFiltrosMesa();
 }

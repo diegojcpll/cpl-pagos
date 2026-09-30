@@ -75,6 +75,15 @@
                         <input type="search" id="mesaSearch" placeholder="Buscar por ID, solicitante, tipo persona, asunto o estado..." autocomplete="off" aria-label="Buscar solicitudes">
                     </div>
 
+                    <div class="maintenance-filter">
+                        <label for="mesaFiltroTipo">Tipo</label>
+                        <select id="mesaFiltroTipo" name="mesaFiltroTipo" data-cs-select>
+                            <option value="">Todos los tipos</option>
+                            <option value="Natural">Natural</option>
+                            <option value="Juridica">Jurídica</option>
+                        </select>
+                    </div>
+
                     <button type="button" class="maintenance-secondary-button" id="btnLimpiarFiltrosMesa">
                         <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
                         <span>Limpiar</span>
