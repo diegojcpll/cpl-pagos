@@ -29,9 +29,9 @@ const tablaDocumentosBody = document.getElementById('tablaDocumentosBody');
 const totalDocumentos = document.getElementById('totalDocumentos');
 const resumenDocumentos = document.getElementById('resumenDocumentos');
 const buscarDocumentoInput = document.getElementById('buscarDocumento');
-const filtrarCategoriaDocumentoSelect = document.getElementById('filtrarCategoriaDocumento');
-const filtrarEstadoDocumentoSelect = document.getElementById('filtrarEstadoDocumento');
-const btnLimpiarFiltrosDocumento = document.getElementById('btnLimpiarFiltrosDocumento');
+const chipsCategoriaDocumento = document.querySelectorAll('[data-cat-filter]');
+
+let categoriaActivaDoc = '';
 
 const registrosPorPaginaDocumentosSelect = document.getElementById('registrosPorPaginaDocumentos');
 const registrosPorPaginaDocumentosInferiorSelect = document.getElementById('registrosPorPaginaDocumentosInferior');
@@ -95,17 +95,9 @@ function configurarEventos() {
         filtrarTabla();
     });
 
-    filtrarCategoriaDocumentoSelect?.addEventListener('change', () => {
-        paginaActualDoc = 1;
-        filtrarTabla();
+    chipsCategoriaDocumento.forEach((chip) => {
+        chip.addEventListener('click', () => seleccionarCategoriaDoc(chip));
     });
-
-    filtrarEstadoDocumentoSelect?.addEventListener('change', () => {
-        paginaActualDoc = 1;
-        filtrarTabla();
-    });
-
-    btnLimpiarFiltrosDocumento?.addEventListener('click', limpiarFiltrosDoc);
 
     registrosPorPaginaDocumentosSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaDoc);
     registrosPorPaginaDocumentosInferiorSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaDoc);
@@ -206,27 +198,29 @@ async function cargarListado() {
 
 function filtrarTabla() {
     const textoBusqueda = normalizarTexto(buscarDocumentoInput?.value ?? '');
-    const categoriaSeleccionada = String(filtrarCategoriaDocumentoSelect?.value ?? '');
-    const estadoSeleccionado = String(filtrarEstadoDocumentoSelect?.value ?? '');
 
     filtradosDocumentos = listadoDocumentos.filter((item) => {
         const nombre = normalizarTexto(item.di_nombre);
         const descripcion = normalizarTexto(item.di_descripcion);
 
         const coincideBusqueda = textoBusqueda === '' || nombre.includes(textoBusqueda) || descripcion.includes(textoBusqueda);
-        const coincideCategoria = categoriaSeleccionada === '' || item.di_categoria === categoriaSeleccionada;
-        const coincideEstado = estadoSeleccionado === '' || item.di_estado === estadoSeleccionado;
+        const coincideCategoria = categoriaActivaDoc === '' || item.di_categoria === categoriaActivaDoc;
 
-        return coincideBusqueda && coincideCategoria && coincideEstado;
+        return coincideBusqueda && coincideCategoria;
     });
 
     renderizarPaginaDoc();
 }
 
-function limpiarFiltrosDoc() {
-    if (buscarDocumentoInput) buscarDocumentoInput.value = '';
-    if (filtrarCategoriaDocumentoSelect) filtrarCategoriaDocumentoSelect.value = '';
-    if (filtrarEstadoDocumentoSelect) filtrarEstadoDocumentoSelect.value = '';
+function seleccionarCategoriaDoc(chip) {
+    chipsCategoriaDocumento.forEach((boton) => {
+        boton.classList.remove('active');
+        boton.setAttribute('aria-pressed', 'false');
+    });
+
+    chip.classList.add('active');
+    chip.setAttribute('aria-pressed', 'true');
+    categoriaActivaDoc = chip.dataset.catFilter || '';
 
     paginaActualDoc = 1;
     filtrarTabla();

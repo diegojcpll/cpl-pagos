@@ -11,6 +11,89 @@
    en assets/css/admin.css — no redefinir aquí. */
 
 /* ============================================================
+   CHIPS DE CATEGORÍA — filtro superior (reemplaza los <select> de
+   Categoría/Estado que tenía esta página; el viejo portal-admin
+   filtra por chips de colores, uno por categoría, no por dropdown).
+   Colores copiados de assets/css/documentos.css (sistema viejo) —
+   "Tribunal" no tiene color propio ahí tampoco, se queda con el
+   gris por defecto de .cat-chip.
+   ============================================================ */
+.doc-cat-filter-bar { align-items: center; }
+
+.doc-cat-filter-bar__chips {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.cat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 16px;
+    border-radius: 999px;
+    border: 1.5px solid #e5e7eb;
+    background: #f9fafb;
+    color: #4b5563;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .15s;
+    white-space: nowrap;
+}
+.cat-chip:hover { opacity: .85; }
+
+.cat-chip[data-cat-filter=""].active { background: #C90000; color: #fff; border-color: #C90000; }
+.cat-chip[data-cat-filter=""].active svg { color: #fff; }
+.cat-chip[data-cat-filter=""] { border-color: #e5e7eb; color: #4b5563; background: #f9fafb; }
+.cat-chip[data-cat-filter=""]:hover { background: #f3f4f6; border-color: #C90000; color: #C90000; }
+.cat-chip[data-cat-filter=""]:hover svg { color: #C90000; }
+
+.cat-chip[data-cat-filter="Normativa"] { border-color: #b3e5fc; color: #0277bd; }
+.cat-chip[data-cat-filter="Normativa"]:hover { background: #e1f5fe; }
+.cat-chip[data-cat-filter="Normativa"].active { background: #0277bd; color: #fff; border-color: #0277bd; }
+.cat-chip[data-cat-filter="Normativa"].active svg { color: #fff; }
+
+.cat-chip[data-cat-filter="Actas"] { border-color: #e1bee7; color: #6a1b9a; }
+.cat-chip[data-cat-filter="Actas"]:hover { background: #f3e5f5; }
+.cat-chip[data-cat-filter="Actas"].active { background: #6a1b9a; color: #fff; border-color: #6a1b9a; }
+.cat-chip[data-cat-filter="Actas"].active svg { color: #fff; }
+
+.cat-chip[data-cat-filter="Formatos"] { border-color: #b2dfdb; color: #00695c; }
+.cat-chip[data-cat-filter="Formatos"]:hover { background: #e0f2f1; }
+.cat-chip[data-cat-filter="Formatos"].active { background: #00695c; color: #fff; border-color: #00695c; }
+.cat-chip[data-cat-filter="Formatos"].active svg { color: #fff; }
+
+.cat-chip[data-cat-filter="Memorias"] { border-color: #fff176; color: #f57f17; }
+.cat-chip[data-cat-filter="Memorias"]:hover { background: #fff9c4; }
+.cat-chip[data-cat-filter="Memorias"].active { background: #f57f17; color: #fff; border-color: #f57f17; }
+.cat-chip[data-cat-filter="Memorias"].active svg { color: #fff; }
+
+.cat-chip[data-cat-filter="Convenios"] { border-color: #ffcdd2; color: #b71c1c; }
+.cat-chip[data-cat-filter="Convenios"]:hover { background: #ffebee; }
+.cat-chip[data-cat-filter="Convenios"].active { background: #b71c1c; color: #fff; border-color: #b71c1c; }
+.cat-chip[data-cat-filter="Convenios"].active svg { color: #fff; }
+
+.cat-chip[data-cat-filter="Estatutos"] { border-color: #fed7aa; color: #c2410c; }
+.cat-chip[data-cat-filter="Estatutos"]:hover { background: #fff7ed; }
+.cat-chip[data-cat-filter="Estatutos"].active { background: #c2410c; color: #fff; border-color: #c2410c; }
+.cat-chip[data-cat-filter="Estatutos"].active svg { color: #fff; }
+
+.cat-chip[data-cat-filter="Sesion"] { border-color: #c7d2fe; color: #4338ca; }
+.cat-chip[data-cat-filter="Sesion"]:hover { background: #e0e7ff; }
+.cat-chip[data-cat-filter="Sesion"].active { background: #4338ca; color: #fff; border-color: #4338ca; }
+.cat-chip[data-cat-filter="Sesion"].active svg { color: #fff; }
+
+/* Buscador dentro del encabezado de "Documentos registrados"
+   (mismo lugar que el viejo) — reusa .maintenance-search pero sin
+   estirarse a todo el ancho del filtro. */
+.doc-header-search {
+    flex: 0 1 260px;
+    min-width: 200px;
+}
+
+/* ============================================================
    CELDA "DOCUMENTO" — ícono + título + descripción + archivo.
    Antes .doc-nombre/.doc-descripcion/.doc-archivo-info no tenían
    ninguna regla propia, así que heredaban el negrita+negro de
