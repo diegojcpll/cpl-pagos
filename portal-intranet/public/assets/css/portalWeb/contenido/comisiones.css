@@ -3,6 +3,23 @@
    COMISIONES.CSS - Estandarizado a la alineación del sitio
    ============================================================ */
 
+/* Segunda línea (descripción) debajo del título en la tabla -- antes solo
+   se mostraba el título, sin la descripción que el sistema viejo sí
+   pintaba ahí (donde suelen escribir "Integrantes: ..."). */
+.category-name-title {
+    margin: 0;
+}
+
+.category-name-sub {
+    margin: 2px 0 0;
+    font-size: 12px;
+    color: #9ca3af;
+    max-width: 260px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 /* --- SEGUIMIENTO (BREADCRUMBS) SUTIL --- */
 .cm-breadcrumb-subtle {
     padding: 0 !important;

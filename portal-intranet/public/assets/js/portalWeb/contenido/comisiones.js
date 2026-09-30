@@ -462,6 +462,7 @@ function crearFilaComision(com) {
 
     const id = com.com_id;
     const titulo = escaparHtml(com.com_titulo);
+    const descripcion = escaparHtml(com.com_descripcion || '');
     const responsable = escaparHtml(com.com_responsable || '—');
     const numFunciones = (com.funciones || []).length;
     const iconoUrl = com.com_icono ? `${window.__MAIN_SITE_URL}/${String(com.com_icono).replace(/^\/+/, '')}` : '';
@@ -473,7 +474,10 @@ function crearFilaComision(com) {
     return `
         <tr>
             <td>${iconoCelda}</td>
-            <td class="category-name">${titulo}</td>
+            <td class="category-name">
+                <p class="category-name-title">${titulo}</p>
+                ${descripcion ? `<p class="category-name-sub" title="${descripcion}">${descripcion.replace(/\n/g, ' ')}</p>` : ''}
+            </td>
             <td>${responsable}</td>
             <td>${numFunciones}</td>
             <td>${com.com_orden || 1}</td>
