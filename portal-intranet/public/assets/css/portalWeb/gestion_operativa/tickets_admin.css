@@ -17,6 +17,40 @@
    ticket-stat-card* sigue en el HTML solo porque assets/js/tickets.js
    lo usa como selector y para leer data-estado. */
 
+/* A pedido explícito del docente (mismo caso que Mesa de partes), las
+   tarjetas deben verse como en portal-admin/gestion_operativa/tickets.php
+   (.ticket-stat-card): fondo blanco siempre, solo el ícono con color --
+   no el fondo/borde teñido que trae .metric-card--* por defecto. */
+.tickets-stats .ticket-stat-card.metric-card--gray,
+.tickets-stats .ticket-stat-card.metric-card--orange,
+.tickets-stats .ticket-stat-card.metric-card--green,
+.tickets-stats .ticket-stat-card.metric-card--blue,
+.tickets-stats .ticket-stat-card.metric-card--purple,
+.tickets-stats .ticket-stat-card.metric-card--red {
+    background: #FFFFFF;
+    border-color: #e5e7eb;
+    color: inherit;
+}
+
+.tickets-stats .ticket-stat-card .metric-card__value {
+    color: #111827;
+}
+
+.tickets-stats .ticket-stat-card .metric-card__label {
+    color: #6b7280;
+}
+
+/* El viejo resalta la tarjeta activa con el MISMO borde de 1px puesto en
+   rojo (mas una sombra sutil), no con el anillo grueso de 2px que trae
+   .metric-card--clickable.is-active por defecto -- de ahí la "línea
+   gruesa" que reportó el docente. */
+.tickets-stats .ticket-stat-card:hover,
+.tickets-stats .ticket-stat-card.is-active {
+    border-color: #ED1925;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, .08);
+    transform: translateY(-2px);
+}
+
 /* ── Celda de asunto en la tabla (trunca con elipsis, como
    .maintenance-data-table--publicaciones hace con su columna Título) ── */
 .maintenance-data-table--tickets {
