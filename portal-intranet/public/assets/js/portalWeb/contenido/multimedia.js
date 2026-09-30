@@ -30,6 +30,17 @@ const API_URL = `${window.basePath}/api/portalweb/contenido/multimedia`;
 const ETI_API_URL = `${window.basePath}/api/portalweb/configuracion/etiquetas`;
 
 /*
+| med_ruta en BD es relativa a la raiz compartida del proyecto
+| (assets/img/..., /uploads/multimedia/...), no a portal-intranet/ --
+| igual que banners/comisiones/tramites/tickets, necesita MAIN_SITE_URL.
+*/
+function resolverUrlMed(ruta) {
+    if (!ruta) return '';
+    if (/^https?:\/\//i.test(ruta)) return ruta;
+    return `${window.__MAIN_SITE_URL || ''}/${String(ruta).replace(/^\/+/, '')}`;
+}
+
+/*
 |--------------------------------------------------------------------------
 | Elementos de la interfaz
 |--------------------------------------------------------------------------
@@ -431,7 +442,7 @@ function crearFilaMed(archivo) {
         .join('');
 
     const thumb = archivo.med_tipo === 'img'
-        ? `<img src="${escaparHtml(archivo.med_ruta)}" alt="${escaparHtml(archivo.med_nombre)}" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')">
+        ? `<img src="${escaparHtml(resolverUrlMed(archivo.med_ruta))}" alt="${escaparHtml(archivo.med_nombre)}" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')">
            <span class="med-thumb-fallback">${iconoSvgMed(archivo.med_tipo)}</span>`
         : iconoSvgMed(archivo.med_tipo);
 
@@ -481,7 +492,7 @@ function crearTarjetaMed(archivo) {
     const puedeEliminar = PERMISOS_MULTIMEDIA.delete;
 
     const thumb = archivo.med_tipo === 'img'
-        ? `<img src="${escaparHtml(archivo.med_ruta)}" alt="${escaparHtml(archivo.med_nombre)}" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')">
+        ? `<img src="${escaparHtml(resolverUrlMed(archivo.med_ruta))}" alt="${escaparHtml(archivo.med_nombre)}" loading="lazy" decoding="async" onerror="this.classList.add('is-broken')">
            <span class="med-thumb-fallback">${iconoSvgMed(archivo.med_tipo, true)}</span>`
         : iconoSvgMed(archivo.med_tipo, true);
 
@@ -635,7 +646,7 @@ function copiarEnlaceFilaMed(id) {
     const archivo = archivosMultimedia.find((item) => Number(item.med_id) === id);
     if (!archivo) return;
 
-    navigator.clipboard?.writeText(archivo.med_ruta || '').catch(() => {});
+    navigator.clipboard?.writeText(resolverUrlMed(archivo.med_ruta)).catch(() => {});
 }
 
 function copiarEnlaceDetalleMed() {
@@ -673,7 +684,7 @@ function abrirModalDetalleMed(id) {
     if (detalleMultimediaSize) detalleMultimediaSize.textContent = formatearTamanioMed(archivo.med_tamanio);
     if (detalleMultimediaFecha) detalleMultimediaFecha.textContent = formatearFechaMed(archivo.med_created_at);
     if (detalleMultimediaUsado) detalleMultimediaUsado.textContent = `${archivo.usado_en || 0} publicación(es)`;
-    if (detalleMultimediaUrl) detalleMultimediaUrl.textContent = archivo.med_ruta || '';
+    if (detalleMultimediaUrl) detalleMultimediaUrl.textContent = resolverUrlMed(archivo.med_ruta);
 
     if (detalleMultimediaTags) {
         detalleMultimediaTags.innerHTML = (archivo.etiquetas || [])
@@ -689,7 +700,7 @@ function abrirModalDetalleMed(id) {
 
     if (detalleMultimediaThumb) {
         detalleMultimediaThumb.innerHTML = archivo.med_tipo === 'img'
-            ? `<img src="${escaparHtml(archivo.med_ruta)}" alt="${escaparHtml(archivo.med_nombre)}" onerror="this.classList.add('is-broken')">
+            ? `<img src="${escaparHtml(resolverUrlMed(archivo.med_ruta))}" alt="${escaparHtml(archivo.med_nombre)}" onerror="this.classList.add('is-broken')">
                <span class="med-thumb-fallback">${iconoSvgMed(archivo.med_tipo, true)}</span>`
             : iconoSvgMed(archivo.med_tipo, true);
     }
