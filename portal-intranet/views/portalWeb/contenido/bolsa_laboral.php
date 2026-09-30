@@ -137,8 +137,11 @@ if (!function_exists('claseEstado')) {
                         <?php if (!empty($ofertas)): ?>
                             <?php foreach ($ofertas as $oferta): ?>
                                 <?php
-                                $logoUrl = !empty($oferta['imagen']) ? ($basePath ?? '') . '/' . ltrim($oferta['imagen'], '/') : '';
-                                $archivoPdfUrl = !empty($oferta['archivo_pdf']) ? ($basePath ?? '') . '/' . ltrim($oferta['archivo_pdf'], '/') : '';
+                                // La imagen/PDF se guardan en assets/uploads/oportunidad_laboral/ de la
+                                // raíz COMPARTIDA (ver BolsaLaboralService), fuera del alcance del
+                                // subdominio de portal-intranet/ -- por eso MAIN_SITE_URL, no $basePath.
+                                $logoUrl = !empty($oferta['imagen']) ? MAIN_SITE_URL . '/' . ltrim($oferta['imagen'], '/') : '';
+                                $archivoPdfUrl = !empty($oferta['archivo_pdf']) ? MAIN_SITE_URL . '/' . ltrim($oferta['archivo_pdf'], '/') : '';
                                 $payload = $oferta;
                                 $payload['logo_url'] = $logoUrl;
                                 $payload['archivo_pdf_url'] = $archivoPdfUrl;
@@ -160,8 +163,17 @@ if (!function_exists('claseEstado')) {
                                                 <div class="oferta-meta">
                                                     <?php if ($oferta['ubicacion'] !== ''): ?><span><i class="fa-solid fa-location-dot"></i> <?php echo e($oferta['ubicacion']); ?></span><?php endif; ?>
                                                     <?php if ($oferta['tipo'] !== ''): ?><span><i class="fa-regular fa-handshake"></i> <?php echo e($oferta['tipo']); ?></span><?php endif; ?>
+                                                    <?php if (!empty($oferta['fecha_publicacion'])): ?><span><i class="fa-regular fa-calendar-plus"></i> Publicado: <?php echo e(date('d/m/Y', strtotime($oferta['fecha_publicacion']))); ?></span><?php endif; ?>
+                                                    <?php if (!empty($oferta['fecha_finalizacion'])): ?><span><i class="fa-regular fa-calendar-xmark"></i> Finaliza: <?php echo e(date('d/m/Y', strtotime($oferta['fecha_finalizacion']))); ?></span><?php endif; ?>
+                                                    <?php if ((int) ($oferta['destacado'] ?? 0) === 1): ?><span class="oferta-categoria"><i class="fa-solid fa-star"></i> Destacado</span><?php endif; ?>
                                                 </div>
                                                 <p class="oferta-descripcion"><?php echo e($oferta['descripcion']); ?></p>
+                                                <?php if (!empty($oferta['url_oficial']) && $oferta['url_oficial'] !== '#'): ?>
+                                                    <div class="oferta-url">
+                                                        <i class="fa-solid fa-link"></i>
+                                                        <a href="<?php echo e($oferta['url_oficial']); ?>" target="_blank" rel="noopener noreferrer"><?php echo e($oferta['url_oficial']); ?></a>
+                                                    </div>
+                                                <?php endif; ?>
                                             </div>
                                             <div class="oferta-actions">
                                                 <?php if ($canViewOferta): ?><button type="button" class="oferta-action-btn js-ver-oferta" data-oferta="<?php echo $jsonOferta; ?>"><i class="fa-regular fa-eye"></i></button><?php endif; ?>
