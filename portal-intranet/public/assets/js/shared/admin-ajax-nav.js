@@ -111,7 +111,12 @@
                 history.pushState({ ajaxNav: true }, '', url);
             }
 
-            destino.scrollIntoView({ behavior: 'instant', block: 'start' });
+            // Antes se hacia destino.scrollIntoView({block:'start'}), pero eso
+            // alinea el CONTENIDO con el borde superior del viewport -- como
+            // la topbar va ANTES del contenido en el documento, ese scroll
+            // termina tapando la topbar en vez de mostrar la pagina "desde el
+            // inicio" como en una carga completa normal.
+            window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
         } catch (error) {
             console.error('[admin-ajax-nav] Error al navegar, se hace fallback a carga completa:', error);
             window.location.href = url;
