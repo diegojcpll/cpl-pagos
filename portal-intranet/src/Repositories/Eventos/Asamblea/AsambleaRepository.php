@@ -1,6 +1,6 @@
 <?php
 /**
- * PROPOSITO: Único lugar con SQL de la tabla ASAMBLEA (Convocatoria).
+ * PROPOSITO: Único lugar con SQL de la tabla asamblea (Convocatoria).
  * Solo consultas parametrizadas; devuelve arrays/ids simples al Service.
  */
 declare(strict_types=1);
@@ -37,7 +37,7 @@ final class AsambleaRepository extends BaseRepository
         $montos = [];
 
         $desdeAsambleas = $pdo->query(
-            'SELECT conc_id, asam_monto_multa AS monto FROM ASAMBLEA
+            'SELECT conc_id, asam_monto_multa AS monto FROM asamblea
              WHERE asam_monto_multa > 0 ORDER BY asam_id DESC'
         )->fetchAll(PDO::FETCH_ASSOC);
 
@@ -98,7 +98,7 @@ final class AsambleaRepository extends BaseRepository
                     COALESCE(p.justif, 0)            AS padron_justif,
                     COALESCE(p.tardanza, 0)          AS padron_tardanza,
                     COALESCE(p.tardanza_justif, 0)   AS padron_tardanza_justif
-             FROM ASAMBLEA a
+             FROM asamblea a
              LEFT JOIN CONCEPTO_COBRO c ON c.conc_id = a.conc_id
              LEFT JOIN (
                  SELECT asam_id,
@@ -108,7 +108,7 @@ final class AsambleaRepository extends BaseRepository
                         SUM(asis_condicion = 'J')          AS justif,
                         SUM(asis_condicion = 'T')          AS tardanza,
                         SUM(asis_condicion = 'TJ')         AS tardanza_justif
-                 FROM ASISTENCIA_ASAMBLEA
+                 FROM asistencia_asamblea
                  GROUP BY asam_id
              ) p ON p.asam_id = a.asam_id
              WHERE " . implode(' AND ', $where) . '
@@ -123,7 +123,7 @@ final class AsambleaRepository extends BaseRepository
     public function obtener(int $id, bool $bloquear = false): ?array
     {
         $stmt = $this->getConnection()->prepare(
-            'SELECT * FROM ASAMBLEA WHERE asam_id = ?' . ($bloquear ? ' FOR UPDATE' : '')
+            'SELECT * FROM asamblea WHERE asam_id = ?' . ($bloquear ? ' FOR UPDATE' : '')
         );
         $stmt->execute([$id]);
         $fila = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -134,7 +134,7 @@ final class AsambleaRepository extends BaseRepository
     public function existeNumero(string $numero, int $excluirId = 0): bool
     {
         $stmt = $this->getConnection()->prepare(
-            'SELECT 1 FROM ASAMBLEA WHERE asam_numero = ? AND asam_id <> ? LIMIT 1'
+            'SELECT 1 FROM asamblea WHERE asam_numero = ? AND asam_id <> ? LIMIT 1'
         );
         $stmt->execute([$numero, $excluirId]);
 
@@ -145,7 +145,7 @@ final class AsambleaRepository extends BaseRepository
     {
         $pdo = $this->getConnection();
         $pdo->prepare(
-            'INSERT INTO ASAMBLEA
+            'INSERT INTO asamblea
                 (asam_tipo, asam_numero, asam_titulo, asam_descripcion, asam_agenda, asam_fecha_convocatoria,
                  asam_fecha, asam_hora_inicio, asam_hora_fin, asam_modalidad, asam_lugar, asam_enlace,
                  conc_id, asam_monto_multa, asam_dias_venc_multa, asam_estado_registro, asam_observacion, asam_estado)
@@ -158,7 +158,7 @@ final class AsambleaRepository extends BaseRepository
     public function actualizar(AsambleaDto $dto): void
     {
         $this->getConnection()->prepare(
-            'UPDATE ASAMBLEA SET
+            'UPDATE asamblea SET
                 asam_tipo = ?, asam_numero = ?, asam_titulo = ?, asam_descripcion = ?, asam_agenda = ?,
                 asam_fecha_convocatoria = ?, asam_fecha = ?, asam_hora_inicio = ?, asam_hora_fin = ?,
                 asam_modalidad = ?, asam_lugar = ?, asam_enlace = ?, conc_id = ?, asam_monto_multa = ?,
@@ -171,9 +171,9 @@ final class AsambleaRepository extends BaseRepository
     public function alternarEstado(int $id): ?int
     {
         $pdo = $this->getConnection();
-        $pdo->prepare('UPDATE ASAMBLEA SET asam_estado = 1 - asam_estado WHERE asam_id = ?')->execute([$id]);
+        $pdo->prepare('UPDATE asamblea SET asam_estado = 1 - asam_estado WHERE asam_id = ?')->execute([$id]);
 
-        $stmt = $pdo->prepare('SELECT asam_estado FROM ASAMBLEA WHERE asam_id = ?');
+        $stmt = $pdo->prepare('SELECT asam_estado FROM asamblea WHERE asam_id = ?');
         $stmt->execute([$id]);
         $estado = $stmt->fetchColumn();
 
@@ -184,7 +184,7 @@ final class AsambleaRepository extends BaseRepository
     public function cambiarEstadoVarias(array $ids, int $estado): int
     {
         $stmt = $this->getConnection()->prepare(
-            'UPDATE ASAMBLEA SET asam_estado = ? WHERE asam_id IN (' . $this->marcadores($ids) . ')'
+            'UPDATE asamblea SET asam_estado = ? WHERE asam_id IN (' . $this->marcadores($ids) . ')'
         );
         $stmt->execute([$estado, ...$ids]);
 
@@ -193,7 +193,7 @@ final class AsambleaRepository extends BaseRepository
 
     public function eliminar(int $id): void
     {
-        $this->getConnection()->prepare('DELETE FROM ASAMBLEA WHERE asam_id = ?')->execute([$id]);
+        $this->getConnection()->prepare('DELETE FROM asamblea WHERE asam_id = ?')->execute([$id]);
     }
 
     /**
@@ -205,7 +205,7 @@ final class AsambleaRepository extends BaseRepository
     public function idsEliminables(array $ids): array
     {
         $stmt = $this->getConnection()->prepare(
-            'SELECT asam_id FROM ASAMBLEA
+            'SELECT asam_id FROM asamblea
              WHERE asam_id IN (' . $this->marcadores($ids) . ') AND asam_multas_generadas = 0'
         );
         $stmt->execute($ids);
@@ -217,7 +217,7 @@ final class AsambleaRepository extends BaseRepository
     public function eliminarVarias(array $ids): void
     {
         $this->getConnection()->prepare(
-            'DELETE FROM ASAMBLEA WHERE asam_id IN (' . $this->marcadores($ids) . ') AND asam_multas_generadas = 0'
+            'DELETE FROM asamblea WHERE asam_id IN (' . $this->marcadores($ids) . ') AND asam_multas_generadas = 0'
         )->execute($ids);
     }
 

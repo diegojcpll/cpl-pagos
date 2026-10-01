@@ -1,6 +1,6 @@
 <?php
 /**
- * PROPOSITO: Único lugar con SQL de ASISTENCIA_ASAMBLEA (padrón) y de la
+ * PROPOSITO: Único lugar con SQL de asistencia_asamblea (padrón) y de la
  * generación de multas (DEUDA) al cerrar una asamblea.
  */
 declare(strict_types=1);
@@ -18,8 +18,8 @@ final class AsistenciaAsambleaRepository extends BaseRepository
         return $this->getConnection()->query(
             'SELECT a.asam_id, a.asam_titulo, a.asam_numero, a.asam_tipo, a.asam_fecha,
                     a.asam_monto_multa, a.asam_estado_registro, a.asam_multas_generadas,
-                    (SELECT COUNT(*) FROM ASISTENCIA_ASAMBLEA x WHERE x.asam_id = a.asam_id) AS padron_total
-             FROM ASAMBLEA a
+                    (SELECT COUNT(*) FROM asistencia_asamblea x WHERE x.asam_id = a.asam_id) AS padron_total
+             FROM asamblea a
              ORDER BY a.asam_fecha DESC, a.asam_id DESC'
         )->fetchAll(PDO::FETCH_ASSOC);
     }
@@ -28,7 +28,7 @@ final class AsistenciaAsambleaRepository extends BaseRepository
     public function asamblea(int $asamId, bool $bloquear = false): ?array
     {
         $stmt = $this->getConnection()->prepare(
-            'SELECT * FROM ASAMBLEA WHERE asam_id = ?' . ($bloquear ? ' FOR UPDATE' : '')
+            'SELECT * FROM asamblea WHERE asam_id = ?' . ($bloquear ? ' FOR UPDATE' : '')
         );
         $stmt->execute([$asamId]);
         $fila = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -71,7 +71,7 @@ final class AsistenciaAsambleaRepository extends BaseRepository
                     COALESCE(e.esthab_nombre, '') AS estado_habilitacion,
                     t.tra_apellidos_nombres AS registrado_por,
                     d.deu_monto_original, d.deu_saldo, d.deu_estado_deudor
-             FROM ASISTENCIA_ASAMBLEA aa
+             FROM asistencia_asamblea aa
              INNER JOIN COLEGIADO c ON c.col_id = aa.col_id
              INNER JOIN PERSONA   p ON p.per_id = c.per_id
              LEFT  JOIN ESTADO_HABILITACION e ON e.esthab_id = c.esthab_id
@@ -100,7 +100,7 @@ final class AsistenciaAsambleaRepository extends BaseRepository
                     COALESCE(SUM(aa.asis_genera_multa=1),0) AS multados,
                     COALESCE(SUM(aa.asis_genera_multa=1 AND d.deu_estado_deudor=0),0) AS multas_pagadas,
                     COALESCE(SUM(CASE WHEN aa.asis_genera_multa=1 THEN d.deu_monto_original ELSE 0 END),0) AS multa_generada
-             FROM ASISTENCIA_ASAMBLEA aa
+             FROM asistencia_asamblea aa
              LEFT JOIN DEUDA d ON d.deu_id = aa.deu_id
              WHERE aa.asam_id = ?"
         );
@@ -113,7 +113,7 @@ final class AsistenciaAsambleaRepository extends BaseRepository
     public function generarPadron(int $asamId): int
     {
         $stmt = $this->getConnection()->prepare(
-            "INSERT IGNORE INTO ASISTENCIA_ASAMBLEA (asam_id, col_id, asis_condicion)
+            "INSERT IGNORE INTO asistencia_asamblea (asam_id, col_id, asis_condicion)
              SELECT ?, c.col_id, 'F' FROM COLEGIADO c"
         );
         $stmt->execute([$asamId]);
@@ -132,8 +132,8 @@ final class AsistenciaAsambleaRepository extends BaseRepository
             'SELECT aa.asis_id, aa.asam_id, aa.asis_condicion, aa.asis_genera_multa, aa.deu_id,
                     a.asam_multas_generadas, a.asam_estado_registro,
                     d.deu_estado_deudor
-             FROM ASISTENCIA_ASAMBLEA aa
-             INNER JOIN ASAMBLEA a ON a.asam_id = aa.asam_id
+             FROM asistencia_asamblea aa
+             INNER JOIN asamblea a ON a.asam_id = aa.asam_id
              LEFT JOIN DEUDA d ON d.deu_id = aa.deu_id
              WHERE aa.asis_id = ?' . ($bloquear ? ' FOR UPDATE' : '')
         );
@@ -146,7 +146,7 @@ final class AsistenciaAsambleaRepository extends BaseRepository
     public function actualizarCondicion(int $asisId, string $condicion, ?string $justificacion, ?int $traId, bool $reiniciarHora): void
     {
         $this->getConnection()->prepare(
-            'UPDATE ASISTENCIA_ASAMBLEA
+            'UPDATE asistencia_asamblea
              SET asis_condicion = ?, asis_justificacion = ?, tra_id = ?,
                  asis_hora_registro = ' . ($reiniciarHora ? 'NOW()' : 'COALESCE(asis_hora_registro, NOW())') . '
              WHERE asis_id = ? AND asis_genera_multa = 0'
@@ -161,7 +161,7 @@ final class AsistenciaAsambleaRepository extends BaseRepository
      */
     public function marcarTodosAsistio(int $asamId, ?int $traId, array $ids): int
     {
-        $sql = "UPDATE ASISTENCIA_ASAMBLEA
+        $sql = "UPDATE asistencia_asamblea
                 SET asis_condicion = 'A', asis_hora_registro = NOW(), tra_id = ?
                 WHERE asam_id = ? AND asis_condicion NOT IN ('J','TJ') AND asis_genera_multa = 0";
         $params = [$traId, $asamId];
@@ -176,7 +176,7 @@ final class AsistenciaAsambleaRepository extends BaseRepository
     /** @param array<int,int> $ids */
     public function reiniciarAFalta(int $asamId, array $ids): int
     {
-        $sql = "UPDATE ASISTENCIA_ASAMBLEA
+        $sql = "UPDATE asistencia_asamblea
                 SET asis_condicion = 'F', asis_hora_registro = NULL, asis_justificacion = NULL
                 WHERE asam_id = ? AND asis_genera_multa = 0";
         $params = [$asamId];
@@ -194,7 +194,7 @@ final class AsistenciaAsambleaRepository extends BaseRepository
         $stmt = $this->getConnection()->prepare(
             "SELECT aa.asis_id, aa.asis_condicion,
                     (SELECT c.per_id FROM COLEGIADO c WHERE c.col_id = aa.col_id) AS per_id
-             FROM ASISTENCIA_ASAMBLEA aa
+             FROM asistencia_asamblea aa
              WHERE aa.asam_id = ? AND aa.asis_condicion IN ('F','T') AND aa.asis_genera_multa = 0
              FOR UPDATE"
         );
@@ -220,14 +220,14 @@ final class AsistenciaAsambleaRepository extends BaseRepository
     public function vincularDeuda(int $asisId, int $deuId): void
     {
         $this->getConnection()->prepare(
-            'UPDATE ASISTENCIA_ASAMBLEA SET asis_genera_multa = 1, deu_id = ? WHERE asis_id = ?'
+            'UPDATE asistencia_asamblea SET asis_genera_multa = 1, deu_id = ? WHERE asis_id = ?'
         )->execute([$deuId, $asisId]);
     }
 
     public function marcarAsambleaCerrada(int $asamId): void
     {
         $this->getConnection()->prepare(
-            "UPDATE ASAMBLEA SET asam_estado_registro = 'R', asam_multas_generadas = 1 WHERE asam_id = ?"
+            "UPDATE asamblea SET asam_estado_registro = 'R', asam_multas_generadas = 1 WHERE asam_id = ?"
         )->execute([$asamId]);
     }
 
@@ -244,7 +244,7 @@ final class AsistenciaAsambleaRepository extends BaseRepository
     public function eliminarFila(int $asisId): bool
     {
         $stmt = $this->getConnection()->prepare(
-            'DELETE FROM ASISTENCIA_ASAMBLEA WHERE asis_id = ? AND asis_genera_multa = 0'
+            'DELETE FROM asistencia_asamblea WHERE asis_id = ? AND asis_genera_multa = 0'
         );
         $stmt->execute([$asisId]);
 

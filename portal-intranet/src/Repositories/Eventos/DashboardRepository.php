@@ -29,7 +29,7 @@ class DashboardRepository
 
     public function getTotalConvocatorias(): int
     {
-        return (int) $this->pdo->query('SELECT COUNT(*) FROM ASAMBLEA')->fetchColumn();
+        return (int) $this->pdo->query('SELECT COUNT(*) FROM asamblea')->fetchColumn();
     }
 
     public function getEventosPorTipo(): array
