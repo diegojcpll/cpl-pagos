@@ -3569,49 +3569,51 @@
 
 /* ============================================================
    VISTA LISTA -- tabla con la plantilla estándar (maintenance-*)
-   Nombre de la actividad a la izquierda; valores cortos centrados.
+   Nombre de la actividad a la izquierda; valores cortos centrados. La clase se repite
+   (.maintenance-data-table.maintenance-data-table--agenda) para ganarle en especificidad
+   a mantenimientos.css, que en esta página se carga DESPUÉS de agenda.css.
    ============================================================ */
-.maintenance-data-table--agenda th,
-.maintenance-data-table--agenda td {
+.maintenance-data-table.maintenance-data-table--agenda th,
+.maintenance-data-table.maintenance-data-table--agenda td {
     text-align: center;
 }
 
-.maintenance-data-table--agenda td.category-name {
+.maintenance-data-table.maintenance-data-table--agenda td.category-name {
     text-align: left;
 }
 
-.maintenance-data-table--agenda .status-badge,
-.maintenance-data-table--agenda .agenda-tipo {
+.maintenance-data-table.maintenance-data-table--agenda .status-badge,
+.maintenance-data-table.maintenance-data-table--agenda .agenda-tipo {
     white-space: nowrap;
 }
 
 /* Fecha en una línea y el horario debajo, en tono suave. */
-.maintenance-data-table--agenda .agenda-cell-fecha {
+.maintenance-data-table.maintenance-data-table--agenda .agenda-cell-fecha {
     white-space: nowrap;
 }
 
-.maintenance-data-table--agenda .agenda-cell-fecha small {
+.maintenance-data-table.maintenance-data-table--agenda .agenda-cell-fecha small {
     display: block;
     margin-top: 2px;
     color: var(--agenda-secondary);
     font-size: 12px;
 }
 
-.maintenance-data-table--agenda th:nth-last-child(1),
-.maintenance-data-table--agenda td:nth-last-child(1) { width: 12%; }   /* Acciones */
-.maintenance-data-table--agenda th:nth-last-child(2),
-.maintenance-data-table--agenda td:nth-last-child(2) { width: 9%; }    /* Estado */
-.maintenance-data-table--agenda th:nth-last-child(3),
-.maintenance-data-table--agenda td:nth-last-child(3) { width: 11%; }   /* Recursos */
-.maintenance-data-table--agenda th:nth-last-child(4),
-.maintenance-data-table--agenda td:nth-last-child(4) { width: 7%; }    /* Horas */
-.maintenance-data-table--agenda th:nth-last-child(5),
-.maintenance-data-table--agenda td:nth-last-child(5) { width: 10%; }   /* Costo */
-.maintenance-data-table--agenda th:nth-last-child(6),
-.maintenance-data-table--agenda td:nth-last-child(6) { width: 15%; }   /* Fecha y horario */
-.maintenance-data-table--agenda th:nth-last-child(7),
-.maintenance-data-table--agenda td:nth-last-child(7) { width: 11%; }   /* Tipo */
-.maintenance-data-table--agenda th:nth-last-child(8),
-.maintenance-data-table--agenda td:nth-last-child(8) { width: 20%; }   /* Actividad */
-.maintenance-data-table--agenda th:nth-last-child(9),
-.maintenance-data-table--agenda td:nth-last-child(9) { width: 5%; }    /* ID */
+.maintenance-data-table.maintenance-data-table--agenda th:nth-last-child(1),
+.maintenance-data-table.maintenance-data-table--agenda td:nth-last-child(1) { width: 12%; }   /* Acciones */
+.maintenance-data-table.maintenance-data-table--agenda th:nth-last-child(2),
+.maintenance-data-table.maintenance-data-table--agenda td:nth-last-child(2) { width: 9%; }    /* Estado */
+.maintenance-data-table.maintenance-data-table--agenda th:nth-last-child(3),
+.maintenance-data-table.maintenance-data-table--agenda td:nth-last-child(3) { width: 11%; }   /* Recursos */
+.maintenance-data-table.maintenance-data-table--agenda th:nth-last-child(4),
+.maintenance-data-table.maintenance-data-table--agenda td:nth-last-child(4) { width: 7%; }    /* Horas */
+.maintenance-data-table.maintenance-data-table--agenda th:nth-last-child(5),
+.maintenance-data-table.maintenance-data-table--agenda td:nth-last-child(5) { width: 10%; }   /* Costo */
+.maintenance-data-table.maintenance-data-table--agenda th:nth-last-child(6),
+.maintenance-data-table.maintenance-data-table--agenda td:nth-last-child(6) { width: 15%; }   /* Fecha y horario */
+.maintenance-data-table.maintenance-data-table--agenda th:nth-last-child(7),
+.maintenance-data-table.maintenance-data-table--agenda td:nth-last-child(7) { width: 11%; }   /* Tipo */
+.maintenance-data-table.maintenance-data-table--agenda th:nth-last-child(8),
+.maintenance-data-table.maintenance-data-table--agenda td:nth-last-child(8) { width: 20%; }   /* Actividad */
+.maintenance-data-table.maintenance-data-table--agenda th:nth-last-child(9),
+.maintenance-data-table.maintenance-data-table--agenda td:nth-last-child(9) { width: 5%; }    /* ID */
