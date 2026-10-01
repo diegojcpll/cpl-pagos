@@ -588,7 +588,7 @@ function iniciarAgenda() {
     function getFileUrl(path) {
         if (!path) return '';
 
-        if (/^https?:\/\//i.test(path)) {
+        if (/^(https?:\/\/|blob:|data:)/i.test(path)) {
             return path;
         }
 
@@ -609,7 +609,9 @@ function iniciarAgenda() {
     function getAdjuntoUrl(path) {
         if (!path) return '';
 
-        if (/^https?:\/\//i.test(path)) {
+        // blob:/data: son vistas previas de archivos recién elegidos en el navegador
+        // (aún sin subir): se usan tal cual, sin anteponerles ninguna ruta.
+        if (/^(https?:\/\/|blob:|data:)/i.test(path)) {
             return path;
         }
 
