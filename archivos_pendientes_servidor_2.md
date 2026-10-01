@@ -9,4 +9,4 @@ duplica la entrada. Cuando Junior confirme que ya pasó un archivo, se tacha o s
 
 ## Pendientes
 
-- [ ] portal-intranet/public/assets/js/portalWeb/contenido/agenda.js (Agenda: el botón "anterior" del calendario estaba bloqueado en el mes actual; ahora permite retroceder para consultar meses pasados. Solo JS, sin cambios de BD; tras subirlo puede hacer falta Ctrl+F5 por la caché)
+- [ ] portal-intranet/public/assets/js/portalWeb/contenido/agenda.js (Agenda: (1) el botón "anterior" del calendario estaba bloqueado en el mes actual; ahora permite retroceder para consultar meses pasados. (2) en la vista Lista, al hacer clic en la imagen/adjunto daba 404 porque la URL usaba la base del intranet; ahora los archivos de uploads/ se piden a MAIN_SITE_URL (requiere MAIN_SITE_URL en el .env del servidor, ya puesto). Solo JS, sin cambios de BD; tras subirlo puede hacer falta Ctrl+F5 por la caché)

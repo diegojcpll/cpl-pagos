@@ -574,6 +574,17 @@ function iniciarAgenda() {
         return `${formatShortDate(event.fecha_inicio)} - ${formatShortDate(event.fecha_fin)}`;
     }
 
+    // Lo subido por los admins (uploads/agenda/...) vive en la raíz compartida del
+    // dominio principal, no dentro de portal-intranet/ (que es su propio subdominio):
+    // por eso se pide a MAIN_SITE_URL y no a la base del intranet (window.basePath),
+    // que daba 404 al abrir la imagen o el adjunto desde la vista Lista.
+    function getUploadsBase() {
+        const main = window.__MAIN_SITE_URL;
+        const base = (main !== undefined && main !== null && main !== '') ? main : (window.basePath || '');
+
+        return String(base).replace(/\/+$/, '');
+    }
+
     function getFileUrl(path) {
         if (!path) return '';
 
@@ -584,11 +595,15 @@ function iniciarAgenda() {
         const cleanPath = String(path).replace(/^\/+/, '');
         const basePath = String(window.basePath || '').replace(/\/+$/, '');
 
-        if (cleanPath.startsWith('uploads/') || cleanPath.startsWith('assets/')) {
+        if (cleanPath.startsWith('assets/')) {
             return `${basePath}/${cleanPath}`;
         }
 
-        return `${basePath}/uploads/agenda/${cleanPath}`;
+        if (cleanPath.startsWith('uploads/')) {
+            return `${getUploadsBase()}/${cleanPath}`;
+        }
+
+        return `${getUploadsBase()}/uploads/agenda/${cleanPath}`;
     }
 
     function getAdjuntoUrl(path) {
@@ -601,11 +616,15 @@ function iniciarAgenda() {
         const cleanPath = String(path).replace(/^\/+/, '');
         const basePath = String(window.basePath || '').replace(/\/+$/, '');
 
-        if (cleanPath.startsWith('uploads/') || cleanPath.startsWith('assets/')) {
+        if (cleanPath.startsWith('assets/')) {
             return `${basePath}/${cleanPath}`;
         }
 
-        return `${basePath}/uploads/agenda/adjuntos/${cleanPath}`;
+        if (cleanPath.startsWith('uploads/')) {
+            return `${getUploadsBase()}/${cleanPath}`;
+        }
+
+        return `${getUploadsBase()}/uploads/agenda/adjuntos/${cleanPath}`;
     }
 
     function buildResourceLinks(event) {
@@ -2283,10 +2302,14 @@ function iniciarAgenda() {
     function setMainImageFromMedia(url, name) {
         if (!url) return;
 
-        const basePath = String(window.basePath || '').replace(/\/+$/, '');
+        const rutaLimpia = String(url).replace(/^\/+/, '');
+        // La biblioteca multimedia también vive en uploads/ de la raíz compartida.
+        const basePath = rutaLimpia.startsWith('uploads/')
+            ? getUploadsBase()
+            : String(window.basePath || '').replace(/\/+$/, '');
         const finalUrl = /^https?:\/\//i.test(url)
             ? url
-            : `${basePath}/${String(url).replace(/^\/+/, '')}`;
+            : `${basePath}/${rutaLimpia}`;
 
         setImagePreview(els.nuevoImagenPreview, finalUrl);
 
