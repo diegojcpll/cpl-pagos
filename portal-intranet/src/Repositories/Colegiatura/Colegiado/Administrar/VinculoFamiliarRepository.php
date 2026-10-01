@@ -18,7 +18,7 @@ final class VinculoFamiliarRepository extends Repository
     public function listar(): array
     {
         return $this->consultar(
-            'SELECT vf_id AS id, vf_nombre AS descripcion, vf_estado AS estado FROM vinculo_familiar ORDER BY vf_id ASC'
+            'SELECT vf_id AS id, vf_nombre AS descripcion, vf_estado AS estado FROM VINCULO_FAMILIAR ORDER BY vf_id ASC'
         );
     }
 }

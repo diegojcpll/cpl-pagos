@@ -9,7 +9,7 @@ use Throwable;
 
 /**
  * Acceso a datos del cruce colegiado <-> requisito (tabla
- * requisito_colegiado), usado por la pantalla "Establecer requisitos".
+ * REQUISITO_COLEGIADO), usado por la pantalla "Establecer requisitos".
  * REQUISITO ya tiene su propia Repository (catálogo); esta es la del
  * cruce por colegiado.
  */
@@ -35,7 +35,7 @@ final class RequisitoColegiadoRepository extends Repository
                 SUM(CASE WHEN rc.rc_estado = 1 AND r.req_id IS NOT NULL THEN 1 ELSE 0 END) AS cumplidos
             FROM COLEGIADO c
             INNER JOIN PERSONA p ON c.per_id = p.per_id
-            LEFT JOIN requisito_colegiado rc ON rc.col_id = c.col_id
+            LEFT JOIN REQUISITO_COLEGIADO rc ON rc.col_id = c.col_id
             LEFT JOIN REQUISITO r ON r.req_id = rc.req_id AND r.req_estado = 1
             GROUP BY c.col_id, c.col_nro_registro_cpp, p.per_ape_paterno, p.per_ape_materno, p.per_nombres
             ORDER BY c.col_nro_registro_cpp ASC, p.per_ape_paterno ASC
@@ -66,7 +66,7 @@ final class RequisitoColegiadoRepository extends Repository
                 r.req_id, r.req_nombre_app, r.req_nombre_web, r.req_abreviatura, r.req_estado,
                 rc.rc_id, COALESCE(rc.rc_estado, 0) AS rc_estado
             FROM REQUISITO r
-            LEFT JOIN requisito_colegiado rc ON rc.req_id = r.req_id AND rc.col_id = ?
+            LEFT JOIN REQUISITO_COLEGIADO rc ON rc.req_id = r.req_id AND rc.col_id = ?
             WHERE r.req_estado = 1 OR rc.rc_id IS NOT NULL
             ORDER BY r.req_nombre_app ASC
         ', [$colId]);
@@ -76,20 +76,20 @@ final class RequisitoColegiadoRepository extends Repository
     public function buscarCruce(int $colId, int $reqId): ?array
     {
         return $this->consultarUna(
-            'SELECT rc_id FROM requisito_colegiado WHERE col_id = ? AND req_id = ? LIMIT 1',
+            'SELECT rc_id FROM REQUISITO_COLEGIADO WHERE col_id = ? AND req_id = ? LIMIT 1',
             [$colId, $reqId]
         );
     }
 
     public function actualizarEstado(int $rcId, int $estado): void
     {
-        $this->ejecutar('UPDATE requisito_colegiado SET rc_estado = ? WHERE rc_id = ?', [$estado, $rcId]);
+        $this->ejecutar('UPDATE REQUISITO_COLEGIADO SET rc_estado = ? WHERE rc_id = ?', [$estado, $rcId]);
     }
 
     public function insertar(int $colId, int $reqId, int $estado): void
     {
         $this->ejecutar(
-            'INSERT INTO requisito_colegiado (col_id, req_id, rc_estado) VALUES (?, ?, ?)',
+            'INSERT INTO REQUISITO_COLEGIADO (col_id, req_id, rc_estado) VALUES (?, ?, ?)',
             [$colId, $reqId, $estado]
         );
     }
@@ -107,17 +107,17 @@ final class RequisitoColegiadoRepository extends Repository
 
         try {
             $nuevos = $this->ejecutar(
-                'INSERT INTO requisito_colegiado (col_id, req_id, rc_estado)
+                'INSERT INTO REQUISITO_COLEGIADO (col_id, req_id, rc_estado)
                  SELECT ?, r.req_id, 1
                  FROM REQUISITO r
                  WHERE r.req_estado = 1
-                   AND NOT EXISTS (SELECT 1 FROM requisito_colegiado rc WHERE rc.col_id = ? AND rc.req_id = r.req_id)',
+                   AND NOT EXISTS (SELECT 1 FROM REQUISITO_COLEGIADO rc WHERE rc.col_id = ? AND rc.req_id = r.req_id)',
                 [$colId, $colId]
             );
             $marcados = $nuevos->rowCount();
 
             $pendientes = $this->ejecutar(
-                'UPDATE requisito_colegiado rc
+                'UPDATE REQUISITO_COLEGIADO rc
                  INNER JOIN REQUISITO r ON r.req_id = rc.req_id
                  SET rc.rc_estado = 1
                  WHERE rc.col_id = ? AND r.req_estado = 1 AND rc.rc_estado <> 1',

@@ -26,7 +26,7 @@ final class ConfigConstanciaRepository extends Repository
     {
         return $this->consultar('
             SELECT tit_id, tit_nombre, tit_monto, tit_numero_descargas, tit_estado
-            FROM TIPO_TRAMITE
+            FROM tipo_tramite
             WHERE (' . self::FILTRO_TIPOS_CONSTANCIA . ')
             ORDER BY tit_nombre ASC
         ');
@@ -43,7 +43,7 @@ final class ConfigConstanciaRepository extends Repository
     {
         return $this->consultarUna('
             SELECT tit_id, tit_nombre, tit_monto, tit_numero_descargas, tit_estado
-            FROM TIPO_TRAMITE
+            FROM tipo_tramite
             WHERE tit_id = ? AND (' . self::FILTRO_TIPOS_CONSTANCIA . ')
             LIMIT 1
         ', [$id]);
@@ -51,6 +51,6 @@ final class ConfigConstanciaRepository extends Repository
 
     public function actualizarNumeroDescargas(int $id, int $numeroDescargas): void
     {
-        $this->ejecutar('UPDATE TIPO_TRAMITE SET tit_numero_descargas = ? WHERE tit_id = ?', [$numeroDescargas, $id]);
+        $this->ejecutar('UPDATE tipo_tramite SET tit_numero_descargas = ? WHERE tit_id = ?', [$numeroDescargas, $id]);
     }
 }

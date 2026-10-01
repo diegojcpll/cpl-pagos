@@ -27,7 +27,7 @@ final class VerRequisitosRepository extends BaseRepository
                 SUM(CASE WHEN rc.rc_estado = 1 THEN 1 ELSE 0 END) AS cumplidos
             FROM COLEGIADO c
             INNER JOIN PERSONA p ON c.per_id = p.per_id
-            LEFT JOIN requisito_colegiado rc ON rc.col_id = c.col_id
+            LEFT JOIN REQUISITO_COLEGIADO rc ON rc.col_id = c.col_id
             GROUP BY c.col_id, c.col_nro_registro_cpp, p.per_ape_paterno, p.per_ape_materno, p.per_nombres
             ORDER BY c.col_nro_registro_cpp ASC, p.per_ape_paterno ASC
         ');
@@ -57,7 +57,7 @@ final class VerRequisitosRepository extends BaseRepository
                 r.req_id, r.req_nombre_app, r.req_nombre_web, r.req_abreviatura, r.req_estado,
                 COALESCE(rc.rc_estado, 0) AS rc_estado
             FROM REQUISITO r
-            LEFT JOIN requisito_colegiado rc ON rc.req_id = r.req_id AND rc.col_id = ?
+            LEFT JOIN REQUISITO_COLEGIADO rc ON rc.req_id = r.req_id AND rc.col_id = ?
             WHERE r.req_estado = 1 OR rc.rc_id IS NOT NULL
             ORDER BY r.req_nombre_app ASC
         ', [$colId]);

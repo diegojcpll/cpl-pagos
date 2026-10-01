@@ -27,7 +27,7 @@ final class IncorporarColegiadoRepository extends BaseRepository
                 td.tipo_dociden_nombre, td.tipo_dociden_abreviatura,
                 t.tra_estado, t.tra_fecha_creacion
             FROM TRAMITE_COLEGIATURA tc
-            LEFT JOIN TRAMITE t ON t.tra_id = tc.tra_id
+            LEFT JOIN tramite t ON t.tra_id = tc.tra_id
             LEFT JOIN TIPO_DOC_IDENTIDAD td ON td.tipo_dociden_id = tc.tipo_dociden_id
             WHERE tc.col_id IS NULL
             ORDER BY tc.tc_id DESC
@@ -54,7 +54,7 @@ final class IncorporarColegiadoRepository extends BaseRepository
             LEFT JOIN ASEGURADORA aseg ON aseg.aseg_id = tc.aseg_id
             LEFT JOIN SITUACION_LABORAL sl ON sl.sl_id = tc.sl_id
             LEFT JOIN UBIGEO u ON u.ubigeo_id = tc.per_ubigeo
-            LEFT JOIN TRAMITE t ON t.tra_id = tc.tra_id
+            LEFT JOIN tramite t ON t.tra_id = tc.tra_id
             WHERE tc.tc_id = ?
             LIMIT 1
         ', [$tcId]);

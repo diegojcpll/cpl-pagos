@@ -35,7 +35,7 @@ class TicketRepository extends BaseRepository
                 p.per_nombres, p.per_ape_paterno, p.per_ape_materno, p.per_razon_social
             FROM ticket_soporte t
             LEFT JOIN usuario u ON u.usu_id = t.usu_id
-            LEFT JOIN persona p ON p.per_id = u.per_id
+            LEFT JOIN PERSONA p ON p.per_id = u.per_id
             ORDER BY t.tic_id DESC
         ");
 

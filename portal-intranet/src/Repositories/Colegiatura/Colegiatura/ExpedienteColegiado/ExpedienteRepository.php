@@ -102,7 +102,7 @@ final class ExpedienteRepository extends BaseRepository
         return $this->consultar('
             SELECT r.req_nombre_app, COALESCE(rc.rc_estado, 0) AS rc_estado
             FROM REQUISITO r
-            LEFT JOIN requisito_colegiado rc ON rc.req_id = r.req_id AND rc.col_id = ?
+            LEFT JOIN REQUISITO_COLEGIADO rc ON rc.req_id = r.req_id AND rc.col_id = ?
             WHERE r.req_estado = 1 OR rc.rc_id IS NOT NULL
             ORDER BY r.req_nombre_app ASC
         ', [$colId]);

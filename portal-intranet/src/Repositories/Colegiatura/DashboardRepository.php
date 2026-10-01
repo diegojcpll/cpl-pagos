@@ -116,7 +116,7 @@ class DashboardRepository
                 TRIM(CONCAT_WS(' ', tc.per_nombres, tc.per_ape_paterno, tc.per_ape_materno)) AS nombre_completo,
                 t.tra_fecha_creacion
             FROM TRAMITE_COLEGIATURA tc
-            LEFT JOIN TRAMITE t ON t.tra_id = tc.tra_id
+            LEFT JOIN tramite t ON t.tra_id = tc.tra_id
             WHERE tc.col_id IS NULL
             ORDER BY t.tra_fecha_creacion ASC, tc.tc_id ASC
             LIMIT ?

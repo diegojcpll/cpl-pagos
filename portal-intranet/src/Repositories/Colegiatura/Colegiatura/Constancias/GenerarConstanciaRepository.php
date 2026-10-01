@@ -38,7 +38,7 @@ final class GenerarConstanciaRepository extends BaseRepository
     {
         return $this->consultar('
             SELECT tit_id, tit_nombre, tit_monto
-            FROM TIPO_TRAMITE
+            FROM tipo_tramite
             WHERE (' . self::FILTRO_TIPOS_CONSTANCIA . ') AND tit_estado = 1
             ORDER BY tit_nombre ASC
         ');
@@ -63,7 +63,7 @@ final class GenerarConstanciaRepository extends BaseRepository
     public function buscarTipoConstancia(int $titId): ?array
     {
         return $this->consultarUna('
-            SELECT tit_id, tit_nombre, tit_monto FROM TIPO_TRAMITE
+            SELECT tit_id, tit_nombre, tit_monto FROM tipo_tramite
             WHERE tit_id = ? AND (' . self::FILTRO_TIPOS_CONSTANCIA . ') AND tit_estado = 1
             LIMIT 1
         ', [$titId]);

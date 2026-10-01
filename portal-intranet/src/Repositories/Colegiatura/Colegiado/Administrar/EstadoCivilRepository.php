@@ -13,7 +13,7 @@ final class EstadoCivilRepository extends Repository
     public function listar(): array
     {
         return $this->consultar(
-            'SELECT ecv_id, ecv_nombre, ecv_abreviatura, ecv_estado FROM ESTADO_CIVIL ORDER BY ecv_nombre ASC'
+            'SELECT ecv_id, ecv_nombre, ecv_abreviatura, ecv_estado FROM estado_civil ORDER BY ecv_nombre ASC'
         );
     }
 
@@ -21,7 +21,7 @@ final class EstadoCivilRepository extends Repository
     public function buscarPorId(int $id): ?array
     {
         return $this->consultarUna(
-            'SELECT ecv_id, ecv_nombre, ecv_abreviatura, ecv_estado FROM ESTADO_CIVIL WHERE ecv_id = ? LIMIT 1',
+            'SELECT ecv_id, ecv_nombre, ecv_abreviatura, ecv_estado FROM estado_civil WHERE ecv_id = ? LIMIT 1',
             [$id]
         );
     }
@@ -34,7 +34,7 @@ final class EstadoCivilRepository extends Repository
      */
     public function buscarDuplicado(string $nombre, string $abreviatura, ?int $excluirId = null): ?array
     {
-        $sql = 'SELECT ecv_id FROM ESTADO_CIVIL WHERE (LOWER(TRIM(ecv_nombre)) = LOWER(?) OR UPPER(TRIM(ecv_abreviatura)) = UPPER(?))';
+        $sql = 'SELECT ecv_id FROM estado_civil WHERE (LOWER(TRIM(ecv_nombre)) = LOWER(?) OR UPPER(TRIM(ecv_abreviatura)) = UPPER(?))';
         $parametros = [$nombre, $abreviatura];
 
         if ($excluirId !== null) {
@@ -48,7 +48,7 @@ final class EstadoCivilRepository extends Repository
     public function crear(string $nombre, string $abreviatura, string $estado): int
     {
         $this->ejecutar(
-            'INSERT INTO ESTADO_CIVIL (ecv_nombre, ecv_abreviatura, ecv_estado) VALUES (?, ?, ?)',
+            'INSERT INTO estado_civil (ecv_nombre, ecv_abreviatura, ecv_estado) VALUES (?, ?, ?)',
             [$nombre, $abreviatura, $estado]
         );
 
@@ -58,19 +58,19 @@ final class EstadoCivilRepository extends Repository
     public function actualizar(int $id, string $nombre, string $abreviatura, string $estado): void
     {
         $this->ejecutar(
-            'UPDATE ESTADO_CIVIL SET ecv_nombre = ?, ecv_abreviatura = ?, ecv_estado = ? WHERE ecv_id = ?',
+            'UPDATE estado_civil SET ecv_nombre = ?, ecv_abreviatura = ?, ecv_estado = ? WHERE ecv_id = ?',
             [$nombre, $abreviatura, $estado, $id]
         );
     }
 
     public function cambiarEstado(int $id, string $estado): void
     {
-        $this->ejecutar('UPDATE ESTADO_CIVIL SET ecv_estado = ? WHERE ecv_id = ?', [$estado, $id]);
+        $this->ejecutar('UPDATE estado_civil SET ecv_estado = ? WHERE ecv_id = ?', [$estado, $id]);
     }
 
     public function eliminar(int $id): void
     {
-        $this->ejecutar('DELETE FROM ESTADO_CIVIL WHERE ecv_id = ?', [$id]);
+        $this->ejecutar('DELETE FROM estado_civil WHERE ecv_id = ?', [$id]);
     }
 
     // Ningún catálogo referencia ESTADO_CIVIL todavía (es nuevo) -- sin
