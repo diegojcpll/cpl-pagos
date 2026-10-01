@@ -43,3 +43,9 @@ Causa: los componentes de select (`renderSelectPrincipal`, etc.) armaban la ruta
 - [ ] includes/public/components/select-secundario.php
 
 Nota (sin cambio de código, solo para tener en cuenta): en el formulario de Bolsa laboral el nombre de la oferta solo admite letras, espacios y `. , : ; ( ) - /` (regla del JS, `bolsa_laboral.js`: no deja poner números, `&`, comillas ni corchetes, p. ej. "Analista de datos 2" o "Redactor & Editor" se rechazan). Se dejó tal cual por ser decisión del sistema original.
+
+### Seguridad - Bolsa laboral: permiso propio por cada acción de la API
+
+Antes: la API de Bolsa laboral (`/api/portalweb/contenido/bolsa_laboral`) solo pedía tener sesión iniciada; cualquier usuario logueado, aunque solo pudiera "ver", podía crear, editar o eliminar ofertas llamando directo a la API. Además `eliminar` aceptaba el id por GET (se podía disparar con un simple enlace). Ahora cada acción exige su permiso (`view` para listar/obtener, `create`, `edit`, `delete`; `guardar` pide `edit` si trae `ol_id` y `create` si no), las escrituras solo se aceptan por POST y se valida que la petición venga de este mismo sitio (anti-CSRF). Solo PHP, sin cambios de BD; los permisos ya existen en la tabla `permiso` (bolsa_laboral: view/create/edit/delete/export). El administrador (cargo 1) sigue pasando siempre.
+
+- [ ] portal-intranet/src/Controllers/PortalWeb/Contenido/BolsaLaboralController.php (método `api()`: reemplaza `requireLogin(...)` por la resolución del permiso + `requireApiPermission(...)`)

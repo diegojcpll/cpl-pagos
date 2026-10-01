@@ -98,11 +98,23 @@ class BolsaLaboralController
     {
         require_once PROJECT_ROOT . '/portal-intranet/src/Support/auth.php';
 
-        requireLogin('/login_admin.php');
+        $accion = $_REQUEST['action'] ?? $_REQUEST['accion'] ?? '';
+
+        // Cada acción exige su propio permiso (antes bastaba con tener sesión).
+        // Las que modifican datos solo se aceptan por POST; un GET que borra se
+        // puede disparar desde otro sitio con un simple enlace.
+        $esEscritura = $accion !== '' && !in_array($accion, ['listar', 'obtener'], true);
+        $permisoRequerido = match ($accion) {
+            'crear', 'crear_oferta' => 'create',
+            'editar', 'editar_oferta' => 'edit',
+            'guardar' => ((int) ($_POST['ol_id'] ?? 0)) > 0 ? 'edit' : 'create',
+            'eliminar', 'eliminar_oferta' => 'delete',
+            default => 'view',
+        };
+        requireApiPermission([['mod' => 'bolsa_laboral', 'perm' => $permisoRequerido]], $esEscritura && $permisoRequerido !== 'view');
 
         $servicio = new BolsaLaboralService($this->repository);
         $projectRoot = PROJECT_ROOT;
-        $accion = $_REQUEST['action'] ?? $_REQUEST['accion'] ?? '';
 
         try {
             switch ($accion) {
