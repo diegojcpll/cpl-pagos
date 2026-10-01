@@ -31,6 +31,9 @@ $router->get('/dashboard', 'PortalIntranet\Controllers\PortalWeb\DashboardContro
 //Contenido
 // Agenda
 $router->get('/agenda', 'PortalIntranet\Controllers\PortalWeb\Contenido\AgendaController@index');
+$router->post('/agenda/guardar', 'PortalIntranet\Controllers\PortalWeb\Contenido\AgendaController@guardar');
+$router->post('/agenda/actualizar', 'PortalIntranet\Controllers\PortalWeb\Contenido\AgendaController@actualizar');
+$router->post('/agenda/eliminar', 'PortalIntranet\Controllers\PortalWeb\Contenido\AgendaController@eliminar');
 
 //bolsa laboral
 $router->get('/bolsa_laboral', 'PortalIntranet\Controllers\PortalWeb\Contenido\BolsaLaboralController@index');

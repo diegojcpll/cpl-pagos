@@ -67,4 +67,100 @@ class AgendaRepository extends BaseRepository
             return [];
         }
     }
+
+    // ── Escritura (guardar / actualizar / eliminar actividades) ─────────────
+
+    public function tipoExiste(int $tceId): bool
+    {
+        return $this->consultarUna('SELECT tce_id FROM TIPO_CURSO_EVENTO WHERE tce_id = ? LIMIT 1', [$tceId]) !== null;
+    }
+
+    /** @return array<string,mixed>|null */
+    public function obtenerActividad(int $ceId): ?array
+    {
+        return $this->consultarUna('SELECT ce_id, ce_archivo FROM CURSO_EVENTO WHERE ce_id = ? LIMIT 1', [$ceId]);
+    }
+
+    /** @param array<string,mixed> $d datos ya validados por AgendaService */
+    public function insertarActividad(array $d): int
+    {
+        $this->ejecutar(
+            'INSERT INTO CURSO_EVENTO (tce_id, ambiente_id, ce_conc_id, ce_nombre, ce_descripcion,
+                    ce_fecha_inicio, ce_fecha_fin, ce_costo_colegiado, ce_costo_externo, ce_horas,
+                    ce_creditos, ce_archivo, ce_enlace, ce_estado)
+             VALUES (?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            [
+                $d['tce_id'], $d['ambiente_id'], $d['nombre'], $d['descripcion'],
+                $d['fecha_inicio'], $d['fecha_fin'], $d['costo_colegiado'], $d['costo_externo'],
+                $d['horas'], $d['creditos'], $d['archivo'], $d['enlace'], $d['estado'],
+            ]
+        );
+
+        return (int) $this->getConnection()->lastInsertId();
+    }
+
+    /** @param array<string,mixed> $d datos ya validados por AgendaService */
+    public function actualizarActividad(int $ceId, array $d): void
+    {
+        $this->ejecutar(
+            'UPDATE CURSO_EVENTO
+                SET tce_id = ?, ambiente_id = ?, ce_nombre = ?, ce_descripcion = ?,
+                    ce_fecha_inicio = ?, ce_fecha_fin = ?, ce_costo_colegiado = ?, ce_costo_externo = ?,
+                    ce_horas = ?, ce_creditos = ?, ce_archivo = ?, ce_enlace = ?, ce_estado = ?
+              WHERE ce_id = ?',
+            [
+                $d['tce_id'], $d['ambiente_id'], $d['nombre'], $d['descripcion'],
+                $d['fecha_inicio'], $d['fecha_fin'], $d['costo_colegiado'], $d['costo_externo'],
+                $d['horas'], $d['creditos'], $d['archivo'], $d['enlace'], $d['estado'], $ceId,
+            ]
+        );
+    }
+
+    public function insertarAdjunto(int $ceId, string $nombre, string $ruta, string $tipo, ?string $mime, int $size): void
+    {
+        $this->ejecutar(
+            'INSERT INTO CURSO_EVENTO_ARCHIVO (ce_id, cea_nombre_original, cea_ruta, cea_tipo, cea_mime, cea_size, cea_estado)
+             VALUES (?, ?, ?, ?, ?, ?, 1)',
+            [$ceId, $nombre, $ruta, $tipo, $mime, $size]
+        );
+    }
+
+    /** Baja lógica (cea_estado = 0) de los adjuntos marcados en el formulario de edición. */
+    public function desactivarAdjuntos(int $ceId, array $idsAdjuntos): void
+    {
+        foreach ($idsAdjuntos as $idAdjunto) {
+            $idAdjunto = (int) $idAdjunto;
+
+            if ($idAdjunto > 0) {
+                $this->ejecutar(
+                    'UPDATE CURSO_EVENTO_ARCHIVO SET cea_estado = 0 WHERE cea_id = ? AND ce_id = ?',
+                    [$idAdjunto, $ceId]
+                );
+            }
+        }
+    }
+
+    public function primerAdjuntoActivo(int $ceId): ?string
+    {
+        $fila = $this->consultarUna(
+            'SELECT cea_ruta FROM CURSO_EVENTO_ARCHIVO WHERE ce_id = ? AND cea_estado = 1 ORDER BY cea_id ASC LIMIT 1',
+            [$ceId]
+        );
+
+        return $fila['cea_ruta'] ?? null;
+    }
+
+    /** Cuántos registros impiden borrar la actividad (inscripciones y publicaciones la referencian por FK). */
+    public function contarDependencias(int $ceId): array
+    {
+        return [
+            'inscripciones' => $this->contarRelaciones('INSCRIPCION', 'ce_id', $ceId),
+            'publicaciones' => $this->contarRelaciones('publicacion', 'ce_id', $ceId),
+        ];
+    }
+
+    public function eliminarActividad(int $ceId): bool
+    {
+        return $this->ejecutar('DELETE FROM CURSO_EVENTO WHERE ce_id = ?', [$ceId])->rowCount() > 0;
+    }
 }

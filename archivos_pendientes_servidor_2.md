@@ -10,3 +10,17 @@ duplica la entrada. Cuando Junior confirme que ya pasó un archivo, se tacha o s
 ## Pendientes
 
 - [ ] portal-intranet/public/assets/js/portalWeb/contenido/agenda.js (Agenda: (1) el botón "anterior" del calendario estaba bloqueado en el mes actual; ahora permite retroceder para consultar meses pasados. (2) en la vista Lista, al hacer clic en la imagen/adjunto daba 404 porque la URL usaba la base del intranet; ahora los archivos de uploads/ se piden a MAIN_SITE_URL (3) la foto del ambiente (Auditorio, etc.) y la miniatura del adjunto en el formulario de editar tampoco cargaban por lo mismo; ahora también usan MAIN_SITE_URL. Requiere MAIN_SITE_URL en el .env del servidor (ya puesto). Solo JS, sin cambios de BD; tras subirlo puede hacer falta Ctrl+F5 por la caché)
+
+### Agenda: guardar / editar / eliminar (las rutas POST no existían en el intranet)
+
+Causa: `agenda.js` llamaba a `/agenda/guardar`, `/agenda/actualizar` y `/agenda/eliminar`, pero esas rutas no estaban definidas (404 "Ruta no definida"): en el intranet NO se guardaba, editaba ni eliminaba ninguna actividad. Se portó la lógica del sistema viejo (portal-admin/actions/agenda/*) a la arquitectura MVC. Sin cambios de BD. Estos 4 archivos van juntos:
+
+- [ ] portal-intranet/routes/web.php (SOLO se agregan 3 líneas debajo de la ruta GET /agenda; si el profe tiene otros cambios propios en este archivo, que pegue solo estas líneas:
+      `$router->post('/agenda/guardar', 'PortalIntranet\Controllers\PortalWeb\Contenido\AgendaController@guardar');`
+      `$router->post('/agenda/actualizar', 'PortalIntranet\Controllers\PortalWeb\Contenido\AgendaController@actualizar');`
+      `$router->post('/agenda/eliminar', 'PortalIntranet\Controllers\PortalWeb\Contenido\AgendaController@eliminar');`)
+- [ ] portal-intranet/src/Controllers/PortalWeb/Contenido/AgendaController.php (métodos guardar/actualizar/eliminar)
+- [ ] portal-intranet/src/Services/PortalWeb/Contenido/AgendaService.php (archivo NUEVO: validaciones, subida de archivos y adjuntos)
+- [ ] portal-intranet/src/Repositories/PortalWeb/Contenido/AgendaRepository.php (métodos de escritura; tablas CURSO_EVENTO, CURSO_EVENTO_ARCHIVO, TIPO_CURSO_EVENTO, INSCRIPCION en MAYÚSCULAS como en el servidor)
+
+Requisito en el servidor: la carpeta `uploads/agenda/` de la RAÍZ del dominio principal debe poder escribirse (se crea sola `adjuntos/` y `archivos/` dentro; es donde ya están las imágenes actuales).

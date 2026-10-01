@@ -1,11 +1,15 @@
 <?php
 namespace PortalIntranet\Controllers\PortalWeb\Contenido;
 
+use PortalIntranet\Middlewares\Auth;
+use PortalIntranet\Services\PortalWeb\Contenido\AgendaService;
 use PortalIntranet\Support\View;
+use PortalIntranet\Validators\ValidationException;
 
 use PortalIntranet\Repositories\PortalWeb\Contenido\AgendaRepository;
 use DateTime;
 use DateTimeZone;
+use Throwable;
 
 class AgendaController
 {
@@ -126,6 +130,71 @@ class AgendaController
         $vista = VIEWS_PATH . '/portalWeb/contenido/agenda.php';
         if (!file_exists($vista)) die("Error: Vista no encontrada en $vista");
         View::render($vista, get_defined_vars());
+    }
+
+    // --- Escritura (POST) --- mismo contrato JSON {success, message} que usa agenda.js ---
+
+    /** POST /agenda/guardar */
+    public function guardar(): void
+    {
+        Auth::json('agenda', 'create');
+
+        $this->responder(function () {
+            $id = $this->servicio()->crear($_POST, $_FILES);
+
+            return ['Curso/evento guardado correctamente.', ['ce_id' => $id]];
+        });
+    }
+
+    /** POST /agenda/actualizar */
+    public function actualizar(): void
+    {
+        Auth::json('agenda', 'edit');
+
+        $this->responder(function () {
+            $this->servicio()->actualizar($_POST, $_FILES);
+
+            return ['Actividad actualizada correctamente.', []];
+        });
+    }
+
+    /** POST /agenda/eliminar */
+    public function eliminar(): void
+    {
+        Auth::json('agenda', 'delete');
+
+        $this->responder(function () {
+            $this->servicio()->eliminar((int) ($_POST['ce_id'] ?? $_POST['id'] ?? 0));
+
+            return ['Actividad eliminada correctamente.', []];
+        });
+    }
+
+    private function servicio(): AgendaService
+    {
+        // Los archivos subidos van a uploads/agenda/ de la raíz compartida del proyecto.
+        return new AgendaService($this->repository, PROJECT_ROOT . '/uploads/agenda');
+    }
+
+    private function responder(callable $accion): void
+    {
+        header('Content-Type: application/json; charset=utf-8');
+
+        try {
+            [$mensaje, $extra] = $accion();
+            $this->json(true, $mensaje, $extra);
+        } catch (ValidationException $e) {
+            $this->json(false, $e->getMessage());
+        } catch (Throwable $e) {
+            error_log('AgendaController: ' . $e->getMessage());
+            $this->json(false, 'Error inesperado: ' . $e->getMessage());
+        }
+    }
+
+    private function json(bool $success, string $message, array $extra = []): never
+    {
+        echo json_encode(array_merge(['success' => $success, 'message' => $message], $extra), JSON_UNESCAPED_UNICODE);
+        exit;
     }
 
     // --- Métodos Privados Auxiliares ---
