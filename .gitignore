@@ -30,6 +30,8 @@ Desktop.ini
 *.pot
 .composer/
 vendor/
+# JS de terceros que el sitio carga en el navegador (Chart.js de los dashboards): SÍ se versiona
+!**/assets/js/vendor/
 /node_modules/
 package-lock.json
 yarn.lock
