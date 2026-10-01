@@ -3566,3 +3566,50 @@
         display: none;
     }
 }
+
+/* ============================================================
+   VISTA LISTA -- encabezado con ícono y paginación estándar
+   (paginador "Mostrar 5/10/15 por página" arriba y abajo; las tarjetas no cambian)
+   ============================================================ */
+.agenda-list-header {
+    flex-wrap: wrap;
+}
+
+.agenda-list-header h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.agenda-list-header h2 i {
+    color: var(--agenda-primary);
+    font-size: 15px;
+}
+
+.agenda-list-header .maintenance-list-controls {
+    flex: 0 1 auto;
+    margin-left: auto;
+}
+
+.agenda-list-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 16px;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.agenda-list-footer .maintenance-list-controls {
+    flex: 0 1 auto;
+}
+
+@media (max-width: 720px) {
+    .agenda-list-header .maintenance-list-controls,
+    .agenda-list-footer .maintenance-list-controls {
+        width: 100%;
+        justify-content: space-between;
+    }
+}

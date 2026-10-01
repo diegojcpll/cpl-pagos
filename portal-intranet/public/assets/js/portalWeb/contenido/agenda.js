@@ -53,8 +53,6 @@ function iniciarAgenda() {
         tipos: Array.isArray(window.agendaTipos) ? [...window.agendaTipos] : [],
         selectedDate: todayIso,
         currentView: 'calendario',
-        currentPage: 1,
-        itemsPerPage: 5,
         currentMonth: today.getMonth(),
         currentYear: today.getFullYear(),
         filters: {
@@ -74,10 +72,6 @@ function iniciarAgenda() {
         calendarGrid: $('agendaCalendarGrid'),
         calendarMonthTitle: $('calendarMonthTitle'),
         listTable: $('agendaListTable'),
-        pagination: $('agendaPagination'),
-        paginationPages: $('agendaPaginationPages'),
-        paginationPrev: $('agendaPrevPage'),
-        paginationNext: $('agendaNextPage'),
 
         searchInput: $('agendaSearchInput'),
         typeFilter: $('agendaTypeFilter'),
@@ -166,6 +160,24 @@ function iniciarAgenda() {
         editArchivosAdjuntos: $('editArchivosAdjuntos'),
         editImagenPreview: $('editImagenPreview')
     };
+
+    // Paginación de la Lista: la misma de las demás pantallas del sistema
+    // (js/shared/maintenance-pagination.js): "Mostrar 5/10/15 por página" y paginador
+    // < 1 2 3 > arriba (encabezado) y abajo, con el resumen "Mostrando X a Y de Z registros".
+    let ultimaFirmaFiltrosLista = '';
+    const paginacionLista = window.MaintenancePagination
+        ? window.MaintenancePagination.crear({
+            barraSuperiorId: 'paginacionAgendaSuperior',
+            barraInferiorId: 'paginacionAgendaInferior',
+            tamanoSuperiorId: 'registrosPorPaginaAgenda',
+            tamanoInferiorId: 'registrosPorPaginaAgendaInferior',
+            resumenId: 'resumenAgenda',
+            totalId: 'totalAgenda',
+            singular: 'actividad',
+            plural: 'actividades',
+            alRenderizar: (filas) => pintarTarjetasLista(filas)
+        })
+        : null;
 
     const agendaUpload = {
         modal: $('modalImagenAgenda'),
@@ -1799,7 +1811,6 @@ function iniciarAgenda() {
             searchbar.classList.toggle('has-value', value.length > 0);
 
             state.filters.search = value;
-            state.currentPage = 1;
             refreshUI();
         };
 
@@ -1868,7 +1879,6 @@ function iniciarAgenda() {
             state.filters.search = '';
             state.filters.type = '';
             state.filters.status = '';
-            state.currentPage = 1;
 
             setTypeFilter('', 'Todas las actividades');
             clearActiveStatCards();
@@ -1936,86 +1946,19 @@ function iniciarAgenda() {
         els.calendarGrid.innerHTML = html;
     }
 
-    function renderAgendaPagination(totalItems) {
-        if (!els.pagination || !els.paginationPages || !els.paginationPrev || !els.paginationNext) return;
-
-        const totalPages = Math.ceil(totalItems / state.itemsPerPage);
-
-        if (totalPages <= 1) {
-            els.pagination.classList.add('is-hidden');
-            return;
-        }
-
-        els.pagination.classList.remove('is-hidden');
-        els.paginationPages.innerHTML = '';
-
-        els.paginationPrev.classList.toggle('is-disabled', state.currentPage <= 1);
-        els.paginationNext.classList.toggle('is-disabled', state.currentPage >= totalPages);
-
-        els.paginationPrev.onclick = () => {
-            if (state.currentPage <= 1) return;
-            state.currentPage -= 1;
-            renderList();
-        };
-
-        els.paginationNext.onclick = () => {
-            if (state.currentPage >= totalPages) return;
-            state.currentPage += 1;
-            renderList();
-        };
-
-        for (let i = 1; i <= totalPages; i += 1) {
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.className = `agenda-pagination__page ${i === state.currentPage ? 'is-active' : ''}`;
-            button.textContent = i;
-
-            button.addEventListener('click', () => {
-                state.currentPage = i;
-                renderList();
-            });
-
-            els.paginationPages.appendChild(button);
-        }
-    }
-
-    function renderList() {
-        // La Lista muestra primero lo más reciente (fecha de inicio descendente).
-        // state.events queda en orden ascendente a propósito: lo usan el calendario
-        // y el detalle por día, donde las actividades del mismo día van por hora.
-        const events = getBaseFilteredEvents().slice().sort((a, b) => {
-            const dateA = `${a.fecha_inicio} ${a.hora_inicio}`;
-            const dateB = `${b.fecha_inicio} ${b.hora_inicio}`;
-
-            return dateB.localeCompare(dateA) || (Number(b.ce_id || b.id) - Number(a.ce_id || a.id));
-        });
-
+    // Una tarjeta por actividad (diseño de la Lista).
+    function pintarTarjetasLista(filas) {
         if (!els.listTable) return;
 
-        if (!events.length) {
+        if (!filas.length) {
             els.listTable.innerHTML = buildEmptyState(
                 'Sin resultados',
                 'No hay actividades que coincidan con los filtros aplicados.'
             );
-
-            if (els.pagination) {
-                els.pagination.classList.add('is-hidden');
-            }
-
             return;
         }
 
-        const totalPages = Math.ceil(events.length / state.itemsPerPage);
-
-        if (state.currentPage > totalPages) {
-            state.currentPage = totalPages || 1;
-        }
-
-        const start = (state.currentPage - 1) * state.itemsPerPage;
-        const end = start + state.itemsPerPage;
-        const paginatedEvents = events.slice(start, end);
-
-        els.listTable.innerHTML = paginatedEvents.map((event) => {
+        els.listTable.innerHTML = filas.map((event) => {
             const actions = [];
 
             if (canEdit) {
@@ -2067,8 +2010,32 @@ function iniciarAgenda() {
                 </article>
             `;
         }).join('');
+    }
 
-        renderAgendaPagination(events.length);
+    function renderList() {
+        if (!els.listTable) return;
+
+        // La Lista muestra primero lo más reciente (fecha de inicio descendente).
+        // state.events queda en orden ascendente a propósito: lo usan el calendario
+        // y el detalle por día, donde las actividades del mismo día van por hora.
+        const events = getBaseFilteredEvents().slice().sort((a, b) => {
+            const dateA = `${a.fecha_inicio} ${a.hora_inicio}`;
+            const dateB = `${b.fecha_inicio} ${b.hora_inicio}`;
+
+            return dateB.localeCompare(dateA) || (Number(b.ce_id || b.id) - Number(a.ce_id || a.id));
+        });
+
+        // Al cambiar el buscador o un filtro se vuelve a la página 1; al guardar,
+        // editar o eliminar se conserva la página en la que estaba el usuario.
+        const firma = JSON.stringify(state.filters);
+        const reiniciar = firma !== ultimaFirmaFiltrosLista;
+        ultimaFirmaFiltrosLista = firma;
+
+        if (paginacionLista) {
+            paginacionLista.mostrar(events, state.events.length, reiniciar);
+        } else {
+            pintarTarjetasLista(events);
+        }
     }
 
     function renderDateModal(dateIso) {
@@ -2179,7 +2146,6 @@ function iniciarAgenda() {
         state.filters.search = els.searchInput?.value.trim() || '';
         state.filters.type = els.typeFilter?.value || '';
         state.filters.status = '';
-        state.currentPage = 1;
 
         clearActiveStatCards();
         refreshUI();
@@ -2768,7 +2734,6 @@ function iniciarAgenda() {
             state.selectedDate = todayIso;
             state.currentYear = today.getFullYear();
             state.currentMonth = today.getMonth();
-            state.currentPage = 1;
 
             closeModal(els.modalFecha);
             refreshUI();
