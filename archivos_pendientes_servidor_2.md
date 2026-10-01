@@ -49,3 +49,23 @@ Nota (sin cambio de código, solo para tener en cuenta): en el formulario de Bol
 Antes: la API de Bolsa laboral (`/api/portalweb/contenido/bolsa_laboral`) solo pedía tener sesión iniciada; cualquier usuario logueado, aunque solo pudiera "ver", podía crear, editar o eliminar ofertas llamando directo a la API. Además `eliminar` aceptaba el id por GET (se podía disparar con un simple enlace). Ahora cada acción exige su permiso (`view` para listar/obtener, `create`, `edit`, `delete`; `guardar` pide `edit` si trae `ol_id` y `create` si no), las escrituras solo se aceptan por POST y se valida que la petición venga de este mismo sitio (anti-CSRF). Solo PHP, sin cambios de BD; los permisos ya existen en la tabla `permiso` (bolsa_laboral: view/create/edit/delete/export). El administrador (cargo 1) sigue pasando siempre.
 
 - [ ] portal-intranet/src/Controllers/PortalWeb/Contenido/BolsaLaboralController.php (método `api()`: reemplaza `requireLogin(...)` por la resolución del permiso + `requireApiPermission(...)`)
+
+### Seguridad - revisión de SQL, XSS y subidas de archivos (portal-intranet)
+
+Resultado de la revisión de inyección SQL: todas las consultas usan parámetros (`?`), PDO con excepciones y sin preparaciones emuladas; no se encontró ninguna inyección. Solo se dejó parametrizada la consulta de reactivación de usuario suspendido en `auth.php` (usaba el id concatenado, aunque venía de la BD).
+
+- [ ] portal-intranet/src/Support/auth.php (una sola consulta: `UPDATE usuario SET usu_estado = 1 ... WHERE usu_id = ?` ahora con parámetro, dentro de `authLogin`)
+
+XSS en Página de inicio: `rotationOrder`, `recognitionSource` y `convenioSource` se guardaban tal como llegaban y luego se imprimían sin escapar dentro de un `<script>`; alguien con permiso de edición podía guardar código que se ejecutaba al abrir la pantalla. Ahora el servicio solo acepta valores de una lista (aleatorio/fijo/secuencial; automatico/manual) y la vista escapa con `json_encode` y `(int)`. Sin cambios de BD. Van juntos:
+
+- [ ] portal-intranet/src/Services/PortalWeb/Configuracion/PaginaInicioService.php
+- [ ] portal-intranet/views/portalWeb/configuracion/pagina_inicio.php
+
+XSS en JavaScript (se insertaban nombres de cargos, nacionalidades, ubigeo, ubicación y tipo de oferta en `innerHTML` sin escapar). Solo JS, sin BD; tras subirlos puede hacer falta Ctrl+F5 por la caché:
+
+- [ ] portal-intranet/public/assets/js/administracion/sistema_seguridad/usuarios.js (helper `escH` al inicio y aplicado a cargos, nacionalidades, tipos de documento y ubigeo)
+- [ ] portal-intranet/public/assets/js/portalWeb/contenido/bolsa_laboral.js (helper `escaparTextoBolsa` al inicio; ubicación, tipo, mensaje del aviso y texto de búsqueda)
+
+Bolsa laboral, validaciones del servidor y subidas: el servicio aceptaba cualquier `tipo`, nombre/ubicación con etiquetas HTML o más de 255 caracteres, un "imagen/PDF actual" enviado por el formulario (se podía apuntar a otra ruta) y cualquier archivo con extensión .png/.jpg. Ahora: `tipo` solo de la lista (Tiempo Completo, Medio Tiempo, Prácticas, Freelance, Temporal); nombre, ubicación y enlace máx. 255; nombre y ubicación no admiten `<` ni `>`; la imagen/PDF actual se toma de la BD (del formulario solo se acepta vaciarlo para quitar el archivo); las imágenes se verifican con `getimagesize` (JPG/PNG/WEBP reales); las carpetas nuevas se crean con permiso 0755. Sin cambios de BD:
+
+- [ ] portal-intranet/src/Services/PortalWeb/Contenido/BolsaLaboralService.php

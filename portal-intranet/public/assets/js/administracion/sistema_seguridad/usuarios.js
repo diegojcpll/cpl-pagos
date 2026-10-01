@@ -1,5 +1,7 @@
 (function () {
 'use strict';
+// Escapa texto de la BD antes de meterlo en innerHTML (evita XSS almacenado).
+const escH = (valor) => String(valor ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // --- VARIABLES DE PAGINACIÓN DE USUARIOS ---
 // Mismo motor de paginación (con números de página y selector "por
 // página") que categorias.js -- reemplaza al anterior, que solo tenía
@@ -248,7 +250,7 @@ function buildRoleChipsHtml(roles) {
             rol === 'Editor' ? 'border border-green-500 text-green-600 bg-white' :
                 rol === 'Moderador' ? 'bg-yellow-50 border border-yellow-300 text-yellow-700' :
                     'bg-gray-100 text-gray-600 border border-transparent';
-        return `<span class="${base} ${style}">${rol}</span>`;
+        return `<span class="${base} ${style}">${escH(rol)}</span>`;
     }).join('');
 }
 
@@ -639,14 +641,14 @@ window.editarUsuario = async function editarUsuario(e, usu_id) {
             // Cargar Provincias
             const resProv = await fetch(`${window.basePath}/api/portalweb/configuracion/usuarios?action=provincias&dep=${encodeURIComponent(user.ubigeo_dep)}`);
             const dataProv = await resProv.json();
-            dataProv.data.forEach(p => provSelect.innerHTML += `<option value="${p.ubigeo_prov}">${p.ubigeo_prov}</option>`);
+            dataProv.data.forEach(p => provSelect.innerHTML += `<option value="${escH(p.ubigeo_prov)}">${escH(p.ubigeo_prov)}</option>`);
             provSelect.value = user.ubigeo_prov || '';
 
             if (user.ubigeo_prov) {
                 // Cargar Distritos
                 const resDist = await fetch(`${window.basePath}/api/portalweb/configuracion/usuarios?action=distritos&dep=${encodeURIComponent(user.ubigeo_dep)}&prov=${encodeURIComponent(user.ubigeo_prov)}`);
                 const dataDist = await resDist.json();
-                dataDist.data.forEach(d => distSelect.innerHTML += `<option value="${d.ubigeo_id}">${d.ubigeo_dis}</option>`);
+                dataDist.data.forEach(d => distSelect.innerHTML += `<option value="${escH(d.ubigeo_id)}">${escH(d.ubigeo_dis)}</option>`);
                 distSelect.value = user.ubigeo_id || '';
             }
         }
@@ -792,7 +794,7 @@ window.verDetallesUsuario = async function verDetallesUsuario(e, usu_id) {
         rolesListContainer.innerHTML = '';
         if (user.cargos_detalles && user.cargos_detalles.length > 0) {
             user.cargos_detalles.forEach(c => {
-                rolesListContainer.innerHTML += `<span class="status-badge status-badge--info">${c.cargo_nombre}</span> `;
+                rolesListContainer.innerHTML += `<span class="status-badge status-badge--info">${escH(c.cargo_nombre)}</span> `;
             });
         } else {
             rolesListContainer.innerHTML = '<span class="maintenance-form__help">Sin cargos</span>';
@@ -990,7 +992,7 @@ function cargarOpciones() {
                     const abrev = tipo.tipo_dociden_abreviatura || nombre; // Respaldo por si algún doc no tiene abreviatura
 
                     // Guardamos 'nombre' y 'abrev' ocultos en la etiqueta
-                    tipoDocSelect.innerHTML += `<option value="${tipo.tipo_dociden_id}" data-nombre="${nombre}" data-abrev="${abrev}">${nombre}</option>`;
+                    tipoDocSelect.innerHTML += `<option value="${escH(tipo.tipo_dociden_id)}" data-nombre="${escH(nombre)}" data-abrev="${escH(abrev)}">${escH(nombre)}</option>`;
                 });
 
                 // 2. Evento para mostrar nombres completos al hacer clic o enfocar el select
@@ -1019,14 +1021,14 @@ function cargarOpciones() {
                 const nacionalidadSelect = document.getElementById('new-nacionalidad');
                 nacionalidadSelect.innerHTML = '<option value="">Seleccionar</option>';
                 data.nacionalidades.forEach(nac => {
-                    nacionalidadSelect.innerHTML += `<option value="${nac.nac_nombre}">${nac.nac_nombre}</option>`;
+                    nacionalidadSelect.innerHTML += `<option value="${escH(nac.nac_nombre)}">${escH(nac.nac_nombre)}</option>`;
                 });
 
                 // Cargar departamentos
                 const deptoSelect = document.getElementById('new-departamento');
                 deptoSelect.innerHTML = '<option value="">Seleccionar</option>';
                 data.departamentos.forEach(dep => {
-                    deptoSelect.innerHTML += `<option value="${dep.ubigeo_dep}">${dep.ubigeo_dep}</option>`;
+                    deptoSelect.innerHTML += `<option value="${escH(dep.ubigeo_dep)}">${escH(dep.ubigeo_dep)}</option>`;
                 });
 
                 // Cargar Cargos
@@ -1045,14 +1047,14 @@ function cargarOpciones() {
                 if (filtroRolSelect && data.cargos) {
                     filtroRolSelect.innerHTML = '<option value="">Todos los roles</option>';
                     data.cargos.forEach(cargo => {
-                        filtroRolSelect.innerHTML += `<option value="${cargo.cargo_nombre}">${cargo.cargo_nombre}</option>`;
+                        filtroRolSelect.innerHTML += `<option value="${escH(cargo.cargo_nombre)}">${escH(cargo.cargo_nombre)}</option>`;
                     });
                 }
 
                 const editDeptoSelect = document.getElementById('edit-departamento');
                 if (editDeptoSelect) {
                     editDeptoSelect.innerHTML = '<option value="">Seleccionar</option>';
-                    data.departamentos.forEach(dep => editDeptoSelect.innerHTML += `<option value="${dep.ubigeo_dep}">${dep.ubigeo_dep}</option>`);
+                    data.departamentos.forEach(dep => editDeptoSelect.innerHTML += `<option value="${escH(dep.ubigeo_dep)}">${escH(dep.ubigeo_dep)}</option>`);
                 }
 
                 const editContenedorCargos = document.getElementById('edit-roles-dropdown');
@@ -1093,7 +1095,7 @@ function cargarProvincias() {
             .then(data => {
                 if (data.success) {
                     data.data.forEach(prov => {
-                        provSelect.innerHTML += `<option value="${prov.ubigeo_prov}">${prov.ubigeo_prov}</option>`;
+                        provSelect.innerHTML += `<option value="${escH(prov.ubigeo_prov)}">${escH(prov.ubigeo_prov)}</option>`;
                     });
                 }
             })
@@ -1120,7 +1122,7 @@ function cargarDistritos() {
             .then(data => {
                 if (data.success) {
                     data.data.forEach(dist => {
-                        distSelect.innerHTML += `<option value="${dist.ubigeo_id}">${dist.ubigeo_dis}</option>`;
+                        distSelect.innerHTML += `<option value="${escH(dist.ubigeo_id)}">${escH(dist.ubigeo_dis)}</option>`;
                     });
                 }
             })
@@ -1495,7 +1497,7 @@ function iniciarUsuariosSecundario() {
         if (!dep) return;
         const res = await fetch(`${window.basePath}/api/portalweb/configuracion/usuarios?action=provincias&dep=${encodeURIComponent(dep)}`);
         const data = await res.json();
-        data.data.forEach(p => provSelect.innerHTML += `<option value="${p.ubigeo_prov}">${p.ubigeo_prov}</option>`);
+        data.data.forEach(p => provSelect.innerHTML += `<option value="${escH(p.ubigeo_prov)}">${escH(p.ubigeo_prov)}</option>`);
     });
 
     document.getElementById('edit-provincia').addEventListener('change', async function () {
@@ -1506,7 +1508,7 @@ function iniciarUsuariosSecundario() {
         if (!prov) return;
         const res = await fetch(`${window.basePath}/api/portalweb/configuracion/usuarios?action=distritos&dep=${encodeURIComponent(dep)}&prov=${encodeURIComponent(prov)}`);
         const data = await res.json();
-        data.data.forEach(d => distSelect.innerHTML += `<option value="${d.ubigeo_id}">${d.ubigeo_dis}</option>`);
+        data.data.forEach(d => distSelect.innerHTML += `<option value="${escH(d.ubigeo_id)}">${escH(d.ubigeo_dis)}</option>`);
     });
 }
 

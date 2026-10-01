@@ -107,6 +107,22 @@ final class BolsaLaboralService
         $archivoActual = trim((string) ($post['ol_archivo_actual'] ?? $post['archivo_pdf_actual'] ?? ''));
         $fechaFinalizacion = $this->normalizarFechaNullable((string) ($post['ol_fecha_finalizacion'] ?? $post['fecha_finalizacion'] ?? ''));
 
+        // La imagen/PDF "actuales" se toman de la BD, no de lo que mande el
+        // formulario: del formulario solo se acepta vaciarlos (quitar el archivo).
+        if ($esEditar) {
+            $registroActual = $this->repositorio->buscarPorId($oportunidadId);
+
+            if ($registroActual === null) {
+                throw new ValidationException('La oportunidad laboral a editar no es válida.');
+            }
+
+            $imagenActual = $imagenActual === '' ? '' : (string) ($registroActual['ol_imagen'] ?? '');
+            $archivoActual = $archivoActual === '' ? '' : (string) ($registroActual['ol_archivo'] ?? '');
+        } else {
+            $imagenActual = '';
+            $archivoActual = '';
+        }
+
         if ($nombre === '') {
             throw new ValidationException('El nombre o título de la oportunidad es obligatorio.');
         }
@@ -117,6 +133,22 @@ final class BolsaLaboralService
 
         if ($tipo === '') {
             throw new ValidationException('El tipo de oportunidad es obligatorio.');
+        }
+
+        if (!in_array($tipo, ['Tiempo Completo', 'Medio Tiempo', 'Prácticas', 'Freelance', 'Temporal'], true)) {
+            throw new ValidationException('El tipo de oportunidad no es válido.');
+        }
+
+        foreach (['El nombre' => $nombre, 'La ubicación' => $ubicacion, 'El enlace' => $enlace] as $etiqueta => $valor) {
+            if (mb_strlen($valor, 'UTF-8') > 255) {
+                throw new ValidationException($etiqueta . ' no puede superar los 255 caracteres.');
+            }
+        }
+
+        foreach (['El nombre' => $nombre, 'La ubicación' => $ubicacion] as $etiqueta => $valor) {
+            if (preg_match('/[<>]/', $valor)) {
+                throw new ValidationException($etiqueta . ' no admite los caracteres < ni >.');
+            }
         }
 
         if ($fechaFinalizacion !== null && $fechaFinalizacion < date('Y-m-d') && $estado === 1) {
@@ -304,6 +336,15 @@ final class BolsaLaboralService
             throw new ValidationException('Formato de archivo no permitido.');
         }
 
+        if ($extension !== 'pdf') {
+            // Debe ser realmente una imagen, no solo tener extensión de imagen.
+            $info = @getimagesize($archivo['tmp_name']);
+
+            if ($info === false || !in_array($info[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) {
+                throw new ValidationException('El archivo no es una imagen válida (PNG, JPG o WEBP).');
+            }
+        }
+
         if ($extension === 'pdf') {
             $finfo = finfo_open(FILEINFO_MIME_TYPE);
             $mime = finfo_file($finfo, $archivo['tmp_name']);
@@ -317,7 +358,7 @@ final class BolsaLaboralService
         $directorio = $projectRoot . '/' . trim($subcarpeta, '/');
 
         if (!is_dir($directorio)) {
-            mkdir($directorio, 0777, true);
+            mkdir($directorio, 0755, true);
         }
 
         $nombre = $prefijo . '_' . date('YmdHis') . '_' . bin2hex(random_bytes(4)) . '.' . $extension;

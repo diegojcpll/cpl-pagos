@@ -54,7 +54,8 @@ function authLogin(string $username, string $password): array|bool
         // Si hay una fecha de fin de suspensión y ya pasó (o es hoy)
         if (!empty($user['usu_suspension_fin']) && $fechaActual >= $user['usu_suspension_fin']) {
             // Su suspensión ya terminó. Lo reactivamos en la BD.
-            $pdo->query("UPDATE usuario SET usu_estado = 1, usu_suspension_fin = NULL WHERE usu_id = " . $user['usu_id']);
+            $pdo->prepare('UPDATE usuario SET usu_estado = 1, usu_suspension_fin = NULL WHERE usu_id = ?')
+                ->execute([$user['usu_id']]);
             $user['usu_estado'] = 1; // Lo actualizamos en la variable para que pase la validación
         } else {
             // Aún sigue suspendido

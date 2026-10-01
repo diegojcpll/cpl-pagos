@@ -1,3 +1,8 @@
+// Escapa texto antes de meterlo en innerHTML (evita XSS almacenado).
+function escaparTextoBolsa(valor) {
+    return String(valor ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
 (function () {
 'use strict';
 function iniciarBolsaLaboralPrincipal() {
@@ -108,7 +113,7 @@ function iniciarBolsaLaboralPrincipal() {
 
         <div class="bolsa-toast-ics__content">
             <p class="bolsa-toast-ics__title">${current.title}</p>
-            <p class="bolsa-toast-ics__message">${mensaje}</p>
+            <p class="bolsa-toast-ics__message">${escaparTextoBolsa(mensaje)}</p>
 
             <button type="button" class="bolsa-toast-ics__button">
                 <i class="${current.buttonIcon}"></i>
@@ -469,11 +474,11 @@ function iniciarBolsaLaboralPrincipal() {
         }
 
         if (modalUbicacion) {
-            modalUbicacion.innerHTML = `<i class="fa-solid fa-location-dot"></i> ${ubicacion || 'Sin ubicación'}`;
+            modalUbicacion.innerHTML = `<i class="fa-solid fa-location-dot"></i> ${escaparTextoBolsa(ubicacion || 'Sin ubicación')}`;
         }
 
         if (modalModalidad) {
-            modalModalidad.innerHTML = `<i class="fa-regular fa-building"></i> ${tipo || 'Sin tipo'}`;
+            modalModalidad.innerHTML = `<i class="fa-regular fa-building"></i> ${escaparTextoBolsa(tipo || 'Sin tipo')}`;
         }
 
         if (modalJornada) {
@@ -968,7 +973,7 @@ function iniciarBolsaLaboralBusqueda() {
             if (termino === '') {
                 resultadoTexto.innerHTML = `<i class="fa-solid fa-circle-info"></i> Se encontraron <strong>${visibles}</strong> resultado(s).`;
             } else {
-                resultadoTexto.innerHTML = `<i class="fa-solid fa-circle-info"></i> Se encontraron <strong>${visibles}</strong> resultado(s) para <em>"${inputBusqueda.value.trim()}"</em>`;
+                resultadoTexto.innerHTML = `<i class="fa-solid fa-circle-info"></i> Se encontraron <strong>${visibles}</strong> resultado(s) para <em>"${escaparTextoBolsa(inputBusqueda.value.trim())}"</em>`;
             }
         }
     }

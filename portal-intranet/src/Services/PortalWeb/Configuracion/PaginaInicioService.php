@@ -132,7 +132,9 @@ final class PaginaInicioService
 
                 if ($section['id'] === 'banner') {
                     $modo = 'manual';
-                    $ordenRotacion = $data['rotationOrder'] ?? 'aleatorio';
+                    $ordenRotacion = in_array($data['rotationOrder'] ?? '', ['aleatorio', 'fijo', 'secuencial'], true)
+                        ? $data['rotationOrder']
+                        : 'aleatorio';
                     $cantidad = count($data['selectedBanners']);
                 } elseif ($section['id'] === 'popup') {
                     $modo = 'manual';
@@ -141,12 +143,12 @@ final class PaginaInicioService
                     $modo = 'manual';
                     $cantidad = count(array_filter($data['selectedAccess'], fn ($val) => !empty($val)));
                 } elseif ($section['id'] === 'recognition') {
-                    $modo = $data['recognitionSource'] ?? 'automatico';
+                    $modo = ($data['recognitionSource'] ?? '') === 'manual' ? 'manual' : 'automatico';
                     $cantidad = $modo === 'manual'
                         ? count($data['selectedRecognitions'])
                         : ($data['recognitionCount'] ?? 3);
                 } elseif ($section['id'] === 'convenios') {
-                    $modo = $data['convenioSource'] ?? 'automatico';
+                    $modo = ($data['convenioSource'] ?? '') === 'manual' ? 'manual' : 'automatico';
                     $cantidad = $modo === 'manual'
                         ? count($data['selectedConvenios'])
                         : ($data['convenioCount'] ?? 3);

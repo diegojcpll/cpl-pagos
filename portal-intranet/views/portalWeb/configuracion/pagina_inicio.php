@@ -273,7 +273,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                                             <label>Cantidad de publicaciones a mostrar</label>
                                             <div class="pi-stepper"><button type="button"
                                                     id="btnRecognitionCountMinus">−</button><span
-                                                    id="recognitionCountValue"><?php echo $recCant; ?></span><button
+                                                    id="recognitionCountValue"><?php echo (int) $recCant; ?></span><button
                                                     type="button" id="btnRecognitionCountPlus">+</button></div>
                                             <p class="pi-help-text">Se mostrarán los reconocimientos más recientes</p>
                                         </div>
@@ -345,7 +345,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                                             <label>Cantidad de convenios a mostrar</label>
                                             <div class="pi-stepper"><button type="button"
                                                     id="btnConvenioCountMinus">−</button><span
-                                                    id="convenioCountValue"><?php echo $convCant; ?></span><button
+                                                    id="convenioCountValue"><?php echo (int) $convCant; ?></span><button
                                                     type="button" id="btnConvenioCountPlus">+</button></div>
                                             <p class="pi-help-text">Se mostrarán los convenios más recientes</p>
                                         </div>
@@ -417,13 +417,13 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
         let selectedSectionId = null;
         let selectedBanners = <?php echo json_encode($selectedBanners); ?>;
         let selectedPopups = <?php echo json_encode($selectedPopups); ?>;
-        let rotationOrder = '<?php echo $rotOrder; ?>';
+        let rotationOrder = <?php echo json_encode((string) $rotOrder); ?>;
         let selectedAccess = <?php echo json_encode($selectedAccess); ?>;
-        let recognitionSource = '<?php echo $recModo; ?>';
-        let recognitionCount = <?php echo $recCant; ?>;
+        let recognitionSource = <?php echo json_encode((string) $recModo); ?>;
+        let recognitionCount = <?php echo (int) $recCant; ?>;
         let selectedRecognitions = <?php echo json_encode($selectedRecognitions); ?>;
-        let convenioSource = '<?php echo $convModo; ?>';
-        let convenioCount = <?php echo $convCant; ?>;
+        let convenioSource = <?php echo json_encode((string) $convModo); ?>;
+        let convenioCount = <?php echo (int) $convCant; ?>;
         let selectedConvenios = <?php echo json_encode($selectedConvenios); ?>;
         const PAGINA_INICIO_API = `${window.basePath}/api/portalweb/configuracion/pagina_inicio`;
 
