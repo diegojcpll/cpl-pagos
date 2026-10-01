@@ -228,28 +228,68 @@
                     </section>
 
                     <section class="agenda-panel is-hidden" id="agendaListPanel">
-                        <div class="panel">
-                            <div class="panel__header">
+                        <!-- Misma estructura de tabla que el resto del sistema (plantilla maintenance-*) -->
+                        <div class="maintenance-list-card">
+                            <header class="maintenance-list-card__header">
                                 <div>
-                                    <h2>Listado de actividades</h2>
-                                    <p>Vista general de cursos y eventos registrados.</p>
+                                    <h2><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Listado de actividades</h2>
+                                    <p id="totalAgenda">Consultando actividades...</p>
                                 </div>
+                                <div class="maintenance-list-controls">
+                                    <div class="maintenance-pagination" id="paginacionAgendaSuperior" aria-label="Paginación superior de actividades"></div>
+                                    <div class="maintenance-page-size">
+                                        <label for="registrosPorPaginaAgenda">Mostrar</label>
+                                        <select id="registrosPorPaginaAgenda" name="registrosPorPaginaAgenda" data-cs-select>
+                                            <option value="5">5</option>
+                                            <option value="10">10</option>
+                                            <option value="15">15</option>
+                                        </select>
+                                        <span class="maintenance-page-size__suffix">por página</span>
+                                    </div>
+                                </div>
+                            </header>
+
+                            <div class="maintenance-table-wrapper">
+                                <table class="maintenance-data-table maintenance-data-table--agenda">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col" class="column-id">ID</th>
+                                            <th scope="col">Actividad</th>
+                                            <th scope="col">Tipo</th>
+                                            <th scope="col">Fecha y horario</th>
+                                            <th scope="col">Costo</th>
+                                            <th scope="col">Horas</th>
+                                            <th scope="col">Recursos</th>
+                                            <th scope="col">Estado</th>
+                                            <th scope="col" class="column-actions">Acciones</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="agendaListTable">
+                                        <tr>
+                                            <td colspan="9" class="maintenance-table-empty">
+                                                <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+                                                <span>Cargando actividades...</span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
                             </div>
 
-                            <div class="list-table" id="agendaListTable"></div>
-                            <div class="agenda-pagination is-hidden" id="agendaPagination">
-                                <button type="button" class="agenda-pagination__btn" id="agendaPrevPage">
-                                    <i class="fa-solid fa-chevron-left"></i>
-                                    <span>Anterior</span>
-                                </button>
-
-                                <div class="agenda-pagination__pages" id="agendaPaginationPages"></div>
-
-                                <button type="button" class="agenda-pagination__btn" id="agendaNextPage">
-                                    <span>Siguiente</span>
-                                    <i class="fa-solid fa-chevron-right"></i>
-                                </button>
-                            </div>
+                            <footer class="maintenance-list-card__footer">
+                                <span id="resumenAgenda" class="maintenance-list-summary">Cargando registros...</span>
+                                <div class="maintenance-list-controls maintenance-list-controls--bottom">
+                                    <div class="maintenance-page-size">
+                                        <label for="registrosPorPaginaAgendaInferior">Mostrar</label>
+                                        <select id="registrosPorPaginaAgendaInferior" name="registrosPorPaginaAgendaInferior" data-cs-select>
+                                            <option value="5">5</option>
+                                            <option value="10">10</option>
+                                            <option value="15">15</option>
+                                        </select>
+                                        <span class="maintenance-page-size__suffix">por página</span>
+                                    </div>
+                                    <div class="maintenance-pagination" id="paginacionAgendaInferior" aria-label="Paginación inferior de actividades"></div>
+                                </div>
+                            </footer>
                         </div>
                     </section>
 
@@ -906,6 +946,7 @@
     </script>
 
     <script src="<?= asset('/assets/js/shared/admin-menu.js') ?>"></script>
+    <script src="<?= asset('/assets/js/shared/maintenance-pagination.js') ?>"></script>
     <script src="<?= asset('/assets/js/portalWeb/contenido/agenda.js') ?>"></script>
 
 </body>

@@ -53,8 +53,6 @@ function iniciarAgenda() {
         tipos: Array.isArray(window.agendaTipos) ? [...window.agendaTipos] : [],
         selectedDate: todayIso,
         currentView: 'calendario',
-        currentPage: 1,
-        itemsPerPage: 5,
         currentMonth: today.getMonth(),
         currentYear: today.getFullYear(),
         filters: {
@@ -74,10 +72,6 @@ function iniciarAgenda() {
         calendarGrid: $('agendaCalendarGrid'),
         calendarMonthTitle: $('calendarMonthTitle'),
         listTable: $('agendaListTable'),
-        pagination: $('agendaPagination'),
-        paginationPages: $('agendaPaginationPages'),
-        paginationPrev: $('agendaPrevPage'),
-        paginationNext: $('agendaNextPage'),
 
         searchInput: $('agendaSearchInput'),
         typeFilter: $('agendaTypeFilter'),
@@ -166,6 +160,24 @@ function iniciarAgenda() {
         editArchivosAdjuntos: $('editArchivosAdjuntos'),
         editImagenPreview: $('editImagenPreview')
     };
+
+    // Paginación de la Lista: la misma de las demás tablas del sistema
+    // (js/shared/maintenance-pagination.js): "Mostrar 5/10/15 por página" arriba y
+    // abajo, paginador < 1 2 3 > y resumen "Mostrando X a Y de Z registros".
+    let ultimaFirmaFiltrosLista = '';
+    const paginacionLista = window.MaintenancePagination
+        ? window.MaintenancePagination.crear({
+            barraSuperiorId: 'paginacionAgendaSuperior',
+            barraInferiorId: 'paginacionAgendaInferior',
+            tamanoSuperiorId: 'registrosPorPaginaAgenda',
+            tamanoInferiorId: 'registrosPorPaginaAgendaInferior',
+            resumenId: 'resumenAgenda',
+            totalId: 'totalAgenda',
+            singular: 'actividad',
+            plural: 'actividades',
+            alRenderizar: (filas) => pintarFilasLista(filas)
+        })
+        : null;
 
     const agendaUpload = {
         modal: $('modalImagenAgenda'),
@@ -1799,7 +1811,6 @@ function iniciarAgenda() {
             searchbar.classList.toggle('has-value', value.length > 0);
 
             state.filters.search = value;
-            state.currentPage = 1;
             refreshUI();
         };
 
@@ -1868,7 +1879,6 @@ function iniciarAgenda() {
             state.filters.search = '';
             state.filters.type = '';
             state.filters.status = '';
-            state.currentPage = 1;
 
             setTypeFilter('', 'Todas las actividades');
             clearActiveStatCards();
@@ -1936,50 +1946,92 @@ function iniciarAgenda() {
         els.calendarGrid.innerHTML = html;
     }
 
-    function renderAgendaPagination(totalItems) {
-        if (!els.pagination || !els.paginationPages || !els.paginationPrev || !els.paginationNext) return;
+    // Recursos de la actividad (imagen / archivo / enlace) como botones de ícono compactos.
+    function buildResourceCell(event) {
+        const links = [];
 
-        const totalPages = Math.ceil(totalItems / state.itemsPerPage);
+        if (event.imagen) {
+            links.push(`<a class="row-actions-button" href="${escapeHtml(getAdjuntoUrl(event.imagen))}" target="_blank" rel="noopener" title="Ver imagen" aria-label="Ver imagen"><i class="fa-regular fa-image" aria-hidden="true"></i></a>`);
+        }
 
-        if (totalPages <= 1) {
-            els.pagination.classList.add('is-hidden');
+        if (event.archivo) {
+            links.push(`<a class="row-actions-button" href="${escapeHtml(getFileUrl(event.archivo))}" target="_blank" rel="noopener" title="Ver archivo" aria-label="Ver archivo"><i class="fa-regular fa-file-lines" aria-hidden="true"></i></a>`);
+        }
+
+        if (event.enlace) {
+            links.push(`<a class="row-actions-button" href="${escapeHtml(event.enlace)}" target="_blank" rel="noopener" title="Abrir enlace" aria-label="Abrir enlace"><i class="fa-solid fa-link" aria-hidden="true"></i></a>`);
+        }
+
+        return links.length
+            ? `<div class="row-actions row-actions--inline">${links.join('')}</div>`
+            : '-';
+    }
+
+    function crearFilaLista(event) {
+        const id = event.ce_id || event.id;
+        const activo = Number(event.estado_id) === 1;
+        const nombre = escapeHtml(event.titulo);
+        const acciones = [];
+
+        if (canEdit) {
+            acciones.push(`
+                <button type="button" class="row-actions-button openEditarModal" data-id="${escapeHtml(id)}" title="Editar actividad" aria-label="Editar ${nombre}">
+                    <i class="fa-regular fa-pen-to-square" aria-hidden="true"></i>
+                </button>
+            `);
+        }
+
+        if (canDelete) {
+            acciones.push(`
+                <button type="button" class="row-actions-button row-actions-button--danger openEliminarModal" data-id="${escapeHtml(id)}" title="Eliminar actividad" aria-label="Eliminar ${nombre}">
+                    <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                </button>
+            `);
+        }
+
+        return `
+            <tr>
+                <td>${escapeHtml(id)}</td>
+                <td class="category-name">${nombre}</td>
+                <td><span class="agenda-tipo"><i class="${getTypeIcon(event.tipo)}" aria-hidden="true"></i> ${escapeHtml(event.tipo)}</span></td>
+                <td class="agenda-cell-fecha">
+                    <span>${escapeHtml(getDateRangeLabel(event))}</span>
+                    <small>${escapeHtml(`${event.hora_inicio} - ${event.hora_fin}`)}</small>
+                </td>
+                <td>${escapeHtml(formatMoney(event.costo_colegiado))}</td>
+                <td>${escapeHtml(`${event.horas} h`)}</td>
+                <td>${buildResourceCell(event)}</td>
+                <td><span class="status-badge ${activo ? 'status-badge--active' : 'status-badge--inactive'}">${escapeHtml(event.estado)}</span></td>
+                <td class="column-actions">
+                    <div class="row-actions row-actions--inline">
+                        ${acciones.join('')}
+                    </div>
+                </td>
+            </tr>
+        `;
+    }
+
+    function pintarFilasLista(filas) {
+        if (!els.listTable) return;
+
+        if (!filas.length) {
+            els.listTable.innerHTML = `
+                <tr>
+                    <td colspan="9" class="maintenance-table-empty">
+                        <i class="fa-regular fa-calendar-xmark" aria-hidden="true"></i>
+                        <span>No hay actividades que coincidan con los filtros aplicados.</span>
+                    </td>
+                </tr>
+            `;
             return;
         }
 
-        els.pagination.classList.remove('is-hidden');
-        els.paginationPages.innerHTML = '';
-
-        els.paginationPrev.classList.toggle('is-disabled', state.currentPage <= 1);
-        els.paginationNext.classList.toggle('is-disabled', state.currentPage >= totalPages);
-
-        els.paginationPrev.onclick = () => {
-            if (state.currentPage <= 1) return;
-            state.currentPage -= 1;
-            renderList();
-        };
-
-        els.paginationNext.onclick = () => {
-            if (state.currentPage >= totalPages) return;
-            state.currentPage += 1;
-            renderList();
-        };
-
-        for (let i = 1; i <= totalPages; i += 1) {
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.className = `agenda-pagination__page ${i === state.currentPage ? 'is-active' : ''}`;
-            button.textContent = i;
-
-            button.addEventListener('click', () => {
-                state.currentPage = i;
-                renderList();
-            });
-
-            els.paginationPages.appendChild(button);
-        }
+        els.listTable.innerHTML = filas.map(crearFilaLista).join('');
     }
 
     function renderList() {
+        if (!els.listTable) return;
+
         // La Lista muestra primero lo más reciente (fecha de inicio descendente).
         // state.events queda en orden ascendente a propósito: lo usan el calendario
         // y el detalle por día, donde las actividades del mismo día van por hora.
@@ -1990,85 +2042,17 @@ function iniciarAgenda() {
             return dateB.localeCompare(dateA) || (Number(b.ce_id || b.id) - Number(a.ce_id || a.id));
         });
 
-        if (!els.listTable) return;
+        // Al cambiar el buscador o un filtro se vuelve a la página 1; al guardar,
+        // editar o eliminar se conserva la página en la que estaba el usuario.
+        const firma = JSON.stringify(state.filters);
+        const reiniciar = firma !== ultimaFirmaFiltrosLista;
+        ultimaFirmaFiltrosLista = firma;
 
-        if (!events.length) {
-            els.listTable.innerHTML = buildEmptyState(
-                'Sin resultados',
-                'No hay actividades que coincidan con los filtros aplicados.'
-            );
-
-            if (els.pagination) {
-                els.pagination.classList.add('is-hidden');
-            }
-
-            return;
+        if (paginacionLista) {
+            paginacionLista.mostrar(events, state.events.length, reiniciar);
+        } else {
+            pintarFilasLista(events);
         }
-
-        const totalPages = Math.ceil(events.length / state.itemsPerPage);
-
-        if (state.currentPage > totalPages) {
-            state.currentPage = totalPages || 1;
-        }
-
-        const start = (state.currentPage - 1) * state.itemsPerPage;
-        const end = start + state.itemsPerPage;
-        const paginatedEvents = events.slice(start, end);
-
-        els.listTable.innerHTML = paginatedEvents.map((event) => {
-            const actions = [];
-
-            if (canEdit) {
-                actions.push(`
-                    <button type="button" class="table-action openEditarModal" data-id="${event.ce_id || event.id}" aria-label="Editar">
-                        <i class="fa-regular fa-pen-to-square"></i>
-                    </button>
-                `);
-            }
-
-            if (canDelete) {
-                actions.push(`
-                    <button type="button" class="table-action table-action--danger openEliminarModal" data-id="${event.ce_id || event.id}" aria-label="Eliminar">
-                        <i class="fa-regular fa-trash-can"></i>
-                    </button>
-                `);
-            }
-
-            return `
-                <article class="list-card">
-                    <div class="list-card__left">
-                        <div class="list-card__icon">
-                            <i class="${getTypeIcon(event.tipo)}"></i>
-                        </div>
-
-                        <div class="list-card__content">
-                            <div class="list-card__top">
-                                <h3>${escapeHtml(event.titulo)}</h3>
-                                <span class="status-chip ${getStatusClass(event.estado)}">
-                                    ${escapeHtml(event.estado)}
-                                </span>
-                            </div>
-
-                            <p>${escapeHtml(event.descripcion || 'Sin descripción')}</p>
-
-                            <div class="list-card__meta">
-                                <span><i class="fa-regular fa-calendar-days"></i> ${escapeHtml(getDateRangeLabel(event))}</span>
-                                <span><i class="fa-regular fa-clock"></i> ${escapeHtml(`${event.hora_inicio} - ${event.hora_fin}`)}</span>
-                                <span><i class="${getTypeIcon(event.tipo)}"></i> ${escapeHtml(event.tipo)}</span>
-                                <span><i class="fa-solid fa-coins"></i> ${escapeHtml(formatMoney(event.costo_colegiado))}</span>
-                                <span><i class="fa-regular fa-clock"></i> ${escapeHtml(`${event.horas} h`)}</span>
-                            </div>
-
-                            ${buildResourceLinks(event)}
-                        </div>
-                    </div>
-
-                    ${actions.length ? `<div class="list-card__actions">${actions.join('')}</div>` : ''}
-                </article>
-            `;
-        }).join('');
-
-        renderAgendaPagination(events.length);
     }
 
     function renderDateModal(dateIso) {
@@ -2179,7 +2163,6 @@ function iniciarAgenda() {
         state.filters.search = els.searchInput?.value.trim() || '';
         state.filters.type = els.typeFilter?.value || '';
         state.filters.status = '';
-        state.currentPage = 1;
 
         clearActiveStatCards();
         refreshUI();
@@ -2768,7 +2751,6 @@ function iniciarAgenda() {
             state.selectedDate = todayIso;
             state.currentYear = today.getFullYear();
             state.currentMonth = today.getMonth();
-            state.currentPage = 1;
 
             closeModal(els.modalFecha);
             refreshUI();
