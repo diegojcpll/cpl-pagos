@@ -9,7 +9,7 @@ duplica la entrada. Cuando Junior confirme que ya pasó un archivo, se tacha o s
 
 ## Pendientes
 
-- [ ] portal-intranet/public/assets/js/portalWeb/contenido/agenda.js (Agenda: (1) el botón "anterior" del calendario estaba bloqueado en el mes actual; ahora permite retroceder para consultar meses pasados. (2) en la vista Lista, al hacer clic en la imagen/adjunto daba 404 porque la URL usaba la base del intranet; ahora los archivos de uploads/ se piden a MAIN_SITE_URL (3) la foto del ambiente (Auditorio, etc.) y la miniatura del adjunto en el formulario de editar tampoco cargaban por lo mismo; ahora también usan MAIN_SITE_URL. (4) en Editar, la miniatura de un archivo recién agregado (aún sin guardar) salía rota; ahora se muestra bien. (5) la vista Lista salía de lo más antiguo a lo más reciente; ahora muestra primero lo más reciente (fecha de inicio descendente). (6) la vista Lista ahora usa la estructura de tabla estándar del sistema (plantilla maintenance-*: ID, Actividad, Tipo, Fecha y horario, Costo, Horas, Recursos, Estado, Acciones, con "Mostrar 5/10/15 por página" y paginación arriba y abajo). Requiere MAIN_SITE_URL en el .env del servidor (ya puesto). Solo JS, sin cambios de BD; tras subirlo puede hacer falta Ctrl+F5 por la caché)
+- [ ] portal-intranet/public/assets/js/portalWeb/contenido/agenda.js (Agenda: (1) el botón "anterior" del calendario estaba bloqueado en el mes actual; ahora permite retroceder para consultar meses pasados. (2) en la vista Lista, al hacer clic en la imagen/adjunto daba 404 porque la URL usaba la base del intranet; ahora los archivos de uploads/ se piden a MAIN_SITE_URL (3) la foto del ambiente (Auditorio, etc.) y la miniatura del adjunto en el formulario de editar tampoco cargaban por lo mismo; ahora también usan MAIN_SITE_URL. (4) en Editar, la miniatura de un archivo recién agregado (aún sin guardar) salía rota; ahora se muestra bien. (5) la vista Lista salía de lo más antiguo a lo más reciente; ahora muestra primero lo más reciente (fecha de inicio descendente). Requiere MAIN_SITE_URL en el .env del servidor (ya puesto). Solo JS, sin cambios de BD; tras subirlo puede hacer falta Ctrl+F5 por la caché)
 
 ### Agenda: guardar / editar / eliminar (las rutas POST no existían en el intranet)
 
@@ -24,8 +24,3 @@ Causa: `agenda.js` llamaba a `/agenda/guardar`, `/agenda/actualizar` y `/agenda/
 - [ ] portal-intranet/src/Repositories/PortalWeb/Contenido/AgendaRepository.php (métodos de escritura; tablas CURSO_EVENTO, CURSO_EVENTO_ARCHIVO, TIPO_CURSO_EVENTO, INSCRIPCION en MAYÚSCULAS como en el servidor)
 
 Requisito en el servidor: la carpeta `uploads/agenda/` de la RAÍZ del dominio principal debe poder escribirse (se crea sola `adjuntos/` y `archivos/` dentro; es donde ya están las imágenes actuales).
-
-### Agenda: vista Lista con estructura de tabla estándar (van junto con agenda.js)
-
-- [ ] portal-intranet/views/portalWeb/contenido/agenda.php (el panel de la Lista pasa a la plantilla maintenance-list-card + tabla; carga además js/shared/maintenance-pagination.js, que ya existe en el servidor por Asamblea)
-- [ ] portal-intranet/public/assets/css/portalWeb/contenido/agenda.css (estilos de columnas de la tabla de la Lista: centrado, anchos y fecha/horario en dos líneas)
