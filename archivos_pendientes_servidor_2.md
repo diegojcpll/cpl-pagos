@@ -29,3 +29,7 @@ Requisito en el servidor: la carpeta `uploads/agenda/` de la RAÍZ del dominio p
 
 - [ ] portal-intranet/views/portalWeb/contenido/agenda.php (encabezado de la Lista con ícono + controles de paginación arriba y abajo; carga js/shared/maintenance-pagination.js, que ya existe en el servidor por Asamblea)
 - [ ] portal-intranet/public/assets/css/portalWeb/contenido/agenda.css (estilos del encabezado y del pie de la Lista)
+
+### Bolsa laboral: botón Exportar con filtros
+
+- [ ] portal-intranet/views/portalWeb/contenido/bolsa_laboral.php (el botón "Exportar" escapaba dos veces el enlace; con un filtro activo (estado, tipo o búsqueda) el `&` llegaba como `&amp;`, el parámetro `exportar=csv` se perdía y en vez del CSV descargaba/recargaba la página. Una sola línea: `'href' => e($urlExportar)` pasa a `'href' => $urlExportar`, porque el componente del botón ya escapa el enlace. Solo PHP, sin cambios de BD)

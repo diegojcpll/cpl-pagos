@@ -49,7 +49,7 @@ if (!function_exists('claseEstado')) {
                             <div class="bolsa-header-actions">
                                 <?php if ($canExportOferta): ?>
                                     <?php renderBotonPrincipal([
-                                        'tag' => 'a', 'href' => e($urlExportar),
+                                        'tag' => 'a', 'href' => $urlExportar,
                                         'icon' => ($basePath ?? '') . '/public/assets/img/arrow.forward.folder.svg',
                                         'slot' => 'Exportar', 'bgColor' => '#858585', 'textColor' => '#FFFFFF',
                                         'borderColor' => '#858585', 'hoverBgColor' => '#FFFFFF', 'hoverTextColor' => '#858585',
