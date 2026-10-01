@@ -62,21 +62,50 @@
    catalogo fijo -> centrados. Solicitante y Asunto son texto libre
    (pueden envolver varias lineas) -> se dejan a la izquierda. */
 .maintenance-data-table--tickets th:nth-child(1),
-.maintenance-data-table--tickets td:nth-child(1) { width: 5%; text-align: center; }
+.maintenance-data-table--tickets td:nth-child(1) {
+    width: 5%;
+    text-align: center;
+}
+
 .maintenance-data-table--tickets th:nth-child(2),
-.maintenance-data-table--tickets td:nth-child(2) { width: 12%; text-align: center; }
+.maintenance-data-table--tickets td:nth-child(2) {
+    width: 12%;
+    text-align: center;
+}
+
 .maintenance-data-table--tickets th:nth-child(3),
-.maintenance-data-table--tickets td:nth-child(3) { width: 18%; }
+.maintenance-data-table--tickets td:nth-child(3) {
+    width: 18%;
+}
+
 .maintenance-data-table--tickets th:nth-child(4),
-.maintenance-data-table--tickets td:nth-child(4) { width: 14%; text-align: center; }
+.maintenance-data-table--tickets td:nth-child(4) {
+    width: 14%;
+    text-align: center;
+}
+
 .maintenance-data-table--tickets th:nth-child(5),
-.maintenance-data-table--tickets td:nth-child(5) { width: 22%; }
+.maintenance-data-table--tickets td:nth-child(5) {
+    width: 22%;
+}
+
 .maintenance-data-table--tickets th:nth-child(6),
-.maintenance-data-table--tickets td:nth-child(6) { width: 11%; text-align: center; }
+.maintenance-data-table--tickets td:nth-child(6) {
+    width: 11%;
+    text-align: center;
+}
+
 .maintenance-data-table--tickets th:nth-child(7),
-.maintenance-data-table--tickets td:nth-child(7) { width: 10%; text-align: center; }
+.maintenance-data-table--tickets td:nth-child(7) {
+    width: 10%;
+    text-align: center;
+}
+
 .maintenance-data-table--tickets th:nth-child(8),
-.maintenance-data-table--tickets td:nth-child(8) { width: 8%; text-align: center; }
+.maintenance-data-table--tickets td:nth-child(8) {
+    width: 8%;
+    text-align: center;
+}
 
 .ticket-asunto-cell {
     max-width: 0;

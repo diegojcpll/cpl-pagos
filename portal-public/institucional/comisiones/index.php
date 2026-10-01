@@ -1,6 +1,6 @@
 <?php
 
-// /portal-public/institucional/comisiones/ambiente.php
+// /portal-public/institucional/comisiones/index.php
 
 require_once dirname(__DIR__, 3) . '/config/basePath.php';
 require_once dirname(__DIR__, 3) . '/core/db.php';

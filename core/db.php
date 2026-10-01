@@ -94,26 +94,12 @@ class DB {
     }
 }
 
-// ── URL base ───────
+// ── URL base calculada automáticamente ───────
 define('BASE_DIR', realpath(__DIR__ . '/..'));
 
-// BASE_PATH (definida en config/basePath.php a partir de .env, ej. "/CPL")
-// es la fuente confiable: no depende de DOCUMENT_ROOT ni de resolver
-// symlinks. El cálculo anterior comparaba $_SERVER['DOCUMENT_ROOT']
-// (ej. "D:/xampp/htdocs") contra realpath(__DIR__.'/..') -- pero
-// realpath() sigue symlinks, así que si el proyecto se sirve mediante uno
-// (htdocs/CPL -> ruta real del repo, como en este entorno local), ambas
-// rutas dejan de compartir prefijo y str_replace() no reemplaza nada:
-// BASE_URL terminaba siendo la ruta de disco completa en vez de una URL,
-// rompiendo las rutas guardadas de archivos recién subidos (multimedia,
-// documentos, comisiones, personas).
-if (defined('BASE_PATH')) {
-    $_rel = rtrim(BASE_PATH, '/');
-} else {
-    $_root = str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT'] ?? '');
-    $_base = str_replace('\\', '/', realpath(__DIR__ . '/..'));
-    $_rel  = str_replace($_root, '', $_base);
-}
+$_root = str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT']);
+$_base = str_replace('\\', '/', realpath(__DIR__ . '/..'));
+$_rel  = str_replace($_root, '', $_base);
 
 define('BASE_URL', $_rel);
 

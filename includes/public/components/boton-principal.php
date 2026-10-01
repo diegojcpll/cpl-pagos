@@ -80,7 +80,7 @@ $buttonAttrString = $buttonAttrString !== '' ? ' ' . $buttonAttrString : '';
         background-color: <?= htmlspecialchars($bgColor, ENT_QUOTES, 'UTF-8'); ?>;
         border-color: <?= htmlspecialchars($borderColor, ENT_QUOTES, 'UTF-8'); ?>;
         border-style: solid;
-        border-width: 1px;
+        border-width: 2px;
     }
 
     .<?= $buttonClass ?>:hover {
@@ -88,7 +88,7 @@ $buttonAttrString = $buttonAttrString !== '' ? ' ' . $buttonAttrString : '';
         background-color: <?= htmlspecialchars($hoverBgColor, ENT_QUOTES, 'UTF-8'); ?>;
         border-color: <?= htmlspecialchars($hoverTextColor, ENT_QUOTES, 'UTF-8'); ?>;
         border-style: solid;
-        border-width: 1px;
+        border-width: 2px;
     }
 
     .<?= $buttonClass ?> .btn-principal__icon {
@@ -101,34 +101,34 @@ $buttonAttrString = $buttonAttrString !== '' ? ' ' . $buttonAttrString : '';
 </style>
 
 <?php if ($normalizedTag === 'button'): ?>
-    <button<?= $buttonAttrString; ?> type="<?= htmlspecialchars($type, ENT_QUOTES, 'UTF-8'); ?>" class="inline-flex items-center gap-[8px] min-h-[44px] px-[18px] py-[10px]
-           text-[14px] font-semibold leading-none
-           border rounded-lg box-border
+<button<?= $buttonAttrString; ?> type="<?= htmlspecialchars($type, ENT_QUOTES, 'UTF-8'); ?>" class="inline-flex items-center gap-[8px] h-[48px] px-[12px] py-[16px]
+           text-[15px] font-medium 
+           border-2 rounded-lg box-border
            transition-colors duration-300 
            group <?= htmlspecialchars($buttonClass, ENT_QUOTES, 'UTF-8'); ?> <?= htmlspecialchars($extraClass, ENT_QUOTES, 'UTF-8'); ?>">
-    <?php else: ?>
-        <a<?= $buttonAttrString; ?> href="<?= htmlspecialchars($href, ENT_QUOTES, 'UTF-8'); ?>" class="inline-flex items-center gap-[8px] min-h-[44px] px-[18px] py-[10px]
-           text-[14px] font-semibold leading-none
-           border rounded-lg box-border
+<?php else: ?>
+<a<?= $buttonAttrString; ?> href="<?= htmlspecialchars($href, ENT_QUOTES, 'UTF-8'); ?>" class="inline-flex items-center gap-[8px] h-[48px] px-[12px] py-[16px]
+           text-[15px] font-medium 
+           border-2 rounded-lg box-border
            transition-colors duration-300 
            group <?= htmlspecialchars($buttonClass, ENT_QUOTES, 'UTF-8'); ?> <?= htmlspecialchars($extraClass, ENT_QUOTES, 'UTF-8'); ?>">
-        <?php endif; ?>
+<?php endif; ?>
 
-        <?php if ($icon): ?>
-            <div class="w-6 h-6 btn-principal__icon transition-colors"
-                style="mask: url('<?= htmlspecialchars($icon, ENT_QUOTES, 'UTF-8'); ?>') no-repeat center;
+    <?php if ($icon): ?>
+        <div class="w-6 h-6 btn-principal__icon transition-colors"
+             style="mask: url('<?= htmlspecialchars($icon, ENT_QUOTES, 'UTF-8'); ?>') no-repeat center;
                     -webkit-mask: url('<?= htmlspecialchars($icon, ENT_QUOTES, 'UTF-8'); ?>') no-repeat center;
                     mask-position: center;
                     -webkit-mask-position: center;
                     mask-size: 88% 88%;
                     -webkit-mask-size: 88% 88%;">
-            </div>
-        <?php endif; ?>
+        </div>
+    <?php endif; ?>
 
-        <?= $slotIsHtml ? $slot : htmlspecialchars($slot, ENT_QUOTES, 'UTF-8'); ?>
+    <?= $slotIsHtml ? $slot : htmlspecialchars($slot, ENT_QUOTES, 'UTF-8'); ?>
 
-        <?php if ($normalizedTag === 'button'): ?>
-            </button>
-        <?php else: ?>
-            </a>
-        <?php endif; ?>
+<?php if ($normalizedTag === 'button'): ?>
+</button>
+<?php else: ?>
+</a>
+<?php endif; ?>

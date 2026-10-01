@@ -44,7 +44,7 @@ function resolverEnlacePublicacion($pub_id, $pub_tc_id, $basePath): array {
                 'url' => $basePath . '/portal-public/prensa_multimedia/nota_detalle.php',
                 'post' => ['id' => (int) $pub_id, 'tipo' => 'notas'],
             ];
-        case 20: // Opinión del colegiado
+        case 20: // Opinión del Colegiado
             return [
                 'url' => $basePath . '/portal-public/prensa_multimedia/nota_detalle.php',
                 'post' => ['id' => (int) $pub_id, 'tipo' => 'opinion'],
@@ -56,7 +56,7 @@ function resolverEnlacePublicacion($pub_id, $pub_tc_id, $basePath): array {
             ];
         case 2: // Comunicados
             return ['url' => $basePath . '/portal-public/prensa_multimedia/comunicados.php', 'post' => []];
-        case 3: // eventos
+        case 3: // Eventos
             return ['url' => $basePath . '/portal-public/prensa_multimedia/galeria_fotos.php', 'post' => []];
         case 4: // Boletines
             return ['url' => $basePath . '/portal-public/prensa_multimedia/boletines.php', 'post' => []];

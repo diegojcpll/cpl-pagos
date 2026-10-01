@@ -4,15 +4,6 @@
 .env.local
 .env.*.local
 
-# ==================== CLAUDE CODE (herramienta local) ====================
-# Configuración, hooks y worktrees del asistente -- infraestructura de la
-# máquina de quien lo usa, nunca parte del proyecto (llegó a pesar 51 MB
-# por contener una copia entera del repo en un worktree).
-.claude/
-
-# Volcados temporales de "árbol de carpetas" hechos a mano, no del proyecto.
-estructura.txt
-
 # ==================== CONFIGURACIÓN CENTRALIZADA ====================
 # Si prefieres que config/basePath.php sea local por máquina, descomenta:
 # config/basePath.php
@@ -39,10 +30,6 @@ Desktop.ini
 *.pot
 .composer/
 vendor/
-# "vendor/" de arriba es para el vendor/ de Composer (PHP) -- sin la
-# excepción de abajo, también ignoraba assets/js/vendor/ (librerías de
-# frontend vendorizadas localmente, ej. Chart.js), que sí debe versionarse.
-!assets/js/vendor/
 /node_modules/
 package-lock.json
 yarn.lock
@@ -76,41 +63,3 @@ composer.phar
 
 
 tailwindcss-windows-x64.exe
-# ==================== CONFIGURACIÓN LOCAL ====================
-.user.ini
-php.ini
-
-# ==================== REGISTROS Y DEPURACIÓN ====================
-error_log
-error_log.*
-*.log
-debug.txt
-debug_*.txt
-*_debug.txt
-
-# ==================== ARCHIVOS SUBIDOS DINÁMICAMENTE ====================
-/uploads/
-
-# ==================== ARCHIVOS GENERADOS O DE PRUEBA ====================
-resultado_carga_eventos.csv
-test_*.php
-*_test.php
-
-# ==================== BASES DE DATOS Y RESPALDOS ====================
-*.sql
-*.accdb
-*.mdb
-*.sqlite
-*.sqlite3
-*.bak
-*.backup
-
-# ==================== ARCHIVOS COMPRIMIDOS ====================
-*.zip
-*.rar
-*.7z
-*.tar
-*.gz
-
-# Copias locales temporales
-*.backup.php

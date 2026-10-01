@@ -1,0 +1,382 @@
+[09-Jul-2026 08:26:43 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[09-Jul-2026 08:26:43 America/Lima] ✓ BD conectada exitosamente
+[09-Jul-2026 08:26:44 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[09-Jul-2026 08:26:44 America/Lima] ✓ BD conectada exitosamente
+[09-Jul-2026 13:26:58 UTC] ✓ .env cargado dentro de DB::connect()
+[09-Jul-2026 13:26:58 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[09-Jul-2026 13:26:58 UTC] ✓ BD conectada exitosamente
+[09-Jul-2026 13:27:06 UTC] ✓ .env cargado dentro de DB::connect()
+[09-Jul-2026 13:27:06 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[09-Jul-2026 13:27:06 UTC] ✓ BD conectada exitosamente
+[09-Jul-2026 08:27:15 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[09-Jul-2026 08:27:15 America/Lima] ✓ BD conectada exitosamente
+[09-Jul-2026 08:27:16 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[09-Jul-2026 08:27:16 America/Lima] ✓ BD conectada exitosamente
+[09-Jul-2026 08:27:16 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[09-Jul-2026 08:27:16 America/Lima] ✓ BD conectada exitosamente
+[13-Jul-2026 19:57:31 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[13-Jul-2026 19:57:31 America/Lima] ✓ BD conectada exitosamente
+[17-Jul-2026 22:24:09 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[17-Jul-2026 22:24:09 America/Lima] ✓ BD conectada exitosamente
+[17-Jul-2026 22:26:33 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[17-Jul-2026 22:26:33 America/Lima] ✓ BD conectada exitosamente
+[18-Jul-2026 03:26:43 UTC] ✓ .env cargado dentro de DB::connect()
+[18-Jul-2026 03:26:43 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[18-Jul-2026 03:26:43 UTC] ✓ BD conectada exitosamente
+[18-Jul-2026 03:26:48 UTC] ✓ .env cargado dentro de DB::connect()
+[18-Jul-2026 03:26:48 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[18-Jul-2026 03:26:48 UTC] ✓ BD conectada exitosamente
+[17-Jul-2026 22:27:37 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[17-Jul-2026 22:27:37 America/Lima] ✓ BD conectada exitosamente
+[18-Jul-2026 03:27:44 UTC] ✓ .env cargado dentro de DB::connect()
+[18-Jul-2026 03:27:44 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[18-Jul-2026 03:27:44 UTC] ✓ BD conectada exitosamente
+[17-Jul-2026 22:27:59 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[17-Jul-2026 22:27:59 America/Lima] ✓ BD conectada exitosamente
+[17-Jul-2026 22:28:23 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[17-Jul-2026 22:28:23 America/Lima] ✓ BD conectada exitosamente
+[17-Jul-2026 22:30:19 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[17-Jul-2026 22:30:19 America/Lima] ✓ BD conectada exitosamente
+[17-Jul-2026 22:32:46 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[17-Jul-2026 22:32:46 America/Lima] ✓ BD conectada exitosamente
+[17-Jul-2026 22:42:00 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[17-Jul-2026 22:42:00 America/Lima] ✓ BD conectada exitosamente
+[17-Jul-2026 22:42:57 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[17-Jul-2026 22:42:57 America/Lima] ✓ BD conectada exitosamente
+[18-Jul-2026 03:43:11 UTC] ✓ .env cargado dentro de DB::connect()
+[18-Jul-2026 03:43:11 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[18-Jul-2026 03:43:11 UTC] ✓ BD conectada exitosamente
+[18-Jul-2026 03:43:30 UTC] ✓ .env cargado dentro de DB::connect()
+[18-Jul-2026 03:43:30 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[18-Jul-2026 03:43:30 UTC] ✓ BD conectada exitosamente
+[18-Jul-2026 03:43:47 UTC] ✓ .env cargado dentro de DB::connect()
+[18-Jul-2026 03:43:47 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[18-Jul-2026 03:43:47 UTC] ✓ BD conectada exitosamente
+[17-Jul-2026 22:43:53 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[17-Jul-2026 22:43:53 America/Lima] ✓ BD conectada exitosamente
+[17-Jul-2026 22:43:56 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[17-Jul-2026 22:43:56 America/Lima] ✓ BD conectada exitosamente
+[17-Jul-2026 22:43:59 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[17-Jul-2026 22:43:59 America/Lima] ✓ BD conectada exitosamente
+[17-Jul-2026 22:45:53 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[17-Jul-2026 22:45:53 America/Lima] ✓ BD conectada exitosamente
+[17-Jul-2026 22:46:04 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[17-Jul-2026 22:46:04 America/Lima] ✓ BD conectada exitosamente
+[17-Jul-2026 22:55:33 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[17-Jul-2026 22:55:33 America/Lima] ✓ BD conectada exitosamente
+[18-Jul-2026 03:55:39 UTC] ✓ .env cargado dentro de DB::connect()
+[18-Jul-2026 03:55:39 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[18-Jul-2026 03:55:39 UTC] ✓ BD conectada exitosamente
+[18-Jul-2026 03:55:55 UTC] ✓ .env cargado dentro de DB::connect()
+[18-Jul-2026 03:55:55 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[18-Jul-2026 03:55:55 UTC] ✓ BD conectada exitosamente
+[18-Jul-2026 03:56:02 UTC] ✓ .env cargado dentro de DB::connect()
+[18-Jul-2026 03:56:02 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[18-Jul-2026 03:56:02 UTC] ✓ BD conectada exitosamente
+[18-Jul-2026 03:56:50 UTC] ✓ .env cargado dentro de DB::connect()
+[18-Jul-2026 03:56:50 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[18-Jul-2026 03:56:50 UTC] ✓ BD conectada exitosamente
+[18-Jul-2026 03:57:30 UTC] ✓ .env cargado dentro de DB::connect()
+[18-Jul-2026 03:57:30 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[18-Jul-2026 03:57:30 UTC] ✓ BD conectada exitosamente
+[18-Jul-2026 03:57:35 UTC] ✓ .env cargado dentro de DB::connect()
+[18-Jul-2026 03:57:35 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[18-Jul-2026 03:57:35 UTC] ✓ BD conectada exitosamente
+[17-Jul-2026 22:57:37 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[17-Jul-2026 22:57:37 America/Lima] ✓ BD conectada exitosamente
+[18-Jul-2026 03:58:09 UTC] ✓ .env cargado dentro de DB::connect()
+[18-Jul-2026 03:58:09 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[18-Jul-2026 03:58:09 UTC] ✓ BD conectada exitosamente
+[17-Jul-2026 22:58:11 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[17-Jul-2026 22:58:11 America/Lima] ✓ BD conectada exitosamente
+[18-Jul-2026 03:58:14 UTC] ✓ .env cargado dentro de DB::connect()
+[18-Jul-2026 03:58:14 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[18-Jul-2026 03:58:14 UTC] ✓ BD conectada exitosamente
+[18-Jul-2026 03:58:19 UTC] ✓ .env cargado dentro de DB::connect()
+[18-Jul-2026 03:58:19 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[18-Jul-2026 03:58:19 UTC] ✓ BD conectada exitosamente
+[17-Jul-2026 22:58:20 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[17-Jul-2026 22:58:20 America/Lima] ✓ BD conectada exitosamente
+[18-Jul-2026 03:58:25 UTC] ✓ .env cargado dentro de DB::connect()
+[18-Jul-2026 03:58:25 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[18-Jul-2026 03:58:25 UTC] ✓ BD conectada exitosamente
+[17-Jul-2026 22:58:26 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[17-Jul-2026 22:58:26 America/Lima] ✓ BD conectada exitosamente
+[18-Jul-2026 03:59:24 UTC] ✓ .env cargado dentro de DB::connect()
+[18-Jul-2026 03:59:24 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[18-Jul-2026 03:59:24 UTC] ✓ BD conectada exitosamente
+[17-Jul-2026 22:59:25 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[17-Jul-2026 22:59:25 America/Lima] ✓ BD conectada exitosamente
+[17-Jul-2026 22:59:47 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[17-Jul-2026 22:59:47 America/Lima] ✓ BD conectada exitosamente
+[18-Jul-2026 04:00:01 UTC] ✓ .env cargado dentro de DB::connect()
+[18-Jul-2026 04:00:01 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[18-Jul-2026 04:00:01 UTC] ✓ BD conectada exitosamente
+[19-Jul-2026 22:41:38 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[19-Jul-2026 22:41:38 America/Lima] ✓ BD conectada exitosamente
+[19-Jul-2026 22:41:43 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[19-Jul-2026 22:41:43 America/Lima] ✓ BD conectada exitosamente
+[19-Jul-2026 22:42:14 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[19-Jul-2026 22:42:14 America/Lima] ✓ BD conectada exitosamente
+[20-Jul-2026 03:42:21 UTC] ✓ .env cargado dentro de DB::connect()
+[20-Jul-2026 03:42:21 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[20-Jul-2026 03:42:21 UTC] ✓ BD conectada exitosamente
+[19-Jul-2026 23:01:22 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[19-Jul-2026 23:01:22 America/Lima] ✓ BD conectada exitosamente
+[20-Jul-2026 04:01:41 UTC] ✓ .env cargado dentro de DB::connect()
+[20-Jul-2026 04:01:41 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[20-Jul-2026 04:01:41 UTC] ✓ BD conectada exitosamente
+[19-Jul-2026 23:03:12 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[19-Jul-2026 23:03:12 America/Lima] ✓ BD conectada exitosamente
+[19-Jul-2026 23:03:18 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[19-Jul-2026 23:03:18 America/Lima] ✓ BD conectada exitosamente
+[19-Jul-2026 23:04:54 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[19-Jul-2026 23:04:54 America/Lima] ✓ BD conectada exitosamente
+[20-Jul-2026 04:05:16 UTC] ✓ .env cargado dentro de DB::connect()
+[20-Jul-2026 04:05:16 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[20-Jul-2026 04:05:16 UTC] ✓ BD conectada exitosamente
+[20-Jul-2026 04:05:28 UTC] ✓ .env cargado dentro de DB::connect()
+[20-Jul-2026 04:05:28 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[20-Jul-2026 04:05:28 UTC] ✓ BD conectada exitosamente
+[19-Jul-2026 23:07:17 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[19-Jul-2026 23:07:17 America/Lima] ✓ BD conectada exitosamente
+[20-Jul-2026 04:07:21 UTC] ✓ .env cargado dentro de DB::connect()
+[20-Jul-2026 04:07:21 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[20-Jul-2026 04:07:21 UTC] ✓ BD conectada exitosamente
+[19-Jul-2026 23:10:33 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[19-Jul-2026 23:10:33 America/Lima] ✓ BD conectada exitosamente
+[20-Jul-2026 04:10:47 UTC] ✓ .env cargado dentro de DB::connect()
+[20-Jul-2026 04:10:47 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[20-Jul-2026 04:10:47 UTC] ✓ BD conectada exitosamente
+[19-Jul-2026 23:11:34 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[19-Jul-2026 23:11:34 America/Lima] ✓ BD conectada exitosamente
+[20-Jul-2026 04:11:41 UTC] ✓ .env cargado dentro de DB::connect()
+[20-Jul-2026 04:11:41 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[20-Jul-2026 04:11:41 UTC] ✓ BD conectada exitosamente
+[19-Jul-2026 23:15:19 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[19-Jul-2026 23:15:19 America/Lima] ✓ BD conectada exitosamente
+[20-Jul-2026 04:17:56 UTC] ✓ .env cargado dentro de DB::connect()
+[20-Jul-2026 04:17:56 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[20-Jul-2026 04:17:56 UTC] ✓ BD conectada exitosamente
+[19-Jul-2026 23:29:05 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[19-Jul-2026 23:29:05 America/Lima] ✓ BD conectada exitosamente
+[19-Jul-2026 23:30:11 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[19-Jul-2026 23:30:11 America/Lima] ✓ BD conectada exitosamente
+[19-Jul-2026 23:30:13 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[19-Jul-2026 23:30:13 America/Lima] ✓ BD conectada exitosamente
+[20-Jul-2026 04:30:26 UTC] ✓ .env cargado dentro de DB::connect()
+[20-Jul-2026 04:30:26 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[20-Jul-2026 04:30:26 UTC] ✓ BD conectada exitosamente
+[19-Jul-2026 23:32:12 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[19-Jul-2026 23:32:12 America/Lima] ✓ BD conectada exitosamente
+[19-Jul-2026 23:32:19 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[19-Jul-2026 23:32:19 America/Lima] ✓ BD conectada exitosamente
+[19-Jul-2026 23:32:42 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[19-Jul-2026 23:32:42 America/Lima] ✓ BD conectada exitosamente
+[19-Jul-2026 23:32:47 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[19-Jul-2026 23:32:47 America/Lima] ✓ BD conectada exitosamente
+[19-Jul-2026 23:32:51 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[19-Jul-2026 23:32:51 America/Lima] ✓ BD conectada exitosamente
+[21-Jul-2026 17:16:40 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[21-Jul-2026 17:16:40 America/Lima] ✓ BD conectada exitosamente
+[21-Jul-2026 17:16:57 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[21-Jul-2026 17:16:57 America/Lima] ✓ BD conectada exitosamente
+[21-Jul-2026 17:17:00 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[21-Jul-2026 17:17:00 America/Lima] ✓ BD conectada exitosamente
+[21-Jul-2026 17:17:09 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[21-Jul-2026 17:17:09 America/Lima] ✓ BD conectada exitosamente
+[21-Jul-2026 18:41:51 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[21-Jul-2026 18:41:51 America/Lima] ✓ BD conectada exitosamente
+[21-Jul-2026 18:41:52 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[21-Jul-2026 18:41:52 America/Lima] ✓ BD conectada exitosamente
+[21-Jul-2026 19:19:47 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[21-Jul-2026 19:19:47 America/Lima] ✓ BD conectada exitosamente
+[21-Jul-2026 19:19:48 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[21-Jul-2026 19:19:48 America/Lima] ✓ BD conectada exitosamente
+[21-Jul-2026 19:19:48 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[21-Jul-2026 19:19:48 America/Lima] ✓ BD conectada exitosamente
+[21-Jul-2026 19:20:00 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[21-Jul-2026 19:20:00 America/Lima] ✓ BD conectada exitosamente
+[21-Jul-2026 19:20:00 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[21-Jul-2026 19:20:00 America/Lima] ✓ BD conectada exitosamente
+[21-Jul-2026 19:20:01 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[21-Jul-2026 19:20:01 America/Lima] ✓ BD conectada exitosamente
+[21-Jul-2026 19:20:10 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[21-Jul-2026 19:20:10 America/Lima] ✓ BD conectada exitosamente
+[21-Jul-2026 19:20:11 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[21-Jul-2026 19:20:11 America/Lima] ✓ BD conectada exitosamente
+[21-Jul-2026 19:20:12 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[21-Jul-2026 19:20:12 America/Lima] ✓ BD conectada exitosamente
+[21-Jul-2026 19:20:15 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[21-Jul-2026 19:20:15 America/Lima] ✓ BD conectada exitosamente
+[21-Jul-2026 19:20:38 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[21-Jul-2026 19:20:38 America/Lima] ✓ BD conectada exitosamente
+[21-Jul-2026 19:20:39 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[21-Jul-2026 19:20:39 America/Lima] ✓ BD conectada exitosamente
+[21-Jul-2026 19:20:40 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[21-Jul-2026 19:20:40 America/Lima] ✓ BD conectada exitosamente
+[21-Jul-2026 19:20:42 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[21-Jul-2026 19:20:42 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 18:00:55 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:00:55 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 18:01:35 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:01:35 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 18:01:44 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:01:44 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 18:01:59 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:01:59 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 23:02:41 UTC] ✓ .env cargado dentro de DB::connect()
+[22-Jul-2026 23:02:41 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 23:02:41 UTC] ✓ BD conectada exitosamente
+[22-Jul-2026 18:03:08 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:03:08 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 18:03:11 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:03:11 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 18:03:17 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:03:17 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 23:03:37 UTC] ✓ .env cargado dentro de DB::connect()
+[22-Jul-2026 23:03:37 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 23:03:37 UTC] ✓ BD conectada exitosamente
+[22-Jul-2026 18:04:02 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:04:02 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 18:04:03 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:04:03 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 18:04:14 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:04:14 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 18:04:16 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:04:16 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 18:04:18 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:04:18 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 23:04:22 UTC] ✓ .env cargado dentro de DB::connect()
+[22-Jul-2026 23:04:22 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 23:04:22 UTC] ✓ BD conectada exitosamente
+[22-Jul-2026 23:04:48 UTC] ✓ .env cargado dentro de DB::connect()
+[22-Jul-2026 23:04:48 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 23:04:48 UTC] ✓ BD conectada exitosamente
+[22-Jul-2026 18:04:49 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:04:49 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 18:04:51 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:04:51 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 18:04:52 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:04:52 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 18:04:55 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:04:55 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 18:05:00 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:05:00 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 23:05:05 UTC] ✓ .env cargado dentro de DB::connect()
+[22-Jul-2026 23:05:05 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 23:05:05 UTC] ✓ BD conectada exitosamente
+[22-Jul-2026 23:05:09 UTC] ✓ .env cargado dentro de DB::connect()
+[22-Jul-2026 23:05:09 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 23:05:09 UTC] ✓ BD conectada exitosamente
+[22-Jul-2026 18:05:10 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:05:10 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 23:05:19 UTC] ✓ .env cargado dentro de DB::connect()
+[22-Jul-2026 23:05:19 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 23:05:19 UTC] ✓ BD conectada exitosamente
+[22-Jul-2026 23:05:37 UTC] ✓ .env cargado dentro de DB::connect()
+[22-Jul-2026 23:05:37 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 23:05:37 UTC] ✓ BD conectada exitosamente
+[22-Jul-2026 23:05:47 UTC] ✓ .env cargado dentro de DB::connect()
+[22-Jul-2026 23:05:47 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 23:05:47 UTC] ✓ BD conectada exitosamente
+[22-Jul-2026 18:05:51 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:05:51 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 18:05:53 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:05:53 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 23:06:00 UTC] ✓ .env cargado dentro de DB::connect()
+[22-Jul-2026 23:06:00 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 23:06:00 UTC] ✓ BD conectada exitosamente
+[22-Jul-2026 18:06:31 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:06:31 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 18:07:08 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:07:08 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 18:07:11 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:07:11 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 18:07:14 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:07:14 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 18:07:16 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:07:16 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 18:07:18 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:07:18 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 18:07:23 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:07:23 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 18:07:24 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:07:24 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 23:07:28 UTC] ✓ .env cargado dentro de DB::connect()
+[22-Jul-2026 23:07:28 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 23:07:28 UTC] ✓ BD conectada exitosamente
+[22-Jul-2026 18:07:31 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:07:31 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 18:07:33 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:07:33 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 18:07:34 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:07:34 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 23:08:09 UTC] ✓ .env cargado dentro de DB::connect()
+[22-Jul-2026 23:08:09 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 23:08:09 UTC] ✓ BD conectada exitosamente
+[22-Jul-2026 18:08:10 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:08:10 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 23:08:34 UTC] ✓ .env cargado dentro de DB::connect()
+[22-Jul-2026 23:08:34 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 23:08:34 UTC] ✓ BD conectada exitosamente
+[22-Jul-2026 18:09:29 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:09:29 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 18:09:31 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:09:31 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 18:09:34 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:09:34 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 18:10:10 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:10:10 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 18:10:12 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:10:12 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 23:10:16 UTC] ✓ .env cargado dentro de DB::connect()
+[22-Jul-2026 23:10:16 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 23:10:16 UTC] ✓ BD conectada exitosamente
+[22-Jul-2026 23:10:21 UTC] ✓ .env cargado dentro de DB::connect()
+[22-Jul-2026 23:10:21 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 23:10:21 UTC] ✓ BD conectada exitosamente
+[22-Jul-2026 18:10:22 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:10:22 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 18:10:31 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:10:31 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 18:10:31 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:10:31 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 23:10:44 UTC] ✓ .env cargado dentro de DB::connect()
+[22-Jul-2026 23:10:44 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 23:10:44 UTC] ✓ BD conectada exitosamente
+[22-Jul-2026 18:10:45 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:10:45 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 23:10:51 UTC] ✓ .env cargado dentro de DB::connect()
+[22-Jul-2026 23:10:51 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 23:10:51 UTC] ✓ BD conectada exitosamente
+[22-Jul-2026 23:10:55 UTC] ✓ .env cargado dentro de DB::connect()
+[22-Jul-2026 23:10:55 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 23:10:55 UTC] ✓ BD conectada exitosamente
+[22-Jul-2026 18:10:56 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:10:56 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 18:11:08 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:11:08 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 23:11:31 UTC] ✓ .env cargado dentro de DB::connect()
+[22-Jul-2026 23:11:31 UTC] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 23:11:31 UTC] ✓ BD conectada exitosamente
+[22-Jul-2026 18:12:11 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:12:11 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 18:12:13 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:12:13 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 18:14:33 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:14:33 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 18:14:51 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:14:51 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 18:14:52 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:14:52 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 18:14:54 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:14:54 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 18:15:23 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:15:23 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 18:15:25 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:15:25 America/Lima] ✓ BD conectada exitosamente
+[22-Jul-2026 18:53:22 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[22-Jul-2026 18:53:22 America/Lima] ✓ BD conectada exitosamente
+[25-Jul-2026 19:14:57 America/Lima] 🔗 Connecting to: rguetvhl_admin@localhost:3306/rguetvhl_defaultdb
+[25-Jul-2026 19:14:57 America/Lima] ✓ BD conectada exitosamente

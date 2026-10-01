@@ -47,15 +47,15 @@ $footerHorario = $contacto['cdl_horario_atencion'] ?? 'Lunes a viernes de 09:00 
 $footerPages = [
      [
         'label' => 'Galería de Decanos',
-        'url' => $SITEMAP['servicios']['sub']['consejo']['pages']['buscador']['url'] ?? $basePath . '/portal-public/institucional/decanos/ambiente.php',
+        'url' => $SITEMAP['servicios']['sub']['consejo']['pages']['buscador']['url'] ?? $basePath . '/portal-public/institucional/decanos/index.php',
     ],
     [
         'label' => 'Consejo Directivo',
-        'url' => $SITEMAP['servicios']['sub']['consejo']['pages']['buscador']['url'] ?? $basePath . '/portal-public/institucional/directiva/ambiente.php',
+        'url' => $SITEMAP['servicios']['sub']['consejo']['pages']['buscador']['url'] ?? $basePath . '/portal-public/institucional/directiva/index.php',
     ],
     [
         'label' => 'Comisiones',
-        'url' => $SITEMAP['institucional']['sub']['comisiones']['pages']['especialidades']['url'] ?? $basePath . '/portal-public/institucional/comisiones/ambiente.php',
+        'url' => $SITEMAP['institucional']['sub']['comisiones']['pages']['especialidades']['url'] ?? $basePath . '/portal-public/institucional/comisiones/index.php',
     ],
     [
         'label' => 'Transparencia',

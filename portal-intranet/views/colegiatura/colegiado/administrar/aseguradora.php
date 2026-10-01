@@ -260,4 +260,5 @@
     <script src="<?= asset('/assets/js/shared/admin-menu.js') ?>"></script>
     <script src="<?= asset('/assets/js/colegiatura/colegiado/administrar/aseguradora.js') ?>"></script>
 </body>
+
 </html>

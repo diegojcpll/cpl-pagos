@@ -23,7 +23,7 @@ $detalleConfig = [
         'backUrl' => '/portal-public/prensa_multimedia/opinion_colegiado.php',
         'backLabel' => 'Volver a opinion del colegiado',
         'fallbackDescription' => 'Detalle de la opinion del colegiado.',
-        'badgeLabel' => 'Opinión del colegiado',
+        'badgeLabel' => 'Opinión del Colegiado',
     ],
     'notas' => [
         'tcId' => TC_NOTICIAS,
@@ -44,7 +44,7 @@ $tipoBadgeLabel = $detalle['badgeLabel'];
 $key_sub = 'home';
 $key_page = 'reconocimientos';
 $tipoBadgeLabel = 'Reconocimiento';
-$backUrl = '/portal-public/home/ambiente.php#reconocimientos';
+$backUrl = '/portal-public/home/index.php#reconocimientos';
 $backLabel = 'Volver a inicio';
 $fallbackDescription = 'Detalle del reconocimiento.';
 $tcReconocimiento = 7;

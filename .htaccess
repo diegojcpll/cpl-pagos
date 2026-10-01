@@ -82,11 +82,3 @@ RewriteRule ^portal-public/institucional/transparencia/documento/([0-9]+)/(view|
    php_flag zlib.output_compression Off
 </IfModule>
 # END cPanel-generated php ini directives, do not edit
-
-# Archivos y carpetas internas (scripts SQL, copias, notas, herramientas): nunca por HTTP.
-<IfModule mod_rewrite.c>
-    RewriteEngine On
-    RewriteRule \.(sql|bak|log|sh|py|md)$ - [F,L,NC]
-    RewriteRule (^|/)(composer\.(json|lock)|package(-lock)?\.json)$ - [F,L,NC]
-    RewriteRule ^(extra_sql|extra_my|scratchpad|\.claude)(/|$) - [F,L,NC]
-</IfModule>

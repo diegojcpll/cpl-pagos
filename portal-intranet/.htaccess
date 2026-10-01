@@ -7,7 +7,7 @@
     Options -Indexes
 
     RewriteEngine On
-    RewriteBase /CPL/portal-intranet/
+    RewriteBase /CPL_PRUEBA/portal-intranet/
 
     # 1b. Capas internas del MVC: las carga PHP por include, jamás se piden por URL
     RewriteRule ^(src|views|routes)(/|$) - [F,L,NC]

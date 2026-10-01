@@ -2,11 +2,6 @@
 require_once dirname(__DIR__, 3) . '/config/basePath.php';
 require_once dirname(__DIR__, 3) . '/core/db.php';
 
-// Bug preexistente (ya en la carga inicial del repo): a diferencia de sus
-// páginas hermanas (estatutos.php, documento.php) nunca se conectaba, así
-// que $pdo->query() más abajo era un fatal error siempre.
-$pdo = DB::connect();
-
 $pageTitle = 'Sesiones de Consejo';
 $pageDescription = 'Sesiones de consejo y actas institucionales';
 $extraCss = ['assets/css/transparencia.css?v=' . time()];

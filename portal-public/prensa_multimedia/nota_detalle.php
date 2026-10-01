@@ -23,7 +23,7 @@ $detalleConfig = [
         'backUrl' => '/portal-public/prensa_multimedia/opinion_colegiado.php',
         'backLabel' => 'Volver a opinion del colegiado',
         'fallbackDescription' => 'Detalle de la opinion del colegiado.',
-        'badgeLabel' => 'Opinión del colegiado',
+        'badgeLabel' => 'Opinión del Colegiado',
     ],
     'notas' => [
         'tcId' => TC_NOTICIAS,

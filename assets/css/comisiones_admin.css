@@ -1,0 +1,530 @@
+/* ── Modal overlay ───────────────────────────────── */
+/* ── Modal overlay ───────────────────────────────── */
+.com-modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, .50);
+    z-index: 1300;              /* mayor que topbar (1200) y sidebar (1100) */
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    box-sizing: border-box;
+}
+
+.com-modal-overlay.active {
+    display: flex;
+}
+
+/* ── Modal box ───────────────────────────────────── */
+.com-modal-box {
+    background: #fff;
+    border-radius: 20px;
+    width: 100%;
+    max-width: 580px;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+    position: relative;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, .22);
+    margin: auto;
+}
+
+.com-modal-box::-webkit-scrollbar {
+    width: 4px;
+}
+
+.com-modal-box::-webkit-scrollbar-thumb {
+    background: #e5e7eb;
+    border-radius: 4px;
+}
+
+
+.com-modal-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #9ca3af;
+    z-index: 10;
+    padding: 2px;
+    border-radius: 6px;
+    transition: color .15s;
+}
+
+.com-modal-close:hover {
+    color: #374151;
+}
+
+.com-modal-header {
+    padding: 24px 24px 16px;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.com-modal-body {
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.com-modal-footer {
+    padding: 12px 24px 20px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    border-top: 1px solid #f9fafb;
+}
+
+/* ── Inputs / Labels ─────────────────────────────── */
+.com-label {
+    display: block !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    color: #000000 !important;
+    margin-bottom: 7px !important;
+}
+
+.com-label-opt {
+    font-size: 11px;
+    font-weight: 400;
+    color: #9ca3af;
+    margin-left: 3px;
+}
+
+.com-input {
+    width: 100%;
+    height: 38px;
+    padding: 0 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    font-size: 13px;
+    color: #111827;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+    font-family: inherit;
+    background: #fff;
+}
+
+.com-input:focus {
+    border-color: #0088FF;
+    box-shadow: 0 0 0 3px rgba(0, 136, 255, .10);
+}
+
+.com-input::placeholder {
+    color: #9ca3af;
+}
+
+.com-textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    font-size: 13px;
+    color: #111827;
+    outline: none;
+    resize: none;
+    transition: border-color .15s, box-shadow .15s;
+    font-family: inherit;
+    background: #fff;
+    line-height: 1.5;
+}
+
+.com-textarea:focus {
+    border-color: #0088FF;
+    box-shadow: 0 0 0 3px rgba(0, 136, 255, .10);
+}
+
+.com-textarea::placeholder {
+    color: #9ca3af;
+}
+
+/* ── Icono upload ────────────────────────────────── */
+.com-icon-titulo-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+.com-icon-upload {
+    width: 80px;
+    height: 80px;
+    border: 1.5px dashed #d1d5db;
+    border-radius: 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f9fafb;
+    overflow: hidden;
+    transition: border-color .15s, background .15s;
+    flex-shrink: 0;
+}
+
+.com-icon-upload:hover {
+    border-color: #0088FF;
+    background: #eff6ff;
+}
+
+.com-icon-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 8px;
+    text-align: center;
+}
+
+/* ── Funciones lista ─────────────────────────────── */
+.com-funcion-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 6px 10px;
+}
+
+.com-funcion-item input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-size: 13px;
+    color: #374151;
+    outline: none;
+    font-family: inherit;
+}
+
+.com-funcion-item input::placeholder {
+    color: #9ca3af;
+}
+
+.com-funcion-del {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #ef4444;
+    display: flex;
+    align-items: center;
+    padding: 2px;
+    border-radius: 5px;
+    transition: background .12s;
+    flex-shrink: 0;
+}
+
+.com-funcion-del:hover {
+    background: #fee2e2;
+}
+
+/* ── Toggle switch ───────────────────────────────── */
+.com-toggle-input:checked+.com-toggle-label {
+    background-color: #C90000;
+}
+
+.com-toggle-input:checked+.com-toggle-label .com-toggle-dot {
+    transform: translateX(20px);
+}
+
+/* ── Tabla ───────────────────────────────────────── */
+#com-table th,
+#com-table td {
+    font-size: 13px;
+}
+
+#com-table tbody tr {
+    border-bottom: 1px solid #f9fafb;
+    transition: background .1s;
+}
+
+#com-table tbody tr:hover {
+    background: #f9fafb;
+}
+
+#com-table tbody tr:last-child {
+    border-bottom: none;
+}
+
+/* Chip estado tabla */
+.com-chip-activo {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.com-chip-inactivo {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #f3f4f6;
+    color: #6b7280;
+}
+
+/* Ícono thumbnail en tabla */
+.com-table-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: #eff6ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #0088FF;
+    overflow: hidden;
+    flex-shrink: 0;
+}
+
+.com-table-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+/* ── Dropdown acciones ───────────────────────────── */
+.com-dropdown {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 4px);
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .12);
+    min-width: 170px;
+    z-index: 200;
+    padding: 4px;
+}
+
+.com-dropdown.open {
+    display: block;
+}
+
+.com-dd-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #374151;
+    cursor: pointer;
+    transition: background .1s;
+    gap: 8px;
+    white-space: nowrap;
+}
+
+.com-dd-item:hover {
+    background: #f3f4f6;
+}
+
+.com-dd-item.red {
+    color: #dc2626;
+}
+
+.com-dd-item.red:hover {
+    background: #fee2e2;
+}
+
+.com-dd-sep {
+    height: 1px;
+    background: #f3f4f6;
+    margin: 3px 0;
+}
+
+/* ── Botón tres puntos ───────────────────────────── */
+.com-dots-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #f3f4f6;
+    border: none;
+    cursor: pointer;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #6b7280;
+    letter-spacing: 1px;
+    transition: background .12s;
+    line-height: 1;
+}
+
+.com-dots-btn:hover {
+    background: #e5e7eb;
+}
+
+/* ── cselect ─────────────────────────────────────── */
+.com-cselect {
+    position: relative;
+    font-size: 13px;
+    user-select: none;
+}
+
+.com-cselect-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: 34px;
+    padding: 0 12px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    font-size: 13px;
+    color: #374151;
+    cursor: pointer;
+    gap: 8px;
+    font-family: inherit;
+    transition: border-color .15s;
+    outline: none;
+}
+
+.com-cselect-btn:hover {
+    border-color: #d1d5db;
+}
+
+.com-cselect.open .com-cselect-btn {
+    border-color: #bbb;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    border-bottom-color: transparent;
+}
+
+.com-cselect-dropdown {
+    display: none;
+    position: absolute;
+    top: calc(100% - 1px);
+    left: 0;
+    right: 0;
+    background: #fff;
+    border: 1px solid #bbb;
+    border-top: none;
+    border-bottom-left-radius: 12px;
+    border-bottom-right-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .09);
+    z-index: 100;
+    overflow: hidden;
+}
+
+.com-cselect.open .com-cselect-dropdown {
+    display: block;
+}
+
+.com-cselect-opt {
+    padding: 9px 14px;
+    font-size: 13px;
+    color: #374151;
+    cursor: pointer;
+    border-bottom: 1px solid #f3f4f6;
+    transition: background .1s;
+}
+
+.com-cselect-opt:last-child {
+    border-bottom: none;
+}
+
+.com-cselect-opt:hover {
+    background: #f3f4f6;
+}
+
+.com-cselect-opt.selected {
+    background: #FAE1E1;
+    color: #C90000;
+    font-weight: 500;
+}
+
+/* ── Modal ver funciones ─────────────────────────── */
+#com-ver-funciones li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 13px;
+    color: #374151;
+    line-height: 1.5;
+}
+
+#com-ver-funciones li::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: #0088FF;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 6px;
+}
+
+/* =========================
+   BREADCRUMB ADMIN
+========================= */
+.admin-breadcrumb {
+    width: fit-content;
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 10px 10px 10px 0;
+    margin: 0 0 0px 0;
+    font-size: 15px;
+    line-height: 1;
+    color: #686868;
+}
+
+.admin-breadcrumb a {
+    color: #686868;
+    font-weight: 400;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.admin-breadcrumb a:hover {
+    color: #ED1925;
+}
+
+.admin-breadcrumb__separator {
+    color: #686868;
+    font-weight: 400;
+}
+
+.admin-breadcrumb__current {
+    color: #000000;
+    font-weight: 600;
+    font-size: 15px;
+}
+
+
+/* Toggle apagado */
+html body #com-modal .com-toggle-input+.com-toggle-label {
+    background-color: #d1d5db !important;
+}
+
+/* Toggle encendido */
+html body #com-modal .com-toggle-input:checked+.com-toggle-label {
+    background-color: #C90000 !important;
+}
+
+/* Movimiento del círculo */
+html body #com-modal .com-toggle-input:checked+.com-toggle-label .com-toggle-dot {
+    transform: translateX(20px) !important;
+}
+
+/* Toggle apagado: círculo vuelve al inicio */
+html body #com-modal .com-toggle-input:not(:checked)+.com-toggle-label .com-toggle-dot {
+    transform: translateX(0) !important;
+}

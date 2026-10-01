@@ -1,0 +1,49 @@
+Array
+(
+    [archivos] => Array
+        (
+            [name] => Array
+                (
+                    [0] => 
+                    [1] => CRIPTOMONEDAS-REDES.pdf
+                    [2] => SERVIDORES.pdf
+                )
+
+            [full_path] => Array
+                (
+                    [0] => 
+                    [1] => CRIPTOMONEDAS-REDES.pdf
+                    [2] => SERVIDORES.pdf
+                )
+
+            [type] => Array
+                (
+                    [0] => 
+                    [1] => application/pdf
+                    [2] => application/pdf
+                )
+
+            [tmp_name] => Array
+                (
+                    [0] => 
+                    [1] => C:\xampp\tmp\php4293.tmp
+                    [2] => C:\xampp\tmp\php42B3.tmp
+                )
+
+            [error] => Array
+                (
+                    [0] => 4
+                    [1] => 0
+                    [2] => 0
+                )
+
+            [size] => Array
+                (
+                    [0] => 0
+                    [1] => 8742070
+                    [2] => 314216
+                )
+
+        )
+
+)

@@ -136,34 +136,10 @@
             color: var(--brand-ink);
         }
 
-        /* Único contenedor con scroll dentro del sidebar (igual que .admin-sidebar__body
-           en el panel admin): si el menú no entra a lo alto, se desplaza solo él,
-           dejando el encabezado y "Cerrar sesión" siempre fijos. */
-        .intranet-nav-scroll {
-            flex: 1;
-            min-height: 0;
-            overflow-y: auto;
-            overflow-x: hidden;
-            padding-right: 2px;
-        }
-
-        .intranet-nav-scroll::-webkit-scrollbar {
-            width: 6px;
-        }
-
-        .intranet-nav-scroll::-webkit-scrollbar-thumb {
-            background: #e2b8bb;
-            border-radius: 999px;
-        }
-
-        .intranet-nav-scroll::-webkit-scrollbar-track {
-            background: transparent;
-        }
-
         .intranet-nav {
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 6px;
         }
 
         .intranet-nav__item {
@@ -279,12 +255,6 @@
             box-shadow: 0 30px 80px rgba(0, 0, 0, 0.2);
             max-height: 90vh;
             overflow-y: auto;
-            scrollbar-width: none;
-            -ms-overflow-style: none;
-        }
-
-        .modal-content::-webkit-scrollbar {
-            display: none;
         }
 
 
@@ -359,10 +329,9 @@
             overflow-wrap: anywhere;
         }
 
-        /* El scroll interno vive en el propio menú (.intranet-nav-scroll), no aquí:
-           tener overflow-y:auto en los dos niveles a la vez producía scroll duplicado. */
+        /* Si el menú no entra a lo alto, hace scroll interno. */
         .intranet-sidebar-shell {
-            overflow: hidden;
+            overflow-y: auto;
         }
 
         /* Contenedor para tablas anchas: el scroll queda dentro de la tabla. */
