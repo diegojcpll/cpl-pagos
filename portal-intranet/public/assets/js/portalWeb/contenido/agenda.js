@@ -1980,7 +1980,15 @@ function iniciarAgenda() {
     }
 
     function renderList() {
-        const events = getBaseFilteredEvents();
+        // La Lista muestra primero lo más reciente (fecha de inicio descendente).
+        // state.events queda en orden ascendente a propósito: lo usan el calendario
+        // y el detalle por día, donde las actividades del mismo día van por hora.
+        const events = getBaseFilteredEvents().slice().sort((a, b) => {
+            const dateA = `${a.fecha_inicio} ${a.hora_inicio}`;
+            const dateB = `${b.fecha_inicio} ${b.hora_inicio}`;
+
+            return dateB.localeCompare(dateA) || (Number(b.ce_id || b.id) - Number(a.ce_id || a.id));
+        });
 
         if (!els.listTable) return;
 
