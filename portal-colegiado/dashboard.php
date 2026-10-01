@@ -17,16 +17,33 @@ $pdo = get_db_connection();
 $user = $_SESSION['user'];
 $pageTitle = 'Dashboard';
 $currentSection = 'dashboard';
+$perId = (int) ($user['per_id'] ?? 0);
+
+// --- 0. CONDICIÓN / ALERTA REALES (mismo criterio que "Mi habilidad" y "Mis pagos") ---
+$nombreEstadoBD = portal_lookup_name('estado_habilitacion', $user['esthab_id'] ?? null);
+$estaHabilitado = $nombreEstadoBD && strtolower(trim($nombreEstadoBD)) === 'habilitado';
+
+$totalDeudaPendiente = 0.0;
+try {
+    $stmtDeuda = $pdo->prepare('SELECT COALESCE(SUM(deu_saldo), 0) FROM DEUDA WHERE per_id = ? AND deu_estado_deudor = 1');
+    $stmtDeuda->execute([$perId]);
+    $totalDeudaPendiente = (float) $stmtDeuda->fetchColumn();
+} catch (Exception $e) {
+    $totalDeudaPendiente = 0.0;
+}
+
+$ultimoIngresoAnterior = $user['usu_ultimo_acceso_anterior'] ?? null;
+$ultimoIngresoTexto = $ultimoIngresoAnterior ? date('d/m/Y H:i', strtotime($ultimoIngresoAnterior)) : 'Primer ingreso';
 
 // --- 1. LÓGICA DE AVISOS (Base de datos) ---
 try {
-    $sqlAvisos = "SELECT avi_titulo, avi_mensaje, avi_tipo, avi_fecha
+    $sqlAvisos = "SELECT avi_titulo, avi_mensaje, avi_tipo, avi_seccion, avi_fecha
                   FROM aviso_intranet
-                  WHERE avi_estado = 1
+                  WHERE avi_estado = 1 AND (per_id IS NULL OR per_id = ?)
                   ORDER BY avi_fecha DESC
                   LIMIT 5";
     $stmtAvisos = $pdo->prepare($sqlAvisos);
-    $stmtAvisos->execute();
+    $stmtAvisos->execute([$perId]);
     $avisos = $stmtAvisos->fetchAll(PDO::FETCH_ASSOC);
 } catch (Exception $e) {
     $avisos = [];
@@ -39,6 +56,8 @@ $seccionesInfo = [
     'perfil' => ['icon' => 'fa-solid fa-id-badge', 'label' => 'Ver perfil', 'url' => 'perfil/index.php'],
     'ficha' => ['icon' => 'fa-regular fa-address-card', 'label' => 'Ficha Institucional', 'url' => 'ficha-institucional/index.php'],
     'habilidad' => ['icon' => 'fa-solid fa-id-card-clip', 'label' => 'Mi habilidad', 'url' => 'habilidad/index.php'],
+    'eventos' => ['icon' => 'fa-solid fa-chalkboard-user', 'label' => 'Cursos y eventos', 'url' => 'eventos/index.php'],
+    'pagos' => ['icon' => 'fa-solid fa-credit-card', 'label' => 'Mis pagos', 'url' => 'pagos/index.php'],
     'tramites' => ['icon' => 'fa-solid fa-file-invoice', 'label' => 'Ir a trámites', 'url' => 'tramites/index.php'],
     'correo' => ['icon' => 'fa-regular fa-envelope-open', 'label' => 'Correo institucional', 'url' => 'correo/index.php'],
     'soporte' => ['icon' => 'fa-regular fa-circle-question', 'label' => 'Soporte y ayuda', 'url' => 'soporte/index.php']
@@ -83,17 +102,23 @@ if (isset($_SESSION['accesos_frecuentes']) && !empty($_SESSION['accesos_frecuent
                             <span class="text-slate-500 text-[12px] block">Correo:</span>
                             <span class="font-bold text-slate-900"><?php echo htmlspecialchars($user['per_email'] ?? 'No registrado'); ?></span>
                             <span class="text-slate-500 text-[12px] block mt-2">Último ingreso:</span>
-                            <span id="lastLoginTime" class="font-bold text-slate-900"></span>
+                            <span class="font-bold text-slate-900"><?php echo htmlspecialchars($ultimoIngresoTexto); ?></span>
                         </div>
                     </div>
 
                     <div class="flex flex-col gap-3">
-                        <div class="flex justify-between items-center bg-[#10B981] px-6 py-3 rounded-full border border-[#059669] text-white font-bold text-[14px] shadow-sm">
-                            <span>Condición:</span><span>Habilitado</span>
+                        <div class="flex justify-between items-center <?php echo $estaHabilitado ? 'bg-[#10B981] border-[#059669]' : 'bg-[#ED1925] border-[#C41119]'; ?> px-6 py-3 rounded-full border text-white font-bold text-[14px] shadow-sm">
+                            <span>Condición:</span><span><?php echo $estaHabilitado ? 'Habilitado' : 'No habilitado'; ?></span>
                         </div>
-                        <div class="flex justify-between items-center bg-[#ED1925] px-6 py-3 rounded-full border border-[#C41119] text-white font-bold text-[14px] shadow-sm">
-                            <span>Alerta:</span><span>Pago mensual</span>
-                        </div>
+                        <?php if ($totalDeudaPendiente > 0): ?>
+                            <a href="<?php echo BASE_PATH; ?>/portal-colegiado/pagos/index.php" class="flex justify-between items-center bg-[#ED1925] px-6 py-3 rounded-full border border-[#C41119] text-white font-bold text-[14px] shadow-sm no-underline hover:opacity-90 transition-opacity">
+                                <span>Alerta:</span><span>Debe S/ <?php echo number_format($totalDeudaPendiente, 2); ?></span>
+                            </a>
+                        <?php else: ?>
+                            <div class="flex justify-between items-center bg-[#10B981] px-6 py-3 rounded-full border border-[#059669] text-white font-bold text-[14px] shadow-sm">
+                                <span>Alerta:</span><span>Al día</span>
+                            </div>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>
@@ -116,14 +141,21 @@ if (isset($_SESSION['accesos_frecuentes']) && !empty($_SESSION['accesos_frecuent
                                 No hay avisos recientes por el momento.
                             </div>
                         <?php else: ?>
-                            <?php foreach ($avisos as $ann): 
+                            <?php foreach ($avisos as $ann):
                                 $ts = strtotime($ann['avi_fecha']);
                                 $fechaFormat = date('d', $ts) . ' ' . $meses[(int)date('n', $ts) - 1] . '. ' . date('Y', $ts);
+                                $destino = $seccionesInfo[$ann['avi_seccion']] ?? null;
+                                $tag = $destino ? 'a' : 'div';
                             ?>
-                            <div class="ann-card p-2 rounded-2xl border border-slate-100 bg-slate-50 transition-all-200">
-                                <div class="font-bold text-slate-900 text-[15px]"><?php echo htmlspecialchars($ann['avi_titulo']); ?></div>
+                            <<?php echo $tag; ?><?php echo $destino ? ' href="' . htmlspecialchars($destino['url']) . '"' : ''; ?> class="ann-card p-2 rounded-2xl border border-slate-100 bg-slate-50 transition-all-200 block no-underline text-inherit<?php echo $destino ? ' hover:bg-slate-100 hover:border-red-200 cursor-pointer' : ''; ?>">
+                                <div class="flex items-center justify-between gap-2">
+                                    <div class="font-bold text-slate-900 text-[15px]"><?php echo htmlspecialchars($ann['avi_titulo']); ?></div>
+                                    <?php if ($destino): ?>
+                                        <i class="fa-solid fa-chevron-right text-slate-300 text-[12px] shrink-0"></i>
+                                    <?php endif; ?>
+                                </div>
                                 <div class="mt-1 text-slate-500 text-[12px]"><?php echo $fechaFormat; ?></div>
-                            </div>
+                            </<?php echo $tag; ?>>
                             <?php endforeach; ?>
                         <?php endif; ?>
                         
@@ -157,23 +189,6 @@ if (isset($_SESSION['accesos_frecuentes']) && !empty($_SESSION['accesos_frecuent
     </main>
 
     <script>
-        function updateLastLoginTime() {
-            const now = new Date();
-            const currentHour = now.getHours();
-            const suffix = currentHour >= 12 ? 'PM' : 'AM';
-            const hour12 = currentHour % 12 || 12;
-            const hours = String(hour12).padStart(2, '0');
-            const minutes = String(now.getMinutes()).padStart(2, '0');
-            const target = document.getElementById('lastLoginTime');
-
-            if (target) {
-                target.textContent = `${hours}:${minutes} ${suffix}`;
-            }
-        }
-
-        updateLastLoginTime();
-        setInterval(updateLastLoginTime, 1000);
-
         document.getElementById('searchInput').addEventListener('input', function(e) {
             const term = e.target.value.toLowerCase();
             const cards = document.querySelectorAll('.ann-card');

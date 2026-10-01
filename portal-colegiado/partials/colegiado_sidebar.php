@@ -18,13 +18,15 @@ $displayName = $user ? htmlspecialchars($user['per_nombres'] . ' ' . $user['per_
 $fotoSidebar = !empty($user['per_foto']) ? BASE_PATH . '/' . $user['per_foto'] : null;
 
 $menuItems = [
-    ['key' => 'dashboard', 'icon' => 'fa-solid fa-border-all', 'label' => 'Dashboard', 'url' => BASE_PATH . '/dashboard.php'],
-    ['key' => 'perfil', 'icon' => 'fa-regular fa-user', 'label' => 'Perfil de usuario', 'url' => BASE_PATH . '/perfil/index.php'],
-    ['key' => 'ficha', 'icon' => 'fa-regular fa-address-card', 'label' => 'Ficha Institucional', 'url' => BASE_PATH . '/ficha-institucional/index.php'],
-    ['key' => 'habilidad', 'icon' => 'fa-regular fa-id-card', 'label' => 'Mi habilidad', 'url' => BASE_PATH . '/habilidad/index.php'],
-    ['key' => 'tramites', 'icon' => 'fa-regular fa-folder-open', 'label' => 'Buzon de tramites', 'url' => BASE_PATH . '/tramites/index.php'],
-    ['key' => 'correo', 'icon' => 'fa-regular fa-envelope-open', 'label' => 'Correo institucional', 'url' => BASE_PATH . '/correo/index.php'],
-    ['key' => 'soporte', 'icon' => 'fa-regular fa-circle-question', 'label' => 'Soporte y ayuda', 'url' => BASE_PATH . '/soporte/index.php'],
+    ['key' => 'dashboard', 'icon' => 'fa-solid fa-border-all', 'label' => 'Dashboard', 'url' => BASE_PATH . '/portal-colegiado/dashboard.php'],
+    ['key' => 'perfil', 'icon' => 'fa-regular fa-user', 'label' => 'Perfil de usuario', 'url' => BASE_PATH . '/portal-colegiado/perfil/index.php'],
+    ['key' => 'ficha', 'icon' => 'fa-regular fa-address-card', 'label' => 'Ficha Institucional', 'url' => BASE_PATH . '/portal-colegiado/ficha-institucional/index.php'],
+    ['key' => 'habilidad', 'icon' => 'fa-regular fa-id-card', 'label' => 'Mi habilidad', 'url' => BASE_PATH . '/portal-colegiado/habilidad/index.php'],
+    ['key' => 'eventos', 'icon' => 'fa-solid fa-chalkboard-user', 'label' => 'Cursos y eventos', 'url' => BASE_PATH . '/portal-colegiado/eventos/index.php'],
+    ['key' => 'pagos', 'icon' => 'fa-solid fa-credit-card', 'label' => 'Mis pagos', 'url' => BASE_PATH . '/portal-colegiado/pagos/index.php'],
+    ['key' => 'tramites', 'icon' => 'fa-regular fa-folder-open', 'label' => 'Buzon de tramites', 'url' => BASE_PATH . '/portal-colegiado/tramites/index.php'],
+    ['key' => 'correo', 'icon' => 'fa-regular fa-envelope-open', 'label' => 'Correo institucional', 'url' => BASE_PATH . '/portal-colegiado/correo/index.php'],
+    ['key' => 'soporte', 'icon' => 'fa-regular fa-circle-question', 'label' => 'Soporte y ayuda', 'url' => BASE_PATH . '/portal-colegiado/soporte/index.php'],
 ];
 ?>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
@@ -74,7 +76,7 @@ $menuItems = [
 <div id="sidebarBackdrop" class="intranet-backdrop"></div>
 <aside id="colegiadoSidebar" class="intranet-sidebar-shell" style="margin-top: 90px; height: calc(100vh - 90px);">
     <div class="intranet-sidebar flex flex-col h-full">
-        <div>
+        <div class="intranet-nav-scroll">
             <div class="intranet-sidebar__brand">
                 <div>
                     <p class="intranet-sidebar__eyebrow">Intranet</p>
@@ -93,7 +95,7 @@ $menuItems = [
                 <?php endforeach; ?>
             </nav>
         </div>
-        <div class="mt-auto pt-6 px-3 pb-6">
+        <div class="shrink-0 pt-6 px-3 pb-6">
             <a href="<?php echo BASE_PATH; ?>/logout.php" class="btn-primario flex items-center justify-center gap-2 text-center w-full no-underline">
                 <i class="fa-solid fa-arrow-right-from-bracket"></i>
                 Cerrar sesion

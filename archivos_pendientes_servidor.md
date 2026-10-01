@@ -1,7 +1,6 @@
 # Archivos pendientes de pasar al servidor del profe
 
-Local de trabajo: D:CPL_PRUEBA (Apache sirve el clon D:
-mpphtdocsCPL_PRUEBA)
+Local de trabajo: D:\CPL_PRUEBA (Apache sirve el clon D:\xampp\htdocs\CPL_PRUEBA)
 
 Cada vez que se modifique un archivo, se agrega aquí con su ruta completa
 (relativa a la raíz del proyecto). Si un archivo YA está en la lista y se
@@ -72,3 +71,26 @@ si acaso, se pueden tachar si ya están puestas:
 
 - [ ] portal-intranet/public/assets/js/vendor/chart.umd.min.js (archivo NUEVO en el servidor: Chart.js 4.4.4, faltaba y daba 404, por eso los dashboards de Eventos, Colegiatura y Pagos no dibujaban los gráficos; los datos sí cargaban)
 - [ ] .gitignore (solo del repo de GitHub, NO va al servidor: agrega `!**/assets/js/vendor/` porque `vendor/` ignoraba también assets/js/vendor)
+
+## Pendientes (nuevos, 2026-10-01 — integración de portal-colegiado del compañero)
+
+Todos con tablas viejas en MAYÚSCULAS donde aplica. Las páginas usan el diálogo propio (cpl_dialog.php), sin alert()/confirm() nativos.
+
+- [ ] login.php (raíz: tras iniciar sesión redirige a /portal-colegiado/dashboard.php; antes iba a /dashboard.php y daba 404)
+- [ ] portal-colegiado/404.php (el enlace "volver" va a /portal-colegiado/dashboard.php)
+- [ ] portal-colegiado/dashboard.php (tarjeta "Mis pagos" + avisos clicables hacia su sección)
+- [ ] portal-colegiado/partials/colegiado_head.php (scroll propio del menú lateral, sin scroll duplicado)
+- [ ] portal-colegiado/partials/colegiado_menu.php (enlaces con /portal-colegiado/ + "Cursos y eventos" y "Mis pagos")
+- [ ] portal-colegiado/partials/colegiado_sidebar.php (mismos enlaces + "Cursos y eventos" / "Mis pagos" + zona con scroll)
+- [ ] portal-colegiado/partials/cpl_dialog.php (archivo NUEVO: diálogo de confirmación/alerta con la marca, reemplaza alert()/confirm())
+- [ ] portal-colegiado/eventos/index.php (archivo NUEVO en el servidor: Cursos y eventos, inscripción propia; tablas DEUDA/CONCEPTO_COBRO en MAYÚSCULAS)
+- [ ] portal-colegiado/pagos/index.php (archivo NUEVO en el servidor: Mis pagos; DEUDA/PAGO/DETALLE_PAGO/FORMA_DE_PAGO/etc. en MAYÚSCULAS; la carpeta debe llamarse "pagos" en minúscula)
+- [ ] portal-colegiado/tramites/index.php (editar/eliminar trámite propio + diálogos de marca)
+
+## Pendientes (nuevos, 2026-10-01 — "Reportar pago" del compañero)
+
+Los archivos de portal-colegiado/ (dashboard, pagos, tramites) y login.php ya están listados arriba; se actualizaron con lo nuevo, no se duplican.
+
+- [ ] core/funciones.php (guarda el "último ingreso anterior" al iniciar sesión; lo usa el dashboard nuevo)
+- [ ] migracion_reporte_pagos.sql — MIGRACIÓN DE BD, correr ANTES de subir los archivos: tramite.deu_id + tramite.fp_codigo + índice, tipo de trámite "Reporte de pago" y aviso_intranet.per_id. Es repetible (IF NOT EXISTS). Sin ella: "Reportar pago" da error 500 y el dashboard no muestra los avisos.
+- Zip entregado: portal_colegiado_para_servidor.zip (carpeta portal-colegiado/ completa sin error_log + login.php + core/funciones.php + el .sql)

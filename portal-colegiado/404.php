@@ -7,7 +7,7 @@ portal_start_session();
 // Determinar a dónde redirigir de regreso
 $backUrl = BASE_PATH . '/login.php';
 if (isset($_SESSION['user']) && is_array($_SESSION['user'])) {
-    $backUrl = BASE_PATH . '/dashboard.php';
+    $backUrl = BASE_PATH . '/portal-colegiado/dashboard.php';
 }
 ?>
 <!DOCTYPE html>

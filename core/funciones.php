@@ -52,7 +52,17 @@ function authenticate_user(string $username, string $password): ?array {
         }
     }
 
-    return $passwordIsValid ? $user : null;
+    if (!$passwordIsValid) {
+        return null;
+    }
+
+    // "Último ingreso" del dashboard: guardamos el valor previo (el del
+    // login anterior, que es lo que tiene sentido mostrarle al colegiado)
+    // antes de pisarlo con la fecha de este login.
+    $user['usu_ultimo_acceso_anterior'] = $user['usu_ultimo_acceso'] ?? null;
+    $pdo->prepare('UPDATE usuario SET usu_ultimo_acceso = NOW() WHERE usu_id = ?')->execute([$user['usu_id']]);
+
+    return $user;
 }
 
 function portal_require_auth(): array
