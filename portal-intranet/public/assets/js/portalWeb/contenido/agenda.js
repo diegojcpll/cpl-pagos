@@ -1124,9 +1124,11 @@ function iniciarAgenda() {
         }
 
         const cleanPath = String(path).replace(/^\/+/, '');
-        const basePath = String(window.basePath || '').replace(/\/+$/, '');
 
-        return `${basePath}/${cleanPath}`;
+        // Las fotos de los ambientes (assets/img/ambientes/...) y lo subido por los
+        // admins viven en la raíz compartida del dominio principal, no en el
+        // intranet: se piden a MAIN_SITE_URL (ver getUploadsBase).
+        return `${getUploadsBase()}/${cleanPath}`;
     }
 
     function renderAmbientePreview(ambienteId = '', previewElement = els.agendaAmbientePreview) {
