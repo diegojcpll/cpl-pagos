@@ -352,22 +352,6 @@ function iniciarAgenda() {
         return isoDate < todayIso;
     }
 
-    function isCurrentMonthOrEarlier(year, month) {
-        const currentMonth = new Date(today.getFullYear(), today.getMonth(), 1);
-        const visibleMonth = new Date(year, month, 1);
-
-        return visibleMonth <= currentMonth;
-    }
-
-    function syncPrevButton() {
-        if (!els.prevBtn) return;
-
-        const disabled = isCurrentMonthOrEarlier(state.currentYear, state.currentMonth);
-
-        els.prevBtn.disabled = disabled;
-        els.prevBtn.classList.toggle('is-disabled', disabled);
-    }
-
     function getImagenPrincipalDesdeAdjuntos(adjuntos = []) {
         if (!Array.isArray(adjuntos)) return '';
 
@@ -1878,8 +1862,6 @@ function iniciarAgenda() {
             els.calendarMonthTitle.textContent = `${MONTHS_ES[month]} ${year}`;
         }
 
-        syncPrevButton();
-
         if (!els.calendarGrid) return;
 
         const firstDay = new Date(year, month, 1).getDay();
@@ -2758,8 +2740,6 @@ function iniciarAgenda() {
         });
 
         els.prevBtn?.addEventListener('click', () => {
-            if (els.prevBtn.disabled) return;
-
             state.currentMonth -= 1;
 
             if (state.currentMonth < 0) {
