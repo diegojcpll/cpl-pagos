@@ -33,3 +33,13 @@ Requisito en el servidor: la carpeta `uploads/agenda/` de la RAÍZ del dominio p
 ### Bolsa laboral: botón Exportar con filtros
 
 - [ ] portal-intranet/views/portalWeb/contenido/bolsa_laboral.php (el botón "Exportar" escapaba dos veces el enlace; con un filtro activo (estado, tipo o búsqueda) el `&` llegaba como `&amp;`, el parámetro `exportar=csv` se perdía y en vez del CSV descargaba/recargaba la página. Una sola línea: `'href' => e($urlExportar)` pasa a `'href' => $urlExportar`, porque el componente del botón ya escapa el enlace. Solo PHP, sin cambios de BD)
+
+### Bolsa laboral y Usuarios: ícono de la flechita (chevron) de los selects daba 404
+
+Causa: los componentes de select (`renderSelectPrincipal`, etc.) armaban la ruta del ícono con `$basePath`, que dentro de la función llega vacío en el intranet; el navegador pedía `/assets/img/chevron.down.svg` en la raíz del dominio (404) y la flechita no se veía. Ahora, si `$basePath` está vacío, usan `MAIN_SITE_URL` (que apunta a la raíz del dominio principal, donde sí está `assets/img/chevron.down.svg`). Si `$basePath` trae valor (portal-public) no cambia nada. Solo PHP, sin cambios de BD. Los 3 archivos van juntos (la línea cambiada es la de `$dropdownIcon = ...`):
+
+- [ ] includes/public/components/select-principal.php
+- [ ] includes/public/components/select-principal2.php
+- [ ] includes/public/components/select-secundario.php
+
+Nota (sin cambio de código, solo para tener en cuenta): en el formulario de Bolsa laboral el nombre de la oferta solo admite letras, espacios y `. , : ; ( ) - /` (regla del JS, `bolsa_laboral.js`: no deja poner números, `&`, comillas ni corchetes, p. ej. "Analista de datos 2" o "Redactor & Editor" se rechazan). Se dejó tal cual por ser decisión del sistema original.

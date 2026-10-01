@@ -31,7 +31,7 @@ $focusBorderColor = $focusBorderColor ?? '#C90000';
 $placeholderColor = $placeholderColor ?? '#9CA3AF';
 $iconColor = $iconColor ?? '#6B7280';
 $iconFocusColor = $iconFocusColor ?? $focusBorderColor;
-$dropdownIcon = $dropdownIcon ?? (($basePath ?? '') . '/assets/img/chevron.down.svg');
+$dropdownIcon = $dropdownIcon ?? ((($basePath ?? '') !== '' ? $basePath : (defined('MAIN_SITE_URL') ? MAIN_SITE_URL : '')) . '/assets/img/chevron.down.svg');
 
 $instanceClass = 'select-principal-' . uniqid();
 
