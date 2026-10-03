@@ -204,7 +204,7 @@ function pubEliminar(id) {
         return;
     }
     cerrarDropsPub();
-    if (!confirm('¿Eliminar esta publicacion?')) return;
+    if (!confirm('¿Eliminar esta publicación?')) return;
     document.querySelector('#pub-tbody tr[data-id="' + id + '"]')?.remove();
     actualizarSelBar();
 }
@@ -353,7 +353,7 @@ document.addEventListener('DOMContentLoaded', async function () {
     if (document.getElementById('editor')) {
         window.quill = new Quill('#editor', {
             theme: 'snow',
-            placeholder: 'Escribe el contenido de la publicacion aqui...',
+            placeholder: 'Escribe el contenido de la publicación aquí...',
             modules: { toolbar: false, syntax: false },
             formats: ['bold', 'italic', 'underline', 'align', 'size', 'image', 'link']
         });
@@ -667,7 +667,7 @@ document.addEventListener('DOMContentLoaded', async function () {
 }); /* fin DOMContentLoaded */
 /* ===============ACCIONES TOOLBAR QUILL============================== */
 function guardarContenido() { mostrarToast('Contenido guardado correctamente', 'success'); }
-function modoEdicion() { window.quill?.focus(); mostrarToast('Modo edicion activo', 'info'); }
+function modoEdicion() { window.quill?.focus(); mostrarToast('Modo edición activo', 'info'); }
 function limpiarEditor() {
     if (!window.quill) return;
     if (confirm('¿Limpiar todo el contenido del editor?')) {
@@ -2175,7 +2175,7 @@ function mvRenderizarTabla() {
             : '<span style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;background:#f3f4f6;border-radius:8px;color:#d1d5db;"><svg xmlns=\'http://www.w3.org/2000/svg\' style=\'width:15px;height:15px\' fill=\'none\' viewBox=\'0 0 24 24\' stroke=\'currentColor\' stroke-width=\'1.5\'><rect x=\'3\' y=\'3\' width=\'18\' height=\'18\' rx=\'2\'/><circle cx=\'8.5\' cy=\'8.5\' r=\'1.5\'/><polyline points=\'21 15 16 10 5 21\'/></svg></span>';
         var descCell = v.desc
             ? '<span style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">' + _mvEsc(v.desc) + '</span>'
-            : '<span style="color:#d1d5db;font-style:italic">Sin descripcion</span>';
+            : '<span style="color:#d1d5db;font-style:italic">Sin descripción</span>';
 
         rows += '<tr class="mv-valor-row" style="border-bottom:1px solid #f9fafb">';
         rows += '<td style="padding:10px 16px;text-align:center">' + imgCell + '</td>';

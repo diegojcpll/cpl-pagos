@@ -75,3 +75,12 @@ Bolsa laboral, validaciones del servidor y subidas: el servicio aceptaba cualqui
 Causa: `NuevaPublicacionController` declaraba su subsección como `nueva_publicacion`, que no es una opción del menú; el menú abre y marca el grupo cuyo item coincide con esa subsección, así que al no coincidir ninguno, "Portal web" quedaba cerrado y sin marcar. Ahora usa `publicaciones` (Nueva cuelga de Publicaciones, igual que dice el breadcrumb), y el grupo Portal web > Contenido queda abierto con Publicaciones marcado. Solo PHP, sin cambios de BD.
 
 - [ ] portal-intranet/src/Controllers/PortalWeb/Contenido/NuevaPublicacionController.php
+
+### Nueva publicación: estilo unificado y tildes del formulario
+
+El formulario de "Nueva/Editar publicación" se veía distinto al resto (contenedor propio, título suelto sin ícono, ruta de navegación incompleta) y tenía textos sin tilde. Ahora usa el mismo patrón de las demás páginas (`admin-page`, encabezado con ícono + título + subtítulo, ruta "Dashboard, Portal web, Contenido, Publicaciones, Nueva/Editar" y botón "Volver a publicaciones"), y se corrigieron las tildes de los textos que se muestran. NO se cambiaron los nombres de campo que se guardan en la BD (por ejemplo "Valor titulo", "Tipo de distincion", "Descripcion / Resena", "Mision Vision Valores"), porque otras partes los leen tal cual. Además, el JS ya no usa un selector amplio (`nav span:last-child`) que podía tocar un texto del menú lateral al editar. Sin cambios de BD; tras subirlos puede hacer falta Ctrl+F5 por la caché. Van juntos:
+
+- [ ] portal-intranet/views/portalWeb/contenido/nueva_publicacion.php
+- [ ] portal-intranet/public/assets/js/portalWeb/contenido/nueva_publicacion_api.js (título y subtítulo de la página por id, y breadcrumb con selector preciso)
+- [ ] portal-intranet/public/assets/js/portalWeb/contenido/contenido.js (4 textos con tilde: confirmación al eliminar, placeholder del editor, aviso "Modo edición activo", "Sin descripción")
+

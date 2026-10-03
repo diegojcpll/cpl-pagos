@@ -63,9 +63,11 @@ const NP_TITULO_DEFAULT = {
 /* ────────────────────────INIT ────────────────────────────────── */
 document.addEventListener("DOMContentLoaded", function () {
     if (NP_ID) {
-        const h1 = document.querySelector("h1");
-        if (h1) h1.textContent = "Editar publicación";
-        const breadLast = document.querySelector("nav span:last-child");
+        const titulo = document.getElementById("npTituloPagina");
+        if (titulo) titulo.textContent = "Editar publicación";
+        const subtitulo = document.getElementById("npSubtituloPagina");
+        if (subtitulo) subtitulo.textContent = "Modifica los datos de la publicación y guarda los cambios.";
+        const breadLast = document.querySelector(".admin-breadcrumb .admin-breadcrumb__current");
         if (breadLast) breadLast.textContent = "Editar";
         npCargarPublicacion(NP_ID);
     }

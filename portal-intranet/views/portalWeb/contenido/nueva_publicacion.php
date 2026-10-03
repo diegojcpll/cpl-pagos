@@ -43,7 +43,7 @@
 
         <section class="admin-content">
 
-            <main class="flex-1 p-8 relative">
+            <main class="admin-page page relative">
                 <!-- PANTALLA DE CARGA DE EDICIÓN (PREMIUM overlay con blur en el contenido) -->
                 <?php if (isset($_GET['id'])): ?>
                 <div id="loading-overlay" class="absolute inset-0 bg-white/80 backdrop-blur-[2px] z-[50] flex flex-col items-center justify-center transition-all duration-300">
@@ -62,26 +62,30 @@
                 <?php endif; ?>
 
                 <!-- Breadcrumb -->
-                <nav class="admin-breadcrumb" aria-label="Breadcrumb">
+                <nav class="admin-breadcrumb" aria-label="Ruta de navegación">
                     <a href="<?php echo INTRANET_BASE; ?>/dashboard">Dashboard</a>
                     <span class="admin-breadcrumb__separator">&gt;</span>
-
-                    <a href="#">Contenido</a>
+                    <span>Portal web</span>
                     <span class="admin-breadcrumb__separator">&gt;</span>
-
-                    <a
-                        href="<?php echo INTRANET_BASE; ?>/publicaciones">Publicaciones</a>
+                    <span>Contenido</span>
                     <span class="admin-breadcrumb__separator">&gt;</span>
-                    <span class="admin-breadcrumb__current">Nueva</span>
+                    <a href="<?php echo INTRANET_BASE; ?>/publicaciones">Publicaciones</a>
+                    <span class="admin-breadcrumb__separator">&gt;</span>
+                    <span class="admin-breadcrumb__current" aria-current="page">Nueva</span>
                 </nav>
 
                 <!-- Encabezado -->
-                <div class="flex items-start justify-between mb-6">
-                    <div>
-                        <h1 class="text-[32px] font-bold text-gray-900">Nueva publicacion</h1>
+                <div class="maintenance-header">
+                    <div class="maintenance-header__content">
+                        <h1><i class="fa-solid fa-newspaper" aria-hidden="true"></i> <span id="npTituloPagina">Nueva publicación</span></h1>
+                        <p id="npSubtituloPagina">Elige el tipo de contenido, completa los datos y guarda la publicación.</p>
                     </div>
 
-
+                    <a href="<?php echo INTRANET_BASE; ?>/publicaciones" class="maintenance-secondary-button"
+                        onclick="if (typeof window.__adminMarkInternalNavigation === 'function') window.__adminMarkInternalNavigation();">
+                        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                        <span>Volver a publicaciones</span>
+                    </a>
                 </div>
                 <div class="np-publicacion-layout flex gap-5">
                     <!-- COLUMNA IZQUIERDA -->
@@ -90,24 +94,24 @@
                         <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
                             <h2 class="font-semibold text-gray-800 text-base mb-4">Tipo de contenido</h2>
                             <div id="cs-tipo" class="cselect mb-2"></div>
-                            <p class="text-xs text-gray-400">El tipo determina los campos adicionales y como se muestra
+                            <p class="text-xs text-gray-400">El tipo determina los campos adicionales y cómo se muestra
                                 en el portal.</p>
                         </div>
                         <!-- Info General -->
                         <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-6" id="bloque-info-general">
-                            <h2 class="font-semibold text-gray-800 text-base mb-2">Informacion general</h2>
+                            <h2 class="font-semibold text-gray-800 text-base mb-2">Información general</h2>
                             <div class="space-y-4">
                                 <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-1.5">Titulo de la
-                                        publicacion</label>
-                                    <input type="text" placeholder="Escribe un titulo atractivo..."
+                                    <label class="block text-sm font-medium text-gray-700 mb-1.5">Título de la
+                                        publicación</label>
+                                    <input type="text" placeholder="Escribe un título atractivo..."
                                         class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-2 focus:ring-[#C90000]/20 focus:border-[#C90000] transition-colors" />
                                 </div>
                                 <div>
                                     <label class="block text-sm font-medium text-gray-700 mb-[6px]">Resumen /
                                         Extracto</label>
                                     <textarea id="textarea-resumen"
-                                        placeholder="Breve descripcion que aparecera en listados y buscadores..."
+                                        placeholder="Breve descripción que aparecerá en listados y buscadores..."
                                         class="np-textarea" rows="3" maxlength="300"
                                         oninput="contarChars(this, 'counter-resumen')"></textarea>
                                     <div class="flex items-center justify-between mt-[4px]">
@@ -123,7 +127,7 @@
                                 <div>
                                     <h2 class="font-semibold text-gray-800 text-base">Contenido y archivos</h2>
                                     <p class="text-xs text-gray-400 mt-0.5">Redacta el cuerpo y adjunta los archivos de
-                                        la publicacion</p>
+                                        la publicación</p>
                                 </div>
                             </div>
                             <div class="ea-editor-wrap">
@@ -132,7 +136,7 @@
                                         <button class="qtc-btn" data-action="font" title="Fuente"><span
                                                 class="qtc-aa">Aa</span></button>
                                         <div class="qtc-sep"></div>
-                                        <button class="qtc-btn" data-action="align" title="Alineacion">
+                                        <button class="qtc-btn" data-action="align" title="Alineación">
                                             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none"
                                                 viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                                 <line x1="3" y1="6" x2="21" y2="6" />
@@ -193,7 +197,7 @@
                                         viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
                                     </svg>
-                                    Agregar mas archivos
+                                    Agregar más archivos
                                 </button>
                             </div>
                         </div>
@@ -203,7 +207,7 @@
                             class="tipo-campos-bloque bg-white rounded-xl border border-gray-200 shadow-sm p-6 hidden">
                             <h2 class="font-semibold text-gray-800 text-base mb-1">Campos del tipo: <span
                                     class="text-primary">Noticia</span></h2>
-                            <p class="text-xs text-gray-400 mb-5">Campos especificos para noticias</p>
+                            <p class="text-xs text-gray-400 mb-5">Campos específicos para noticias</p>
                             <div class="space-y-4">
                                 <div>
                                     <label class="block text-sm font-medium text-gray-700 mb-[6px]">Fuente de la
@@ -224,10 +228,10 @@
                             class="tipo-campos-bloque bg-white rounded-xl border border-gray-200 shadow-sm p-6 hidden">
                             <h2 class="font-semibold text-gray-800 text-base mb-1">Campos del tipo: <span
                                     class="text-primary">Comunicado</span></h2>
-                            <p class="text-xs text-gray-400 mb-5">Campos especificos para comunicados</p>
+                            <p class="text-xs text-gray-400 mb-5">Campos específicos para comunicados</p>
                             <div class="space-y-4">
                                 <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-[6px]">Numero de
+                                    <label class="block text-sm font-medium text-gray-700 mb-[6px]">Número de
                                         comunicado</label>
                                     <input type="text" placeholder="Ej: COM-001-2026"
                                         class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#C90000]/20 focus:border-[#C90000] transition-colors" />
@@ -269,11 +273,11 @@
                         <div id="campos-boletin"
                             class="tipo-campos-bloque bg-white rounded-xl border border-gray-200 shadow-sm p-6 hidden">
                             <h2 class="font-semibold text-gray-800 text-base mb-1">Campos del tipo: <span
-                                    class="text-primary">Boletin</span></h2>
-                            <p class="text-xs text-gray-400 mb-5">Campos especificos para boletines</p>
+                                    class="text-primary">Boletín</span></h2>
+                            <p class="text-xs text-gray-400 mb-5">Campos específicos para boletines</p>
                             <div class="space-y-4">
                                 <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-[6px]">Numero de edicion
+                                    <label class="block text-sm font-medium text-gray-700 mb-[6px]">Número de edición
                                         <span class="text-red-400">*</span></label>
                                     <input type="number" placeholder="Ej: 15"
                                         class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-2 focus:ring-[#C90000]/20 focus:border-[#C90000] transition-colors" />
@@ -291,12 +295,12 @@
                             class="tipo-campos-bloque bg-white rounded-xl border border-gray-200 shadow-sm p-6 hidden">
                             <h2 class="font-semibold text-gray-800 text-base mb-1">Campos del tipo: <span
                                     class="text-primary">Convenio</span></h2>
-                            <p class="text-xs text-gray-400 mb-5">Campos especificos para convenios</p>
+                            <p class="text-xs text-gray-400 mb-5">Campos específicos para convenios</p>
                             <div class="space-y-4">
                                 <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-[6px]">Institucion <span
+                                    <label class="block text-sm font-medium text-gray-700 mb-[6px]">Institución <span
                                             class="text-red-400">*</span></label>
-                                    <input type="text" placeholder="Nombre de la institucion"
+                                    <input type="text" placeholder="Nombre de la institución"
                                         class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-2 focus:ring-[#C90000]/20 focus:border-[#C90000] transition-colors" />
                                 </div>
                                 <div>
@@ -307,7 +311,7 @@
                                 </div>
                                 <div>
                                     <label class="block text-sm font-medium text-gray-700 mb-[6px]">Vigencia</label>
-                                    <input type="text" placeholder="Ej: 2 anos renovables"
+                                    <input type="text" placeholder="Ej: 2 años renovables"
                                         class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-2 focus:ring-[#C90000]/20 focus:border-[#C90000] transition-colors" />
                                 </div>
                             </div>
@@ -317,7 +321,7 @@
                             class="tipo-campos-bloque bg-white rounded-xl border border-gray-200 shadow-sm p-6 hidden">
                             <h2 class="font-semibold text-gray-800 text-base mb-1">Campos del tipo: <span
                                     class="text-primary">Curso/Taller/Seminario</span></h2>
-                            <p class="text-xs text-gray-400 mb-5">Campos especificos para cursos, talleres y seminarios
+                            <p class="text-xs text-gray-400 mb-5">Campos específicos para cursos, talleres y seminarios
                             </p>
                             <div class="space-y-4">
                                 <div>
@@ -345,7 +349,7 @@
                                         class="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-2 focus:ring-[#C90000]/20 focus:border-[#C90000] transition-colors" />
                                 </div>
                                 <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-[6px]">URL de Inscripcion /
+                                    <label class="block text-sm font-medium text-gray-700 mb-[6px]">URL de Inscripción /
                                         Formulario (Google Forms)</label>
                                     <div class="flex gap-2">
                                         <span
@@ -359,8 +363,8 @@
                                         <input type="url" id="inp-url-inscripcion" placeholder="https://forms.gle/..."
                                             class="flex-1 border border-gray-200 rounded-r-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-2 focus:ring-[#C90000]/20 focus:border-[#C90000] transition-colors" />
                                     </div>
-                                    <p class="text-[10px] text-gray-400 mt-1">Si este curso requiere inscripcion
-                                        externa, pega el enlace aqui.</p>
+                                    <p class="text-[10px] text-gray-400 mt-1">Si este curso requiere inscripción
+                                        externa, pega el enlace aquí.</p>
                                 </div>
                                 <div class="flex items-center gap-3 py-2">
                                     <label class="flex items-center cursor-pointer">
@@ -372,7 +376,7 @@
                                             </div>
                                         </div>
                                     </label>
-                                    <span class="text-sm font-medium text-gray-700">Otorga certificacion</span>
+                                    <span class="text-sm font-medium text-gray-700">Otorga certificación</span>
                                 </div>
                             </div>
                         </div>
@@ -441,7 +445,7 @@
                                                         focus:ring-2 focus:ring-[#C90000]/20">
                                                     <option value="">Seleccionar tipo...</option>
                                                     <option value="merito">Mérito profesional</option>
-                                                    <option value="huesped ilustre">Huesped ilustre</option>
+                                                    <option value="huesped ilustre">Huésped ilustre</option>
                                                     <option value="trayectoria">Trayectoria</option>
                                                     <option value="honorifica">Honorífica</option>
                                                 </select>
@@ -854,11 +858,11 @@
                                                 <p class="text-sm text-gray-400 mt-3">Arrastra o haz clic para subir el
                                                     organigrama</p>
                                                 <p class="text-xs text-gray-300 mt-1">PNG, JPG — Recomendado alta
-                                                    resolucion</p>
+                                                    resolución</p>
                                                 <span class="foto-upload-btn mt-3">Seleccionar imagen</span>
                                             </div>
                                         </div>
-                                        <p class="text-xs text-gray-400 mt-2">El titulo y descripcion del organigrama se
+                                        <p class="text-xs text-gray-400 mt-2">El título y descripción del organigrama se
                                             gestionan en la columna de la derecha.</p>
                                     </div>
                                 </div>
@@ -950,7 +954,7 @@
                     <div class="w-72 shrink-0 space-y-4">
                         <!-- Publicacion -->
                         <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
-                            <h2 class="font-semibold text-gray-800 text-base mb-4">Publicacion</h2>
+                            <h2 class="font-semibold text-gray-800 text-base mb-4">Publicación</h2>
                             <div class="mb-4">
                                 <label class="block text-sm font-medium text-gray-700 mb-1.5">Estado</label>
                                 <div id="cs-estado-pub" class="cselect"></div>
@@ -993,7 +997,7 @@
                                             <path
                                                 d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z" />
                                         </svg>
-                                        <span class="text-sm font-medium text-gray-800">Publico</span>
+                                        <span class="text-sm font-medium text-gray-800">Público</span>
                                     </div>
                                     <p class="text-xs text-gray-400">Visible para todos los visitantes</p>
                                 </div>
@@ -1012,7 +1016,7 @@
                         <!-- Etiquetas -->
                         <div class="bg-white rounded-xl border border-gray-200 shadow-sm p-5">
                             <h2 class="font-semibold text-gray-800 text-base mb-1">Etiquetas</h2>
-                            <p class="text-xs text-gray-400 mb-3">Estandarizacion de etiquetas para organizar el
+                            <p class="text-xs text-gray-400 mb-3">Estandarización de etiquetas para organizar el
                                 contenido</p>
                             <div id="cs-etiqueta" class="cselect mb-3"></div>
                             <div id="tags-container" class="flex flex-wrap gap-2 mb-3">
@@ -1238,7 +1242,7 @@
                 </div>
                 <div class="flex items-center gap-2 mb-4 flex-wrap">
                     <button onclick="filtrarTipoMedia(this, '')" class="media-filter-chip active">Todos</button>
-                    <button onclick="filtrarTipoMedia(this, 'img')" class="media-filter-chip">Imagenes</button>
+                    <button onclick="filtrarTipoMedia(this, 'img')" class="media-filter-chip">Imágenes</button>
                     <button onclick="filtrarTipoMedia(this, 'vid')" class="media-filter-chip">Videos</button>
                     <button onclick="filtrarTipoMedia(this, 'doc')" class="media-filter-chip">Documentos</button>
                 </div>
