@@ -1024,7 +1024,8 @@ function _gcDisplayMediaUrl(ruta) {
     if (!ruta) return '';
     if (/^(https?:)?\/\//.test(ruta) || ruta.startsWith('data:') || ruta.startsWith('blob:')) return ruta;
     if (typeof _getAbsoluteImageUrl === 'function') return _getAbsoluteImageUrl(ruta);
-    const base = (window.APP_BASE || window.basePath || window.location.pathname.split('/')[0] || '').replace(/\/+$/, '');
+    // Los archivos subidos viven en la raíz del dominio principal (ver __MAIN_SITE_URL en admin_head.php).
+    const base = (window.__MAIN_SITE_URL ?? window.APP_BASE ?? window.basePath ?? window.location.pathname.split('/')[0] ?? '').replace(/\/+$/, '');
     if (base && ruta.startsWith(base + '/')) return ruta;
     if (!base && ruta.startsWith('/')) return ruta;
     return base + '/' + String(ruta).replace(/^\/+/, '');
@@ -2851,7 +2852,8 @@ document.addEventListener('input', function (e) {
         if (player) {
             let videoSrc = url;
             if (url.startsWith('/')) {
-                const base = window.APP_BASE || '';
+                // Los videos subidos viven en la raíz del dominio principal, no en el intranet.
+                const base = window.__MAIN_SITE_URL ?? window.APP_BASE ?? '';
                 if (base && url.startsWith(base)) {
                     videoSrc = url;
                 } else {
@@ -2981,7 +2983,7 @@ function _toggleFotoPerfil(checked) {
 
         const col = window._bdColegiados?.find(c => c.col_id == colId);
         if (col && col.per_foto) {
-            const displayUrl = `../../${col.per_foto}`;
+            const displayUrl = _getAbsoluteImageUrl(col.per_foto);
             prev.innerHTML = `<img src="${displayUrl}" style="width:110px;height:130px;object-fit:cover;border-radius:10px;">`;
             window._fotosEspeciales = window._fotosEspeciales || {};
             window._fotosEspeciales['foto-reconocimiento'] = col.per_foto;

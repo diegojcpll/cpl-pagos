@@ -171,7 +171,7 @@ async function npCargarPublicacion(id) {
 
                 if (ci.mision_foto) {
                     const w = document.getElementById('prev-mision-wide');
-                    if (w) w.innerHTML = `<img src="${ci.mision_foto}" style="width:100%;max-height:320px;object-fit:cover;border-radius:12px;">`;
+                    if (w) w.innerHTML = `<img src="${_getAbsoluteImageUrl(ci.mision_foto)}" style="width:100%;max-height:320px;object-fit:cover;border-radius:12px;">`;
                     window._fotosEspeciales = window._fotosEspeciales || {};
                     window._fotosEspeciales['foto-mision'] = ci.mision_foto;
                     if (ci.ci_mision_med_id) window._misionMedId = ci.ci_mision_med_id;
@@ -179,7 +179,7 @@ async function npCargarPublicacion(id) {
                 }
                 if (ci.vision_foto) {
                     const w = document.getElementById('prev-vision-wide');
-                    if (w) w.innerHTML = `<img src="${ci.vision_foto}" style="width:100%;max-height:320px;object-fit:cover;border-radius:12px;">`;
+                    if (w) w.innerHTML = `<img src="${_getAbsoluteImageUrl(ci.vision_foto)}" style="width:100%;max-height:320px;object-fit:cover;border-radius:12px;">`;
                     window._fotosEspeciales = window._fotosEspeciales || {};
                     window._fotosEspeciales['foto-vision'] = ci.vision_foto;
                 }
@@ -248,26 +248,29 @@ function _ocultarLoadingOverlay() {
 }
 
 
+// Los archivos subidos (uploads/multimedia, etc.) viven en la raíz del dominio
+// PRINCIPAL, no en el subdominio del intranet: por eso se arma la URL con
+// __MAIN_SITE_URL (en el servidor es https://cpplambayeque.pe; en local es
+// la misma base del proyecto) y no con la base del intranet.
 function _getAbsoluteImageUrl(ruta) {
     if (!ruta) return '';
-    if (ruta.startsWith('http') || ruta.startsWith('data:')) return ruta;
+    ruta = String(ruta);
+    if (/^(https?:)?\/\//.test(ruta) || ruta.startsWith('data:') || ruta.startsWith('blob:')) return ruta;
     if (ruta.startsWith('../')) return ruta;
 
     const basePath = window.__GLOBAL_BASE_PATH ?? (window.location.pathname.split('/')[0] || '');
+    const mainSite = String(window.__MAIN_SITE_URL ?? basePath).replace(/\/+$/, '');
 
     if (!ruta.includes('/') && !ruta.includes('\\')) {
-        return `${basePath}/uploads/multimedia/${ruta}`;
+        return `${mainSite}/uploads/multimedia/${ruta}`;
     }
 
+    // Ya viene con la base del proyecto (caso local: /CPL_PRUEBA/uploads/...)
     if (basePath !== '' && ruta.startsWith(basePath + '/')) {
         return ruta;
     }
 
-    if (basePath === '' && ruta.startsWith('/')) {
-        return ruta;
-    }
-
-    return `${basePath}/${ruta.replace(/^\/+/, '')}`;
+    return `${mainSite}/${ruta.replace(/^\/+/, '')}`;
 }
 
 /* ───────────────RELLENAR CAMPOS PERSONALIZADOS (modo editar) ─────────────────────────── */
@@ -730,7 +733,15 @@ function _crearCardArchivoV2(arch, idx) {
     const esExistente = !!arch._existente;
 
     const rutaCopia = arch.ruta || ('/uploads/' + arch.nombre);
-    const displayRuta = typeof _gcDisplayMediaUrl === 'function' ? _gcDisplayMediaUrl(rutaCopia) : (window.APP_BASE || '') + rutaCopia;
+    let displayRuta;
+    if (!arch.ruta && typeof Blob !== 'undefined' && arch._file instanceof Blob) {
+        // Archivo recién elegido que aún no se sube: se previsualiza el archivo local
+        // (antes se armaba una ruta /uploads/<nombre> que no existe y salía rota).
+        arch._previewUrl = arch._previewUrl || URL.createObjectURL(arch._file);
+        displayRuta = arch._previewUrl;
+    } else {
+        displayRuta = typeof _gcDisplayMediaUrl === 'function' ? _gcDisplayMediaUrl(rutaCopia) : (window.MAIN_SITE_URL || window.__MAIN_SITE_URL || window.APP_BASE || '') + rutaCopia;
+    }
 
     const iconSVG = tipo === "img"
         ? `<img src="${displayRuta}" style="width:100%;height:100%;object-fit:cover;border-radius:8px;">`
@@ -1305,7 +1316,7 @@ async function npCargarMultimedia() {
             const iconVid = `<svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.3"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.723v6.554a1 1 0 01-1.447.894L15 14M3 8a2 2 0 012-2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8z"/></svg>`;
             const colorClass = tipo === "img" ? "img-green" : "img-gray";
             const thumbContent = tipo === "img"
-                ? `<img src="${m.med_ruta}" alt="${nombre}" class="w-full h-full object-cover"
+                ? `<img src="${_getAbsoluteImageUrl(m.med_ruta)}" alt="${nombre}" class="w-full h-full object-cover"
                onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
              <div class="w-full h-full hidden items-center justify-center">${iconImg}</div>`
                 : (tipo === "vid" ? iconVid : iconDoc);
@@ -1370,7 +1381,7 @@ async function _cargarJuntaMiembros(miembros) {
             const inputFoto = card.querySelector('input[type="file"]');
             if (inputFoto) window._fotosEspeciales[inputFoto.id] = m.jdm_foto_ruta;
             const preview = card.querySelector('.foto-preview-wrap');
-            if (preview) preview.innerHTML = `<img src="${m.jdm_foto_ruta}" style="width:110px;height:130px;object-fit:cover;border-radius:10px;">`;
+            if (preview) preview.innerHTML = `<img src="${_getAbsoluteImageUrl(m.jdm_foto_ruta)}" style="width:110px;height:130px;object-fit:cover;border-radius:10px;">`;
         }
 
         if (m.col_id) card.dataset.colId = m.col_id;
@@ -1412,7 +1423,7 @@ async function _cargarDecanos(decanos) {
             const inputFoto = card.querySelector('input[type="file"]');
             if (inputFoto) window._fotosEspeciales[inputFoto.id] = d.gd_foto_ruta;
             const preview = card.querySelector('.foto-preview-wrap');
-            if (preview) preview.innerHTML = `<img src="${d.gd_foto_ruta}" style="width:110px;height:130px;object-fit:cover;border-radius:10px;">`;
+            if (preview) preview.innerHTML = `<img src="${_getAbsoluteImageUrl(d.gd_foto_ruta)}" style="width:110px;height:130px;object-fit:cover;border-radius:10px;">`;
         }
 
         if (d.col_id) card.dataset.colId = d.col_id;
