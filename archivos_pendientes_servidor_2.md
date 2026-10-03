@@ -69,3 +69,9 @@ XSS en JavaScript (se insertaban nombres de cargos, nacionalidades, ubigeo, ubic
 Bolsa laboral, validaciones del servidor y subidas: el servicio aceptaba cualquier `tipo`, nombre/ubicación con etiquetas HTML o más de 255 caracteres, un "imagen/PDF actual" enviado por el formulario (se podía apuntar a otra ruta) y cualquier archivo con extensión .png/.jpg. Ahora: `tipo` solo de la lista (Tiempo Completo, Medio Tiempo, Prácticas, Freelance, Temporal); nombre, ubicación y enlace máx. 255; nombre y ubicación no admiten `<` ni `>`; la imagen/PDF actual se toma de la BD (del formulario solo se acepta vaciarlo para quitar el archivo); las imágenes se verifican con `getimagesize` (JPG/PNG/WEBP reales); las carpetas nuevas se crean con permiso 0755. Sin cambios de BD:
 
 - [ ] portal-intranet/src/Services/PortalWeb/Contenido/BolsaLaboralService.php
+
+### Nueva publicación: el menú lateral se colapsaba al entrar
+
+Causa: `NuevaPublicacionController` declaraba su subsección como `nueva_publicacion`, que no es una opción del menú; el menú abre y marca el grupo cuyo item coincide con esa subsección, así que al no coincidir ninguno, "Portal web" quedaba cerrado y sin marcar. Ahora usa `publicaciones` (Nueva cuelga de Publicaciones, igual que dice el breadcrumb), y el grupo Portal web > Contenido queda abierto con Publicaciones marcado. Solo PHP, sin cambios de BD.
+
+- [ ] portal-intranet/src/Controllers/PortalWeb/Contenido/NuevaPublicacionController.php

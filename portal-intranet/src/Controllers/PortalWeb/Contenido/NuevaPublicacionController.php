@@ -29,7 +29,9 @@ class NuevaPublicacionController
         requireLogin('/login_admin.php');
 
         $currentSection = 'contenido';
-        $currentSubsection = 'nueva_publicacion';
+        // "Nueva publicación" no es una opción del menú: cuelga de Publicaciones,
+        // así el grupo Portal web > Contenido sigue abierto y marcado.
+        $currentSubsection = 'publicaciones';
         $pageTitle = 'Nueva publicación';
 
         if (!function_exists('e')) {
