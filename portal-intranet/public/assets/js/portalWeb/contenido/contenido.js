@@ -1052,7 +1052,19 @@ async function _gcSubirArchivoModal(item) {
     return { ruta: json.ruta || '', id: json.id || null };
 }
 
+// "Aceptar" del modal Subir archivos: mientras se suben los archivos preparados (foto de
+// un campo especial) el botón queda deshabilitado para evitar dobles clics.
 async function confirmarArchivos() {
+    const btnOk = document.getElementById('btn-modal-confirmar');
+    if (btnOk) btnOk.disabled = true;
+    try {
+        await _confirmarArchivosInterno();
+    } finally {
+        actualizarBotonConfirmar();
+    }
+}
+
+async function _confirmarArchivosInterno() {
     if (window._modalCampoEspecialTarget) {
         const target = window._modalCampoEspecialTarget;
 

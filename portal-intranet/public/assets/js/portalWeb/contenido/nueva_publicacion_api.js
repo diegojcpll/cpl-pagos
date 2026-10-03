@@ -590,36 +590,29 @@ async function _procesarArchivoLocal(file) {
         return;
     }
 
+    const ext = file.name.split(".").pop().toLowerCase();
+    const tipo = ["jpg", "jpeg", "png", "gif", "webp"].includes(ext) ? "img" : ext === "pdf" ? "doc" : "vid";
+    const sizeStr = file.size > 1048576 ? (file.size / 1048576).toFixed(1) + " MB" : Math.round(file.size / 1024) + " KB";
+
+    // IMPORTANTE: elegir un archivo solo lo PREPARA. No se sube ni se agrega a la publicación
+    // hasta pulsar "Aceptar" (y a la biblioteca recién al guardar la publicación); "Cancelar"
+    // lo descarta sin dejar nada en el servidor.
+
     // Si el modal se abrió para un campo especial (ej. foto de Reconocimiento)
     if (window._modalCampoEspecialTarget) {
-        const modoGaleria = window._modalCampoEspecialTarget.modoGaleria;
-        if (typeof _mostrarEstado === "function") _mostrarEstado("loading", file.name);
+        if (!window._modalCampoEspecialTarget.modoGaleria) mediaSeleccionados.length = 0;
+        mediaSeleccionados.push({nombre: file.name, size: sizeStr, tipo, origen: "computadora", _file: file});
+        if (typeof actualizarBotonConfirmar === "function") actualizarBotonConfirmar();
+        if (typeof resetearEstadoUpload === "function") resetearEstadoUpload();
+        return;
+    }
 
-        _gcSubirArchivoConProgreso(file)
-            .then(subida => {
-                if (typeof _mostrarEstado === "function") _mostrarEstado("success", file.name);
-                const ext = file.name.split(".").pop().toLowerCase();
-                const tipo = ["jpg", "jpeg", "png", "gif", "webp"].includes(ext) ? "img" : ext === "pdf" ? "doc" : "vid";
-                const sizeStr = file.size > 1048576 ? (file.size / 1048576).toFixed(1) + " MB" : Math.round(file.size / 1024) + " KB";
-
-                if (!modoGaleria) mediaSeleccionados.length = 0;
-                mediaSeleccionados.push({
-                    ruta: subida.ruta,
-                    med_id: subida.id,
-                    nombre: file.name,
-                    size: sizeStr,
-                    tipo,
-                    origen: "multimedia"
-                });
-
-                if (typeof actualizarBotonConfirmar === "function") actualizarBotonConfirmar();
-                setTimeout(() => {
-                    if (typeof resetearEstadoUpload === "function") resetearEstadoUpload();
-                }, 1200);
-            })
-            .catch(err => {
-                if (typeof _mostrarEstado === "function") _mostrarEstado("error", null, err.message);
-            });
+    const yaEnPublicacion = (window._archivosNuevos || []).some(a => a.nombre === file.name)
+        || (window._archivosExistentes || []).some(a => a.nombre === file.name);
+    const yaPreparado = mediaSeleccionados.some(m => m.nombre === file.name);
+    if (yaEnPublicacion || yaPreparado) {
+        mostrarAlertaCentro(`"${file.name}" ya está agregado a esta publicación.`);
+        if (typeof resetearEstadoUpload === "function") resetearEstadoUpload();
         return;
     }
 
@@ -627,63 +620,74 @@ async function _procesarArchivoLocal(file) {
     await _obtenerMultimediaLibrary();
     const duplicado = _buscarDuplicadoEnLibreria(file.name);
     if (duplicado) {
-        const yaEsta = (window._archivosNuevos || []).some(a => a.med_id === duplicado.med_id)
-            || (window._archivosExistentes || []).some(a => a.med_id === duplicado.med_id);
+        const yaEstaDup = (window._archivosNuevos || []).some(a => a.med_id === duplicado.med_id)
+            || (window._archivosExistentes || []).some(a => a.med_id === duplicado.med_id)
+            || mediaSeleccionados.some(m => m.med_id === duplicado.med_id);
 
-        if (yaEsta) {
+        if (yaEstaDup) {
             mostrarAlertaCentro(`"${file.name}" ya está agregado a esta publicación.`);
         } else {
-            const sizeStr = duplicado.med_tamanio > 1048576
+            const sizeDup = duplicado.med_tamanio > 1048576
                 ? (duplicado.med_tamanio / 1048576).toFixed(1) + " MB"
                 : Math.round(duplicado.med_tamanio / 1024) + " KB";
-            window._archivosNuevos.push({
-                nombre: duplicado.med_nombre, ruta: duplicado.med_ruta, size: sizeStr,
+            mediaSeleccionados.push({
+                nombre: duplicado.med_nombre, ruta: duplicado.med_ruta, size: sizeDup,
                 tipo: duplicado.med_tipo, origen: "multimedia", med_id: duplicado.med_id,
             });
-            _renderizarArchivosGrid();
             if (typeof actualizarBotonConfirmar === "function") actualizarBotonConfirmar();
             mostrarAlertaCentro(`Ya tenías "${file.name}" en tu Biblioteca Multimedia.<br>Lo usamos sin subirlo de nuevo.`);
         }
-
-        if (typeof _mostrarEstado === "function") _mostrarEstado("success", file.name);
-        setTimeout(() => {
-            if (typeof resetearEstadoUpload === "function") resetearEstadoUpload();
-        }, 1500);
+        if (typeof resetearEstadoUpload === "function") resetearEstadoUpload();
         return;
     }
 
-    // Caso regular: Subir archivo inmediatamente con progreso
-    if (typeof _mostrarEstado === "function") _mostrarEstado("loading", file.name);
-    _gcSubirArchivoConProgreso(file)
-        .then(subida => {
-            if (typeof _mostrarEstado === "function") _mostrarEstado("success", file.name);
-            const ext = file.name.split(".").pop().toLowerCase();
-            const tipo = ["jpg", "jpeg", "png", "gif", "webp"].includes(ext) ? "img" : ext === "pdf" ? "doc" : "vid";
-            const sizeStr = file.size > 1048576 ? (file.size / 1048576).toFixed(1) + " MB" : Math.round(file.size / 1024) + " KB";
-
-            window._archivosNuevos.push({
-                nombre: file.name,
-                size: sizeStr,
-                tipo,
-                origen: "multimedia",
-                med_id: subida.id,
-                ruta: subida.ruta
-            });
-
-            _renderizarArchivosGrid();
-            if (typeof actualizarBotonConfirmar === "function") actualizarBotonConfirmar();
-            setTimeout(() => {
-                if (typeof resetearEstadoUpload === "function") resetearEstadoUpload();
-            }, 1200);
-        })
-        .catch(err => {
-            if (typeof _mostrarEstado === "function") _mostrarEstado("error", null, err.message);
-            setTimeout(() => {
-                if (typeof resetearEstadoUpload === "function") resetearEstadoUpload();
-            }, 3500);
-        });
+    // Caso regular: queda preparado en el modal (se sube al guardar la publicación)
+    mediaSeleccionados.push({nombre: file.name, size: sizeStr, tipo, origen: "computadora", _file: file});
+    if (typeof actualizarBotonConfirmar === "function") actualizarBotonConfirmar();
+    if (typeof resetearEstadoUpload === "function") resetearEstadoUpload();
 }
 
+/* Lista de archivos preparados en la pestaña "Mi computadora" (aún sin subir). */
+function _renderArchivosPreparados() {
+    const tab = document.getElementById("tab-computadora");
+    if (!tab) return;
+    let lista = document.getElementById("computadora-sel-lista");
+    if (!lista) {
+        lista = document.createElement("div");
+        lista.id = "computadora-sel-lista";
+        lista.className = "mt-3";
+        lista.addEventListener("click", function (e) {
+            const btn = e.target.closest("[data-preparado-idx]");
+            if (!btn) return;
+            mediaSeleccionados.splice(parseInt(btn.dataset.preparadoIdx, 10), 1);
+            if (typeof actualizarBotonConfirmar === "function") actualizarBotonConfirmar();
+        });
+        tab.appendChild(lista);
+    }
+    const esc = (t) => (typeof escaparHtml === "function" ? escaparHtml(t) : String(t));
+    const items = mediaSeleccionados.map((m, i) => ({m, i})).filter(x => x.m.origen === "computadora");
+    lista.innerHTML = items.map(({m, i}) => `
+        <div class="flex items-center justify-between gap-3 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm mb-1.5">
+            <span class="truncate text-gray-700" title="${esc(m.nombre)}">${esc(m.nombre)}</span>
+            <span class="flex items-center gap-3 shrink-0">
+                <span class="text-xs text-gray-400">${esc(m.size || "")}</span>
+                <button type="button" data-preparado-idx="${i}" title="Quitar" aria-label="Quitar ${esc(m.nombre)}"
+                    class="text-gray-400 hover:text-red-600 cursor-pointer"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            </span>
+        </div>`).join("") +
+        (items.length ? '<p class="text-xs text-gray-400 mt-1">Se agregarán a la publicación al pulsar Aceptar.</p>' : "");
+}
+
+// Cada vez que cambia la selección del modal (o se cierra), se redibuja esa lista.
+document.addEventListener("DOMContentLoaded", function () {
+    const original = window.actualizarBotonConfirmar;
+    if (typeof original !== "function") return;
+    window.actualizarBotonConfirmar = function () {
+        const r = original.apply(this, arguments);
+        _renderArchivosPreparados();
+        return r;
+    };
+});
 function _eliminarArchivoLocal(idx) {
     const totalExist = window._archivosExistentes.length;
     if (idx < totalExist) {
@@ -913,7 +917,8 @@ async function npGuardar() {
             fd.append("archivo", arch._file);
             const r = await fetch(MED_API + "?action=subir", {method: "POST", body: fd});
             const j = await r.json();
-            if (j.ok) medIdsNuevos.push(j.id);
+            if (!j.ok) throw new Error(j.msg || ('No se pudo subir el archivo "' + arch.nombre + '".'));
+            medIdsNuevos.push(j.id);
         }
 
         const payload = {

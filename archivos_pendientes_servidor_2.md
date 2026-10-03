@@ -178,3 +178,11 @@ Para que todos los modales del intranet queden iguales (✕ Cancelar + botón de
 - [ ] portal-intranet/views/portalWeb/gestionOperativa/tipo_tramites.php
 - [ ] portal-intranet/views/portalWeb/gestionOperativa/tramites.php
 
+
+### Nueva/Editar publicación: el archivo ya NO se sube al elegirlo (solo al confirmar y guardar)
+
+Problema: en el modal "Subir archivos" (pestaña "Mi computadora"), el archivo se subía al servidor y quedaba en la Biblioteca Multimedia apenas se elegía, y además se agregaba a la lista de adjuntos de la publicación, aunque el usuario no pulsara "Aceptar" (o pulsara "Cancelar"): quedaban archivos sueltos en el servidor. Causa: `nueva_publicacion_api.js` reemplazaba la lógica original del modal (que solo preparaba el archivo) por otra que subía de inmediato. Ahora elegir un archivo solo lo PREPARA: aparece en una lista dentro del modal (con ✕ para quitarlo), "Cancelar" lo descarta sin subir nada, "Aceptar" lo agrega a la publicación (con vista previa local) y el archivo se sube recién al guardar la publicación. Si ya existía uno con el mismo nombre en la Biblioteca Multimedia se reutiliza sin subir. Para las fotos de campos especiales (ej. Reconocimiento) la subida ocurre al pulsar "Aceptar" y mientras tanto el botón queda deshabilitado. Si un archivo falla al subirse al guardar la publicación, ahora se muestra el error (antes se ignoraba en silencio y la publicación quedaba sin ese archivo). Solo JS, sin cambios de BD; tras subirlos puede hacer falta Ctrl+F5. Los 2 archivos ya figuran en entradas anteriores (basta una copia en el zip):
+
+- [ ] portal-intranet/public/assets/js/portalWeb/contenido/nueva_publicacion_api.js (ya listado)
+- [ ] portal-intranet/public/assets/js/portalWeb/contenido/contenido.js (ya listado; `confirmarArchivos` deshabilita el botón mientras sube)
+
