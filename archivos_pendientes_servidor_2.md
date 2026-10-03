@@ -86,3 +86,15 @@ El formulario de "Nueva/Editar publicación" se veía distinto al resto (contene
 
 **Imágenes de Nueva/Editar publicación (mismos 2 archivos .js de arriba, no hay archivos nuevos):** en el servidor las imágenes de los adjuntos y fotos salían rotas porque el JS armaba la URL con la base del intranet (`/uploads/multimedia/...` en intranet.cpplambayeque.pe) en vez del dominio principal donde viven esas carpetas; ahora usan `window.__MAIN_SITE_URL` (ya definido en `admin_head.php`, que se alimenta de `MAIN_SITE_URL` del `.env`, ya puesto). Se corrigió `_getAbsoluteImageUrl` / `_gcDisplayMediaUrl`, la miniatura de "Mi multimedia", las fotos de misión/visión, junta directiva y galería de decanos, la foto del colegiado en Reconocimientos (usaba `../../`) y la ruta de los videos subidos. Además, un archivo recién agregado (etiqueta NUEVO) ahora se previsualiza con el archivo local; antes se armaba `/uploads/<nombre>`, una ruta que no existe, y salía rota también en local. No cambia lo que se guarda en la BD.
 
+
+### Archivos de la raíz (PDF e imágenes) que daban 404 desde el intranet: Mesa de partes, Incorporar colegiados, Miembros vitalicios y Ambientes
+
+Causa: el servidor armaba la URL de cada archivo con `BASE_PATH`, que en el servidor real queda vacío (relativo al subdominio del intranet), así que "Ver" abría `intranet.cpplambayeque.pe/portal-public/mesa_partes_pdf/...` (404 "Ruta no definida"). Esas carpetas viven en la raíz del dominio principal (cpplambayeque.pe). Ahora se arma con `MAIN_SITE_URL` (del `.env`, ya puesto en el servidor). En Mesa de partes e Incorporar colegiados además se codifica cada tramo de la ruta (nombres con espacios, "°", etc., por ejemplo `112_OFICIO N°.-1371-2026-DP-OD-LAMB.pdf` queda `.../112_OFICIO%20N%C2%B0.-1371-2026-DP-OD-LAMB.pdf`). No cambia lo guardado en la BD ni las rutas de los archivos que ya están en el servidor. Solo PHP, sin cambios de BD. Van juntos de dos en dos:
+
+- [ ] portal-intranet/src/Controllers/PortalWeb/GestionOperativa/MesaPartesController.php
+- [ ] portal-intranet/src/Services/PortalWeb/GestionOperativa/MesaPartesService.php (codifica cada tramo de la ruta del PDF)
+- [ ] portal-intranet/src/Controllers/Colegiatura/Colegiatura/Incorporar/IncorporarColegiadosController.php
+- [ ] portal-intranet/src/Services/Colegiatura/Colegiatura/Incorporar/IncorporarColegiadoService.php (codifica cada tramo de la ruta del PDF)
+- [ ] portal-intranet/src/Controllers/Colegiatura/Colegiado/MiembrosVitalicios/MiembrosVitaliciosController.php (listar y subir_documento)
+- [ ] portal-intranet/src/Services/PortalWeb/Configuracion/AmbienteService.php (`imagenUrl`: imágenes de los ambientes)
+

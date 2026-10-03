@@ -234,7 +234,10 @@ final class MesaPartesService
             }
 
             $esUrlCompleta = preg_match('/^https?:\/\//i', $ruta);
-            $url = $esUrlCompleta ? $ruta : rtrim($basePath, '/') . '/' . ltrim($ruta, '/');
+            // Cada tramo de la ruta se codifica (los nombres llevan espacios, "°", etc.).
+            $url = $esUrlCompleta
+                ? $ruta
+                : rtrim($basePath, '/') . '/' . implode('/', array_map('rawurlencode', explode('/', ltrim($ruta, '/'))));
 
             $pdfs[] = [
                 'ruta' => $ruta,

@@ -77,7 +77,7 @@ class IncorporarColegiadosController
                     break;
 
                 case 'obtener':
-                    $data = $servicio->obtener((int) ($_REQUEST['tc_id'] ?? 0), BASE_PATH);
+                    $data = $servicio->obtener((int) ($_REQUEST['tc_id'] ?? 0), MAIN_SITE_URL);
 
                     echo json_encode(['ok' => true, 'data' => $data], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
                     break;

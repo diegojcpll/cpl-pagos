@@ -93,7 +93,8 @@ class MiembrosVitaliciosController
 
             switch ($action) {
                 case 'listar':
-                    $resultado = $servicio->listar(BASE_PATH);
+                    // Los documentos viven en assets/uploads/ de la raíz del dominio principal.
+                    $resultado = $servicio->listar(MAIN_SITE_URL);
 
                     echo json_encode(
                         ['ok' => true, 'msg' => 'Colegiados obtenidos correctamente.', 'data' => $resultado['colegiados'], 'total' => count($resultado['colegiados']), 'organos_aprobacion' => $resultado['organos']],
@@ -115,8 +116,8 @@ class MiembrosVitaliciosController
                             'ok' => true,
                             'msg' => 'Documento subido correctamente.',
                             'data' => [
-                                // BASE_PATH ya viene con el prefijo del sitio; el front lo abre tal cual en una pestaña nueva.
-                                'ruta' => BASE_PATH . $resultado['ruta_relativa'],
+                                // MAIN_SITE_URL es el dominio principal (donde se guardan los archivos); el front lo abre tal cual en una pestaña nueva.
+                                'ruta' => MAIN_SITE_URL . $resultado['ruta_relativa'],
                                 'ruta_relativa' => $resultado['ruta_relativa'],
                                 'nombre' => $resultado['nombre'],
                             ],

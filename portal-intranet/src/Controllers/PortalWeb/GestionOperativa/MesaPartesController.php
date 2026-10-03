@@ -88,7 +88,9 @@ class MesaPartesController
 
             switch ($action) {
                 case 'listar':
-                    $resultado = $servicio->listar(BASE_PATH);
+                    // Los PDF viven en portal-public/mesa_partes_pdf/ de la raíz del dominio
+                    // principal, no en el subdominio del intranet: la base es MAIN_SITE_URL.
+                    $resultado = $servicio->listar(MAIN_SITE_URL);
                     echo json_encode(['ok' => true, 'data' => $resultado['data'], 'stats' => $resultado['stats']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
                     break;
 

@@ -80,7 +80,9 @@ final class IncorporarColegiadoService
         $documentos = [];
 
         foreach ($rutas as $ruta) {
-            $documentos[] = ['ruta' => $basePath . '/' . ltrim($ruta, '/'), 'nombre' => basename($ruta)];
+            // $basePath es la base del dominio principal (MAIN_SITE_URL): los PDF viven en su raíz.
+            $rutaCodificada = implode('/', array_map('rawurlencode', explode('/', ltrim($ruta, '/'))));
+            $documentos[] = ['ruta' => $basePath . '/' . $rutaCodificada, 'nombre' => basename($ruta)];
         }
 
         $nombres = trim((string) ($tc['per_nombres'] ?? ''));

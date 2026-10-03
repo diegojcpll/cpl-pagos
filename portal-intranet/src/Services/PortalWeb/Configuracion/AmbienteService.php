@@ -75,7 +75,8 @@ final class AmbienteService
     /** Convierte la ruta guardada en BD en una URL usable por el navegador. */
     private function imagenUrl(?string $ruta): string
     {
-        $basePath = BASE_PATH;
+        // Las imágenes de los ambientes viven en la raíz del dominio principal, no en el intranet.
+        $basePath = MAIN_SITE_URL;
         $ruta = trim((string) $ruta);
 
         if ($ruta === '') {
