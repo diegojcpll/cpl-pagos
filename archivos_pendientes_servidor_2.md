@@ -98,3 +98,10 @@ Causa: el servidor armaba la URL de cada archivo con `BASE_PATH`, que en el serv
 - [ ] portal-intranet/src/Controllers/Colegiatura/Colegiado/MiembrosVitalicios/MiembrosVitaliciosController.php (listar y subir_documento)
 - [ ] portal-intranet/src/Services/PortalWeb/Configuracion/AmbienteService.php (`imagenUrl`: imágenes de los ambientes)
 
+
+### Banners y accesos rápidos: los botones (editar, eliminar, interruptor) solo aparecían al recargar con F5
+
+Causa: la vista definía los permisos (`window.accesosPermisos`) en un `<script>` ubicado antes del `<body>`. La navegación del menú lateral (AJAX) solo vuelve a ejecutar los scripts que están DESPUÉS de `#adminLayout`, así que al llegar por el menú esos permisos no se definían y el JS asumía "sin permisos" (no dibujaba Editar/Eliminar ni el interruptor). Con F5 la página carga completa y sí funcionaba. Ahora el script de permisos va después de `#adminLayout` y antes de `Banners_AccesosRapidos.js`. Se revisaron todas las vistas: es la única con este defecto. Sin cambios de BD ni de JS; tras subirlo puede hacer falta Ctrl+F5 por la caché.
+
+- [ ] portal-intranet/views/portalWeb/configuracion/banners_accesos_rapidos.php
+

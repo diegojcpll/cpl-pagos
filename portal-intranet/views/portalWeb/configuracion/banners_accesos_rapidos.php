@@ -20,12 +20,6 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
             }
         }
     }
-
-    window.accesosPermisos = {
-        canCreate: <?php echo $canCreateAcceso ? 'true' : 'false'; ?>,
-        canEdit: <?php echo $canEditAcceso ? 'true' : 'false'; ?>,
-        canDelete: <?php echo $canDeleteAcceso ? 'true' : 'false'; ?>
-    };
 </script>
 
 <body class="bg-gray-50 min-h-screen text-gray-800 font-sans">
@@ -349,6 +343,16 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
         </section>
     </div>
 
+    <?php /* Debe ir DESPUÉS de #adminLayout y ANTES del JS: la navegación del menú (AJAX) solo
+             vuelve a ejecutar los scripts que están ahí; en <head> no se ejecutaba y los botones
+             Editar/Eliminar no aparecían hasta recargar con F5. */ ?>
+    <script>
+        window.accesosPermisos = {
+            canCreate: <?php echo $canCreateAcceso ? 'true' : 'false'; ?>,
+            canEdit: <?php echo $canEditAcceso ? 'true' : 'false'; ?>,
+            canDelete: <?php echo $canDeleteAcceso ? 'true' : 'false'; ?>
+        };
+    </script>
     <script src="<?= asset('/assets/js/administracion/sistema_seguridad/Banners_AccesosRapidos.js') ?>"></script>
     <script src="<?= asset('/assets/js/shared/admin-menu.js') ?>"></script>
 </body>
