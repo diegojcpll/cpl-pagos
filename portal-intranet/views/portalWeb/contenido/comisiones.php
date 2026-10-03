@@ -254,7 +254,10 @@
                 <div class="maintenance-form-message" id="mensajeEstadoComision" role="alert" aria-live="assertive" hidden></div>
             </div>
             <footer class="maintenance-modal__footer">
-                <button type="button" class="maintenance-secondary-button" id="btnCancelarEstadoComision">Cancelar</button>
+                <button type="button" class="maintenance-secondary-button" id="btnCancelarEstadoComision" title="Cancelar">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    <span>Cancelar</span>
+                </button>
                 <button type="button" class="maintenance-primary-button" id="btnConfirmarEstadoComision">
                     <i class="fa-solid fa-power-off" aria-hidden="true"></i>
                     <span id="textoBtnConfirmarEstadoComision">Confirmar</span>
@@ -284,7 +287,10 @@
                 <div class="maintenance-form-message" id="mensajeEliminarComision" role="alert" aria-live="assertive" hidden></div>
             </div>
             <footer class="maintenance-modal__footer">
-                <button type="button" class="maintenance-secondary-button" id="btnCancelarEliminarComision">Cancelar</button>
+                <button type="button" class="maintenance-secondary-button" id="btnCancelarEliminarComision" title="Cancelar">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    <span>Cancelar</span>
+                </button>
                 <button type="button" class="maintenance-primary-button maintenance-primary-button--delete" id="btnConfirmarEliminarComision">
                     <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
                     <span id="textoBtnConfirmarEliminarComision">Eliminar</span>

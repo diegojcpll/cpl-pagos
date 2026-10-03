@@ -223,7 +223,10 @@ if (!function_exists('e')) {
                     </div>
 
                     <footer class="maintenance-modal__footer">
-                        <button type="button" class="maintenance-secondary-button" id="btnCancelarEstadoTipoDocumento">Cancelar</button>
+                        <button type="button" class="maintenance-secondary-button" id="btnCancelarEstadoTipoDocumento" title="Cancelar">
+                            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                            <span>Cancelar</span>
+                        </button>
                         <button type="button" class="maintenance-primary-button" id="btnConfirmarEstadoTipoDocumento">
                             <i class="fa-solid fa-power-off" aria-hidden="true"></i>
                             <span id="textoBtnConfirmarEstadoTipoDocumento">Confirmar</span>
@@ -263,7 +266,10 @@ if (!function_exists('e')) {
                     </div>
 
                     <footer class="maintenance-modal__footer">
-                        <button type="button" class="maintenance-secondary-button" id="btnCancelarEliminarTipoDocumento">Cancelar</button>
+                        <button type="button" class="maintenance-secondary-button" id="btnCancelarEliminarTipoDocumento" title="Cancelar">
+                            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                            <span>Cancelar</span>
+                        </button>
                         <button type="button" class="maintenance-primary-button maintenance-primary-button--delete" id="btnConfirmarEliminarTipoDocumento">
                             <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
                             <span id="textoBtnConfirmarEliminarTipoDocumento">Eliminar</span>

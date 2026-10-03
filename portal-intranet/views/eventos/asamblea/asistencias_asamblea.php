@@ -272,7 +272,10 @@
                             </div>
 
                             <footer class="maintenance-modal__footer">
-                                <button type="button" class="maintenance-secondary-button" id="btnCancelarRevisionAsistencia">Cancelar</button>
+                                <button type="button" class="maintenance-secondary-button" id="btnCancelarRevisionAsistencia" title="Cancelar">
+                                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                    <span>Cancelar</span>
+                                </button>
                                 <button type="submit" class="maintenance-primary-button" id="btnGuardarRevisionAsistencia">
                                     <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
                                     <span>Guardar</span>
@@ -309,7 +312,10 @@
                         </div>
 
                         <footer class="maintenance-modal__footer">
-                            <button type="button" class="maintenance-secondary-button" id="btnCancelarConfirmarAsistencia">Cancelar</button>
+                            <button type="button" class="maintenance-secondary-button" id="btnCancelarConfirmarAsistencia" title="Cancelar">
+                                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                <span>Cancelar</span>
+                            </button>
                             <button type="button" class="maintenance-primary-button" id="btnAceptarConfirmarAsistencia">
                                 <i class="fa-solid fa-check" aria-hidden="true"></i>
                                 <span id="textoBtnAceptarConfirmarAsistencia">Confirmar</span>

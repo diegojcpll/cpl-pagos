@@ -134,7 +134,10 @@
                         </div>
 
                         <footer class="maintenance-modal__footer">
-                            <button type="button" class="maintenance-secondary-button" id="btnCancelarDescartarPermisos">Cancelar</button>
+                            <button type="button" class="maintenance-secondary-button" id="btnCancelarDescartarPermisos" title="Cancelar">
+                                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                <span>Cancelar</span>
+                            </button>
                             <button type="button" class="maintenance-primary-button maintenance-primary-button--deactivate" id="btnConfirmarDescartarPermisos">
                                 <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
                                 <span>Descartar</span>

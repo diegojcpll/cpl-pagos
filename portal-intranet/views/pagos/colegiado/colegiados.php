@@ -314,7 +314,10 @@ if (!function_exists('e')) {
             <div class="maintenance-form-message" id="mensajeEliminarDeuda" role="alert" aria-live="assertive" hidden></div>
         </div>
         <footer class="maintenance-modal__footer">
-            <button type="button" class="maintenance-secondary-button" id="btnCancelarEliminarDeuda">Cancelar</button>
+            <button type="button" class="maintenance-secondary-button" id="btnCancelarEliminarDeuda" title="Cancelar">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                <span>Cancelar</span>
+            </button>
             <button type="button" class="maintenance-primary-button maintenance-primary-button--delete" id="btnConfirmarEliminarDeuda">
                 <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
                 <span id="textoBtnConfirmarEliminarDeuda">Eliminar</span>

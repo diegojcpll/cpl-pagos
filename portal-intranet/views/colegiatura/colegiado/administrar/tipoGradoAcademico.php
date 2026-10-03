@@ -189,7 +189,10 @@
                             <div class="maintenance-form-message" id="mensajeEstadoRegistroHabilitacion" role="alert" aria-live="assertive" hidden></div>
                         </div>
                         <footer class="maintenance-modal__footer">
-                            <button type="button" class="maintenance-secondary-button" id="btnCancelarEstadoRegistroHabilitacion">Cancelar</button>
+                            <button type="button" class="maintenance-secondary-button" id="btnCancelarEstadoRegistroHabilitacion" title="Cancelar">
+                                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                <span>Cancelar</span>
+                            </button>
                             <button type="button" class="maintenance-primary-button" id="btnConfirmarEstadoRegistroHabilitacion">
                                 <i class="fa-solid fa-power-off" aria-hidden="true"></i>
                                 <span id="textobtnConfirmarEstadoRegistroHabilitacion">Confirmar</span>
@@ -223,7 +226,10 @@
                             <div class="maintenance-form-message" id="mensajeEliminarGradoAcademico" role="alert" aria-live="assertive" hidden></div>
                         </div>
                         <footer class="maintenance-modal__footer">
-                            <button type="button" class="maintenance-secondary-button" id="btnCancelarEliminarGradoAcademico">Cancelar</button>
+                            <button type="button" class="maintenance-secondary-button" id="btnCancelarEliminarGradoAcademico" title="Cancelar">
+                                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                <span>Cancelar</span>
+                            </button>
                             <button type="button" class="maintenance-primary-button maintenance-primary-button--delete" id="btnConfirmarEliminarGradoAcademico">
                                 <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
                                 <span id="textobtnConfirmarEliminarGradoAcademico">Eliminar</span>

@@ -201,7 +201,10 @@
                             <div class="maintenance-form-message" id="mensajeEstadoAseguradora" role="alert" aria-live="assertive" hidden></div>
                         </div>
                         <footer class="maintenance-modal__footer">
-                            <button type="button" class="maintenance-secondary-button" id="btnCancelarEstadoAseguradora">Cancelar</button>
+                            <button type="button" class="maintenance-secondary-button" id="btnCancelarEstadoAseguradora" title="Cancelar">
+                                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                <span>Cancelar</span>
+                            </button>
                             <button type="button" class="maintenance-primary-button" id="btnConfirmarEstadoAseguradora">
                                 <i class="fa-solid fa-power-off" aria-hidden="true"></i>
                                 <span id="textoBtnConfirmarEstadoAseguradora">Confirmar</span>
@@ -235,7 +238,10 @@
                             <div class="maintenance-form-message" id="mensajeEliminarAseguradora" role="alert" aria-live="assertive" hidden></div>
                         </div>
                         <footer class="maintenance-modal__footer">
-                            <button type="button" class="maintenance-secondary-button" id="btnCancelarEliminarAseguradora">Cancelar</button>
+                            <button type="button" class="maintenance-secondary-button" id="btnCancelarEliminarAseguradora" title="Cancelar">
+                                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                <span>Cancelar</span>
+                            </button>
                             <button type="button" class="maintenance-primary-button maintenance-primary-button--delete" id="btnConfirmarEliminarAseguradora">
                                 <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
                                 <span id="textoBtnConfirmarEliminarAseguradora">Eliminar</span>

@@ -216,7 +216,10 @@ if (!function_exists('e')) {
                     </div>
 
                     <footer class="maintenance-modal__footer">
-                        <button type="button" class="maintenance-secondary-button" id="btnCancelarEstadoFormaPago">Cancelar</button>
+                        <button type="button" class="maintenance-secondary-button" id="btnCancelarEstadoFormaPago" title="Cancelar">
+                            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                            <span>Cancelar</span>
+                        </button>
                         <button type="button" class="maintenance-primary-button" id="btnConfirmarEstadoFormaPago">
                             <i class="fa-solid fa-power-off" aria-hidden="true"></i>
                             <span id="textoBtnConfirmarEstadoFormaPago">Confirmar</span>
@@ -256,7 +259,10 @@ if (!function_exists('e')) {
                     </div>
 
                     <footer class="maintenance-modal__footer">
-                        <button type="button" class="maintenance-secondary-button" id="btnCancelarEliminarFormaPago">Cancelar</button>
+                        <button type="button" class="maintenance-secondary-button" id="btnCancelarEliminarFormaPago" title="Cancelar">
+                            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                            <span>Cancelar</span>
+                        </button>
                         <button type="button" class="maintenance-primary-button maintenance-primary-button--delete" id="btnConfirmarEliminarFormaPago">
                             <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
                             <span id="textoBtnConfirmarEliminarFormaPago">Eliminar</span>

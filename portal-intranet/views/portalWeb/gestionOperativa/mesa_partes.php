@@ -233,7 +233,10 @@
                 <div class="maintenance-form-message" id="mensajeGestionarMesaParte" role="alert" aria-live="assertive" hidden></div>
             </div>
             <footer class="maintenance-modal__footer">
-                <button type="button" class="maintenance-secondary-button" id="btnCancelarGestionarMesaParte">Cancelar</button>
+                <button type="button" class="maintenance-secondary-button" id="btnCancelarGestionarMesaParte" title="Cancelar">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    <span>Cancelar</span>
+                </button>
                 <button type="button" class="maintenance-primary-button" id="btnConfirmarGestionarMesaParte">
                     <span id="textoBtnConfirmarGestionarMesaParte">Confirmar</span>
                 </button>
@@ -262,7 +265,10 @@
                 <div class="maintenance-form-message" id="mensajeEliminarMesaParte" role="alert" aria-live="assertive" hidden></div>
             </div>
             <footer class="maintenance-modal__footer">
-                <button type="button" class="maintenance-secondary-button" id="btnCancelarEliminarMesaParte">Cancelar</button>
+                <button type="button" class="maintenance-secondary-button" id="btnCancelarEliminarMesaParte" title="Cancelar">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    <span>Cancelar</span>
+                </button>
                 <button type="button" class="maintenance-primary-button maintenance-primary-button--delete" id="btnConfirmarEliminarMesaParte">
                     <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
                     Eliminar

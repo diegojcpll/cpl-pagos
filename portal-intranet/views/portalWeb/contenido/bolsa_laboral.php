@@ -523,7 +523,10 @@ if (!function_exists('claseEstado')) {
                 <input type="hidden" name="ol_id" id="ofertaIdEliminar" value="">
                 <input type="hidden" name="redirect_to" value="<?php echo e($_SERVER['REQUEST_URI']); ?>">
 
-                <button type="button" class="maintenance-secondary-button" data-close-modal="modalEliminarOferta">Cancelar</button>
+                <button type="button" class="maintenance-secondary-button" data-close-modal="modalEliminarOferta" title="Cancelar">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    <span>Cancelar</span>
+                </button>
 
                 <button type="submit" class="maintenance-primary-button maintenance-primary-button--delete">
                     <i class="fa-solid fa-trash-can" aria-hidden="true"></i>

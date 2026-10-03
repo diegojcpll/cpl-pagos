@@ -217,7 +217,10 @@
                         </div>
 
                         <footer class="maintenance-modal__footer">
-                            <button type="button" class="maintenance-secondary-button" id="btnCancelarEstadoNacionalidad">Cancelar</button>
+                            <button type="button" class="maintenance-secondary-button" id="btnCancelarEstadoNacionalidad" title="Cancelar">
+                                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                <span>Cancelar</span>
+                            </button>
                             <button type="button" class="maintenance-primary-button" id="btnConfirmarEstadoNacionalidad">
                                 <i class="fa-solid fa-power-off" aria-hidden="true"></i>
                                 <span id="textoBtnConfirmarNacionalidad">Confirmar</span>
@@ -255,7 +258,10 @@
                         </div>
 
                         <footer class="maintenance-modal__footer">
-                            <button type="button" class="maintenance-secondary-button" id="btnCancelarEliminarNacionalidad">Cancelar</button>
+                            <button type="button" class="maintenance-secondary-button" id="btnCancelarEliminarNacionalidad" title="Cancelar">
+                                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                <span>Cancelar</span>
+                            </button>
                             <button type="button" class="maintenance-primary-button maintenance-primary-button--delete" id="btnConfirmarEliminarNacionalidad">
                                 <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
                                 <span id="textoBtnConfirmarEliminarNacionalidad">Eliminar</span>

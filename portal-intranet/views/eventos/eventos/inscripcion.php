@@ -225,7 +225,10 @@
                         </div>
 
                         <footer class="maintenance-modal__footer">
-                            <button type="button" class="maintenance-secondary-button" id="btnCancelarEliminarInscripcion">Cancelar</button>
+                            <button type="button" class="maintenance-secondary-button" id="btnCancelarEliminarInscripcion" title="Cancelar">
+                                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                <span>Cancelar</span>
+                            </button>
                             <button type="button" class="maintenance-primary-button maintenance-primary-button--delete" id="btnConfirmarEliminarInscripcion">
                                 <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
                                 <span id="textoBtnConfirmarEliminarInscripcion">Eliminar</span>

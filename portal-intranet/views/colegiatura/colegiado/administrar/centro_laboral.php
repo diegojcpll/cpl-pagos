@@ -228,7 +228,10 @@
                             <div class="maintenance-form-message" id="mensajeEstadoCentroLaboral" role="alert" aria-live="assertive" hidden></div>
                         </div>
                         <footer class="maintenance-modal__footer">
-                            <button type="button" class="maintenance-secondary-button" id="btnCancelarEstadoCentroLaboral">Cancelar</button>
+                            <button type="button" class="maintenance-secondary-button" id="btnCancelarEstadoCentroLaboral" title="Cancelar">
+                                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                <span>Cancelar</span>
+                            </button>
                             <button type="button" class="maintenance-primary-button" id="btnConfirmarEstadoCentroLaboral">
                                 <i class="fa-solid fa-power-off" aria-hidden="true"></i>
                                 <span id="textoBtnConfirmarEstadoCentroLaboral">Confirmar</span>
@@ -262,7 +265,10 @@
                             <div class="maintenance-form-message" id="mensajeEliminarCentroLaboral" role="alert" aria-live="assertive" hidden></div>
                         </div>
                         <footer class="maintenance-modal__footer">
-                            <button type="button" class="maintenance-secondary-button" id="btnCancelarEliminarCentroLaboral">Cancelar</button>
+                            <button type="button" class="maintenance-secondary-button" id="btnCancelarEliminarCentroLaboral" title="Cancelar">
+                                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                <span>Cancelar</span>
+                            </button>
                             <button type="button" class="maintenance-primary-button maintenance-primary-button--delete" id="btnConfirmarEliminarCentroLaboral">
                                 <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
                                 <span id="textoBtnConfirmarEliminarCentroLaboral">Eliminar</span>

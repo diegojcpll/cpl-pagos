@@ -352,7 +352,10 @@ if (!function_exists('e')) {
                     </div>
 
                     <footer class="maintenance-modal__footer">
-                        <button type="button" class="maintenance-secondary-button" id="btnCancelarEstadoPersona">Cancelar</button>
+                        <button type="button" class="maintenance-secondary-button" id="btnCancelarEstadoPersona" title="Cancelar">
+                            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                            <span>Cancelar</span>
+                        </button>
                         <button type="button" class="maintenance-primary-button" id="btnConfirmarEstadoPersona">
                             <i class="fa-solid fa-power-off" aria-hidden="true"></i>
                             <span id="textoBtnConfirmarEstadoPersona">Confirmar</span>
@@ -392,7 +395,10 @@ if (!function_exists('e')) {
                     </div>
 
                     <footer class="maintenance-modal__footer">
-                        <button type="button" class="maintenance-secondary-button" id="btnCancelarEliminarPersona">Cancelar</button>
+                        <button type="button" class="maintenance-secondary-button" id="btnCancelarEliminarPersona" title="Cancelar">
+                            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                            <span>Cancelar</span>
+                        </button>
                         <button type="button" class="maintenance-primary-button maintenance-primary-button--delete" id="btnConfirmarEliminarPersona">
                             <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
                             <span id="textoBtnConfirmarEliminarPersona">Eliminar</span>

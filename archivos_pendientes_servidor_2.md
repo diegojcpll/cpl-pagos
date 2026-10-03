@@ -125,3 +125,56 @@ Pedido del profe: todo el sistema con los botones de la primera imagen (Cancelar
 - [ ] portal-intranet/public/assets/js/portalWeb/contenido/publicaciones.js (texto del botón del modal de estado)
 - [ ] portal-intranet/public/assets/js/colegiatura/colegiado/administrar/ubigeo.js (texto del botón del modal de región)
 
+
+### Modales de confirmación: ícono ✕ en el botón "Cancelar"
+
+Para que todos los modales del intranet queden iguales (✕ Cancelar + botón de acción), se agregó el ícono de X al botón "Cancelar" de los modales de confirmación (Activar/Desactivar, Eliminar, Gestionar, Aprobar/Rechazar, etc.) que lo tenían como texto plano: 79 botones en 48 vistas. No se tocaron los botones de pantalla completa (Identidad visual, Datos generales del colegio, "Cancelar" de la barra de Asignar permisos). Solo cambia el HTML del botón (mismos ids y clases, el JS no se toca); sin cambios de BD. Tras subirlos puede hacer falta Ctrl+F5 por la caché. Archivos (varios ya figuraban antes: es el mismo archivo, basta una copia en el zip):
+- [ ] portal-intranet/views/colegiatura/colegiado/MiembrosVitalicios/miembros_vitalicios.php
+- [ ] portal-intranet/views/colegiatura/colegiado/administrar/aseguradora.php
+- [ ] portal-intranet/views/colegiatura/colegiado/administrar/cdl_redes_sociales.php
+- [ ] portal-intranet/views/colegiatura/colegiado/administrar/centro_laboral.php
+- [ ] portal-intranet/views/colegiatura/colegiado/administrar/estado_civil.php
+- [ ] portal-intranet/views/colegiatura/colegiado/administrar/redes_sociales.php
+- [ ] portal-intranet/views/colegiatura/colegiado/administrar/situaciones_laborales.php
+- [ ] portal-intranet/views/colegiatura/colegiado/administrar/tipoGradoAcademico.php
+- [ ] portal-intranet/views/colegiatura/colegiado/administrar/ubigeo.php
+- [ ] portal-intranet/views/colegiatura/colegiado/administrar/vinculo_familiar.php
+- [ ] portal-intranet/views/colegiatura/colegiado/informacionColegiado/centros_estudio.php
+- [ ] portal-intranet/views/colegiatura/colegiado/informacionColegiado/datos_generales.php
+- [ ] portal-intranet/views/colegiatura/colegiado/informacionColegiado/familiar.php
+- [ ] portal-intranet/views/colegiatura/colegiado/informacionColegiado/formaciones_profesionales.php
+- [ ] portal-intranet/views/colegiatura/colegiado/informacionColegiado/informacion_laboral.php
+- [ ] portal-intranet/views/colegiatura/colegiado/sanciones/sanciones.php
+- [ ] portal-intranet/views/colegiatura/colegiatura/administrar/categorias.php
+- [ ] portal-intranet/views/colegiatura/colegiatura/administrar/estados_habilitacion.php
+- [ ] portal-intranet/views/colegiatura/colegiatura/administrar/nacionalidades.php
+- [ ] portal-intranet/views/colegiatura/colegiatura/administrar/requisitos.php
+- [ ] portal-intranet/views/colegiatura/colegiatura/constancias/generar_constancias.php
+- [ ] portal-intranet/views/colegiatura/colegiatura/requisitos/establecer_requisitos.php
+- [ ] portal-intranet/views/eventos/administrar/tipo_evento.php
+- [ ] portal-intranet/views/eventos/asamblea/asistencias_asamblea.php
+- [ ] portal-intranet/views/eventos/asamblea/convocatoria_asamblea.php
+- [ ] portal-intranet/views/eventos/eventos/curso_evento.php
+- [ ] portal-intranet/views/eventos/eventos/inscripcion.php
+- [ ] portal-intranet/views/pagos/administrar/conceptos_cobro.php
+- [ ] portal-intranet/views/pagos/administrar/formas_pago.php
+- [ ] portal-intranet/views/pagos/administrar/personas.php
+- [ ] portal-intranet/views/pagos/administrar/regiones.php
+- [ ] portal-intranet/views/pagos/administrar/tipos_comprobante.php
+- [ ] portal-intranet/views/pagos/administrar/tipos_documento_identidad.php
+- [ ] portal-intranet/views/pagos/colegiado/colegiados.php
+- [ ] portal-intranet/views/pagos/trabajadores.php
+- [ ] portal-intranet/views/portalWeb/configuracion/etiquetas.php
+- [ ] portal-intranet/views/portalWeb/configuracion/permisos.php
+- [ ] portal-intranet/views/portalWeb/configuracion/usuarios.php
+- [ ] portal-intranet/views/portalWeb/contenido/agenda.php
+- [ ] portal-intranet/views/portalWeb/contenido/bolsa_laboral.php
+- [ ] portal-intranet/views/portalWeb/contenido/comisiones.php
+- [ ] portal-intranet/views/portalWeb/contenido/documentos.php
+- [ ] portal-intranet/views/portalWeb/contenido/multimedia.php
+- [ ] portal-intranet/views/portalWeb/contenido/publicaciones.php
+- [ ] portal-intranet/views/portalWeb/gestionOperativa/mesa_partes.php
+- [ ] portal-intranet/views/portalWeb/gestionOperativa/tickets.php
+- [ ] portal-intranet/views/portalWeb/gestionOperativa/tipo_tramites.php
+- [ ] portal-intranet/views/portalWeb/gestionOperativa/tramites.php
+

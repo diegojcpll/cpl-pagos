@@ -275,7 +275,10 @@
                         </div>
 
                         <footer class="maintenance-modal__footer">
-                            <button type="button" class="maintenance-secondary-button" id="btnCancelarEstadoCursoEvento">Cancelar</button>
+                            <button type="button" class="maintenance-secondary-button" id="btnCancelarEstadoCursoEvento" title="Cancelar">
+                                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                <span>Cancelar</span>
+                            </button>
                             <button type="button" class="maintenance-primary-button" id="btnConfirmarEstadoCursoEvento">
                                 <i class="fa-solid fa-power-off" aria-hidden="true"></i>
                                 <span id="textoBtnConfirmarEstadoCursoEvento">Confirmar</span>
@@ -313,7 +316,10 @@
                         </div>
 
                         <footer class="maintenance-modal__footer">
-                            <button type="button" class="maintenance-secondary-button" id="btnCancelarEliminarCursoEvento">Cancelar</button>
+                            <button type="button" class="maintenance-secondary-button" id="btnCancelarEliminarCursoEvento" title="Cancelar">
+                                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                <span>Cancelar</span>
+                            </button>
                             <button type="button" class="maintenance-primary-button maintenance-primary-button--delete" id="btnConfirmarEliminarCursoEvento">
                                 <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
                                 <span id="textoBtnConfirmarEliminarCursoEvento">Eliminar</span>

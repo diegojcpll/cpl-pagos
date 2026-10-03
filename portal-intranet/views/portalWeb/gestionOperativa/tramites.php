@@ -338,7 +338,10 @@
                 <div class="maintenance-form-message" id="mensajeGestionarTramite" role="alert" aria-live="assertive" hidden></div>
             </div>
             <footer class="maintenance-modal__footer">
-                <button type="button" class="maintenance-secondary-button" id="btnCancelarGestionarTramite">Cancelar</button>
+                <button type="button" class="maintenance-secondary-button" id="btnCancelarGestionarTramite" title="Cancelar">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    <span>Cancelar</span>
+                </button>
                 <button type="button" class="maintenance-primary-button" id="btnConfirmarGestionarTramite">
                     <span id="textoBtnConfirmarGestionarTramite">Confirmar</span>
                 </button>
@@ -367,7 +370,10 @@
                 <div class="maintenance-form-message" id="mensajeEliminarTramite" role="alert" aria-live="assertive" hidden></div>
             </div>
             <footer class="maintenance-modal__footer">
-                <button type="button" class="maintenance-secondary-button" id="btnCancelarEliminarTramite">Cancelar</button>
+                <button type="button" class="maintenance-secondary-button" id="btnCancelarEliminarTramite" title="Cancelar">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    <span>Cancelar</span>
+                </button>
                 <button type="button" class="maintenance-primary-button maintenance-primary-button--delete" id="btnConfirmarEliminarTramite">
                     <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
                     Eliminar

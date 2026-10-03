@@ -145,7 +145,10 @@
                 </div>
 
                 <footer class="maintenance-modal__footer">
-                    <button type="button" class="maintenance-secondary-button" id="btnCancelarGenerarConstancia">Cancelar</button>
+                    <button type="button" class="maintenance-secondary-button" id="btnCancelarGenerarConstancia" title="Cancelar">
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                        <span>Cancelar</span>
+                    </button>
                     <button type="submit" class="maintenance-primary-button" id="btnGuardarGenerarConstancia">
                         <i class="fa-solid fa-file-invoice" aria-hidden="true"></i>
                         <span id="textoBtnGuardarGenerarConstancia">Generar constancia</span>

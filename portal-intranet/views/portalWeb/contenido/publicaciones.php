@@ -225,7 +225,10 @@
                 <div class="maintenance-form-message" id="mensajeEliminarPublicacion" role="alert" aria-live="assertive" hidden></div>
             </div>
             <footer class="maintenance-modal__footer">
-                <button type="button" class="maintenance-secondary-button" id="btnCancelarEliminarPublicacion">Cancelar</button>
+                <button type="button" class="maintenance-secondary-button" id="btnCancelarEliminarPublicacion" title="Cancelar">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    <span>Cancelar</span>
+                </button>
                 <button type="button" class="maintenance-primary-button maintenance-primary-button--delete" id="btnConfirmarEliminarPublicacion">
                     <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
                     <span id="textoBtnConfirmarEliminarPublicacion">Eliminar</span>

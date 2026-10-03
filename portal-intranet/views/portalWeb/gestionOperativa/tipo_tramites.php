@@ -200,7 +200,10 @@
                             <div class="maintenance-form-message" id="mensajeEstadoTipoTramite" role="alert" aria-live="assertive" hidden></div>
                         </div>
                         <footer class="maintenance-modal__footer">
-                            <button type="button" class="maintenance-secondary-button" id="btnCancelarEstadoTipoTramite">Cancelar</button>
+                            <button type="button" class="maintenance-secondary-button" id="btnCancelarEstadoTipoTramite" title="Cancelar">
+                                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                <span>Cancelar</span>
+                            </button>
                             <button type="button" class="maintenance-primary-button" id="btnConfirmarEstadoTipoTramite">
                                 <i class="fa-solid fa-power-off" aria-hidden="true"></i>
                                 <span id="textoBtnConfirmarEstadoTipoTramite">Confirmar</span>
@@ -234,7 +237,10 @@
                             <div class="maintenance-form-message" id="mensajeEliminarTipoTramite" role="alert" aria-live="assertive" hidden></div>
                         </div>
                         <footer class="maintenance-modal__footer">
-                            <button type="button" class="maintenance-secondary-button" id="btnCancelarEliminarTipoTramite">Cancelar</button>
+                            <button type="button" class="maintenance-secondary-button" id="btnCancelarEliminarTipoTramite" title="Cancelar">
+                                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                <span>Cancelar</span>
+                            </button>
                             <button type="button" class="maintenance-primary-button maintenance-primary-button--delete" id="btnConfirmarEliminarTipoTramite">
                                 <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
                                 <span id="textoBtnConfirmarEliminarTipoTramite">Eliminar</span>

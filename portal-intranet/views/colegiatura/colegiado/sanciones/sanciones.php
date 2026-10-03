@@ -298,7 +298,10 @@
                 <div class="maintenance-form-message" id="mensajeEstadoSancion" role="alert" aria-live="assertive" hidden></div>
             </div>
             <footer class="maintenance-modal__footer">
-                <button type="button" class="maintenance-secondary-button" id="btnCancelarEstadoSancion">Cancelar</button>
+                <button type="button" class="maintenance-secondary-button" id="btnCancelarEstadoSancion" title="Cancelar">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    <span>Cancelar</span>
+                </button>
                 <button type="button" class="maintenance-primary-button" id="btnConfirmarEstadoSancion">
                     <span id="textoBtnConfirmarEstadoSancion">Confirmar</span>
                 </button>
@@ -328,7 +331,10 @@
                 <div class="maintenance-form-message" id="mensajeEliminarSancion" role="alert" aria-live="assertive" hidden></div>
             </div>
             <footer class="maintenance-modal__footer">
-                <button type="button" class="maintenance-secondary-button" id="btnCancelarEliminarSancion">Cancelar</button>
+                <button type="button" class="maintenance-secondary-button" id="btnCancelarEliminarSancion" title="Cancelar">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    <span>Cancelar</span>
+                </button>
                 <button type="button" class="maintenance-primary-button maintenance-primary-button--delete" id="btnConfirmarEliminarSancion">
                     <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
                     <span id="textoBtnConfirmarEliminarSancion">Eliminar</span>

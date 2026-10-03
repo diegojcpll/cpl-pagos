@@ -257,7 +257,10 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                         <p class="text-sm text-gray-500 mb-5">Esta acción eliminará la etiqueta y la desvinculará de
                             todas las publicaciones que la usen.</p>
                         <div class="flex justify-end gap-3">
-                            <button type="button" id="btnCancelarEtiDel" class="maintenance-secondary-button">Cancelar</button>
+                            <button type="button" id="btnCancelarEtiDel" class="maintenance-secondary-button" title="Cancelar">
+                                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                <span>Cancelar</span>
+                            </button>
                             <button type="button" id="eti-btn-confirmar-del" class="maintenance-primary-button maintenance-primary-button--delete">
                                 <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
                                 <span>Eliminar</span>

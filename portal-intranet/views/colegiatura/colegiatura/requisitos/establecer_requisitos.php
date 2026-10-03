@@ -196,7 +196,10 @@
                 </div>
 
                 <footer class="maintenance-modal__footer">
-                    <button type="button" class="maintenance-secondary-button" id="btnCancelarCumplioRequisitos">Cancelar</button>
+                    <button type="button" class="maintenance-secondary-button" id="btnCancelarCumplioRequisitos" title="Cancelar">
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                        <span>Cancelar</span>
+                    </button>
                     <button type="button" class="maintenance-primary-button" id="btnConfirmarCumplioRequisitos">
                         <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
                         <span id="textoBtnConfirmarCumplioRequisitos">Sí, cumplió</span>

@@ -337,7 +337,10 @@
             </div>
 
             <footer class="maintenance-modal__footer">
-                <button type="button" class="maintenance-secondary-button" id="btnCancelarEstadoFamiliar">Cancelar</button>
+                <button type="button" class="maintenance-secondary-button" id="btnCancelarEstadoFamiliar" title="Cancelar">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    <span>Cancelar</span>
+                </button>
                 <button type="button" class="maintenance-primary-button" id="btnConfirmarEstadoFamiliar">
                     <i class="fa-solid fa-power-off" aria-hidden="true"></i>
                     <span id="textoBtnConfirmarEstadoFamiliar">Confirmar</span>
@@ -375,7 +378,10 @@
             </div>
 
             <footer class="maintenance-modal__footer">
-                <button type="button" class="maintenance-secondary-button" id="btnCancelarEliminarFamiliar">Cancelar</button>
+                <button type="button" class="maintenance-secondary-button" id="btnCancelarEliminarFamiliar" title="Cancelar">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    <span>Cancelar</span>
+                </button>
                 <button type="button" class="maintenance-primary-button maintenance-primary-button--delete" id="btnConfirmarEliminarFamiliar">
                     <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
                     <span id="textobtnConfirmarEliminarFamiliar">Eliminar</span>

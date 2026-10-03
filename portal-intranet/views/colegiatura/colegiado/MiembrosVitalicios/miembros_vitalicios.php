@@ -251,7 +251,10 @@
                                 </div>
 
                                 <footer class="maintenance-modal__footer">
-                                    <button type="button" class="maintenance-secondary-button" id="btnCancelarEditarColegiado">Cancelar</button>
+                                    <button type="button" class="maintenance-secondary-button" id="btnCancelarEditarColegiado" title="Cancelar">
+                                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                        <span>Cancelar</span>
+                                    </button>
                                     <button type="button" class="maintenance-primary-button maintenance-primary-button--delete" id="btnRechazarSolicitudColegiado">
                                         <i class="fa-solid fa-xmark" aria-hidden="true"></i>
                                         <span>Rechazar</span>

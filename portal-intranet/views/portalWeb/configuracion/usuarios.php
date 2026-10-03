@@ -540,7 +540,10 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
             </div>
 
             <footer class="maintenance-modal__footer">
-                <button type="button" class="maintenance-secondary-button" id="btnCancelarSuspension">Cancelar</button>
+                <button type="button" class="maintenance-secondary-button" id="btnCancelarSuspension" title="Cancelar">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    <span>Cancelar</span>
+                </button>
                 <button type="button" class="maintenance-primary-button maintenance-primary-button--delete" id="btn-confirmar-suspension">
                     <i class="fa-solid fa-ban" aria-hidden="true"></i>
                     <span>Confirmar suspensión</span>
