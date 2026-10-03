@@ -840,7 +840,7 @@ async function npGuardar() {
                     btn.style.opacity = '';
                     btn.style.cursor = '';
                 }
-                if (btnTxt) btnTxt.textContent = txtOriginal || 'Guardar';
+                if (btnTxt) btnTxt.textContent = txtOriginal || 'Aceptar';
                 return;
             }
             // Validar que la fecha no sea anterior o igual a la actual
@@ -854,7 +854,7 @@ async function npGuardar() {
                     btn.style.opacity = '';
                     btn.style.cursor = '';
                 }
-                if (btnTxt) btnTxt.textContent = txtOriginal || 'Guardar';
+                if (btnTxt) btnTxt.textContent = txtOriginal || 'Aceptar';
                 return;
             }
             pub_fecha_pub = inpFecha.value;
@@ -869,7 +869,7 @@ async function npGuardar() {
                 btn.style.opacity = '';
                 btn.style.cursor = '';
             }
-            if (btnTxt) btnTxt.textContent = txtOriginal || 'Guardar';
+            if (btnTxt) btnTxt.textContent = txtOriginal || 'Aceptar';
             return;
         }
 

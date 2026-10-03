@@ -239,10 +239,13 @@
                         </div>
 
                         <footer class="maintenance-modal__footer">
-                            <button type="button" class="maintenance-secondary-button" id="btnCancelarRegionUbigeo">Cancelar</button>
-                            <button type="button" class="maintenance-primary-button" id="btnConfirmarRegionUbigeo">
-                                <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
-                                <span id="textoBtnConfirmarRegionUbigeo">Guardar</span>
+                            <button type="button" class="maintenance-secondary-button" id="btnCancelarRegionUbigeo" title="Cancelar">
+                                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                <span>Cancelar</span>
+                            </button>
+                            <button type="button" class="maintenance-primary-button" id="btnConfirmarRegionUbigeo" title="Aceptar">
+                                <i class="fa-solid fa-check" aria-hidden="true"></i>
+                                <span id="textoBtnConfirmarRegionUbigeo">Aceptar</span>
                             </button>
                         </footer>
                     </div>

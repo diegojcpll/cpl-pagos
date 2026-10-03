@@ -664,7 +664,7 @@ function limpiarMensajeEstadoPub() {
 function cambiarEstadoBotonEstadoPub(procesando) {
     if (!btnConfirmarEstadoPub) return;
     btnConfirmarEstadoPub.disabled = procesando;
-    if (textoBtnConfirmarEstadoPub) textoBtnConfirmarEstadoPub.textContent = procesando ? 'Guardando...' : 'Guardar';
+    if (textoBtnConfirmarEstadoPub) textoBtnConfirmarEstadoPub.textContent = procesando ? 'Guardando...' : 'Aceptar';
 }
 
 /*

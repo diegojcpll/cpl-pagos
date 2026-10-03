@@ -33,7 +33,9 @@ $cssSectionMap = [
     // de Agenda usen la misma tipografía que el resto del panel (mismo
     // criterio que Comisiones/Documentos/Multimedia/Tickets/etc.).
     'agenda' => ['/assets/css/portalWeb/contenido/agenda.css', '/assets/css/shared/mantenimientos.css'],
-    'bolsa_laboral'  => '/assets/css/portalWeb/contenido/bolsa_laboral.css',
+    // mantenimientos.css: los botones Cancelar/Aceptar del formulario y del modal de
+    // eliminar usan maintenance-secondary-button / maintenance-primary-button (estándar).
+    'bolsa_laboral'  => ['/assets/css/portalWeb/contenido/bolsa_laboral.css', '/assets/css/shared/mantenimientos.css'],
     // tramites.php se convirtió por completo a maintenance-* (mismo
     // criterio que mesa_partes.php/tickets.php). El tramites.css viejo
     // NO se toca ni se elimina — tipo_tramites.php lo sigue necesitando

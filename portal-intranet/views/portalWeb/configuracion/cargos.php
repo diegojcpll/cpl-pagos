@@ -143,8 +143,14 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                             <input type="text" id="inp-cargo-siglas" placeholder="Ej: DE" readonly class="w-full h-[44px] px-3 border border-gray-300 rounded-xl text-sm bg-gray-100 cursor-not-allowed focus:border-[#C90000] focus:ring-2 focus:ring-[#C90000]/10 outline-none transition-all">
                         </div>
                         <div class="px-0 pb-0 flex justify-end gap-3 pt-4">
-                            <button type="button" id="btnCancelarModalCargo" class="h-[42px] px-5 rounded-[8px] text-[14px] font-semibold bg-[#858585] text-white hover:bg-white hover:text-[#858585] border border-[#858585] transition-all">Cancelar</button>
-                            <button type="submit" class="h-[42px] px-[18px] rounded-[8px] text-[14px] font-semibold bg-[#C90000] text-white hover:bg-white hover:text-[#C90000] border border-[#C90000] transition-all">✓ Aceptar</button>
+                            <button type="button" id="btnCancelarModalCargo" class="maintenance-secondary-button" title="Cancelar">
+                                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                <span>Cancelar</span>
+                            </button>
+                            <button type="submit" class="maintenance-primary-button" title="Aceptar">
+                                <i class="fa-solid fa-check" aria-hidden="true"></i>
+                                <span>Aceptar</span>
+                            </button>
                         </div>
                     </form>
                 </div>
@@ -172,8 +178,14 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                     <div class="p-6 bg-gray-50 border-t border-gray-100 flex items-center justify-between">
                         <p class="text-xs text-gray-500 font-medium italic">* Los cambios se aplican al confirmar</p>
                         <div class="flex gap-3">
-                            <button id="btnCancelarModalAsignacion" class="h-[42px] px-5 rounded-[8px] text-[14px] font-semibold bg-[#858585] text-white hover:bg-white hover:text-[#858585] border border-[#858585] transition-all">Cancelar</button>
-                            <button id="btnAsigConfirmar" class="h-[42px] px-[18px] rounded-[8px] text-[14px] font-semibold bg-[#C90000] text-white hover:bg-white hover:text-[#C90000] border border-[#C90000] transition-all">✓ Actualizar</button>
+                            <button type="button" id="btnCancelarModalAsignacion" class="maintenance-secondary-button" title="Cancelar">
+                                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                <span>Cancelar</span>
+                            </button>
+                            <button type="button" id="btnAsigConfirmar" class="maintenance-primary-button" title="Aceptar">
+                                <i class="fa-solid fa-check" aria-hidden="true"></i>
+                                <span>Aceptar</span>
+                            </button>
                         </div>
                     </div>
                 </div>

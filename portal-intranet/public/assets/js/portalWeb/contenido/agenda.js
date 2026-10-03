@@ -2833,7 +2833,7 @@ function iniciarAgenda() {
             return;
         }
 
-        const defaultHtml = '<i class="fa-solid fa-floppy-disk"></i><span>Guardar</span>';
+        const defaultHtml = '<i class="fa-solid fa-check" aria-hidden="true"></i><span>Aceptar</span>';
 
         setButtonLoading(els.btnGuardarNuevo, true, defaultHtml);
 
@@ -2860,7 +2860,7 @@ function iniciarAgenda() {
             return;
         }
 
-        const defaultHtml = '<i class="fa-solid fa-floppy-disk"></i><span>Actualizar</span>';
+        const defaultHtml = '<i class="fa-solid fa-check" aria-hidden="true"></i><span>Aceptar</span>';
 
         setButtonLoading(els.btnGuardarEditar, true, defaultHtml);
 
@@ -2888,7 +2888,7 @@ function iniciarAgenda() {
             return;
         }
 
-        const defaultHtml = '<i class="fa-regular fa-trash-can"></i><span>Eliminar</span>';
+        const defaultHtml = '<i class="fa-solid fa-trash-can" aria-hidden="true"></i><span>Eliminar</span>';
 
         setButtonLoading(els.btnConfirmDelete, true, defaultHtml, 'Eliminando...');
 

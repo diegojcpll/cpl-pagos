@@ -105,3 +105,23 @@ Causa: la vista definía los permisos (`window.accesosPermisos`) en un `<script>
 
 - [ ] portal-intranet/views/portalWeb/configuracion/banners_accesos_rapidos.php
 
+
+### Botones oficiales: ✕ Cancelar + ✓ Aceptar en todos los formularios de alta/edición
+
+Pedido del profe: todo el sistema con los botones de la primera imagen (Cancelar con ícono de X, Aceptar con ícono de check, `maintenance-secondary-button` / `maintenance-primary-button`). En el intranet seguían con otro estilo (botones grises/azules redondeados, "Guardar banner", "Guardar", "Actualizar", "Agregar", etc.). Se llevaron al estándar, con texto fijo "Aceptar" (el título del modal ya dice qué se hace): Banners y accesos rápidos (modal de banner y de acceso), Cargos (modal de cargo y de asignación), Agenda (Nuevo, Editar, selector de adjuntos; el modal de Eliminar quedó con el estilo estándar de confirmación), Bolsa laboral (formulario y modal de eliminar), Etiquetas (alta/edición y eliminar), Publicaciones (modal de estado), Ubigeo (modal de región) y Nueva publicación (tarjeta lateral, modal de valores y selector de archivos). Quedan FUERA a propósito (igual que en la convención anterior): los modales de confirmación Activar/Desactivar/Eliminar de las demás pantallas (ya usan el estilo estándar), las decisiones Aprobar/Rechazar y los botones de pantalla completa (Identidad visual, Datos generales, Página de inicio, Asignar permisos). Bolsa laboral no cargaba `mantenimientos.css`; se agregó en `admin_head.php`. Solo PHP/JS/CSS ya existente, sin cambios de BD; tras subirlos hace falta Ctrl+F5 por la caché. Archivos (los marcados "ya listado" aparecen en entradas anteriores: es el mismo archivo, basta una copia en el zip):
+
+- [ ] portal-intranet/views/layout/admin_head.php (agrega mantenimientos.css a bolsa_laboral)
+- [ ] portal-intranet/views/portalWeb/configuracion/banners_accesos_rapidos.php (ya listado)
+- [ ] portal-intranet/views/portalWeb/configuracion/cargos.php
+- [ ] portal-intranet/views/portalWeb/configuracion/etiquetas.php
+- [ ] portal-intranet/views/portalWeb/contenido/agenda.php (ya listado)
+- [ ] portal-intranet/views/portalWeb/contenido/bolsa_laboral.php (ya listado)
+- [ ] portal-intranet/views/portalWeb/contenido/publicaciones.php
+- [ ] portal-intranet/views/portalWeb/contenido/nueva_publicacion.php (ya listado)
+- [ ] portal-intranet/views/colegiatura/colegiado/administrar/ubigeo.php
+- [ ] portal-intranet/public/assets/js/portalWeb/contenido/agenda.js (ya listado; texto que restaura el botón tras guardar)
+- [ ] portal-intranet/public/assets/js/portalWeb/contenido/contenido.js (ya listado; textos "Guardar cambios" de Etiquetas)
+- [ ] portal-intranet/public/assets/js/portalWeb/contenido/nueva_publicacion_api.js (ya listado; texto de respaldo "Aceptar")
+- [ ] portal-intranet/public/assets/js/portalWeb/contenido/publicaciones.js (texto del botón del modal de estado)
+- [ ] portal-intranet/public/assets/js/colegiatura/colegiado/administrar/ubigeo.js (texto del botón del modal de región)
+

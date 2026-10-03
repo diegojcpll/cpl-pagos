@@ -477,13 +477,14 @@
                             </div>
 
                             <div class="modal__footer">
-                                <button type="button" class="btn btn-secondary" data-close-modal="modalNuevo">
-                                    Cancelar
+                                <button type="button" class="maintenance-secondary-button" data-close-modal="modalNuevo" title="Cancelar">
+                                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                    <span>Cancelar</span>
                                 </button>
 
-                                <button type="button" class="btn btn-primary" id="btnGuardarNuevo">
-                                    <i class="fa-solid fa-floppy-disk"></i>
-                                    <span>Guardar</span>
+                                <button type="button" class="maintenance-primary-button" id="btnGuardarNuevo" title="Aceptar">
+                                    <i class="fa-solid fa-check" aria-hidden="true"></i>
+                                    <span>Aceptar</span>
                                 </button>
                             </div>
                         </div>
@@ -698,13 +699,14 @@
                             </div>
 
                             <div class="modal__footer">
-                                <button type="button" class="btn btn-secondary" data-close-modal="modalEditar">
-                                    Cancelar
+                                <button type="button" class="maintenance-secondary-button" data-close-modal="modalEditar" title="Cancelar">
+                                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                    <span>Cancelar</span>
                                 </button>
 
-                                <button type="button" class="btn btn-primary" id="btnGuardarEditar">
-                                    <i class="fa-solid fa-floppy-disk"></i>
-                                    <span>Actualizar</span>
+                                <button type="button" class="maintenance-primary-button" id="btnGuardarEditar" title="Aceptar">
+                                    <i class="fa-solid fa-check" aria-hidden="true"></i>
+                                    <span>Aceptar</span>
                                 </button>
                             </div>
                         </div>
@@ -760,12 +762,10 @@
                 </div>
 
                 <div class="modal__footer">
-                    <button type="button" class="btn btn-secondary" data-close-modal="modalEliminar">
-                        Cancelar
-                    </button>
+                    <button type="button" class="maintenance-secondary-button" data-close-modal="modalEliminar">Cancelar</button>
 
-                    <button type="button" class="btn btn-danger" id="btnConfirmDelete">
-                        <i class="fa-regular fa-trash-can"></i>
+                    <button type="button" class="maintenance-primary-button maintenance-primary-button--delete" id="btnConfirmDelete">
+                        <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
                         <span>Eliminar</span>
                     </button>
                 </div>
@@ -886,12 +886,14 @@
             </div>
 
             <div class="agenda-upload-footer">
-                <button type="button" class="btn btn-secondary" id="btnCancelarImagenAgenda">
-                    Cancelar
+                <button type="button" class="maintenance-secondary-button" id="btnCancelarImagenAgenda" title="Cancelar">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    <span>Cancelar</span>
                 </button>
 
-                <button type="button" class="btn btn-primary" id="btnAgregarImagenAgenda">
-                    Agregar
+                <button type="button" class="maintenance-primary-button" id="btnAgregarImagenAgenda" title="Aceptar">
+                    <i class="fa-solid fa-check" aria-hidden="true"></i>
+                    <span>Aceptar</span>
                 </button>
             </div>
 

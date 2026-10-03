@@ -268,9 +268,14 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
 
                 <div
                     class="px-6 py-4 flex items-center justify-end gap-3 border-t border-gray-100 bg-gray-50 rounded-b-[20px]">
-                    <button type="button" id="btnCancelarModalBanner"
-                        class="btn btn-secondary rounded-full">Cancelar</button>
-                    <button type="submit" class="btn btn-primary rounded-full">Guardar banner</button>
+                    <button type="button" id="btnCancelarModalBanner" class="maintenance-secondary-button" title="Cancelar">
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                        <span>Cancelar</span>
+                    </button>
+                    <button type="submit" id="btnGuardarBanner" class="maintenance-primary-button" title="Aceptar">
+                        <i class="fa-solid fa-check" aria-hidden="true"></i>
+                        <span>Aceptar</span>
+                    </button>
                 </div>
             </form>
         </div>
@@ -309,32 +314,14 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                 </div>
                 <div
                     class="px-6 py-4 flex items-center justify-end gap-3 border-t border-gray-100 bg-gray-50 rounded-b-[20px]">
-                    <?php renderBotonTerciario([
-                        'id' => 'btnCancelarAcceso',
-                        'tag' => 'button',
-                        'type' => 'button',
-                        'slot' => 'Cancelar',
-                        'bgColor' => '#858585',
-                        'textColor' => '#FFFFFF',
-                        'borderColor' => '#858585',
-                        'hoverBgColor' => '#FFFFFF',
-                        'hoverTextColor' => '#858585',
-                        'extraClass' => 'rounded-[8px]',
-                    ]); ?>
-
-                    <?php renderBotonTerciario([
-                        'id' => 'btnGuardarAcceso',
-                        'tag' => 'button',
-                        'type' => 'submit',
-                        'slot' => 'Guardar acceso',
-                        'bgColor' => '#C90000',
-                        'textColor' => '#FFFFFF',
-                        'borderColor' => '#C90000',
-                        'hoverBgColor' => '#FFFFFF',
-                        'hoverTextColor' => '#C90000',
-                        'hoverBorderColor' => '#C90000',
-                        'extraClass' => 'rounded-[8px]',
-                    ]); ?>
+                    <button type="button" id="btnCancelarAcceso" class="maintenance-secondary-button" title="Cancelar">
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                        <span>Cancelar</span>
+                    </button>
+                    <button type="submit" id="btnGuardarAcceso" class="maintenance-primary-button" title="Aceptar">
+                        <i class="fa-solid fa-check" aria-hidden="true"></i>
+                        <span>Aceptar</span>
+                    </button>
                 </div>
             </form>
         </div>

@@ -971,7 +971,7 @@ function cambiarEstadoBotonConfirmarRegion(procesando) {
     btnConfirmarRegionUbigeo.disabled = procesando;
 
     if (textoBtnConfirmarRegionUbigeo) {
-        textoBtnConfirmarRegionUbigeo.textContent = procesando ? 'Guardando...' : 'Guardar';
+        textoBtnConfirmarRegionUbigeo.textContent = procesando ? 'Guardando...' : 'Aceptar';
     }
 }
 

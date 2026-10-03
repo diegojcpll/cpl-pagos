@@ -417,31 +417,15 @@ if (!function_exists('claseEstado')) {
 
                         <!-- ACCIONES -->
                         <div class="form-actions">
-                            <?php renderBotonSecundario([
-                                'id' => 'btnCancelarOferta',
-                                'tag' => 'button',
-                                'type' => 'button',
-                                'slot' => 'X Cancelar',
-                                'bgColor' => '#858585',
-                                'textColor' => '#FFFFFF',
-                                'borderColor' => '#858585',
-                                'hoverBgColor' => '#FFFFFF',
-                                'hoverTextColor' => '#858585',
-                                'extraClass' => 'js-cancelar-oferta h-[42px] px-5 rounded-[8px] font-semibold justify-center',
-                            ]); ?>
+                            <button type="button" id="btnCancelarOferta" class="js-cancelar-oferta maintenance-secondary-button" title="Cancelar">
+                                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                <span>Cancelar</span>
+                            </button>
 
-                            <?php renderBotonSecundario([
-                                'id' => 'btnGuardarOferta',
-                                'tag' => 'button',
-                                'type' => 'submit',
-                                'slot' => '✓ Guardar',
-                                'bgColor' => '#C90000',
-                                'textColor' => '#FFFFFF',
-                                'borderColor' => '#C90000',
-                                'hoverBgColor' => '#FFFFFF',
-                                'hoverTextColor' => '#C90000',
-                                'extraClass' => 'js-guardar-oferta h-[40px] px-[18px] rounded-[8px] text-[14px] font-light justify-center',
-                            ]); ?>
+                            <button type="submit" id="btnGuardarOferta" class="js-guardar-oferta maintenance-primary-button" title="Aceptar">
+                                <i class="fa-solid fa-check" aria-hidden="true"></i>
+                                <span>Aceptar</span>
+                            </button>
                         </div>
                     </form>
                 </div>
@@ -539,12 +523,11 @@ if (!function_exists('claseEstado')) {
                 <input type="hidden" name="ol_id" id="ofertaIdEliminar" value="">
                 <input type="hidden" name="redirect_to" value="<?php echo e($_SERVER['REQUEST_URI']); ?>">
 
-                <button type="button" class="bolsa-btn-secondary" data-close-modal="modalEliminarOferta">
-                    Cancelar
-                </button>
+                <button type="button" class="maintenance-secondary-button" data-close-modal="modalEliminarOferta">Cancelar</button>
 
-                <button type="submit" class="bolsa-btn-danger">
-                    Eliminar
+                <button type="submit" class="maintenance-primary-button maintenance-primary-button--delete">
+                    <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                    <span>Eliminar</span>
                 </button>
             </form>
         </div>

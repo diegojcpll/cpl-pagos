@@ -2628,7 +2628,7 @@ function etiAbrirModal(id) {
         if (eti) {
             document.getElementById('eti-edit-id').value = eti.eti_id;
             document.getElementById('eti-modal-titulo').textContent = 'Editar etiqueta';
-            document.getElementById('eti-btn-txt').textContent = 'Guardar cambios';
+            document.getElementById('eti-btn-txt').textContent = 'Aceptar';
             document.getElementById('eti-inp-nombre').value = eti.eti_nombre || '';
             document.getElementById('eti-tog-estado').checked = eti.eti_estado == 1;
             document.getElementById('eti-preview-txt').textContent = eti.eti_nombre || 'Nombre de ejemplo';
@@ -2699,7 +2699,7 @@ async function etiGuardar() {
         toast(e.message, false);
     } finally {
         if (btn) btn.disabled = false;
-        if (txt) txt.textContent = editId ? 'Guardar cambios' : 'Aceptar';
+        if (txt) txt.textContent = 'Aceptar';
     }
 }
 

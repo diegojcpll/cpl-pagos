@@ -192,10 +192,13 @@
                 <div class="maintenance-form-message" id="mensajeEstadoPublicacion" role="alert" aria-live="assertive" hidden></div>
             </div>
             <footer class="maintenance-modal__footer">
-                <button type="button" class="maintenance-secondary-button" id="btnCancelarEstadoPublicacion">Cancelar</button>
-                <button type="button" class="maintenance-primary-button" id="btnConfirmarEstadoPublicacion">
-                    <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
-                    <span id="textoBtnConfirmarEstadoPublicacion">Guardar</span>
+                <button type="button" class="maintenance-secondary-button" id="btnCancelarEstadoPublicacion" title="Cancelar">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    <span>Cancelar</span>
+                </button>
+                <button type="button" class="maintenance-primary-button" id="btnConfirmarEstadoPublicacion" title="Aceptar">
+                    <i class="fa-solid fa-check" aria-hidden="true"></i>
+                    <span id="textoBtnConfirmarEstadoPublicacion">Aceptar</span>
                 </button>
             </footer>
         </div>

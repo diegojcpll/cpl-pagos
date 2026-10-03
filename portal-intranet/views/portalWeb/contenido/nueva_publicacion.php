@@ -1046,22 +1046,14 @@
                         <div class="mv-actions-card">
                             <!-- Acciones -->
                             <div class="flex gap-3">
-                                <button type="button"
-                                    class="flex-1 flex items-center justify-center gap-2 h-11 px-4 rounded-xl bg-gray-100 text-gray-700 font-medium text-sm border border-transparent hover:bg-gray-200 transition-colors"
+                                <button type="button" class="maintenance-secondary-button" style="flex:1;justify-content:center;" title="Cancelar"
                                     onclick="if (typeof window.__adminMarkInternalNavigation === 'function') window.__adminMarkInternalNavigation(); window.location.href='<?php echo INTRANET_BASE; ?>/publicaciones'">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
-                                        stroke="currentColor" stroke-width="2">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                                    </svg>
-                                    Cancelar
+                                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                    <span>Cancelar</span>
                                 </button>
-                                <button type="button" id="btn-guardar-pub"
-                                    class="flex-1 flex items-center justify-center gap-2 h-11 px-4 rounded-xl bg-[#C90000] text-white font-medium text-sm border border-transparent hover:bg-red-700 transition-colors">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
-                                        stroke="currentColor" stroke-width="2">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-                                    </svg>
-                                    <span>Guardar</span>
+                                <button type="button" id="btn-guardar-pub" class="maintenance-primary-button" style="flex:1;justify-content:center;" title="Aceptar">
+                                    <i class="fa-solid fa-check" aria-hidden="true"></i>
+                                    <span>Aceptar</span>
                                 </button>
                             </div>
                         </div>
@@ -1137,16 +1129,13 @@
                 </div>
             </div>
             <div class="px-6 pb-6 pt-4 border-t border-gray-100 flex justify-end gap-3 bg-gray-50">
-                <button type="button" onclick="mvCerrarModal()"
-                    class="px-4 h-[38px] rounded-xl text-sm font-medium text-gray-700 bg-white border border-gray-300 hover:bg-gray-50 transition-colors cursor-pointer">
-                    Cancelar
+                <button type="button" onclick="mvCerrarModal()" class="maintenance-secondary-button" title="Cancelar">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    <span>Cancelar</span>
                 </button>
-                <button type="button" onclick="mvGuardarValor()"
-                    class="px-4 h-[38px] rounded-xl text-sm font-medium text-white bg-[#C90000] hover:bg-[#b00000] transition-colors cursor-pointer flex items-center gap-1.5">
-                    <svg xmlns="http://www.w3.org/2000/xl" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-                    </svg>
-                    Aceptar
+                <button type="button" onclick="mvGuardarValor()" class="maintenance-primary-button" title="Aceptar">
+                    <i class="fa-solid fa-check" aria-hidden="true"></i>
+                    <span>Aceptar</span>
                 </button>
             </div>
         </div>
@@ -1259,33 +1248,15 @@
                 <p id="multimedia-sel-count" class="text-xs text-gray-400 mt-3 hidden"></p>
             </div>
             <div class="modal-upload-footer">
-                <?php renderBotonSecundario([
-                    'id' => 'btn-modal-cancelar',
-                    'tag' => 'button',
-                    'type' => 'button',
-                    'slot' => 'Cancelar',
-                    'onclick' => 'cerrarModalSubir()',
-                    'bgColor' => '#8E8E93',
-                    'textColor' => '#FFFFFF',
-                    'borderColor' => '#8E8E93',
-                    'hoverBgColor' => '#FFFFFF',
-                    'hoverTextColor' => '#8E8E93',
-                    'extraClass' => 'btn-modal-cancel h-[44px] px-[20px] rounded-[10px] text-[14px] font-medium justify-center',
-                ]); ?>
+                <button type="button" id="btn-modal-cancelar" class="maintenance-secondary-button" title="Cancelar" onclick="cerrarModalSubir()">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    <span>Cancelar</span>
+                </button>
 
-                <?php renderBotonSecundario([
-                    'id' => 'btn-modal-confirmar',
-                    'tag' => 'button',
-                    'type' => 'button',
-                    'slot' => 'Agregar',
-                    'onclick' => 'confirmarArchivos()',
-                    'bgColor' => '#C90000',
-                    'textColor' => '#FFFFFF',
-                    'borderColor' => '#C90000',
-                    'hoverBgColor' => '#FFFFFF',
-                    'hoverTextColor' => '#C90000',
-                    'extraClass' => 'btn-modal-confirm h-[44px] px-[22px] rounded-[10px] text-[14px] font-medium justify-center',
-                ]); ?>
+                <button type="button" id="btn-modal-confirmar" class="maintenance-primary-button" title="Aceptar" onclick="confirmarArchivos()">
+                    <i class="fa-solid fa-check" aria-hidden="true"></i>
+                    <span>Aceptar</span>
+                </button>
             </div>
         </div>
     </div>

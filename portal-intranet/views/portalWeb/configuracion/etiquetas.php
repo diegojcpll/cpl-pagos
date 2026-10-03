@@ -221,31 +221,15 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                             </div>
                         </div>
                         <div class="px-6 pb-6 flex justify-end gap-3 pt-1">
-                            <?php renderBotonSecundario([
-                                'id' => 'btnCancelarEtiqueta',
-                                'tag' => 'button',
-                                'type' => 'button',
-                                'slot' => 'Cancelar',
-                                                                'bgColor' => '#858585',
-                                'textColor' => '#FFFFFF',
-                                'borderColor' => '#858585',
-                                'hoverBgColor' => '#FFFFFF',
-                                'hoverTextColor' => '#858585',
-                                'extraClass' => 'h-[42px] px-5 rounded-[8px] text-[14px] font-semibold justify-center',
-                            ]); ?>
+                            <button type="button" id="btnCancelarEtiqueta" class="maintenance-secondary-button" title="Cancelar">
+                                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                <span>Cancelar</span>
+                            </button>
 
-                            <?php renderBotonSecundario([
-                                'id' => 'eti-btn-guardar',
-                                'tag' => 'button',
-                                'type' => 'button',
-                                'slot' => '✓ Aceptar',
-                                                                'bgColor' => '#C90000',
-                                'textColor' => '#FFFFFF',
-                                'borderColor' => '#C90000',
-                                'hoverBgColor' => '#FFFFFF',
-                                'hoverTextColor' => '#C90000',
-                                'extraClass' => 'h-[42px] px-[18px] rounded-[8px] text-[14px] font-semibold  justify-center',
-                            ]); ?>
+                            <button type="button" id="eti-btn-guardar" class="maintenance-primary-button" title="Aceptar">
+                                <i class="fa-solid fa-check" aria-hidden="true"></i>
+                                <span>Aceptar</span>
+                            </button>
 
                             <span id="eti-btn-txt" class="hidden">Aceptar</span>
                         </div>
@@ -273,16 +257,10 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                         <p class="text-sm text-gray-500 mb-5">Esta acción eliminará la etiqueta y la desvinculará de
                             todas las publicaciones que la usen.</p>
                         <div class="flex justify-end gap-3">
-                            <button id="btnCancelarEtiDel" class="eti-btn-cancelar-del">
-                                Cancelar
-                            </button>
-                            <button id="eti-btn-confirmar-del" class="eti-btn-confirmar-del">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
-                                    stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                </svg>
-                                Eliminar
+                            <button type="button" id="btnCancelarEtiDel" class="maintenance-secondary-button">Cancelar</button>
+                            <button type="button" id="eti-btn-confirmar-del" class="maintenance-primary-button maintenance-primary-button--delete">
+                                <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                                <span>Eliminar</span>
                             </button>
                         </div>
                     </div>
