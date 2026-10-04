@@ -32,7 +32,7 @@ if ($action) {
                         t.tra_fecha_creacion, t.tra_archivo_path, tt.tit_id, tt.tit_nombre, tt.tit_grupo, tt.tit_monto
                 FROM tramite t
                 LEFT JOIN tipo_tramite tt ON t.tra_tipo_tramite_id = tt.tit_id
-                WHERE t.tra_id = ? AND t.tra_usuario_id = ?
+                WHERE t.tra_id = ? AND t.tra_usuario_id = ? AND t.deu_id IS NULL
             ");
             
             $stmt->execute([$tramiteId, $user['usu_id']]);
@@ -79,7 +79,7 @@ if ($action) {
         }
         
         try {
-            $checkStmt = $pdo->prepare("SELECT tra_id, tra_estado, tra_archivo_path FROM tramite WHERE tra_id = ? AND tra_usuario_id = ?");
+            $checkStmt = $pdo->prepare("SELECT tra_id, tra_estado, tra_archivo_path FROM tramite WHERE tra_id = ? AND tra_usuario_id = ? AND deu_id IS NULL");
             $checkStmt->execute([$tramiteId, $user['usu_id']]);
             $tramiteActual = $checkStmt->fetch();
 
@@ -182,7 +182,7 @@ if ($action) {
         }
         
         try {
-            $checkStmt = $pdo->prepare("SELECT tra_estado FROM tramite WHERE tra_id = ? AND tra_usuario_id = ?");
+            $checkStmt = $pdo->prepare("SELECT tra_estado FROM tramite WHERE tra_id = ? AND tra_usuario_id = ? AND deu_id IS NULL");
             $checkStmt->execute([$tramiteId, $user['usu_id']]);
             $tramite = $checkStmt->fetch();
             
@@ -380,7 +380,7 @@ try {
         SELECT t.tra_id, t.tra_titulo, t.tra_descripcion, tt.tit_nombre, tt.tit_grupo, t.tra_estado, t.tra_costo, tt.tit_monto, t.tra_fecha_creacion
         FROM tramite t
         LEFT JOIN tipo_tramite tt ON t.tra_tipo_tramite_id = tt.tit_id
-        WHERE t.tra_usuario_id = ?
+        WHERE t.tra_usuario_id = ? AND t.deu_id IS NULL
         ORDER BY t.tra_fecha_creacion DESC
     ");
 

@@ -124,7 +124,7 @@ if ($action === 'reportar_pago' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                 WHERE tra_id = ?
             ")->execute([$fpCodigo, $descripcion, $deudaRow['deu_saldo'], $rutaBd, $reporteRow['tra_id']]);
 
-            echo json_encode(['ok' => true, 'msg' => 'Actualizaste tu comprobante correctamente. Un administrador lo revisará y lo aplicará a tu deuda; puedes ver su avance en el Buzón de Trámites.']);
+            echo json_encode(['ok' => true, 'msg' => 'Actualizaste tu comprobante correctamente. Un administrador lo revisará y lo aplicará a tu deuda; puedes ver su avance en la pestaña "Comprobantes enviados".']);
             exit;
         }
 
@@ -133,7 +133,7 @@ if ($action === 'reportar_pago' && $_SERVER['REQUEST_METHOD'] === 'POST') {
             VALUES (?, ?, ?, ?, ?, ?, ?, 'Pendiente', ?)
         ")->execute([$user['usu_id'], $tipoTramite ?: null, $deuId, $fpCodigo, 'Reporte de pago', $descripcion, $deudaRow['deu_saldo'], $rutaBd]);
 
-        echo json_encode(['ok' => true, 'msg' => 'Reportaste tu pago correctamente. Un administrador lo revisará y lo aplicará a tu deuda; puedes ver su avance en el Buzón de Trámites.']);
+        echo json_encode(['ok' => true, 'msg' => 'Reportaste tu pago correctamente. Un administrador lo revisará y lo aplicará a tu deuda; puedes ver su avance en la pestaña "Comprobantes enviados".']);
         exit;
     } catch (Exception $e) {
         http_response_code(500);
@@ -191,6 +191,29 @@ try {
     $pagos = $stmt->fetchAll(PDO::FETCH_ASSOC);
 } catch (Exception $e) {
     error_log('Error al traer historial de pagos: ' . $e->getMessage());
+}
+
+// Comprobantes que reporté (voucher + forma de pago para una deuda puntual),
+// en cualquier estado -- para hacer seguimiento sin tener que ir a Trámites
+// (ya no aparecen ahí, ver GestionComprobantesService del lado admin).
+$misComprobantes = [];
+try {
+    $stmt = $pdo->prepare("
+        SELECT t.tra_id, t.tra_estado, t.tra_costo, t.tra_comentarios, t.fp_codigo,
+               t.tra_fecha_creacion, t.tra_fecha_actualizacion,
+               COALESCE(d.deu_descripcion, c.conc_nombre) AS concepto,
+               fp.fp_nombre
+        FROM tramite t
+        LEFT JOIN DEUDA d ON d.deu_id = t.deu_id
+        LEFT JOIN CONCEPTO_COBRO c ON c.conc_id = d.conc_id
+        LEFT JOIN FORMA_DE_PAGO fp ON fp.fp_codigo = t.fp_codigo
+        WHERE t.tra_usuario_id = ? AND t.deu_id IS NOT NULL
+        ORDER BY t.tra_id DESC
+    ");
+    $stmt->execute([$user['usu_id']]);
+    $misComprobantes = $stmt->fetchAll(PDO::FETCH_ASSOC);
+} catch (Exception $e) {
+    error_log('Error al traer comprobantes: ' . $e->getMessage());
 }
 
 $totalAdeudado = 0.0;
@@ -291,6 +314,10 @@ $metricCards = [
                             class="tab-pagos-btn text-[16px] font-[800] pb-2 border-b-2 transition-colors text-slate-400 border-transparent">
                             Historial de pagos
                         </button>
+                        <button type="button" id="tabBtnComprobantes" onclick="cambiarTabPagos('comprobantes')"
+                            class="tab-pagos-btn text-[16px] font-[800] pb-2 border-b-2 transition-colors text-slate-400 border-transparent">
+                            Comprobantes enviados
+                        </button>
                     </div>
 
                     <div id="filtrosEstado" class="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full md:w-auto">
@@ -310,6 +337,14 @@ $metricCards = [
                         <div class="relative">
                             <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
                             <input type="text" id="inputSearchHistorial" placeholder="Buscar por concepto o forma de pago..."
+                                    class="w-full sm:w-[280px] h-[40px] pl-11 pr-4 rounded-xl border border-slate-200 bg-slate-50 outline-none focus:border-[#ED1925] transition-all text-[14px] font-[400]">
+                        </div>
+                    </div>
+
+                    <div id="filtrosComprobantes" class="hidden grid grid-cols-1 gap-3 w-full md:w-auto">
+                        <div class="relative">
+                            <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                            <input type="text" id="inputSearchComprobantes" placeholder="Buscar por concepto..."
                                     class="w-full sm:w-[280px] h-[40px] pl-11 pr-4 rounded-xl border border-slate-200 bg-slate-50 outline-none focus:border-[#ED1925] transition-all text-[14px] font-[400]">
                         </div>
                     </div>
@@ -427,6 +462,57 @@ $metricCards = [
                         </table>
                     </div>
                 </div>
+
+                <!-- Panel: Comprobantes enviados -->
+                <div id="tabPanelComprobantes" class="hidden">
+                    <div class="overflow-auto max-h-[380px] rounded-xl border border-slate-100 relative">
+                        <table class="w-full border-collapse min-w-[760px]">
+                            <thead class="sticky top-0 z-20 shadow-[0_1px_0_0_#e2e8f0]">
+                                <tr class="text-left bg-slate-50">
+                                    <th class="sticky top-0 bg-slate-50 py-3 px-4 text-[11px] font-bold text-slate-400 uppercase tracking-widest">Deuda reportada</th>
+                                    <th class="sticky top-0 bg-slate-50 py-3 px-4 text-[11px] font-bold text-slate-400 uppercase tracking-widest w-[110px]">Monto S/</th>
+                                    <th class="sticky top-0 bg-slate-50 py-3 px-4 text-[11px] font-bold text-slate-400 uppercase tracking-widest w-[150px]">Forma de pago</th>
+                                    <th class="sticky top-0 bg-slate-50 py-3 px-4 text-[11px] font-bold text-slate-400 uppercase tracking-widest text-center w-[140px]">Estado</th>
+                                    <th class="sticky top-0 bg-slate-50 py-3 px-4 text-[11px] font-bold text-slate-400 uppercase tracking-widest text-center w-[130px]">Fecha</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableBodyComprobantes">
+                                <?php if (empty($misComprobantes)): ?>
+                                    <tr>
+                                        <td colspan="5" class="text-center py-10 text-slate-400 text-sm italic">Aún no has enviado ningún comprobante.</td>
+                                    </tr>
+                                <?php endif; ?>
+                                <?php foreach ($misComprobantes as $c):
+                                    $estadoComp = (string) $c['tra_estado'];
+                                    $badgeComp = [
+                                        'Pendiente' => 'bg-amber-100 text-amber-700',
+                                        'En revisión' => 'bg-sky-100 text-sky-700',
+                                        'Observados' => 'bg-orange-100 text-orange-700',
+                                        'Aprobados' => 'bg-green-100 text-green-700',
+                                        'Rechazados' => 'bg-red-100 text-red-700',
+                                    ][$estadoComp] ?? 'bg-slate-100 text-slate-600';
+                                ?>
+                                    <tr class="row-comprobante border-b border-slate-50 hover:bg-slate-50/50 transition-colors bg-white">
+                                        <td class="py-3 px-4 text-[14px] text-slate-900 font-[500]">
+                                            <?php echo htmlspecialchars($c['concepto'] ?: 'Deuda'); ?>
+                                            <?php if (in_array($estadoComp, ['Observados', 'Rechazados'], true) && !empty($c['tra_comentarios'])): ?>
+                                                <div class="text-[12px] text-slate-400 font-[400]"><?php echo htmlspecialchars($c['tra_comentarios']); ?></div>
+                                            <?php endif; ?>
+                                        </td>
+                                        <td class="py-3 px-4 text-[14px] font-[700] text-slate-700"><?php echo number_format((float) $c['tra_costo'], 2); ?></td>
+                                        <td class="py-3 px-4 text-[14px] text-slate-500"><?php echo htmlspecialchars($c['fp_nombre'] ?? $c['fp_codigo'] ?? '—'); ?></td>
+                                        <td class="py-3 px-4 text-center">
+                                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-[800] uppercase tracking-wider <?php echo $badgeComp; ?>">
+                                                <?php echo htmlspecialchars($estadoComp); ?>
+                                            </span>
+                                        </td>
+                                        <td class="py-3 px-4 text-[14px] text-center text-slate-500"><?php echo date('d/m/Y', strtotime($c['tra_fecha_creacion'])); ?></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -479,7 +565,7 @@ $metricCards = [
 
                     <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 flex items-start gap-2">
                         <i class="fa-solid fa-circle-info text-amber-500 mt-0.5"></i>
-                        <p class="text-[12px] text-amber-700 m-0">Un administrador revisará tu comprobante y recién ahí quedará aplicado a tu deuda. Puedes seguir el estado en el Buzón de Trámites.</p>
+                        <p class="text-[12px] text-amber-700 m-0">Un administrador revisará tu comprobante y recién ahí quedará aplicado a tu deuda. Puedes seguir el estado en la pestaña "Comprobantes enviados".</p>
                     </div>
 
                     <div class="flex justify-end gap-3 pt-2 border-t border-slate-100 mt-4">
@@ -512,33 +598,23 @@ $metricCards = [
         inputSearch.addEventListener('input', applyFilters);
         selectEstado.addEventListener('change', applyFilters);
 
-        // Pestañas: Estado de cuenta / Historial de pagos
-        function cambiarTabPagos(tab) {
-            const btnEstado = document.getElementById('tabBtnEstado');
-            const btnHistorial = document.getElementById('tabBtnHistorial');
-            const panelEstado = document.getElementById('tabPanelEstado');
-            const panelHistorial = document.getElementById('tabPanelHistorial');
-            const filtrosEstado = document.getElementById('filtrosEstado');
-            const filtrosHistorial = document.getElementById('filtrosHistorial');
-
+        // Pestañas: Estado de cuenta / Historial de pagos / Comprobantes enviados
+        const TABS_PAGOS = ['estado', 'historial', 'comprobantes'];
+        function cambiarTabPagos(tabActivo) {
             const activo = 'text-slate-900 border-[#ED1925]';
             const inactivo = 'text-slate-400 border-transparent';
 
-            if (tab === 'historial') {
-                btnHistorial.className = 'tab-pagos-btn text-[16px] font-[800] pb-2 border-b-2 transition-colors ' + activo;
-                btnEstado.className = 'tab-pagos-btn text-[16px] font-[800] pb-2 border-b-2 transition-colors ' + inactivo;
-                panelHistorial.classList.remove('hidden');
-                panelEstado.classList.add('hidden');
-                filtrosHistorial.classList.remove('hidden');
-                filtrosEstado.classList.add('hidden');
-            } else {
-                btnEstado.className = 'tab-pagos-btn text-[16px] font-[800] pb-2 border-b-2 transition-colors ' + activo;
-                btnHistorial.className = 'tab-pagos-btn text-[16px] font-[800] pb-2 border-b-2 transition-colors ' + inactivo;
-                panelEstado.classList.remove('hidden');
-                panelHistorial.classList.add('hidden');
-                filtrosEstado.classList.remove('hidden');
-                filtrosHistorial.classList.add('hidden');
-            }
+            TABS_PAGOS.forEach((tab) => {
+                const sufijo = tab.charAt(0).toUpperCase() + tab.slice(1);
+                const boton = document.getElementById('tabBtn' + sufijo);
+                const panel = document.getElementById('tabPanel' + sufijo);
+                const filtros = document.getElementById('filtros' + sufijo);
+                const esActivo = tab === tabActivo;
+
+                if (boton) boton.className = 'tab-pagos-btn text-[16px] font-[800] pb-2 border-b-2 transition-colors ' + (esActivo ? activo : inactivo);
+                if (panel) panel.classList.toggle('hidden', !esActivo);
+                if (filtros) filtros.classList.toggle('hidden', !esActivo);
+            });
         }
 
         // Buscador del Historial de pagos
@@ -547,6 +623,16 @@ $metricCards = [
         inputSearchHistorial.addEventListener('input', function () {
             const search = inputSearchHistorial.value.toLowerCase();
             rowsPago.forEach(row => {
+                row.style.display = row.innerText.toLowerCase().includes(search) ? 'table-row' : 'none';
+            });
+        });
+
+        // Buscador de Comprobantes enviados
+        const inputSearchComprobantes = document.getElementById('inputSearchComprobantes');
+        const rowsComprobante = document.querySelectorAll('.row-comprobante');
+        inputSearchComprobantes?.addEventListener('input', function () {
+            const search = inputSearchComprobantes.value.toLowerCase();
+            rowsComprobante.forEach(row => {
                 row.style.display = row.innerText.toLowerCase().includes(search) ? 'table-row' : 'none';
             });
         });

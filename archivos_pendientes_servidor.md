@@ -94,3 +94,16 @@ Los archivos de portal-colegiado/ (dashboard, pagos, tramites) y login.php ya es
 - [ ] core/funciones.php (guarda el "último ingreso anterior" al iniciar sesión; lo usa el dashboard nuevo)
 - [ ] migracion_reporte_pagos.sql — MIGRACIÓN DE BD, correr ANTES de subir los archivos: tramite.deu_id + tramite.fp_codigo + índice, tipo de trámite "Reporte de pago" y aviso_intranet.per_id. Es repetible (IF NOT EXISTS). Sin ella: "Reportar pago" da error 500 y el dashboard no muestra los avisos.
 - Zip entregado: portal_colegiado_para_servidor.zip (carpeta portal-colegiado/ completa sin error_log + login.php + core/funciones.php + el .sql)
+
+## Pendientes (nuevos, 2026-10-04 — versión final de portal-colegiado del compañero)
+
+Se comparó la carpeta nueva del compañero archivo por archivo con la que ya teníamos integrada: son los mismos 30 archivos; solo 5 traen cambios reales y 7 solo difieren en saltos de línea (no se tocan). NO se tomó de su versión: `404.php` (volvía a mandar a `/dashboard.php`, el bug del 404) ni `eventos/index.php` (volvía a las tablas en minúscula `deuda`/`concepto_cobro`, que fallan en el servidor Linux). En `pagos/index.php` se tomó su novedad pero con las tablas otra vez en MAYÚSCULAS (DEUDA, CONCEPTO_COBRO, FORMA_DE_PAGO, PAGO, PAGO_COMPROBANTE, COMPROBANTE_DE_PAGO, TIPO_COMPROBANTE_DE_PAGO, DETALLE_PAGO). Los archivos de portal-colegiado ya listados arriba se actualizaron con lo nuevo, no se duplican; los nuevos de esta entrada son:
+
+- [ ] migracion_reporte_pagos.sql — MIGRACIÓN DE BD (ya listada arriba, MUY IMPORTANTE correrla ANTES de subir los archivos): ahora Trámites también depende de `tramite.deu_id`; sin la migración, Trámites y Pagos del colegiado fallan. Repetible (IF NOT EXISTS). Verificado: el dump real del servidor (1-oct) todavía NO tiene esas columnas.
+- [ ] core/constancia_pdf_render.php — archivo NUEVO en el servidor (carpeta core/ de la raíz): el dibujo de la constancia en PDF (habilidad y no adeudo) como funciones compartidas. Lo exigen el portal del colegiado y el módulo Generar constancias del intranet (`GenerarConstanciasController`); el commit espejo lo había borrado y sin él la descarga de constancias da error fatal.
+- [ ] portal-colegiado/habilidad/constancia_pdf.php — pasa de 498 a 123 líneas: ahora usa core/constancia_pdf_render.php (reemplaza la versión larga con el PDF dibujado adentro). Requiere el archivo anterior.
+- [ ] portal-colegiado/pagos/index.php — (ya listado) nueva pestaña "Comprobantes enviados": el colegiado ve el estado de cada comprobante que reportó.
+- [ ] portal-colegiado/tramites/index.php — (ya listado) los reportes de pago (`deu_id` no nulo) dejan de aparecer en Trámites; ahora se siguen desde Pagos, "Comprobantes enviados".
+
+Nota para el profe: del lado administrador, el comprobante enviado llega como trámite "Reporte de pago" (grupo Pagos) a Gestión operativa, Trámites, del intranet; la pantalla especial que tiene el compañero en su portal-admin para aplicarlo a la deuda (`GestionComprobantesService`) NO existe en nuestro repo. Zip a entregar: portal_colegiado_para_servidor.zip (carpeta portal-colegiado/ completa sin error_log + login.php + core/funciones.php + core/constancia_pdf_render.php + migracion_reporte_pagos.sql).
+
