@@ -216,3 +216,13 @@ Pedido del ingeniero: toda columna de una tabla que muestre dinero (Precio base,
 - [ ] portal-intranet/views/portalWeb/configuracion/ambiente.php
 - [ ] portal-intranet/views/portalWeb/gestionOperativa/tipo_tramites.php
 
+
+### Barrido de imágenes y archivos: rutas armadas con la base equivocada en el subdominio del intranet
+
+Revisión de todas las pantallas del intranet (JS, vistas y servicios) buscando imágenes, íconos y PDF pedidos al propio subdominio en lugar de a la raíz compartida (MAIN_SITE_URL). Cuatro arreglos: (1) Documentos institucionales: el botón Descargar abría /uploads/documentos/x.pdf en el subdominio y daba 404; ahora arma la URL con MAIN_SITE_URL (la BD no se toca, la usa el sitio público). (2) Bolsa laboral: la vista previa del logo, al editar sin URL del servidor o al cancelar el selector de imagen, usaba la base del intranet; ahora usa MAIN_SITE_URL. (3) Nueva publicación: el ícono del botón "Nuevo valor" apuntaba a /assets/img/plus_app.svg, que no existe en el intranet; ahora /public/assets/img/plus_app.svg. (4) Ambientes: el ícono del botón "Guardar Cambios" apuntaba a /assets/img/save_app.svg; ahora /public/assets/img/save_app.svg y se agrega ese SVG nuevo dentro de portal-intranet/public/assets/img/ (copia del de la raíz, que no se modifica). Sin cambios de BD; tras subirlos puede hacer falta Ctrl+F5 por la caché. Archivos (algunos ya figuraban antes: es el mismo archivo, basta una copia en el zip; el SVG es nuevo):
+- [ ] portal-intranet/public/assets/js/portalWeb/contenido/bolsa_laboral.js
+- [ ] portal-intranet/public/assets/js/portalWeb/contenido/documentos.js
+- [ ] portal-intranet/views/portalWeb/configuracion/ambiente.php
+- [ ] portal-intranet/views/portalWeb/contenido/nueva_publicacion.php
+- [ ] portal-intranet/public/assets/img/save_app.svg
+

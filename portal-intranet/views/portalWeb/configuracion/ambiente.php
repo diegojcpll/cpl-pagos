@@ -329,7 +329,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                     'id' => 'btnGuardarEditarAmbiente',
                     'tag' => 'button',
                     'type' => 'button',
-                                        'icon' => $basePath . '/assets/img/save_app.svg',
+                                        'icon' => $basePath . '/public/assets/img/save_app.svg',
                     'slot' => 'Guardar Cambios',
                     'bgColor' => '#C90000',
                     'textColor' => '#FFFFFF',

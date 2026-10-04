@@ -562,6 +562,23 @@ function mostrarEstadoError(mensaje) {
 |--------------------------------------------------------------------------
 */
 
+// Los PDF viven en uploads/documentos/ de la raíz del dominio principal y la BD
+// guarda la ruta como /uploads/documentos/x.pdf: en el subdominio del intranet
+// hay que pedirlos a MAIN_SITE_URL (sin repetir el prefijo del proyecto en local).
+function urlPublicaDocumento(ruta) {
+    const texto = String(ruta || '');
+    if (/^https?:\/\//i.test(texto)) return texto;
+
+    const principal = String(window.__MAIN_SITE_URL || '').replace(/\/+$/, '');
+    const prefijo = principal.replace(/^https?:\/\/[^/]+/i, '').replace(/^\/+/, '');
+    let limpia = texto.replace(/^\/+/, '');
+    if (prefijo && limpia.startsWith(prefijo + '/')) {
+        limpia = limpia.slice(prefijo.length + 1);
+    }
+
+    return `${principal}/${limpia}`;
+}
+
 async function descargarDocumento(id) {
     const doc = listadoDocumentos.find((item) => Number(item.di_id) === id);
     if (!doc || !doc.di_ruta_pdf) return;
@@ -581,7 +598,7 @@ async function descargarDocumento(id) {
     }
 
     const enlace = document.createElement('a');
-    enlace.href = doc.di_ruta_pdf;
+    enlace.href = urlPublicaDocumento(doc.di_ruta_pdf);
     enlace.target = '_blank';
     enlace.rel = 'noopener noreferrer';
     enlace.download = doc.di_ruta_pdf.split('/').pop();

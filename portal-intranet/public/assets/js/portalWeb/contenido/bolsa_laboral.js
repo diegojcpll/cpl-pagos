@@ -442,8 +442,9 @@ function iniciarBolsaLaboralPrincipal() {
         if (imagenUrl) {
             renderLogoPreview(imagenUrl);
         } else if (imagen) {
-            const basePath = window.basePath || '';
-            renderLogoPreview(`${basePath}/${String(imagen).replace(/^\/+/, '')}`);
+            // La imagen vive en assets/uploads/ de la raíz del dominio principal.
+            const principal = window.__MAIN_SITE_URL || window.basePath || '';
+            renderLogoPreview(`${principal}/${String(imagen).replace(/^\/+/, '')}`);
         }
 
         if (archivo) {
@@ -767,8 +768,8 @@ function iniciarBolsaLaboralPrincipal() {
                 const ruta = logoActual?.value || '';
 
                 if (ruta) {
-                    const basePath = window.basePath || '';
-                    renderLogoPreview(`${basePath}/${String(ruta).replace(/^\/+/, '')}`);
+                    const principal = window.__MAIN_SITE_URL || window.basePath || '';
+                    renderLogoPreview(`${principal}/${String(ruta).replace(/^\/+/, '')}`);
                 } else {
                     resetLogoPreview();
                 }

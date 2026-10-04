@@ -701,7 +701,7 @@
                                                 'tag' => 'button',
                                                 'type' => 'button',
                                                 'onclick' => 'mvAgregarValor()',
-                                                'icon' => $basePath . '/assets/img/plus_app.svg',
+                                                'icon' => $basePath . '/public/assets/img/plus_app.svg',
                                                 'slot' => 'Nuevo valor',
                                                 'bgColor' => '#C90000',
                                                 'textColor' => '#FFFFFF',
