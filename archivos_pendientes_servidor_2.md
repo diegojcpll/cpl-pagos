@@ -186,3 +186,10 @@ Problema: en el modal "Subir archivos" (pestaña "Mi computadora"), el archivo s
 - [ ] portal-intranet/public/assets/js/portalWeb/contenido/nueva_publicacion_api.js (ya listado)
 - [ ] portal-intranet/public/assets/js/portalWeb/contenido/contenido.js (ya listado; `confirmarArchivos` deshabilita el botón mientras sube)
 
+
+### Comisiones: ícono centrado en su columna
+
+Pedido del ingeniero: en la tabla de Comisiones el ícono debe ir centrado en su columna. El título de la columna ya estaba centrado, pero el cuadro del ícono (un bloque fijo de 38 px) quedaba pegado a la izquierda porque `text-align` no centra un bloque. Se agregó `margin-inline: auto` solo para ese cuadro dentro de la tabla (el mismo cuadro se usa en el modal de detalle y ahí no cambia). Solo CSS, sin cambios de PHP/JS/BD; tras subirlo puede hacer falta Ctrl+F5 por la caché.
+
+- [ ] portal-intranet/public/assets/css/administracion/gestion_contenido/comisiones_tabla.css
+

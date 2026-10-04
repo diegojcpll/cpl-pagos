@@ -15,6 +15,12 @@
     text-align: center;
 }
 
+/* El cuadro del ícono es un bloque de 38 px: text-align no lo centra, hace falta margen automático.
+   Solo dentro de la tabla (el mismo cuadro se usa en el modal de detalle). */
+.maintenance-data-table--comisiones td:nth-child(1) .com-table-icon {
+    margin-inline: auto;
+}
+
 .maintenance-data-table--comisiones th:nth-child(2),
 .maintenance-data-table--comisiones td:nth-child(2) {
     width: 28%;
