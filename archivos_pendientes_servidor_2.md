@@ -232,3 +232,11 @@ Revisión de todas las pantallas del intranet (JS, vistas y servicios) buscando 
 La vista de Tipo de trámites traía el breadcrumb roto desde la migración (sin el contenedor nav y sin "Dashboard > Portal web", con un separador suelto al inicio y la sección "Gestión operativa", aunque el menú la ubica en Configuración). Ahora muestra Dashboard > Portal web > Configuración > Tipo de trámites, igual que Ambientes y las demás. Se revisó el breadcrumb de las 71 páginas del intranet y no hay otra con el mismo defecto. Sin cambios de BD. Archivo (ya figuraba antes: es el mismo archivo, basta una copia en el zip):
 - [ ] portal-intranet/views/portalWeb/gestionOperativa/tipo_tramites.php
 
+
+### Reportes: "Colegiado" y "Eventos" con mayúscula inicial en el breadcrumb
+
+Los reportes de Colegiado, de Pagos del colegiado y de Pagos de eventos mostraban "colegiado" / "eventos" en minúscula en el breadcrumb (el resto del sistema usa Colegiado y Eventos). También se corrigió el encabezado de columna "colegiado / Persona", que ahora es "Colegiado / Persona". Sin cambios de BD. Archivos:
+- [ ] portal-intranet/src/Controllers/Colegiatura/Colegiado/Reportes/ReporteController.php
+- [ ] portal-intranet/src/Controllers/Pagos/Colegiado/ReportesPagosColegiadoController.php
+- [ ] portal-intranet/src/Controllers/Pagos/Eventos/ReportesPagosEventosController.php
+

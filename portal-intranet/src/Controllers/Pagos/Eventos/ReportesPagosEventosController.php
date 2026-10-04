@@ -53,7 +53,7 @@ class ReportesPagosEventosController
 
         $config = [
             'breadcrumbArea' => 'Pagos',
-            'breadcrumbGroup' => 'eventos',
+            'breadcrumbGroup' => 'Eventos',
             'breadcrumbLabel' => 'Reportes',
             'titulo' => 'Reportes de Pagos de eventos',
             'subtitulo' => 'Ingresos generados por inscripciones a cursos y eventos.',

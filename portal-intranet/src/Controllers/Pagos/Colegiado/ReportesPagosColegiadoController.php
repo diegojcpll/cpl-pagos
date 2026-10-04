@@ -53,7 +53,7 @@ class ReportesPagosColegiadoController
 
         $config = [
             'breadcrumbArea' => 'Pagos',
-            'breadcrumbGroup' => 'colegiado',
+            'breadcrumbGroup' => 'Colegiado',
             'breadcrumbLabel' => 'Reportes',
             'titulo' => 'Reportes de Pagos del colegiado',
             'subtitulo' => 'Deudas y Pagos generados por conceptos de colegiatura.',
@@ -75,7 +75,7 @@ class ReportesPagosColegiadoController
                 [
                     'titulo' => 'Últimos Pagos',
                     'icono' => 'fa-solid fa-money-check-dollar',
-                    'headers' => ['Fecha', 'colegiado / Persona', 'Monto pagado', 'Forma de pago'],
+                    'headers' => ['Fecha', 'Colegiado / Persona', 'Monto pagado', 'Forma de pago'],
                     'dinero' => [2],
                     'filas' => $ultimosPagos,
                 ],

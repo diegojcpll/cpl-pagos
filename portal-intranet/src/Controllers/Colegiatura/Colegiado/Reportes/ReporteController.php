@@ -60,7 +60,7 @@ class ReporteController
 
         // 4. Configuración del arreglo de reporte esperado por admin_reporte.php
         $config = [
-            'breadcrumbArea' => 'colegiado',
+            'breadcrumbArea' => 'Colegiado',
             'breadcrumbLabel' => 'Reportes',
             'titulo' => 'Reportes de colegiado',
             'subtitulo' => 'Resumen de los colegiados registrados en el sistema.',
