@@ -258,6 +258,9 @@ function _getAbsoluteImageUrl(ruta) {
     if (/^(https?:)?\/\//.test(ruta) || ruta.startsWith('data:') || ruta.startsWith('blob:')) return ruta;
     if (ruta.startsWith('../')) return ruta;
 
+    // Rutas viejas guardadas con el prefijo /portal_cpl_1 (el sitio público también lo quita).
+    ruta = ruta.replace(/^\/?portal_cpl_1\//, '/');
+
     const basePath = window.__GLOBAL_BASE_PATH ?? (window.location.pathname.split('/')[0] || '');
     const mainSite = String(window.__MAIN_SITE_URL ?? basePath).replace(/\/+$/, '');
 

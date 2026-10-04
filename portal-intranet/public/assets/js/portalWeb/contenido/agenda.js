@@ -597,6 +597,12 @@ function iniciarAgenda() {
         return String(base).replace(/\/+$/, '');
     }
 
+    // En multimedia quedaron rutas viejas con el prefijo /portal_cpl_1 (el sitio público
+    // también lo quita al mostrarlas): se quita solo para mostrar, no para guardar.
+    function sinPrefijoLegado(path) {
+        return String(path).replace(/^\/?portal_cpl_1\//, '/');
+    }
+
     function getFileUrl(path) {
         if (!path) return '';
 
@@ -604,11 +610,11 @@ function iniciarAgenda() {
             return path;
         }
 
-        const cleanPath = String(path).replace(/^\/+/, '');
-        const basePath = String(window.basePath || '').replace(/\/+$/, '');
+        const cleanPath = sinPrefijoLegado(path).replace(/^\/+/, '');
 
+        // assets/... (p. ej. assets/img/...) también vive en la raíz del dominio principal.
         if (cleanPath.startsWith('assets/')) {
-            return `${basePath}/${cleanPath}`;
+            return `${getUploadsBase()}/${cleanPath}`;
         }
 
         if (cleanPath.startsWith('uploads/')) {
@@ -627,11 +633,10 @@ function iniciarAgenda() {
             return path;
         }
 
-        const cleanPath = String(path).replace(/^\/+/, '');
-        const basePath = String(window.basePath || '').replace(/\/+$/, '');
+        const cleanPath = sinPrefijoLegado(path).replace(/^\/+/, '');
 
         if (cleanPath.startsWith('assets/')) {
-            return `${basePath}/${cleanPath}`;
+            return `${getUploadsBase()}/${cleanPath}`;
         }
 
         if (cleanPath.startsWith('uploads/')) {
@@ -2280,9 +2285,9 @@ function iniciarAgenda() {
     function setMainImageFromMedia(url, name) {
         if (!url) return;
 
-        const rutaLimpia = String(url).replace(/^\/+/, '');
-        // La biblioteca multimedia también vive en uploads/ de la raíz compartida.
-        const basePath = rutaLimpia.startsWith('uploads/')
+        const rutaLimpia = sinPrefijoLegado(url).replace(/^\/+/, '');
+        // La biblioteca multimedia (uploads/ y assets/img/) vive en la raíz compartida.
+        const basePath = (rutaLimpia.startsWith('uploads/') || rutaLimpia.startsWith('assets/'))
             ? getUploadsBase()
             : String(window.basePath || '').replace(/\/+$/, '');
         const finalUrl = /^https?:\/\//i.test(url)

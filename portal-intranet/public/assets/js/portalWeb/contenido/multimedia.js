@@ -37,7 +37,9 @@ const ETI_API_URL = `${window.basePath}/api/portalweb/configuracion/etiquetas`;
 function resolverUrlMed(ruta) {
     if (!ruta) return '';
     if (/^https?:\/\//i.test(ruta)) return ruta;
-    return `${window.__MAIN_SITE_URL || ''}/${String(ruta).replace(/^\/+/, '')}`;
+    // Rutas viejas guardadas con el prefijo /portal_cpl_1 (el sitio público también lo quita).
+    const limpia = String(ruta).replace(/^\/?portal_cpl_1\//, '/');
+    return `${window.__MAIN_SITE_URL || ''}/${limpia.replace(/^\/+/, '')}`;
 }
 
 /*

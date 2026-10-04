@@ -1023,6 +1023,8 @@ function _gcApiUrl(path) {
 function _gcDisplayMediaUrl(ruta) {
     if (!ruta) return '';
     if (/^(https?:)?\/\//.test(ruta) || ruta.startsWith('data:') || ruta.startsWith('blob:')) return ruta;
+    // Rutas viejas guardadas con el prefijo /portal_cpl_1 (el sitio público también lo quita).
+    ruta = String(ruta).replace(/^\/?portal_cpl_1\//, '/');
     if (typeof _getAbsoluteImageUrl === 'function') return _getAbsoluteImageUrl(ruta);
     // Los archivos subidos viven en la raíz del dominio principal (ver __MAIN_SITE_URL en admin_head.php).
     const base = (window.__MAIN_SITE_URL ?? window.APP_BASE ?? window.basePath ?? window.location.pathname.split('/')[0] ?? '').replace(/\/+$/, '');
@@ -2022,7 +2024,8 @@ function mvCambiarTab(tab, btn) {
 function mvAgregarValor() {
     document.getElementById('mv-edit-idx').value = '-1';
     document.getElementById('mv-modal-titulo').textContent = 'Nuevo valor';
-    document.getElementById('mv-modal-btn-txt').textContent = 'Aceptar';
+    const btnTxtNuevo = document.getElementById('mv-modal-btn-txt');
+    if (btnTxtNuevo) btnTxtNuevo.textContent = 'Aceptar';
     document.getElementById('mv-val-titulo').value = '';
     document.getElementById('mv-val-desc').value = '';
     document.getElementById('mv-val-orden').value = _mvValores.length + 1;
@@ -2037,7 +2040,8 @@ function mvEditarValor(idx) {
     if (!v) return;
     document.getElementById('mv-edit-idx').value = idx;
     document.getElementById('mv-modal-titulo').textContent = 'Editar valor';
-    document.getElementById('mv-modal-btn-txt').textContent = 'Aceptar';
+    const btnTxtEditar = document.getElementById('mv-modal-btn-txt');
+    if (btnTxtEditar) btnTxtEditar.textContent = 'Aceptar';
     document.getElementById('mv-val-titulo').value = v.titulo || '';
     document.getElementById('mv-val-desc').value = v.desc || '';
     document.getElementById('mv-val-orden').value = v.orden || (idx + 1);
@@ -2052,7 +2056,8 @@ function _mvResetImgPreview(src) {
     const wrap = document.getElementById('mv-img-preview');
     if (!wrap) return;
     if (src) {
-        wrap.innerHTML = '<img src="' + src + '" alt="icono" style="width:100%;height:100%;object-fit:cover;border-radius:8px;">';
+        // Se muestra con la URL del dominio principal; wrap.dataset.src conserva la ruta tal como se guarda.
+        wrap.innerHTML = '<img src="' + _mvEsc(_gcDisplayMediaUrl(src)) + '" alt="icono" style="width:100%;height:100%;object-fit:cover;border-radius:8px;">';
     } else {
         wrap.innerHTML = '<div class="mv-img-placeholder"><svg xmlns="http://www.w3.org/2000/svg" style="width:28px;height:28px;color:#d1d5db" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.3"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg><span style="font-size:11px;color:#9ca3af;margin-top:4px">Clic para subir imagen</span><span style="font-size:10px;color:#d1d5db">PNG, JPG, SVG · opcional</span></div>';
     }
@@ -2184,7 +2189,7 @@ function mvRenderizarTabla() {
         var v = _mvValores[i];
         var idx = i;
         var imgCell = v.imagen
-            ? '<img src="' + _mvEsc(v.imagen) + '" style="width:36px;height:36px;object-fit:cover;border-radius:8px;margin:auto;display:block;">'
+            ? '<img src="' + _mvEsc(_gcDisplayMediaUrl(v.imagen)) + '" style="width:36px;height:36px;object-fit:cover;border-radius:8px;margin:auto;display:block;">'
             : '<span style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;background:#f3f4f6;border-radius:8px;color:#d1d5db;"><svg xmlns=\'http://www.w3.org/2000/svg\' style=\'width:15px;height:15px\' fill=\'none\' viewBox=\'0 0 24 24\' stroke=\'currentColor\' stroke-width=\'1.5\'><rect x=\'3\' y=\'3\' width=\'18\' height=\'18\' rx=\'2\'/><circle cx=\'8.5\' cy=\'8.5\' r=\'1.5\'/><polyline points=\'21 15 16 10 5 21\'/></svg></span>';
         var descCell = v.desc
             ? '<span style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">' + _mvEsc(v.desc) + '</span>'

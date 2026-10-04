@@ -240,3 +240,12 @@ Los reportes de Colegiado, de Pagos del colegiado y de Pagos de eventos mostraba
 - [ ] portal-intranet/src/Controllers/Pagos/Colegiado/ReportesPagosColegiadoController.php
 - [ ] portal-intranet/src/Controllers/Pagos/Eventos/ReportesPagosEventosController.php
 
+
+### Simulación del servidor real (intranet en otro origen): imágenes y archivos
+
+Se montó una simulación local fiel al servidor: el intranet como subdominio (sin las carpetas uploads/ y assets/ de la raíz) y la raíz como dominio principal (MAIN_SITE_URL), con la misma BD. Se cargaron las 73 páginas, se abrieron los botones de ver/editar de 25 módulos y 19 publicaciones de los 13 tipos de contenido, y se revisaron todas las peticiones. Resultado: todas las páginas y APIs responden 200, sin errores de JavaScript al cargar. Fallos encontrados y corregidos: (1) Misión, Visión y Valores: los íconos de los valores (tabla y ventana Editar valor) se pedían al intranet y daban 404; ahora salen del dominio principal y lo que se guarda no cambia. (2) Nuevo valor / Editar valor lanzaban un error de JavaScript (buscaban un elemento que no existe) y la ventana no abría; ahora abre. (3) Multimedia y publicaciones: 20 rutas de la tabla multimedia traen el prefijo antiguo /portal_cpl_1 (también está en la BD del servidor); el sitio público ya lo quita al mostrarlas, el intranet no, y salían rotas; ahora se quita solo para mostrar (la BD no se toca). (4) Agenda: las rutas de la biblioteca que empiezan por assets/ se armaban con la base del intranet; ahora con el dominio principal. Sin cambios de BD; tras subirlos puede hacer falta Ctrl+F5 por la caché. Archivos (algunos ya figuraban antes: es el mismo archivo, basta una copia en el zip):
+- [ ] portal-intranet/public/assets/js/portalWeb/contenido/agenda.js
+- [ ] portal-intranet/public/assets/js/portalWeb/contenido/contenido.js
+- [ ] portal-intranet/public/assets/js/portalWeb/contenido/multimedia.js
+- [ ] portal-intranet/public/assets/js/portalWeb/contenido/nueva_publicacion_api.js
+
