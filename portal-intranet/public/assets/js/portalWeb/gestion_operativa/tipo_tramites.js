@@ -510,7 +510,7 @@ function crearFilaTipoTramite(tipo) {
             <td>${id}</td>
             <td>${grupo !== '' ? grupo : '-'}</td>
             <td class="category-name">${nombre}</td>
-            <td>${formatearMonto(tipo.monto)}</td>
+            <td class="column-money">${formatearMonto(tipo.monto)}</td>
             <td><span class="status-badge ${claseEstado}">${escaparHtml(tipo.estado_texto)}</span></td>
             <td>${formatearFecha(tipo.fecha_creacion)}</td>
             <td class="column-actions">

@@ -338,7 +338,7 @@ function renderizarColegiados(registros) {
                 <td class="column-id">${item.col_id}</td>
                 <td class="category-name">${nombre}</td>
                 <td>${escaparHtml(item.num_colegiatura)}</td>
-                <td><span class="status-badge ${conDeuda ? 'status-badge--inactive' : 'status-badge--active'}">${formatearMonto(item.saldo_pendiente)}</span></td>
+                <td class="column-money"><span class="status-badge ${conDeuda ? 'status-badge--inactive' : 'status-badge--active'}">${formatearMonto(item.saldo_pendiente)}</span></td>
                 <td class="column-actions">
                     <button type="button" class="row-actions-button" data-action-col="ver-pagos" data-col-id="${item.col_id}" title="Ver deudas y pagos" aria-label="Ver deudas y pagos de ${nombre}">
                         <i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i>
@@ -451,8 +451,8 @@ function renderizarDeudas(deudas) {
                 <td class="column-id">${celdaId}</td>
                 <td class="category-name">${escaparHtml(d.concepto || '-')}</td>
                 <td>${escaparHtml(d.deu_descripcion || '-')}</td>
-                <td>${formatearMonto(d.deu_monto_original)}</td>
-                <td>${formatearMonto(d.deu_saldo)}</td>
+                <td class="column-money">${formatearMonto(d.deu_monto_original)}</td>
+                <td class="column-money">${formatearMonto(d.deu_saldo)}</td>
                 <td>${escaparHtml(d.fecha_vencimiento || '-')}</td>
                 <td><span class="status-badge ${d.pendiente ? 'status-badge--inactive' : 'status-badge--active'}">${escaparHtml(d.estado_texto)}</span></td>
                 <td class="column-actions"><div class="row-actions row-actions--inline">${acciones.join('') || '-'}</div></td>
@@ -515,7 +515,7 @@ function renderizarPagos(pagos) {
             <td class="column-id">${p.pago_id}</td>
             <td class="category-name">${escaparHtml(p.deuda_cubierta)}</td>
             <td>${escaparHtml(p.fecha || '-')}</td>
-            <td>${formatearMonto(p.monto)}</td>
+            <td class="column-money">${formatearMonto(p.monto)}</td>
             <td>${escaparHtml(p.forma_pago || '-')}</td>
             <td>${escaparHtml(p.trabajador)}</td>
         </tr>

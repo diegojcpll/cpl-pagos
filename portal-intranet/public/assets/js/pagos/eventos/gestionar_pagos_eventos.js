@@ -315,8 +315,8 @@ function renderizarInscripciones(registros) {
                 <td class="column-id">${celdaId}</td>
                 <td class="category-name">${escaparHtml(i.persona)}</td>
                 <td>${escaparHtml(i.ins_fecha || '-')}</td>
-                <td>${formatearMonto(i.ins_costo)}</td>
-                <td>${saldoTexto}</td>
+                <td class="column-money">${formatearMonto(i.ins_costo)}</td>
+                <td class="column-money">${saldoTexto}</td>
                 <td><span class="status-badge ${!i.tiene_deuda ? 'status-badge--inactive' : (i.pendiente ? 'status-badge--inactive' : 'status-badge--active')}">${escaparHtml(i.estado_texto)}</span></td>
                 <td class="column-actions">${boton}</td>
             </tr>
@@ -344,7 +344,7 @@ function renderizarPagosEvento(pagos) {
             <td class="column-id">${p.pago_id}</td>
             <td class="category-name">${escaparHtml(p.persona)}</td>
             <td>${escaparHtml(p.fecha || '-')}</td>
-            <td>${formatearMonto(p.monto)}</td>
+            <td class="column-money">${formatearMonto(p.monto)}</td>
             <td>${escaparHtml(p.forma_pago || '-')}</td>
             <td>${escaparHtml(p.trabajador || '-')}</td>
         </tr>

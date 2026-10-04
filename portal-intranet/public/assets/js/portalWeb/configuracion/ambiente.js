@@ -432,7 +432,7 @@ function crearFilaAmbiente(ambiente) {
 
             <td>${Number(ambiente.capacidad)} personas</td>
 
-            <td>S/ ${Number(ambiente.precio_base).toFixed(2)}</td>
+            <td class="column-money">S/ ${Number(ambiente.precio_base).toFixed(2)}</td>
 
             <td class="contenedor-estado">
                 <span class="chip-estado ${claseChip}">${textoChip}</span>

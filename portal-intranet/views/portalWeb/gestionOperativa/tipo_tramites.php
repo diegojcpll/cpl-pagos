@@ -87,7 +87,7 @@
                                     <th scope="col" class="column-id">ID</th>
                                     <th scope="col">Grupo</th>
                                     <th scope="col">Nombre</th>
-                                    <th scope="col">Monto</th>
+                                    <th scope="col" class="column-money">Monto</th>
                                     <th scope="col">Estado</th>
                                     <th scope="col">Fecha creación</th>
                                     <th scope="col" class="column-actions">Acciones</th>

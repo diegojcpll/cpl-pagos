@@ -107,7 +107,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                                 <tr>
                                     <th scope="col">Ambiente</th>
                                     <th scope="col">Capacidad</th>
-                                    <th scope="col">Precio Base</th>
+                                    <th scope="col" class="column-money">Precio Base</th>
                                     <th scope="col">Estado</th>
                                     <?php if ($hasAnyAmbienteAction): ?>
                                         <th scope="col" class="column-actions">Acciones</th>

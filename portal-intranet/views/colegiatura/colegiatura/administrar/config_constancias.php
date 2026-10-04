@@ -48,7 +48,7 @@
                                     <th scope="col" class="column-id">ID</th>
                                     <th scope="col">Tipo de constancia</th>
                                     <th scope="col">Trámite origen</th>
-                                    <th scope="col">Monto (S/)</th>
+                                    <th scope="col" class="column-money">Monto (S/)</th>
                                     <th scope="col">Descargas permitidas</th>
                                     <th scope="col" class="column-actions">Acciones</th>
                                 </tr>

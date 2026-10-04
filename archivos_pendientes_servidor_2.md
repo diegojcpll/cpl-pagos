@@ -193,3 +193,26 @@ Pedido del ingeniero: en la tabla de Comisiones el ícono debe ir centrado en su
 
 - [ ] portal-intranet/public/assets/css/administracion/gestion_contenido/comisiones_tabla.css
 
+
+### Columnas con dinero (S/) alineadas a la derecha en todas las tablas
+
+Pedido del ingeniero: toda columna de una tabla que muestre dinero (Precio base, Monto, Saldo, Costo, Multa, Total en los reportes de Pagos) debe ir alineada a la derecha, con su título también a la derecha. Se creó la clase `column-money` en `admin.css` (se carga en todas las pantallas del panel; usa cifras de ancho fijo para que los decimales queden en columna) y se aplicó en el título y en las celdas de: Ambientes (Precio base), Tipo de trámites (Monto), Configuración de constancias (Monto), Asambleas (Multa), Inscripción (Costo), Pagos del colegiado (Saldo pendiente, Monto original, Saldo, Monto), Pagos de eventos (Costo, Saldo, Monto) y los reportes de Pagos de colegiado y de eventos (Monto generado, Monto pagado, Total): en los reportes cada sección declara sus columnas de dinero con la clave `dinero` y `admin_reporte.php` la respeta. Para una columna nueva con dinero basta poner `class="column-money"` en el `th` y en los `td`. Sin cambios de BD; tras subirlos puede hacer falta Ctrl+F5 por la caché. Archivos (algunos ya figuraban antes: es el mismo archivo, basta una copia en el zip):
+- [ ] portal-intranet/public/assets/css/shared/admin.css
+- [ ] portal-intranet/public/assets/js/colegiatura/colegiatura/administrar/config_constancias.js
+- [ ] portal-intranet/public/assets/js/eventos/asamblea/convocatoria_asamblea.js
+- [ ] portal-intranet/public/assets/js/eventos/eventos/inscripcion.js
+- [ ] portal-intranet/public/assets/js/pagos/colegiado/colegiado_pago.js
+- [ ] portal-intranet/public/assets/js/pagos/eventos/gestionar_pagos_eventos.js
+- [ ] portal-intranet/public/assets/js/portalWeb/configuracion/ambiente.js
+- [ ] portal-intranet/public/assets/js/portalWeb/gestion_operativa/tipo_tramites.js
+- [ ] portal-intranet/src/Controllers/Pagos/Colegiado/ReportesPagosColegiadoController.php
+- [ ] portal-intranet/src/Controllers/Pagos/Eventos/ReportesPagosEventosController.php
+- [ ] portal-intranet/views/colegiatura/colegiatura/administrar/config_constancias.php
+- [ ] portal-intranet/views/eventos/asamblea/convocatoria_asamblea.php
+- [ ] portal-intranet/views/eventos/eventos/inscripcion.php
+- [ ] portal-intranet/views/layout/admin_reporte.php
+- [ ] portal-intranet/views/pagos/colegiado/colegiados.php
+- [ ] portal-intranet/views/pagos/eventos/gestionar_pagos_eventos.php
+- [ ] portal-intranet/views/portalWeb/configuracion/ambiente.php
+- [ ] portal-intranet/views/portalWeb/gestionOperativa/tipo_tramites.php
+

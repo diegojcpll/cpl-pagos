@@ -249,7 +249,7 @@ function crearFila(a) {
             </td>
             <td><span class="status-badge status-badge--${a.asam_tipo === 'E' ? 'info' : 'neutral'}">${escaparHtml(a.asam_tipo === 'E' ? 'Extraord.' : (TIPOS[a.asam_tipo] || '—'))}</span></td>
             <td>${escaparHtml(formatearFecha(a.asam_fecha))}</td>
-            <td>S/ ${formatearMonto(a.asam_monto_multa)}${cerrada ? ' <i class="fa-solid fa-circle-check asamblea-multa-generada" title="Multas generadas" aria-label="Multas generadas"></i>' : ''}</td>
+            <td class="column-money">S/ ${formatearMonto(a.asam_monto_multa)}${cerrada ? ' <i class="fa-solid fa-circle-check asamblea-multa-generada" title="Multas generadas" aria-label="Multas generadas"></i>' : ''}</td>
             <td><span class="status-badge status-badge--${CLASE_REGISTRO[a.asam_estado_registro] || 'neutral'}">${escaparHtml(REGISTROS[a.asam_estado_registro] || '—')}</span></td>
             <td><span class="status-badge status-badge--${activa ? 'active' : 'inactive'}">${activa ? 'Activa' : 'Inactiva'}</span></td>
             <td class="column-actions"><div class="row-actions row-actions--inline">${acciones.join('')}</div></td>

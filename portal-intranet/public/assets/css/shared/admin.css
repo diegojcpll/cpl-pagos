@@ -1823,3 +1823,12 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 input[type="date"]::-webkit-calendar-picker-indicator:hover {
     background-color: rgba(201, 0, 0, 0.1);
 }
+
+/* Columnas con dinero (S/): cabecera y celdas alineadas a la derecha, con cifras de ancho
+   fijo para que los decimales queden en columna. !important porque varias tablas centran
+   sus columnas por posición (nth-child) con más especificidad. */
+th.column-money,
+td.column-money {
+    text-align: right !important;
+    font-variant-numeric: tabular-nums;
+}

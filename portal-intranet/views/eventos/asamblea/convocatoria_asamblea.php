@@ -114,7 +114,7 @@
                                         <th scope="col">Título</th>
                                         <th scope="col">Tipo</th>
                                         <th scope="col">Fecha</th>
-                                        <th scope="col">Multa (S/)</th>
+                                        <th scope="col" class="column-money">Multa (S/)</th>
                                         <th scope="col">Registro</th>
                                         <th scope="col">Estado</th>
                                         <th scope="col" class="column-actions">Acciones</th>

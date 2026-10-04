@@ -535,7 +535,7 @@ function crearFilaInscripcion(inscripcion) {
             <td>${id}</td>
             <td class="category-name">${perNombre !== '' ? perNombre : '-'}</td>
             <td>${ceNombre !== '' ? ceNombre : '-'}</td>
-            <td>S/ ${formatearCosto(inscripcion.costo)}</td>
+            <td class="column-money">S/ ${formatearCosto(inscripcion.costo)}</td>
             <td>${formatearFecha(inscripcion.fecha)}</td>
             <td>${estado !== '' ? estado : '-'}</td>
             <td class="column-actions">

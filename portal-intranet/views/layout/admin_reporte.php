@@ -112,8 +112,9 @@ if (!function_exists('e')) {
                         <table class="maintenance-data-table">
                             <thead>
                                 <tr>
-                                    <?php foreach ($sec['headers'] as $h): ?>
-                                        <th scope="col"><?= e($h); ?></th>
+                                    <?php $columnasDinero = $sec['dinero'] ?? []; /* índices de columnas con dinero (S/): van a la derecha */ ?>
+                                    <?php foreach ($sec['headers'] as $i => $h): ?>
+                                        <th scope="col"<?= in_array($i, $columnasDinero, true) ? ' class="column-money"' : ''; ?>><?= e($h); ?></th>
                                     <?php endforeach; ?>
                                 </tr>
                             </thead>
@@ -128,8 +129,8 @@ if (!function_exists('e')) {
                                 <?php else: ?>
                                     <?php foreach ($sec['filas'] as $fila): ?>
                                         <tr>
-                                            <?php foreach ($fila as $celda): ?>
-                                                <td><?= $celda; /* ya viene escapada/formateada por el reporte que arma $config */ ?></td>
+                                            <?php foreach (array_values($fila) as $i => $celda): ?>
+                                                <td<?= in_array($i, $columnasDinero, true) ? ' class="column-money"' : ''; ?>><?= $celda; /* ya viene escapada/formateada por el reporte que arma $config */ ?></td>
                                             <?php endforeach; ?>
                                         </tr>
                                     <?php endforeach; ?>

@@ -138,7 +138,7 @@ function renderizarLista() {
                     <td class="column-id">${item.tit_id}</td>
                     <td class="category-name">${escaparHtml(item.tipo_documento)}</td>
                     <td>${escaparHtml(item.tit_nombre)}</td>
-                    <td>${escaparHtml(item.tit_monto)}</td>
+                    <td class="column-money">${escaparHtml(item.tit_monto)}</td>
                     <td>${escaparHtml(descargas)}</td>
                     <td class="column-actions">
                         <button type="button" class="row-actions-button" data-action-cc="editar" data-tit-id="${item.tit_id}" title="Editar" aria-label="Editar configuración de ${escaparHtml(item.tipo_documento)}">

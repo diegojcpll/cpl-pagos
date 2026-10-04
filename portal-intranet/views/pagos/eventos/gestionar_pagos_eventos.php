@@ -143,8 +143,8 @@ if (!function_exists('e')) {
                                     </th>
                                     <th scope="col">Persona</th>
                                     <th scope="col">Fecha de inscripción</th>
-                                    <th scope="col">Costo</th>
-                                    <th scope="col">Saldo</th>
+                                    <th scope="col" class="column-money">Costo</th>
+                                    <th scope="col" class="column-money">Saldo</th>
                                     <th scope="col">Estado</th>
                                     <th scope="col" class="column-actions">Acciones</th>
                                 </tr>
@@ -176,7 +176,7 @@ if (!function_exists('e')) {
                                     <th scope="col" class="column-id">ID</th>
                                     <th scope="col">Persona</th>
                                     <th scope="col">Fecha</th>
-                                    <th scope="col">Monto</th>
+                                    <th scope="col" class="column-money">Monto</th>
                                     <th scope="col">Forma de pago</th>
                                     <th scope="col">Registrado por</th>
                                 </tr>
