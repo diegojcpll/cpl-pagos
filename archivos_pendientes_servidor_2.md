@@ -226,3 +226,9 @@ Revisión de todas las pantallas del intranet (JS, vistas y servicios) buscando 
 - [ ] portal-intranet/views/portalWeb/contenido/nueva_publicacion.php
 - [ ] portal-intranet/public/assets/img/save_app.svg
 
+
+### Tipo de trámites: breadcrumb completo
+
+La vista de Tipo de trámites traía el breadcrumb roto desde la migración (sin el contenedor nav y sin "Dashboard > Portal web", con un separador suelto al inicio y la sección "Gestión operativa", aunque el menú la ubica en Configuración). Ahora muestra Dashboard > Portal web > Configuración > Tipo de trámites, igual que Ambientes y las demás. Se revisó el breadcrumb de las 71 páginas del intranet y no hay otra con el mismo defecto. Sin cambios de BD. Archivo (ya figuraba antes: es el mismo archivo, basta una copia en el zip):
+- [ ] portal-intranet/views/portalWeb/gestionOperativa/tipo_tramites.php
+

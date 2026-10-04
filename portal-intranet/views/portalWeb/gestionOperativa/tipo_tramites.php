@@ -18,10 +18,15 @@
         <section class="admin-content">
             <main class="admin-page page">
 
-<span class="admin-breadcrumb__separator">&gt;</span>
-<span>Gestión operativa</span>
-<span class="admin-breadcrumb__separator">&gt;</span>
-<span class="admin-breadcrumb__current" aria-current="page">Tipo de trámites</span>
+                <nav class="admin-breadcrumb" aria-label="Breadcrumb">
+                    <a href="<?= e($basePath); ?>/dashboard">Dashboard</a>
+                    <span class="admin-breadcrumb__separator">&gt;</span>
+                    <span>Portal web</span>
+                    <span class="admin-breadcrumb__separator">&gt;</span>
+                    <span>Configuración</span>
+                    <span class="admin-breadcrumb__separator">&gt;</span>
+                    <span class="admin-breadcrumb__current" aria-current="page">Tipo de trámites</span>
+                </nav>
 
                 <div class="maintenance-header">
                     <div class="maintenance-header__content">
