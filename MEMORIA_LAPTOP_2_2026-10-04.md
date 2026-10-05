@@ -41,11 +41,11 @@ Antes, en el mismo día: Bolsa laboral (Nueva oferta/Editar/Eliminar) con permis
 
 ## El zip entregado
 
-- Archivo: `E:\Descargas\cpl_servidor_intranet_y_colegiado_2026-10-04.zip` (laptop 1). 549 archivos, 5.6 MB, SHA-256 `504EEFDE80E2B2C037D4717FFA0373E014C7C14223462DBAF75E93D803843BEB`.
+- Archivo: `E:\Descargas\cpl_servidor_intranet_y_colegiado_2026-10-04.zip` (laptop 1). 549 archivos, 5.5 MB, SHA-256 `6C532DCADDFB2E8526D54786AE675E466BC4E971B27C7C5745BA27CD92EA8E41` (versión corregida: la primera, hecha con `tar`, el Explorador de Windows la mostraba vacía).
 - Lleva: `portal-intranet/` y `portal-colegiado/` completos (solo lo rastreado por git), `login.php`, `core/funciones.php`, `core/constancia_pdf_render.php`, `includes/public/components/select-principal.php`, `select-principal2.php`, `select-secundario.php`, `migracion_reporte_pagos.sql`, `PASOS_PARA_EL_PROFE.txt` y `LISTA_DE_ARCHIVOS.txt`.
 - **No lleva a propósito** (son del servidor): `.env`, `uploads/`, todos los `.htaccess`, `php.ini`, `.user.ini` y `error_log` de portal-colegiado (los generó cPanel con rutas `/home2/rguetvhl/...`).
 - Verificado: todo es idéntico al repo, sin archivos prohibidos, 20 indispensables presentes.
-- Si hay que rehacerlo: se arma desde git (`git ls-files` de esas rutas, sin `.htaccess`/`php.ini`/`.user.ini`/`error_log`) y se empaqueta con `tar.exe -a -c -f`.
+- Si hay que rehacerlo: se arma desde git (`git ls-files` de esas rutas, sin `.htaccess`/`php.ini`/`.user.ini`/`error_log`) y se empaqueta con .NET: `Add-Type -AssemblyName System.IO.Compression.FileSystem` y `[System.IO.Compression.ZipFile]::CreateFromDirectory($carpeta, $zip, 'Optimal', $false, [System.Text.Encoding]::UTF8)` (el `$false` evita la carpeta contenedora). **No usar `tar.exe -a -c -f`**: guarda los nombres como `./archivo` y el Explorador de Windows muestra el zip vacío. Verificar siempre leyendo el zip con `ZipFile.OpenRead` (nombres sin `./`) y extrayéndolo para comparar hashes con el repo.
 
 ## Lo que debe hacer el profe (orden importa)
 
@@ -89,6 +89,7 @@ Esa técnica encontró 4 fallos que la lectura de código no vio (ver commit `64
 - Push: `git -c http.sslBackend=schannel push`.
 - El filtro de comandos de PowerShell da falsos positivos («Remove-Item on system path…») con: corchetes `\[` en regex, `/E` de robocopy junto a `Remove-Item`, textos tipo `/portal_cpl_1` en mensajes de commit y `Select-String` con `|`. Solución: escribir scripts `.ps1` con la herramienta Write y ejecutarlos, y usar `git commit -F archivo.txt`.
 - El panel del navegador a veces no dibuja: los clics fallan; enviar formularios con `form.submit()` por JavaScript y leer con `get_page_text`.
+- Zips: `tar.exe` deja entradas `./archivo` y el Explorador de Windows las muestra vacías; usar `ZipFile.CreateFromDirectory` de .NET (ver «El zip entregado»).
 - Los repos son CRLF (autocrlf); los archivos del compañero vienen LF. Los avisos «LF will be replaced by CRLF» son normales.
 
 ## Datos técnicos que conviene recordar
