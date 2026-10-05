@@ -310,3 +310,18 @@ El docente confirmó que los accesos rápidos siguen limitados a 4 lugares. Por 
 Detalle final de Accesos rápidos (reemplaza lo anterior sobre su orden): se ordenan 4, 3, 2, 1 — el lugar MÁS ALTO sale primero, en la lista y en el portal público (que respeta el orden de los combos). Máximo 4 lugares. Elegir un número en el combo recorre a los demás; activar un acceso le da el lugar más alto (primero) si hay lugar libre; con los 4 llenos queda activo sin lugar ("-"); el "-" quita el lugar sin desactivarlo. En "Página de Inicio" los selects de Acceso 1 a 4 usan el combo estándar (Acceso 1 = lugar 1 = el último en salir en el portal). Archivos adicionales de este ajuste (además de los 6 de arriba):
 
 - [ ] portal-intranet/public/assets/js/shared/custom-select.js (versión final: además de `window.CustomSelect.refrescar()`, el combo respeta las opciones con el atributo `hidden`)
+
+
+### Banners: con "Todos los tipos" también los desactivados van carrusel primero y luego popup
+
+Orden completo de la lista: activos carrusel → activos popup → desactivados carrusel → desactivados popup (dentro de cada grupo, activos por número descendente y desactivados del más nuevo al más antiguo). Solo cambió una línea del ordenamiento en:
+
+- [ ] portal-intranet/src/Repositories/PortalWeb/Configuracion/BannerRepository.php (ya listado arriba; se vuelve a subir en su versión final)
+
+### Nueva / Editar publicación: "Fecha de programación *" visible en TODOS los estados
+
+Antes el campo solo aparecía con el estado "Programado". Ahora se muestra con Borrador, Publicado y Programado; se completa solo con la fecha y hora actuales y se puede cambiar a mano (si el usuario la cambia, ya no se vuelve a reemplazar al cambiar de estado). Al editar muestra la fecha guardada (si no hay, la actual). Borrador y Publicado ahora guardan la fecha indicada en `pub_fecha_pub`; Programado conserva su validación (debe ser futura). Para los eventos, la fecha del evento solo se usa si el usuario no tocó la fecha. Sin cambios de BD; Ctrl+F5 tras subir:
+
+- [ ] portal-intranet/views/portalWeb/contenido/nueva_publicacion.php (ya listado; el bloque de fecha ya no está oculto y su texto de ayuda cambia según el estado)
+- [ ] portal-intranet/public/assets/js/portalWeb/contenido/contenido.js (ya listado)
+- [ ] portal-intranet/public/assets/js/portalWeb/contenido/nueva_publicacion_api.js (ya listado)

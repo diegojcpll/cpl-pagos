@@ -73,7 +73,8 @@ final class BannerRepository extends Repository
                 return [$a['ban_tipo'], $b['posicion']] <=> [$b['ban_tipo'], $a['posicion']];
             }
 
-            return (int) $b['ban_id'] <=> (int) $a['ban_id'];
+            // Desactivados: también carrusel primero y luego popup; dentro de cada tipo, del más nuevo al más antiguo.
+            return [$a['ban_tipo'], (int) $b['ban_id']] <=> [$b['ban_tipo'], (int) $a['ban_id']];
         });
 
         return $filas;

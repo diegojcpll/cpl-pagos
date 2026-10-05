@@ -321,6 +321,31 @@ function cselectGetValue(id) {
     return _cselectState[id]?.value ?? '';
 }
 
+/* ── Fecha de la publicación (Nueva / Editar publicación) ───────────────────────
+   El campo "Fecha de programación" se muestra en todos los estados del combo Estado.
+   Se completa solo con la fecha y hora ACTUALES, y se puede cambiar a mano: una vez
+   cambiada (data-manual="1") ya no se vuelve a reemplazar. */
+function _npAhoraLocalISO() {
+    const d = new Date();
+    const p = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+function _npActualizarFechaPorEstado(estado) {
+    const inp = document.getElementById('pub_fecha_pub');
+    const hint = document.getElementById('hint-fecha-programacion');
+
+    if (hint) {
+        hint.textContent = estado === 'programado'
+            ? 'Establece la fecha y hora futura en la que la publicación pasará automáticamente a estado "publicado".'
+            : 'Se completa con la fecha y hora actuales; puedes cambiarla manualmente.';
+    }
+
+    if (inp && inp.dataset.manual !== '1') {
+        inp.value = _npAhoraLocalISO();
+    }
+}
+
 function cselectSetValue(id, value) {
     const wrap = document.getElementById(id);
     if (!wrap) return;
@@ -499,15 +524,15 @@ document.addEventListener('DOMContentLoaded', async function () {
             { value: 'publicado', label: 'Publicado' },
             { value: 'programado', label: 'Programado' },
         ], 'borrador', function (val) {
-            const blq = document.getElementById('bloque-fecha-programacion');
-            if (blq) {
-                if (val === 'programado') {
-                    blq.classList.remove('hidden');
-                } else {
-                    blq.classList.add('hidden');
-                }
-            }
+            // La fecha se muestra en TODOS los estados (Borrador, Publicado y Programado).
+            _npActualizarFechaPorEstado(val);
         });
+
+        // Si el usuario cambia la fecha a mano, ya no se vuelve a reemplazar por la actual.
+        document.getElementById('pub_fecha_pub')?.addEventListener('change', function () {
+            this.dataset.manual = '1';
+        });
+        _npActualizarFechaPorEstado('borrador');
     }
 
     /* ── TIPOS: cargar desde API (con fallback hardcodeado) ─ */

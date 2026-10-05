@@ -105,15 +105,13 @@ async function npCargarPublicacion(id) {
 
         if (typeof cselectSetValue === "function" && p.pub_estado) {
             cselectSetValue("cs-estado-pub", p.pub_estado);
-            if (p.pub_estado === 'programado') {
-                const blq = document.getElementById('bloque-fecha-programacion');
-                if (blq) blq.classList.remove('hidden');
-                const inpFecha = document.getElementById('pub_fecha_pub');
-                if (inpFecha && p.pub_fecha_pub) {
-                    const rawDate = p.pub_fecha_pub.replace(' ', 'T').substring(0, 16);
-                    inpFecha.value = rawDate;
-                }
+            // La fecha se muestra en todos los estados: la guardada si existe; si no, la actual.
+            const inpFecha = document.getElementById('pub_fecha_pub');
+            if (inpFecha && p.pub_fecha_pub) {
+                inpFecha.value = p.pub_fecha_pub.replace(' ', 'T').substring(0, 16);
+                inpFecha.dataset.manual = '1'; // no se pisa con la fecha actual
             }
+            if (typeof _npActualizarFechaPorEstado === 'function') _npActualizarFechaPorEstado(p.pub_estado);
         }
 
         const togglesAll = document.querySelectorAll(".toggle-input");
@@ -865,6 +863,10 @@ async function npGuardar() {
                 return;
             }
             pub_fecha_pub = inpFecha.value;
+        } else {
+            // Borrador y Publicado: se guarda la fecha y hora indicadas (por defecto, las actuales).
+            const inpOtra = document.getElementById('pub_fecha_pub');
+            pub_fecha_pub = (inpOtra && inpOtra.value) ? inpOtra.value : null;
         }
 
         const esTipoSinTitulo = NP_TIPOS_SIN_TITULO.includes(tipoSlug);
@@ -972,7 +974,8 @@ async function npGuardar() {
         }
 
         // --- ASIGNAR FECHA DE PUBLICACIÓN SEGÚN EL TIPO (si no es programado) ---
-        if (estado !== 'programado' && (tipoSlug === 'eventos' || panelKey === 'evento')) {
+        if (estado !== 'programado' && (tipoSlug === 'eventos' || panelKey === 'evento')
+            && document.getElementById('pub_fecha_pub')?.dataset.manual !== '1') {
             const fEvento = campos.find(c => c.nombre && c.nombre.toLowerCase().includes('fecha del evento'));
             if (fEvento && fEvento.valor) {
                 payload.pub_fecha_pub = fEvento.valor;

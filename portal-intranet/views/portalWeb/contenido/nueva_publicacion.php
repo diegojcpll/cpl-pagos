@@ -951,11 +951,11 @@
                                 <label class="block text-sm font-medium text-gray-700 mb-1.5">Estado</label>
                                 <div id="cs-estado-pub" class="cselect"></div>
                             </div>
-                            <div class="mb-4 hidden" id="bloque-fecha-programacion">
+                            <div class="mb-4" id="bloque-fecha-programacion">
                                 <label class="block text-sm font-medium text-gray-700 mb-1.5" for="pub_fecha_pub">Fecha de programación <span class="text-red-400">*</span></label>
                                 <input type="datetime-local" id="pub_fecha_pub" name="pub_fecha_pub"
                                     class="w-full h-[40px] border border-gray-200 rounded-xl px-3 text-sm text-gray-700 focus:outline-none focus:border-[#C90000] focus:ring-2 focus:ring-[#C90000]/20 transition-colors" />
-                                <p class="text-[10px] text-gray-400 mt-1">Establece la fecha y hora futura en la que la publicación pasará automáticamente a estado "publicado".</p>
+                                <p class="text-[10px] text-gray-400 mt-1" id="hint-fecha-programacion">Se completa con la fecha y hora actuales; puedes cambiarla manualmente.</p>
                             </div>
                             <div class="flex items-start gap-3 py-3 border-t border-gray-100">
                                 <div class="flex-1">
