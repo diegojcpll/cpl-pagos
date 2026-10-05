@@ -590,6 +590,8 @@ function ordenarTarjetas(items, idDe, estaActivo, comparar, ordenPrevio, congela
 
 let ordenVistoBanners = null;
 const congeladosBanners = new Set();
+let ordenVistoAccesos = null;
+const congeladosAccesos = new Set();
 
 async function cargarBanners() {
   const res = await fetch(`${API}?action=listar_banners`);
@@ -770,7 +772,17 @@ async function cargarAccesos() {
   const res = await fetch(`${API}?action=listar_accesos`);
   const data = await res.json();
   if (data.success) {
-    accesos = data.data;
+    // Mismo criterio que los banners: el lugar más alto (4) sale primero; al apagar un
+    // acceso la tarjeta no salta hasta recargar; al cambiar un número se reordena sola.
+    accesos = ordenarTarjetas(
+      data.data,
+      (a) => a.ar_id,
+      (a) => parseInt(a.ar_estado, 10) === 1,
+      (a, b) => (parseInt(b.hs_orden_ui, 10) || 0) - (parseInt(a.hs_orden_ui, 10) || 0),
+      ordenVistoAccesos,
+      congeladosAccesos,
+    );
+    ordenVistoAccesos = accesos.map((a) => a.ar_id);
     renderAccesos();
   }
 }
@@ -778,16 +790,7 @@ async function cargarAccesos() {
 window.cambiarOrdenAcceso = async function (id, orden) {
   const ordenNum = parseInt(orden, 10);
 
-  // Lógica optimista
-  const acceso = accesos.find(a => a.ar_id == id);
-  if (acceso) {
-    if (ordenNum !== 0) {
-      const conflicto = accesos.find(a => parseInt(a.hs_orden_ui, 10) === ordenNum);
-      if (conflicto) conflicto.hs_orden_ui = null;
-    }
-    acceso.hs_orden_ui = ordenNum;
-  }
-  renderAccesos();
+// (Sin actualización optimista: al elegir un lugar los demás se recorren en el servidor y  // la lista se vuelve a cargar y reordenar sola.)
 
   try {
     const res = await fetch(`${API}?action=cambiar_orden_acceso`, {
@@ -797,7 +800,7 @@ window.cambiarOrdenAcceso = async function (id, orden) {
     });
     const data = await res.json();
     if (data.success) {
-      showCustomToast('success', 'Orden actualizado', `Acceso en la posición ${ordenNum === 0 ? '-' : ordenNum}.`);
+      showCustomToast('success', 'Orden actualizado', ordenNum === 0 ? 'El acceso ya no ocupa un lugar en el portal.' : `El acceso quedó con el lugar ${ordenNum}.`);
       cargarAccesos();
     } else {
       showCustomToast('error', '¡Error!', data.message);
@@ -826,28 +829,26 @@ function renderAccesos() {
     return;
   }
 
-  const posicionesOcupadas = accesos
-    .map(a => parseInt(a.hs_orden_ui, 10))
-    .filter(o => !isNaN(o) && o >= 1 && o <= 4);
-
   cont.innerHTML = filtrados
     .map((a) => {
       const ordenActual = parseInt(a.hs_orden_ui, 10) || 0;
+      const ocupados = parseInt(a.total_lugares, 10) || 0;
       const estaActivo = parseInt(a.ar_estado, 10) === 1; // Evaluamos si está activo
 
-      let optionsHtml = `<option value="0" ${ordenActual === 0 ? 'selected' : ''}>-</option>`;
-
-      for (let i = 1; i <= 4; i++) {
-        const isSelectedElsewhere = posicionesOcupadas.includes(i) && ordenActual !== i;
-        // El combo estándar lista todas las <option>, así que las posiciones que ocupa
-        // otro acceso simplemente no se ofrecen (antes se ocultaban con hidden).
-        if (!isSelectedElsewhere) {
-          optionsHtml += `<option value="${i}" ${ordenActual === i ? 'selected' : ''}>${i}</option>`;
-        }
+      // Hay 4 lugares como máximo. Un acceso con lugar puede tomar cualquiera de los lugares
+      // ocupados (los demás se recorren solos); uno activo sin lugar puede entrar al siguiente
+      // libre si todavía no están los 4. Se lista del más alto al más bajo (el más alto sale
+      // primero en el portal). El "-" quita el lugar sin desactivar el acceso.
+      const maximo = ordenActual > 0 ? ocupados : Math.min(ocupados + 1, 4);
+      let optionsHtml = '';
+      for (let i = maximo; i >= 1; i--) {
+        optionsHtml += `<option value="${i}" ${ordenActual === i ? 'selected' : ''}>${i}</option>`;
       }
+      optionsHtml += `<option value="0" ${ordenActual === 0 ? 'selected' : ''}>-</option>`;
 
       // Si no está activo, desactivamos el select y cambiamos el mensaje al pasar el mouse
       const estadoSelect = estaActivo ? "" : "disabled";
+      const tituloSelect = estaActivo ? "Orden en la página de inicio: el número más alto se muestra primero (máximo 4)" : "Debes activar el acceso para elegir un orden";
       const tituloSelect = estaActivo ? "Orden en la página de inicio (1-4)" : "Debes activar el acceso para elegir un orden";
 
       const comboOrden = accesosPermisos.canEdit ? `
@@ -900,6 +901,10 @@ function renderAccesos() {
 window.toggleAcceso = async function (id, estadoActual) {
   // Si estaba en 1 (activo) pasa a 0 (inactivo) y viceversa
   const nuevoEstado = parseInt(estadoActual, 10) === 1 ? 0 : 1;
+
+  // Al apagarlo la tarjeta NO salta (queda "congelada" hasta recargar o volver a entrar);
+  // al activarlo toma su lugar y se reordena sola.
+  if (nuevoEstado === 0) congeladosAccesos.add(id); else congeladosAccesos.delete(id);
 
   //Actualizamos visualmente al instante
   const acceso = accesos.find(a => a.ar_id == id);

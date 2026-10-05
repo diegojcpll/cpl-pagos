@@ -615,7 +615,7 @@ include dirname(__DIR__, 2) . '/includes/public/head.php';
                         WHERE hs.hs_hc_id = :hc_id
                           AND hs.hs_entidad = 'acceso_rapido'
                           AND ar.ar_estado = 1
-                        ORDER BY hs.hs_orden ASC
+                        ORDER BY hs.hs_orden DESC
                         ";
 
                     } else {

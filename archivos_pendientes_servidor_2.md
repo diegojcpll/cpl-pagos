@@ -296,7 +296,7 @@ Revisión de todos los `<select>` del intranet (65 pantallas, 262 combos): los q
 - [ ] includes/public/components/select-principal.php (ARCHIVO COMPARTIDO con el sitio público, en la RAÍZ: agrega la opción `estandar` desactivada por defecto; el sitio público no cambia en nada)
 
 
-### CORRECCIÓN (pedido del docente): Accesos rápidos mantiene el límite de 4 y su sección en Página de Inicio
+### CORRECCIÓN (pedido del docente): Accesos rápidos mantiene el límite de 4 y su sección en Página de Inicio (orden 4,3,2,1)
 
 El docente confirmó que los accesos rápidos siguen limitados a 4 lugares. Por eso, de la sección anterior ("orden descendente") **solo aplica a banners y popups**; los accesos rápidos quedan como antes: 4 lugares (1 a 4), orden en `portal_home_seleccion`, "Página de Inicio" conserva su sección de Accesos rápidos (Acceso 1 a 4) y, al activar un acceso, toma el primer lugar libre (1 a 4; si ya están los 4 llenos queda activo sin lugar). Lo que se conserva para accesos: el combo con el diseño estándar y que los desactivados pasan al final solo al recargar. Las entradas de esa sección que dicen "Accesos" y "AccesoRapidoRepository (reescrito: usa ar_orden)" ya NO aplican: los archivos de accesos son los de esta lista (versión final):
 
@@ -306,3 +306,7 @@ El docente confirmó que los accesos rápidos siguen limitados a 4 lugares. Por 
 - [ ] portal-intranet/src/Services/PortalWeb/Configuracion/PaginaInicioService.php (sin Carrusel ni Pop-up; con Accesos, Reconocimientos y Convenios)
 - [ ] portal-intranet/views/portalWeb/configuracion/pagina_inicio.php (ídem)
 - [ ] portal-intranet/public/assets/js/administracion/sistema_seguridad/Banners_AccesosRapidos.js
+
+Detalle final de Accesos rápidos (reemplaza lo anterior sobre su orden): se ordenan 4, 3, 2, 1 — el lugar MÁS ALTO sale primero, en la lista y en el portal público (que respeta el orden de los combos). Máximo 4 lugares. Elegir un número en el combo recorre a los demás; activar un acceso le da el lugar más alto (primero) si hay lugar libre; con los 4 llenos queda activo sin lugar ("-"); el "-" quita el lugar sin desactivarlo. En "Página de Inicio" los selects de Acceso 1 a 4 usan el combo estándar (Acceso 1 = lugar 1 = el último en salir en el portal). Archivos adicionales de este ajuste (además de los 6 de arriba):
+
+- [ ] portal-intranet/public/assets/js/shared/custom-select.js (versión final: además de `window.CustomSelect.refrescar()`, el combo respeta las opciones con el atributo `hidden`)

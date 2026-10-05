@@ -99,7 +99,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                                 <div id="sectionConfigPanel" class="pi-section-config-panel pi-hidden">
 
                                     <div id="quickAccessConfig" class="pi-section-config pi-hidden">
-                                        <div class="pi-form-group"><label>Acceso 1</label><select class="pi-select access-select"
+                                        <div class="pi-form-group"><label>Acceso 1</label><select class="access-select" data-cs-select
                                                 id="access1">
                                                 <option value="">Seleccionar acceso</option>
                                                 <?php foreach ($availableQuickAccess as $access): ?>
@@ -108,7 +108,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                                                     </option>
                                                 <?php endforeach; ?>
                                             </select></div>
-                                        <div class="pi-form-group"><label>Acceso 2</label><select class="pi-select access-select"
+                                        <div class="pi-form-group"><label>Acceso 2</label><select class="access-select" data-cs-select
                                                 id="access2">
                                                 <option value="">Seleccionar acceso</option>
                                                 <?php foreach ($availableQuickAccess as $access): ?>
@@ -117,7 +117,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                                                     </option>
                                                 <?php endforeach; ?>
                                             </select></div>
-                                        <div class="pi-form-group"><label>Acceso 3</label><select class="pi-select access-select"
+                                        <div class="pi-form-group"><label>Acceso 3</label><select class="access-select" data-cs-select
                                                 id="access3">
                                                 <option value="">Seleccionar acceso</option>
                                                 <?php foreach ($availableQuickAccess as $access): ?>
@@ -126,7 +126,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                                                     </option>
                                                 <?php endforeach; ?>
                                             </select></div>
-                                        <div class="pi-form-group"><label>Acceso 4</label><select class="pi-select access-select"
+                                        <div class="pi-form-group"><label>Acceso 4</label><select class="access-select" data-cs-select
                                                 id="access4">
                                                 <option value="">Seleccionar acceso</option>
                                                 <?php foreach ($availableQuickAccess as $access): ?>

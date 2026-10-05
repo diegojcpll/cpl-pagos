@@ -41,9 +41,17 @@ final class AccesoRapidoRepository extends Repository
                 LEFT JOIN portal_home_seleccion hs
                        ON a.ar_id = hs.hs_entidad_id AND hs.hs_entidad = \'acceso_rapido\'
                 WHERE ' . implode(' AND ', $where) . '
-                ORDER BY hs.hs_orden IS NULL, hs.hs_orden ASC, a.ar_id DESC';
+                ORDER BY hs.hs_orden IS NULL, hs.hs_orden DESC, a.ar_id DESC';
 
-        return $this->consultar($sql, $parametros);
+        $filas = $this->consultar($sql, $parametros);
+        $ocupados = count($this->idsConLugar());
+
+        foreach ($filas as &$fila) {
+            $fila['total_lugares'] = $ocupados;
+        }
+        unset($fila);
+
+        return $filas;
     }
 
     public function crear(string $nombre, string $link, string $icono): void
@@ -62,96 +70,132 @@ final class AccesoRapidoRepository extends Repository
         );
     }
 
+    /** Máximo de accesos rápidos publicados a la vez (los 4 lugares de la página de inicio). */
+    private const MAX_LUGARES = 4;
+
     /**
-     * Activar un acceso lo publica en el portal al instante: toma el primer lugar libre
-     * (1 a 4) de la página de inicio, y luego se puede mover con el combo de orden. Si
-     * ya están los 4 lugares ocupados queda activo pero sin lugar hasta que se libere uno.
-     * Desactivarlo libera su lugar.
+     * Ids de los accesos que tienen lugar en el portal, del lugar MÁS ALTO al más bajo (el
+     * primero de la lista es el que sale primero en el portal público).
+     *
+     * @return int[]
      */
-    public function cambiarEstado(int $id, int $estado): void
+    private function idsConLugar(): array
     {
-        $this->ejecutar('UPDATE portal_acceso_rapido SET ar_estado = ? WHERE ar_id = ?', [$estado, $id]);
-
-        if ($estado !== 1) {
-            $this->cambiarOrden($id, 0);
-
-            return;
-        }
-
-        $yaTieneLugar = $this->consultarUna(
-            "SELECT hs_id FROM portal_home_seleccion WHERE hs_entidad = 'acceso_rapido' AND hs_entidad_id = ? LIMIT 1",
-            [$id]
+        $filas = $this->consultar(
+            "SELECT hs_entidad_id FROM portal_home_seleccion WHERE hs_entidad = 'acceso_rapido' ORDER BY hs_orden DESC"
         );
 
-        if ($yaTieneLugar !== null) {
-            return;
-        }
-
-        $ocupados = array_map(
-            static fn (array $f): int => (int) $f['hs_orden'],
-            $this->consultar("SELECT hs_orden FROM portal_home_seleccion WHERE hs_entidad = 'acceso_rapido'")
-        );
-
-        for ($lugar = 0; $lugar < 4; $lugar++) {
-            if (!in_array($lugar, $ocupados, true)) {
-                $this->cambiarOrden($id, $lugar + 1);
-
-                return;
-            }
-        }
-    }
-
-    public function eliminar(int $id): void
-    {
-        $this->ejecutar('DELETE FROM portal_acceso_rapido WHERE ar_id=?', [$id]);
+        return array_map(static fn (array $f): int => (int) $f['hs_entidad_id'], $filas);
     }
 
     /**
-     * Reordena un acceso rápido en la selección de home (1..4, el 0 es
-     * "sin seleccionar"/guion). Misma mecánica transaccional que ya
-     * tenía api/banners_accesos.php: limpia el historial de este id,
-     * libera el slot destino si estaba ocupado, y solo si $ordenUi está
-     * en 1..4 inserta la nueva selección.
+     * Guarda los lugares a partir de la lista recibida (en orden de aparición): el primero
+     * recibe el lugar más alto (N) y el último el 1. Los lugares quedan seguidos, sin huecos.
+     * Es la única fuente del orden: lo lee el portal público y la página de inicio.
+     *
+     * @param int[] $ids
      */
-    public function cambiarOrden(int $id, int $ordenUi): void
+    private function guardarLugares(array $ids): void
+    {
+        $hcId = $this->consultarUna("SELECT hc_id FROM portal_home_config WHERE hc_seccion = 'accesos_rapidos' LIMIT 1");
+
+        if ($hcId === null) {
+            throw new \RuntimeException('No existe configuración para accesos_rapidos en portal_home_config');
+        }
+
+        $this->ejecutar("DELETE FROM portal_home_seleccion WHERE hs_entidad = 'acceso_rapido'");
+        $this->ejecutar('UPDATE portal_acceso_rapido SET ar_orden = 0');
+
+        $total = count($ids);
+        foreach (array_values($ids) as $indice => $id) {
+            $lugar = $total - $indice; // 1..N
+
+            $this->ejecutar(
+                "INSERT INTO portal_home_seleccion (hs_hc_id, hs_entidad, hs_entidad_id, hs_orden) VALUES (?, 'acceso_rapido', ?, ?)",
+                [(int) $hcId['hc_id'], $id, $lugar - 1]
+            );
+            $this->ejecutar('UPDATE portal_acceso_rapido SET ar_orden = ? WHERE ar_id = ?', [$lugar, $id]);
+        }
+    }
+
+    private function enTransaccion(callable $accion): void
     {
         $pdo = $this->conexion();
         $pdo->beginTransaction();
 
         try {
-            $stmtHc = $pdo->prepare("SELECT hc_id FROM portal_home_config WHERE hc_seccion = 'accesos_rapidos' LIMIT 1");
-            $stmtHc->execute();
-            $hcId = $stmtHc->fetchColumn();
-
-            if (!$hcId) {
-                throw new \RuntimeException('No existe configuración para accesos_rapidos en portal_home_config');
-            }
-
-            $this->ejecutar(
-                "DELETE FROM portal_home_seleccion WHERE hs_entidad = 'acceso_rapido' AND hs_entidad_id = ?",
-                [$id]
-            );
-            $this->ejecutar('UPDATE portal_acceso_rapido SET ar_orden = 0 WHERE ar_id = ?', [$id]);
-
-            if ($ordenUi >= 1 && $ordenUi <= 4) {
-                $ordenDb = $ordenUi - 1;
-
-                $this->ejecutar(
-                    "DELETE FROM portal_home_seleccion WHERE hs_entidad = 'acceso_rapido' AND hs_orden = ?",
-                    [$ordenDb]
-                );
-                $this->ejecutar(
-                    "INSERT INTO portal_home_seleccion (hs_hc_id, hs_entidad, hs_entidad_id, hs_orden) VALUES (?, 'acceso_rapido', ?, ?)",
-                    [$hcId, $id, $ordenDb]
-                );
-                $this->ejecutar('UPDATE portal_acceso_rapido SET ar_orden = 0 WHERE ar_orden = ?', [$ordenUi]);
-                $this->ejecutar('UPDATE portal_acceso_rapido SET ar_orden = ? WHERE ar_id = ?', [$ordenUi, $id]);
-            }
-
+            $accion();
             $pdo->commit();
         } catch (Throwable $error) {
-            $pdo->rollBack();
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+
             throw $error;
         }
+    }
+
+    /**
+     * Activar un acceso lo publica en el portal al instante: toma el lugar MÁS ALTO (sale
+     * primero) y luego se puede mover con el combo. Si ya están los 4 lugares ocupados queda
+     * activo pero sin lugar hasta que se libere uno. Desactivarlo libera su lugar y los demás
+     * se recorren sin dejar hueco.
+     */
+    public function cambiarEstado(int $id, int $estado): void
+    {
+        $this->enTransaccion(function () use ($id, $estado): void {
+            $this->ejecutar('UPDATE portal_acceso_rapido SET ar_estado = ? WHERE ar_id = ?', [$estado, $id]);
+
+            $ids = array_values(array_filter($this->idsConLugar(), static fn (int $x): bool => $x !== $id));
+            $teniaLugar = count($ids) !== count($this->idsConLugar());
+
+            if ($estado === 1) {
+                if (!$teniaLugar && count($ids) < self::MAX_LUGARES) {
+                    array_unshift($ids, $id);
+                } elseif ($teniaLugar) {
+                    return;
+                }
+            }
+
+            $this->guardarLugares($ids);
+        });
+    }
+
+    public function eliminar(int $id): void
+    {
+        $this->enTransaccion(function () use ($id): void {
+            $this->ejecutar('DELETE FROM portal_acceso_rapido WHERE ar_id=?', [$id]);
+            $this->guardarLugares(array_values(array_filter($this->idsConLugar(), static fn (int $x): bool => $x !== $id)));
+        });
+    }
+
+    /**
+     * Le asigna a un acceso ACTIVO el lugar $lugar (1..4; el más alto sale primero) y los
+     * demás se recorren para dejar los lugares seguidos. Con $lugar = 0 le quita el lugar.
+     * Si ya hay 4 accesos publicados, uno sin lugar no puede entrar hasta que se libere otro.
+     */
+    public function cambiarOrden(int $id, int $lugar): void
+    {
+        $this->enTransaccion(function () use ($id, $lugar): void {
+            $acceso = $this->consultarUna('SELECT ar_estado FROM portal_acceso_rapido WHERE ar_id = ? LIMIT 1', [$id]);
+
+            if ($acceso === null || (int) $acceso['ar_estado'] !== 1) {
+                throw new \RuntimeException('Solo se puede ordenar un acceso activo.');
+            }
+
+            $ids = array_values(array_filter($this->idsConLugar(), static fn (int $x): bool => $x !== $id));
+
+            if ($lugar >= 1) {
+                if (count($ids) >= self::MAX_LUGARES) {
+                    throw new \RuntimeException('Ya hay 4 accesos publicados. Quita uno para poder ordenar este.');
+                }
+
+                $total = count($ids) + 1;
+                $destino = max(0, min($total - $lugar, count($ids)));
+                array_splice($ids, $destino, 0, [$id]);
+            }
+
+            $this->guardarLugares($ids);
+        });
     }
 }

@@ -156,6 +156,9 @@
             menu.innerHTML = '';
             if (buscable) menu.appendChild(cajaBuscar);
             Array.from(select.options).forEach((opcion) => {
+                // Una opción con el atributo hidden no se ofrece (ej. Página de Inicio oculta el
+                // acceso que ya eligió otro combo para no repetirlo).
+                if (opcion.hidden) return;
                 const item = document.createElement('button');
                 item.type = 'button';
                 item.className = 'cs-select__option';
@@ -254,7 +257,12 @@
         });
 
         // Cubre el caso de opciones cargadas por AJAX después del load.
-        new MutationObserver(sincronizarOpciones).observe(select, { childList: true });
+        new MutationObserver(sincronizarOpciones).observe(select, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['hidden'],
+        });
 
         select.insertAdjacentElement('afterend', wrapper);
         wrapper.append(trigger);
