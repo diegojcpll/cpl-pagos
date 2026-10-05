@@ -588,31 +588,66 @@ include dirname(__DIR__, 2) . '/includes/public/head.php';
             </div>
         </section>
 
+        <?php if (!empty($homeConfig['accesos_rapidos']) && (int)$homeConfig['accesos_rapidos']['hc_activo'] === 1): ?>
         <section class="home-actions reveal-on-scroll">
             <div class="home-actions__grid">
                 <?php
-                // Accesos rápidos ACTIVOS, en el orden definido en "Banners y accesos rápidos":
-                // el número ar_orden MÁS ALTO sale primero (los que aún no tienen número, 0,
-                // se tratan como los más nuevos). Activar el acceso basta para publicarlo: ya
-                // no depende de "Página de Inicio".
                 $quickLinks = [];
 
-                $rowsAccesos = $pdo->query("
-                    SELECT
-                        ar_nombre,
-                        ar_link,
-                        ar_icono
-                    FROM portal_acceso_rapido
-                    WHERE ar_estado = 1
-                    ORDER BY (ar_orden = 0) DESC, ar_orden DESC, ar_id DESC
-                ")->fetchAll(PDO::FETCH_ASSOC);
+                $accessConfig = $homeConfig['accesos_rapidos'] ?? null;
 
-                foreach ($rowsAccesos as $row) {
-                    $quickLinks[] = [
-                        'href' => resolve_project_link($basePath, $row['ar_link'] ?? '#'),
-                        'icon' => $row['ar_icono'] ?? 'fa-solid fa-circle',
-                        'text' => $row['ar_nombre'] ?? '',
-                    ];
+                if ($accessConfig && (int)$accessConfig['hc_activo'] === 1) {
+
+                    $cantidad = (int)($accessConfig['hc_cantidad'] ?? 4);
+                    $modo = $accessConfig['hc_modo'];
+
+                    if ($modo === 'manual') {
+
+                        $sqlAccesos = "
+                        SELECT
+                            ar.ar_nombre,
+                            ar.ar_link,
+                            ar.ar_icono,
+                            hs.hs_orden
+                        FROM portal_home_seleccion hs
+                        INNER JOIN portal_acceso_rapido ar
+                            ON ar.ar_id = hs.hs_entidad_id
+                        WHERE hs.hs_hc_id = :hc_id
+                          AND hs.hs_entidad = 'acceso_rapido'
+                          AND ar.ar_estado = 1
+                        ORDER BY hs.hs_orden ASC
+                        ";
+
+                    } else {
+
+                        $sqlAccesos = "
+                        SELECT
+                            ar_nombre,
+                            ar_link,
+                            ar_icono
+                        FROM portal_acceso_rapido
+                        WHERE ar_estado = 1
+                        ORDER BY ar_orden ASC
+                        LIMIT {$cantidad}
+                        ";
+                    }
+
+                    $stmtAccesos = $pdo->prepare($sqlAccesos);
+
+                    if ($modo === 'manual') {
+                        $stmtAccesos->bindValue(':hc_id', $accessConfig['hc_id'], PDO::PARAM_INT);
+                    }
+
+                    $stmtAccesos->execute();
+                    $rowsAccesos = $stmtAccesos->fetchAll(PDO::FETCH_ASSOC);
+
+                    foreach ($rowsAccesos as $row) {
+                        $quickLinks[] = [
+                            'href' => resolve_project_link($basePath, $row['ar_link'] ?? '#'),
+                            'icon' => $row['ar_icono'] ?? 'fa-solid fa-circle',
+                            'text' => $row['ar_nombre'] ?? '',
+                        ];
+                    }
                 }
                 ?>
 
@@ -626,6 +661,7 @@ include dirname(__DIR__, 2) . '/includes/public/head.php';
                 <?php endforeach; ?>
             </div>
         </section>
+        <?php endif; ?>
 
         <?php if (!empty($homeConfig['convenios']) && (int)$homeConfig['convenios']['hc_activo'] === 1): ?>
         <section class="home-section reveal-on-scroll" id="convenios">

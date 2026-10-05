@@ -590,8 +590,6 @@ function ordenarTarjetas(items, idDe, estaActivo, comparar, ordenPrevio, congela
 
 let ordenVistoBanners = null;
 const congeladosBanners = new Set();
-let ordenVistoAccesos = null;
-const congeladosAccesos = new Set();
 
 async function cargarBanners() {
   const res = await fetch(`${API}?action=listar_banners`);
@@ -772,23 +770,24 @@ async function cargarAccesos() {
   const res = await fetch(`${API}?action=listar_accesos`);
   const data = await res.json();
   if (data.success) {
-    accesos = ordenarTarjetas(
-      data.data,
-      (a) => a.ar_id,
-      (a) => parseInt(a.ar_estado, 10) === 1,
-      (a, b) => (parseInt(b.posicion, 10) || 0) - (parseInt(a.posicion, 10) || 0),
-      ordenVistoAccesos,
-      congeladosAccesos,
-    );
-    ordenVistoAccesos = accesos.map((a) => a.ar_id);
+    accesos = data.data;
     renderAccesos();
   }
 }
 
-// El número más alto sale primero. Al cambiarlo en el combo, las tarjetas se reordenan solas.
 window.cambiarOrdenAcceso = async function (id, orden) {
   const ordenNum = parseInt(orden, 10);
-  if (!ordenNum || ordenNum < 1) { cargarAccesos(); return; }
+
+  // Lógica optimista
+  const acceso = accesos.find(a => a.ar_id == id);
+  if (acceso) {
+    if (ordenNum !== 0) {
+      const conflicto = accesos.find(a => parseInt(a.hs_orden_ui, 10) === ordenNum);
+      if (conflicto) conflicto.hs_orden_ui = null;
+    }
+    acceso.hs_orden_ui = ordenNum;
+  }
+  renderAccesos();
 
   try {
     const res = await fetch(`${API}?action=cambiar_orden_acceso`, {
@@ -798,14 +797,16 @@ window.cambiarOrdenAcceso = async function (id, orden) {
     });
     const data = await res.json();
     if (data.success) {
-      showCustomToast('success', 'Orden actualizado', `El acceso quedó con el número ${ordenNum}.`);
+      showCustomToast('success', 'Orden actualizado', `Acceso en la posición ${ordenNum === 0 ? '-' : ordenNum}.`);
+      cargarAccesos();
     } else {
-      showCustomToast('error', '¡Error!', data.message || 'No se pudo cambiar el orden.');
+      showCustomToast('error', '¡Error!', data.message);
+      cargarAccesos();
     }
   } catch (error) {
-    showCustomToast('error', '¡Error de red!', 'No hay conexión con el servidor.');
+    showCustomToast('error', '¡Error!', 'Error de red.');
+    cargarAccesos();
   }
-  cargarAccesos();
 };
 
 function renderAccesos() {
@@ -825,22 +826,29 @@ function renderAccesos() {
     return;
   }
 
+  const posicionesOcupadas = accesos
+    .map(a => parseInt(a.hs_orden_ui, 10))
+    .filter(o => !isNaN(o) && o >= 1 && o <= 4);
+
   cont.innerHTML = filtrados
     .map((a) => {
-      const ordenActual = parseInt(a.posicion, 10) || 0;
-      const total = parseInt(a.total_posiciones, 10) || 0;
+      const ordenActual = parseInt(a.hs_orden_ui, 10) || 0;
       const estaActivo = parseInt(a.ar_estado, 10) === 1; // Evaluamos si está activo
 
-      // Números del más alto al más bajo (el más alto sale primero en el portal). El "-"
-      // solo aparece en un acceso inactivo (sin posición).
-      let optionsHtml = ordenActual === 0 ? `<option value="0" selected>-</option>` : '';
-      for (let i = total; i >= 1; i--) {
-        optionsHtml += `<option value="${i}" ${ordenActual === i ? 'selected' : ''}>${i}</option>`;
+      let optionsHtml = `<option value="0" ${ordenActual === 0 ? 'selected' : ''}>-</option>`;
+
+      for (let i = 1; i <= 4; i++) {
+        const isSelectedElsewhere = posicionesOcupadas.includes(i) && ordenActual !== i;
+        // El combo estándar lista todas las <option>, así que las posiciones que ocupa
+        // otro acceso simplemente no se ofrecen (antes se ocultaban con hidden).
+        if (!isSelectedElsewhere) {
+          optionsHtml += `<option value="${i}" ${ordenActual === i ? 'selected' : ''}>${i}</option>`;
+        }
       }
 
       // Si no está activo, desactivamos el select y cambiamos el mensaje al pasar el mouse
       const estadoSelect = estaActivo ? "" : "disabled";
-      const tituloSelect = estaActivo ? "Orden en el portal: el número más alto se muestra primero" : "Debes activar el acceso para elegir un orden";
+      const tituloSelect = estaActivo ? "Orden en la página de inicio (1-4)" : "Debes activar el acceso para elegir un orden";
 
       const comboOrden = accesosPermisos.canEdit ? `
         <div class="orden-combo" title="${tituloSelect}">
@@ -893,12 +901,19 @@ window.toggleAcceso = async function (id, estadoActual) {
   // Si estaba en 1 (activo) pasa a 0 (inactivo) y viceversa
   const nuevoEstado = parseInt(estadoActual, 10) === 1 ? 0 : 1;
 
-  // Al apagarlo la tarjeta NO salta: se queda donde está hasta que se recargue la página
-  // o se vuelva a entrar desde el menú (así, si fue un error, se vuelve a activar sin ir
-  // hasta el final). Al activarlo, toma el número más alto y sube solo al principio.
-  if (nuevoEstado === 0) congeladosAccesos.add(id); else congeladosAccesos.delete(id);
+  //Actualizamos visualmente al instante
+  const acceso = accesos.find(a => a.ar_id == id);
+  if (acceso) {
+    acceso.ar_estado = nuevoEstado;
+    // Si lo estamos desactivando, también le quitamos el número visualmente
+    if (nuevoEstado === 0) {
+      acceso.hs_orden_ui = 0;
+    }
+  }
+  renderAccesos();
 
   try {
+    // 1. Cambiamos el estado en la base de datos
     const res = await fetch(`${API}?action=cambiar_estado_acceso`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -907,17 +922,31 @@ window.toggleAcceso = async function (id, estadoActual) {
     const data = await res.json();
 
     if (data.success) {
-      showCustomToast('success', 'Estado actualizado', nuevoEstado === 1
-        ? 'El acceso ya se muestra en el portal (primero). Cambia su número con el combo si quieres otro lugar.'
-        : 'El acceso se ocultó del portal.');
+      // 2. Si se apagó, automáticamente liberamos su lugar enviando un 0 al servidor
+      if (nuevoEstado === 0) {
+        await fetch(`${API}?action=cambiar_orden_acceso`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: id, orden: 0 })
+        });
+      }
+
+      // Al activar, el servidor le asigna solo el primer lugar libre (1 a 4) del portal.
+      await cargarAccesos(); // Refrescamos todo desde la BD
+      const activado = accesos.find(a => a.ar_id == id);
+      if (nuevoEstado === 1 && !(parseInt(activado?.hs_orden_ui, 10) >= 1)) {
+        showCustomToast('warning', 'Acceso activo, sin lugar', 'Ya hay 4 accesos publicados. Quita uno o cámbiale el orden para que este se muestre.');
+      } else {
+        showCustomToast('success', 'Estado actualizado', nuevoEstado === 1 ? 'El acceso ya se muestra en el portal.' : 'El acceso se ha ocultado.');
+      }
     } else {
       showCustomToast('error', '¡Error!', data.message || 'No se pudo cambiar el estado.');
+      cargarAccesos(); // Revertimos visualmente en caso de error
     }
   } catch (error) {
     showCustomToast('error', '¡Error de red!', 'No hay conexión con el servidor.');
+    cargarAccesos();
   }
-
-  cargarAccesos(); // Refrescamos todo desde la BD
 };
 
 window.eliminarAcceso = async function (id) {

@@ -294,3 +294,15 @@ Revisión de todos los `<select>` del intranet (65 pantallas, 262 combos): los q
 - [ ] portal-intranet/views/portalWeb/configuracion/usuarios.php (combos del formulario con la opción `estandar`)
 - [ ] portal-intranet/views/portalWeb/contenido/bolsa_laboral.php (ídem)
 - [ ] includes/public/components/select-principal.php (ARCHIVO COMPARTIDO con el sitio público, en la RAÍZ: agrega la opción `estandar` desactivada por defecto; el sitio público no cambia en nada)
+
+
+### CORRECCIÓN (pedido del docente): Accesos rápidos mantiene el límite de 4 y su sección en Página de Inicio
+
+El docente confirmó que los accesos rápidos siguen limitados a 4 lugares. Por eso, de la sección anterior ("orden descendente") **solo aplica a banners y popups**; los accesos rápidos quedan como antes: 4 lugares (1 a 4), orden en `portal_home_seleccion`, "Página de Inicio" conserva su sección de Accesos rápidos (Acceso 1 a 4) y, al activar un acceso, toma el primer lugar libre (1 a 4; si ya están los 4 llenos queda activo sin lugar). Lo que se conserva para accesos: el combo con el diseño estándar y que los desactivados pasan al final solo al recargar. Las entradas de esa sección que dicen "Accesos" y "AccesoRapidoRepository (reescrito: usa ar_orden)" ya NO aplican: los archivos de accesos son los de esta lista (versión final):
+
+- [ ] portal-public/home/index.php (carrusel y popup: número descendente; accesos: como antes, con sus 4 lugares de Página de Inicio)
+- [ ] portal-intranet/src/Repositories/PortalWeb/Configuracion/AccesoRapidoRepository.php (activar toma el primer lugar libre 1-4)
+- [ ] portal-intranet/src/Services/PortalWeb/Configuracion/AccesoRapidoService.php
+- [ ] portal-intranet/src/Services/PortalWeb/Configuracion/PaginaInicioService.php (sin Carrusel ni Pop-up; con Accesos, Reconocimientos y Convenios)
+- [ ] portal-intranet/views/portalWeb/configuracion/pagina_inicio.php (ídem)
+- [ ] portal-intranet/public/assets/js/administracion/sistema_seguridad/Banners_AccesosRapidos.js

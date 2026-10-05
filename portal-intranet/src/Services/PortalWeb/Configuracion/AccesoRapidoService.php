@@ -50,18 +50,13 @@ final class AccesoRapidoService
         $this->repositorio->cambiarEstado($id, $estado);
     }
 
-    /** Le asigna al acceso activo el número indicado (el más alto sale primero en el portal). */
-    public function cambiarOrden(int $id, int $posicion): void
+    public function cambiarOrden(int $id, int $ordenUi): void
     {
-        if ($id <= 0 || $posicion <= 0) {
+        if ($id <= 0) {
             throw new ValidationException([], 'Datos incompletos');
         }
 
-        try {
-            $this->repositorio->cambiarOrden($id, $posicion);
-        } catch (\RuntimeException $e) {
-            throw new ValidationException([], $e->getMessage());
-        }
+        $this->repositorio->cambiarOrden($id, $ordenUi);
     }
 
     public function eliminar(int $id): void
