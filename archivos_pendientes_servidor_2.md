@@ -249,3 +249,18 @@ Se montó una simulación local fiel al servidor: el intranet como subdominio (s
 - [ ] portal-intranet/public/assets/js/portalWeb/contenido/multimedia.js
 - [ ] portal-intranet/public/assets/js/portalWeb/contenido/nueva_publicacion_api.js
 
+
+
+### Banners y accesos rápidos: el interruptor publica y un combo numérico ordena (pedido del profe: acabar con el "doble trabajo" con Página de Inicio)
+
+Antes había que activar el banner aquí Y marcarlo con un check en "Página de Inicio" para que saliera en el portal público. Ahora, en "Banners y accesos rápidos": al **activar** un banner se publica al instante (entra al final del orden) y un combo numérico junto al interruptor define la posición en que sale (1 = primero; carrusel y popup se numeran por separado; un banner inactivo no tiene posición). La lista va del más nuevo al más antiguo. En Accesos rápidos, al activar un acceso toma solo el primer lugar libre (1 a 4). "Página de Inicio" conserva el interruptor de cada sección y el orden de rotación, pero ya no pide marcar banners ni popups (muestra una nota con enlace a Banners). **Sin cambios de BD** (usa ban_orden, que ya existía). Estos 9 archivos van juntos:
+
+- [ ] portal-public/home/index.php (RAÍZ del portal público: el carrusel y el popup muestran los banners ACTIVOS ordenados por ban_orden, sin depender de las selecciones de Página de Inicio; si no se sube este archivo, el portal sigue mostrando solo lo marcado con check)
+- [ ] portal-intranet/src/Repositories/PortalWeb/Configuracion/BannerRepository.php (lista del más nuevo al más antiguo, posición de cada banner activo, renumeración al activar/desactivar/cambiar de tipo/eliminar)
+- [ ] portal-intranet/src/Services/PortalWeb/Configuracion/BannerService.php (método cambiarOrden)
+- [ ] portal-intranet/src/Controllers/PortalWeb/Configuracion/BannerAccesoRapidoController.php (acción nueva `cambiar_orden_banner`, permiso "edit")
+- [ ] portal-intranet/src/Repositories/PortalWeb/Configuracion/AccesoRapidoRepository.php (activar un acceso le asigna el primer lugar libre 1-4)
+- [ ] portal-intranet/public/assets/js/administracion/sistema_seguridad/Banners_AccesosRapidos.js (combo de orden en cada banner, avisos del interruptor; Ctrl+F5 tras subirlo)
+- [ ] portal-intranet/views/portalWeb/configuracion/pagina_inicio.php (reemplaza las listas de checks de banners y popups por una nota con enlace)
+- [ ] portal-intranet/src/Services/PortalWeb/Configuracion/PaginaInicioService.php (al guardar ya no reemplaza las selecciones de banners/popups; la cantidad sale de los activos)
+- [ ] portal-intranet/src/Repositories/PortalWeb/Configuracion/PaginaInicioRepository.php (contarBannersActivos)

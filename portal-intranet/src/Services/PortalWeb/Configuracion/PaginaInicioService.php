@@ -135,10 +135,13 @@ final class PaginaInicioService
                     $ordenRotacion = in_array($data['rotationOrder'] ?? '', ['aleatorio', 'fijo', 'secuencial'], true)
                         ? $data['rotationOrder']
                         : 'aleatorio';
-                    $cantidad = count($data['selectedBanners']);
+                    // Los banners ya no se eligen aquí: los activos se publican según el
+                    // orden de "Banners y accesos rápidos". Esta sección solo conserva su
+                    // interruptor y el orden de rotación.
+                    $cantidad = $this->repositorio->contarBannersActivos('carrusel');
                 } elseif ($section['id'] === 'popup') {
                     $modo = 'manual';
-                    $cantidad = count($data['selectedPopups'] ?? []);
+                    $cantidad = $this->repositorio->contarBannersActivos('popup');
                 } elseif ($section['id'] === 'quickAccess') {
                     $modo = 'manual';
                     $cantidad = count(array_filter($data['selectedAccess'], fn ($val) => !empty($val)));
@@ -157,8 +160,8 @@ final class PaginaInicioService
                 $this->repositorio->actualizarConfigSeccion($dbKey, (bool) $section['enabled'], $modo, (int) $cantidad, $ordenRotacion);
             }
 
-            $this->reemplazarSelecciones('banner', 'banner', $data['selectedBanners']);
-            $this->reemplazarSelecciones('popup', 'banner', $data['selectedPopups'] ?? []);
+            // Banners y popups: ya NO se reemplazan sus selecciones aquí; se administran en
+            // "Banners y accesos rápidos" (el interruptor publica y el combo numérico ordena).
 
             $accessItems = array_values(array_filter($data['selectedAccess']));
             $this->reemplazarSelecciones('accesos_rapidos', 'acceso_rapido', $accessItems);

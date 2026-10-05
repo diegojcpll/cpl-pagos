@@ -99,29 +99,9 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                                 <div id="sectionConfigPanel" class="pi-section-config-panel pi-hidden">
                                     <div id="bannerConfig" class="pi-section-config pi-hidden">
                                         <div class="pi-form-group">
-                                            <label>Seleccionar banners</label>
-                                            <div class="pi-search-container" id="bannerSearchContainer">
-                                                <div class="pi-search-wrapper">
-                                                    <input type="text" class="pi-search-input" id="bannerFilter"
-                                                        placeholder="Buscar banner...">
-                                                    <i class="fa-solid fa-magnifying-glass pi-search-icon-inside"></i>
-                                                    <button class="pi-search-clear" id="btnClearBannerFilter">
-                                                        <i class="fa-solid fa-xmark"></i>
-                                                    </button>
-                                                </div>
-                                                <button class="pi-search-btn-primary">
-                                                    <i class="fa-solid fa-magnifying-glass"></i>
-                                                </button>
-                                            </div>
-                                            <div class="pi-selection-list pi-selection-list--scroll" id="bannerList">
-                                                <?php foreach ($availableBanners as $banner): ?>
-                                                    <label class="pi-selection-item banner-item"
-                                                        data-name="<?php echo htmlspecialchars(mb_strtolower($banner['name'], 'UTF-8')); ?>">
-                                                        <input type="checkbox" class="toggle-banner-selection"
-                                                            value="<?php echo htmlspecialchars($banner['id']); ?>" <?php echo in_array($banner['id'], $selectedBanners) ? 'checked' : ''; ?>>
-                                                        <span><?php echo htmlspecialchars($banner['name']); ?></span>
-                                                    </label>
-                                                <?php endforeach; ?>
+                                            <div class="pi-info-note" style="padding:12px 14px;border:1px solid #e5e7eb;border-radius:12px;background:#f9fafb;color:#4b5563;font-size:13px;line-height:1.5;">
+                                                <strong style="color:#111827;">Los banners se administran en <a href="<?php echo htmlspecialchars(INTRANET_BASE, ENT_QUOTES, 'UTF-8'); ?>/accesos_rapidos" style="color:#c90000;font-weight:600;">Banners y accesos rápidos</a>.</strong><br>
+                                                Allí, al <strong>activar</strong> un banner se publica al instante en el portal y con el combo numérico eliges la posición en que sale (1 = primero). Aquí solo se muestra u oculta toda la sección y se define el orden de rotación.
                                             </div>
                                         </div>
 
@@ -137,68 +117,16 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                                             </div>
                                         </div>
 
-                                        <div class="pi-section-actions">
-                                            <?php renderBotonTerciario([
-                                                'id' => 'btnLimpiarBanner',
-                                                'tag' => 'button',
-                                                'type' => 'button',
-                                                'slot' => 'Limpiar',
-                                                'bgColor' => '#8E8E93',
-                                                'textColor' => '#FFFFFF',
-                                                'borderColor' => '#8E8E93',
-                                                'hoverBgColor' => '#FFFFFF',
-                                                'hoverTextColor' => '#8E8E93',
-                                                'iconColor' => '#FFFFFF',
-                                                'iconHoverColor' => '#8E8E93',
-                                                'extraClass' => 'rounded-lg text-sm font-semibold ',
-                                            ]); ?>
-                                        </div>
                                     </div>
 
                                     <div id="popupConfig" class="pi-section-config pi-hidden">
                                         <div class="pi-form-group">
-                                            <label>Seleccionar publicidad</label>
-                                            <div class="pi-search-container" id="popupSearchContainer">
-                                                <div class="pi-search-wrapper">
-                                                    <input type="text" class="pi-search-input" id="popupFilter"
-                                                        placeholder="Buscar publicidad...">
-                                                    <i class="fa-solid fa-magnifying-glass pi-search-icon-inside"></i>
-                                                    <button class="pi-search-clear" id="btnClearPopupFilter">
-                                                        <i class="fa-solid fa-xmark"></i>
-                                                    </button>
-                                                </div>
-                                                <button class="pi-search-btn-primary">
-                                                    <i class="fa-solid fa-magnifying-glass"></i>
-                                                </button>
-                                            </div>
-                                            <div class="pi-selection-list pi-selection-list--scroll" id="popupList">
-                                                <?php foreach ($availablePopups as $popup): ?>
-                                                    <label class="pi-selection-item popup-item"
-                                                        data-name="<?php echo htmlspecialchars(mb_strtolower($popup['name'], 'UTF-8')); ?>">
-                                                        <input type="checkbox" class="toggle-popup-selection"
-                                                            value="<?php echo htmlspecialchars($popup['id']); ?>" <?php echo in_array($popup['id'], $selectedPopups) ? 'checked' : ''; ?>>
-                                                        <span><?php echo htmlspecialchars($popup['name']); ?></span>
-                                                    </label>
-                                                <?php endforeach; ?>
+                                            <div class="pi-info-note" style="padding:12px 14px;border:1px solid #e5e7eb;border-radius:12px;background:#f9fafb;color:#4b5563;font-size:13px;line-height:1.5;">
+                                                <strong style="color:#111827;">La publicidad emergente se administra en <a href="<?php echo htmlspecialchars(INTRANET_BASE, ENT_QUOTES, 'UTF-8'); ?>/accesos_rapidos" style="color:#c90000;font-weight:600;">Banners y accesos rápidos</a>.</strong><br>
+                                                Allí, al <strong>activar</strong> un banner de tipo popup se publica al instante y con el combo numérico eliges el orden en que sale. Aquí solo se muestra u oculta toda la sección.
                                             </div>
                                         </div>
 
-                                        <div class="pi-section-actions">
-                                            <?php renderBotonTerciario([
-                                                'id' => 'btnNuevoPopup',
-                                                'tag' => 'button',
-                                                'type' => 'button',
-                                                'slot' => 'Limpiar',
-                                                'bgColor' => '#8E8E93',
-                                                'textColor' => '#FFFFFF',
-                                                'borderColor' => '#8E8E93',
-                                                'hoverBgColor' => '#FFFFFF',
-                                                'hoverTextColor' => '#8E8E93',
-                                                'iconColor' => '#FFFFFF',
-                                                'iconHoverColor' => '#8E8E93',
-                                                'extraClass' => 'rounded-lg text-sm font-semibold ',
-                                            ]); ?>
-                                        </div>
                                     </div>
 
                                     <div id="quickAccessConfig" class="pi-section-config pi-hidden">

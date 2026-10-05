@@ -239,52 +239,19 @@ $popupConfig = $homeConfig['popup'] ?? null;
 
 if ($popupConfig && (int)$popupConfig['hc_activo'] === 1) {
 
-    $modo = $popupConfig['hc_modo'] ?? 'automatico';
-
-    if ($modo === 'manual') {
-
-        $hcId = (int)($popupConfig['hc_id'] ?? 0);
-
-        $sqlPopup = "
-            SELECT
-                b.ban_id,
-                b.ban_nombre,
-                b.ban_imagen,
-                b.ban_link
-            FROM portal_home_seleccion hs
-            INNER JOIN portal_banner b
-                ON b.ban_id = hs.hs_entidad_id
-            WHERE hs.hs_hc_id = :hc_id
-                AND hs.hs_entidad = 'banner'
-              AND b.ban_estado = 1
-              AND b.ban_tipo = 'popup'
-            ORDER BY hs.hs_orden ASC
-        ";
-
-        $stmt = $pdo->prepare($sqlPopup);
-        $stmt->bindValue(':hc_id', $hcId, PDO::PARAM_INT);
-        $stmt->execute();
-
-    } else {
-
-        $cantidad = (int)($popupConfig['hc_cantidad'] ?? 2);
-
-        $sqlPopup = "
-            SELECT
-                ban_id,
-                ban_nombre,
-                ban_imagen,
-                ban_link
-            FROM portal_banner
-            WHERE ban_estado = 1
-              AND ban_tipo = 'popup'
-            ORDER BY ban_orden ASC
-            LIMIT {$cantidad}
-        ";
-
-        $stmt = $pdo->prepare($sqlPopup);
-        $stmt->execute();
-    }
+    // Banners activos de tipo popup, en el orden definido en "Banners y accesos rápidos"
+    // (misma regla que el carrusel: ban_orden 1, 2, 3...; sin número, al final).
+    $stmt = $pdo->query("
+        SELECT
+            ban_id,
+            ban_nombre,
+            ban_imagen,
+            ban_link
+        FROM portal_banner
+        WHERE ban_estado = 1
+          AND ban_tipo = 'popup'
+        ORDER BY (ban_orden = 0), ban_orden ASC, ban_id DESC
+    ");
 
     $rowsPopup = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
@@ -314,30 +281,12 @@ $bannerConfig = $homeConfig['banner'] ?? null;
 
 if ($bannerConfig && (int)$bannerConfig['hc_activo'] === 1) {
 
-    $cantidad = (int)($bannerConfig['hc_cantidad'] ?? 4);
-    $modo = $bannerConfig['hc_modo'];
-
-    if ($modo === 'manual') {
-
-        $sqlHeroSlides = "
-        SELECT
-            b.ban_id,
-            b.ban_nombre,
-            b.ban_imagen,
-            b.ban_link,
-            hs.hs_orden
-        FROM portal_home_seleccion hs
-        INNER JOIN portal_banner b
-            ON b.ban_id = hs.hs_entidad_id
-        WHERE hs.hs_hc_id = :hc_id
-          AND hs.hs_entidad = 'banner'
-          AND b.ban_estado = 1
-        ORDER BY hs.hs_orden DESC
-        ";
-
-    } else {
-
-        $sqlHeroSlides = "
+    // Banners activos de tipo carrusel, en el orden que se define en "Banners y accesos
+    // rápidos" (ban_orden 1, 2, 3...; los que aún no tienen número, al final y del más
+    // nuevo al más antiguo). Activar el banner basta para publicarlo: ya no depende de
+    // marcarlo también en "Página de Inicio". La sección sigue pudiéndose ocultar entera
+    // con su interruptor (hc_activo).
+    $stmt = $pdo->query("
         SELECT
             ban_id,
             ban_nombre,
@@ -346,18 +295,8 @@ if ($bannerConfig && (int)$bannerConfig['hc_activo'] === 1) {
         FROM portal_banner
         WHERE ban_estado = 1
           AND ban_tipo = 'carrusel'
-        ORDER BY ban_orden ASC
-        LIMIT {$cantidad}
-        ";
-    }
-
-    $stmt = $pdo->prepare($sqlHeroSlides);
-
-    if ($modo === 'manual') {
-        $stmt->bindValue(':hc_id', $bannerConfig['hc_id'], PDO::PARAM_INT);
-    }
-
-    $stmt->execute();
+        ORDER BY (ban_orden = 0), ban_orden ASC, ban_id DESC
+    ");
     $dataHeroSlides = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     foreach ($dataHeroSlides as $row) {

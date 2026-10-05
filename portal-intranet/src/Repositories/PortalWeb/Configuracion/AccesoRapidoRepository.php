@@ -62,9 +62,43 @@ final class AccesoRapidoRepository extends Repository
         );
     }
 
+    /**
+     * Activar un acceso lo publica en el portal al instante: toma el primer lugar libre
+     * (1 a 4) de la página de inicio, y luego se puede mover con el combo de orden. Si
+     * ya están los 4 lugares ocupados queda activo pero sin lugar hasta que se libere uno.
+     * Desactivarlo libera su lugar.
+     */
     public function cambiarEstado(int $id, int $estado): void
     {
         $this->ejecutar('UPDATE portal_acceso_rapido SET ar_estado = ? WHERE ar_id = ?', [$estado, $id]);
+
+        if ($estado !== 1) {
+            $this->cambiarOrden($id, 0);
+
+            return;
+        }
+
+        $yaTieneLugar = $this->consultarUna(
+            "SELECT hs_id FROM portal_home_seleccion WHERE hs_entidad = 'acceso_rapido' AND hs_entidad_id = ? LIMIT 1",
+            [$id]
+        );
+
+        if ($yaTieneLugar !== null) {
+            return;
+        }
+
+        $ocupados = array_map(
+            static fn (array $f): int => (int) $f['hs_orden'],
+            $this->consultar("SELECT hs_orden FROM portal_home_seleccion WHERE hs_entidad = 'acceso_rapido'")
+        );
+
+        for ($lugar = 0; $lugar < 4; $lugar++) {
+            if (!in_array($lugar, $ocupados, true)) {
+                $this->cambiarOrden($id, $lugar + 1);
+
+                return;
+            }
+        }
     }
 
     public function eliminar(int $id): void

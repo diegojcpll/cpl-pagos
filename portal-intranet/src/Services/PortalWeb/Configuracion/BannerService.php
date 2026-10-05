@@ -56,6 +56,20 @@ final class BannerService
         $this->repositorio->cambiarEstado($id, $estado);
     }
 
+    /** Mueve un banner activo a la posición indicada (1 = primero) en el portal público. */
+    public function cambiarOrden(int $id, int $posicion): void
+    {
+        if ($id <= 0 || $posicion <= 0) {
+            throw new ValidationException([], 'Datos incompletos');
+        }
+
+        try {
+            $this->repositorio->cambiarOrden($id, $posicion);
+        } catch (RuntimeException $e) {
+            throw new ValidationException([], $e->getMessage());
+        }
+    }
+
     /** Borra el registro y devuelve la ruta de la imagen (para que el Controller elimine el archivo físico), o null si no la tenía. */
     public function eliminar(int $id): ?string
     {

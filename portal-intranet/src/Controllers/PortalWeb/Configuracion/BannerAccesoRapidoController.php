@@ -75,7 +75,7 @@ class BannerAccesoRapidoController
         $permisoRequerido = match (true) {
             in_array($action, ['listar_banners', 'listar_accesos'], true) => 'view',
             in_array($action, ['crear_banner', 'crear_acceso', 'subir_imagen'], true) => 'create',
-            in_array($action, ['editar_banner', 'editar_acceso', 'cambiar_estado_banner', 'cambiar_estado_acceso', 'cambiar_orden_acceso'], true) => 'edit',
+            in_array($action, ['editar_banner', 'editar_acceso', 'cambiar_estado_banner', 'cambiar_orden_banner', 'cambiar_estado_acceso', 'cambiar_orden_acceso'], true) => 'edit',
             in_array($action, ['eliminar_banner', 'eliminar_acceso'], true) => 'delete',
             default => 'view',
         };
@@ -131,6 +131,12 @@ class BannerAccesoRapidoController
                 case 'cambiar_estado_banner':
                     $input = $leerInput();
                     $bannerServicio->cambiarEstado((int) ($input['id'] ?? 0), (int) ($input['estado'] ?? 0));
+                    echo json_encode(['success' => true], JSON_UNESCAPED_UNICODE);
+                    break;
+
+                case 'cambiar_orden_banner':
+                    $input = $leerInput();
+                    $bannerServicio->cambiarOrden((int) ($input['id'] ?? 0), (int) ($input['orden'] ?? 0));
                     echo json_encode(['success' => true], JSON_UNESCAPED_UNICODE);
                     break;
 

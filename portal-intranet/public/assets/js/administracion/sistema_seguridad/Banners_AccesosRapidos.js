@@ -558,6 +558,56 @@ async function cargarBanners() {
   }
 }
 
+// Combo con la posición del banner en el portal público (1 = sale primero), dentro de los
+// banners ACTIVOS de su mismo tipo (carrusel o popup). Un banner inactivo no se publica,
+// así que no tiene posición: el combo queda deshabilitado hasta que se active.
+function comboOrdenBanner(b) {
+  if (!accesosPermisos.canEdit) return '';
+
+  const activo = parseInt(b.ban_estado, 10) === 1;
+  const posicion = parseInt(b.posicion, 10) || 0;
+  const total = parseInt(b.total_posiciones, 10) || 0;
+
+  let opciones = `<option value="0" ${posicion === 0 ? 'selected' : ''}>-</option>`;
+  for (let i = 1; i <= total; i++) {
+    opciones += `<option value="${i}" ${posicion === i ? 'selected' : ''}>${i}</option>`;
+  }
+
+  const titulo = activo
+    ? `Orden en el portal (${b.ban_tipo === 'popup' ? 'publicidad emergente' : 'carrusel'}): 1 = sale primero`
+    : 'Activa el banner para elegir su orden';
+
+  return `
+    <select class="px-1 py-1 h-[28px] w-[50px] rounded-lg text-[12px] font-bold bg-gray-100 text-gray-600 border border-gray-200 outline-none cursor-pointer hover:bg-gray-200 transition-colors text-center disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-gray-50"
+        title="${titulo}" ${activo ? '' : 'disabled'}
+        onchange="cambiarOrdenBanner(${b.ban_id}, this.value)">
+        ${opciones}
+    </select>
+  `;
+}
+
+window.cambiarOrdenBanner = async function (id, orden) {
+  const ordenNum = parseInt(orden, 10);
+  if (!ordenNum || ordenNum < 1) { cargarBanners(); return; }
+
+  try {
+    const res = await fetch(`${API}?action=cambiar_orden_banner`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, orden: ordenNum }),
+    });
+    const data = await res.json();
+    if (data.success) {
+      showCustomToast('success', 'Orden actualizado', `El banner saldrá en la posición ${ordenNum} del portal.`);
+    } else {
+      showCustomToast('error', '¡Error!', data.message || 'No se pudo cambiar el orden.');
+    }
+  } catch (error) {
+    showCustomToast('error', '¡Error de red!', 'No hay conexión con el servidor.');
+  }
+  cargarBanners();
+};
+
 function renderBanners() {
   const q = document.getElementById("filtro-busqueda-banners")?.value.toLowerCase() || "";
   const estado = document.getElementById("filtro-estado-banners")?.value ?? "";
@@ -601,8 +651,12 @@ function renderBanners() {
                 <h3 class="font-semibold text-gray-900 text-[14px] truncate">${b.ban_nombre}</h3>
                 <p class="text-[11px] text-gray-400 mt-0.5 truncate">${b.ban_link || "Sin enlace"}</p>
                 <div class="flex items-center justify-between mt-3">
+                    <div class="flex items-center gap-2">
                     ${accesosPermisos.canEdit ? `<div class="toggle-switch" data-active="${b.ban_estado == 1 ? "true" : "false"}"
+                        title="${b.ban_estado == 1 ? "Visible en el portal: clic para ocultar" : "Oculto: clic para mostrar en el portal"}"
                         onclick="toggleBanner(${b.ban_id}, ${b.ban_estado})"></div>` : ''}
+                    ${comboOrdenBanner(b)}
+                    </div>
                     <div class="flex gap-2">
                         ${accesosPermisos.canEdit ? `<button onclick="openBannerModal(${b.ban_id})"
                             class="px-3 py-1.5 rounded-lg text-[12px] font-medium bg-gray-100 text-gray-600 hover:bg-gray-200 transition-colors">
@@ -628,7 +682,16 @@ window.toggleBanner = async function (id, estadoActual) {
     body: JSON.stringify({ id, estado: nuevoEstado }),
   });
   const data = await res.json();
-  if (data.success) cargarBanners();
+  if (data.success) {
+    // Activar publica el banner en el portal al instante (entra al final del orden);
+    // desactivarlo lo retira. Ya no hace falta pasar por "Página de Inicio".
+    showCustomToast('success', 'Estado actualizado', nuevoEstado === 1
+      ? 'El banner ya se muestra en el portal. Elige su posición con el combo numérico.'
+      : 'El banner se ocultó del portal.');
+    cargarBanners();
+  } else {
+    showCustomToast('error', '¡Error!', data.message || 'No se pudo cambiar el estado.');
+  }
 };
 
 window.eliminarBanner = async function (id) {
@@ -802,8 +865,14 @@ window.toggleAcceso = async function (id, estadoActual) {
         });
       }
 
-      showCustomToast('success', 'Estado actualizado', nuevoEstado === 1 ? 'El acceso ahora está visible.' : 'El acceso se ha ocultado.');
-      cargarAccesos(); // Refrescamos todo desde la BD
+      // Al activar, el servidor le asigna solo el primer lugar libre (1 a 4) del portal.
+      await cargarAccesos(); // Refrescamos todo desde la BD
+      const activado = accesos.find(a => a.ar_id == id);
+      if (nuevoEstado === 1 && !(parseInt(activado?.hs_orden_ui, 10) >= 1)) {
+        showCustomToast('warning', 'Acceso activo, sin lugar', 'Ya hay 4 accesos publicados. Quita uno o cámbiale el orden para que este se muestre.');
+      } else {
+        showCustomToast('success', 'Estado actualizado', nuevoEstado === 1 ? 'El acceso ya se muestra en el portal.' : 'El acceso se ha ocultado.');
+      }
     } else {
       showCustomToast('error', '¡Error!', data.message || 'No se pudo cambiar el estado.');
       cargarAccesos(); // Revertimos visualmente en caso de error
