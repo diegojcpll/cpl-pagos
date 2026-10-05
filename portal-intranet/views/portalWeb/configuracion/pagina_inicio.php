@@ -98,61 +98,6 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
 
                                 <div id="sectionConfigPanel" class="pi-section-config-panel pi-hidden">
 
-                                    <div id="quickAccessConfig" class="pi-section-config pi-hidden">
-                                        <div class="pi-form-group"><label>Acceso 1</label><select class="pi-select access-select"
-                                                id="access1">
-                                                <option value="">Seleccionar acceso</option>
-                                                <?php foreach ($availableQuickAccess as $access): ?>
-                                                    <option value="<?php echo htmlspecialchars($access['id']); ?>" <?php echo $selectedAccess['access1'] == $access['id'] ? 'selected' : ''; ?>>
-                                                        <?php echo htmlspecialchars($access['name']); ?>
-                                                    </option>
-                                                <?php endforeach; ?>
-                                            </select></div>
-                                        <div class="pi-form-group"><label>Acceso 2</label><select class="pi-select access-select"
-                                                id="access2">
-                                                <option value="">Seleccionar acceso</option>
-                                                <?php foreach ($availableQuickAccess as $access): ?>
-                                                    <option value="<?php echo htmlspecialchars($access['id']); ?>" <?php echo $selectedAccess['access2'] == $access['id'] ? 'selected' : ''; ?>>
-                                                        <?php echo htmlspecialchars($access['name']); ?>
-                                                    </option>
-                                                <?php endforeach; ?>
-                                            </select></div>
-                                        <div class="pi-form-group"><label>Acceso 3</label><select class="pi-select access-select"
-                                                id="access3">
-                                                <option value="">Seleccionar acceso</option>
-                                                <?php foreach ($availableQuickAccess as $access): ?>
-                                                    <option value="<?php echo htmlspecialchars($access['id']); ?>" <?php echo $selectedAccess['access3'] == $access['id'] ? 'selected' : ''; ?>>
-                                                        <?php echo htmlspecialchars($access['name']); ?>
-                                                    </option>
-                                                <?php endforeach; ?>
-                                            </select></div>
-                                        <div class="pi-form-group"><label>Acceso 4</label><select class="pi-select access-select"
-                                                id="access4">
-                                                <option value="">Seleccionar acceso</option>
-                                                <?php foreach ($availableQuickAccess as $access): ?>
-                                                    <option value="<?php echo htmlspecialchars($access['id']); ?>" <?php echo $selectedAccess['access4'] == $access['id'] ? 'selected' : ''; ?>>
-                                                        <?php echo htmlspecialchars($access['name']); ?>
-                                                    </option>
-                                                <?php endforeach; ?>
-                                            </select></div>
-                                        <div class="pi-section-actions">
-                                            <?php renderBotonTerciario([
-                                                'id' => 'btnNuevoAccess',
-                                                'tag' => 'button',
-                                                'type' => 'button',
-                                                'slot' => 'Limpiar',
-                                                'bgColor' => '#8E8E93',
-                                                'textColor' => '#FFFFFF',
-                                                'borderColor' => '#8E8E93',
-                                                'hoverBgColor' => '#FFFFFF',
-                                                'hoverTextColor' => '#8E8E93',
-                                                'iconColor' => '#FFFFFF',
-                                                'iconHoverColor' => '#8E8E93',
-                                                'extraClass' => 'rounded-lg text-sm font-semibold ',
-                                            ]); ?>
-                                        </div>
-                                    </div>
-
                                     <div id="recognitionConfig" class="pi-section-config pi-hidden">
                                         <div class="pi-form-group">
                                             <label>Fuente de reconocimientos <span class="pi-required">*</span></label>
@@ -315,7 +260,6 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
         let selectedBanners = <?php echo json_encode($selectedBanners); ?>;
         let selectedPopups = <?php echo json_encode($selectedPopups); ?>;
         let rotationOrder = <?php echo json_encode((string) $rotOrder); ?>;
-        let selectedAccess = <?php echo json_encode($selectedAccess); ?>;
         let recognitionSource = <?php echo json_encode((string) $recModo); ?>;
         let recognitionCount = <?php echo (int) $recCant; ?>;
         let selectedRecognitions = <?php echo json_encode($selectedRecognitions); ?>;
@@ -342,7 +286,6 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                         selectedBanners,
                         selectedPopups,
                         rotationOrder,
-                        selectedAccess,
                         recognitionSource,
                         recognitionCount,
                         selectedRecognitions,
@@ -440,38 +383,6 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
             });
             document.getElementById('popupFilter').value = '';
             filterPopups('');
-        }
-
-        function handleAccessChange(id, value) {
-            selectedAccess[id] = value;
-
-            const accessKeys = ['access1', 'access2', 'access3', 'access4'];
-            const allSelectedValues = accessKeys.map(key => document.getElementById(key).value).filter(val => val !== '');
-
-            accessKeys.forEach(key => {
-                const select = document.getElementById(key);
-                const currentValue = select.value;
-
-                Array.from(select.options).forEach(option => {
-                    if (option.value === '') return;
-                    const isSelectedElsewhere = allSelectedValues.includes(option.value) && option.value !== currentValue;
-                    option.hidden = isSelectedElsewhere;
-                    option.style.display = isSelectedElsewhere ? 'none' : 'block';
-                });
-            });
-        }
-
-        function clearAccessSelection() {
-            selectedAccess = {
-                access1: '',
-                access2: '',
-                access3: '',
-                access4: ''
-            };
-            ['access1', 'access2', 'access3', 'access4'].forEach((key) => {
-                document.getElementById(key).value = '';
-                handleAccessChange(key, '');
-            });
         }
 
         function setRecognitionSource(value) {
@@ -627,10 +538,6 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
             });
             document.getElementById('btnNuevoPopup')?.addEventListener('click', clearPopupSelection);
 
-            document.querySelectorAll('.access-select').forEach((select) => {
-                select.addEventListener('change', function () { handleAccessChange(this.id, this.value); });
-            });
-            document.getElementById('btnNuevoAccess')?.addEventListener('click', clearAccessSelection);
 
             document.querySelectorAll('input[name="recognitionSource"]').forEach((radio) => {
                 radio.addEventListener('change', function () { setRecognitionSource(this.value); });
@@ -660,8 +567,6 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
         function iniciarPaginaInicio() {
             updateActiveCount();
             if (currentSections[0]) selectSection(currentSections[0].id);
-            // Inicializar visibilidad de opciones en selects de acceso
-            handleAccessChange('access1', selectedAccess.access1);
             bindUIEstaticaPaginaInicio();
         }
 

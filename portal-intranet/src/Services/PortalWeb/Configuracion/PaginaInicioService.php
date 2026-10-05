@@ -18,14 +18,12 @@ final class PaginaInicioService
 {
     /** Definición de secciones -- mismo mapeo id-UI <-> clave-BD del archivo original. */
     private const SECCIONES = [
-        'accesos_rapidos' => ['id' => 'quickAccess', 'name' => 'Accesos rápidos', 'icon' => 'fa-solid fa-layer-group'],
         'reconocimientos' => ['id' => 'recognition', 'name' => 'Reconocimientos', 'icon' => 'fa-solid fa-award'],
         'convenios' => ['id' => 'convenios', 'name' => 'Convenios', 'icon' => 'fa-solid fa-award'],
     ];
 
     /** Mapeo inverso: id de sección en el frontend -> clave de sección en la BD. */
     private const MAPEO_ID_A_CLAVE = [
-        'quickAccess' => 'accesos_rapidos',
         'recognition' => 'reconocimientos',
         'convenios' => 'convenios',
     ];
@@ -126,10 +124,7 @@ final class PaginaInicioService
                 $cantidad = 0;
                 $ordenRotacion = null;
 
-                if ($section['id'] === 'quickAccess') {
-                    $modo = 'manual';
-                    $cantidad = count(array_filter($data['selectedAccess'], fn ($val) => !empty($val)));
-                } elseif ($section['id'] === 'recognition') {
+                if ($section['id'] === 'recognition') {
                     $modo = ($data['recognitionSource'] ?? '') === 'manual' ? 'manual' : 'automatico';
                     $cantidad = $modo === 'manual'
                         ? count($data['selectedRecognitions'])
@@ -144,11 +139,8 @@ final class PaginaInicioService
                 $this->repositorio->actualizarConfigSeccion($dbKey, (bool) $section['enabled'], $modo, (int) $cantidad, $ordenRotacion);
             }
 
-            // Banners y popups ya no se configuran aquí: se administran en
+            // Banners, popups y accesos rápidos ya no se configuran aquí: se administran en
             // "Banners y accesos rápidos" (el interruptor publica y el combo ordena).
-
-            $accessItems = array_values(array_filter($data['selectedAccess']));
-            $this->reemplazarSelecciones('accesos_rapidos', 'acceso_rapido', $accessItems);
 
             if (($data['recognitionSource'] ?? 'automatico') === 'manual') {
                 $this->reemplazarSelecciones('reconocimientos', 'publicacion', $data['selectedRecognitions']);

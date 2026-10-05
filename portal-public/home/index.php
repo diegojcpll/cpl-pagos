@@ -242,7 +242,7 @@ $popupConfig = $homeConfig['popup'] ?? null;
 {
 
     // Banners activos de tipo popup, en el orden definido en "Banners y accesos rápidos"
-    // (misma regla que el carrusel: ban_orden 1, 2, 3...; sin número, al final).
+    // (misma regla que el carrusel: el ban_orden más alto sale primero).
     $stmt = $pdo->query("
         SELECT
             ban_id,
@@ -252,7 +252,7 @@ $popupConfig = $homeConfig['popup'] ?? null;
         FROM portal_banner
         WHERE ban_estado = 1
           AND ban_tipo = 'popup'
-        ORDER BY (ban_orden = 0), ban_orden ASC, ban_id DESC
+        ORDER BY (ban_orden = 0) DESC, ban_orden DESC, ban_id DESC
     ");
 
     $rowsPopup = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -284,8 +284,8 @@ $bannerConfig = $homeConfig['banner'] ?? null;
 {
 
     // Banners activos de tipo carrusel, en el orden que se define en "Banners y accesos
-    // rápidos" (ban_orden 1, 2, 3...; los que aún no tienen número, al final y del más
-    // nuevo al más antiguo). Activar el banner basta para publicarlo: ya no depende de
+    // rápidos" (el número ban_orden MÁS ALTO sale primero; los que aún no tienen número, 0,
+    // se tratan como los más nuevos). Activar el banner basta para publicarlo: ya no depende de
     // marcarlo también en "Página de Inicio". La sección sigue pudiéndose ocultar entera
     // con su interruptor (hc_activo).
     $stmt = $pdo->query("
@@ -297,7 +297,7 @@ $bannerConfig = $homeConfig['banner'] ?? null;
         FROM portal_banner
         WHERE ban_estado = 1
           AND ban_tipo = 'carrusel'
-        ORDER BY (ban_orden = 0), ban_orden ASC, ban_id DESC
+        ORDER BY (ban_orden = 0) DESC, ban_orden DESC, ban_id DESC
     ");
     $dataHeroSlides = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
@@ -588,66 +588,31 @@ include dirname(__DIR__, 2) . '/includes/public/head.php';
             </div>
         </section>
 
-        <?php if (!empty($homeConfig['accesos_rapidos']) && (int)$homeConfig['accesos_rapidos']['hc_activo'] === 1): ?>
         <section class="home-actions reveal-on-scroll">
             <div class="home-actions__grid">
                 <?php
+                // Accesos rápidos ACTIVOS, en el orden definido en "Banners y accesos rápidos":
+                // el número ar_orden MÁS ALTO sale primero (los que aún no tienen número, 0,
+                // se tratan como los más nuevos). Activar el acceso basta para publicarlo: ya
+                // no depende de "Página de Inicio".
                 $quickLinks = [];
 
-                $accessConfig = $homeConfig['accesos_rapidos'] ?? null;
+                $rowsAccesos = $pdo->query("
+                    SELECT
+                        ar_nombre,
+                        ar_link,
+                        ar_icono
+                    FROM portal_acceso_rapido
+                    WHERE ar_estado = 1
+                    ORDER BY (ar_orden = 0) DESC, ar_orden DESC, ar_id DESC
+                ")->fetchAll(PDO::FETCH_ASSOC);
 
-                if ($accessConfig && (int)$accessConfig['hc_activo'] === 1) {
-
-                    $cantidad = (int)($accessConfig['hc_cantidad'] ?? 4);
-                    $modo = $accessConfig['hc_modo'];
-
-                    if ($modo === 'manual') {
-
-                        $sqlAccesos = "
-                        SELECT
-                            ar.ar_nombre,
-                            ar.ar_link,
-                            ar.ar_icono,
-                            hs.hs_orden
-                        FROM portal_home_seleccion hs
-                        INNER JOIN portal_acceso_rapido ar
-                            ON ar.ar_id = hs.hs_entidad_id
-                        WHERE hs.hs_hc_id = :hc_id
-                          AND hs.hs_entidad = 'acceso_rapido'
-                          AND ar.ar_estado = 1
-                        ORDER BY hs.hs_orden ASC
-                        ";
-
-                    } else {
-
-                        $sqlAccesos = "
-                        SELECT
-                            ar_nombre,
-                            ar_link,
-                            ar_icono
-                        FROM portal_acceso_rapido
-                        WHERE ar_estado = 1
-                        ORDER BY ar_orden ASC
-                        LIMIT {$cantidad}
-                        ";
-                    }
-
-                    $stmtAccesos = $pdo->prepare($sqlAccesos);
-
-                    if ($modo === 'manual') {
-                        $stmtAccesos->bindValue(':hc_id', $accessConfig['hc_id'], PDO::PARAM_INT);
-                    }
-
-                    $stmtAccesos->execute();
-                    $rowsAccesos = $stmtAccesos->fetchAll(PDO::FETCH_ASSOC);
-
-                    foreach ($rowsAccesos as $row) {
-                        $quickLinks[] = [
-                            'href' => resolve_project_link($basePath, $row['ar_link'] ?? '#'),
-                            'icon' => $row['ar_icono'] ?? 'fa-solid fa-circle',
-                            'text' => $row['ar_nombre'] ?? '',
-                        ];
-                    }
+                foreach ($rowsAccesos as $row) {
+                    $quickLinks[] = [
+                        'href' => resolve_project_link($basePath, $row['ar_link'] ?? '#'),
+                        'icon' => $row['ar_icono'] ?? 'fa-solid fa-circle',
+                        'text' => $row['ar_nombre'] ?? '',
+                    ];
                 }
                 ?>
 
@@ -661,7 +626,6 @@ include dirname(__DIR__, 2) . '/includes/public/head.php';
                 <?php endforeach; ?>
             </div>
         </section>
-        <?php endif; ?>
 
         <?php if (!empty($homeConfig['convenios']) && (int)$homeConfig['convenios']['hc_activo'] === 1): ?>
         <section class="home-section reveal-on-scroll" id="convenios">

@@ -37,24 +37,23 @@ final class BannerRepository extends Repository
             $parametros[] = '%' . $filtros['q'] . '%';
         }
 
-        // La lista muestra primero los banners ACTIVOS y al final los desactivados; dentro
-        // de cada grupo, del más nuevo al más antiguo. Cada banner ACTIVO trae además su
-        // "posicion" (1, 2, 3...) = el lugar en que sale en el portal público, dentro de
-        // los activos de su mismo tipo (carrusel o popup).
-        $sql = 'SELECT * FROM portal_banner WHERE ' . implode(' AND ', $where) . ' ORDER BY (ban_estado = 1) DESC, ban_id DESC';
+        // Regla de orden (igual en banners, popups y accesos rápidos): el número MÁS ALTO
+        // sale primero, tanto aquí como en el portal público. Cada banner ACTIVO trae su
+        // "posicion" (N ... 1) dentro de los activos de su mismo tipo (carrusel o popup).
+        // La lista va: activos primero (carrusel, luego popup; del número más alto al más
+        // bajo) y al final los desactivados, del más nuevo al más antiguo.
+        $sql = 'SELECT * FROM portal_banner WHERE ' . implode(' AND ', $where);
         $filas = $this->consultar($sql, $parametros);
 
         $posiciones = [];
+        $totales = [];
         foreach (['carrusel', 'popup'] as $tipo) {
-            foreach ($this->idsActivosEnOrden($tipo) as $indice => $id) {
-                $posiciones[$id] = $indice + 1;
+            $ids = $this->idsActivosEnOrden($tipo);
+            $totales[$tipo] = count($ids);
+            foreach ($ids as $indice => $id) {
+                $posiciones[$id] = count($ids) - $indice;
             }
         }
-
-        $totales = [
-            'carrusel' => count($this->idsActivosEnOrden('carrusel')),
-            'popup' => count($this->idsActivosEnOrden('popup')),
-        ];
 
         foreach ($filas as &$fila) {
             $fila['posicion'] = $posiciones[(int) $fila['ban_id']] ?? 0;
@@ -62,14 +61,29 @@ final class BannerRepository extends Repository
         }
         unset($fila);
 
+        usort($filas, static function (array $a, array $b): int {
+            $activoA = (int) $a['ban_estado'] === 1;
+            $activoB = (int) $b['ban_estado'] === 1;
+
+            if ($activoA !== $activoB) {
+                return $activoA ? -1 : 1;
+            }
+
+            if ($activoA) {
+                return [$a['ban_tipo'], $b['posicion']] <=> [$b['ban_tipo'], $a['posicion']];
+            }
+
+            return (int) $b['ban_id'] <=> (int) $a['ban_id'];
+        });
+
         return $filas;
     }
 
     /**
-     * Ids de los banners ACTIVOS de un tipo, en el orden en que salen en el portal
-     * público: primero los que ya tienen número (ban_orden 1, 2, 3...), y los que aún
-     * no lo tienen (0) después, del más nuevo al más antiguo. El portal público usa
-     * exactamente esta misma regla, así lo que se ve aquí es lo que se publica.
+     * Ids de los banners ACTIVOS de un tipo en el orden en que salen en el portal público
+     * (el primero de la lista es el de número más alto). Los que aún no tienen número (0,
+     * datos anteriores a este orden) se tratan como los más nuevos, del id mayor al menor.
+     * El portal público usa exactamente esta misma regla: lo que se ve aquí es lo que se publica.
      *
      * @return int[]
      */
@@ -77,30 +91,37 @@ final class BannerRepository extends Repository
     {
         $filas = $this->consultar(
             'SELECT ban_id FROM portal_banner WHERE ban_estado = 1 AND ban_tipo = ?
-             ORDER BY (ban_orden = 0), ban_orden ASC, ban_id DESC',
+             ORDER BY (ban_orden = 0) DESC, ban_orden DESC, ban_id DESC',
             [$tipo]
         );
 
         return array_map(static fn (array $f): int => (int) $f['ban_id'], $filas);
     }
 
-    /** Guarda el orden 1..n en el mismo orden de la lista recibida. @param int[] $ids */
+    /**
+     * Guarda la numeración a partir de la lista recibida (en orden de aparición): el primero
+     * recibe el número más alto (N) y el último el 1.
+     *
+     * @param int[] $ids
+     */
     private function guardarOrden(array $ids): void
     {
+        $total = count($ids);
+
         foreach (array_values($ids) as $indice => $id) {
-            $this->ejecutar('UPDATE portal_banner SET ban_orden = ? WHERE ban_id = ?', [$indice + 1, $id]);
+            $this->ejecutar('UPDATE portal_banner SET ban_orden = ? WHERE ban_id = ?', [$total - $indice, $id]);
         }
     }
 
-    /** Deja los activos de un tipo numerados 1..n sin huecos. */
+    /** Deja los activos de un tipo numerados N..1 sin huecos, conservando su orden. */
     private function renumerar(string $tipo): void
     {
         $this->guardarOrden($this->idsActivosEnOrden($tipo));
     }
 
     /**
-     * Mueve un banner activo a la posición $posicion (1 = primero) dentro de los activos
-     * de su tipo; los demás se recorren para dejar la numeración continua.
+     * Le asigna a un banner activo el número $posicion (el más alto sale primero) dentro de
+     * los activos de su tipo; los demás se recorren para dejar la numeración continua.
      */
     public function cambiarOrden(int $id, int $posicion): void
     {
@@ -112,7 +133,8 @@ final class BannerRepository extends Repository
 
         $ids = $this->idsActivosEnOrden((string) $banner['ban_tipo']);
         $ids = array_values(array_filter($ids, static fn (int $x): bool => $x !== $id));
-        $destino = max(1, min($posicion, count($ids) + 1)) - 1;
+        $total = count($ids) + 1;
+        $destino = max(0, min($total - $posicion, count($ids)));
         array_splice($ids, $destino, 0, [$id]);
 
         $this->guardarOrden($ids);
@@ -148,7 +170,7 @@ final class BannerRepository extends Repository
             );
         }
 
-        // Si estaba activo y cambió de tipo (carrusel <-> popup): pasa al final de la
+        // Si estaba activo y cambió de tipo (carrusel <-> popup): pasa a ser el primero de la
         // numeración del tipo nuevo y el tipo anterior se renumera sin el hueco.
         if ($anterior !== null && (int) $anterior['ban_estado'] === 1 && $anterior['ban_tipo'] !== $tipo) {
             $this->ejecutar('UPDATE portal_banner SET ban_orden = 0 WHERE ban_id = ?', [$id]);
@@ -158,8 +180,8 @@ final class BannerRepository extends Repository
     }
 
     /**
-     * Activar un banner lo publica en el portal público: entra al final de la numeración
-     * de su tipo (luego se puede mover con el combo de orden). Desactivarlo lo retira y
+     * Activar un banner lo publica en el portal público: toma el número MÁS ALTO de su tipo
+     * (sale primero; luego se puede mover con el combo de orden). Desactivarlo lo retira y
      * los demás se renumeran sin dejar hueco.
      */
     public function cambiarEstado(int $id, int $estado): void

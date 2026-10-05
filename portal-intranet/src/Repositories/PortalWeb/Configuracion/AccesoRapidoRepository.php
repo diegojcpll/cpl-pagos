@@ -9,8 +9,12 @@ use Throwable;
 
 /**
  * Acceso a datos de portal_acceso_rapido. Devuelve filas crudas
- * (ar_id, ar_nombre, ar_link, ar_icono, ar_orden, ar_estado,
- * hs_orden_ui) tal cual las espera Banners_AccesosRapidos.js.
+ * (ar_id, ar_nombre, ar_link, ar_icono, ar_orden, ar_estado) más
+ * `posicion` y `total_posiciones`, tal cual las espera Banners_AccesosRapidos.js.
+ *
+ * Mismo orden que los banners: el número MÁS ALTO sale primero (en la lista y en el
+ * portal público); un acceso que se activa toma el número más alto; sin límite de lugares.
+ * La fuente única del orden es ar_orden (ya no se usa portal_home_seleccion para accesos).
  */
 final class AccesoRapidoRepository extends Repository
 {
@@ -24,26 +28,78 @@ final class AccesoRapidoRepository extends Repository
         $parametros = [];
 
         if (($filtros['estado'] ?? '') !== '') {
-            $where[] = 'a.ar_estado = ?';
+            $where[] = 'ar_estado = ?';
             $parametros[] = $filtros['estado'];
         }
 
         if (!empty($filtros['q'])) {
-            $where[] = 'a.ar_nombre LIKE ?';
+            $where[] = 'ar_nombre LIKE ?';
             $parametros[] = '%' . $filtros['q'] . '%';
         }
 
-        // Sumamos +1 a hs_orden para que el 0,1,2,3 de la BD sea 1,2,3,4
-        // en la interfaz, y el 0 (guion) se muestre como 1 pero sin
-        // afectar el orden real en la BD.
-        $sql = 'SELECT a.*, (hs.hs_orden + 1) AS hs_orden_ui
-                FROM portal_acceso_rapido a
-                LEFT JOIN portal_home_seleccion hs
-                       ON a.ar_id = hs.hs_entidad_id AND hs.hs_entidad = \'acceso_rapido\'
-                WHERE ' . implode(' AND ', $where) . '
-                ORDER BY hs.hs_orden IS NULL, hs.hs_orden ASC, a.ar_id DESC';
+        $filas = $this->consultar('SELECT * FROM portal_acceso_rapido WHERE ' . implode(' AND ', $where), $parametros);
 
-        return $this->consultar($sql, $parametros);
+        $ids = $this->idsActivosEnOrden();
+        $total = count($ids);
+        $posiciones = [];
+        foreach ($ids as $indice => $id) {
+            $posiciones[$id] = $total - $indice;
+        }
+
+        foreach ($filas as &$fila) {
+            $fila['posicion'] = $posiciones[(int) $fila['ar_id']] ?? 0;
+            $fila['total_posiciones'] = $total;
+        }
+        unset($fila);
+
+        // Activos primero (del número más alto al más bajo) y al final los desactivados,
+        // del más nuevo al más antiguo.
+        usort($filas, static function (array $a, array $b): int {
+            $activoA = (int) $a['ar_estado'] === 1;
+            $activoB = (int) $b['ar_estado'] === 1;
+
+            if ($activoA !== $activoB) {
+                return $activoA ? -1 : 1;
+            }
+
+            return $activoA
+                ? (int) $b['posicion'] <=> (int) $a['posicion']
+                : (int) $b['ar_id'] <=> (int) $a['ar_id'];
+        });
+
+        return $filas;
+    }
+
+    /**
+     * Ids de los accesos ACTIVOS en el orden en que salen en el portal (el primero es el de
+     * número más alto). Los que aún no tienen número (0, datos anteriores a este orden) se
+     * tratan como los más nuevos. El portal público usa esta misma regla.
+     *
+     * @return int[]
+     */
+    private function idsActivosEnOrden(): array
+    {
+        $filas = $this->consultar(
+            'SELECT ar_id FROM portal_acceso_rapido WHERE ar_estado = 1
+             ORDER BY (ar_orden = 0) DESC, ar_orden DESC, ar_id DESC'
+        );
+
+        return array_map(static fn (array $f): int => (int) $f['ar_id'], $filas);
+    }
+
+    /** El primero de la lista recibida recibe el número más alto (N) y el último el 1. @param int[] $ids */
+    private function guardarOrden(array $ids): void
+    {
+        $total = count($ids);
+
+        foreach (array_values($ids) as $indice => $id) {
+            $this->ejecutar('UPDATE portal_acceso_rapido SET ar_orden = ? WHERE ar_id = ?', [$total - $indice, $id]);
+        }
+    }
+
+    private function renumerar(): void
+    {
+        $this->guardarOrden($this->idsActivosEnOrden());
     }
 
     public function crear(string $nombre, string $link, string $icono): void
@@ -63,95 +119,70 @@ final class AccesoRapidoRepository extends Repository
     }
 
     /**
-     * Activar un acceso lo publica en el portal al instante: toma el primer lugar libre
-     * (1 a 4) de la página de inicio, y luego se puede mover con el combo de orden. Si
-     * ya están los 4 lugares ocupados queda activo pero sin lugar hasta que se libere uno.
-     * Desactivarlo libera su lugar.
+     * Activar un acceso lo publica en el portal al instante: toma el número MÁS ALTO (sale
+     * primero) y luego se puede mover con el combo de orden. Desactivarlo lo retira y los
+     * demás se renumeran sin dejar hueco.
      */
     public function cambiarEstado(int $id, int $estado): void
     {
-        $this->ejecutar('UPDATE portal_acceso_rapido SET ar_estado = ? WHERE ar_id = ?', [$estado, $id]);
+        $acceso = $this->consultarUna('SELECT ar_estado FROM portal_acceso_rapido WHERE ar_id = ? LIMIT 1', [$id]);
 
-        if ($estado !== 1) {
-            $this->cambiarOrden($id, 0);
-
+        if ($acceso === null || (int) $acceso['ar_estado'] === $estado) {
             return;
         }
 
-        $yaTieneLugar = $this->consultarUna(
-            "SELECT hs_id FROM portal_home_seleccion WHERE hs_entidad = 'acceso_rapido' AND hs_entidad_id = ? LIMIT 1",
-            [$id]
-        );
+        $pdo = $this->conexion();
+        $pdo->beginTransaction();
 
-        if ($yaTieneLugar !== null) {
-            return;
-        }
-
-        $ocupados = array_map(
-            static fn (array $f): int => (int) $f['hs_orden'],
-            $this->consultar("SELECT hs_orden FROM portal_home_seleccion WHERE hs_entidad = 'acceso_rapido'")
-        );
-
-        for ($lugar = 0; $lugar < 4; $lugar++) {
-            if (!in_array($lugar, $ocupados, true)) {
-                $this->cambiarOrden($id, $lugar + 1);
-
-                return;
+        try {
+            if ($estado === 1) {
+                $this->renumerar();
+                $total = count($this->idsActivosEnOrden());
+                $this->ejecutar('UPDATE portal_acceso_rapido SET ar_estado = 1, ar_orden = ? WHERE ar_id = ?', [$total + 1, $id]);
+            } else {
+                $this->ejecutar('UPDATE portal_acceso_rapido SET ar_estado = 0, ar_orden = 0 WHERE ar_id = ?', [$id]);
+                $this->renumerar();
             }
+
+            $pdo->commit();
+        } catch (Throwable $error) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+
+            throw $error;
         }
     }
 
     public function eliminar(int $id): void
     {
+        $acceso = $this->consultarUna('SELECT ar_estado FROM portal_acceso_rapido WHERE ar_id = ? LIMIT 1', [$id]);
+
         $this->ejecutar('DELETE FROM portal_acceso_rapido WHERE ar_id=?', [$id]);
+        $this->ejecutar("DELETE FROM portal_home_seleccion WHERE hs_entidad = 'acceso_rapido' AND hs_entidad_id = ?", [$id]);
+
+        if ($acceso !== null && (int) $acceso['ar_estado'] === 1) {
+            $this->renumerar();
+        }
     }
 
     /**
-     * Reordena un acceso rápido en la selección de home (1..4, el 0 es
-     * "sin seleccionar"/guion). Misma mecánica transaccional que ya
-     * tenía api/banners_accesos.php: limpia el historial de este id,
-     * libera el slot destino si estaba ocupado, y solo si $ordenUi está
-     * en 1..4 inserta la nueva selección.
+     * Le asigna a un acceso activo el número $posicion (el más alto sale primero); los demás
+     * se recorren para dejar la numeración continua.
      */
-    public function cambiarOrden(int $id, int $ordenUi): void
+    public function cambiarOrden(int $id, int $posicion): void
     {
-        $pdo = $this->conexion();
-        $pdo->beginTransaction();
+        $acceso = $this->consultarUna('SELECT ar_estado FROM portal_acceso_rapido WHERE ar_id = ? LIMIT 1', [$id]);
 
-        try {
-            $stmtHc = $pdo->prepare("SELECT hc_id FROM portal_home_config WHERE hc_seccion = 'accesos_rapidos' LIMIT 1");
-            $stmtHc->execute();
-            $hcId = $stmtHc->fetchColumn();
-
-            if (!$hcId) {
-                throw new \RuntimeException('No existe configuración para accesos_rapidos en portal_home_config');
-            }
-
-            $this->ejecutar(
-                "DELETE FROM portal_home_seleccion WHERE hs_entidad = 'acceso_rapido' AND hs_entidad_id = ?",
-                [$id]
-            );
-            $this->ejecutar('UPDATE portal_acceso_rapido SET ar_orden = 0 WHERE ar_id = ?', [$id]);
-
-            if ($ordenUi >= 1 && $ordenUi <= 4) {
-                $ordenDb = $ordenUi - 1;
-
-                $this->ejecutar(
-                    "DELETE FROM portal_home_seleccion WHERE hs_entidad = 'acceso_rapido' AND hs_orden = ?",
-                    [$ordenDb]
-                );
-                $this->ejecutar(
-                    "INSERT INTO portal_home_seleccion (hs_hc_id, hs_entidad, hs_entidad_id, hs_orden) VALUES (?, 'acceso_rapido', ?, ?)",
-                    [$hcId, $id, $ordenDb]
-                );
-                $this->ejecutar('UPDATE portal_acceso_rapido SET ar_orden = 0 WHERE ar_orden = ?', [$ordenUi]);
-                $this->ejecutar('UPDATE portal_acceso_rapido SET ar_orden = ? WHERE ar_id = ?', [$ordenUi, $id]);
-            }
-
-            $pdo->commit();
-        } catch (Throwable $error) {
-            $pdo->rollBack();
-            throw $error;
+        if ($acceso === null || (int) $acceso['ar_estado'] !== 1) {
+            throw new \RuntimeException('Solo se puede ordenar un acceso activo.');
         }
+
+        $ids = array_values(array_filter($this->idsActivosEnOrden(), static fn (int $x): bool => $x !== $id));
+        $total = count($ids) + 1;
+        $destino = max(0, min($total - $posicion, count($ids)));
+        array_splice($ids, $destino, 0, [$id]);
+
+        $this->guardarOrden($ids);
     }
 }

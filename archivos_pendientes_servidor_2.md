@@ -267,3 +267,16 @@ Antes había que activar el banner aquí Y marcarlo con un check en "Página de 
 - [ ] portal-intranet/public/assets/js/shared/custom-select.js (ARCHIVO COMPARTIDO: agrega `window.CustomSelect.refrescar()` para estilizar combos pintados por JS; no cambia nada de lo que ya hacía; Ctrl+F5 tras subirlo)
 - [ ] portal-intranet/public/assets/css/portalWeb/configuracion/banners_accesos_rapidos.css (estilo compacto `.orden-combo` del combo de orden)
 - (portal-public/home/index.php: además de lo anotado arriba, el carrusel y el popup ya no consultan hc_activo, porque Página de Inicio ya no tiene su interruptor)
+
+
+### Banners, popups y accesos rápidos: orden DESCENDENTE (el número más alto sale primero) — actualización del lote anterior
+
+Cambio pedido por el docente: en la lista y en el portal público sale primero el número más alto (N ... 1); al activar uno toma el número más alto y queda primero; al cambiar un número en el combo las tarjetas se reordenan solas; los desactivados pasan al final solo al recargar o volver a entrar (al apagar uno no salta). Funciona igual para banners, popups y accesos rápidos. Los accesos rápidos ya no se limitan a 4 lugares ni usan portal_home_seleccion: su orden está en `ar_orden`, igual que los banners (`ban_orden`). **Sin cambios de BD.** Importante: como el orden pasa a ser descendente, el orden que tenían hoy los accesos en el portal se invierte (antes salía el 1 primero); se acomoda con los combos. "Página de Inicio" deja también la sección de Accesos rápidos (solo conserva Reconocimientos y Convenios). Archivos de este cambio (los ya listados arriba se vuelven a subir en su versión nueva):
+
+- [ ] portal-public/home/index.php (carrusel, popup y accesos: activos ordenados por número descendente; ya no dependen de Página de Inicio)
+- [ ] portal-intranet/src/Repositories/PortalWeb/Configuracion/BannerRepository.php
+- [ ] portal-intranet/src/Repositories/PortalWeb/Configuracion/AccesoRapidoRepository.php (reescrito: usa ar_orden)
+- [ ] portal-intranet/src/Services/PortalWeb/Configuracion/AccesoRapidoService.php (cambiarOrden)
+- [ ] portal-intranet/src/Services/PortalWeb/Configuracion/PaginaInicioService.php (ya sin secciones de Carrusel, Pop-up ni Accesos)
+- [ ] portal-intranet/views/portalWeb/configuracion/pagina_inicio.php (solo Reconocimientos y Convenios)
+- [ ] portal-intranet/public/assets/js/administracion/sistema_seguridad/Banners_AccesosRapidos.js (orden descendente, reordenamiento automático, desactivados fijos hasta recargar)
