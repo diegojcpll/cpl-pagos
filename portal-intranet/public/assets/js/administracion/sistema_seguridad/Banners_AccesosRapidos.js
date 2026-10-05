@@ -849,7 +849,6 @@ function renderAccesos() {
       // Si no está activo, desactivamos el select y cambiamos el mensaje al pasar el mouse
       const estadoSelect = estaActivo ? "" : "disabled";
       const tituloSelect = estaActivo ? "Orden en la página de inicio: el número más alto se muestra primero (máximo 4)" : "Debes activar el acceso para elegir un orden";
-      const tituloSelect = estaActivo ? "Orden en la página de inicio (1-4)" : "Debes activar el acceso para elegir un orden";
 
       const comboOrden = accesosPermisos.canEdit ? `
         <div class="orden-combo" title="${tituloSelect}">
