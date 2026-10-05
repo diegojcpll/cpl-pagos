@@ -28,15 +28,6 @@ final class PaginaInicioRepository extends Repository
         return $config;
     }
 
-    /** Cuántos banners activos de un tipo ('carrusel' o 'popup') se publican hoy en el portal. */
-    public function contarBannersActivos(string $tipo): int
-    {
-        return (int) $this->ejecutar(
-            'SELECT COUNT(*) FROM portal_banner WHERE ban_estado = 1 AND ban_tipo = ?',
-            [$tipo]
-        )->fetchColumn();
-    }
-
     /** @return array<int,array<string,mixed>> */
     public function obtenerSelecciones(): array
     {

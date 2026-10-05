@@ -382,3 +382,22 @@
 .modal-overlay-topmost {
     z-index: 99999;
 }
+
+/* Combo de orden (posición en el portal): el combo estándar del sistema (cs-select) en
+   versión compacta, para que quepa junto al interruptor de cada tarjeta. */
+.orden-combo {
+    width: 62px;
+    flex-shrink: 0;
+}
+
+.orden-combo .cs-select__trigger {
+    height: 30px;
+    padding: 0 9px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.orden-combo .cs-select__trigger i {
+    font-size: 9px;
+}

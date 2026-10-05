@@ -237,7 +237,9 @@ $publicidades = [];
 
 $popupConfig = $homeConfig['popup'] ?? null;
 
-if ($popupConfig && (int)$popupConfig['hc_activo'] === 1) {
+// El popup y el carrusel ya no se ocultan desde Página de Inicio: los controla cada banner
+// (interruptor + orden en "Banners y accesos rápidos"), por eso no se consulta hc_activo.
+{
 
     // Banners activos de tipo popup, en el orden definido en "Banners y accesos rápidos"
     // (misma regla que el carrusel: ban_orden 1, 2, 3...; sin número, al final).
@@ -279,7 +281,7 @@ $heroSlides = [];
 
 $bannerConfig = $homeConfig['banner'] ?? null;
 
-if ($bannerConfig && (int)$bannerConfig['hc_activo'] === 1) {
+{
 
     // Banners activos de tipo carrusel, en el orden que se define en "Banners y accesos
     // rápidos" (ban_orden 1, 2, 3...; los que aún no tienen número, al final y del más

@@ -18,8 +18,6 @@ final class PaginaInicioService
 {
     /** Definición de secciones -- mismo mapeo id-UI <-> clave-BD del archivo original. */
     private const SECCIONES = [
-        'banner' => ['id' => 'banner', 'name' => 'Carrusel noticias', 'icon' => 'fa-solid fa-image'],
-        'popup' => ['id' => 'popup', 'name' => 'Publicidad Pop-up', 'icon' => 'fa-solid fa-rectangle-ad'],
         'accesos_rapidos' => ['id' => 'quickAccess', 'name' => 'Accesos rápidos', 'icon' => 'fa-solid fa-layer-group'],
         'reconocimientos' => ['id' => 'recognition', 'name' => 'Reconocimientos', 'icon' => 'fa-solid fa-award'],
         'convenios' => ['id' => 'convenios', 'name' => 'Convenios', 'icon' => 'fa-solid fa-award'],
@@ -27,8 +25,6 @@ final class PaginaInicioService
 
     /** Mapeo inverso: id de sección en el frontend -> clave de sección en la BD. */
     private const MAPEO_ID_A_CLAVE = [
-        'banner' => 'banner',
-        'popup' => 'popup',
         'quickAccess' => 'accesos_rapidos',
         'recognition' => 'reconocimientos',
         'convenios' => 'convenios',
@@ -130,19 +126,7 @@ final class PaginaInicioService
                 $cantidad = 0;
                 $ordenRotacion = null;
 
-                if ($section['id'] === 'banner') {
-                    $modo = 'manual';
-                    $ordenRotacion = in_array($data['rotationOrder'] ?? '', ['aleatorio', 'fijo', 'secuencial'], true)
-                        ? $data['rotationOrder']
-                        : 'aleatorio';
-                    // Los banners ya no se eligen aquí: los activos se publican según el
-                    // orden de "Banners y accesos rápidos". Esta sección solo conserva su
-                    // interruptor y el orden de rotación.
-                    $cantidad = $this->repositorio->contarBannersActivos('carrusel');
-                } elseif ($section['id'] === 'popup') {
-                    $modo = 'manual';
-                    $cantidad = $this->repositorio->contarBannersActivos('popup');
-                } elseif ($section['id'] === 'quickAccess') {
+                if ($section['id'] === 'quickAccess') {
                     $modo = 'manual';
                     $cantidad = count(array_filter($data['selectedAccess'], fn ($val) => !empty($val)));
                 } elseif ($section['id'] === 'recognition') {
@@ -160,8 +144,8 @@ final class PaginaInicioService
                 $this->repositorio->actualizarConfigSeccion($dbKey, (bool) $section['enabled'], $modo, (int) $cantidad, $ordenRotacion);
             }
 
-            // Banners y popups: ya NO se reemplazan sus selecciones aquí; se administran en
-            // "Banners y accesos rápidos" (el interruptor publica y el combo numérico ordena).
+            // Banners y popups ya no se configuran aquí: se administran en
+            // "Banners y accesos rápidos" (el interruptor publica y el combo ordena).
 
             $accessItems = array_values(array_filter($data['selectedAccess']));
             $this->reemplazarSelecciones('accesos_rapidos', 'acceso_rapido', $accessItems);

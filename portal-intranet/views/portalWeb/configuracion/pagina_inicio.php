@@ -97,37 +97,6 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                                 </div>
 
                                 <div id="sectionConfigPanel" class="pi-section-config-panel pi-hidden">
-                                    <div id="bannerConfig" class="pi-section-config pi-hidden">
-                                        <div class="pi-form-group">
-                                            <div class="pi-info-note" style="padding:12px 14px;border:1px solid #e5e7eb;border-radius:12px;background:#f9fafb;color:#4b5563;font-size:13px;line-height:1.5;">
-                                                <strong style="color:#111827;">Los banners se administran en <a href="<?php echo htmlspecialchars(INTRANET_BASE, ENT_QUOTES, 'UTF-8'); ?>/accesos_rapidos" style="color:#c90000;font-weight:600;">Banners y accesos rápidos</a>.</strong><br>
-                                                Allí, al <strong>activar</strong> un banner se publica al instante en el portal y con el combo numérico eliges la posición en que sale (1 = primero). Aquí solo se muestra u oculta toda la sección y se define el orden de rotación.
-                                            </div>
-                                        </div>
-
-                                        <div class="pi-form-group">
-                                            <label>Orden de rotación <span class="pi-required">*</span></label>
-                                            <div class="pi-radio-group">
-                                                <label><input type="radio" name="rotationOrder" value="aleatorio" <?php echo $rotOrder == 'aleatorio' ? 'checked' : ''; ?>
-                                                        class="rotation-order-radio"> Aleatorio</label>
-                                                <label><input type="radio" name="rotationOrder" value="fijo" <?php echo $rotOrder == 'fijo' ? 'checked' : ''; ?>
-                                                        class="rotation-order-radio"> Fijo</label>
-                                                <label><input type="radio" name="rotationOrder" value="secuencial" <?php echo $rotOrder == 'secuencial' ? 'checked' : ''; ?>
-                                                        class="rotation-order-radio"> Secuencial</label>
-                                            </div>
-                                        </div>
-
-                                    </div>
-
-                                    <div id="popupConfig" class="pi-section-config pi-hidden">
-                                        <div class="pi-form-group">
-                                            <div class="pi-info-note" style="padding:12px 14px;border:1px solid #e5e7eb;border-radius:12px;background:#f9fafb;color:#4b5563;font-size:13px;line-height:1.5;">
-                                                <strong style="color:#111827;">La publicidad emergente se administra en <a href="<?php echo htmlspecialchars(INTRANET_BASE, ENT_QUOTES, 'UTF-8'); ?>/accesos_rapidos" style="color:#c90000;font-weight:600;">Banners y accesos rápidos</a>.</strong><br>
-                                                Allí, al <strong>activar</strong> un banner de tipo popup se publica al instante y con el combo numérico eliges el orden en que sale. Aquí solo se muestra u oculta toda la sección.
-                                            </div>
-                                        </div>
-
-                                    </div>
 
                                     <div id="quickAccessConfig" class="pi-section-config pi-hidden">
                                         <div class="pi-form-group"><label>Acceso 1</label><select class="pi-select access-select"

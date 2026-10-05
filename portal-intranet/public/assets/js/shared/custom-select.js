@@ -37,6 +37,8 @@
         const menu = document.createElement('div');
         menu.className = 'cs-select__menu';
         menu.setAttribute('role', 'listbox');
+        // Referencia al <select> dueño: permite limpiar el menú si el <select> se elimina del DOM.
+        menu._csSelect = select;
 
         // Buscador opcional (data-cs-searchable).
         const buscable = select.hasAttribute('data-cs-searchable');
@@ -269,6 +271,21 @@
     function inicializar() {
         document.querySelectorAll('select[data-cs-select]').forEach(crearCombo);
     }
+
+    // Para páginas que pintan sus <select data-cs-select> por JS (ej. las tarjetas de
+    // Banners y accesos rápidos, que se vuelven a dibujar en cada cambio): después de
+    // asignar el innerHTML se llama window.CustomSelect.refrescar() para estilizar los
+    // nuevos y quitar los menús de los <select> que ya no existen.
+    window.CustomSelect = {
+        refrescar: function () {
+            document.querySelectorAll('.cs-select__menu').forEach(function (menu) {
+                if (menu._csSelect && !menu._csSelect.isConnected) {
+                    menu.remove();
+                }
+            });
+            inicializar();
+        },
+    };
 
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', inicializar);

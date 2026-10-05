@@ -37,10 +37,11 @@ final class BannerRepository extends Repository
             $parametros[] = '%' . $filtros['q'] . '%';
         }
 
-        // La lista va del más nuevo al más antiguo. Aparte, cada banner ACTIVO trae su
+        // La lista muestra primero los banners ACTIVOS y al final los desactivados; dentro
+        // de cada grupo, del más nuevo al más antiguo. Cada banner ACTIVO trae además su
         // "posicion" (1, 2, 3...) = el lugar en que sale en el portal público, dentro de
         // los activos de su mismo tipo (carrusel o popup).
-        $sql = 'SELECT * FROM portal_banner WHERE ' . implode(' AND ', $where) . ' ORDER BY ban_id DESC';
+        $sql = 'SELECT * FROM portal_banner WHERE ' . implode(' AND ', $where) . ' ORDER BY (ban_estado = 1) DESC, ban_id DESC';
         $filas = $this->consultar($sql, $parametros);
 
         $posiciones = [];

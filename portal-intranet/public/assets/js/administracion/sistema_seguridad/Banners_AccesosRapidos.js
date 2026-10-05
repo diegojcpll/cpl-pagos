@@ -549,11 +549,26 @@ function bindFiltros() {
 }
 
 // ─── CARGA Y RENDER BANNERS ──────────────────────────────────
+// Orden de las tarjetas mientras el usuario está en esta pantalla: se fija en la primera
+// carga (activos primero, desactivados al final) y no cambia al apagar o prender un
+// interruptor, para que la tarjeta no "salte" en el momento. Al recargar la página o volver
+// a entrar desde el menú, los desactivados pasan al final.
+let ordenSesionBanners = null;
+
 async function cargarBanners() {
   const res = await fetch(`${API}?action=listar_banners`);
   const data = await res.json();
   if (data.success) {
-    banners = data.data;
+    if (ordenSesionBanners === null) {
+      ordenSesionBanners = data.data.map((b) => b.ban_id);
+    }
+
+    // Los banners que no estaban en la primera carga (recién creados) van arriba.
+    const lugar = (b) => {
+      const i = ordenSesionBanners.indexOf(b.ban_id);
+      return i === -1 ? -1 : i;
+    };
+    banners = [...data.data].sort((a, b) => lugar(a) - lugar(b));
     renderBanners();
   }
 }
@@ -568,7 +583,8 @@ function comboOrdenBanner(b) {
   const posicion = parseInt(b.posicion, 10) || 0;
   const total = parseInt(b.total_posiciones, 10) || 0;
 
-  let opciones = `<option value="0" ${posicion === 0 ? 'selected' : ''}>-</option>`;
+  // El "-" solo aparece en un banner inactivo (sin posición); uno activo siempre tiene número.
+  let opciones = posicion === 0 ? `<option value="0" selected>-</option>` : "";
   for (let i = 1; i <= total; i++) {
     opciones += `<option value="${i}" ${posicion === i ? 'selected' : ''}>${i}</option>`;
   }
@@ -577,12 +593,14 @@ function comboOrdenBanner(b) {
     ? `Orden en el portal (${b.ban_tipo === 'popup' ? 'publicidad emergente' : 'carrusel'}): 1 = sale primero`
     : 'Activa el banner para elegir su orden';
 
+  // Combo estándar del sistema (data-cs-select), en versión compacta (.orden-combo).
   return `
-    <select class="px-1 py-1 h-[28px] w-[50px] rounded-lg text-[12px] font-bold bg-gray-100 text-gray-600 border border-gray-200 outline-none cursor-pointer hover:bg-gray-200 transition-colors text-center disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-gray-50"
-        title="${titulo}" ${activo ? '' : 'disabled'}
-        onchange="cambiarOrdenBanner(${b.ban_id}, this.value)">
-        ${opciones}
-    </select>
+    <div class="orden-combo" title="${titulo}">
+      <select data-cs-select ${activo ? '' : 'disabled'}
+          onchange="cambiarOrdenBanner(${b.ban_id}, this.value)">
+          ${opciones}
+      </select>
+    </div>
   `;
 }
 
@@ -672,6 +690,9 @@ function renderBanners() {
         </div>
     `,
     ).join("");
+
+  // Los combos se vuelven a pintar en cada render: se les aplica el estilo estándar.
+  window.CustomSelect?.refrescar();
 }
 
 window.toggleBanner = async function (id, estadoActual) {
@@ -776,9 +797,9 @@ function renderAccesos() {
 
       for (let i = 1; i <= 4; i++) {
         const isSelectedElsewhere = posicionesOcupadas.includes(i) && ordenActual !== i;
-        if (isSelectedElsewhere) {
-          optionsHtml += `<option value="${i}" hidden style="display:none;">${i}</option>`;
-        } else {
+        // El combo estándar lista todas las <option>, así que las posiciones que ocupa
+        // otro acceso simplemente no se ofrecen (antes se ocultaban con hidden).
+        if (!isSelectedElsewhere) {
           optionsHtml += `<option value="${i}" ${ordenActual === i ? 'selected' : ''}>${i}</option>`;
         }
       }
@@ -788,12 +809,12 @@ function renderAccesos() {
       const tituloSelect = estaActivo ? "Orden en la página de inicio (1-4)" : "Debes activar el acceso para elegir un orden";
 
       const comboOrden = accesosPermisos.canEdit ? `
-        <select class="px-1 py-1 h-[28px] w-[46px] rounded-lg text-[12px] font-bold bg-gray-100 text-gray-600 border border-gray-200 outline-none cursor-pointer hover:bg-gray-200 transition-colors text-center disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-gray-50"
-            title="${tituloSelect}"
-            ${estadoSelect}
-            onchange="cambiarOrdenAcceso(${a.ar_id}, this.value)">
-            ${optionsHtml}
-        </select>
+        <div class="orden-combo" title="${tituloSelect}">
+          <select data-cs-select ${estadoSelect}
+              onchange="cambiarOrdenAcceso(${a.ar_id}, this.value)">
+              ${optionsHtml}
+          </select>
+        </div>
       ` : '';
 
       return `
@@ -829,6 +850,9 @@ function renderAccesos() {
         </div>
     `;
     }).join("");
+
+  // Los combos se vuelven a pintar en cada render: se les aplica el estilo estándar.
+  window.CustomSelect?.refrescar();
 }
 
 window.toggleAcceso = async function (id, estadoActual) {
