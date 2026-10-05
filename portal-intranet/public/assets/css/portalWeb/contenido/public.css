@@ -1850,3 +1850,21 @@
     color: #374151;
     margin-bottom: 6px;
 }
+
+/* Combos estándar del sistema (cs-select) dentro de filas que ya eran flex: el combo ocupa
+   el espacio disponible (periodos de decano) o un ancho fijo (tipo de campo). */
+.periodo-item .cs-select {
+    flex: 1;
+    min-width: 0;
+}
+
+.campo-item .cs-select {
+    width: 130px;
+    flex: none;
+}
+
+.campo-item .cs-select .cs-select__trigger {
+    height: 32px;
+    font-size: 12px;
+    border-radius: 8px;
+}

@@ -709,7 +709,7 @@ function renderBanners() {
             <div class="p-4">
                 <h3 class="font-semibold text-gray-900 text-[14px] truncate">${b.ban_nombre}</h3>
                 <p class="text-[11px] text-gray-400 mt-0.5 truncate">${b.ban_link || "Sin enlace"}</p>
-                <div class="flex items-center justify-between mt-3">
+                <div class="flex flex-wrap items-center justify-between gap-2 mt-3">
                     <div class="flex items-center gap-2">
                     ${accesosPermisos.canEdit ? `<div class="toggle-switch" data-active="${b.ban_estado == 1 ? "true" : "false"}"
                         title="${b.ban_estado == 1 ? "Visible en el portal: clic para ocultar" : "Oculto: clic para mostrar en el portal"}"

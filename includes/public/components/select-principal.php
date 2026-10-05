@@ -14,6 +14,11 @@ $showPlaceholder = $showPlaceholder ?? true;
 $size = $size ?? null;
 $onChangeJs = $onChangeJs ?? null;
 
+// Opt-in para el intranet: usa el combo estándar del sistema (cs-select, ver
+// portal-intranet/public/assets/js/shared/custom-select.js) en lugar del diseño propio de este
+// componente. El sitio público no lo activa y sigue exactamente igual.
+$estandar = $estandar ?? false;
+
 $options = $options ?? [];
 $optionsProvider = $optionsProvider ?? null;
 $optionsProviderArgs = $optionsProviderArgs ?? [];
@@ -139,7 +144,7 @@ $selectedValues = $multiple ? array_map('strval', (array) $selectedValue) : [(st
     <?php endif; ?>
 
     <div class="relative w-full">
-        <select class="select-principal__field w-full h-[40px] px-[12px] py-0 pr-[42px] leading-[36px] rounded-lg border-2 box-border text-[14px] transition-colors duration-300 appearance-none <?= htmlspecialchars($extraClass, ENT_QUOTES, 'UTF-8'); ?>" <?= $attrString ?>>
+        <select <?= $estandar ? 'data-cs-select' : 'class="select-principal__field w-full h-[40px] px-[12px] py-0 pr-[42px] leading-[36px] rounded-lg border-2 box-border text-[14px] transition-colors duration-300 appearance-none ' . htmlspecialchars($extraClass, ENT_QUOTES, 'UTF-8') . '"' ?> <?= $attrString ?>>
             <?php if (!$multiple && $showPlaceholder): ?>
                 <option value=""><?= htmlspecialchars((string) $placeholder, ENT_QUOTES, 'UTF-8'); ?></option>
             <?php endif; ?>
@@ -152,7 +157,9 @@ $selectedValues = $multiple ? array_map('strval', (array) $selectedValue) : [(st
             <?php endforeach; ?>
         </select>
 
+          <?php if (!$estandar): ?>
           <span class="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 select-principal__icon pointer-events-none"
               style="mask: url('<?= htmlspecialchars((string) $dropdownIcon, ENT_QUOTES, 'UTF-8'); ?>') no-repeat center; -webkit-mask: url('<?= htmlspecialchars((string) $dropdownIcon, ENT_QUOTES, 'UTF-8'); ?>') no-repeat center; mask-size: 88% 88%; -webkit-mask-size: 88% 88%;"></span>
+          <?php endif; ?>
     </div>
 </div>

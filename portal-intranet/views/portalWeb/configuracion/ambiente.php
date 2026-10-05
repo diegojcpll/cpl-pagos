@@ -195,14 +195,10 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                 <div class="form-group">
                     <label for="new-estado" class="form-label">Estado <span>*</span></label>
 
-                    <div class="select-principal-wrapper">
-                        <select id="new-estado" class="input-principal select-principal">
+                    <select id="new-estado" data-cs-select>
                             <option value="1">Activo</option>
                             <option value="0">Inactivo / Mantenimiento</option>
                         </select>
-
-                        <i class="fa-solid fa-chevron-down select-principal-icon"></i>
-                    </div>
 
                     <div class="field-error-message" id="error-new-estado"></div>
                 </div>
@@ -297,14 +293,10 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                 <div class="form-group">
                     <label for="edit-estado" class="form-label">Estado <span>*</span></label>
 
-                    <div class="select-principal-wrapper">
-                        <select id="edit-estado" class="input-principal select-principal">
+                    <select id="edit-estado" data-cs-select>
                             <option value="1">Activo</option>
                             <option value="0">Inactivo / Mantenimiento</option>
                         </select>
-
-                        <i class="fa-solid fa-chevron-down select-principal-icon"></i>
-                    </div>
 
                     <div class="field-error-message" id="error-edit-estado"></div>
                 </div>

@@ -419,11 +419,7 @@
                                                 <label class="block text-sm font-medium text-gray-700 mb-1">
                                                     Colegiado <span class="text-red-400">*</span>
                                                 </label>
-                                                <select id="rec-col-id"
-                                                    class="w-full h-[42px] border border-gray-200 rounded-xl px-3 text-sm
-                                                        text-gray-700 focus:outline-none focus:border-[#C90000]
-                                                        focus:ring-2 focus:ring-[#C90000]/20"
-                                                    onchange="_recActualizarTitulo()">
+                                                <select id="rec-col-id" data-cs-select data-cs-searchable onchange="_recActualizarTitulo()">
                                                     <option value="">Cargando colegiados...</option>
                                                 </select>
                                                 <!-- Filtro texto -->
@@ -439,10 +435,7 @@
                                                 <label class="block text-sm font-medium text-gray-700 mb-1">
                                                     Tipo de distinción
                                                 </label>
-                                                <select id="rec-distincion"
-                                                    class="w-full h-[42px] border border-gray-200 rounded-xl px-3 text-sm
-                                                        text-gray-700 focus:outline-none focus:border-[#C90000]
-                                                        focus:ring-2 focus:ring-[#C90000]/20">
+                                                <select id="rec-distincion" data-cs-select>
                                                     <option value="">Seleccionar tipo...</option>
                                                     <option value="merito">Mérito profesional</option>
                                                     <option value="huesped ilustre">Huésped ilustre</option>
@@ -774,8 +767,7 @@
                                 <div class="grid grid-cols-2 gap-4 mb-4">
                                     <div>
                                         <label class="np-label">Periodo de gestión <span class="text-red-400">*</span></label>
-                                        <select id="junta-periodo-id"
-                                            class="w-full h-[42px] border border-gray-200 rounded-xl px-3 text-sm text-gray-700 focus:outline-none focus:border-[#C90000] focus:ring-2 focus:ring-[#C90000]/20">
+                                        <select id="junta-periodo-id" data-cs-select>
                                             <option value="">Cargando periodos...</option>
                                         </select>
                                     </div>

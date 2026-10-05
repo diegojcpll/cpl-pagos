@@ -73,23 +73,19 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                                     </div>
 
                                     <div class="relative w-48 flex-shrink-0">
-                                        <select id="filtro-tipo-banners"
-                                            class="select-animado w-full pl-4 pr-10 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#C90000] focus:border-transparent outline-none text-[13px] appearance-none bg-white cursor-pointer transition-all h-[42px]">
+                                        <select id="filtro-tipo-banners" data-cs-select>
                                             <option value="">Todos los tipos</option>
                                             <option value="carrusel">Carrusel (Noticias)</option>
                                             <option value="popup">Pop-up (Publicidad)</option>
                                         </select>
-                                        <i class="fa-solid fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 text-xs pointer-events-none transition-all duration-200"></i>
                                     </div>
 
                                     <div class="relative w-48 flex-shrink-0">
-                                        <select id="filtro-estado-banners"
-                                            class="select-animado w-full pl-4 pr-10 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#C90000] focus:border-transparent outline-none text-[13px] appearance-none bg-white cursor-pointer transition-all h-[42px]">
+                                        <select id="filtro-estado-banners" data-cs-select>
                                             <option value="">Todos los estados</option>
                                             <option value="1">Activos</option>
                                             <option value="0">Inactivos</option>
                                         </select>
-                                        <i class="fa-solid fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 text-xs pointer-events-none transition-all duration-200"></i>
                                     </div>
                                 </div>
 
@@ -131,13 +127,11 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                                     </div>
 
                                     <div class="relative w-48 flex-shrink-0">
-                                        <select id="filtro-estado-accesos"
-                                            class="select-animado w-full pl-4 pr-10 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#C90000] focus:border-transparent outline-none text-[13px] appearance-none bg-white cursor-pointer transition-all h-[42px]">
+                                        <select id="filtro-estado-accesos" data-cs-select>
                                             <option value="">Todos los estados</option>
                                             <option value="1">Activos</option>
                                             <option value="0">Inactivos</option>
                                         </select>
-                                        <i class="fa-solid fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 text-xs pointer-events-none transition-all duration-200"></i>
                                     </div>
                                 </div>
 
@@ -252,8 +246,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
 
                     <div class="mb-3">
                         <label class="block text-[12px] font-medium text-gray-700 mb-1 required">Tipo de banner</label>
-                        <select id="banner-type" required
-                            class="filter-control w-full px-3 py-2 text-[13px] cursor-pointer">
+                        <select id="banner-type" required data-cs-select>
                             <option value="carrusel">Carrusel (Noticias)</option>
                             <option value="popup">Pop-up (Publicidad)</option>
                         </select>

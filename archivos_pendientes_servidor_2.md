@@ -280,3 +280,17 @@ Cambio pedido por el docente: en la lista y en el portal público sale primero e
 - [ ] portal-intranet/src/Services/PortalWeb/Configuracion/PaginaInicioService.php (ya sin secciones de Carrusel, Pop-up ni Accesos)
 - [ ] portal-intranet/views/portalWeb/configuracion/pagina_inicio.php (solo Reconocimientos y Convenios)
 - [ ] portal-intranet/public/assets/js/administracion/sistema_seguridad/Banners_AccesosRapidos.js (orden descendente, reordenamiento automático, desactivados fijos hasta recargar)
+
+
+### Combos: todo el intranet con el mismo diseño (combo estándar cs-select)
+
+Revisión de todos los `<select>` del intranet (65 pantallas, 262 combos): los que aún usaban un diseño propio (flecha manual, bordes distintos, selects nativos) pasan al combo estándar del sistema. Sin cambios de BD; tras subirlos hacer Ctrl+F5. Los cambios son solo de presentación; el valor y los eventos de cada combo siguen funcionando igual.
+
+- [ ] portal-intranet/views/portalWeb/configuracion/ambiente.php (combos de Estado en Nuevo y Editar)
+- [ ] portal-intranet/views/portalWeb/configuracion/banners_accesos_rapidos.php (3 filtros y el tipo de banner)
+- [ ] portal-intranet/views/portalWeb/contenido/nueva_publicacion.php (colegiado, tipo de distinción y periodo de gestión)
+- [ ] portal-intranet/public/assets/js/portalWeb/contenido/contenido.js (junta, decanos y tipo de campo: se arman por código; se quita el buscador manual de colegiados porque el combo estándar ya trae buscador)
+- [ ] portal-intranet/public/assets/css/portalWeb/contenido/public.css (ancho de los combos dentro de las filas de periodos y de campos)
+- [ ] portal-intranet/views/portalWeb/configuracion/usuarios.php (combos del formulario con la opción `estandar`)
+- [ ] portal-intranet/views/portalWeb/contenido/bolsa_laboral.php (ídem)
+- [ ] includes/public/components/select-principal.php (ARCHIVO COMPARTIDO con el sitio público, en la RAÍZ: agrega la opción `estandar` desactivada por defecto; el sitio público no cambia en nada)

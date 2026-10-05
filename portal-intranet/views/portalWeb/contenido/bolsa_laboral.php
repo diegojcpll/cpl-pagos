@@ -324,6 +324,7 @@ if (!function_exists('claseEstado')) {
                                     Tipo <span class="field-required">*</span>
                                 </label>
                                 <?php renderSelectPrincipal([
+                                'estandar' => true,
                                     'name' => 'ol_tipo',
                                     'id' => 'ol_tipo',
                                     'selectedValue' => 'Tiempo Completo',

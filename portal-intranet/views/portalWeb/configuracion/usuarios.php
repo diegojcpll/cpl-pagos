@@ -252,6 +252,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                         <div class="maintenance-form__group">
                             <label for="new-tipo-doc">Tipo de documento <span class="maintenance-form__required" aria-hidden="true">*</span></label>
                             <?php renderSelectPrincipal([
+                                'estandar' => true,
                                 'name' => 'new_tipo_doc',
                                 'id' => 'new-tipo-doc',
                                 'selectedValue' => '',
@@ -293,6 +294,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                         <div class="maintenance-form__group">
                             <label for="new-nacionalidad">Nacionalidad <span class="maintenance-form__required" aria-hidden="true">*</span></label>
                             <?php renderSelectPrincipal([
+                                'estandar' => true,
                                 'name' => 'new_nacionalidad',
                                 'id' => 'new-nacionalidad',
                                 'selectedValue' => '',
@@ -330,6 +332,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                         <div class="maintenance-form__group">
                             <label for="new-departamento">Departamento <span class="maintenance-form__required" aria-hidden="true">*</span></label>
                             <?php renderSelectPrincipal([
+                                'estandar' => true,
                                 'name' => 'new_departamento',
                                 'id' => 'new-departamento',
                                 'selectedValue' => '',
@@ -343,6 +346,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                         <div class="maintenance-form__group">
                             <label for="new-provincia">Provincia <span class="maintenance-form__required" aria-hidden="true">*</span></label>
                             <?php renderSelectPrincipal([
+                                'estandar' => true,
                                 'name' => 'new_provincia',
                                 'id' => 'new-provincia',
                                 'selectedValue' => '',
@@ -356,6 +360,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                         <div class="maintenance-form__group">
                             <label for="new-distrito">Distrito <span class="maintenance-form__required" aria-hidden="true">*</span></label>
                             <?php renderSelectPrincipal([
+                                'estandar' => true,
                                 'name' => 'new_distrito',
                                 'id' => 'new-distrito',
                                 'selectedValue' => '',
@@ -590,6 +595,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                         <div class="maintenance-form__group">
                             <label for="edit-departamento">Departamento <span class="maintenance-form__required" aria-hidden="true">*</span></label>
                             <?php renderSelectPrincipal([
+                                'estandar' => true,
                                 'name' => 'edit_departamento',
                                 'id' => 'edit-departamento',
                                 'selectedValue' => '',
@@ -603,6 +609,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                         <div class="maintenance-form__group">
                             <label for="edit-provincia">Provincia <span class="maintenance-form__required" aria-hidden="true">*</span></label>
                             <?php renderSelectPrincipal([
+                                'estandar' => true,
                                 'name' => 'edit_provincia',
                                 'id' => 'edit-provincia',
                                 'selectedValue' => '',
@@ -616,6 +623,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                         <div class="maintenance-form__group">
                             <label for="edit-distrito">Distrito <span class="maintenance-form__required" aria-hidden="true">*</span></label>
                             <?php renderSelectPrincipal([
+                                'estandar' => true,
                                 'name' => 'edit_distrito',
                                 'id' => 'edit-distrito',
                                 'selectedValue' => '',

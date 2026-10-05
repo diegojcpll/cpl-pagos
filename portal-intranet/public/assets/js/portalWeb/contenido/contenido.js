@@ -1454,18 +1454,9 @@ async function agregarMiembroJunta() {
                             <label class="block text-sm font-medium text-gray-700 mb-1">
                                 Colegiado <span class="text-red-400">*</span>
                             </label>
-                            <select id="junta-col-${idx}"
-                                class="w-full h-[42px] border border-gray-200 rounded-xl px-3 text-sm
-                                       text-gray-700 focus:outline-none focus:border-[#C90000]
-                                       focus:ring-2 focus:ring-[#C90000]/20">
+                            <select id="junta-col-${idx}" data-cs-select data-cs-searchable>
                                 ${opsColegiados}
                             </select>
-                            <input type="text" id="junta-col-search-${idx}"
-                                placeholder="Filtrar por nombre o DNI..."
-                                oninput="_filtrarSelectColegiado('junta-col-${idx}', this.value)"
-                                class="mt-1 w-full h-[34px] border border-gray-100 rounded-lg px-3 text-xs
-                                       text-gray-600 focus:outline-none focus:border-[#C90000]"
-                            />
                         </div>
 
                         <!-- Cargo -->
@@ -1473,10 +1464,7 @@ async function agregarMiembroJunta() {
                             <label class="block text-sm font-medium text-gray-700 mb-1">
                                 Cargo <span class="text-red-400">*</span>
                             </label>
-                            <select id="junta-cargo-${idx}"
-                                class="w-full h-[42px] border border-gray-200 rounded-xl px-3 text-sm
-                                       text-gray-700 focus:outline-none focus:border-[#C90000]
-                                       focus:ring-2 focus:ring-[#C90000]/20">
+                            <select id="junta-cargo-${idx}" data-cs-select>
                                 ${opsCargos}
                             </select>
                         </div>
@@ -1486,6 +1474,7 @@ async function agregarMiembroJunta() {
             </div>
         </div>`;
     lista.appendChild(div);
+    window.CustomSelect?.refrescar(); // estiliza los combos recién agregados
 }
 
 /* ═══════════════════════════════════════════════════
@@ -1545,18 +1534,9 @@ async function agregarDecano() {
                         <label class="block text-sm font-medium text-gray-700 mb-1">
                             Colegiado <span class="text-red-400">*</span>
                         </label>
-                        <select id="decano-col-${idx}"
-                            class="w-full h-[42px] border border-gray-200 rounded-xl px-3 text-sm
-                                   text-gray-700 focus:outline-none focus:border-[#C90000]
-                                   focus:ring-2 focus:ring-[#C90000]/20">
+                        <select id="decano-col-${idx}" data-cs-select data-cs-searchable>
                             ${opsColegiados}
                         </select>
-                        <input type="text" id="decano-col-search-${idx}"
-                            placeholder="Filtrar por nombre o DNI..."
-                            oninput="_filtrarSelectColegiado('decano-col-${idx}', this.value)"
-                            class="mt-1 w-full h-[34px] border border-gray-100 rounded-lg px-3 text-xs
-                                   text-gray-600 focus:outline-none focus:border-[#C90000]"
-                        />
                     </div>
 
                     <!-- Periodos -->
@@ -1566,9 +1546,7 @@ async function agregarDecano() {
                         </label>
                         <div class="periodos-lista" id="periodos-decano-${idx}">
                             <div class="periodo-item">
-                                <select class="decano-periodo-sel w-full h-[38px] border border-gray-200
-                                               rounded-xl px-3 text-sm text-gray-700 focus:outline-none
-                                               focus:border-[#C90000]">
+                                <select class="decano-periodo-sel" data-cs-select>
                                     ${opsPeriodos}
                                 </select>
                                 <button type="button" class="btn-del-periodo"
@@ -1594,6 +1572,7 @@ async function agregarDecano() {
             </div>
         </div>`;
     lista.appendChild(div);
+    window.CustomSelect?.refrescar(); // estiliza los combos recién agregados
 }
 
 async function agregarPeriodoDecano(listaId) {
@@ -1606,8 +1585,7 @@ async function agregarPeriodoDecano(listaId) {
     const div = document.createElement('div');
     div.className = 'periodo-item';
     div.innerHTML = `
-        <select class="decano-periodo-sel w-full h-[38px] border border-gray-200 rounded-xl px-3
-                       text-sm text-gray-700 focus:outline-none focus:border-[#C90000]">
+        <select class="decano-periodo-sel" data-cs-select>
             ${opsPeriodos}
         </select>
         <button type="button" class="btn-del-periodo"
@@ -1618,31 +1596,7 @@ async function agregarPeriodoDecano(listaId) {
             </svg>
         </button>`;
     lista.appendChild(div);
-}
-
-/* ── Filtrar select de colegiados por texto ─────── */
-function _filtrarSelectColegiado(selectId, q) {
-    const sel = document.getElementById(selectId);
-    if (!sel || !window._bdColegiados) return;
-    const qLow = q.toLowerCase().trim();
-    const currentValue = sel.value;
-    sel.innerHTML = `<option value="">Buscar colegiado...</option>`;
-    window._bdColegiados
-        .filter(c => !qLow
-            || c.nombre_completo.toLowerCase().includes(qLow)
-            || (c.per_nro_dociden || '').includes(qLow))
-        .forEach(c => {
-            const opt = document.createElement('option');
-            opt.value = c.col_id;
-            opt.textContent = c.nombre_completo + (c.per_nro_dociden ? ' — ' + c.per_nro_dociden : '');
-            if (String(c.col_id) === String(currentValue)) {
-                opt.selected = true;
-            }
-            sel.appendChild(opt);
-        });
-    if (currentValue) {
-        sel.value = currentValue;
-    }
+    window.CustomSelect?.refrescar(); // estiliza los combos recién agregados
 }
 
 /* =========================================================
@@ -1882,7 +1836,7 @@ function agregarCampo(nombre = '', tipo = 'texto', requerido = false) {
     div.innerHTML = `
         <span class="text-gray-300 cursor-grab"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg></span>
         <input type="text" value="${escHtml(nombre)}" placeholder="Nombre del campo" class="campo-nombre flex-1 border border-gray-200 rounded px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-primary/40" />
-        <select class="campo-tipo border border-gray-200 rounded-lg px-2 py-1 bg-white text-xs text-gray-600 focus:outline-none" style="min-width:90px">${opts}</select>
+        <select class="campo-tipo" data-cs-select>${opts}</select>
         <label class="flex items-center gap-1.5 cursor-pointer select-none">
             <input type="checkbox" ${requerido ? 'checked' : ''} class="sr-only toggle-input campo-req" />
             <div class="toggle-label relative w-10 h-5 bg-gray-300 rounded-full transition-colors duration-200"><div class="toggle-dot absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform duration-200"></div></div>
@@ -1891,6 +1845,7 @@ function agregarCampo(nombre = '', tipo = 'texto', requerido = false) {
         <button onclick="this.closest('.campo-item').remove()" class="text-red-400 hover:text-red-600 ml-1"><svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
     `;
     lista.appendChild(div);
+    window.CustomSelect?.refrescar(); // estiliza los combos recién agregados
     const tog = div.querySelector('.campo-req');
     const lab = tog?.nextElementSibling;
     if (lab) lab.style.backgroundColor = tog.checked ? '#c90000' : '';
