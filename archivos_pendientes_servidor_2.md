@@ -325,3 +325,7 @@ Antes el campo solo aparecía con el estado "Programado". Ahora se muestra con B
 - [ ] portal-intranet/views/portalWeb/contenido/nueva_publicacion.php (ya listado; el bloque de fecha ya no está oculto y su texto de ayuda cambia según el estado)
 - [ ] portal-intranet/public/assets/js/portalWeb/contenido/contenido.js (ya listado)
 - [ ] portal-intranet/public/assets/js/portalWeb/contenido/nueva_publicacion_api.js (ya listado)
+
+Ajuste a lo anterior (mismos 2 archivos .js, no hay archivos nuevos): (1) con "Programado" la fecha se sugiere 1 hora después de la actual (editable) para que no dé el error de "debe ser futura" si no se toca; (2) "Publicado" con fecha futura se bloquea con un aviso que indica usar "Programado" (el portal público no filtra por fecha y lo mostraría ya, fijado arriba); (3) el texto de ayuda del campo cambia según el estado y, si el tipo es Evento, avisa que se usa la fecha del evento si no se cambia la fecha.
+- [ ] portal-intranet/public/assets/js/portalWeb/contenido/contenido.js (ya listado)
+- [ ] portal-intranet/public/assets/js/portalWeb/contenido/nueva_publicacion_api.js (ya listado)

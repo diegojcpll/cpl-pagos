@@ -334,15 +334,32 @@ function _npAhoraLocalISO() {
 function _npActualizarFechaPorEstado(estado) {
     const inp = document.getElementById('pub_fecha_pub');
     const hint = document.getElementById('hint-fecha-programacion');
+    const actual = estado
+        || (typeof cselectGetValue === 'function' && cselectGetValue('cs-estado-pub'))
+        || 'borrador';
+    const esEvento = typeof cselectGetValue === 'function' && cselectGetValue('cs-tipo') === 'eventos';
 
     if (hint) {
-        hint.textContent = estado === 'programado'
-            ? 'Establece la fecha y hora futura en la que la publicación pasará automáticamente a estado "publicado".'
-            : 'Se completa con la fecha y hora actuales; puedes cambiarla manualmente.';
+        let texto;
+        if (actual === 'programado') {
+            texto = 'Elige la fecha y hora futura en la que la publicación pasará automáticamente a estado "publicado". Se sugiere 1 hora después de la actual.';
+        } else if (actual === 'publicado') {
+            texto = 'Se completa con la fecha y hora actuales; puedes cambiarla manualmente. Si la fecha es futura, usa el estado "Programado".';
+        } else {
+            texto = 'Se completa con la fecha y hora actuales; puedes cambiarla manualmente.';
+        }
+        if (esEvento) {
+            texto += ' En un evento, si no cambias esta fecha se usa la fecha del evento.';
+        }
+        hint.textContent = texto;
     }
 
     if (inp && inp.dataset.manual !== '1') {
-        inp.value = _npAhoraLocalISO();
+        // Programado exige una fecha futura: se sugiere 1 hora después de la actual (editable).
+        const base = new Date();
+        if (actual === 'programado') base.setHours(base.getHours() + 1);
+        const p = (n) => String(n).padStart(2, '0');
+        inp.value = `${base.getFullYear()}-${p(base.getMonth() + 1)}-${p(base.getDate())}T${p(base.getHours())}:${p(base.getMinutes())}`;
     }
 }
 
@@ -579,7 +596,10 @@ document.addEventListener('DOMContentLoaded', async function () {
             console.warn('Tipos desde API no disponibles, usando fallback');
         }
 
-        cselectInit('cs-tipo', tiposOpciones, tiposOpciones[0]?.value || 'noticias', actualizarTipo);
+        cselectInit('cs-tipo', tiposOpciones, tiposOpciones[0]?.value || 'noticias', function () {
+            actualizarTipo.apply(this, arguments);
+            _npActualizarFechaPorEstado(); // el aviso de la fecha cambia si el tipo es Evento
+        });
         actualizarTipo();
     }
 

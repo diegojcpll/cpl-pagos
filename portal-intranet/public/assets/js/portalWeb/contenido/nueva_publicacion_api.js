@@ -867,6 +867,19 @@ async function npGuardar() {
             // Borrador y Publicado: se guarda la fecha y hora indicadas (por defecto, las actuales).
             const inpOtra = document.getElementById('pub_fecha_pub');
             pub_fecha_pub = (inpOtra && inpOtra.value) ? inpOtra.value : null;
+            // Publicado con fecha futura: el portal público lo mostraría ya (solo mira el estado) y
+            // quedaría fijado arriba por su fecha. Para publicar en una fecha futura existe "Programado".
+            if (estado === 'publicado' && pub_fecha_pub && new Date(pub_fecha_pub) > new Date(Date.now() + 60000)) {
+                if (typeof mostrarToast === "function") mostrarToast('La fecha es futura. Para que se publique en esa fecha elige el estado "Programado", o deja la fecha actual para publicar ahora.', "danger");
+                _npGuardando = false;
+                if (btn) {
+                    btn.disabled = false;
+                    btn.style.opacity = '';
+                    btn.style.cursor = '';
+                }
+                if (btnTxt) btnTxt.textContent = txtOriginal || 'Aceptar';
+                return;
+            }
         }
 
         const esTipoSinTitulo = NP_TIPOS_SIN_TITULO.includes(tipoSlug);
