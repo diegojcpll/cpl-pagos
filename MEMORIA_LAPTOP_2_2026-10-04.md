@@ -1,5 +1,13 @@
 # Dónde nos quedamos — 2026-10-04 (memoria para la laptop 2)
 
+> ## ACTUALIZACIÓN 2026-10-07 (leer esto primero)
+>
+> - **Todo lo de la libreta 2 YA está en el servidor** (el zip del 04-oct y los cambios del 05-oct). **La libreta vigente es la 3: `archivos_pendientes_servidor_3.md`.** No agregar nada a la 2; cuando Junior confirme que la 3 subió, abrir la 4.
+> - **Hallazgo de hoy:** las imágenes/archivos subidos desde el intranet (Multimedia, fotos de publicaciones, Documentos institucionales, Comisiones) se veían rotos en el servidor. El archivo se guardaba bien en `uploads/` de la raíz, pero la BD guardaba la ruta física del disco (`/home2/.../uploads/multimedia/x.jpg`). Causa: `core/db.php` calculaba `BASE_URL` con el `DOCUMENT_ROOT` del host y en `intranet.cpplambayeque.pe` (docroot = `portal-intranet/`) no restaba nada. Junior pensaba que «guardar dentro de portal-intranet/ no funciona»: no era eso. Reproducido en la simulación y corregido (commit `5dc7655`): `BASE_URL` sale de `BASE_PATH` del `.env`.
+> - **Lo que debe hacer el profe (libreta 3):** subir `core/db.php` y DESPUÉS correr `migracion_rutas_subidas_intranet.sql` (repetible; repara lo ya subido mal). Zip: `E:\Descargas\cpl_libreta3_2026-10-07.zip` en la laptop 1 (solo esos 2 archivos + `PASOS_LIBRETA3.txt`). Verificar: la miniatura de «CPI Leon XIV.jpg» en Multimedia y al editar la noticia.
+> - En la laptop 2 hay commits del 05-oct (banners, combos, fecha de programación) que la laptop 1 ya integró con `git pull --rebase`. Antes de trabajar: `git pull`.
+> - Detalle técnico en las memorias locales `bug-base-url-subdominio-intranet-subidas` y `simulacion-servidor-real-dos-puertos`. El resto de este documento sigue siendo válido como historia del 04-oct.
+
 Junior lleva mañana (2026-10-05) la laptop 2 a la presentación. Si hay que corregir algo, este archivo dice en qué punto está todo. Escrito por Claude en la laptop 1.
 
 ## Cómo retomar (3 pasos)
