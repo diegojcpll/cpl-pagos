@@ -97,9 +97,19 @@ class DB {
 // ── URL base calculada automáticamente ───────
 define('BASE_DIR', realpath(__DIR__ . '/..'));
 
-$_root = str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT']);
-$_base = str_replace('\\', '/', realpath(__DIR__ . '/..'));
-$_rel  = str_replace($_root, '', $_base);
+// BASE_URL es lo que se antepone a la ruta que se GUARDA en la BD (/uploads/...), así que
+// debe ser la ruta del proyecto en el dominio PRINCIPAL. Se toma de BASE_PATH (.env), que
+// vale igual en el dominio principal y en el subdominio del intranet. La deducción por
+// DOCUMENT_ROOT solo sirve cuando el host sirve la raíz del proyecto: en el intranet
+// (docroot = portal-intranet/) dejaba la ruta física del disco (/home2/.../uploads/...)
+// y las imágenes subidas desde ahí se veían rotas.
+if (defined('BASE_PATH')) {
+    $_rel = rtrim(str_replace('\\', '/', (string) BASE_PATH), '/');
+} else {
+    $_root = str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT']);
+    $_base = str_replace('\\', '/', realpath(__DIR__ . '/..'));
+    $_rel  = str_replace($_root, '', $_base);
+}
 
 define('BASE_URL', $_rel);
 
