@@ -411,7 +411,12 @@ async function generarDeuda(insId, boton) {
         await cargarEventos();
     } catch (error) {
         console.error('Error al generar la deuda:', error);
-        window.alert(error.message || 'No se pudo generar la deuda.');
+        await cplAvisar({
+            titulo: 'No se pudo generar la deuda',
+            mensaje: error.message || 'No se pudo generar la deuda.',
+            icono: 'fa-triangle-exclamation',
+            variante: 'peligro',
+        });
         if (boton) boton.disabled = false;
     }
 }

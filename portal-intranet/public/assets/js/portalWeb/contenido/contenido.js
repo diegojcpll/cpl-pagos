@@ -403,7 +403,7 @@ document.addEventListener('DOMContentLoaded', async function () {
 
     /* ── Toolbar Quill ───────────────────────────────────── */
     document.querySelectorAll('.qtc-btn[data-action]').forEach(btn => {
-        btn.addEventListener('click', function (e) {
+        btn.addEventListener('click', async function (e) {
             e.preventDefault();
             if (!window.quill && document.getElementById('editor')) {
                 window.quill = new Quill('#editor', { theme: 'snow', modules: { toolbar: false } });
@@ -426,8 +426,17 @@ document.addEventListener('DOMContentLoaded', async function () {
                 else q.removeFormat(q.getSelection()?.index || 0, q.getLength());
             }
             if (action === 'image') {
-                const url = prompt('URL de la imagen:');
-                if (url) { const r = q.getSelection(true); q.insertEmbed(r.index, 'image', url); }
+                // El cuadro quita el foco del editor: se guarda la posición del cursor antes de abrirlo.
+                const posicion = q.getSelection(true);
+                const url = await cplPedirTexto({
+                    titulo: 'Insertar imagen',
+                    mensaje: 'Pega la dirección (URL) de la imagen.',
+                    etiqueta: 'URL de la imagen',
+                    placeholder: 'https://...',
+                    icono: 'fa-image',
+                    textoAceptar: 'Insertar',
+                });
+                if (url) { q.insertEmbed(posicion.index, 'image', url); }
             }
         });
     });
@@ -713,9 +722,18 @@ document.addEventListener('DOMContentLoaded', async function () {
 /* ===============ACCIONES TOOLBAR QUILL============================== */
 function guardarContenido() { mostrarToast('Contenido guardado correctamente', 'success'); }
 function modoEdicion() { window.quill?.focus(); mostrarToast('Modo edición activo', 'info'); }
-function limpiarEditor() {
+async function limpiarEditor() {
     if (!window.quill) return;
-    if (confirm('¿Limpiar todo el contenido del editor?')) {
+    const confirmado = await cplConfirmar({
+        titulo: 'Limpiar contenido',
+        mensaje: '¿Limpiar todo el contenido del editor?',
+        ayuda: 'Se borrará todo el texto escrito en el editor.',
+        textoAceptar: 'Limpiar',
+        icono: 'fa-trash-can',
+        iconoAceptar: 'fa-trash-can',
+        variante: 'peligro',
+    });
+    if (confirmado) {
         window.quill.setContents([]);
         mostrarToast('Contenido eliminado', 'danger');
     }
@@ -2152,8 +2170,17 @@ async function mvGuardarValor() {
     });
 }
 
-function mvEliminarValor(idx) {
-    if (!confirm('Eliminar este valor?')) return;
+async function mvEliminarValor(idx) {
+    const confirmado = await cplConfirmar({
+        titulo: 'Eliminar valor',
+        mensaje: '¿Eliminar este valor?',
+        ayuda: 'Se quitará de la lista; el cambio se guarda al aceptar la publicación.',
+        textoAceptar: 'Eliminar',
+        icono: 'fa-trash-can',
+        iconoAceptar: 'fa-trash-can',
+        variante: 'peligro',
+    });
+    if (!confirmado) return;
     _mvValores.splice(idx, 1);
     mvRenderizarTabla();
 }

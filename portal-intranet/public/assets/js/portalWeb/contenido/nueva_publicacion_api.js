@@ -1639,8 +1639,14 @@ window.previewFoto = function (input, wrapId) {
 };
 
 
-function cancelarPublicacion() {
-    const confirmar = confirm('¿Deseas cancelar? Los cambios no guardados se perderán.');
+async function cancelarPublicacion() {
+    const confirmar = await cplConfirmar({
+        titulo: 'Cancelar edición',
+        mensaje: '¿Deseas cancelar?',
+        ayuda: 'Los cambios no guardados se perderán.',
+        textoAceptar: 'Aceptar',
+        icono: 'fa-triangle-exclamation',
+    });
 
     if (!confirmar) return;
 

@@ -29,3 +29,15 @@ Al pegar en «Contenido y archivos» un enlace largo sin espacios (p. ej. los de
 - [ ] portal-intranet/public/assets/css/portalWeb/contenido/public.css (se agregó un bloque al final de la sección «Área editable adaptable»; el resto del archivo no cambia)
 
 Prueba después de subirlo: Publicaciones, Nueva publicación, pegar en «Contenido y archivos» un enlace largo sin espacios (p. ej. uno de `l.facebook.com/l.php?u=...`): el enlace debe partirse dentro del recuadro y el formulario no debe moverse ni salirse de la pantalla.
+
+### Ventanas nativas del navegador («intranet.cpplambayeque.pe dice…») reemplazadas por el cuadro del sistema
+
+Al pulsar la papelera del editor de Publicaciones salía el `confirm()` nativo del navegador («¿Limpiar todo el contenido del editor?», con el nombre del dominio, otra letra y otros botones). Se creó un cuadro compartido con el mismo aspecto que los modales de confirmación del sistema (ícono, X arriba, «✕ Cancelar» y «✓ Aceptar»/«Eliminar»), en tres variantes en `shared/utils.js` (que ya se carga en todo el panel): `cplConfirmar()`, `cplAvisar()` y `cplPedirTexto()`. Reemplazan a `confirm()`, `alert()` y `prompt()`. El texto variable se muestra como texto (nunca como HTML), Esc / X / clic en el fondo cancelan, y en acciones de borrado el foco queda en Cancelar para que un Enter por descuido no borre. Si por algún motivo no estuviera cargado `mantenimientos.css`, se usa el diálogo nativo como respaldo. Se aplicó en: papelera del editor (Limpiar contenido), «Eliminar valor» (Misión, Visión y Valores), «¿Deseas cancelar?» de Nueva publicación, el aviso de guardado de Página de inicio (éxito y error) y el aviso de «No se pudo generar la deuda» en Pagos de eventos. No se tocaron 3 `confirm()` de funciones antiguas de `contenido.js` que ya no se alcanzan desde ninguna pantalla (lista vieja de publicaciones). Sin cambios de BD; tras subirlos hace falta Ctrl+F5 por la caché. Estos 5 archivos van juntos (`utils.js` es el que define los cuadros):
+
+- [ ] portal-intranet/public/assets/js/shared/utils.js (se agregan los 3 cuadros al final; `escaparHtml` no cambia)
+- [ ] portal-intranet/public/assets/js/portalWeb/contenido/contenido.js (papelera del editor, «Eliminar valor» y el botón de imagen con URL ahora usan los cuadros del sistema)
+- [ ] portal-intranet/public/assets/js/portalWeb/contenido/nueva_publicacion_api.js (`cancelarPublicacion` usa el cuadro del sistema)
+- [ ] portal-intranet/views/portalWeb/configuracion/pagina_inicio.php (el aviso de «Configuración guardada» / error usa el cuadro del sistema)
+- [ ] portal-intranet/public/assets/js/pagos/eventos/gestionar_pagos_eventos.js (el aviso de error al generar la deuda usa el cuadro del sistema)
+
+Prueba después de subirlo: (1) Publicaciones, Nueva publicación: la papelera del editor abre el cuadro «Limpiar contenido» con «✕ Cancelar» y «Limpiar»; Cancelar deja el texto, Limpiar lo borra; (2) Misión, Visión y Valores: la papelera de un valor abre «Eliminar valor»; (3) el botón «Cancelar» del formulario abre «Cancelar edición»; (4) Página de inicio: Guardar muestra «Configuración guardada correctamente» en el cuadro del sistema.

@@ -355,13 +355,28 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                 const result = await response.json();
 
                 if (result.success) {
-                    alert('Configuración guardada correctamente.');
+                    // El botón vuelve a su estado normal antes de mostrar el aviso.
+                    btn.disabled = false;
+                    btn.innerHTML = originalContent;
+                    await cplAvisar({
+                        titulo: 'Página de inicio',
+                        mensaje: 'Configuración guardada correctamente.',
+                        icono: 'fa-circle-check',
+                        variante: 'ok',
+                    });
                 } else {
                     throw new Error(result.message || 'Error al guardar la configuración');
                 }
             } catch (error) {
                 console.error('Error:', error);
-                alert('Hubo un error al guardar: ' + error.message);
+                btn.disabled = false;
+                btn.innerHTML = originalContent;
+                await cplAvisar({
+                    titulo: 'No se pudo guardar',
+                    mensaje: 'Hubo un error al guardar: ' + error.message,
+                    icono: 'fa-triangle-exclamation',
+                    variante: 'peligro',
+                });
             } finally {
                 btn.disabled = false;
                 btn.innerHTML = originalContent;
