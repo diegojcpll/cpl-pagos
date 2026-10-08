@@ -1811,6 +1811,22 @@
     overflow-y: auto;
 }
 
+/* Enlaces largos sin espacios (p. ej. los de Facebook/Zoom): se parten dentro del editor.
+   Sin esto, la columna (un elemento flex que no se encoge por debajo de su contenido más
+   ancho) crecía hasta el largo del enlace y empujaba el formulario fuera de la pantalla. */
+#col-izquierda,
+#col-izquierda .editor-archivos-card,
+.editor-archivos-card .ea-editor-wrap,
+.quill-editor-body,
+.ql-container.ql-snow {
+    min-width: 0;
+}
+
+.ql-editor {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
 /* Parte de archivos abajo */
 .ea-divisor,
 .ea-files-section {
