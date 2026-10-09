@@ -1,692 +1,466 @@
 <?php
-// ==============================================================================
-// VISTA: Página de Inicio (secciones del home del portal)
-// NOTA: Configuración, permisos y carga de datos manejados por PaginaInicioController.
-// ==============================================================================
+/**
+ * Vista: Portal web > Configuración > Página de inicio.
+ * Cuatro pestañas: Banners principales y Accesos rápidos (permiso accesos_rapidos) y
+ * Reconocimientos y Convenios (permiso pagina_inicio). Sin lógica de negocio: todo lo que usa
+ * lo arma PaginaInicioController::index(). Reemplaza a las pantallas «Banners y accesos
+ * rápidos» y «Página de Inicio» de antes.
+ */
 require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
+
+// Pestañas según los permisos de cada módulo; la primera disponible es la que se abre.
+$pestanas = [];
+
+if ($verBanners) {
+    $pestanas[] = ['id' => 'banners', 'etiqueta' => 'Banners principales'];
+    $pestanas[] = ['id' => 'accesos', 'etiqueta' => 'Accesos rápidos'];
+}
+
+if ($verInicio) {
+    $pestanas[] = ['id' => 'reconocimientos', 'etiqueta' => 'Reconocimientos'];
+    $pestanas[] = ['id' => 'convenios', 'etiqueta' => 'Convenios'];
+}
+
+$pestanaInicial = $pestanas[0]['id'] ?? 'banners';
+
+// Textos de las secciones que se arman con publicaciones.
+$seccionesPublicacion = [
+    'reconocimientos' => [
+        'plural' => 'reconocimientos',
+        'singular' => 'reconocimiento',
+        'buscar' => 'Buscar reconocimiento…',
+    ],
+    'convenios' => [
+        'plural' => 'convenios',
+        'singular' => 'convenio',
+        'buscar' => 'Buscar convenio…',
+    ],
+];
 ?>
 <!DOCTYPE html>
 <html lang="es">
 <?php require_once VIEWS_PATH . '/layout/admin_head.php'; ?>
 
-<body>
+<script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                fontFamily: {
+                    sans: ['Inter', 'sans-serif'],
+                }
+            }
+        }
+    }
+</script>
+
+<body class="bg-gray-50 min-h-screen text-gray-800 font-sans">
     <?php require_once VIEWS_PATH . '/layout/admin_topbar.php'; ?>
 
     <div class="admin-layout" id="adminLayout">
         <?php require_once VIEWS_PATH . '/layout/admin_sidebar.php'; ?>
-
         <section class="admin-content">
 
             <main class="admin-page page">
-                <!-- Breadcrumb -->
                 <nav class="admin-breadcrumb" aria-label="Breadcrumb">
-                    <a href="<?php echo INTRANET_BASE; ?>/dashboard">Dashboard</a>
+                    <a href="<?= e($basePath ?? ''); ?>/dashboard">Dashboard</a>
                     <span class="admin-breadcrumb__separator">&gt;</span>
-
                     <span>Portal web</span>
                     <span class="admin-breadcrumb__separator">&gt;</span>
-
                     <span>Configuración</span>
                     <span class="admin-breadcrumb__separator">&gt;</span>
-
-                    <span class="admin-breadcrumb__current">Página de Inicio</span>
+                    <span class="admin-breadcrumb__current">Página de inicio</span>
                 </nav>
 
-                <!-- Encabezado -->
                 <div class="maintenance-header">
                     <div class="maintenance-header__content">
-                        <h1><i class="fa-solid <?php echo htmlspecialchars($moduleIcon); ?>" aria-hidden="true"></i> Página de Inicio</h1>
-                        <p>Personaliza las secciones y el contenido que se muestra en la página de inicio del portal.</p>
+                        <h1><i class="fa-solid <?= e($moduleIcon ?? 'fa-house'); ?>" aria-hidden="true"></i> Página de inicio</h1>
+                        <p>Configura lo que se muestra en la página de inicio del portal: banners, accesos rápidos, reconocimientos y convenios.</p>
                     </div>
-                    <?php if ($canEditHome): ?>
-                        <button type="button" class="maintenance-primary-button" id="btnGuardarHome">
-                            <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
-                            <span>Guardar</span>
-                        </button>
-                    <?php endif; ?>
                 </div>
 
-                <div class="pi-two-column">
-                    <div class="pi-column-left">
-                        <article class="pi-config-section">
-                            <div class="pi-config-section__header">
-                                <h2>Secciones del home</h2>
-                                <p>Organiza y configura las secciones de la página de inicio</p>
-                            </div>
+                <div class="flex border-b border-gray-200 mb-6 gap-6 flex-wrap" role="tablist" aria-label="Secciones de la página de inicio">
+                    <?php foreach ($pestanas as $pestana): ?>
+                        <?php $activa = $pestana['id'] === $pestanaInicial; ?>
+                        <button type="button" id="tab-<?= e($pestana['id']); ?>" data-pi-tab="<?= e($pestana['id']); ?>"
+                            role="tab" aria-selected="<?= $activa ? 'true' : 'false'; ?>"
+                            class="pb-3 text-[14px] font-medium border-b-[3px] transition-colors <?= $activa ? 'border-[#C90000] text-[#C90000]' : 'border-transparent text-gray-500 hover:text-gray-800'; ?>">
+                            <?= e($pestana['etiqueta']); ?>
+                        </button>
+                    <?php endforeach; ?>
+                </div>
 
-                            <div class="pi-home-sections">
-                                <?php foreach ($sections as $section): ?>
-                                    <div class="pi-home-section<?php echo $section['enabled'] ? '' : ' is-disabled'; ?>"
-                                        data-id="<?php echo htmlspecialchars($section['id']); ?>">
-                                        <div class="pi-home-section__icon">
-                                            <i class="<?php echo htmlspecialchars($section['icon']); ?>"></i>
+                <div class="bg-white rounded-[20px] border border-gray-200 shadow-sm overflow-hidden mb-8">
+
+                    <?php if ($verBanners): ?>
+                    <div id="content-banners" data-pi-panel="banners" class="<?= $pestanaInicial === 'banners' ? 'block' : 'hidden'; ?>">
+                        <div class="p-6 border-b border-gray-100 bg-white">
+                            <div class="flex flex-col md:flex-row gap-4 items-center justify-between">
+                                <div class="flex flex-1 gap-4 w-full">
+                                    <div class="relative flex-1">
+                                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                            <i class="fa-solid fa-magnifying-glass text-gray-400"></i>
                                         </div>
-                                        <div class="pi-home-section__content">
-                                            <p class="pi-home-section__name">
-                                                <?php echo htmlspecialchars($section['name']); ?>
-                                            </p>
-                                            <p class="pi-home-section__meta">
-                                                <?php echo $section['enabled'] ? 'Visible en el portal' : 'Oculto'; ?>
-                                            </p>
-                                        </div>
-                                        <div class="pi-home-section__actions">
-                                            <?php if ($canEditHome): ?>
-                                                <button class="pi-icon-btn" type="button" data-action="select-section"><i
-                                                        class="fa-solid fa-gear"></i></button>
-                                                <button class="pi-icon-btn" type="button" data-action="toggle-section"><i
-                                                        class="fa-solid <?php echo $section['enabled'] ? 'fa-eye' : 'fa-eye-slash'; ?>"></i></button>
-                                            <?php endif; ?>
-                                        </div>
+                                        <input type="text" id="filtro-busqueda-banners" placeholder="Buscar por nombre..."
+                                            class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#C90000] focus:border-transparent outline-none text-[13px] transition-all h-[42px]">
                                     </div>
-                                <?php endforeach; ?>
+
+                                    <div class="relative w-48 flex-shrink-0">
+                                        <select id="filtro-tipo-banners" data-cs-select>
+                                            <option value="">Todos los tipos</option>
+                                            <option value="carrusel">Carrusel (Noticias)</option>
+                                            <option value="popup">Pop-up (Publicidad)</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="relative w-48 flex-shrink-0">
+                                        <select id="filtro-estado-banners" data-cs-select>
+                                            <option value="">Todos los estados</option>
+                                            <option value="1">Activos</option>
+                                            <option value="0">Inactivos</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <?php if ($canCreateAcceso): ?>
+                                    <div class="flex gap-3 w-full md:w-auto justify-end flex-shrink-0">
+                                        <?php renderBotonPrincipal([
+                                            'id' => 'btn-crear-banner-interno',
+                                            'tag' => 'button',
+                                            'type' => 'button',
+                                            'slot' => 'Nuevo banner',
+                                            'bgColor' => '#C90000',
+                                            'textColor' => '#FFFFFF',
+                                            'borderColor' => '#C90000',
+                                            'hoverBgColor' => '#FFFFFF',
+                                            'hoverTextColor' => '#C90000',
+                                            'iconColor' => '#FFFFFF',
+                                            'iconHoverColor' => '#C90000',
+                                            'extraClass' => 'rounded-lg h-[44px]',
+                                        ]); ?>
+                                    </div>
+                                <?php endif; ?>
                             </div>
-                        </article>
+                        </div>
+                        <div class="p-6">
+                            <div id="banners-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+                        </div>
                     </div>
 
-                    <?php if ($canEditHome): ?>
-                        <div class="pi-column-right">
-                            <article class="pi-config-section pi-config-section--sticky">
-                                <div class="pi-config-section__header">
-                                    <h2 id="sectionConfigTitle">Configuración</h2>
-                                    <p id="sectionConfigDescription">Selecciona una sección para configurarla</p>
-                                </div>
-
-                                <div id="sectionConfigEmpty" class="pi-empty-state">
-                                    <i class="fa-solid fa-gear"></i>
-                                    <p>Haz clic en el icono de configuración de una sección para ver sus opciones</p>
-                                </div>
-
-                                <div id="sectionConfigPanel" class="pi-section-config-panel pi-hidden">
-
-                                    <div id="quickAccessConfig" class="pi-section-config pi-hidden">
-                                        <div class="pi-form-group"><label>Acceso 1</label><select class="access-select" data-cs-select
-                                                id="access1">
-                                                <option value="">Seleccionar acceso</option>
-                                                <?php foreach ($availableQuickAccess as $access): ?>
-                                                    <option value="<?php echo htmlspecialchars($access['id']); ?>" <?php echo $selectedAccess['access1'] == $access['id'] ? 'selected' : ''; ?>>
-                                                        <?php echo htmlspecialchars($access['name']); ?>
-                                                    </option>
-                                                <?php endforeach; ?>
-                                            </select></div>
-                                        <div class="pi-form-group"><label>Acceso 2</label><select class="access-select" data-cs-select
-                                                id="access2">
-                                                <option value="">Seleccionar acceso</option>
-                                                <?php foreach ($availableQuickAccess as $access): ?>
-                                                    <option value="<?php echo htmlspecialchars($access['id']); ?>" <?php echo $selectedAccess['access2'] == $access['id'] ? 'selected' : ''; ?>>
-                                                        <?php echo htmlspecialchars($access['name']); ?>
-                                                    </option>
-                                                <?php endforeach; ?>
-                                            </select></div>
-                                        <div class="pi-form-group"><label>Acceso 3</label><select class="access-select" data-cs-select
-                                                id="access3">
-                                                <option value="">Seleccionar acceso</option>
-                                                <?php foreach ($availableQuickAccess as $access): ?>
-                                                    <option value="<?php echo htmlspecialchars($access['id']); ?>" <?php echo $selectedAccess['access3'] == $access['id'] ? 'selected' : ''; ?>>
-                                                        <?php echo htmlspecialchars($access['name']); ?>
-                                                    </option>
-                                                <?php endforeach; ?>
-                                            </select></div>
-                                        <div class="pi-form-group"><label>Acceso 4</label><select class="access-select" data-cs-select
-                                                id="access4">
-                                                <option value="">Seleccionar acceso</option>
-                                                <?php foreach ($availableQuickAccess as $access): ?>
-                                                    <option value="<?php echo htmlspecialchars($access['id']); ?>" <?php echo $selectedAccess['access4'] == $access['id'] ? 'selected' : ''; ?>>
-                                                        <?php echo htmlspecialchars($access['name']); ?>
-                                                    </option>
-                                                <?php endforeach; ?>
-                                            </select></div>
-                                        <div class="pi-section-actions">
-                                            <?php renderBotonTerciario([
-                                                'id' => 'btnNuevoAccess',
-                                                'tag' => 'button',
-                                                'type' => 'button',
-                                                'slot' => 'Limpiar',
-                                                'bgColor' => '#8E8E93',
-                                                'textColor' => '#FFFFFF',
-                                                'borderColor' => '#8E8E93',
-                                                'hoverBgColor' => '#FFFFFF',
-                                                'hoverTextColor' => '#8E8E93',
-                                                'iconColor' => '#FFFFFF',
-                                                'iconHoverColor' => '#8E8E93',
-                                                'extraClass' => 'rounded-lg text-sm font-semibold ',
-                                            ]); ?>
-                                        </div>
-                                    </div>
-
-                                    <div id="recognitionConfig" class="pi-section-config pi-hidden">
-                                        <div class="pi-form-group">
-                                            <label>Fuente de reconocimientos <span class="pi-required">*</span></label>
-                                            <div class="pi-radio-group">
-                                                <label><input type="radio" name="recognitionSource" value="automatico" <?php echo $recModo == 'automatico' ? 'checked' : ''; ?>
-                                                        class="recognition-source-radio"> Automático</label>
-                                                <label><input type="radio" name="recognitionSource" value="manual" <?php echo $recModo == 'manual' ? 'checked' : ''; ?>
-                                                        class="recognition-source-radio"> Selección
-                                                    manual</label>
-                                            </div>
-                                        </div>
-
-                                        <div id="recognitionAutoPanel"
-                                            class="pi-form-group<?php echo $recModo == 'automatico' ? '' : ' pi-hidden'; ?>">
-                                            <label>Cantidad de publicaciones a mostrar</label>
-                                            <div class="pi-stepper"><button type="button"
-                                                    id="btnRecognitionCountMinus">−</button><span
-                                                    id="recognitionCountValue"><?php echo (int) $recCant; ?></span><button
-                                                    type="button" id="btnRecognitionCountPlus">+</button></div>
-                                            <p class="pi-help-text">Se mostrarán los reconocimientos más recientes</p>
-                                        </div>
-
-                                        <div id="recognitionManualPanel"
-                                            class="<?php echo $recModo == 'manual' ? '' : 'pi-hidden'; ?>">
-                                            <div class="pi-form-group">
-                                                <label>Seleccionar reconocimientos</label>
-                                                <div class="pi-search-container" id="recognitionSearchContainer">
-                                                    <div class="pi-search-wrapper">
-                                                        <input type="text" class="pi-search-input" id="recognitionFilter"
-                                                            placeholder="Buscar reconocimiento...">
-                                                        <i class="fa-solid fa-magnifying-glass pi-search-icon-inside"></i>
-                                                        <button class="pi-search-clear"
-                                                            id="btnClearRecognitionFilter">
-                                                            <i class="fa-solid fa-xmark"></i>
-                                                        </button>
-                                                    </div>
-                                                    <button class="pi-search-btn-primary">
-                                                        <i class="fa-solid fa-magnifying-glass"></i>
-                                                    </button>
-                                                </div>
-                                                <div class="pi-selection-list pi-selection-list--scroll"
-                                                    id="recognitionList">
-                                                    <?php foreach ($availableRecognitions as $recognition): ?>
-                                                        <label class="pi-selection-item recognition-item"
-                                                            data-name="<?php echo htmlspecialchars(mb_strtolower($recognition['name'], 'UTF-8')); ?>">
-                                                            <input type="checkbox" class="toggle-recognition-selection"
-                                                                value="<?php echo htmlspecialchars($recognition['id']); ?>"
-                                                                <?php echo in_array($recognition['id'], $selectedRecognitions) ? 'checked' : ''; ?>>
-                                                            <span><?php echo htmlspecialchars($recognition['name']); ?></span>
-                                                        </label>
-                                                    <?php endforeach; ?>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div class="pi-section-actions">
-                                            <?php renderBotonTerciario([
-                                                'id' => 'btnNuevoRecognition',
-                                                'tag' => 'button',
-                                                'type' => 'button',
-                                                'slot' => 'Limpiar',
-                                                'bgColor' => '#8E8E93',
-                                                'textColor' => '#FFFFFF',
-                                                'borderColor' => '#8E8E93',
-                                                'hoverBgColor' => '#FFFFFF',
-                                                'hoverTextColor' => '#8E8E93',
-                                                'iconColor' => '#FFFFFF',
-                                                'iconHoverColor' => '#8E8E93',
-                                                'extraClass' => 'rounded-lg text-sm font-semibold ',
-                                            ]); ?>
-                                        </div>
-                                    </div>
-
-                                    <div id="conveniosConfig" class="pi-section-config pi-hidden">
-                                        <div class="pi-form-group">
-                                            <label>Fuente de convenios <span class="pi-required">*</span></label>
-                                            <div class="pi-radio-group">
-                                                <label><input type="radio" name="convenioSource" value="automatico" <?php echo $convModo == 'automatico' ? 'checked' : ''; ?>
-                                                        class="convenio-source-radio"> Automático</label>
-                                                <label><input type="radio" name="convenioSource" value="manual" <?php echo $convModo == 'manual' ? 'checked' : ''; ?>
-                                                        class="convenio-source-radio"> Selección manual</label>
-                                            </div>
-                                        </div>
-
-                                        <div id="convenioAutoPanel"
-                                            class="pi-form-group<?php echo $convModo == 'automatico' ? '' : ' pi-hidden'; ?>">
-                                            <label>Cantidad de convenios a mostrar</label>
-                                            <div class="pi-stepper"><button type="button"
-                                                    id="btnConvenioCountMinus">−</button><span
-                                                    id="convenioCountValue"><?php echo (int) $convCant; ?></span><button
-                                                    type="button" id="btnConvenioCountPlus">+</button></div>
-                                            <p class="pi-help-text">Se mostrarán los convenios más recientes</p>
-                                        </div>
-
-                                        <div id="convenioManualPanel"
-                                            class="<?php echo $convModo == 'manual' ? '' : 'pi-hidden'; ?>">
-                                            <div class="pi-form-group">
-                                                <label>Seleccionar convenios</label>
-                                                <div class="pi-search-container" id="convenioSearchContainer">
-                                                    <div class="pi-search-wrapper">
-                                                        <input type="text" class="pi-search-input" id="convenioFilter"
-                                                            placeholder="Buscar convenio...">
-                                                        <i class="fa-solid fa-magnifying-glass pi-search-icon-inside"></i>
-                                                        <button class="pi-search-clear"
-                                                            id="btnClearConvenioFilter">
-                                                            <i class="fa-solid fa-xmark"></i>
-                                                        </button>
-                                                    </div>
-                                                    <button class="pi-search-btn-primary">
-                                                        <i class="fa-solid fa-magnifying-glass"></i>
-                                                    </button>
-                                                </div>
-                                                <div class="pi-selection-list pi-selection-list--scroll" id="convenioList">
-                                                    <?php foreach ($availableConvenios as $convenio): ?>
-                                                        <label class="pi-selection-item convenio-item"
-                                                            data-name="<?php echo htmlspecialchars(mb_strtolower($convenio['name'], 'UTF-8')); ?>">
-                                                            <input type="checkbox" class="toggle-convenio-selection"
-                                                                value="<?php echo htmlspecialchars($convenio['id']); ?>" <?php echo in_array($convenio['id'], $selectedConvenios) ? 'checked' : ''; ?>>
-                                                            <span><?php echo htmlspecialchars($convenio['name']); ?></span>
-                                                        </label>
-                                                    <?php endforeach; ?>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div class="pi-section-actions">
-                                            <?php renderBotonTerciario([
-                                                'id' => 'btnNuevoConvenio',
-                                                'tag' => 'button',
-                                                'type' => 'button',
-                                                'slot' => 'Limpiar',
-                                                'bgColor' => '#8E8E93',
-                                                'textColor' => '#FFFFFF',
-                                                'borderColor' => '#8E8E93',
-                                                'hoverBgColor' => '#FFFFFF',
-                                                'hoverTextColor' => '#8E8E93',
-                                                'iconColor' => '#FFFFFF',
-                                                'iconHoverColor' => '#8E8E93',
-                                                'extraClass' => 'rounded-lg text-sm font-semibold ',
-                                            ]); ?>
-                                        </div>
-                                    </div>
-                                </div>
-                            </article>
+                    <div id="content-accesos" data-pi-panel="accesos" data-pi-seccion="accesos_rapidos" class="<?= $pestanaInicial === 'accesos' ? 'block' : 'hidden'; ?>">
+                        <div class="pi-barra">
+                            <div class="pi-barra__visible">
+                                <?php if ($canEditAcceso): ?>
+                                    <div class="toggle-switch" data-pi-visible="accesos_rapidos" data-active="true"
+                                        role="switch" aria-checked="true" aria-label="Mostrar los accesos rápidos en el portal" tabindex="0"
+                                        title="Visible en el portal: clic para ocultar toda la fila de accesos rápidos"></div>
+                                <?php endif; ?>
+                                <span class="pi-barra__texto" data-pi-visible-texto="accesos_rapidos">Visible en el portal</span>
+                            </div>
+                            <p class="pi-barra__ayuda">Cada acceso activo se muestra en el inicio, del número más alto al más bajo. No hay un máximo.</p>
                         </div>
+                        <p id="accesos-aviso" class="pi-aviso hidden" role="status">
+                            <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                            <span></span>
+                        </p>
+                        <div class="p-6 border-b border-gray-100 bg-white">
+                            <div class="flex flex-col md:flex-row gap-4 items-center justify-between">
+                                <div class="flex flex-1 gap-4 w-full">
+                                    <div class="relative flex-1">
+                                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                            <i class="fa-solid fa-magnifying-glass text-gray-400"></i>
+                                        </div>
+                                        <input type="text" id="filtro-busqueda-accesos" placeholder="Buscar por nombre..."
+                                            class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#C90000] focus:border-transparent outline-none text-[13px] transition-all h-[42px]">
+                                    </div>
+
+                                    <div class="relative w-48 flex-shrink-0">
+                                        <select id="filtro-estado-accesos" data-cs-select>
+                                            <option value="">Todos los estados</option>
+                                            <option value="1">Activos</option>
+                                            <option value="0">Inactivos</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <?php if ($canCreateAcceso): ?>
+                                    <div class="flex gap-3 w-full md:w-auto justify-end flex-shrink-0">
+                                        <?php renderBotonPrincipal([
+                                            'id' => 'btn-crear-acceso-interno',
+                                            'tag' => 'button',
+                                            'type' => 'button',
+                                            'slot' => 'Nuevo acceso',
+                                            'bgColor' => '#C90000',
+                                            'textColor' => '#FFFFFF',
+                                            'borderColor' => '#C90000',
+                                            'hoverBgColor' => '#FFFFFF',
+                                            'hoverTextColor' => '#C90000',
+                                            'iconColor' => '#FFFFFF',
+                                            'iconHoverColor' => '#C90000',
+                                            'extraClass' => 'rounded-lg h-[44px]',
+                                        ]); ?>
+                                    </div>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <div id="accessGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+                        </div>
+                    </div>
+                    <?php endif; ?>
+
+                    <?php if ($verInicio): ?>
+                        <?php foreach ($seccionesPublicacion as $clave => $texto): ?>
+                            <div id="content-<?= e($clave); ?>" data-pi-panel="<?= e($clave); ?>" data-pi-seccion="<?= e($clave); ?>"
+                                class="<?= $pestanaInicial === $clave ? 'block' : 'hidden'; ?>">
+
+                                <div class="pi-barra">
+                                    <div class="pi-barra__visible">
+                                        <?php if ($canEditInicio): ?>
+                                            <div class="toggle-switch" data-pi-visible="<?= e($clave); ?>" data-active="true"
+                                                role="switch" aria-checked="true" aria-label="Mostrar los <?= e($texto['plural']); ?> en el portal" tabindex="0"
+                                                title="Visible en el portal: clic para ocultar esta sección"></div>
+                                        <?php endif; ?>
+                                        <span class="pi-barra__texto" data-pi-visible-texto="<?= e($clave); ?>">Visible en el portal</span>
+                                    </div>
+
+                                    <div class="pi-seg" role="group" aria-label="Fuente de los <?= e($texto['plural']); ?>">
+                                        <button type="button" data-pi-modo="automatico" aria-pressed="true" <?= $canEditInicio ? '' : 'disabled'; ?>>Automático</button>
+                                        <button type="button" data-pi-modo="manual" aria-pressed="false" <?= $canEditInicio ? '' : 'disabled'; ?>>Selección manual</button>
+                                    </div>
+                                </div>
+
+                                <div class="p-6 pi-cuerpo">
+                                    <p class="pi-estado-carga" data-pi-carga>Cargando…</p>
+
+                                    <div data-pi-auto class="pi-auto">
+                                        <span class="pi-auto__texto">Mostrar los <?= e($texto['plural']); ?> más recientes</span>
+                                        <div class="pi-stepper" role="group" aria-label="Cantidad de <?= e($texto['plural']); ?> a mostrar">
+                                            <button type="button" data-pi-menos aria-label="Mostrar uno menos" <?= $canEditInicio ? '' : 'disabled'; ?>>−</button>
+                                            <output data-pi-cantidad aria-live="polite">3</output>
+                                            <button type="button" data-pi-mas aria-label="Mostrar uno más" <?= $canEditInicio ? '' : 'disabled'; ?>>+</button>
+                                        </div>
+                                    </div>
+
+                                    <div data-pi-manual class="pi-cols hidden">
+                                        <section class="pi-col" aria-label="<?= e(ucfirst($texto['plural'])); ?> disponibles">
+                                            <h3 class="pi-col__titulo">Disponibles <span class="pi-col__cuenta">(<span data-pi-total-disponibles>0</span>)</span></h3>
+                                            <div class="relative mb-3">
+                                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                                    <i class="fa-solid fa-magnifying-glass text-gray-400"></i>
+                                                </div>
+                                                <input type="text" data-pi-buscar placeholder="<?= e($texto['buscar']); ?>" autocomplete="off"
+                                                    class="w-full pl-10 pr-4 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#C90000] focus:border-transparent outline-none text-[13px] transition-all h-[40px]">
+                                            </div>
+                                            <div data-pi-disponibles class="pi-lista"></div>
+                                        </section>
+                                        <section class="pi-col" aria-label="<?= e(ucfirst($texto['plural'])); ?> que se mostrarán">
+                                            <h3 class="pi-col__titulo">Se mostrará en el portal <span class="pi-col__cuenta">(<span data-pi-total-seleccion>0</span>)</span></h3>
+                                            <p class="pi-col__ayuda">El número más alto se muestra primero.</p>
+                                            <div data-pi-seleccion class="pi-lista"></div>
+                                        </section>
+                                    </div>
+
+                                    <div class="pi-previa">
+                                        <p class="pi-previa__titulo">Vista previa: así se verá en la página de inicio</p>
+                                        <div data-pi-preview class="pi-cards" aria-live="polite"></div>
+                                    </div>
+
+                                    <?php if ($canVerPublicaciones): ?>
+                                        <p class="pi-enlace">
+                                            Los <?= e($texto['plural']); ?> se crean y editan en
+                                            <a href="<?= e($basePath ?? ''); ?>/publicaciones">Publicaciones</a>.
+                                        </p>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
                     <?php endif; ?>
                 </div>
             </main>
+
+    <?php if ($verBanners): ?>
+    <div id="modal-banner" class="fixed inset-0 bg-black/40 hidden items-center justify-center p-4 modal-overlay-topmost">
+        <div id="modal-banner-content" class="bg-white rounded-[20px] shadow-2xl w-full max-w-[760px] relative flex flex-col">
+            <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+                <h2 id="modal-banner-title" class="text-[20px] font-bold text-black">Agregar nuevo banner</h2>
+                <button id="btnCerrarModalBanner" class="text-gray-400 hover:text-red-500 transition-colors">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <form id="form-banner" class="flex flex-col">
+                <div class="p-6">
+                    <div class="mb-5">
+                        <label class="block text-[12px] font-medium text-gray-700 mb-2 required">Imagen del
+                            banner</label>
+                        <div id="banner-dropzone"
+                            class="mt-1 relative flex flex-col items-center justify-center px-6 py-8 border-2 border-[#C90000] border-dashed rounded-[12px] bg-white hover:bg-[#FEF2F2] transition-colors cursor-pointer group">
+                            <input id="banner-image" name="banner-image" type="file"
+                                class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                                accept=".jpg, .jpeg, .png, .webp">
+
+                            <div id="dropzone-default"
+                                class="flex flex-col items-center pointer-events-none transition-opacity w-full">
+                                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#C90000"
+                                    stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mb-3">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                    <polyline points="14 2 14 8 20 8"></polyline>
+                                    <line x1="12" y1="18" x2="12" y2="12"></line>
+                                    <polyline points="9 15 12 12 15 15"></polyline>
+                                </svg>
+                                <p class="text-[14px] font-medium text-[#C90000] text-center leading-tight">Selecciona
+                                    o<br>arrastra tu archivo</p>
+                                <p class="text-[11px] text-gray-500 mt-2">JPG, PNG o WEBP · máx. 5 MB</p>
+                            </div>
+
+                            <div id="dropzone-uploading"
+                                class="hidden flex items-center justify-center gap-4 pointer-events-none w-full px-4">
+                                <svg class="animate-spin h-8 w-8 text-[#C90000] flex-shrink-0"
+                                    xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
+                                        stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor"
+                                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                                    </path>
+                                </svg>
+                                <div class="flex flex-col text-left overflow-hidden w-full max-w-[200px]">
+                                    <p id="upload-filename"
+                                        class="text-[13px] font-medium text-gray-800 truncate w-full"></p>
+                                    <p id="upload-filesize" class="text-[11px] text-gray-500"></p>
+                                    <p class="text-[10px] font-bold text-[#C90000] tracking-wider mt-0.5 uppercase">
+                                        Cargando</p>
+                                </div>
+                            </div>
+
+                            <div id="dropzone-error"
+                                class="hidden flex items-center justify-center gap-3 pointer-events-none w-full px-2">
+                                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#ED1925"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                                    class="flex-shrink-0">
+                                    <path
+                                        d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z">
+                                    </path>
+                                    <line x1="12" y1="9" x2="12" y2="13"></line>
+                                    <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                                </svg>
+                                <div class="flex flex-col text-left">
+                                    <p class="text-[12px] font-bold text-[#ED1925] uppercase tracking-wide">Error al
+                                        cargar el archivo</p>
+                                    <p id="error-message-text" class="text-[11px] text-gray-700 leading-tight mt-0.5">
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="block text-[12px] font-medium text-gray-700 mb-1 required">Nombre
+                            referencial</label>
+                        <input type="text" id="banner-name" required placeholder="Ej: Banner Fiestas Patrias"
+                            class="filter-control w-full px-3 py-2 text-[13px]" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="block text-[12px] font-medium text-gray-700 mb-1 required">Tipo de banner</label>
+                        <select id="banner-type" required data-cs-select>
+                            <option value="carrusel">Carrusel (Noticias)</option>
+                            <option value="popup">Pop-up (Publicidad)</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="block text-[12px] font-medium text-gray-700 mb-1">URL de destino</label>
+                        <input type="url" id="banner-link" placeholder="https://"
+                            class="filter-control w-full px-3 py-2 text-[13px]" />
+                    </div>
+                </div>
+
+                <div
+                    class="px-6 py-4 flex items-center justify-end gap-3 border-t border-gray-100 bg-gray-50 rounded-b-[20px]">
+                    <button type="button" id="btnCancelarModalBanner" class="maintenance-secondary-button" title="Cancelar">
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                        <span>Cancelar</span>
+                    </button>
+                    <button type="submit" id="btnGuardarBanner" class="maintenance-primary-button" title="Aceptar">
+                        <i class="fa-solid fa-check" aria-hidden="true"></i>
+                        <span>Aceptar</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-acceso" class="fixed inset-0 bg-black/40 z-50 hidden items-center justify-center p-4">
+        <div id="modal-acceso-content" class="bg-white rounded-[20px] shadow-2xl w-full max-w-[500px] relative flex flex-col">
+            <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+                <h2 id="modal-acceso-title" class="text-[20px] font-bold text-black">Agregar acceso rápido</h2>
+                <button id="btnCerrarModalAcceso" class="text-gray-400 hover:text-red-500 transition-colors">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <form id="form-acceso" class="flex flex-col">
+                <div class="p-6 space-y-4">
+                    <div>
+                        <label class="block text-[12px] font-medium text-gray-700 mb-1 required">Nombre del acceso
+                        </label>
+                        <input type="text" id="access-name" placeholder="Ej: Portal de Transparencia" required
+                            class="filter-control w-full px-3 py-2 text-[13px]" />
+                    </div>
+                    <div>
+                        <label class="block text-[12px] font-medium text-gray-700 mb-1 required">URL de destino
+                        </label>
+                        <input type="url" id="access-link" placeholder="https://" required
+                            class="filter-control w-full px-3 py-2 text-[13px]" />
+                    </div>
+                    <div>
+                        <label class="block text-[12px] font-medium text-gray-700 mb-2 required">Ícono</label>
+                        <input type="hidden" id="access-icon" required />
+                        <div id="icon-picker" class="grid grid-cols-6 gap-2"></div>
+                        <p id="icon-error" class="text-[11px] text-red-500 mt-1 hidden">Selecciona un ícono</p>
+                    </div>
+                </div>
+                <div
+                    class="px-6 py-4 flex items-center justify-end gap-3 border-t border-gray-100 bg-gray-50 rounded-b-[20px]">
+                    <button type="button" id="btnCancelarAcceso" class="maintenance-secondary-button" title="Cancelar">
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                        <span>Cancelar</span>
+                    </button>
+                    <button type="submit" id="btnGuardarAcceso" class="maintenance-primary-button" title="Aceptar">
+                        <i class="fa-solid fa-check" aria-hidden="true"></i>
+                        <span>Aceptar</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <?php endif; ?>
         </section>
     </div>
 
+    <?php /* Debe ir DESPUÉS de #adminLayout y ANTES del JS: la navegación del menú (AJAX) solo
+             vuelve a ejecutar los scripts que están ahí; en <head> no se ejecutaba y los botones
+             Editar/Eliminar no aparecían hasta recargar con F5. */ ?>
     <script>
-        (function () {
-        'use strict';
-        const sections = <?php echo json_encode($sections, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?>;
-        let currentSections = sections.map((section) => ({
-            ...section
-        }));
-        let selectedSectionId = null;
-        let selectedBanners = <?php echo json_encode($selectedBanners); ?>;
-        let selectedPopups = <?php echo json_encode($selectedPopups); ?>;
-        let rotationOrder = <?php echo json_encode((string) $rotOrder); ?>;
-        let selectedAccess = <?php echo json_encode($selectedAccess); ?>;
-        let recognitionSource = <?php echo json_encode((string) $recModo); ?>;
-        let recognitionCount = <?php echo (int) $recCant; ?>;
-        let selectedRecognitions = <?php echo json_encode($selectedRecognitions); ?>;
-        let convenioSource = <?php echo json_encode((string) $convModo); ?>;
-        let convenioCount = <?php echo (int) $convCant; ?>;
-        let selectedConvenios = <?php echo json_encode($selectedConvenios); ?>;
-        const PAGINA_INICIO_API = `${window.basePath}/api/portalweb/configuracion/pagina_inicio`;
-
-        async function saveHomeConfig() {
-            const btn = document.getElementById('btnGuardarHome');
-            const originalContent = btn.innerHTML;
-
-            try {
-                btn.disabled = true;
-                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Guardando...';
-
-                const response = await fetch(PAGINA_INICIO_API, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        currentSections,
-                        selectedBanners,
-                        selectedPopups,
-                        rotationOrder,
-                        selectedAccess,
-                        recognitionSource,
-                        recognitionCount,
-                        selectedRecognitions,
-                        convenioSource,
-                        convenioCount,
-                        selectedConvenios
-                    })
-                });
-
-                const result = await response.json();
-
-                if (result.success) {
-                    // El botón vuelve a su estado normal antes de mostrar el aviso.
-                    btn.disabled = false;
-                    btn.innerHTML = originalContent;
-                    await cplAvisar({
-                        titulo: 'Página de inicio',
-                        mensaje: 'Configuración guardada correctamente.',
-                        icono: 'fa-circle-check',
-                        variante: 'ok',
-                    });
-                } else {
-                    throw new Error(result.message || 'Error al guardar la configuración');
-                }
-            } catch (error) {
-                console.error('Error:', error);
-                btn.disabled = false;
-                btn.innerHTML = originalContent;
-                await cplAvisar({
-                    titulo: 'No se pudo guardar',
-                    mensaje: 'Hubo un error al guardar: ' + error.message,
-                    icono: 'fa-triangle-exclamation',
-                    variante: 'peligro',
-                });
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = originalContent;
-            }
-        }
-
-        function selectSection(sectionId) {
-            selectedSectionId = sectionId;
-            const section = currentSections.find((item) => item.id === sectionId);
-            if (!section) return;
-            document.getElementById('sectionConfigEmpty').classList.add('pi-hidden');
-            document.getElementById('sectionConfigPanel').classList.remove('pi-hidden');
-            document.getElementById('sectionConfigTitle').textContent = `Configurar: ${section.name}`;
-            document.getElementById('sectionConfigDescription').textContent = 'Ajusta los parámetros de esta sección';
-            document.querySelectorAll('.pi-section-config').forEach((panel) => panel.classList.add('pi-hidden'));
-            const activePanel = document.getElementById(`${sectionId}Config`);
-            if (activePanel) activePanel.classList.remove('pi-hidden');
-        }
-
-        function updateActiveCount() {
-            const activeCount = currentSections.filter((section) => section.enabled).length;
-            const infoBox = document.querySelector('.pi-info-box');
-            const paragraphs = infoBox ? infoBox.querySelectorAll('p') : [];
-            if (paragraphs.length >= 2) paragraphs[1].innerHTML = `<strong>Ítems activos:</strong> ${activeCount}`;
-        }
-
-        function toggleSection(sectionId) {
-            currentSections = currentSections.map((section) => {
-                if (section.id !== sectionId) return section;
-                const enabled = !section.enabled;
-                const card = document.querySelector(`.pi-home-section[data-id="${sectionId}"]`);
-                if (card) {
-                    card.classList.toggle('is-disabled', !enabled);
-                    const meta = card.querySelector('.pi-home-section__meta');
-                    if (meta) meta.textContent = enabled ? 'Visible en el portal' : 'Oculto';
-                    const icon = card.querySelector('.pi-home-section__actions .pi-icon-btn:nth-child(2) i');
-                    if (icon) icon.className = enabled ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash';
-                }
-                return {
-                    ...section,
-                    enabled
-                };
-            });
-            updateActiveCount();
-        }
-
-        function toggleBannerSelection(bannerId) {
-            bannerId = String(bannerId);
-            selectedBanners = selectedBanners.includes(bannerId) ? selectedBanners.filter((id) => id !== bannerId) : [...selectedBanners, bannerId];
-        }
-
-        function togglePopupSelection(popupId) {
-            popupId = String(popupId);
-            selectedPopups = selectedPopups.includes(popupId) ? selectedPopups.filter((id) => id !== popupId) : [...selectedPopups, popupId];
-        }
-
-        function setRotationOrder(value) {
-            rotationOrder = value;
-        }
-
-        function clearBannerSelection() {
-            selectedBanners = [];
-            rotationOrder = 'aleatorio';
-            document.querySelectorAll('input[name="rotationOrder"]').forEach((radio) => {
-                radio.checked = radio.value === 'aleatorio';
-            });
-            document.querySelectorAll('#bannerConfig input[type="checkbox"]').forEach((checkbox) => {
-                checkbox.checked = false;
-            });
-        }
-
-        function clearPopupSelection() {
-            selectedPopups = [];
-            document.querySelectorAll('#popupList input[type="checkbox"]').forEach((checkbox) => {
-                checkbox.checked = false;
-            });
-            document.getElementById('popupFilter').value = '';
-            filterPopups('');
-        }
-
-        function handleAccessChange(id, value) {
-            selectedAccess[id] = value;
-
-            const accessKeys = ['access1', 'access2', 'access3', 'access4'];
-            const allSelectedValues = accessKeys.map(key => document.getElementById(key).value).filter(val => val !== '');
-
-            accessKeys.forEach(key => {
-                const select = document.getElementById(key);
-                const currentValue = select.value;
-
-                Array.from(select.options).forEach(option => {
-                    if (option.value === '') return;
-                    const isSelectedElsewhere = allSelectedValues.includes(option.value) && option.value !== currentValue;
-                    option.hidden = isSelectedElsewhere;
-                    option.style.display = isSelectedElsewhere ? 'none' : 'block';
-                });
-            });
-        }
-
-        function clearAccessSelection() {
-            selectedAccess = {
-                access1: '',
-                access2: '',
-                access3: '',
-                access4: ''
-            };
-            ['access1', 'access2', 'access3', 'access4'].forEach((key) => {
-                document.getElementById(key).value = '';
-                handleAccessChange(key, '');
-            });
-        }
-
-        function setRecognitionSource(value) {
-            recognitionSource = value;
-            document.getElementById('recognitionAutoPanel').classList.toggle('pi-hidden', value !== 'automatico');
-            document.getElementById('recognitionManualPanel').classList.toggle('pi-hidden', value !== 'manual');
-        }
-
-        function changeRecognitionCount(delta) {
-            recognitionCount = Math.min(10, Math.max(1, recognitionCount + delta));
-            document.getElementById('recognitionCountValue').textContent = recognitionCount;
-        }
-
-        function toggleRecognitionSelection(recognitionId) {
-            recognitionId = String(recognitionId);
-            selectedRecognitions = selectedRecognitions.includes(recognitionId) ? selectedRecognitions.filter((id) => id !== recognitionId) : [...selectedRecognitions, recognitionId];
-        }
-
-        function filterRecognitions(value) {
-            const container = document.getElementById('recognitionSearchContainer');
-            if (container) {
-                container.classList.toggle('is-active', value.length > 0);
-            }
-            const query = value.toLowerCase();
-            document.querySelectorAll('#recognitionList .recognition-item').forEach((item) => {
-                const name = item.getAttribute('data-name') || '';
-                item.style.display = name.includes(query) ? 'flex' : 'none';
-            });
-        }
-
-        function filterBanners(value) {
-            const container = document.getElementById('bannerSearchContainer');
-            if (container) {
-                container.classList.toggle('is-active', value.length > 0);
-            }
-            const query = value.toLowerCase();
-            document.querySelectorAll('#bannerList .banner-item').forEach((item) => {
-                const name = item.getAttribute('data-name') || '';
-                item.style.display = name.includes(query) ? 'flex' : 'none';
-            });
-        }
-
-        function filterPopups(value) {
-            const container = document.getElementById('popupSearchContainer');
-            if (container) {
-                container.classList.toggle('is-active', value.length > 0);
-            }
-            const query = value.toLowerCase();
-            document.querySelectorAll('#popupList .popup-item').forEach((item) => {
-                const name = item.getAttribute('data-name') || '';
-                item.style.display = name.includes(query) ? 'flex' : 'none';
-            });
-        }
-
-        function clearSearch(inputId) {
-            const input = document.getElementById(inputId);
-            if (input) {
-                input.value = '';
-                input.dispatchEvent(new Event('input'));
-                input.focus();
-            }
-        }
-
-        function clearRecognitionSelection() {
-            recognitionSource = 'automatico';
-            recognitionCount = 3;
-            selectedRecognitions = [];
-            document.querySelector('input[name="recognitionSource"][value="automatico"]').checked = true;
-            document.getElementById('recognitionCountValue').textContent = '3';
-            document.getElementById('recognitionFilter').value = '';
-            setRecognitionSource('automatico');
-            document.querySelectorAll('#recognitionList input[type="checkbox"]').forEach((checkbox) => {
-                checkbox.checked = false;
-            });
-            filterRecognitions('');
-        }
-
-        function setConvenioSource(value) {
-            convenioSource = value;
-            document.getElementById('convenioAutoPanel').classList.toggle('pi-hidden', value !== 'automatico');
-            document.getElementById('convenioManualPanel').classList.toggle('pi-hidden', value !== 'manual');
-        }
-
-        function changeConvenioCount(delta) {
-            convenioCount = Math.min(10, Math.max(1, convenioCount + delta));
-            document.getElementById('convenioCountValue').textContent = convenioCount;
-        }
-
-        function toggleConvenioSelection(convenioId) {
-            convenioId = String(convenioId);
-            selectedConvenios = selectedConvenios.includes(convenioId) ? selectedConvenios.filter((id) => id !== convenioId) : [...selectedConvenios, convenioId];
-        }
-
-        function filterConvenios(value) {
-            const container = document.getElementById('convenioSearchContainer');
-            if (container) {
-                container.classList.toggle('is-active', value.length > 0);
-            }
-            const query = value.toLowerCase();
-            document.querySelectorAll('#convenioList .convenio-item').forEach((item) => {
-                const name = item.getAttribute('data-name') || '';
-                item.style.display = name.includes(query) ? 'flex' : 'none';
-            });
-        }
-
-        function clearConvenioSelection() {
-            convenioSource = 'automatico';
-            convenioCount = 3;
-            selectedConvenios = [];
-            document.querySelector('input[name="convenioSource"][value="automatico"]').checked = true;
-            document.getElementById('convenioCountValue').textContent = '3';
-            document.getElementById('convenioFilter').value = '';
-            setConvenioSource('automatico');
-            document.querySelectorAll('#convenioList input[type="checkbox"]').forEach((checkbox) => {
-                checkbox.checked = false;
-            });
-            filterConvenios('');
-        }
-
-        // UI ESTÁTICA (antes onclick/onchange/oninput/'onclick'=>config
-        // inline) -- se conecta acá con addEventListener/delegación de
-        // eventos para que siga funcionando ahora que el script se
-        // re-ejecuta en cada navegación AJAX.
-        function bindUIEstaticaPaginaInicio() {
-            document.getElementById('btnGuardarHome')?.addEventListener('click', saveHomeConfig);
-
-            // Botones de sección (uno por cada $sections -- delegados en
-            // el contenedor porque se generan en un foreach de PHP, no
-            // tienen un id individual).
-            document.querySelector('.pi-home-sections')?.addEventListener('click', (evento) => {
-                const boton = evento.target.closest('[data-action]');
-                if (!boton) return;
-                const sectionId = boton.closest('.pi-home-section')?.dataset.id;
-                if (!sectionId) return;
-                if (boton.dataset.action === 'select-section') selectSection(sectionId);
-                if (boton.dataset.action === 'toggle-section') toggleSection(sectionId);
-            });
-
-            document.getElementById('bannerFilter')?.addEventListener('input', function () { filterBanners(this.value); });
-            document.getElementById('btnClearBannerFilter')?.addEventListener('click', () => clearSearch('bannerFilter'));
-            document.getElementById('bannerList')?.addEventListener('click', (evento) => {
-                if (evento.target.matches('.toggle-banner-selection')) toggleBannerSelection(evento.target.value);
-            });
-            document.querySelectorAll('input[name="rotationOrder"]').forEach((radio) => {
-                radio.addEventListener('change', function () { setRotationOrder(this.value); });
-            });
-            document.getElementById('btnLimpiarBanner')?.addEventListener('click', clearBannerSelection);
-
-            document.getElementById('popupFilter')?.addEventListener('input', function () { filterPopups(this.value); });
-            document.getElementById('btnClearPopupFilter')?.addEventListener('click', () => clearSearch('popupFilter'));
-            document.getElementById('popupList')?.addEventListener('click', (evento) => {
-                if (evento.target.matches('.toggle-popup-selection')) togglePopupSelection(evento.target.value);
-            });
-            document.getElementById('btnNuevoPopup')?.addEventListener('click', clearPopupSelection);
-
-            document.querySelectorAll('.access-select').forEach((select) => {
-                select.addEventListener('change', function () { handleAccessChange(this.id, this.value); });
-            });
-            document.getElementById('btnNuevoAccess')?.addEventListener('click', clearAccessSelection);
-
-            document.querySelectorAll('input[name="recognitionSource"]').forEach((radio) => {
-                radio.addEventListener('change', function () { setRecognitionSource(this.value); });
-            });
-            document.getElementById('btnRecognitionCountMinus')?.addEventListener('click', () => changeRecognitionCount(-1));
-            document.getElementById('btnRecognitionCountPlus')?.addEventListener('click', () => changeRecognitionCount(1));
-            document.getElementById('recognitionFilter')?.addEventListener('input', function () { filterRecognitions(this.value); });
-            document.getElementById('btnClearRecognitionFilter')?.addEventListener('click', () => clearSearch('recognitionFilter'));
-            document.getElementById('recognitionList')?.addEventListener('click', (evento) => {
-                if (evento.target.matches('.toggle-recognition-selection')) toggleRecognitionSelection(evento.target.value);
-            });
-            document.getElementById('btnNuevoRecognition')?.addEventListener('click', clearRecognitionSelection);
-
-            document.querySelectorAll('input[name="convenioSource"]').forEach((radio) => {
-                radio.addEventListener('change', function () { setConvenioSource(this.value); });
-            });
-            document.getElementById('btnConvenioCountMinus')?.addEventListener('click', () => changeConvenioCount(-1));
-            document.getElementById('btnConvenioCountPlus')?.addEventListener('click', () => changeConvenioCount(1));
-            document.getElementById('convenioFilter')?.addEventListener('input', function () { filterConvenios(this.value); });
-            document.getElementById('btnClearConvenioFilter')?.addEventListener('click', () => clearSearch('convenioFilter'));
-            document.getElementById('convenioList')?.addEventListener('click', (evento) => {
-                if (evento.target.matches('.toggle-convenio-selection')) toggleConvenioSelection(evento.target.value);
-            });
-            document.getElementById('btnNuevoConvenio')?.addEventListener('click', clearConvenioSelection);
-        }
-
-        function iniciarPaginaInicio() {
-            updateActiveCount();
-            if (currentSections[0]) selectSection(currentSections[0].id);
-            // Inicializar visibilidad de opciones en selects de acceso
-            handleAccessChange('access1', selectedAccess.access1);
-            bindUIEstaticaPaginaInicio();
-        }
-
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', iniciarPaginaInicio);
-        } else {
-            iniciarPaginaInicio();
-        }
-        })();
+        window.accesosPermisos = {
+            canCreate: <?php echo $canCreateAcceso ? 'true' : 'false'; ?>,
+            canEdit: <?php echo $canEditAcceso ? 'true' : 'false'; ?>,
+            canDelete: <?php echo $canDeleteAcceso ? 'true' : 'false'; ?>
+        };
+        window.paginaInicioConfig = {
+            pestanaInicial: <?php echo json_encode($pestanaInicial); ?>,
+            pestanas: <?php echo json_encode(array_column($pestanas, 'id')); ?>,
+            verBanners: <?php echo $verBanners ? 'true' : 'false'; ?>,
+            verInicio: <?php echo $verInicio ? 'true' : 'false'; ?>,
+            canEditInicio: <?php echo $canEditInicio ? 'true' : 'false'; ?>
+        };
     </script>
+    <?php if ($verBanners): ?>
+        <script src="<?= asset('/assets/js/administracion/sistema_seguridad/Banners_AccesosRapidos.js') ?>"></script>
+    <?php endif; ?>
+    <script src="<?= asset('/assets/js/portalWeb/configuracion/pagina_inicio_secciones.js') ?>"></script>
     <script src="<?= asset('/assets/js/shared/admin-menu.js') ?>"></script>
 </body>
 

@@ -91,6 +91,16 @@ if (!function_exists('esAjaxNavPiloto')) {
 
 function adminMenuItemVisible(array $item): bool
 {
+    // Módulo de permisos que existe en Asignar permisos pero no tiene entrada propia en el menú lateral.
+    if (($item['sidebar'] ?? true) === false) {
+        return false;
+    }
+
+    // Entrada que se muestra con cualquiera de varios permisos (ej. Página de inicio).
+    if (!empty($item['permission_any'])) {
+        return hasAnyPermission($item['permission_any']);
+    }
+
     if (!empty($item['permission'])) {
         return hasPermission($item['permission']['mod'], $item['permission']['perm']);
     }

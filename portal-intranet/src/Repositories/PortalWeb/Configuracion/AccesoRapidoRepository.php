@@ -70,9 +70,6 @@ final class AccesoRapidoRepository extends Repository
         );
     }
 
-    /** Máximo de accesos rápidos publicados a la vez (los 4 lugares de la página de inicio). */
-    private const MAX_LUGARES = 4;
-
     /**
      * Ids de los accesos que tienen lugar en el portal, del lugar MÁS ALTO al más bajo (el
      * primero de la lista es el que sale primero en el portal público).
@@ -116,6 +113,13 @@ final class AccesoRapidoRepository extends Repository
             );
             $this->ejecutar('UPDATE portal_acceso_rapido SET ar_orden = ? WHERE ar_id = ?', [$lugar, $id]);
         }
+
+        // El portal público lee los accesos elegidos (modo manual) sin tope. Se deja el modo en
+        // manual y la cantidad al día para que, si alguien lo consulta en automático, no se corte.
+        $this->ejecutar(
+            "UPDATE portal_home_config SET hc_modo = 'manual', hc_cantidad = ? WHERE hc_seccion = 'accesos_rapidos'",
+            [$total]
+        );
     }
 
     private function enTransaccion(callable $accion): void
@@ -137,9 +141,8 @@ final class AccesoRapidoRepository extends Repository
 
     /**
      * Activar un acceso lo publica en el portal al instante: toma el lugar MÁS ALTO (sale
-     * primero) y luego se puede mover con el combo. Si ya están los 4 lugares ocupados queda
-     * activo pero sin lugar hasta que se libere uno. Desactivarlo libera su lugar y los demás
-     * se recorren sin dejar hueco.
+     * primero) y luego se puede mover con el combo. No hay tope de accesos publicados.
+     * Desactivarlo libera su lugar y los demás se recorren sin dejar hueco.
      */
     public function cambiarEstado(int $id, int $estado): void
     {
@@ -150,11 +153,11 @@ final class AccesoRapidoRepository extends Repository
             $teniaLugar = count($ids) !== count($this->idsConLugar());
 
             if ($estado === 1) {
-                if (!$teniaLugar && count($ids) < self::MAX_LUGARES) {
-                    array_unshift($ids, $id);
-                } elseif ($teniaLugar) {
+                if ($teniaLugar) {
                     return;
                 }
+
+                array_unshift($ids, $id);
             }
 
             $this->guardarLugares($ids);
@@ -170,9 +173,9 @@ final class AccesoRapidoRepository extends Repository
     }
 
     /**
-     * Le asigna a un acceso ACTIVO el lugar $lugar (1..4; el más alto sale primero) y los
+     * Le asigna a un acceso ACTIVO el lugar $lugar (1..N; el más alto sale primero) y los
      * demás se recorren para dejar los lugares seguidos. Con $lugar = 0 le quita el lugar.
-     * Si ya hay 4 accesos publicados, uno sin lugar no puede entrar hasta que se libere otro.
+     * No hay tope de accesos publicados.
      */
     public function cambiarOrden(int $id, int $lugar): void
     {
@@ -186,10 +189,6 @@ final class AccesoRapidoRepository extends Repository
             $ids = array_values(array_filter($this->idsConLugar(), static fn (int $x): bool => $x !== $id));
 
             if ($lugar >= 1) {
-                if (count($ids) >= self::MAX_LUGARES) {
-                    throw new \RuntimeException('Ya hay 4 accesos publicados. Quita uno para poder ordenar este.');
-                }
-
                 $total = count($ids) + 1;
                 $destino = max(0, min($total - $lugar, count($ids)));
                 array_splice($ids, $destino, 0, [$id]);

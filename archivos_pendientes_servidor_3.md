@@ -41,3 +41,34 @@ Al pulsar la papelera del editor de Publicaciones salía el `confirm()` nativo d
 - [ ] portal-intranet/public/assets/js/pagos/eventos/gestionar_pagos_eventos.js (el aviso de error al generar la deuda usa el cuadro del sistema)
 
 Prueba después de subirlo: (1) Publicaciones, Nueva publicación: la papelera del editor abre el cuadro «Limpiar contenido» con «✕ Cancelar» y «Limpiar»; Cancelar deja el texto, Limpiar lo borra; (2) Misión, Visión y Valores: la papelera de un valor abre «Eliminar valor»; (3) el botón «Cancelar» del formulario abre «Cancelar edición»; (4) Página de inicio: Guardar muestra «Configuración guardada correctamente» en el cuadro del sistema.
+
+### Página de inicio: «Banners y accesos rápidos» + «Página de Inicio» pasan a UNA sola pantalla con 4 pestañas
+
+Pedido del profe: unir las dos pantallas en «Página de inicio», con pestañas Banners principales, Accesos rápidos, Reconocimientos y Convenios, y que los accesos rápidos ya no se limiten a 4.
+
+Qué cambia: (1) una sola entrada en el menú, «Página de inicio» (Portal web > Configuración); las direcciones viejas `/accesos_rapidos`, `/Sistema_Seguridad/Banners_AccesosRapidos.php` y `/estructura/pagina_inicio.php` redirigen a ella. (2) Accesos rápidos: sin máximo de 4 (el portal público ya leía todos los accesos elegidos y su cuadrícula los pasa a otra fila; no se tocó el portal público); si hay 7 o más aparece un aviso suave. (3) Reconocimientos y Convenios: cada una con interruptor «Visible en el portal», modo Automático (las N más recientes, de 1 a 10) o Selección manual (dos columnas: disponibles / se mostrará en el portal, con el mismo combo de orden de Banners: el número más alto sale primero), y **vista previa** de lo que verá el público (idéntica a la del portal: se comprobó). Se guarda al instante, sin botón «Guardar». (4) Al pasar a «Selección manual» sin nada elegido se marcan las más recientes para que el portal no cambie de golpe. (5) Error corregido de paso: la pantalla vieja buscaba los reconocimientos con el tipo de contenido 6, que no existe (son el tipo 7), así que en modo manual su lista salía vacía.
+
+Permisos: se conservan los dos módulos de «Asignar permisos» (nadie gana ni pierde acceso): `accesos_rapidos` (ahora «Página de inicio · Banners y accesos rápidos») controla las pestañas Banners y Accesos, y `pagina_inicio` («Página de inicio · Reconocimientos y convenios») controla Reconocimientos y Convenios. Cada persona ve solo las pestañas de su módulo; sin «editar» queda en solo lectura. Probado con el usuario de prueba en todos los casos.
+
+**Sin cambios de base de datos** (se usan las tablas y columnas que ya existen: `portal_home_config` y `portal_home_seleccion`). Lo ya configurado en el servidor se conserva. Subir todos juntos (el orden da igual), y después Ctrl+F5:
+
+- [ ] portal-intranet/views/portalWeb/configuracion/pagina_inicio.php (se reemplaza por la pantalla con pestañas)
+- [ ] portal-intranet/public/assets/js/portalWeb/configuracion/pagina_inicio_secciones.js (archivo NUEVO: pestañas, Reconocimientos, Convenios, interruptores de visibilidad)
+- [ ] portal-intranet/public/assets/js/administracion/sistema_seguridad/Banners_AccesosRapidos.js (sin tope de 4, aviso suave; las pestañas ahora las maneja el archivo nuevo)
+- [ ] portal-intranet/public/assets/css/portalWeb/configuracion/banners_accesos_rapidos.css (se agregan los estilos de las pestañas nuevas al final)
+- [ ] portal-intranet/src/Controllers/PortalWeb/Configuracion/PaginaInicioController.php (pantalla unificada + API de las secciones)
+- [ ] portal-intranet/src/Controllers/PortalWeb/Configuracion/BannerAccesoRapidoController.php (se quita la pantalla vieja; queda su API)
+- [ ] portal-intranet/src/Services/PortalWeb/Configuracion/PaginaInicioService.php (reescrito para Reconocimientos y Convenios)
+- [ ] portal-intranet/src/Repositories/PortalWeb/Configuracion/PaginaInicioRepository.php (reescrito)
+- [ ] portal-intranet/src/Repositories/PortalWeb/Configuracion/AccesoRapidoRepository.php (se quita el tope de 4 accesos)
+- [ ] portal-intranet/src/Services/PortalWeb/Configuracion/PermisoCatalogoService.php (nombre de los módulos en Asignar permisos)
+- [ ] portal-intranet/src/Support/auth.php (la ruta de inicio acepta una entrada visible con cualquiera de dos permisos)
+- [ ] portal-intranet/views/layout/admin_menu.php (una sola entrada «Página de inicio»)
+- [ ] portal-intranet/views/layout/admin_sidebar.php (menú: entradas ocultas y con varios permisos)
+- [ ] portal-intranet/views/layout/admin_head.php (los estilos de la pantalla)
+- [ ] portal-intranet/routes/web.php (la pantalla y las redirecciones de las direcciones viejas)
+- [ ] portal-intranet/routes/api.php (la API nueva de Página de inicio; la anterior de «guardar» ya no existe)
+
+Archivos que quedan sin uso y el profe puede borrar del servidor (no estorban si se dejan): `portal-intranet/views/portalWeb/configuracion/banners_accesos_rapidos.php` y `portal-intranet/public/assets/css/administracion/estructura/pagina_inicio.css`.
+
+Prueba después de subirlo: (1) menú Portal web > Configuración: una sola entrada «Página de inicio» con 4 pestañas; (2) Accesos rápidos: activar más de 4 accesos y ver el inicio del portal con todos; (3) Reconocimientos: probar Automático (contador) y Selección manual (agregar, quitar, cambiar el lugar) y comparar la vista previa con el inicio del portal; (4) Convenios, igual; (5) el interruptor «Visible en el portal» oculta y vuelve a mostrar la sección en el inicio del portal.

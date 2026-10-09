@@ -285,8 +285,10 @@ $cssSectionMap = [
     // tenía sus propias clases (.pi-page-header*) con tamaño/espaciado
     // parecido pero no idéntico a .maintenance-header — se agrega
     // mantenimientos.css solo para eso.
+    // Ahora «Página de inicio» es la pantalla con pestañas (Banners, Accesos rápidos,
+    // Reconocimientos y Convenios): usa los estilos de banners_accesos_rapidos.css.
     'pagina_inicio' =>
-    ['/assets/css/administracion/estructura/pagina_inicio.css', '/assets/css/shared/mantenimientos.css'],
+    ['/assets/css/portalWeb/configuracion/banners_accesos_rapidos.css', '/assets/css/shared/mantenimientos.css'],
 
     // Mismo caso que gestion_permisos/accesos_rapidos/pagina_inicio: el
     // encabezado usaba clases Tailwind sueltas en vez de

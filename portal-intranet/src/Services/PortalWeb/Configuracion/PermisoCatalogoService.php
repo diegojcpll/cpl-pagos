@@ -188,7 +188,9 @@ final class PermisoCatalogoService
     {
         return [
             'key' => (string) $item['key'],
-            'label' => (string) $item['label'],
+            // 'label_permisos': nombre para Asignar permisos cuando el módulo es solo una parte de la
+            // pantalla del menú (ej. Página de inicio · Reconocimientos y convenios).
+            'label' => (string) ($item['label_permisos'] ?? $item['label']),
             'icon' => (string) ($item['icon'] ?? ''),
             'actions' => $this->acciones((string) $item['key']),
         ];

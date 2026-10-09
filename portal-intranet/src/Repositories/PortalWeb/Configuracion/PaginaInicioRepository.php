@@ -7,122 +7,133 @@ namespace PortalIntranet\Repositories\PortalWeb\Configuracion;
 use PortalIntranet\Shared\Repository;
 
 /**
- * Configuración de las secciones de la página de inicio del portal
- * (portal_home_config / portal_home_seleccion) más los catálogos de
- * ítems disponibles para cada sección (banners, popups, accesos
- * rápidos, reconocimientos, convenios). Migrado desde
- * portal-intranet/estructura/pagina_inicio.php + guardar_home_config.php.
+ * Configuración de las secciones de la página de inicio del portal que se
+ * arman con publicaciones (reconocimientos y convenios) y la visibilidad de
+ * cada sección (portal_home_config / portal_home_seleccion).
+ *
+ * Los banners y los accesos rápidos se administran en
+ * BannerRepository / AccesoRapidoRepository.
+ *
+ * Las consultas de publicaciones espejan las de portal-public/home/index.php
+ * (mismos campos, mismo filtro y mismo orden) para que la vista previa del
+ * panel muestre exactamente lo que verá el público.
  */
 final class PaginaInicioRepository extends Repository
 {
-    /** @return array<string,array<string,mixed>> indexado por hc_seccion */
-    public function obtenerConfig(): array
+    /** @return array<string,mixed>|null */
+    public function obtenerConfigSeccion(string $seccion): ?array
     {
-        $filas = $this->consultar('SELECT * FROM portal_home_config');
-
-        $config = [];
-        foreach ($filas as $fila) {
-            $config[$fila['hc_seccion']] = $fila;
-        }
-
-        return $config;
-    }
-
-    /** @return array<int,array<string,mixed>> */
-    public function obtenerSelecciones(): array
-    {
-        return $this->consultar(
-            'SELECT s.*, c.hc_seccion FROM portal_home_seleccion s
-             JOIN portal_home_config c ON s.hs_hc_id = c.hc_id
-             ORDER BY s.hs_orden ASC'
+        return $this->consultarUna(
+            'SELECT hc_id, hc_seccion, hc_activo, hc_modo, hc_cantidad
+             FROM portal_home_config WHERE hc_seccion = ? LIMIT 1',
+            [$seccion]
         );
     }
 
-    /** @return array<int,array<string,mixed>> */
-    public function obtenerBanners(): array
+    /** Modo (automático/manual) y cantidad; no toca si la sección está visible u oculta. */
+    public function actualizarModoYCantidad(string $seccion, string $modo, int $cantidad): void
     {
-        return $this->consultar(
-            "SELECT ban_id as id, ban_nombre as name FROM portal_banner
-             WHERE ban_tipo = 'carrusel' AND ban_estado = 1 ORDER BY ban_orden ASC"
-        );
-    }
-
-    /** @return array<int,array<string,mixed>> */
-    public function obtenerPopups(): array
-    {
-        return $this->consultar(
-            "SELECT ban_id as id, ban_nombre as name FROM portal_banner
-             WHERE ban_tipo = 'popup' AND ban_estado = 1 ORDER BY ban_nombre ASC"
-        );
-    }
-
-    /** @return array<int,array<string,mixed>> */
-    public function obtenerAccesosRapidos(): array
-    {
-        return $this->consultar(
-            "SELECT ar_id as id, ar_nombre as name FROM portal_acceso_rapido
-             WHERE ar_estado = 1 ORDER BY ar_orden ASC"
-        );
-    }
-
-    /** @return array<int,array<string,mixed>> */
-    public function obtenerReconocimientos(): array
-    {
-        return $this->consultar(
-            "SELECT pub_id as id, pub_titulo as name FROM publicacion
-             WHERE pub_tc_id = 6 AND pub_estado = 'publicado' ORDER BY pub_fecha_pub DESC"
-        );
-    }
-
-    /** @return array<int,array<string,mixed>> */
-    public function obtenerConvenios(): array
-    {
-        return $this->consultar(
-            "SELECT pub_id as id, pub_titulo as name FROM publicacion
-             WHERE pub_tc_id = 5 AND pub_estado = 'publicado' ORDER BY pub_fecha_pub DESC"
-        );
-    }
-
-    public function actualizarConfigSeccion(
-        string $seccion,
-        bool $activo,
-        string $modo,
-        int $cantidad,
-        ?string $ordenRotacion
-    ): void {
         $this->ejecutar(
-            'UPDATE portal_home_config
-             SET hc_activo = ?, hc_modo = ?, hc_cantidad = ?, hc_orden_rot = ?
-             WHERE hc_seccion = ?',
-            [$activo ? 1 : 0, $modo, $cantidad, $ordenRotacion, $seccion]
+            'UPDATE portal_home_config SET hc_modo = ?, hc_cantidad = ? WHERE hc_seccion = ?',
+            [$modo, $cantidad, $seccion]
         );
     }
 
-    public function obtenerHcId(string $seccion): ?int
+    public function cambiarVisibilidad(string $seccion, bool $activo): void
     {
-        $stmt = $this->ejecutar('SELECT hc_id FROM portal_home_config WHERE hc_seccion = ?', [$seccion]);
-        $valor = $stmt->fetchColumn();
-
-        return $valor === false ? null : (int) $valor;
+        $this->ejecutar(
+            'UPDATE portal_home_config SET hc_activo = ? WHERE hc_seccion = ?',
+            [$activo ? 1 : 0, $seccion]
+        );
     }
 
-    public function limpiarSelecciones(int $hcId): void
+    /**
+     * Ids de las publicaciones elegidas a mano, en el orden en que salen en el portal
+     * (el portal público las lee con hs_orden ASC).
+     *
+     * @return int[]
+     */
+    public function idsSeleccionados(int $hcId): array
     {
-        $this->ejecutar('DELETE FROM portal_home_seleccion WHERE hs_hc_id = ?', [$hcId]);
+        $filas = $this->consultar(
+            "SELECT hs_entidad_id FROM portal_home_seleccion
+             WHERE hs_hc_id = ? AND hs_entidad = 'publicacion'
+             ORDER BY hs_orden ASC, hs_id ASC",
+            [$hcId]
+        );
+
+        return array_map(static fn (array $fila): int => (int) $fila['hs_entidad_id'], $filas);
     }
 
-    /** @param array<int,int|string> $items */
-    public function insertarSelecciones(int $hcId, string $entidad, array $items): void
+    /**
+     * Reemplaza la selección de una sección: el primer id de la lista es el que sale primero
+     * en el portal (hs_orden 0).
+     *
+     * @param int[] $ids
+     */
+    public function reemplazarSelecciones(int $hcId, array $ids): void
     {
-        foreach ($items as $indice => $id) {
-            if (empty($id)) {
-                continue;
-            }
+        $this->ejecutar("DELETE FROM portal_home_seleccion WHERE hs_hc_id = ? AND hs_entidad = 'publicacion'", [$hcId]);
 
+        foreach (array_values($ids) as $orden => $id) {
             $this->ejecutar(
-                'INSERT INTO portal_home_seleccion (hs_hc_id, hs_entidad, hs_entidad_id, hs_orden) VALUES (?, ?, ?, ?)',
-                [$hcId, $entidad, $id, $indice]
+                "INSERT INTO portal_home_seleccion (hs_hc_id, hs_entidad, hs_entidad_id, hs_orden) VALUES (?, 'publicacion', ?, ?)",
+                [$hcId, $id, $orden]
             );
         }
+    }
+
+    /**
+     * Reconocimientos publicados (tipo de contenido 7), del más reciente al más antiguo.
+     *
+     * @return array<int,array<string,mixed>>
+     */
+    public function publicacionesReconocimiento(): array
+    {
+        return $this->consultar(
+            "SELECT
+                p.pub_id,
+                p.pub_titulo,
+                p.pub_extracto,
+                p.pub_fecha_pub,
+                MAX(CASE WHEN tc.tcam_nombre = 'Nombre completo'      THEN pcv.pcv_valor END) AS colegiado_nombre,
+                MAX(CASE WHEN tc.tcam_nombre = 'Tipo de distincion'   THEN pcv.pcv_valor END) AS tipo_distincion,
+                MAX(CASE WHEN tc.tcam_nombre = 'Descripcion / Resena' THEN pcv.pcv_valor END) AS resena,
+                MAX(CASE WHEN tc.tcam_nombre = 'Foto del colegiado'   THEN pcv.pcv_valor END) AS ruta_foto
+             FROM publicacion p
+             LEFT JOIN publicacion_campo_valor pcv ON p.pub_id = pcv.pcv_pub_id
+             LEFT JOIN tipo_campo tc ON pcv.pcv_tcam_id = tc.tcam_id
+             WHERE p.pub_tc_id = 7
+               AND p.pub_estado = 'publicado'
+             GROUP BY p.pub_id, p.pub_titulo, p.pub_extracto, p.pub_fecha_pub
+             ORDER BY p.pub_fecha_pub DESC"
+        );
+    }
+
+    /**
+     * Convenios publicados (tipo de contenido 5), del más reciente al más antiguo.
+     *
+     * @return array<int,array<string,mixed>>
+     */
+    public function publicacionesConvenio(): array
+    {
+        return $this->consultar(
+            "SELECT
+                p.pub_id,
+                p.pub_titulo,
+                p.pub_extracto,
+                p.pub_fecha_pub,
+                MAX(CASE WHEN LOWER(TRIM(tc.tcam_nombre)) = 'institucion' THEN pcv.pcv_valor END) AS institucion,
+                MAX(CASE WHEN m.med_tipo = 'img' THEN m.med_ruta END) AS imagen
+             FROM publicacion p
+             LEFT JOIN publicacion_campo_valor pcv ON p.pub_id = pcv.pcv_pub_id
+             LEFT JOIN tipo_campo tc ON pcv.pcv_tcam_id = tc.tcam_id
+             LEFT JOIN publicacion_multimedia pm ON p.pub_id = pm.pm_pub_id
+             LEFT JOIN multimedia m ON pm.pm_med_id = m.med_id
+             WHERE p.pub_tc_id = 5
+               AND p.pub_estado = 'publicado'
+             GROUP BY p.pub_id, p.pub_titulo, p.pub_extracto, p.pub_fecha_pub
+             ORDER BY p.pub_fecha_pub DESC"
+        );
     }
 }

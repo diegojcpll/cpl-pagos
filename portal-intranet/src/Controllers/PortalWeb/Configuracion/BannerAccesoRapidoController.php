@@ -8,7 +8,6 @@ use PortalIntranet\Services\PortalWeb\Configuracion\AccesoRapidoService;
 use PortalIntranet\Services\PortalWeb\Configuracion\BannerService;
 use PortalIntranet\Shared\RegistroNoEncontradoException;
 use PortalIntranet\Shared\ValidationException;
-use PortalIntranet\Support\View;
 
 /**
  * Banners del portal público (carrusel/pop-up) + accesos rápidos de la
@@ -22,39 +21,10 @@ use PortalIntranet\Support\View;
  */
 class BannerAccesoRapidoController
 {
-    public function index()
-    {
-        require_once PROJECT_ROOT . '/portal-intranet/src/Support/auth.php';
-
-        if (!function_exists('requireLogin')) {
-            die("Error crítico: El motor de autenticación no está disponible.");
-        }
-
-        requireLogin('/login_admin.php');
-        requirePermission('accesos_rapidos', 'view');
-
-        $canCreateAcceso = hasPermission('accesos_rapidos', 'create');
-        $canEditAcceso = hasPermission('accesos_rapidos', 'edit');
-        $canDeleteAcceso = hasPermission('accesos_rapidos', 'delete');
-
-        $pageTitle = 'Banners y accesos rápidos';
-        $currentSection = 'sistema';
-        $currentSubsection = 'accesos_rapidos';
-
-        if (!function_exists('e')) {
-            function e(mixed $value): string {
-                return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
-            }
-        }
-
-        $vista = VIEWS_PATH . '/portalWeb/configuracion/banners_accesos_rapidos.php';
-
-        if (!file_exists($vista)) {
-            die("Error crítico: No se encuentra la vista en $vista");
-        }
-
-        View::render($vista, get_defined_vars());
-    }
+    /*
+     * La pantalla (pestañas Banners principales y Accesos rápidos) ahora vive dentro de
+     * «Página de inicio»: ver PaginaInicioController::index. Aquí queda solo la API.
+     */
 
     /**
      * GET/POST /api/portalweb/configuracion/banners_accesos_rapidos --

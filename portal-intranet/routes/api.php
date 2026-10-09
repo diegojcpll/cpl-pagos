@@ -123,11 +123,12 @@ $router->get('/api/portalweb/configuracion/identidad_visual', 'PortalIntranet\Co
 $router->post('/api/portalweb/configuracion/identidad_visual', 'PortalIntranet\Controllers\PortalWeb\Configuracion\IdentidadVisualController@api');
 
 /**
- * Migrado desde portal-intranet/estructura/pagina_inicio.php +
- * guardar_home_config.php. Único endpoint de escritura (sin parámetro
- * 'action'), igual que el archivo original.
+ * Página de inicio: pestañas Reconocimientos y Convenios (estado, selección y
+ * visibilidad de cada sección). Los banners y accesos rápidos usan
+ * /api/portalweb/configuracion/banners_accesos_rapidos.
  */
-$router->post('/api/portalweb/configuracion/pagina_inicio', 'PortalIntranet\Controllers\PortalWeb\Configuracion\PaginaInicioController@guardar');
+$router->get('/api/portalweb/configuracion/pagina_inicio', 'PortalIntranet\Controllers\PortalWeb\Configuracion\PaginaInicioController@api');
+$router->post('/api/portalweb/configuracion/pagina_inicio', 'PortalIntranet\Controllers\PortalWeb\Configuracion\PaginaInicioController@api');
 
 /**
  * Migrado desde api/publicaciones.php. Compartido por Publicaciones

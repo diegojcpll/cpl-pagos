@@ -116,9 +116,9 @@ if (document.readyState === "loading") {
 }
 
 // ─── UI ESTÁTICA (antes onclick inline en la vista) ──────────
+// Las pestañas (Banners, Accesos, Reconocimientos y Convenios) las maneja
+// pagina_inicio_secciones.js, que se carga siempre; aquí solo van los botones y modales.
 function bindUIEstatica() {
-  document.getElementById("tab-banners")?.addEventListener("click", () => switchTab("banners"));
-  document.getElementById("tab-accesos")?.addEventListener("click", () => switchTab("accesos"));
   document.getElementById("btn-crear-banner-interno")?.addEventListener("click", () => openBannerModal());
   document.getElementById("btn-crear-acceso-interno")?.addEventListener("click", () => openAccessModal());
 
@@ -130,42 +130,6 @@ function bindUIEstatica() {
   document.getElementById("btnCancelarAcceso")?.addEventListener("click", () => closeAccessModal());
   document.getElementById("modal-acceso-content")?.addEventListener("click", (e) => e.stopPropagation());
 }
-
-// ─── TABS ────────────────────────────────────────────────────
-window.switchTab = function (tabName) {
-  const isBanners = tabName === "banners";
-
-  const tabBanners = document.getElementById("tab-banners");
-  const tabAccesos = document.getElementById("tab-accesos");
-
-  if (tabBanners && tabAccesos) {
-    tabBanners.className = isBanners
-      ? "pb-3 text-[14px] font-medium border-b-[3px] border-[#C90000] text-[#C90000] transition-colors"
-      : "pb-3 text-[14px] font-medium border-b-[3px] border-transparent text-gray-500 hover:text-gray-800 transition-colors";
-
-    tabAccesos.className = !isBanners
-      ? "pb-3 text-[14px] font-medium border-b-[3px] border-[#C90000] text-[#C90000] transition-colors"
-      : "pb-3 text-[14px] font-medium border-b-[3px] border-transparent text-gray-500 hover:text-gray-800 transition-colors";
-  }
-
-  // Contenidos
-  const contentBanners = document.getElementById("content-banners");
-  const contentAccesos = document.getElementById("content-accesos");
-  if (contentBanners) {
-    contentBanners.classList.toggle("hidden", !isBanners);
-    contentBanners.classList.toggle("block", isBanners);
-  }
-  if (contentAccesos) {
-    contentAccesos.classList.toggle("hidden", isBanners);
-    contentAccesos.classList.toggle("block", !isBanners);
-  }
-
-  // Botones de acción principales
-  const btnBanner = document.getElementById("btn-nuevo-banner");
-  const btnAcceso = document.getElementById("btn-nuevo-acceso");
-  if (btnBanner) btnBanner.classList.toggle("hidden", !isBanners);
-  if (btnAcceso) btnAcceso.classList.toggle("hidden", isBanners);
-};
 
 // ─── ICON PICKER ─────────────────────────────────────────────
 function renderIconPicker(seleccionado = null) {
@@ -772,7 +736,7 @@ async function cargarAccesos() {
   const res = await fetch(`${API}?action=listar_accesos`);
   const data = await res.json();
   if (data.success) {
-    // Mismo criterio que los banners: el lugar más alto (4) sale primero; al apagar un
+    // Mismo criterio que los banners: el lugar más alto sale primero; al apagar un
     // acceso la tarjeta no salta hasta recargar; al cambiar un número se reordena sola.
     accesos = ordenarTarjetas(
       data.data,
@@ -784,6 +748,26 @@ async function cargarAccesos() {
     );
     ordenVistoAccesos = accesos.map((a) => a.ar_id);
     renderAccesos();
+    avisarSiHayMuchosAccesos();
+  }
+}
+
+// No hay un máximo de accesos, pero la fila del inicio tiene 4 columnas (2 en celular):
+// con muchos accesos se acomodan en varias filas y pueden verse apretados.
+const ACCESOS_AVISO_DESDE = 7;
+
+function avisarSiHayMuchosAccesos() {
+  const aviso = document.getElementById("accesos-aviso");
+  if (!aviso) return;
+
+  const publicados = parseInt(accesos[0]?.total_lugares, 10) || 0;
+  const texto = aviso.querySelector("span");
+
+  if (publicados >= ACCESOS_AVISO_DESDE) {
+    if (texto) texto.textContent = `Hay ${publicados} accesos publicados. Con tantos, la fila del inicio se acomoda en varias líneas y puede verse apretada en el celular.`;
+    aviso.classList.remove("hidden");
+  } else {
+    aviso.classList.add("hidden");
   }
 }
 
@@ -835,11 +819,11 @@ function renderAccesos() {
       const ocupados = parseInt(a.total_lugares, 10) || 0;
       const estaActivo = parseInt(a.ar_estado, 10) === 1; // Evaluamos si está activo
 
-      // Hay 4 lugares como máximo. Un acceso con lugar puede tomar cualquiera de los lugares
-      // ocupados (los demás se recorren solos); uno activo sin lugar puede entrar al siguiente
-      // libre si todavía no están los 4. Se lista del más alto al más bajo (el más alto sale
-      // primero en el portal). El "-" quita el lugar sin desactivar el acceso.
-      const maximo = ordenActual > 0 ? ocupados : Math.min(ocupados + 1, 4);
+      // No hay un máximo de lugares. Un acceso con lugar puede tomar cualquiera de los lugares
+      // ocupados (los demás se recorren solos); uno activo sin lugar puede entrar al siguiente.
+      // Se lista del más alto al más bajo (el más alto sale primero en el portal). El "-" quita
+      // el lugar sin desactivar el acceso.
+      const maximo = ordenActual > 0 ? ocupados : ocupados + 1;
       let optionsHtml = '';
       for (let i = maximo; i >= 1; i--) {
         optionsHtml += `<option value="${i}" ${ordenActual === i ? 'selected' : ''}>${i}</option>`;
@@ -848,7 +832,7 @@ function renderAccesos() {
 
       // Si no está activo, desactivamos el select y cambiamos el mensaje al pasar el mouse
       const estadoSelect = estaActivo ? "" : "disabled";
-      const tituloSelect = estaActivo ? "Orden en la página de inicio: el número más alto se muestra primero (máximo 4)" : "Debes activar el acceso para elegir un orden";
+      const tituloSelect = estaActivo ? "Orden en la página de inicio: el número más alto se muestra primero" : "Debes activar el acceso para elegir un orden";
 
       const comboOrden = accesosPermisos.canEdit ? `
         <div class="orden-combo" title="${tituloSelect}">
@@ -935,14 +919,9 @@ window.toggleAcceso = async function (id, estadoActual) {
         });
       }
 
-      // Al activar, el servidor le asigna solo el primer lugar libre (1 a 4) del portal.
+      // Al activar, el servidor le asigna solo el lugar más alto del portal (sale primero).
       await cargarAccesos(); // Refrescamos todo desde la BD
-      const activado = accesos.find(a => a.ar_id == id);
-      if (nuevoEstado === 1 && !(parseInt(activado?.hs_orden_ui, 10) >= 1)) {
-        showCustomToast('warning', 'Acceso activo, sin lugar', 'Ya hay 4 accesos publicados. Quita uno o cámbiale el orden para que este se muestre.');
-      } else {
-        showCustomToast('success', 'Estado actualizado', nuevoEstado === 1 ? 'El acceso ya se muestra en el portal.' : 'El acceso se ha ocultado.');
-      }
+      showCustomToast('success', 'Estado actualizado', nuevoEstado === 1 ? 'El acceso ya se muestra en el portal.' : 'El acceso se ha ocultado.');
     } else {
       showCustomToast('error', '¡Error!', data.message || 'No se pudo cambiar el estado.');
       cargarAccesos(); // Revertimos visualmente en caso de error

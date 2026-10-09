@@ -476,6 +476,11 @@ function hasAnyPermission(array $permissions): bool
  */
 function buscarPrimeraUrlAccesible(array $item): ?string
 {
+    // Entrada que se muestra con cualquiera de varios permisos (ej. Página de inicio).
+    if (!empty($item['permission_any']) && is_array($item['permission_any']) && hasAnyPermission($item['permission_any'])) {
+        return $item['url'] ?? null;
+    }
+
     if (!empty($item['permission']) && is_array($item['permission'])) {
         if (!empty($item['permission']['mod']) && !empty($item['permission']['perm']) && hasPermission($item['permission']['mod'], $item['permission']['perm'])) {
             return $item['url'] ?? null;

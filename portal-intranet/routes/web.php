@@ -93,9 +93,9 @@ $router->get('/etiquetas', 'PortalIntranet\Controllers\PortalWeb\Configuracion\E
 $router->get('/Sistema_Seguridad/datos_generales_colegio.php', function () { header('Location: ' . INTRANET_BASE . '/datos_generales_colegio', true, 301); exit; });
 $router->get('/datos_generales_colegio', 'PortalIntranet\Controllers\PortalWeb\Configuracion\DatosGeneralesColegioController@index');
 
-//banners y accesos rápidos
-$router->get('/Sistema_Seguridad/Banners_AccesosRapidos.php', function () { header('Location: ' . INTRANET_BASE . '/accesos_rapidos', true, 301); exit; });
-$router->get('/accesos_rapidos', 'PortalIntranet\Controllers\PortalWeb\Configuracion\BannerAccesoRapidoController@index');
+//banners y accesos rápidos: ahora son pestañas de "Página de inicio"; las direcciones antiguas redirigen
+$router->get('/Sistema_Seguridad/Banners_AccesosRapidos.php', function () { header('Location: ' . INTRANET_BASE . '/pagina_inicio', true, 301); exit; });
+$router->get('/accesos_rapidos', function () { header('Location: ' . INTRANET_BASE . '/pagina_inicio#accesos', true, 301); exit; });
 
 //cargos (roles institucionales)
 $router->get('/Sistema_Seguridad/Roles.php', function () { header('Location: ' . INTRANET_BASE . '/cargos', true, 301); exit; });

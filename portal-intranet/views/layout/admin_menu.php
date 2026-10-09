@@ -104,12 +104,17 @@ $adminMenu = [
                 'items' => [
                     ['key' => 'ambientes', 'label' => 'Ambientes', 'icon' => 'fa-solid fa-building', 'url' => $basePath . '/ambiente', 'permission' => ['mod' => 'ambientes', 'perm' => 'view']],
                     ['key' => 'gestion_permisos', 'label' => 'Asignar permisos', 'icon' => 'fa-solid fa-key', 'url' => $basePath . '/permisos', 'permission' => ['mod' => 'gestion_permisos', 'perm' => 'view']],
-                    ['key' => 'accesos_rapidos', 'label' => 'Banners y accesos rápidos', 'icon' => 'fa-solid fa-images', 'url' => $basePath . '/accesos_rapidos', 'permission' => ['mod' => 'accesos_rapidos', 'perm' => 'view']],
                     ['key' => 'gestion_cargos', 'label' => 'Cargos', 'icon' => 'fa-solid fa-user-tag', 'url' => $basePath . '/cargos', 'permission' => ['mod' => 'gestion_cargos', 'perm' => 'view']],
                     ['key' => 'datos_generales_colegio', 'label' => 'Datos generales del colegio', 'icon' => 'fa-solid fa-landmark', 'url' => $basePath . '/datos_generales_colegio', 'permission' => ['mod' => 'datos_generales_colegio', 'perm' => 'view']],
                     ['key' => 'etiquetas', 'label' => 'Etiquetas', 'icon' => 'fa-solid fa-tags', 'url' => $basePath . '/etiquetas', 'permission' => ['mod' => 'etiquetas', 'perm' => 'view']],
                     ['key' => 'identidad_visual', 'label' => 'Identidad visual', 'icon' => 'fa-solid fa-palette', 'url' => $basePath . '/identidad_visual', 'permission' => ['mod' => 'identidad_visual', 'perm' => 'view']],
-                    ['key' => 'pagina_inicio', 'label' => 'Página de Inicio', 'icon' => 'fa-solid fa-house', 'url' => $basePath . '/pagina_inicio', 'permission' => ['mod' => 'pagina_inicio', 'perm' => 'view']],
+                    // «Página de inicio» reúne 4 pestañas: Banners principales y Accesos rápidos
+                    // (permiso accesos_rapidos) y Reconocimientos y Convenios (permiso pagina_inicio).
+                    // Se conservan los 2 módulos de permisos para que ningún cargo gane ni pierda
+                    // acceso: 'accesos_rapidos' no sale en el menú lateral ('sidebar' => false), pero
+                    // sigue en Asignar permisos; y la entrada visible se muestra con cualquiera de los dos.
+                    ['key' => 'accesos_rapidos', 'label' => 'Página de inicio · Banners y accesos rápidos', 'sidebar' => false, 'icon' => 'fa-solid fa-images', 'url' => $basePath . '/pagina_inicio', 'permission' => ['mod' => 'accesos_rapidos', 'perm' => 'view']],
+                    ['key' => 'pagina_inicio', 'label' => 'Página de inicio', 'label_permisos' => 'Página de inicio · Reconocimientos y convenios', 'icon' => 'fa-solid fa-house', 'url' => $basePath . '/pagina_inicio', 'permission' => ['mod' => 'pagina_inicio', 'perm' => 'view'], 'permission_any' => [['mod' => 'accesos_rapidos', 'perm' => 'view'], ['mod' => 'pagina_inicio', 'perm' => 'view']]],
                     ['key' => 'tipo_tramites', 'label' => 'Tipo de trámites', 'icon' => 'fa-solid fa-list-check', 'url' => $basePath . '/tipo_tramites', 'permission' => ['mod' => 'tipo_tramites', 'perm' => 'view']],
                     ['key' => 'gestion_usuarios', 'label' => 'Usuarios', 'icon' => 'fa-solid fa-users', 'url' => $basePath . '/usuarios', 'permission' => ['mod' => 'gestion_usuarios', 'perm' => 'view']],
                 ],

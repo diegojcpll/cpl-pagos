@@ -8,160 +8,135 @@ use PortalIntranet\Repositories\PortalWeb\Configuracion\PaginaInicioRepository;
 use PortalIntranet\Shared\ValidationException;
 
 /**
- * Orquesta la página de inicio del portal: qué secciones se muestran
- * (banner, popup, accesos rápidos, reconocimientos, convenios), en qué
- * modo (automático/manual) y qué ítems concretos tiene cada una
- * seleccionados. Migrado desde
- * portal-intranet/estructura/pagina_inicio.php + guardar_home_config.php.
+ * Secciones de la página de inicio que se arman con publicaciones
+ * (reconocimientos y convenios) y la visibilidad de cada sección (también la
+ * de accesos rápidos, cuyos ítems se administran en AccesoRapidoService).
+ *
+ * Cada sección tiene dos modos, como en el portal público:
+ *  - automático: se muestran las N publicaciones más recientes;
+ *  - manual: se muestran las elegidas, en el orden elegido.
  */
 final class PaginaInicioService
 {
-    /** Definición de secciones -- mismo mapeo id-UI <-> clave-BD del archivo original. */
-    private const SECCIONES = [
-        'accesos_rapidos' => ['id' => 'quickAccess', 'name' => 'Accesos rápidos', 'icon' => 'fa-solid fa-layer-group'],
-        'reconocimientos' => ['id' => 'recognition', 'name' => 'Reconocimientos', 'icon' => 'fa-solid fa-award'],
-        'convenios' => ['id' => 'convenios', 'name' => 'Convenios', 'icon' => 'fa-solid fa-award'],
+    /** Secciones con selección de publicaciones: clave de BD => nombre en singular. */
+    private const SECCIONES_PUBLICACION = [
+        'reconocimientos' => 'reconocimiento',
+        'convenios' => 'convenio',
     ];
 
-    /** Mapeo inverso: id de sección en el frontend -> clave de sección en la BD. */
-    private const MAPEO_ID_A_CLAVE = [
-        'quickAccess' => 'accesos_rapidos',
-        'recognition' => 'reconocimientos',
-        'convenios' => 'convenios',
+    /** Secciones que se pueden mostrar u ocultar en el portal. */
+    private const SECCIONES_VISIBLES = ['accesos_rapidos', 'reconocimientos', 'convenios'];
+
+    private const CANTIDAD_MINIMA = 1;
+    private const CANTIDAD_MAXIMA = 10;
+    private const MAXIMO_SELECCIONADOS = 50;
+    private const LARGO_RESUMEN = 220;
+
+    /** Tipos de distinción tal como los muestra el portal público. */
+    private const DISTINCIONES = [
+        'merito' => 'Mérito profesional',
+        'trayectoria' => 'Trayectoria',
+        'honorifica' => 'Honorífica',
+        'huesped ilustre' => 'Huésped ilustre',
     ];
 
     public function __construct(private readonly PaginaInicioRepository $repositorio)
     {
     }
 
-    /** @return array<string,mixed> todo lo que necesita la vista, vía get_defined_vars(). */
-    public function obtenerParaVista(): array
+    /**
+     * Estado de una sección. Para reconocimientos y convenios incluye además las publicaciones
+     * disponibles (más reciente primero) y los ids elegidos a mano, en el orden del portal.
+     *
+     * @return array<string,mixed>
+     */
+    public function obtenerSeccion(string $seccion): array
     {
-        $dbConfig = $this->repositorio->obtenerConfig();
+        $this->exigirSeccion($seccion, self::SECCIONES_VISIBLES);
+        $config = $this->configDe($seccion);
 
-        $sections = [];
-        foreach (self::SECCIONES as $dbKey => $def) {
-            $config = $dbConfig[$dbKey] ?? null;
-            $sections[] = [
-                'id' => $def['id'],
-                'name' => $def['name'],
-                'type' => $def['id'],
-                'enabled' => $config ? (bool) $config['hc_activo'] : true,
-                'icon' => $def['icon'],
-                'modo' => $config['hc_modo'] ?? 'automatico',
-                'cantidad' => $config['hc_cantidad'] ?? 3,
-                'orden_rot' => $config['hc_orden_rot'] ?? 'aleatorio',
-            ];
-        }
-
-        $selectedBanners = [];
-        $selectedAccess = ['access1' => '', 'access2' => '', 'access3' => '', 'access4' => ''];
-        $selectedRecognitions = [];
-        $selectedConvenios = [];
-        $selectedPopups = [];
-
-        $accessIdx = 1;
-        foreach ($this->repositorio->obtenerSelecciones() as $sel) {
-            switch ($sel['hc_seccion']) {
-                case 'banner':
-                    $selectedBanners[] = (string) $sel['hs_entidad_id'];
-                    break;
-                case 'popup':
-                    $selectedPopups[] = (string) $sel['hs_entidad_id'];
-                    break;
-                case 'accesos_rapidos':
-                    if ($accessIdx <= 4) {
-                        $selectedAccess['access' . $accessIdx] = (string) $sel['hs_entidad_id'];
-                        $accessIdx++;
-                    }
-                    break;
-                case 'reconocimientos':
-                    $selectedRecognitions[] = (string) $sel['hs_entidad_id'];
-                    break;
-                case 'convenios':
-                    $selectedConvenios[] = (string) $sel['hs_entidad_id'];
-                    break;
-            }
-        }
-
-        return [
-            'sections' => $sections,
-            'dbConfig' => $dbConfig,
-            'availableBanners' => $this->repositorio->obtenerBanners(),
-            'availablePopups' => $this->repositorio->obtenerPopups(),
-            'availableQuickAccess' => $this->repositorio->obtenerAccesosRapidos(),
-            'availableRecognitions' => $this->repositorio->obtenerReconocimientos(),
-            'availableConvenios' => $this->repositorio->obtenerConvenios(),
-            'selectedBanners' => $selectedBanners,
-            'selectedAccess' => $selectedAccess,
-            'selectedRecognitions' => $selectedRecognitions,
-            'selectedConvenios' => $selectedConvenios,
-            'selectedPopups' => $selectedPopups,
-            'rotOrder' => $dbConfig['banner']['hc_orden_rot'] ?? 'aleatorio',
-            'recModo' => $dbConfig['reconocimientos']['hc_modo'] ?? 'automatico',
-            'recCant' => $dbConfig['reconocimientos']['hc_cantidad'] ?? 3,
-            'convModo' => $dbConfig['convenios']['hc_modo'] ?? 'automatico',
-            'convCant' => $dbConfig['convenios']['hc_cantidad'] ?? 3,
+        $respuesta = [
+            'seccion' => $seccion,
+            'activo' => (int) $config['hc_activo'] === 1,
+            'modo' => (string) $config['hc_modo'] === 'manual' ? 'manual' : 'automatico',
+            'cantidad' => max(self::CANTIDAD_MINIMA, min(self::CANTIDAD_MAXIMA, (int) $config['hc_cantidad'])),
+            'maximo' => self::CANTIDAD_MAXIMA,
         ];
+
+        if (!isset(self::SECCIONES_PUBLICACION[$seccion])) {
+            return $respuesta;
+        }
+
+        $disponibles = $this->disponibles($seccion);
+        $idsDisponibles = array_column($disponibles, 'id');
+
+        // Una publicación elegida que ya no está publicada deja de contar (el portal tampoco la muestra).
+        $seleccionados = array_values(array_filter(
+            $this->repositorio->idsSeleccionados((int) $config['hc_id']),
+            static fn (int $id): bool => in_array($id, $idsDisponibles, true)
+        ));
+
+        return $respuesta + ['disponibles' => $disponibles, 'seleccionados' => $seleccionados];
     }
 
-    /** @param array<string,mixed> $data */
-    public function guardar(array $data): void
+    /**
+     * Guarda el estado completo de una sección de publicaciones.
+     *
+     * @param array<string,mixed> $datos modo, cantidad, seleccionados (ids, el primero sale primero).
+     *        La visibilidad de la sección se cambia aparte (cambiarVisibilidad).
+     * @return array<string,mixed> el estado ya guardado (igual que obtenerSeccion)
+     */
+    public function guardarSeccion(string $seccion, array $datos): array
     {
-        if (!isset($data['currentSections']) || !is_array($data['currentSections'])) {
-            throw new ValidationException(['currentSections' => 'Faltan las secciones a guardar.']);
+        $this->exigirSeccion($seccion, array_keys(self::SECCIONES_PUBLICACION));
+        $config = $this->configDe($seccion);
+
+        $modo = ($datos['modo'] ?? '') === 'manual' ? 'manual' : 'automatico';
+
+        $solicitados = $datos['seleccionados'] ?? [];
+        if (!is_array($solicitados) || count($solicitados) > self::MAXIMO_SELECCIONADOS) {
+            throw new ValidationException(['seleccionados' => 'Lista no válida.'], 'La lista de publicaciones elegidas no es válida.');
+        }
+
+        $solicitados = array_values(array_unique(array_filter(
+            array_map('intval', $solicitados),
+            static fn (int $id): bool => $id > 0
+        )));
+
+        $idsDisponibles = array_column($this->disponibles($seccion), 'id');
+        $seleccionados = array_values(array_filter(
+            $solicitados,
+            static fn (int $id): bool => in_array($id, $idsDisponibles, true)
+        ));
+
+        if (count($seleccionados) !== count($solicitados)) {
+            throw new ValidationException(
+                ['seleccionados' => 'Publicación no disponible.'],
+                'Alguna publicación elegida ya no está publicada. Recarga la pantalla para ver la lista al día.'
+            );
+        }
+
+        if ($modo === 'manual') {
+            $cantidad = count($seleccionados);
+        } else {
+            $cantidad = (int) ($datos['cantidad'] ?? $config['hc_cantidad']);
+
+            if ($cantidad < self::CANTIDAD_MINIMA || $cantidad > self::CANTIDAD_MAXIMA) {
+                throw new ValidationException(
+                    ['cantidad' => 'Cantidad no válida.'],
+                    'La cantidad debe estar entre ' . self::CANTIDAD_MINIMA . ' y ' . self::CANTIDAD_MAXIMA . '.'
+                );
+            }
         }
 
         $conexion = $this->repositorio->conexion();
         $conexion->beginTransaction();
 
         try {
-            foreach ($data['currentSections'] as $section) {
-                $dbKey = self::MAPEO_ID_A_CLAVE[$section['id']] ?? null;
-                if ($dbKey === null) {
-                    continue;
-                }
-
-                $modo = 'automatico';
-                $cantidad = 0;
-                $ordenRotacion = null;
-
-                if ($section['id'] === 'quickAccess') {
-                    $modo = 'manual';
-                    $cantidad = count(array_filter($data['selectedAccess'], fn ($val) => !empty($val)));
-                } elseif ($section['id'] === 'recognition') {
-                    $modo = ($data['recognitionSource'] ?? '') === 'manual' ? 'manual' : 'automatico';
-                    $cantidad = $modo === 'manual'
-                        ? count($data['selectedRecognitions'])
-                        : ($data['recognitionCount'] ?? 3);
-                } elseif ($section['id'] === 'convenios') {
-                    $modo = ($data['convenioSource'] ?? '') === 'manual' ? 'manual' : 'automatico';
-                    $cantidad = $modo === 'manual'
-                        ? count($data['selectedConvenios'])
-                        : ($data['convenioCount'] ?? 3);
-                }
-
-                $this->repositorio->actualizarConfigSeccion($dbKey, (bool) $section['enabled'], $modo, (int) $cantidad, $ordenRotacion);
-            }
-
-            // Banners y popups ya no se configuran aquí: se administran en
-            // "Banners y accesos rápidos" (el interruptor publica y el combo ordena).
-
-            $accessItems = array_values(array_filter($data['selectedAccess']));
-            $this->reemplazarSelecciones('accesos_rapidos', 'acceso_rapido', $accessItems);
-
-            if (($data['recognitionSource'] ?? 'automatico') === 'manual') {
-                $this->reemplazarSelecciones('reconocimientos', 'publicacion', $data['selectedRecognitions']);
-            } else {
-                $this->limpiarSiExiste('reconocimientos');
-            }
-
-            if (($data['convenioSource'] ?? 'automatico') === 'manual') {
-                $this->reemplazarSelecciones('convenios', 'publicacion', $data['selectedConvenios']);
-            } else {
-                $this->limpiarSiExiste('convenios');
-            }
-
+            $this->repositorio->actualizarModoYCantidad($seccion, $modo, $cantidad);
+            // La selección se conserva también en modo automático (el portal no la usa), así al volver
+            // a "Selección manual" no se pierde lo que se había elegido.
+            $this->repositorio->reemplazarSelecciones((int) $config['hc_id'], $seleccionados);
             $conexion->commit();
         } catch (\Throwable $error) {
             if ($conexion->inTransaction()) {
@@ -170,25 +145,102 @@ final class PaginaInicioService
 
             throw $error;
         }
+
+        return $this->obtenerSeccion($seccion);
     }
 
-    /** @param array<int,int|string> $items */
-    private function reemplazarSelecciones(string $seccion, string $entidad, array $items): void
+    public function cambiarVisibilidad(string $seccion, bool $activo): void
     {
-        $hcId = $this->repositorio->obtenerHcId($seccion);
-        if ($hcId === null) {
-            return;
-        }
+        $this->exigirSeccion($seccion, self::SECCIONES_VISIBLES);
+        $this->configDe($seccion);
 
-        $this->repositorio->limpiarSelecciones($hcId);
-        $this->repositorio->insertarSelecciones($hcId, $entidad, $items);
+        $this->repositorio->cambiarVisibilidad($seccion, $activo);
     }
 
-    private function limpiarSiExiste(string $seccion): void
+    /** @param string[] $permitidas */
+    private function exigirSeccion(string $seccion, array $permitidas): void
     {
-        $hcId = $this->repositorio->obtenerHcId($seccion);
-        if ($hcId !== null) {
-            $this->repositorio->limpiarSelecciones($hcId);
+        if (!in_array($seccion, $permitidas, true)) {
+            throw new ValidationException(['seccion' => 'Sección no válida.'], 'La sección indicada no es válida.');
         }
+    }
+
+    /** @return array<string,mixed> */
+    private function configDe(string $seccion): array
+    {
+        $config = $this->repositorio->obtenerConfigSeccion($seccion);
+
+        if ($config === null) {
+            throw new \RuntimeException("No existe configuración para la sección {$seccion} en portal_home_config.");
+        }
+
+        return $config;
+    }
+
+    /** @return array<int,array<string,mixed>> */
+    private function disponibles(string $seccion): array
+    {
+        if ($seccion === 'reconocimientos') {
+            return array_map([$this, 'mapearReconocimiento'], $this->repositorio->publicacionesReconocimiento());
+        }
+
+        return array_map([$this, 'mapearConvenio'], $this->repositorio->publicacionesConvenio());
+    }
+
+    /**
+     * @param array<string,mixed> $fila
+     * @return array<string,mixed>
+     */
+    private function mapearReconocimiento(array $fila): array
+    {
+        $tipo = mb_strtolower(trim((string) ($fila['tipo_distincion'] ?? '')), 'UTF-8');
+        $resumen = trim((string) ($fila['pub_extracto'] ?? ''));
+
+        if ($resumen === '') {
+            $resumen = trim((string) ($fila['resena'] ?? ''));
+        }
+
+        return [
+            'id' => (int) $fila['pub_id'],
+            'titulo' => trim((string) ($fila['pub_titulo'] ?? '')),
+            'nombre' => trim((string) ($fila['colegiado_nombre'] ?? '')),
+            'distincion' => self::DISTINCIONES[$tipo] ?? trim((string) ($fila['tipo_distincion'] ?? '')),
+            'resumen' => $this->recortar($resumen),
+            'imagen' => $this->rutaLimpia($fila['ruta_foto'] ?? null),
+            'fecha' => $fila['pub_fecha_pub'] ?? null,
+        ];
+    }
+
+    /**
+     * @param array<string,mixed> $fila
+     * @return array<string,mixed>
+     */
+    private function mapearConvenio(array $fila): array
+    {
+        return [
+            'id' => (int) $fila['pub_id'],
+            'titulo' => trim((string) ($fila['pub_titulo'] ?? '')),
+            'institucion' => trim((string) ($fila['institucion'] ?? '')),
+            'resumen' => $this->recortar(trim((string) ($fila['pub_extracto'] ?? ''))),
+            'imagen' => $this->rutaLimpia($fila['imagen'] ?? null),
+            'fecha' => $fila['pub_fecha_pub'] ?? null,
+        ];
+    }
+
+    private function recortar(string $texto): string
+    {
+        $texto = trim(preg_replace('/\s+/u', ' ', $texto) ?? $texto);
+
+        return mb_strlen($texto, 'UTF-8') > self::LARGO_RESUMEN
+            ? rtrim(mb_substr($texto, 0, self::LARGO_RESUMEN, 'UTF-8')) . '…'
+            : $texto;
+    }
+
+    /** Ruta de archivo tal como se guarda, sin el prefijo antiguo /portal_cpl_1 (el portal público también lo quita). */
+    private function rutaLimpia(mixed $ruta): string
+    {
+        $ruta = trim((string) ($ruta ?? ''));
+
+        return $ruta === '' ? '' : (string) preg_replace('#^/?portal_cpl_1/#', '/', $ruta);
     }
 }

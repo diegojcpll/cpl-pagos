@@ -401,3 +401,409 @@
 .orden-combo .cs-select__trigger i {
     font-size: 9px;
 }
+
+/* ═══════════════════════════════════════════════════════════
+   PÁGINA DE INICIO: barra de cada sección, modo, listas y vista previa
+   (pestañas Accesos rápidos, Reconocimientos y Convenios)
+   ═══════════════════════════════════════════════════════════ */
+
+.pi-barra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    padding: 16px 24px;
+    background: #fff;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.pi-barra__visible {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.pi-barra__texto {
+    font-size: 13px;
+    font-weight: 500;
+    color: #374151;
+}
+
+.pi-barra__texto--apagada {
+    color: #9ca3af;
+}
+
+.pi-barra__ayuda {
+    margin: 0;
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.pi-aviso {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 0;
+    padding: 10px 24px;
+    font-size: 12px;
+    color: #9a3412;
+    background: #fff7ed;
+    border-bottom: 1px solid #fed7aa;
+}
+
+.pi-aviso.hidden {
+    display: none;
+}
+
+.toggle-switch:focus-visible {
+    outline: 2px solid var(--banners-primary);
+    outline-offset: 2px;
+}
+
+/* Selector Automático / Selección manual */
+.pi-seg {
+    display: inline-flex;
+    background: #fff;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.pi-seg button {
+    padding: 8px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #4b5563;
+    background: #fff;
+    border: 0;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.pi-seg button + button {
+    border-left: 1px solid #d1d5db;
+}
+
+.pi-seg button.is-on {
+    background: #C90000;
+    color: #fff;
+}
+
+.pi-seg button:not(.is-on):not(:disabled):hover {
+    background: #f9fafb;
+}
+
+.pi-seg button:disabled {
+    cursor: default;
+    opacity: 0.7;
+}
+
+.pi-seg button:focus-visible,
+.pi-stepper button:focus-visible,
+.pi-icono-btn:focus-visible {
+    outline: 2px solid #C90000;
+    outline-offset: -2px;
+}
+
+.pi-cuerpo {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.pi-estado-carga {
+    margin: 0;
+    font-size: 13px;
+    color: #6b7280;
+}
+
+.pi-estado-carga.hidden,
+.pi-auto.hidden,
+.pi-cols.hidden {
+    display: none;
+}
+
+/* Modo automático: contador */
+.pi-auto {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.pi-auto__texto {
+    font-size: 14px;
+    color: #4b5563;
+}
+
+.pi-stepper {
+    display: inline-flex;
+    align-items: stretch;
+    background: #fff;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.pi-stepper button {
+    width: 40px;
+    font-size: 18px;
+    line-height: 1;
+    color: #374151;
+    background: #fff;
+    border: 0;
+    cursor: pointer;
+}
+
+.pi-stepper button:not(:disabled):hover {
+    background: #f9fafb;
+}
+
+.pi-stepper button:disabled {
+    color: #d1d5db;
+    cursor: default;
+}
+
+.pi-stepper output {
+    min-width: 48px;
+    padding: 8px 0;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: #111827;
+    border-left: 1px solid #e5e7eb;
+    border-right: 1px solid #e5e7eb;
+}
+
+/* Modo manual: disponibles / se mostrará en el portal */
+.pi-cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+@media (max-width: 900px) {
+    .pi-cols {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.pi-col {
+    min-width: 0;
+    padding: 16px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+}
+
+.pi-col__titulo {
+    margin: 0 0 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #111827;
+}
+
+.pi-col__cuenta {
+    font-weight: 400;
+    color: #6b7280;
+}
+
+.pi-col__ayuda {
+    margin: -6px 0 10px;
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.pi-lista {
+    display: flex;
+    flex-direction: column;
+    max-height: 380px;
+    overflow-y: auto;
+}
+
+.pi-fila {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-top: 1px solid #f3f4f6;
+}
+
+.pi-fila:first-child {
+    border-top: 0;
+}
+
+.pi-fila__texto {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.pi-fila__texto b {
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 500;
+    color: #111827;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pi-fila__texto span {
+    overflow: hidden;
+    font-size: 12px;
+    color: #6b7280;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pi-lugar-fijo {
+    flex: none;
+    width: 30px;
+    font-weight: 600;
+    text-align: center;
+    color: #374151;
+}
+
+.pi-icono-btn {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    color: #374151;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.pi-icono-btn:hover {
+    color: #C90000;
+    background: #fef2f2;
+    border-color: #fecaca;
+}
+
+/* Miniatura (el ícono queda detrás; si la imagen carga, la tapa) */
+.pi-media {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    overflow: hidden;
+    font-size: 16px;
+    color: #9ca3af;
+    background: #f3f4f6;
+    border-radius: 8px;
+}
+
+.pi-media img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.pi-card--convenios .pi-media img {
+    padding: 6px;
+    object-fit: contain;
+    background: #fff;
+}
+
+.pi-media--grande {
+    width: 100%;
+    height: 130px;
+    font-size: 30px;
+    border-radius: 10px;
+}
+
+/* Vista previa */
+.pi-previa__titulo {
+    margin: 0 0 10px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #6b7280;
+}
+
+.pi-cards__fila {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 14px;
+}
+
+.pi-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    padding: 12px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+}
+
+.pi-card__texto h4 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: #111827;
+    overflow-wrap: anywhere;
+}
+
+.pi-card__texto p {
+    display: -webkit-box;
+    margin: 6px 0 0;
+    overflow: hidden;
+    font-size: 12px;
+    color: #6b7280;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+}
+
+.pi-card__fecha,
+.pi-card__sub {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 11px;
+    color: #6b7280;
+}
+
+.pi-oculta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 12px;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: #9a3412;
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    border-radius: 10px;
+}
+
+.pi-vacio {
+    margin: 0;
+    padding: 16px 8px;
+    font-size: 13px;
+    text-align: center;
+    color: #6b7280;
+}
+
+.pi-enlace {
+    margin: 0;
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.pi-enlace a {
+    color: #C90000;
+    text-decoration: underline;
+}
