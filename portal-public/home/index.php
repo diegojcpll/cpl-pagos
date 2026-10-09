@@ -671,7 +671,7 @@ include dirname(__DIR__, 2) . '/includes/public/head.php';
             include dirname(__DIR__, 2) . '/includes/public/components/encabezado-seccion.php';
             ?>
 
-            <div class="convenios-grid">
+            <div class="convenios-grid" data-home-paginado="convenios">
                 <?php foreach ($convenios as $item): ?>
                     <?php
                     $component = 'card-principal2';
@@ -733,7 +733,7 @@ include dirname(__DIR__, 2) . '/includes/public/head.php';
             include dirname(__DIR__, 2) . '/includes/public/components/encabezado-seccion.php';
             ?>
 
-            <div class="reconocimientos-grid">
+            <div class="reconocimientos-grid" data-home-paginado="reconocimientos">
                 <?php foreach ($reconocimientos as $item): ?>
                     <?php
                     $component = 'card-principal2';
@@ -778,6 +778,8 @@ include dirname(__DIR__, 2) . '/includes/public/head.php';
 </main>
 
 <?php include dirname(__DIR__, 2) . '/includes/public/footer.php'; ?>
+
+<script src="<?= $basePath ?>/assets/js/home-paginacion.js?v=<?= (int) @filemtime(dirname(__DIR__, 2) . '/assets/js/home-paginacion.js') ?>"></script>
 
 <script>
 /* =========================================

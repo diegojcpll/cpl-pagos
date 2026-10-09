@@ -72,3 +72,13 @@ Permisos: se conservan los dos módulos de «Asignar permisos» (nadie gana ni p
 Archivos que quedan sin uso y el profe puede borrar del servidor (no estorban si se dejan): `portal-intranet/views/portalWeb/configuracion/banners_accesos_rapidos.php` y `portal-intranet/public/assets/css/administracion/estructura/pagina_inicio.css`.
 
 Prueba después de subirlo: (1) menú Portal web > Configuración: una sola entrada «Página de inicio» con 4 pestañas; (2) Accesos rápidos: activar más de 4 accesos y ver el inicio del portal con todos; (3) Reconocimientos: probar Automático (contador) y Selección manual (agregar, quitar, cambiar el lugar) y comparar la vista previa con el inicio del portal; (4) Convenios, igual; (5) el interruptor «Visible en el portal» oculta y vuelve a mostrar la sección en el inicio del portal.
+
+### Inicio del portal público: Convenios y Reconocimientos centrados + paginación por filas
+
+Pedido del profe: que 1, 2 o 3 elementos queden centrados (4 ya llenan la fila) y que, pasando de 2 filas, cada sección se pagine por separado (Accesos rápidos NO). Cada página muestra 2 filas (en escritorio 4 columnas = 8 tarjetas; tablet 2 columnas; móvil 1). Con 2 filas o menos no aparece nada. Debajo de las flechas y puntos se lee «Mostrando 1–8 de 11». Con muchas páginas solo se ven 7 puntos (5 en móvil) y un contador «3 de 12». **Sin cambios de base de datos.** Solo toca el portal público (raíz del proyecto, NO el intranet). Subir los 3 y Ctrl+F5:
+
+- [ ] assets/css/home.css (cuadrículas centradas con flex + estilos de la paginación)
+- [ ] assets/js/home-paginacion.js (archivo NUEVO: la paginación de las dos secciones)
+- [ ] portal-public/home/index.php (marca las dos cuadrículas con data-home-paginado y carga el script nuevo)
+
+Prueba: con 1, 2 y 3 convenios se ven centrados; con 9 o más aparecen las flechas y los puntos; cambiar de página no mueve nada más del inicio; con Accesos rápidos no cambia nada.
