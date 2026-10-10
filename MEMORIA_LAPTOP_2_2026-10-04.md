@@ -1,5 +1,7 @@
 # Dónde nos quedamos — 2026-10-04 (memoria para la laptop 2)
 
+> **Hay una memoria más reciente: `MEMORIA_LAPTOP_2_2026-10-10.md` (leerla primero; esta sigue siendo válida para reglas, simulación y trampas).**
+
 > ## ACTUALIZACIÓN 2026-10-07 (leer esto primero)
 >
 > - **Todo lo de la libreta 2 YA está en el servidor** (el zip del 04-oct y los cambios del 05-oct). **La libreta vigente es la 3: `archivos_pendientes_servidor_3.md`.** No agregar nada a la 2; cuando Junior confirme que la 3 subió, abrir la 4.
