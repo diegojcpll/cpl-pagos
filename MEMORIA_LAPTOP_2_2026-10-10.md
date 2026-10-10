@@ -65,6 +65,27 @@ Para que Junior pudiera enseñar la paginación se sembraron en la BD local de l
 - Hallazgo sin corregir (es del portal público): en `portal-public/home/index.php` (~línea 414) `$labels[$tipoReconocimiento]` genera un aviso de «Undefined array key» si «Tipo de distincion» llega vacío o con un valor que no es merito/trayectoria/honorifica/huesped ilustre.
 - Siguen abiertas las de la memoria del 04-oct: botones de página completa a «Aceptar», subidas inmediatas sin confirmar (fotos de Junta/decanos, documento de vitalicios) y la lista de seguridad (servicios de subida, XSS candidatos, cabeceras, almacenamiento privado para tickets/trámites).
 
+## Reglas y convenciones que la laptop 2 no tiene en su memoria local
+
+La memoria local de Claude es **por equipo**: lo siguiente solo estaba en la laptop 1. Respetarlo al trabajar.
+
+**Forma de trabajo**
+- Hablar y narrar en español mientras se trabaja (Junior quiere ver el proceso, no solo el resumen final); comentar el código con moderación. Junior trata de «doctor» a Claude.
+- Commit + push continuo está autorizado. **Antes de comitear, revisar TODO lo pendiente** (también lo que venga de VS Code o de ediciones manuales de Junior); arreglar antes de comitear, no comitear a ciegas. Mensajes con `git commit -F archivo.txt` y la línea `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`.
+- **Cada archivo tocado va a la libreta vigente** (`archivos_pendientes_servidor_3.md`), sin duplicar. Cuando Junior confirme que el profe subió la 3, abrir la libreta 4. El profe es quien sube al servidor real; Junior le pasa zips.
+- Zips siempre con .NET (`ZipFile.CreateFromDirectory`) y verificados extrayendo y comparando hashes; nunca `tar`.
+- Se puede elegir libremente qué agente o subagente usar según la dificultad, priorizando no gastar tokens de más.
+- No tocar `portal-admin/` (se borrará); no tocar `.env` ni rutas sin necesidad. La seguridad solo en `portal-intranet/`; la funcionalidad puede tocar otras carpetas con cuidado.
+
+**Interfaz (intranet)**
+- Nada de `confirm()`, `alert()` ni `prompt()`: usar `cplConfirmar`, `cplAvisar`, `cplPedirTexto` de `shared/utils.js` (son `async`; su aspecto es el de los modales de mantenimiento).
+- Footer de todo alta/edición: «✕ Cancelar» + «✓ Aceptar» (texto fijo, ya no «Guardar X»).
+- Ningún modal debe hacer scroll (ni «solo el cuerpo»): primero compactar, pantalla completa como último recurso; esas pantallas nunca llevan botón «X», solo «Volver a…».
+- Tablas: texto libre a la izquierda, valores cortos centrados, dinero (S/) a la derecha con `column-money`; orden ID / Nombre (única negrita) / … / Acciones, con la casilla de selección dentro de la celda ID (`id-select`).
+- Combos con el estándar `cs-select` / `data-cs-select` (el `CustomSelect` emite un `change` que sube por el DOM; `window.CustomSelect.refrescar()` para repintar). Interruptores con `.toggle-switch[data-active]`. Orden descendente: el número más alto sale primero (banners, popups, accesos).
+- Para pantallas nuevas del intranet reconstruir con los estilos `maintenance-*` (esto aplica solo al intranet; en `portal-colegiado` se conservan los estilos del compañero).
+- Tablas con nombres en MAYÚSCULAS (PERSONA, COLEGIADO, DEUDA…) y otras en minúscula: el servidor real es Linux y distingue mayúsculas; escribir cada nombre exactamente como existe. Las migraciones SQL para el MariaDB del hosting deben envolver cada condición de un `CHECK` entre paréntesis.
+
 ## Cómo se probó (por si hay que repetirlo)
 
 - Páginas del intranet: cargarlas en `iframe`s ocultos desde el navegador del panel y contar errores de JavaScript y títulos.
