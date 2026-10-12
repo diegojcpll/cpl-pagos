@@ -377,16 +377,6 @@ foreach ($multimedia as $media) {
     ];
     $rutasPreview[] = $mediaUrl;
 }
-
-// Convenio sin portada elegida: el logo del CPL por defecto también va primero en la galería.
-if ($portadaPorDefecto) {
-    array_unshift($archivosPreview, [
-        'url' => $heroImage,
-        'name' => 'Logo del CPL',
-        'type' => 'image',
-        'label' => etiquetaPreviewReconocimiento('image'),
-    ]);
-}
 ?>
 <!DOCTYPE html>
 <html lang="es">

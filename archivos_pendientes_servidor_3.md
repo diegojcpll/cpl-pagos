@@ -380,3 +380,5 @@ La imagen de portada se muestra en el panel de Información y además dentro de 
 Cuando no se elige ninguna imagen como portada (o el convenio no tiene imágenes), el logo del CPL aparece como imagen por defecto en el panel de Información y además como primera tarjeta de la galería. Si hay portada, el logo no aparece. Solo convenios; sin cambios de BD; Ctrl+F5 tras subirlo.
 
 - [ ] portal-public/home/nota_reconocimiento.php (se une al cambio ya anotado arriba)
+
+**Corrección (misma fecha):** el logo del CPL por defecto aparece SOLO en el panel de Información del detalle del convenio cuando no hay portada; NO se agrega a la galería. Se revierte el punto anterior «el logo también va en la galería». La portada elegida sí se muestra en el panel y en la galería. Mismo archivo: `portal-public/home/nota_reconocimiento.php`.
