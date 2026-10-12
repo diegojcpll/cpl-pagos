@@ -324,8 +324,10 @@ $heroImage       = $fotoReconocimiento !== ''
     ? $fotoReconocimiento
     : normalizarRutaDetalle($basePath, $nota['thumbnail_ruta'] ?? '');
 
+$portadaPorDefecto = false;
 if ($esConvenio && $heroImage === '') {
     $heroImage = rtrim($basePath, '/') . '/assets/img/logo-cpl.png';
+    $portadaPorDefecto = true;
 }
 
 $imagenesAdjuntas = $imagenes;
@@ -374,6 +376,16 @@ foreach ($multimedia as $media) {
         'label' => etiquetaPreviewReconocimiento($tipoPreview),
     ];
     $rutasPreview[] = $mediaUrl;
+}
+
+// Convenio sin portada elegida: el logo del CPL por defecto también va primero en la galería.
+if ($portadaPorDefecto) {
+    array_unshift($archivosPreview, [
+        'url' => $heroImage,
+        'name' => 'Logo del CPL',
+        'type' => 'image',
+        'label' => etiquetaPreviewReconocimiento('image'),
+    ]);
 }
 ?>
 <!DOCTYPE html>

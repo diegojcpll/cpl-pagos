@@ -374,3 +374,9 @@ En el inicio, la ruta de cada archivo se busca primero dentro del proyecto; si v
 La imagen de portada se muestra en el panel de Información y además dentro de la galería junto con el resto de adjuntos (antes se omitía de la galería para no repetirla). Solo cambia el detalle de convenios; los reconocimientos siguen igual. Pendiente de confirmar con el docente si la portada debe salir o no en la galería. Sin cambios de BD; Ctrl+F5 tras subirlo.
 
 - [ ] portal-public/home/nota_reconocimiento.php (se une al cambio ya anotado arriba)
+
+### Detalle del convenio sin portada: el logo del CPL también va en la galería
+
+Cuando no se elige ninguna imagen como portada (o el convenio no tiene imágenes), el logo del CPL aparece como imagen por defecto en el panel de Información y además como primera tarjeta de la galería. Si hay portada, el logo no aparece. Solo convenios; sin cambios de BD; Ctrl+F5 tras subirlo.
+
+- [ ] portal-public/home/nota_reconocimiento.php (se une al cambio ya anotado arriba)
