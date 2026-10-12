@@ -21,6 +21,8 @@ const API_URL = `${window.basePath}/api/pagos/eventos/gestionar_pagos_eventos`;
 
 let listadoEventos = [];
 let filtradosEventos = [];
+let paginaActualEventos = 1;
+let registrosPorPaginaEventos = 5;
 let eventoActual = null;
 let inscripcionesActuales = [];
 let combosCargados = false;
@@ -38,6 +40,8 @@ const totalEventos = document.getElementById('totalEventos');
 const resumenEventos = document.getElementById('resumenEventos');
 const buscarEventoInput = document.getElementById('buscarEvento');
 const btnLimpiarFiltrosEvento = document.getElementById('btnLimpiarFiltrosEvento');
+const registrosPorPaginaEventosSelect = document.getElementById('registrosPorPaginaEventos');
+const registrosPorPaginaEventosInferiorSelect = document.getElementById('registrosPorPaginaEventosInferior');
 
 const tituloEventoSeleccionado = document.getElementById('tituloEventoSeleccionado');
 const subtituloEventoSeleccionado = document.getElementById('subtituloEventoSeleccionado');
@@ -74,6 +78,14 @@ function configurarEventos() {
     btnLimpiarFiltrosEvento?.addEventListener('click', () => {
         if (buscarEventoInput) buscarEventoInput.value = '';
         filtrarEventos();
+    });
+
+    registrosPorPaginaEventosSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaEventos);
+    registrosPorPaginaEventosInferiorSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaEventos);
+    vistaEventos?.addEventListener('click', (evento) => {
+        const boton = evento.target.closest('[data-pagination-page]');
+        if (!boton || boton.disabled) return;
+        cambiarPaginaEventos(Number(boton.dataset.paginationPage));
     });
 
     document.getElementById('btnVolverEventos')?.addEventListener('click', volverAEventos);
@@ -169,14 +181,79 @@ function filtrarEventos() {
 
     filtradosEventos = listadoEventos.filter((item) => texto === '' || normalizarTexto(item.ce_nombre).includes(texto));
 
-    renderizarEventos(filtradosEventos);
+    paginaActualEventos = 1;
+    renderizarPaginaEventos();
+}
+
+function controlarCambioRegistrosPorPaginaEventos(evento) {
+    const valor = Number(evento?.target?.value ?? registrosPorPaginaEventosSelect?.value ?? 5) || 5;
+    registrosPorPaginaEventos = valor;
+    if (registrosPorPaginaEventosSelect) registrosPorPaginaEventosSelect.value = String(valor);
+    if (registrosPorPaginaEventosInferiorSelect) registrosPorPaginaEventosInferiorSelect.value = String(valor);
+    window.CustomSelect?.refrescar?.();
+    paginaActualEventos = 1;
+    renderizarPaginaEventos();
+}
+
+function totalPaginasEventos() {
+    return Math.max(1, Math.ceil(filtradosEventos.length / registrosPorPaginaEventos));
+}
+
+function renderizarPaginaEventos() {
+    const totalPaginas = totalPaginasEventos();
+    if (paginaActualEventos > totalPaginas) paginaActualEventos = totalPaginas;
+
+    const inicio = (paginaActualEventos - 1) * registrosPorPaginaEventos;
+    const pagina = filtradosEventos.slice(inicio, inicio + registrosPorPaginaEventos);
+
+    renderizarEventos(pagina);
 
     if (totalEventos) {
         totalEventos.textContent = filtradosEventos.length === 1 ? 'Se encontró 1 evento.' : `Se encontraron ${filtradosEventos.length} eventos.`;
     }
     if (resumenEventos) {
-        resumenEventos.textContent = `Mostrando ${filtradosEventos.length} de ${listadoEventos.length} registros`;
+        resumenEventos.textContent = filtradosEventos.length === 0
+            ? `Mostrando 0 de ${listadoEventos.length} registros`
+            : `Mostrando ${inicio + 1} a ${inicio + pagina.length} de ${filtradosEventos.length} registros`;
     }
+
+    const html = crearControlesPaginacionEventos(totalPaginas, paginaActualEventos);
+    ['paginacionEventosSuperior', 'paginacionEventosInferior'].forEach((idEl) => {
+        const contenedor = document.getElementById(idEl);
+        if (contenedor) {
+            contenedor.innerHTML = html;
+            contenedor.style.display = 'flex';
+        }
+    });
+}
+
+function cambiarPaginaEventos(pagina) {
+    const totalPaginas = totalPaginasEventos();
+    if (pagina < 1 || pagina > totalPaginas || pagina === paginaActualEventos) return;
+    paginaActualEventos = pagina;
+    renderizarPaginaEventos();
+    document.querySelector('#vistaEventos .maintenance-list-card')?.scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+
+function crearControlesPaginacionEventos(totalPaginas, paginaActual) {
+    const total = Math.max(Number(totalPaginas) || 1, 1);
+    let visibles;
+    if (total <= 5) visibles = Array.from({length: total}, (_, i) => i + 1);
+    else if (paginaActual <= 3) visibles = [1, 2, 3, '...', total];
+    else if (paginaActual >= total - 2) visibles = [1, '...', total - 2, total - 1, total];
+    else visibles = [1, '...', paginaActual, '...', total];
+
+    const botones = visibles.map((p) => {
+        if (p === '...') return '<span class="maintenance-pagination__ellipsis" aria-hidden="true">...</span>';
+        const activa = Number(p) === paginaActual;
+        return `<button type="button" class="maintenance-pagination__button ${activa ? 'is-active' : ''}" data-pagination-page="${p}" ${activa ? 'aria-current="page"' : ''}>${p}</button>`;
+    }).join('');
+
+    return `
+        <button type="button" class="maintenance-pagination__button" data-pagination-page="${paginaActual - 1}" ${paginaActual <= 1 ? 'disabled' : ''}><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+        ${botones}
+        <button type="button" class="maintenance-pagination__button" data-pagination-page="${paginaActual + 1}" ${paginaActual >= total ? 'disabled' : ''}><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+    `;
 }
 
 function renderizarEventos(registros) {

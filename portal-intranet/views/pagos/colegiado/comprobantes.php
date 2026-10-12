@@ -59,6 +59,19 @@ if (!function_exists('e')) {
                         <h2><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i> Pagos pendientes de comprobante</h2>
                         <p id="totalPendientesComp">Consultando registros...</p>
                     </div>
+                    <div class="maintenance-list-controls">
+                        <div class="maintenance-pagination" id="paginacionPendientesSuperior" aria-label="Paginación superior de pagos pendientes"></div>
+
+                        <div class="maintenance-page-size">
+                            <label for="registrosPorPaginaPendientes">Mostrar</label>
+                            <select id="registrosPorPaginaPendientes" name="registrosPorPaginaPendientes" data-cs-select data-paginacion="pend">
+                                <option value="5">5</option>
+                                <option value="10">10</option>
+                                <option value="15">15</option>
+                            </select>
+                            <span class="maintenance-page-size__suffix">por página</span>
+                        </div>
+                    </div>
                 </header>
 
                 <div class="maintenance-table-wrapper">
@@ -82,6 +95,24 @@ if (!function_exists('e')) {
                         </tbody>
                     </table>
                 </div>
+
+                <footer class="maintenance-list-card__footer">
+                    <span id="resumenPendientes" class="maintenance-list-summary">Cargando registros...</span>
+
+                    <div class="maintenance-list-controls maintenance-list-controls--bottom">
+                        <div class="maintenance-page-size">
+                            <label for="registrosPorPaginaPendientesInferior">Mostrar</label>
+                            <select id="registrosPorPaginaPendientesInferior" name="registrosPorPaginaPendientesInferior" data-cs-select data-paginacion="pend">
+                                <option value="5">5</option>
+                                <option value="10">10</option>
+                                <option value="15">15</option>
+                            </select>
+                            <span class="maintenance-page-size__suffix">por página</span>
+                        </div>
+
+                        <div class="maintenance-pagination" id="paginacionPendientesInferior" aria-label="Paginación inferior"></div>
+                    </div>
+                </footer>
             </section>
 
             <section class="maintenance-list-card">
@@ -89,6 +120,19 @@ if (!function_exists('e')) {
                     <div>
                         <h2><i class="fa-solid fa-file-invoice" aria-hidden="true"></i> Comprobantes emitidos</h2>
                         <p id="totalComprobantes">Consultando registros...</p>
+                    </div>
+                    <div class="maintenance-list-controls">
+                        <div class="maintenance-pagination" id="paginacionComprobantesSuperior" aria-label="Paginación superior de comprobantes"></div>
+
+                        <div class="maintenance-page-size">
+                            <label for="registrosPorPaginaComprobantes">Mostrar</label>
+                            <select id="registrosPorPaginaComprobantes" name="registrosPorPaginaComprobantes" data-cs-select data-paginacion="comp">
+                                <option value="5">5</option>
+                                <option value="10">10</option>
+                                <option value="15">15</option>
+                            </select>
+                            <span class="maintenance-page-size__suffix">por página</span>
+                        </div>
                     </div>
                 </header>
 
@@ -116,6 +160,24 @@ if (!function_exists('e')) {
                         </tbody>
                     </table>
                 </div>
+
+                <footer class="maintenance-list-card__footer">
+                    <span id="resumenComprobantes" class="maintenance-list-summary">Cargando registros...</span>
+
+                    <div class="maintenance-list-controls maintenance-list-controls--bottom">
+                        <div class="maintenance-page-size">
+                            <label for="registrosPorPaginaComprobantesInferior">Mostrar</label>
+                            <select id="registrosPorPaginaComprobantesInferior" name="registrosPorPaginaComprobantesInferior" data-cs-select data-paginacion="comp">
+                                <option value="5">5</option>
+                                <option value="10">10</option>
+                                <option value="15">15</option>
+                            </select>
+                            <span class="maintenance-page-size__suffix">por página</span>
+                        </div>
+
+                        <div class="maintenance-pagination" id="paginacionComprobantesInferior" aria-label="Paginación inferior"></div>
+                    </div>
+                </footer>
             </section>
 
         </main>

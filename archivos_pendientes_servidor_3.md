@@ -279,3 +279,12 @@ Pedido del profe: la barra de búsqueda lleva su rótulo «Búsqueda» encima (i
 - [ ] portal-intranet/views/portalWeb/gestionOperativa/tickets.php
 - [ ] portal-intranet/views/portalWeb/gestionOperativa/tipo_tramites.php
 - [ ] portal-intranet/views/portalWeb/gestionOperativa/tramites.php
+
+### Pagos: «Gestionar pagos de eventos» y «Comprobantes» ahora paginan como el resto de las tablas
+
+«Gestionar pagos de eventos» mostraba los 123 eventos de golpe, sin «Mostrar 5 / 10 / 15 por página» ni números de página. Ahora tiene la paginación arriba y abajo y el rango «Mostrando 1 a 5 de 123 registros» (la búsqueda sigue funcionando). Lo mismo en las dos tablas de «Comprobantes» (pagos pendientes y comprobantes emitidos). Sin cambios de BD; Ctrl+F5 tras subirlos.
+
+- [ ] portal-intranet/views/pagos/eventos/gestionar_pagos_eventos.php (se une al cambio ya anotado arriba)
+- [ ] portal-intranet/public/assets/js/pagos/eventos/gestionar_pagos_eventos.js (se une al cambio ya anotado arriba)
+- [ ] portal-intranet/views/pagos/colegiado/comprobantes.php (se une al cambio ya anotado arriba)
+- [ ] portal-intranet/public/assets/js/pagos/colegiado/comprobante_pago.js (se une al cambio ya anotado arriba)

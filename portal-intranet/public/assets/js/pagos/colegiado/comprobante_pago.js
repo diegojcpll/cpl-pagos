@@ -109,6 +109,91 @@ function avisarError(titulo, error) {
 
 /*
 |--------------------------------------------------------------------------
+| Paginación (5 / 10 / 15 por página, igual que el resto del sistema)
+|--------------------------------------------------------------------------
+*/
+
+const paginacion = {
+    pend: {pagina: 1, porPagina: 5, sufijo: 'Pendientes', recargar: () => cargarPendientes()},
+    comp: {pagina: 1, porPagina: 5, sufijo: 'Comprobantes', recargar: () => cargarComprobantes()}
+};
+
+function paginar(clave, todas) {
+    const est = paginacion[clave];
+    const totalPaginas = Math.max(1, Math.ceil(todas.length / est.porPagina));
+    if (est.pagina > totalPaginas) est.pagina = totalPaginas;
+
+    const inicio = (est.pagina - 1) * est.porPagina;
+    const pagina = todas.slice(inicio, inicio + est.porPagina);
+
+    const html = controlesPaginacion(totalPaginas, est.pagina);
+    ['Superior', 'Inferior'].forEach((pos) => {
+        const contenedor = document.getElementById(`paginacion${est.sufijo}${pos}`);
+        if (contenedor) {
+            contenedor.innerHTML = html;
+            contenedor.dataset.paginacion = clave;
+            contenedor.style.display = 'flex';
+        }
+    });
+
+    const resumen = document.getElementById(`resumen${est.sufijo}`);
+    if (resumen) {
+        resumen.textContent = todas.length === 0
+            ? 'Mostrando 0 registros'
+            : `Mostrando ${inicio + 1} a ${inicio + pagina.length} de ${todas.length} registros`;
+    }
+
+    return pagina;
+}
+
+function controlesPaginacion(total, actual) {
+    let visibles;
+    if (total <= 5) visibles = Array.from({length: total}, (_, i) => i + 1);
+    else if (actual <= 3) visibles = [1, 2, 3, '...', total];
+    else if (actual >= total - 2) visibles = [1, '...', total - 2, total - 1, total];
+    else visibles = [1, '...', actual, '...', total];
+
+    const botones = visibles.map((p) => {
+        if (p === '...') return '<span class="maintenance-pagination__ellipsis" aria-hidden="true">...</span>';
+        const activa = Number(p) === actual;
+        return `<button type="button" class="maintenance-pagination__button ${activa ? 'is-active' : ''}" data-pagination-page="${p}" ${activa ? 'aria-current="page"' : ''}>${p}</button>`;
+    }).join('');
+
+    return `
+        <button type="button" class="maintenance-pagination__button" data-pagination-page="${actual - 1}" ${actual <= 1 ? 'disabled' : ''}><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+        ${botones}
+        <button type="button" class="maintenance-pagination__button" data-pagination-page="${actual + 1}" ${actual >= total ? 'disabled' : ''}><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+    `;
+}
+
+document.addEventListener('click', (evento) => {
+    const boton = evento.target.closest('[data-pagination-page]');
+    const contenedor = boton?.closest('[data-paginacion]');
+    if (!boton || !contenedor || boton.disabled) return;
+
+    const est = paginacion[contenedor.dataset.paginacion];
+    if (!est) return;
+    est.pagina = Number(boton.dataset.paginationPage) || 1;
+    est.recargar();
+});
+
+document.addEventListener('change', (evento) => {
+    const select = evento.target.closest('select[data-paginacion]');
+    if (!select) return;
+
+    const est = paginacion[select.dataset.paginacion];
+    if (!est) return;
+    est.porPagina = Number(select.value) || 5;
+    est.pagina = 1;
+    document.querySelectorAll(`select[data-paginacion="${select.dataset.paginacion}"]`).forEach((s) => {
+        s.value = String(est.porPagina);
+    });
+    window.CustomSelect?.refrescar?.();
+    est.recargar();
+});
+
+/*
+|--------------------------------------------------------------------------
 | Pagos pendientes de comprobante
 |--------------------------------------------------------------------------
 */
@@ -116,12 +201,14 @@ function avisarError(titulo, error) {
 async function cargarPendientes() {
     try {
         const resultado = await api('pagos_sin_comprobante');
-        const filas = Array.isArray(resultado.data) ? resultado.data : [];
+        let filas = Array.isArray(resultado.data) ? resultado.data : [];
         // ID más alto primero.
         filas.sort((a, b) => Number(b.pago_id) - Number(a.pago_id));
+        const todas = filas;
+        filas = paginar('pend', todas);
 
         if (totalPendientes) {
-            totalPendientes.textContent = filas.length === 1 ? 'Se encontró 1 pago pendiente.' : `Se encontraron ${filas.length} pagos pendientes.`;
+            totalPendientes.textContent = todas.length === 1 ? 'Se encontró 1 pago pendiente.' : `Se encontraron ${todas.length} pagos pendientes.`;
         }
 
         if (filas.length === 0) {
@@ -163,11 +250,13 @@ async function cargarPendientes() {
 async function cargarComprobantes() {
     try {
         const resultado = await api('listar_comprobantes');
-        const filas = Array.isArray(resultado.data) ? resultado.data : [];
+        let filas = Array.isArray(resultado.data) ? resultado.data : [];
         filas.sort((a, b) => Number(b.cp_id) - Number(a.cp_id));
+        const todas = filas;
+        filas = paginar('comp', todas);
 
         if (totalComprobantes) {
-            totalComprobantes.textContent = filas.length === 1 ? 'Se encontró 1 comprobante.' : `Se encontraron ${filas.length} comprobantes.`;
+            totalComprobantes.textContent = todas.length === 1 ? 'Se encontró 1 comprobante.' : `Se encontraron ${todas.length} comprobantes.`;
         }
 
         if (filas.length === 0) {

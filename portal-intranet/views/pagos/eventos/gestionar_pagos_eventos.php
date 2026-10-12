@@ -68,6 +68,20 @@ if (!function_exists('e')) {
                             <h2><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Cursos y eventos registrados</h2>
                             <p id="totalEventos">Consultando registros...</p>
                         </div>
+
+                        <div class="maintenance-list-controls">
+                            <div class="maintenance-pagination" id="paginacionEventosSuperior" aria-label="Paginación superior de eventos"></div>
+
+                            <div class="maintenance-page-size">
+                                <label for="registrosPorPaginaEventos">Mostrar</label>
+                                <select id="registrosPorPaginaEventos" name="registrosPorPaginaEventos" data-cs-select>
+                                    <option value="5">5</option>
+                                    <option value="10">10</option>
+                                    <option value="15">15</option>
+                                </select>
+                                <span class="maintenance-page-size__suffix">por página</span>
+                            </div>
+                        </div>
                     </header>
 
                     <div class="maintenance-table-wrapper">
@@ -94,6 +108,20 @@ if (!function_exists('e')) {
 
                     <footer class="maintenance-list-card__footer">
                         <span id="resumenEventos" class="maintenance-list-summary">Cargando registros...</span>
+
+                        <div class="maintenance-list-controls maintenance-list-controls--bottom">
+                            <div class="maintenance-page-size">
+                                <label for="registrosPorPaginaEventosInferior">Mostrar</label>
+                                <select id="registrosPorPaginaEventosInferior" name="registrosPorPaginaEventosInferior" data-cs-select>
+                                    <option value="5">5</option>
+                                    <option value="10">10</option>
+                                    <option value="15">15</option>
+                                </select>
+                                <span class="maintenance-page-size__suffix">por página</span>
+                            </div>
+
+                            <div class="maintenance-pagination" id="paginacionEventosInferior" aria-label="Paginación inferior de eventos"></div>
+                        </div>
                     </footer>
                 </section>
             </div>
