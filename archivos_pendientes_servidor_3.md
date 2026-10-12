@@ -312,3 +312,22 @@ Estas dos tablas dibujaban el ID con una celda sin la clase estándar `column-id
 
 - [ ] portal-intranet/public/assets/js/pagos/administrar/regiones.js
 - [ ] portal-intranet/public/assets/js/pagos/trabajador.js
+
+### Publicaciones: estrellita de portada en las imágenes adjuntas + detalle público del convenio con sus documentos
+
+Pedido del docente. En Publicaciones, cada imagen adjunta tiene una estrellita (junto al botón de copiar enlace): la imagen marcada es la **portada** (solo una por publicación; volver a pulsarla la quita). El archivo sigue pudiendo editarse/reemplazarse/quitarse como antes. En el portal público, la imagen que se muestra en el convenio (tarjeta de Convenios y del inicio, y el detalle) es la portada; si no hay ninguna marcada se usa la primera imagen, como antes. «Visualizar» en un convenio ahora abre su detalle (la misma pantalla de detalle de los reconocimientos): portada, datos (institución, fecha de firma, fecha de publicación), el contenido y, en el panel lateral, la lista **Documentos** con botón **Descargar** para cada archivo adjunto (PDF, Word, etc.). «Descargar» de la tarjeta sigue bajando el primer PDF. Los estilos del detalle no se tocaron (solo se agregó la lista de documentos con los mismos colores).
+
+**Orden:** (1) correr el SQL de BD; (2) subir los archivos; (3) Ctrl+F5. Si se suben los archivos antes que el SQL no se rompe nada: simplemente no hay portada hasta correr el SQL.
+
+- [ ] migracion_portada_publicaciones.sql — MIGRACIÓN DE BD, en la RAÍZ (agrega `publicacion_multimedia.pm_portada`; repetible). También está dentro de `BD_CAMBIOS_COLEGIADO_Y_PAGOS.sql` como PARTE 3: el profe corre uno u otro, no hace falta correr ambos.
+- [ ] portal-intranet/public/assets/js/portalWeb/contenido/nueva_publicacion_api.js (estrellita y guardado de la portada)
+- [ ] portal-intranet/src/Controllers/PortalWeb/Contenido/MultimediaController.php (acción `portada`)
+- [ ] portal-intranet/src/Services/PortalWeb/Contenido/MultimediaService.php
+- [ ] portal-intranet/src/Repositories/PortalWeb/Contenido/MultimediaRepository.php
+- [ ] portal-intranet/src/Repositories/PortalWeb/Contenido/PublicacionRepository.php (la lista de adjuntos trae si es portada)
+- [ ] portal-public/home/nota_reconocimiento.php (detalle de convenios + lista de documentos; sigue sirviendo a los reconocimientos)
+- [ ] portal-public/home/index.php (se une al cambio ya anotado arriba)
+- [ ] portal-public/comunidad_formacion/OportunidadesBeneficios/conveniosInstitucionales.php
+- [ ] BD_CAMBIOS_COLEGIADO_Y_PAGOS.sql (ahora con la PARTE 3; no se sube, solo se ejecuta)
+
+Prueba: (1) Publicaciones, editar un Convenio con 2 imágenes: marcar la estrellita de la 2.ª y Aceptar; (2) Convenios Interinstitucionales: la tarjeta muestra esa imagen; (3) «Visualizar»: detalle con esa imagen y, a la derecha, «Documentos» con «Descargar»; (4) quitar la estrellita y guardar: vuelve a verse la primera imagen.

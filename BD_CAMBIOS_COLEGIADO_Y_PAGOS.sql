@@ -182,3 +182,11 @@ WHERE p.mod_key IN ('colegiado_pago', 'moras_multas', 'recalcular_habilitacion',
 --   SELECT * FROM CONFIG_MORA;                      -- 3 filas
 --   SELECT conc_codigo FROM CONCEPTO_COBRO WHERE conc_codigo IN ('MULTA-MORA','ING-CUR-EVEN');
 -- =============================================================================
+
+
+-- #############################################################################
+-- PARTE 3 -- Publicaciones: portada de las imágenes adjuntas (Convenios)
+-- #############################################################################
+ALTER TABLE `publicacion_multimedia`
+  ADD COLUMN IF NOT EXISTS `pm_portada` TINYINT(1) NOT NULL DEFAULT 0
+  COMMENT '1 = imagen de portada de la publicación';

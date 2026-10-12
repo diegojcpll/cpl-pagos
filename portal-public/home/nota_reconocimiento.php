@@ -48,12 +48,33 @@ $backUrl = '/portal-public/home/index.php#reconocimientos';
 $backLabel = 'Volver a inicio';
 $fallbackDescription = 'Detalle del reconocimiento.';
 $tcReconocimiento = 7;
+$esConvenio = ($_POST['tipo'] ?? '') === 'convenio';
+
+// El detalle de un convenio reutiliza esta página: cambia el tipo de contenido (5), los rótulos y el
+// enlace de regreso. La imagen que se muestra es la marcada como portada en Publicaciones.
+if ($esConvenio) {
+    $key_page = 'convenios';
+    $tipoBadgeLabel = 'Convenio';
+    $backUrl = '/portal-public/comunidad_formacion/OportunidadesBeneficios/conveniosInstitucionales.php';
+    $backLabel = 'Volver a convenios';
+    $fallbackDescription = 'Detalle del convenio.';
+    $tcReconocimiento = 5;
+}
 
 $id = isset($_POST['id']) ? (int) $_POST['id'] : 0;
 if ($id <= 0) {
     http_response_code(404);
-    exit('Reconocimiento no encontrado.');
+    exit($esConvenio ? 'Convenio no encontrado.' : 'Reconocimiento no encontrado.');
 }
+
+// pm_portada la crea la migración de portada; si aún no existe se usa la primera imagen, como antes.
+$conPortada = false;
+try {
+    $conPortada = (bool) $pdo->query("SHOW COLUMNS FROM publicacion_multimedia LIKE 'pm_portada'")->fetch();
+} catch (Throwable $e) {
+    $conPortada = false;
+}
+$ordenPortada = $conPortada ? 'pm.pm_portada DESC, ' : '';
 
 $sql = "
     SELECT
@@ -62,6 +83,19 @@ $sql = "
         p.pub_extracto,
         p.pub_fecha_pub,
         p.pub_created_at,
+        p.pub_contenido,
+        (SELECT pcv_inst.pcv_valor
+         FROM publicacion_campo_valor pcv_inst
+         INNER JOIN tipo_campo tc_inst ON tc_inst.tcam_id = pcv_inst.pcv_tcam_id
+         WHERE pcv_inst.pcv_pub_id = p.pub_id
+           AND LOWER(TRIM(tc_inst.tcam_nombre)) = 'institucion'
+         LIMIT 1) AS institucion,
+        (SELECT pcv_firma.pcv_valor
+         FROM publicacion_campo_valor pcv_firma
+         INNER JOIN tipo_campo tc_firma ON tc_firma.tcam_id = pcv_firma.pcv_tcam_id
+         WHERE pcv_firma.pcv_pub_id = p.pub_id
+           AND LOWER(TRIM(tc_firma.tcam_nombre)) = 'fecha de firma'
+         LIMIT 1) AS fecha_firma,
         (SELECT pcv_nombre.pcv_valor
          FROM publicacion_campo_valor pcv_nombre
          INNER JOIN tipo_campo tc_nombre ON tc_nombre.tcam_id = pcv_nombre.pcv_tcam_id
@@ -91,7 +125,7 @@ $sql = "
          FROM multimedia m
          INNER JOIN publicacion_multimedia pm ON pm.pm_med_id = m.med_id
          WHERE pm.pm_pub_id = p.pub_id AND m.med_tipo = 'img'
-         ORDER BY m.med_id ASC
+         ORDER BY {$ordenPortada}m.med_id ASC
          LIMIT 1) AS thumbnail_ruta
     FROM publicacion p
     LEFT JOIN publicacion_etiqueta pe ON pe.pe_pub_id = p.pub_id
@@ -243,11 +277,36 @@ foreach ($multimedia as $media) {
 }
 
 $colegiadoNombre = trim((string) ($nota['colegiado_nombre'] ?? ''));
+$institucion = trim((string) ($nota['institucion'] ?? ''));
+$fechaFirma = trim((string) ($nota['fecha_firma'] ?? ''));
+$contenidoHtml = $esConvenio
+    ? html_entity_decode((string) ($nota['pub_contenido'] ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8')
+    : '';
+
+// Documentos descargables: todo adjunto que no sea imagen ni video (PDF, Word, Excel...).
+$documentosDescarga = [];
+foreach ($multimedia as $media) {
+    if (esImagenReconocimiento($media) || ($media['med_tipo'] ?? '') === 'vid') {
+        continue;
+    }
+
+    $urlDoc = normalizarRutaDetalle($basePath, $media['med_ruta'] ?? '');
+    if ($urlDoc === '') {
+        continue;
+    }
+
+    $extDoc = strtoupper(extensionMultimediaReconocimiento($media));
+    $documentosDescarga[] = [
+        'url' => $urlDoc,
+        'name' => trim((string) ($media['med_nombre'] ?? '')) !== '' ? trim((string) $media['med_nombre']) : basename($urlDoc),
+        'ext' => $extDoc !== '' ? $extDoc : 'ARCHIVO',
+    ];
+}
 $tipoDistincion = formatearDistincion($nota['tipo_distincion'] ?? '');
 $resena = trim((string) ($nota['resena'] ?? ''));
 $fotoReconocimiento = normalizarRutaDetalle($basePath, $nota['ruta_foto'] ?? '');
 
-$pageTitle       = $nota['pub_titulo'] ?: ($colegiadoNombre !== '' ? 'Reconocimiento a ' . $colegiadoNombre : 'Reconocimiento');
+$pageTitle       = $nota['pub_titulo'] ?: ($esConvenio ? 'Convenio' : ($colegiadoNombre !== '' ? 'Reconocimiento a ' . $colegiadoNombre : 'Reconocimiento'));
 $pageDescription = $resena !== ''
     ? $resena
     : (!empty($nota['pub_extracto']) ? $nota['pub_extracto'] : $fallbackDescription);
@@ -824,6 +883,69 @@ foreach ($multimedia as $media) {
         border-bottom: 1px solid var(--color-gray-200, #e5e5e5);
     }
 
+    /* Lista de documentos descargables */
+    .nd-doc-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    .nd-doc-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 12px;
+        border: 1px solid var(--color-gray-200, #e5e5e5);
+        border-radius: 12px;
+        background: var(--color-gray-50, #fafafa);
+    }
+    .nd-doc-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+    }
+    .nd-doc-ext {
+        flex-shrink: 0;
+        padding: 3px 8px;
+        border-radius: 6px;
+        background: #fee2e2;
+        color: var(--color-primary, #B80201);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: .04em;
+    }
+    .nd-doc-name {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--color-gray-800, #262626);
+    }
+    .nd-doc-download {
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 12px;
+        border-radius: 999px;
+        background: var(--color-primary, #B80201);
+        color: #fff;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: opacity var(--transition-fast, 150ms ease);
+    }
+    .nd-doc-download:hover {
+        opacity: .85;
+        color: #fff;
+    }
+
     /* Filas de info */
     .nd-info-row {
         display: flex;
@@ -973,6 +1095,13 @@ foreach ($multimedia as $media) {
                                 <span class="nd-info-value"><?= htmlspecialchars($tipoDistincion, ENT_QUOTES, 'UTF-8'); ?></span>
                             </div>
                         <?php endif; ?>
+
+                        <?php if ($esConvenio && $institucion !== ''): ?>
+                            <div class="nd-info-item">
+                                <span class="nd-info-label">Institución</span>
+                                <span class="nd-info-value"><?= htmlspecialchars($institucion, ENT_QUOTES, 'UTF-8'); ?></span>
+                            </div>
+                        <?php endif; ?>
                     </div>
 
                     <!-- Extracto -->
@@ -985,6 +1114,12 @@ foreach ($multimedia as $media) {
                     <?php if ($resena !== ''): ?>
                         <div class="nd-contenido">
                             <p><?= nl2br(htmlspecialchars($resena, ENT_QUOTES, 'UTF-8')); ?></p>
+                        </div>
+                    <?php endif; ?>
+
+                    <?php if ($contenidoHtml !== ''): ?>
+                        <div class="nd-contenido">
+                            <?= $contenidoHtml; ?>
                         </div>
                     <?php endif; ?>
 
@@ -1067,6 +1202,18 @@ foreach ($multimedia as $media) {
                                 <span class="nd-info-value"><?= htmlspecialchars($tipoDistincion, ENT_QUOTES, 'UTF-8'); ?></span>
                             </div>
                         <?php endif; ?>
+                        <?php if ($esConvenio && $institucion !== ''): ?>
+                            <div class="nd-info-item">
+                                <span class="nd-info-label">Institución</span>
+                                <span class="nd-info-value"><?= htmlspecialchars($institucion, ENT_QUOTES, 'UTF-8'); ?></span>
+                            </div>
+                        <?php endif; ?>
+                        <?php if ($esConvenio && $fechaFirma !== ''): ?>
+                            <div class="nd-info-item">
+                                <span class="nd-info-label">Fecha de firma</span>
+                                <span class="nd-info-value"><?= htmlspecialchars(formatearFechaDetalle($fechaFirma), ENT_QUOTES, 'UTF-8'); ?></span>
+                            </div>
+                        <?php endif; ?>
                         <div class="nd-info-item">
                             <span class="nd-info-label">Fecha de publicación</span>
                             <span class="nd-info-value"><?= htmlspecialchars(formatearFechaDetalle($fechaBase), ENT_QUOTES, 'UTF-8'); ?></span>
@@ -1081,6 +1228,32 @@ foreach ($multimedia as $media) {
                         </div>
                     </div>
                 </div>
+
+                <?php if (!empty($documentosDescarga)): ?>
+                    <!-- Documentos descargables -->
+                    <div class="nd-side-card">
+                        <p class="nd-side-card__title">Documentos</p>
+                        <ul class="nd-doc-list">
+                            <?php foreach ($documentosDescarga as $doc): ?>
+                                <li class="nd-doc-item">
+                                    <span class="nd-doc-info">
+                                        <span class="nd-doc-ext"><?= htmlspecialchars($doc['ext'], ENT_QUOTES, 'UTF-8'); ?></span>
+                                        <span class="nd-doc-name" title="<?= htmlspecialchars($doc['name'], ENT_QUOTES, 'UTF-8'); ?>"><?= htmlspecialchars($doc['name'], ENT_QUOTES, 'UTF-8'); ?></span>
+                                    </span>
+                                    <a class="nd-doc-download"
+                                       href="<?= htmlspecialchars($doc['url'], ENT_QUOTES, 'UTF-8'); ?>"
+                                       download="<?= htmlspecialchars($doc['name'], ENT_QUOTES, 'UTF-8'); ?>"
+                                       aria-label="<?= htmlspecialchars('Descargar ' . $doc['name'], ENT_QUOTES, 'UTF-8'); ?>">
+                                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M5 20h14"/>
+                                        </svg>
+                                        Descargar
+                                    </a>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                <?php endif; ?>
 
             </aside>
         </div>

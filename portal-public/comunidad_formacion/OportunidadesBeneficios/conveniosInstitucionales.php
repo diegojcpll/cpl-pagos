@@ -37,6 +37,16 @@ function normalizarRutaArchivo(?string $ruta): string {
 }
 try {
 
+    // pm_portada la crea la migración de portada; si aún no existe se usa la primera imagen, como antes.
+    $ordenPortada = '';
+    try {
+        if (DB::connect()->query("SHOW COLUMNS FROM publicacion_multimedia LIKE 'pm_portada'")->fetch()) {
+            $ordenPortada = 'pm.pm_portada DESC, ';
+        }
+    } catch (Throwable $e) {
+        $ordenPortada = '';
+    }
+
     $sql = "
         SELECT
             p.pub_id,
@@ -61,7 +71,7 @@ try {
                             'image/webp'
                         )
                     )
-                ORDER BY m.med_id ASC
+                ORDER BY {$ordenPortada}m.med_id ASC
                 LIMIT 1
             ) AS imagen,
 
@@ -163,6 +173,7 @@ try {
         $categorias[] = $categoria;
 
         $convenios[] = [
+            'id'          => (int) $row['pub_id'],
             'title'       => $row['pub_titulo'],
             'description' => $descripcion,
             'category'    => $categoria,
@@ -319,13 +330,14 @@ include dirname(__DIR__, 3) . '/includes/public/head.php';
         $imageAlt        = $convenio['title'];
 
         $downloadHref    = $convenio['file'];
-        $viewHref        = $convenio['file'];
+        $viewHref        = BASE_PATH . '/portal-public/home/nota_reconocimiento.php';
+        $viewPostData    = ['id' => $convenio['id'], 'tipo' => 'convenio'];
 
         $downloadLabel   = 'Descargar';
         $viewLabel       = 'Visualizar';
 
         $showDownload    = !empty($downloadHref);
-        $showView        = !empty($viewHref);
+        $showView        = true;
 
         $showEtiqueta    = false;
         $showSubtitle    = true;

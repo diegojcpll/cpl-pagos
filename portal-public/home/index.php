@@ -116,6 +116,16 @@ $convenios = [];
 
 $conveniosConfig = $homeConfig['convenios'] ?? null;
 
+// pm_portada la crea la migración de portada; si aún no existe se usa la primera imagen, como antes.
+$ordenPortadaHome = '';
+try {
+    if ($pdo->query("SHOW COLUMNS FROM publicacion_multimedia LIKE 'pm_portada'")->fetch()) {
+        $ordenPortadaHome = 'pmi.pm_portada DESC, ';
+    }
+} catch (Throwable $e) {
+    $ordenPortadaHome = '';
+}
+
 if ($conveniosConfig && (int)$conveniosConfig['hc_activo'] === 1) {
 
     $cantidad = (int)($conveniosConfig['hc_cantidad'] ?? 3);
@@ -135,11 +145,13 @@ if ($conveniosConfig && (int)$conveniosConfig['hc_activo'] === 1) {
                     THEN pcv.pcv_valor
                 END
             ) AS institucion,
-            MAX(
-                CASE
-                    WHEN m.med_tipo = 'img'
-                    THEN m.med_ruta
-                END
+            (
+                SELECT mi.med_ruta
+                FROM publicacion_multimedia pmi
+                INNER JOIN multimedia mi ON mi.med_id = pmi.pm_med_id
+                WHERE pmi.pm_pub_id = p.pub_id AND mi.med_tipo = 'img'
+                ORDER BY {$ordenPortadaHome}mi.med_id ASC
+                LIMIT 1
             ) AS imagen,
             MAX(
                 CASE
@@ -178,11 +190,13 @@ if ($conveniosConfig && (int)$conveniosConfig['hc_activo'] === 1) {
                     THEN pcv.pcv_valor
                 END
             ) AS institucion,
-            MAX(
-                CASE
-                    WHEN m.med_tipo = 'img'
-                    THEN m.med_ruta
-                END
+            (
+                SELECT mi.med_ruta
+                FROM publicacion_multimedia pmi
+                INNER JOIN multimedia mi ON mi.med_id = pmi.pm_med_id
+                WHERE pmi.pm_pub_id = p.pub_id AND mi.med_tipo = 'img'
+                ORDER BY {$ordenPortadaHome}mi.med_id ASC
+                LIMIT 1
             ) AS imagen,
             MAX(
                 CASE
@@ -225,7 +239,9 @@ if ($conveniosConfig && (int)$conveniosConfig['hc_activo'] === 1) {
             'summary'  => $row['pub_extracto'] ?? '',
             'logo'     => resolve_project_media($basePath, $row['imagen'] ?? null, 'assets/img/logo-cpl.png'),
             'download' => $pdfUrl,
-            'detail'   => $pdfUrl,
+            // «Visualizar» abre el detalle del convenio (portada + documentos descargables)
+            'detail'   => ($basePath ?? '') . '/portal-public/home/nota_reconocimiento.php',
+            'viewPostData' => ['id' => (int) $row['pub_id'], 'tipo' => 'convenio'],
         ];
     }
 }
@@ -685,6 +701,7 @@ include dirname(__DIR__, 2) . '/includes/public/head.php';
                     $fallbackImage = home_asset_url($basePath, [], 'assets/img/logo-cpl.png');
                     $downloadHref = $item['download'] ?? '#';
                     $viewHref = $item['detail'] ?? '#';
+                    $viewPostData = $item['viewPostData'] ?? [];
                     $downloadLabel = 'Descargar';
                     $viewLabel = 'Visualizar';
                     $showDownload = true;

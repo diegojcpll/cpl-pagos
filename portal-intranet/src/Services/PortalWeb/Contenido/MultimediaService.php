@@ -84,6 +84,24 @@ final class MultimediaService
         $this->repositorio->desvincular($pubId, $medId);
     }
 
+    /**
+     * Marca qué imagen adjunta es la portada de la publicación (la que se muestra en el
+     * portal público). $medId = 0 quita la portada. Si la migración aún no se corrió
+     * (no existe pm_portada) no hace nada, para no romper el guardado de la publicación.
+     */
+    public function marcarPortada(int $pubId, int $medId): void
+    {
+        if (!$pubId) {
+            throw new ValidationException(['pub_id' => 'ID de publicación requerido']);
+        }
+
+        if (!$this->repositorio->portadaDisponible()) {
+            return;
+        }
+
+        $this->repositorio->marcarPortada($pubId, $medId);
+    }
+
     public function eliminar(int $medId): void
     {
         if ($this->repositorio->estaVinculado($medId)) {

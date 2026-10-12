@@ -132,8 +132,13 @@ final class PublicacionRepository extends Repository
     /** @return array<int,array<string,mixed>> */
     public function obtenerMultimedia(int $pubId): array
     {
+        $portada = $this->consultarUna(
+            "SELECT 1 FROM information_schema.COLUMNS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'publicacion_multimedia' AND COLUMN_NAME = 'pm_portada' LIMIT 1"
+        ) !== null;
+
         return $this->consultar(
-            'SELECT m.*
+            'SELECT m.*' . ($portada ? ', pm.pm_portada' : ', 0 AS pm_portada') . '
              FROM publicacion_multimedia pm
              JOIN multimedia m ON m.med_id = pm.pm_med_id
              WHERE pm.pm_pub_id = ?',

@@ -74,6 +74,7 @@ class MultimediaController
             'subir' => 'create',
             'vincular' => 'edit',
             'desvincular' => 'edit',
+            'portada' => 'edit',
             'eliminar' => 'delete',
             'eliminar_multiple' => 'delete',
         ];
@@ -144,6 +145,12 @@ class MultimediaController
                     $input = $leerInput();
                     $servicio->desvincular((int) ($input['med_id'] ?? 0), (int) ($input['pub_id'] ?? 0));
                     echo json_encode(['ok' => true, 'msg' => 'Desvinculado'], JSON_UNESCAPED_UNICODE);
+                    break;
+
+                case 'portada':
+                    $input = $leerInput();
+                    $servicio->marcarPortada((int) ($input['pub_id'] ?? 0), (int) ($input['med_id'] ?? 0));
+                    echo json_encode(['ok' => true, 'msg' => 'Portada actualizada'], JSON_UNESCAPED_UNICODE);
                     break;
 
                 case 'eliminar':

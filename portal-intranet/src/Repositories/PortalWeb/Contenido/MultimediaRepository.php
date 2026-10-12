@@ -111,6 +111,41 @@ final class MultimediaRepository extends Repository
         $this->ejecutar('DELETE FROM publicacion_multimedia WHERE pm_pub_id = ? AND pm_med_id = ?', [$pubId, $medId]);
     }
 
+    /** La columna pm_portada la crea la migración de portada; antes de correrla no hay portada. */
+    public function portadaDisponible(): bool
+    {
+        return $this->consultarUna(
+            "SELECT 1 FROM information_schema.COLUMNS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'publicacion_multimedia' AND COLUMN_NAME = 'pm_portada' LIMIT 1"
+        ) !== null;
+    }
+
+    /** Deja como portada de la publicación solo ese archivo (0 = ninguno). */
+    public function marcarPortada(int $pubId, int $medId): void
+    {
+        $pdo = $this->conexion();
+        $pdo->beginTransaction();
+
+        try {
+            $this->ejecutar('UPDATE publicacion_multimedia SET pm_portada = 0 WHERE pm_pub_id = ?', [$pubId]);
+
+            if ($medId > 0) {
+                $this->ejecutar(
+                    'UPDATE publicacion_multimedia SET pm_portada = 1 WHERE pm_pub_id = ? AND pm_med_id = ?',
+                    [$pubId, $medId]
+                );
+            }
+
+            $pdo->commit();
+        } catch (\Throwable $error) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+
+            throw $error;
+        }
+    }
+
     public function estaVinculado(int $medId): bool
     {
         return $this->contarRelaciones('publicacion_multimedia', 'pm_med_id', $medId) > 0;

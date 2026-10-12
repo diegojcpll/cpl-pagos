@@ -212,6 +212,7 @@ async function npCargarPublicacion(id) {
         window._archivosExistentes = (p.multimedia || []).map(m => ({
             med_id: m.med_id, nombre: m.med_nombre, ruta: m.med_ruta,
             tipo: m.med_tipo, tamanio: m.med_tamanio, _existente: true,
+            _portada: Number(m.pm_portada) === 1,
         }));
         _renderizarArchivosGrid();
 
@@ -760,12 +761,21 @@ function _crearCardArchivoV2(arch, idx) {
 
     const textoEliminar = esExistente ? "Quitar" : "Eliminar";
 
+    // Estrellita: solo en imágenes. Marca la imagen que se muestra como portada en el portal público.
+    const esPortada = tipo === "img" && !!arch._portada;
+    const botonPortada = tipo === "img"
+        ? `<button class="fpc-btn-star" type="button" title="${esPortada ? 'Portada (clic para quitar)' : 'Usar como portada'}" aria-pressed="${esPortada}" style="width:28px;height:28px;border:none;background:${esPortada ? '#fef3c7' : '#f3f4f6'};border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center">
+            <svg xmlns="http://www.w3.org/2000/svg" style="width:14px;height:14px" viewBox="0 0 24 24" fill="${esPortada ? '#f59e0b' : 'none'}" stroke="${esPortada ? '#f59e0b' : '#6b7280'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </button>`
+        : "";
+
     const card = document.createElement("div");
     card.className = "file-preview-card";
     card.style.position = "relative";
 
     card.innerHTML = `${badgeGuardado}
     <div class="fpc-top" style="display:flex;justify-content:flex-end;gap:4px;padding:4px 4px 0;">
+      ${botonPortada}
       <button class="fpc-btn-copy" title="Copiar enlace" style="width:28px;height:28px;border:none;background:#f3f4f6;border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#6b7280;flex-shrink:0;"
         onmouseover="this.style.background='#e5e7eb'" onmouseout="this.style.background='#f3f4f6'">
         <svg xmlns="http://www.w3.org/2000/svg" style="width:13px;height:13px" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
@@ -794,12 +804,27 @@ function _crearCardArchivoV2(arch, idx) {
         });
     });
 
+    card.querySelector('.fpc-btn-star')?.addEventListener('click', function (e) {
+        e.stopPropagation();
+        _alternarPortada(arch);
+    });
+
     card.querySelector('.fpc-btn-del').addEventListener('click', function (e) {
         e.stopPropagation();
         _eliminarArchivoLocal(idx);
     });
 
     return card;
+}
+
+/** Solo una imagen puede ser la portada: al marcar una se desmarcan las demás; volver a pulsarla la quita. */
+function _alternarPortada(arch) {
+    const quedaMarcada = !arch._portada;
+    [...window._archivosExistentes, ...window._archivosNuevos].forEach(a => {
+        a._portada = false;
+    });
+    arch._portada = quedaMarcada;
+    _renderizarArchivosGrid();
 }
 
 function _formatSize(bytes) {
@@ -936,6 +961,7 @@ async function npGuardar() {
             const r = await fetch(MED_API + "?action=subir", {method: "POST", body: fd});
             const j = await r.json();
             if (!j.ok) throw new Error(j.msg || ('No se pudo subir el archivo "' + arch.nombre + '".'));
+            arch.med_id = j.id;
             medIdsNuevos.push(j.id);
         }
 
@@ -1032,6 +1058,14 @@ async function npGuardar() {
                 body: JSON.stringify({pub_id, med_id})
             });
         }
+
+        // Portada: la imagen marcada con la estrellita (o ninguna). Ya está vinculada a la publicación.
+        const archivoPortada = [...window._archivosExistentes, ...window._archivosNuevos].find(a => a._portada && a.med_id);
+        await fetch(MED_API + "?action=portada", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({pub_id, med_id: archivoPortada ? archivoPortada.med_id : 0})
+        });
 
         if (typeof mostrarToast === "function") mostrarToast(NP_ID ? "Publicación actualizada ✓" : "Publicación creada ✓", "success");
         if (typeof window.__adminMarkInternalNavigation === 'function') {
