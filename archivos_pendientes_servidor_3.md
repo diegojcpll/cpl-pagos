@@ -356,3 +356,9 @@ Pedido del docente: la imagen de un convenio en el portal público (tarjeta de C
 - [ ] portal-public/home/index.php (se une al cambio ya anotado arriba)
 - [ ] portal-public/comunidad_formacion/OportunidadesBeneficios/conveniosInstitucionales.php (se une al cambio anotado arriba)
 - [ ] portal-public/home/nota_reconocimiento.php (se une al cambio anotado arriba)
+
+### Detalle del convenio: la imagen de portada no cargaba cuando la ruta guardada ya traía el prefijo del sitio
+
+En el detalle, la ruta de las imágenes se armaba anteponiendo siempre el prefijo del sitio; si la ruta guardada ya lo traía (p. ej. `/CPL_PRUEBA/uploads/...` en local) quedaba duplicado (`/CPL_PRUEBA/CPL_PRUEBA/...`) y la imagen salía rota. Ahora no lo vuelve a anteponer (en el servidor las rutas se guardan sin prefijo, así que ahí ya funcionaba; esto lo deja correcto en ambos casos). Sin cambios de BD; Ctrl+F5 tras subirlo.
+
+- [ ] portal-public/home/nota_reconocimiento.php (se une al cambio ya anotado arriba)

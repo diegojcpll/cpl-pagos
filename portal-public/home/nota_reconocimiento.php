@@ -180,7 +180,14 @@ function normalizarRutaDetalle(string $basePath, ?string $ruta): string
     $ruta = str_replace('\\', '/', $ruta);
     $ruta = str_replace('/portal_cpl_1', '', $ruta);
 
-    return rtrim($basePath, '/') . '/' . ltrim($ruta, '/');
+    // Las subidas desde el intranet pueden quedar guardadas con el prefijo del sitio
+    // (p. ej. /CPL_PRUEBA/uploads/...): en ese caso no se vuelve a anteponer.
+    $base = rtrim($basePath, '/');
+    if ($base !== '' && ($ruta === $base || str_starts_with($ruta, $base . '/'))) {
+        return $ruta;
+    }
+
+    return $base . '/' . ltrim($ruta, '/');
 }
 
 function formatearDistincion(?string $tipo): string
