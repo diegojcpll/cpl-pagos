@@ -94,7 +94,7 @@ final class EventoPagoRepository extends Repository
             LEFT JOIN FORMA_DE_PAGO fp ON fp.fp_codigo = pg.fp_codigo
             LEFT JOIN TRABAJADOR tr ON tr.tra_id = pg.tra_id
             LEFT JOIN PERSONA p ON p.per_id = pg.per_id
-            WHERE i.ce_id = ?
+            WHERE i.ce_id = ? AND pg.pago_estado = \'A\'
             ORDER BY pg.pago_fecha DESC, pg.pago_id DESC
         ', [$ceId]);
     }

@@ -82,3 +82,82 @@ Pedido del profe: que 1, 2 o 3 elementos queden centrados (4 ya llenan la fila) 
 - [ ] portal-public/home/index.php (marca las dos cuadrículas con data-home-paginado y carga el script nuevo)
 
 Prueba: con 1, 2 y 3 convenios se ven centrados; con 9 o más aparecen las flechas y los puntos; cambiar de página no mueve nada más del inicio; con Accesos rápidos no cambia nada.
+
+### Pagos avanzado: extorno, comprobantes, mora y multas, cierre de caja, cuotas por año (integración del compañero)
+
+Trabajo del compañero (zip «CPL (2)») portado al intranet MVC. **Antes de subir los archivos hay que correr la migración de BD** (una sola, repetible, ya probada dos veces sobre una copia del volcado del servidor). Qué trae:
+
+- Pagos: **Registrar deuda** (colegiados y personas externas), **Registrar pago** (con N.° de operación), **Comprobantes** (emitir y anular), **Anulaciones y extornos** (un pago extornado devuelve el saldo a la deuda y deja de contar en reportes y dashboard), **Generación de cuotas por año**, **Moras y multas** (umbrales configurables), **Recalcular habilitación** (con exportación a Excel) y **Cierre de caja**.
+- Reportes del colegiado: ahora traen las 8 secciones (recaudado por concepto, por forma de pago, morosidad, padrón por estado, comprobantes, devengado contra recaudado, bitácora).
+- Corrección propia: las tablas de pagos de «Gestionar Pagos del colegiado» y «de eventos» salían vacías (el servidor devolvía la clave `Pagos` y la pantalla leía `pagos`).
+- NO se subió el `AUTH_BYPASS` del compañero (saltaba el login) ni sus SQL de demostración; no deben ir al servidor.
+
+**Orden para el profe:** (1) correr `migracion_pagos_avanzado.sql` en phpMyAdmin (pestaña SQL, completo); (2) subir los archivos; (3) Ctrl+F5.
+
+- [ ] migracion_pagos_avanzado.sql — MIGRACIÓN DE BD, en la RAÍZ del proyecto. Agrega a `PAGO` las columnas `pago_estado`, `pago_referencia`, `pago_motivo_extorno`; crea `BITACORA`, `CIERRE_CAJA`, `CIERRE_CAJA_DETALLE` y `CONFIG_MORA` (con 3 valores); crea el concepto `MULTA-MORA`; crea los permisos nuevos y los concede a los cargos 9 y 10 (Economía, Administración y Finanzas). Sin procedimientos ni DELIMITER; no toca `DEUDA` (ya tiene `ins_id`).
+
+Backend (capas nuevas y modificadas):
+- [ ] portal-intranet/src/Controllers/Pagos/Colegiado/ColegiadoPagoController.php (acciones nuevas: resumen, deudores, externos, extorno, comprobantes; bitácora; clave `pagos`)
+- [ ] portal-intranet/src/Controllers/Pagos/Colegiado/ReportesPagosColegiadoController.php (8 secciones)
+- [ ] portal-intranet/src/Controllers/Pagos/Eventos/GestionarPagosEventosController.php (bitácora; clave `pagos`)
+- [ ] portal-intranet/src/Controllers/Pagos/Colegiado/PagosAvanzadoController.php (NUEVO)
+- [ ] portal-intranet/src/Controllers/Pagos/Colegiado/AnulacionController.php (NUEVO)
+- [ ] portal-intranet/src/Controllers/Pagos/Colegiado/CuotaAnualController.php (NUEVO)
+- [ ] portal-intranet/src/Controllers/Pagos/Colegiado/RegistrarDeudaController.php (NUEVO)
+- [ ] portal-intranet/src/Controllers/Pagos/Colegiado/RegistrarPagoController.php (NUEVO)
+- [ ] portal-intranet/src/Controllers/Pagos/Colegiado/ComprobantePagoController.php (NUEVO)
+- [ ] portal-intranet/src/Dto/Pagos/CierreCajaDto.php (NUEVO)
+- [ ] portal-intranet/src/Dto/Pagos/ComprobanteDto.php (NUEVO)
+- [ ] portal-intranet/src/Repositories/Pagos/BitacoraRepository.php (NUEVO)
+- [ ] portal-intranet/src/Repositories/Pagos/CierreCajaRepository.php (NUEVO)
+- [ ] portal-intranet/src/Repositories/Pagos/ComprobanteRepository.php (NUEVO)
+- [ ] portal-intranet/src/Repositories/Pagos/CuotaAnualRepository.php (NUEVO)
+- [ ] portal-intranet/src/Repositories/Pagos/DeudorRepository.php (NUEVO)
+- [ ] portal-intranet/src/Repositories/Pagos/ReversionRepository.php (NUEVO)
+- [ ] portal-intranet/src/Repositories/Pagos/CatalogoRepository.php (tipos de comprobante activos)
+- [ ] portal-intranet/src/Repositories/Pagos/Colegiado/ColegiadoPagoRepository.php (morosidad, deudas vencidas, sanciones)
+- [ ] portal-intranet/src/Repositories/Pagos/PagoRepository.php (referencia, extorno, sin pagos extornados)
+- [ ] portal-intranet/src/Repositories/Pagos/PagoDashboardRepository.php (el dashboard ignora pagos extornados)
+- [ ] portal-intranet/src/Repositories/Pagos/PagoReporteRepository.php (secciones nuevas; sin extornados)
+- [ ] portal-intranet/src/Repositories/Pagos/Eventos/EventoPagoRepository.php (sin pagos extornados)
+- [ ] portal-intranet/src/Services/Pagos/CierreCajaService.php (NUEVO)
+- [ ] portal-intranet/src/Services/Pagos/ComprobanteService.php (NUEVO)
+- [ ] portal-intranet/src/Services/Pagos/CuotaAnualService.php (NUEVO)
+- [ ] portal-intranet/src/Services/Pagos/MoraService.php (NUEVO)
+- [ ] portal-intranet/src/Services/Pagos/RegistrarPagoService.php (referencia del pago)
+- [ ] portal-intranet/src/Services/Pagos/Colegiado/GestionPagosColegiadoService.php (deudores, externos, extorno, resumen)
+- [ ] portal-intranet/src/Services/Pagos/Administrar/PersonaService.php (valida nacionalidad, ubigeo y tipo de documento antes de guardar)
+- [ ] portal-intranet/src/Services/PortalWeb/Configuracion/PermisoCatalogoService.php (permisos nuevos de Pagos; se une al cambio ya anotado arriba)
+- [ ] portal-intranet/src/Validators/Pagos/ComprobanteValidator.php (NUEVO)
+
+Rutas, menú y estilos base:
+- [ ] portal-intranet/routes/web.php (8 pantallas nuevas; se une al cambio ya anotado arriba)
+- [ ] portal-intranet/routes/api.php (3 APIs nuevas; se une al cambio ya anotado arriba)
+- [ ] portal-intranet/views/layout/admin_menu.php (8 entradas nuevas en Pagos > Colegiado)
+- [ ] portal-intranet/views/layout/admin_head.php (estilos e íconos de las pantallas nuevas)
+- [ ] portal-intranet/public/assets/css/pagos/colegiado/colegiado_pago.css (anchos de tablas de transacciones)
+- [ ] portal-intranet/public/assets/js/colegiatura/colegiatura/constancias/generar_constancias.js (abre la constancia directo con `?col_id=`; la usa «Recalcular habilitación»)
+
+Pantallas (todas NUEVAS):
+- [ ] portal-intranet/views/pagos/colegiado/registrar_deuda.php
+- [ ] portal-intranet/views/pagos/colegiado/registrar_pago.php
+- [ ] portal-intranet/views/pagos/colegiado/comprobantes.php
+- [ ] portal-intranet/views/pagos/colegiado/anulaciones.php
+- [ ] portal-intranet/views/pagos/colegiado/cuotas_anio.php
+- [ ] portal-intranet/views/pagos/colegiado/moras_multas.php
+- [ ] portal-intranet/views/pagos/colegiado/recalcular_habilitacion.php
+- [ ] portal-intranet/views/pagos/colegiado/cierre_caja.php
+- [ ] portal-intranet/public/assets/js/pagos/colegiado/registrar_deuda.js
+- [ ] portal-intranet/public/assets/js/pagos/colegiado/registrar_pago.js
+- [ ] portal-intranet/public/assets/js/pagos/colegiado/comprobante_pago.js
+- [ ] portal-intranet/public/assets/js/pagos/colegiado/anulaciones.js
+- [ ] portal-intranet/public/assets/js/pagos/colegiado/cuotas_anio.js
+- [ ] portal-intranet/public/assets/js/pagos/colegiado/moras_multas.js
+- [ ] portal-intranet/public/assets/js/pagos/colegiado/recalcular_habilitacion.js
+- [ ] portal-intranet/public/assets/js/pagos/colegiado/cierre_caja.js
+- [ ] portal-intranet/public/assets/css/pagos/colegiado/pagos_deudores.css
+- [ ] portal-intranet/public/assets/css/pagos/colegiado/anulaciones.css
+- [ ] portal-intranet/public/assets/css/pagos/colegiado/cuotas_anio.css
+- [ ] portal-intranet/public/assets/css/pagos/colegiado/recalcular_habilitacion.css
+
+Prueba después de subirlo: (1) menú Pagos > Colegiado muestra 8 entradas nuevas; (2) Registrar deuda a un colegiado y a una persona externa; (3) Registrar pago parcial con referencia; (4) Comprobantes: emitir y anular; (5) Anulaciones: extornar un pago (con comprobante vigente debe pedir anularlo antes) y ver que el saldo de la deuda vuelve; (6) Moras y multas / Recalcular habilitación con un colegiado con 3 o más cuotas vencidas; (7) Cierre de caja de un día con pagos; (8) Reportes del colegiado: las 8 secciones. Si un cargo no ve las pantallas, asignarle permisos en Gestión de permisos (los cargos 9 y 10 ya los reciben con la migración).

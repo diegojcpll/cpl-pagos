@@ -141,3 +141,71 @@
     text-align: center;
 }
 
+
+
+/* ============================================================
+   Tablas de Transacciones (Registrar deuda/pago, Comprobantes,
+   Moras y multas, Recalcular habilitación, Cierre de caja).
+   Anchos por columna (suman 100%): la columna de nombre/persona
+   recibe el mayor espacio y ID/identificador solo lo necesario.
+   ============================================================ */
+.tx-table { table-layout: fixed; width: 100%; }
+.tx-table th, .tx-table td { text-align: center; padding-left: 8px; padding-right: 8px; overflow-wrap: anywhere; }
+.tx-table th.tx-left, .tx-table td.tx-left { text-align: left; }
+
+/* deudores: ID | Identificador | Nombre | Tipo | Saldo | Situación | Acciones */
+.tx-table--deudores th:nth-child(1) { width: 6%; }
+.tx-table--deudores th:nth-child(2) { width: 14%; }
+.tx-table--deudores th:nth-child(3) { width: 34%; }
+.tx-table--deudores th:nth-child(4) { width: 12%; }
+.tx-table--deudores th:nth-child(5) { width: 11%; }
+.tx-table--deudores th:nth-child(6) { width: 12%; }
+.tx-table--deudores th:nth-child(7) { width: 11%; }
+
+/* moras: Nº | Nombre | Cuotas | Saldo | Nivel | Estado | Acciones */
+.tx-table--moras th:nth-child(1) { width: 12%; }
+.tx-table--moras th:nth-child(2) { width: 30%; }
+.tx-table--moras th:nth-child(3) { width: 11%; }
+.tx-table--moras th:nth-child(4) { width: 13%; }
+.tx-table--moras th:nth-child(5) { width: 14%; }
+.tx-table--moras th:nth-child(6) { width: 12%; }
+.tx-table--moras th:nth-child(7) { width: 8%; }
+
+/* recalcular: Nº | Nombre | Cuotas | Actual | Correcto | Acciones */
+.tx-table--habilitacion th:nth-child(1) { width: 12%; }
+.tx-table--habilitacion th:nth-child(2) { width: 34%; }
+.tx-table--habilitacion th:nth-child(3) { width: 13%; }
+.tx-table--habilitacion th:nth-child(4) { width: 15%; }
+.tx-table--habilitacion th:nth-child(5) { width: 15%; }
+.tx-table--habilitacion th:nth-child(6) { width: 11%; }
+
+/* comprobantes pendientes: Fecha | Persona | Total | Acciones */
+.tx-table--pendientes th:nth-child(1) { width: 18%; }
+.tx-table--pendientes th:nth-child(2) { width: 44%; }
+.tx-table--pendientes th:nth-child(3) { width: 20%; }
+.tx-table--pendientes th:nth-child(4) { width: 18%; }
+
+/* comprobantes emitidos: N° | Tipo | Fecha | Total | Estado | Acciones */
+.tx-table--emitidos th:nth-child(1) { width: 18%; }
+.tx-table--emitidos th:nth-child(2) { width: 22%; }
+.tx-table--emitidos th:nth-child(3) { width: 16%; }
+.tx-table--emitidos th:nth-child(4) { width: 16%; }
+.tx-table--emitidos th:nth-child(5) { width: 16%; }
+.tx-table--emitidos th:nth-child(6) { width: 12%; }
+
+/* cierres: Fecha | Cajero | Sistema | Declarado | Diferencia | Estado */
+.tx-table--cierres th:nth-child(1) { width: 14%; }
+.tx-table--cierres th:nth-child(2) { width: 30%; }
+.tx-table--cierres th:nth-child(3) { width: 16%; }
+.tx-table--cierres th:nth-child(4) { width: 16%; }
+.tx-table--cierres th:nth-child(5) { width: 12%; }
+.tx-table--cierres th:nth-child(6) { width: 12%; }
+
+/* Texto (nombre/persona/cajero) alineado a la izquierda */
+.tx-table--deudores th:nth-child(2), .tx-table--deudores th:nth-child(3),
+.tx-table--moras th:nth-child(2), .tx-table--moras td:nth-child(2),
+.tx-table--habilitacion td:nth-child(2),
+.tx-table--pendientes th:nth-child(2), .tx-table--pendientes td:nth-child(2),
+.tx-table--cierres th:nth-child(2), .tx-table--cierres td:nth-child(2) { text-align: left; }
+.tx-table--deudores td:nth-child(2), .tx-table--deudores td:nth-child(3) { text-align: left; }
+.tx-table--habilitacion th:nth-child(2) { text-align: center; }

@@ -74,10 +74,46 @@ final class PersonaService
         ];
     }
 
+    /**
+     * Nacionalidad, ubigeo y tipo de documento tienen FK en PERSONA: un valor
+     * que no está en su catálogo hacía fallar el INSERT con un error 500.
+     * Aquí se valida antes para responder con un mensaje claro.
+     *
+     * @return array<string,string>
+     */
+    private function validarCatalogos(array $datos, ?string $tipoDocumentoActual = null): array
+    {
+        $errores = [];
+
+        // Al editar se permite conservar el tipo que ya tenía aunque luego se haya desactivado
+        if ($datos['tipo_dociden_id'] !== '' && $datos['tipo_dociden_id'] !== $tipoDocumentoActual) {
+            $tipos = array_map(static fn (array $t): string => (string) $t['tipo_dociden_id'], $this->catalogos->tiposDocumentoActivos());
+            if (!in_array($datos['tipo_dociden_id'], $tipos, true)) {
+                $errores['tipo_dociden_id'] = 'Selecciona un tipo de documento válido.';
+            }
+        }
+
+        if ($datos['nacionalidad'] !== '') {
+            $nacionalidades = array_map(static fn (array $n): string => mb_strtolower((string) $n['nac_nombre'], 'UTF-8'), $this->catalogos->nacionalidades());
+            if (!in_array(mb_strtolower($datos['nacionalidad'], 'UTF-8'), $nacionalidades, true)) {
+                $errores['nac_nombre'] = 'Selecciona una nacionalidad de la lista.';
+            }
+        }
+
+        if ($datos['ubigeo_id'] !== '') {
+            $ubigeos = array_map(static fn (array $u): string => trim((string) $u['ubigeo_id']), $this->catalogos->ubigeos());
+            if (!in_array($datos['ubigeo_id'], $ubigeos, true)) {
+                $errores['ubigeo_id'] = 'Selecciona un distrito (ubigeo) de la lista.';
+            }
+        }
+
+        return $errores;
+    }
+
     public function crear(array $datos): PersonaDto
     {
         $datos = $this->normalizar($datos);
-        $errores = PersonaValidator::validar($datos);
+        $errores = PersonaValidator::validar($datos) + $this->validarCatalogos($datos);
 
         if (!isset($errores['per_nro_dociden'], $errores['tipo_dociden_id'])
             && $datos['tipo_dociden_id'] !== '' && $datos['nro_dociden'] !== ''
@@ -105,7 +141,7 @@ final class PersonaService
         }
 
         $datos = $this->normalizar($datos);
-        $errores = PersonaValidator::validar($datos);
+        $errores = PersonaValidator::validar($datos) + $this->validarCatalogos($datos, trim((string) ($existente['tipo_dociden_id'] ?? '')));
 
         if (!isset($errores['per_nro_dociden'], $errores['tipo_dociden_id'])
             && $datos['tipo_dociden_id'] !== '' && $datos['nro_dociden'] !== ''

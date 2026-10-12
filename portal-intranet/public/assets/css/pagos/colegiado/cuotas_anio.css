@@ -1,0 +1,581 @@
+/* ============================================================
+   Generación de cuotas por año (portal-intranet/cuotas_anio)
+   ------------------------------------------------------------
+   Solo lo propio de esta pantalla: línea de tiempo del año,
+   cuadrícula de meses de la vista Generar y su resumen.
+   Encabezado, filtros, tablas, paginación y cuadros del sistema
+   vienen de mantenimientos.css; el dinero usa .column-money (admin.css).
+   Colores: los mismos de mantenimientos.css (#c90000, #e5e7eb...).
+   ============================================================ */
+
+.cuotas-anual-card {
+    margin-bottom: 16px;
+}
+
+.cuotas-anual-card__body {
+    padding: 4px 20px 18px;
+}
+
+.cuotas-cargando {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 80px;
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.cuotas-hint {
+    color: #6b7280;
+    font-size: 12px;
+    font-weight: 400;
+}
+
+/* ---- Meses saltados (vacíos entre meses con cuotas) ---- */
+.cuotas-alerta-huecos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+    margin-bottom: 16px;
+    padding: 14px 16px;
+    border: 1px solid #fecaca;
+    border-left: 4px solid #c90000;
+    border-radius: 10px;
+    background-color: #fef2f2;
+    color: #7f1d1d;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.cuotas-alerta-huecos[hidden] {
+    display: none;
+}
+
+.cuotas-alerta-huecos > i {
+    color: #c90000;
+    font-size: 20px;
+}
+
+.cuotas-alerta-huecos__texto {
+    flex: 1 1 360px;
+    min-width: 0;
+}
+
+.linea-anual__mes.is-hueco .linea-anual__punto {
+    border-color: #c90000;
+    border-style: dashed;
+    background-color: #fef2f2;
+}
+
+.linea-anual__mes.is-hueco .linea-anual__dato {
+    color: #c90000;
+    font-weight: 700;
+}
+
+/* ---- Línea de tiempo Ene a Dic ---- */
+.linea-anual {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(64px, 1fr));
+    padding: 10px 0 4px;
+    overflow-x: auto;
+}
+
+.linea-anual__mes {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 0 2px 6px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+}
+
+/* Tramo que une cada mes con el anterior */
+.linea-anual__mes::before {
+    content: '';
+    position: absolute;
+    top: 13px;
+    left: -50%;
+    right: 50%;
+    height: 3px;
+    background-color: #e5e7eb;
+}
+
+.linea-anual__mes:first-child::before {
+    display: none;
+}
+
+.linea-anual__mes.is-unida::before {
+    background-color: #c90000;
+}
+
+.linea-anual__punto {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: 3px solid #d1d5db;
+    border-radius: 50%;
+    background-color: #ffffff;
+    color: #ffffff;
+    font-size: 11px;
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.linea-anual__mes.is-gen .linea-anual__punto {
+    border-color: #c90000;
+    background-color: #c90000;
+}
+
+.linea-anual__mes.is-pend .linea-anual__punto {
+    border-color: #f59e0b;
+}
+
+/* Incompleto: tiene cuotas pero faltan colegiados (medio relleno) */
+.linea-anual__mes.is-parc .linea-anual__punto {
+    border-color: #c90000;
+    background: linear-gradient(90deg, #c90000 50%, #ffffff 50%);
+}
+
+.linea-anual__mes.is-parc .linea-anual__dato {
+    color: #c90000;
+    font-weight: 600;
+}
+
+.linea-anual__mes.is-fut .linea-anual__punto {
+    border-style: dashed;
+}
+
+button.linea-anual__mes:hover .linea-anual__punto,
+button.linea-anual__mes:focus-visible .linea-anual__punto {
+    transform: scale(1.15);
+    box-shadow: 0 0 0 4px rgba(201, 0, 0, 0.12);
+}
+
+.linea-anual__mes:focus-visible {
+    outline: 2px solid #c90000;
+    outline-offset: 2px;
+}
+
+div.linea-anual__mes {
+    cursor: default;
+}
+
+.linea-anual__nombre {
+    margin-top: 4px;
+    color: #374151;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.linea-anual__dato {
+    color: #6b7280;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.linea-anual__mes.is-hoy .linea-anual__nombre {
+    color: #c90000;
+}
+
+.linea-anual__mes.is-hoy .linea-anual__nombre::after {
+    content: ' · hoy';
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.linea-anual__pie {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 10px;
+    padding-top: 14px;
+    border-top: 1px solid #e5e7eb;
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.linea-anual__leyenda {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+}
+
+.linea-anual__leyenda > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+}
+
+.linea-anual__marca {
+    width: 12px;
+    height: 12px;
+    border: 2px solid #d1d5db;
+    border-radius: 50%;
+    background-color: #ffffff;
+}
+
+.linea-anual__marca.is-gen {
+    border-color: #c90000;
+    background-color: #c90000;
+}
+
+.linea-anual__marca.is-pend {
+    border-color: #f59e0b;
+}
+
+.linea-anual__marca.is-parc {
+    border-color: #c90000;
+    background: linear-gradient(90deg, #c90000 50%, #ffffff 50%);
+}
+
+.linea-anual__marca.is-fut {
+    border-style: dashed;
+}
+
+.linea-anual__resumen b {
+    color: #111827;
+}
+
+.status-badge--parcial {
+    background-color: #ffedd5;
+    color: #9a3412;
+}
+
+/* ---- Tablas (periodos y detalle) ---- */
+/* Selector doble: gana a ".maintenance-data-table td/th" aunque esta hoja cargue antes. */
+.maintenance-data-table.maintenance-data-table--cuotas-anio th.col-center,
+.maintenance-data-table.maintenance-data-table--cuotas-anio td.col-center,
+.maintenance-data-table.maintenance-data-table--cuotas-detalle th.col-center,
+.maintenance-data-table.maintenance-data-table--cuotas-detalle td.col-center,
+.maintenance-data-table.maintenance-data-table--cuotas-anio th.column-actions,
+.maintenance-data-table.maintenance-data-table--cuotas-anio td.column-actions {
+    text-align: center;
+}
+
+.maintenance-data-table--cuotas-anio .row-actions-button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+/* ---- Vista Generar / Actualizar ---- */
+.cuotas-form-card__body {
+    padding: 20px;
+}
+
+.cuotas-form-card__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 14px 20px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.cuotas-input-anio {
+    font-weight: 700;
+    letter-spacing: 1px;
+    font-variant-numeric: tabular-nums;
+}
+
+.cuotas-input-monto {
+    text-align: right;
+}
+
+.cuotas-form-card .maintenance-form__group input:disabled {
+    background-color: #f9fafb;
+    color: #6b7280;
+}
+
+.meses-barra {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 18px 0 8px;
+}
+
+.cuotas-seccion {
+    margin: 0;
+    color: #111827;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.meses-barra__contador {
+    color: #c90000;
+    font-weight: 700;
+}
+
+.meses-barra__acciones {
+    display: flex;
+    gap: 14px;
+}
+
+.cuotas-btn-link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #c90000;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.cuotas-btn-link:hover {
+    text-decoration: underline;
+}
+
+/* Meses en 3 columnas: Ene-Abr | May-Ago | Set-Dic */
+.meses-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(4, auto);
+    grid-auto-flow: column;
+    gap: 8px 12px;
+    padding: 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+}
+
+.mes-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 46px;
+    padding: 8px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background-color: #ffffff;
+    cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s;
+}
+
+.mes-check:hover {
+    border-color: #9ca3af;
+}
+
+.mes-check input {
+    flex: none;
+    width: 17px;
+    height: 17px;
+    accent-color: #c90000;
+    cursor: pointer;
+}
+
+.mes-check__nombre {
+    flex: 1;
+    min-width: 0;
+    color: #111827;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.mes-check__estado {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: #6b7280;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.mes-check.is-gen {
+    background-color: #f9fafb;
+}
+
+.mes-check.is-gen .mes-check__estado {
+    color: #15803d;
+}
+
+.mes-check.is-nuevo {
+    border-color: #c90000;
+    background-color: #fff5f5;
+}
+
+.mes-check.is-nuevo .mes-check__estado {
+    color: #c90000;
+}
+
+.mes-check.is-borrar {
+    border-color: #dc2626;
+    background-color: #fef2f2;
+}
+
+.mes-check.is-borrar .mes-check__estado {
+    color: #dc2626;
+}
+
+.mes-check.is-incompleto {
+    border-style: dashed;
+    border-color: #f59e0b;
+}
+
+.mes-check.is-incompleto .mes-check__estado {
+    color: #b45309;
+}
+
+.mes-check.is-hueco {
+    border-style: dashed;
+    border-color: #c90000;
+    background-color: #fef2f2;
+}
+
+.mes-check.is-hueco .mes-check__estado {
+    color: #c90000;
+}
+
+.mes-check.is-bloqueado,
+.mes-check.is-bloqueado input {
+    cursor: not-allowed;
+}
+
+.mes-check.is-bloqueado .mes-check__estado {
+    color: #6b7280;
+}
+
+/* Resumen en cifras de lo que se va a generar */
+.gc-resumen {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.3fr);
+    margin-top: 14px;
+    overflow: hidden;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+}
+
+.gc-resumen > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    padding: 12px 14px;
+    border-right: 1px solid #e5e7eb;
+}
+
+.gc-resumen > div:last-child {
+    border-right: 0;
+}
+
+.gc-resumen span {
+    color: #6b7280;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.gc-resumen strong {
+    color: #111827;
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.gc-resumen small {
+    overflow: hidden;
+    color: #6b7280;
+    font-size: 12px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.gc-resumen__total {
+    align-items: flex-end;
+    justify-content: center;
+    background-color: #fff5f5;
+}
+
+.gc-resumen .gc-resumen__total strong {
+    color: #c90000;
+    font-size: 24px;
+}
+
+.gc-vacio {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+    padding: 12px 14px;
+    border: 1px dashed #d1d5db;
+    border-radius: 12px;
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.meses-grid__vacio {
+    grid-column: 1 / -1;
+    grid-row: 1 / -1;
+    justify-content: center;
+    min-height: 120px;
+    margin: 0;
+}
+
+.cuotas-alerta {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 12px;
+    padding: 11px 13px;
+    border: 1px solid;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.cuotas-alerta i {
+    margin-top: 2px;
+}
+
+.cuotas-alerta--warning {
+    border-color: #fde68a;
+    background-color: #fffbeb;
+    color: #92400e;
+}
+
+.cuotas-alerta--error {
+    border-color: #fecaca;
+    background-color: #fef2f2;
+    color: #991b1b;
+}
+
+@media (max-width: 700px) {
+    .meses-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: none;
+        grid-auto-flow: row;
+    }
+
+    .meses-barra {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .gc-resumen {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .gc-resumen > div:nth-child(2) {
+        border-right: 0;
+    }
+
+    .gc-resumen > div:nth-child(-n + 2) {
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .gc-resumen__total {
+        align-items: flex-start;
+    }
+}

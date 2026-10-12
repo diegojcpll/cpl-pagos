@@ -38,7 +38,7 @@ final class RegistrarPagoService
      * @param array<int,array{deu_id:int,monto:float}> $aplicaciones
      * @return PagoDto[] una fila por cada deuda que cubrió este pago
      */
-    public function registrar(array $aplicaciones, string $fpCodigo, int $traId): array
+    public function registrar(array $aplicaciones, string $fpCodigo, int $traId, ?string $referencia = null): array
     {
         $errorFormaPago = PagoValidator::validarFormaPago($fpCodigo);
 
@@ -90,7 +90,7 @@ final class RegistrarPagoService
         $pdo->beginTransaction();
 
         try {
-            $pagoId = $this->pagos->crear((int) $perId, $montoTotal, $fpCodigo, $traId);
+            $pagoId = $this->pagos->crear((int) $perId, $montoTotal, $fpCodigo, $traId, $referencia);
 
             foreach ($validadas as $aplicacion) {
                 $this->pagos->crearDetalle($pagoId, $aplicacion['deu_id'], $aplicacion['monto']);

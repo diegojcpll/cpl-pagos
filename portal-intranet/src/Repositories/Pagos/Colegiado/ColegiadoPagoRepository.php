@@ -30,4 +30,96 @@ final class ColegiadoPagoRepository extends Repository
             ORDER BY c.col_nro_registro_cpp ASC, p.per_ape_paterno ASC
         ');
     }
+
+    /** Para "Recalcular habilitación" y "Moras y multas": conteo de cuotas vencidas sin pagar por colegiado. */
+    public function listarConMorosidad(): array
+    {
+        return $this->consultar("
+            SELECT
+                c.col_id, c.col_nro_registro_cpp, c.per_id, c.esthab_id, eh.esthab_nombre,
+                p.per_ape_paterno, p.per_ape_materno, p.per_nombres,
+                COUNT(DISTINCT CASE WHEN d.deu_saldo > 0 AND d.deu_fecha_vencimiento < CURDATE() THEN d.deu_id END) AS cuotas_vencidas,
+                COALESCE(SUM(CASE WHEN d.deu_saldo > 0 AND d.deu_fecha_vencimiento < CURDATE() THEN d.deu_saldo END), 0) AS saldo_vencido,
+                COALESCE(MAX(cc.conc_codigo = 'MULTA-MORA' AND d.deu_saldo > 0), 0) AS multa_pendiente
+            FROM COLEGIADO c
+            INNER JOIN PERSONA p ON p.per_id = c.per_id
+            LEFT JOIN ESTADO_HABILITACION eh ON eh.esthab_id = c.esthab_id
+            LEFT JOIN DEUDA d ON d.per_id = c.per_id
+            LEFT JOIN CONCEPTO_COBRO cc ON cc.conc_id = d.conc_id
+            WHERE c.col_id = (SELECT MIN(c2.col_id) FROM COLEGIADO c2 WHERE c2.per_id = c.per_id)
+            GROUP BY c.col_id, c.col_nro_registro_cpp, c.per_id, c.esthab_id, eh.esthab_nombre,
+                     p.per_ape_paterno, p.per_ape_materno, p.per_nombres
+            ORDER BY cuotas_vencidas DESC, p.per_ape_paterno ASC
+        ");
+    }
+
+    /** Deudas con saldo y fecha de vencimiento ya pasada, de la más antigua a la más reciente. */
+    public function deudasVencidas(int $perId): array
+    {
+        return $this->consultar(
+            'SELECT d.deu_id, d.deu_descripcion, d.deu_monto_original, d.deu_saldo,
+                    DATE(d.deu_fecha_vencimiento) AS vencimiento,
+                    DATEDIFF(CURDATE(), d.deu_fecha_vencimiento) AS dias_atraso,
+                    cc.conc_codigo, cc.conc_nombre
+               FROM DEUDA d
+               LEFT JOIN CONCEPTO_COBRO cc ON cc.conc_id = d.conc_id
+              WHERE d.per_id = ? AND d.deu_saldo > 0 AND d.deu_fecha_vencimiento < CURDATE()
+              ORDER BY d.deu_fecha_vencimiento ASC, d.deu_id ASC',
+            [$perId]
+        );
+    }
+
+    /**
+     * col_id con una sanción vigente que inhabilita (Suspensión o Expulsión,
+     * ver api/gestion_colegiado/sanciones.php). Ese estado lo decide el
+     * módulo de sanciones: la mora no debe pisarlo. Si la tabla SANCION
+     * no existe en esta base, devuelve [] en vez de fallar.
+     *
+     * @return array<int,true>
+     */
+    public function colegiadosConSancionVigente(): array
+    {
+        $existe = $this->consultarUna(
+            "SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND LOWER(TABLE_NAME) = 'sancion' LIMIT 1"
+        );
+        if ($existe === null) {
+            return [];
+        }
+
+        $ids = [];
+        foreach ($this->consultar("SELECT DISTINCT col_id FROM SANCION WHERE sanc_estado = 1 AND sanc_tipo IN ('Suspensión', 'Expulsión')") as $f) {
+            $ids[(int) $f['col_id']] = true;
+        }
+
+        return $ids;
+    }
+
+    /** @return array<int,string> esthab_id => nombre */
+    public function nombresEstadoHabilitacion(): array
+    {
+        $nombres = [];
+        foreach ($this->consultar('SELECT esthab_id, esthab_nombre FROM ESTADO_HABILITACION') as $f) {
+            $nombres[(int) $f['esthab_id']] = trim((string) $f['esthab_nombre']);
+        }
+
+        return $nombres;
+    }
+
+    public function actualizarHabilitacion(int $colId, int $esthabId): void
+    {
+        $this->ejecutar('UPDATE COLEGIADO SET esthab_id = ? WHERE col_id = ?', [$esthabId, $colId]);
+    }
+
+    /** Cuántas multas por mora (CONCEPTO_COBRO.conc_codigo = 'MULTA-MORA') ya tiene generadas este colegiado. */
+    public function contarMultasGeneradas(int $perId): int
+    {
+        $fila = $this->consultarUna(
+            "SELECT COUNT(*) AS n FROM DEUDA d
+               JOIN CONCEPTO_COBRO cc ON cc.conc_id = d.conc_id
+              WHERE d.per_id = ? AND cc.conc_codigo = 'MULTA-MORA'",
+            [$perId]
+        );
+
+        return (int) ($fila['n'] ?? 0);
+    }
 }

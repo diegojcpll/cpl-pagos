@@ -2,11 +2,17 @@
 
 namespace PortalIntranet\Controllers\Pagos\Colegiado;
 
+use PortalIntranet\Repositories\Pagos\Administrar\PersonaRepository;
+use PortalIntranet\Repositories\Pagos\BitacoraRepository;
 use PortalIntranet\Repositories\Pagos\CatalogoRepository;
 use PortalIntranet\Repositories\Pagos\Colegiado\ColegiadoPagoRepository;
+use PortalIntranet\Repositories\Pagos\ComprobanteRepository;
 use PortalIntranet\Repositories\Pagos\DeudaRepository;
+use PortalIntranet\Repositories\Pagos\DeudorRepository;
 use PortalIntranet\Repositories\Pagos\PagoRepository;
+use PortalIntranet\Services\Pagos\Administrar\PersonaService;
 use PortalIntranet\Services\Pagos\Colegiado\GestionPagosColegiadoService;
+use PortalIntranet\Services\Pagos\ComprobanteService;
 use PortalIntranet\Services\Pagos\RegistrarPagoService;
 use PortalIntranet\Shared\RegistroEnUsoException;
 use PortalIntranet\Shared\RegistroNoEncontradoException;
@@ -73,14 +79,22 @@ class ColegiadoPagoController
             'listar_colegiados' => 'view',
             'listar_por_colegiado' => 'view',
             'catalogos' => 'view',
+            'resumen' => 'view',
+            'listar_deudores' => 'view',
+            'listar_comprobantes' => 'view',
+            'pagos_sin_comprobante' => 'view',
             'crear_deuda' => 'create',
+            'crear_externo' => 'create',
             'eliminar_deuda' => 'delete',
             'registrar_pago' => 'register_payment',
+            'emitir_comprobante' => 'comprobante_emit',
+            'anular_comprobante' => 'comprobante_void',
+            'extornar_pago' => 'extorno',
         ];
 
         requireApiPermission(
             isset($permisosPorAccion[$action]) ? [['mod' => 'colegiado_pago', 'perm' => $permisosPorAccion[$action]]] : [],
-            in_array($action, ['crear_deuda', 'eliminar_deuda', 'registrar_pago'], true)
+            in_array($action, ['crear_deuda', 'crear_externo', 'eliminar_deuda', 'registrar_pago', 'emitir_comprobante', 'anular_comprobante', 'extornar_pago'], true)
         );
 
         $leerInput = static function (): array {
@@ -93,13 +107,19 @@ class ColegiadoPagoController
             $pdo = \DB::connect();
             $deudaRepo = new DeudaRepository($pdo);
             $pagoRepo = new PagoRepository($pdo);
+            $usuId = isset($_SESSION['user']['id']) ? (int) $_SESSION['user']['id'] : null;
+            $bitacora = new BitacoraRepository($pdo);
+            $comprobanteRepo = new ComprobanteRepository($pdo);
             $servicio = new GestionPagosColegiadoService(
                 new ColegiadoPagoRepository($pdo),
                 $deudaRepo,
                 $pagoRepo,
                 new CatalogoRepository($pdo),
-                new RegistrarPagoService($deudaRepo, $pagoRepo)
+                new RegistrarPagoService($deudaRepo, $pagoRepo),
+                new DeudorRepository($pdo),
+                new PersonaService(new PersonaRepository($pdo), new CatalogoRepository($pdo))
             );
+            $comprobantes = new ComprobanteService($comprobanteRepo, $pagoRepo);
 
             switch ($action) {
                 case 'listar_colegiados':
@@ -120,7 +140,7 @@ class ColegiadoPagoController
                         'msg' => 'Deudas y Pagos obtenidos.',
                         'data' => [
                             'deudas' => array_map(static fn ($dto) => $dto->toArray(), $resultado['deudas']),
-                            'Pagos' => array_map(static fn ($dto) => $dto->toArray(), $resultado['Pagos']),
+                            'pagos' => array_map(static fn ($dto) => $dto->toArray(), $resultado['pagos']),
                         ],
                     ], JSON_UNESCAPED_UNICODE);
                     break;
@@ -138,13 +158,16 @@ class ColegiadoPagoController
                         (float) ($input['deu_monto_original'] ?? 0),
                         (string) ($input['deu_fecha_vencimiento'] ?? '')
                     );
+                    $bitacora->registrar($usuId, 'colegiado_pago', 'crear_deuda', 'Deuda #' . $dto->id . ' (per_id=' . $dto->perId . ', ' . number_format($dto->montoOriginal, 2) . ')');
                     http_response_code(201);
                     echo json_encode(['ok' => true, 'msg' => 'Deuda registrada correctamente.', 'data' => $dto->toArray()], JSON_UNESCAPED_UNICODE);
                     break;
 
                 case 'eliminar_deuda':
                     $input = $leerInput();
-                    $servicio->eliminarDeuda((int) ($input['deu_id'] ?? 0));
+                    $deuIdEliminar = (int) ($input['deu_id'] ?? 0);
+                    $servicio->eliminarDeuda($deuIdEliminar);
+                    $bitacora->registrar($usuId, 'colegiado_pago', 'eliminar_deuda', 'Deuda #' . $deuIdEliminar);
                     echo json_encode(['ok' => true, 'msg' => 'Deuda eliminada correctamente.', 'data' => []], JSON_UNESCAPED_UNICODE);
                     break;
 
@@ -155,9 +178,75 @@ class ColegiadoPagoController
                         static fn ($a): array => ['deu_id' => (int) ($a['deu_id'] ?? 0), 'monto' => (float) ($a['monto'] ?? 0)],
                         $aplicacionesInput
                     );
-                    $dtos = $servicio->registrarPago($aplicaciones, (string) ($input['fp_codigo'] ?? ''), (int) ($input['tra_id'] ?? 0));
+                    $dtos = $servicio->registrarPagoConReferencia(
+                        $aplicaciones,
+                        (string) ($input['fp_codigo'] ?? ''),
+                        (int) ($input['tra_id'] ?? 0),
+                        trim((string) ($input['referencia'] ?? ''))
+                    );
+                    $totalPagoRegistrado = $dtos !== [] ? $dtos[0]->montoTotalPago : 0.0;
+                    $bitacora->registrar($usuId, 'colegiado_pago', 'registrar_pago', count($dtos) . ' deuda(s) cubiertas, total aplicado S/ ' . number_format($totalPagoRegistrado, 2));
                     http_response_code(201);
                     echo json_encode(['ok' => true, 'msg' => 'Pago registrado correctamente.', 'data' => array_map(static fn ($dto) => $dto->toArray(), $dtos)], JSON_UNESCAPED_UNICODE);
+                    break;
+
+                case 'resumen':
+                    echo json_encode(['ok' => true, 'data' => $servicio->resumen()], JSON_UNESCAPED_UNICODE);
+                    break;
+
+                case 'listar_deudores':
+                    $data = $servicio->listarDeudores();
+                    echo json_encode(['ok' => true, 'msg' => 'Deudores listados.', 'data' => $data, 'total' => count($data)], JSON_UNESCAPED_UNICODE);
+                    break;
+
+                case 'crear_externo':
+                    $input = $leerInput();
+                    $dto = $servicio->crearExterno($input);
+                    $bitacora->registrar($usuId, 'colegiado_pago', 'crear_externo', 'Persona #' . $dto->id);
+                    http_response_code(201);
+                    echo json_encode(['ok' => true, 'msg' => 'Persona registrada correctamente.', 'data' => $dto->toArray()], JSON_UNESCAPED_UNICODE);
+                    break;
+
+                case 'extornar_pago':
+                    $input = $leerInput();
+                    $pagoIdExtorno = (int) ($input['pago_id'] ?? 0);
+                    $servicio->extornarPago(
+                        $pagoIdExtorno,
+                        (string) ($input['motivo'] ?? ''),
+                        static fn (int $pagoId): bool => $comprobanteRepo->vigentePorPago($pagoId) !== null
+                    );
+                    $bitacora->registrar($usuId, 'colegiado_pago', 'extornar_pago', 'Pago #' . $pagoIdExtorno . ': ' . (string) ($input['motivo'] ?? ''));
+                    echo json_encode(['ok' => true, 'msg' => 'Pago extornado correctamente.', 'data' => []], JSON_UNESCAPED_UNICODE);
+                    break;
+
+                case 'listar_comprobantes':
+                    $data = array_map(static fn ($dto) => $dto->toArray(), $comprobantes->listar());
+                    echo json_encode(['ok' => true, 'data' => $data, 'total' => count($data)], JSON_UNESCAPED_UNICODE);
+                    break;
+
+                case 'pagos_sin_comprobante':
+                    echo json_encode(['ok' => true, 'data' => $comprobantes->pagosSinComprobante()], JSON_UNESCAPED_UNICODE);
+                    break;
+
+                case 'emitir_comprobante':
+                    $input = $leerInput();
+                    $dto = $comprobantes->emitir(
+                        (int) ($input['pago_id'] ?? 0),
+                        (string) ($input['tcp_id'] ?? ''),
+                        (string) ($input['serie'] ?? ''),
+                        (string) ($input['observacion'] ?? '')
+                    );
+                    $bitacora->registrar($usuId, 'colegiado_pago', 'emitir_comprobante', 'Comprobante ' . $dto->serie . '-' . $dto->correlativo . ' (S/ ' . number_format($dto->total, 2) . ')');
+                    http_response_code(201);
+                    echo json_encode(['ok' => true, 'msg' => 'Comprobante emitido correctamente.', 'data' => $dto->toArray()], JSON_UNESCAPED_UNICODE);
+                    break;
+
+                case 'anular_comprobante':
+                    $input = $leerInput();
+                    $cpIdAnular = (int) ($input['cp_id'] ?? 0);
+                    $comprobantes->anular($cpIdAnular, (string) ($input['observacion'] ?? ''));
+                    $bitacora->registrar($usuId, 'colegiado_pago', 'anular_comprobante', 'Comprobante #' . $cpIdAnular . ': ' . (string) ($input['observacion'] ?? ''));
+                    echo json_encode(['ok' => true, 'msg' => 'Comprobante anulado correctamente.', 'data' => []], JSON_UNESCAPED_UNICODE);
                     break;
 
                 default:
@@ -166,7 +255,7 @@ class ColegiadoPagoController
             }
         } catch (ValidationException $error) {
             http_response_code(422);
-            echo json_encode(['ok' => false, 'msg' => $error->getMessage(), 'errors' => $error->errores], JSON_UNESCAPED_UNICODE);
+            echo json_encode(['ok' => false, 'msg' => (count($error->errores) === 1 ? (string) array_values($error->errores)[0] : $error->getMessage()), 'errors' => $error->errores], JSON_UNESCAPED_UNICODE);
         } catch (RegistroNoEncontradoException $error) {
             http_response_code(404);
             echo json_encode(['ok' => false, 'msg' => $error->getMessage(), 'data' => []], JSON_UNESCAPED_UNICODE);

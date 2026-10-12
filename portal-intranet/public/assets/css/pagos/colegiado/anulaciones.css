@@ -1,0 +1,172 @@
+/* ============================================================
+   Anulaciones y extornos (portal-intranet/anulaciones_pagos)
+   ------------------------------------------------------------
+   Solo lo propio de esta pantalla. Encabezado, filtros, tablas,
+   paginación, modal y cuadros del sistema vienen de mantenimientos.css.
+   ============================================================ */
+
+.anulaciones-card {
+    margin-bottom: 16px;
+}
+
+/* Un solo selector por tabla: la cascada cae después de
+   ".maintenance-data-table td" (mantenimientos.css), que centraría o
+   alinearía a la izquierda por su cuenta. */
+.maintenance-data-table.anulaciones-tabla th.col-center,
+.maintenance-data-table.anulaciones-tabla td.col-center {
+    text-align: center;
+}
+
+.maintenance-data-table.anulaciones-tabla th.column-actions,
+.maintenance-data-table.anulaciones-tabla td.column-actions {
+    text-align: center;
+}
+
+.maintenance-data-table.anulaciones-tabla th.column-money {
+    width: 130px;
+}
+
+.maintenance-data-table.anulaciones-tabla th.col-fecha {
+    width: 130px;
+}
+
+.maintenance-data-table.anulaciones-tabla th.col-situacion {
+    width: 170px;
+}
+
+.maintenance-data-table.anulaciones-tabla th.col-motivo {
+    width: 24%;
+}
+
+.anulaciones-badge--con {
+    background-color: #e0f2fe;
+    color: #075985;
+}
+
+.anulaciones-hint {
+    color: #6b7280;
+    font-size: 12px;
+    font-weight: 400;
+}
+
+/* ---- Detalle a pantalla completa ---- */
+.anulaciones-detalle {
+    padding: 18px 20px 20px;
+}
+
+.anulaciones-subtitulo {
+    margin: 18px 0 8px;
+    color: #111827;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.anulaciones-cargando {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 100px;
+    color: #6b7280;
+}
+
+.anulaciones-totales {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: baseline;
+    gap: 6px 18px;
+    margin-top: 12px;
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.anulaciones-totales strong {
+    color: #c90000;
+    font-size: 17px;
+}
+
+.anulaciones-son {
+    margin: 8px 0 0;
+    color: #6b7280;
+    font-size: 12px;
+    text-align: right;
+}
+
+/* ---- Modal anular / extornar (compacto, sin scroll) ---- */
+.anulaciones-modal {
+    width: min(100%, 520px);
+}
+
+.anulaciones-modal textarea {
+    resize: none;
+}
+
+.anulaciones-modal textarea.is-invalid {
+    border-color: #dc2626;
+    background-color: #fffafa;
+}
+
+.anulaciones-datos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.anulaciones-dato {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    padding: 8px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background-color: #f9fafb;
+}
+
+.anulaciones-dato span {
+    color: #6b7280;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.anulaciones-dato strong {
+    overflow-wrap: anywhere;
+    color: #111827;
+    font-size: 14px;
+}
+
+.anulaciones-alerta {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding: 9px 13px;
+    border: 1px solid;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.anulaciones-alerta i {
+    margin-top: 2px;
+}
+
+.anulaciones-alerta--info {
+    border-color: #bae6fd;
+    background-color: #f0f9ff;
+    color: #075985;
+}
+
+.anulaciones-alerta--warning {
+    border-color: #fde68a;
+    background-color: #fffbeb;
+    color: #92400e;
+}
+
+.anulaciones-alerta--error {
+    border-color: #fecaca;
+    background-color: #fef2f2;
+    color: #991b1b;
+}

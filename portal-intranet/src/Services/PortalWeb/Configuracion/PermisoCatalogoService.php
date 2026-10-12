@@ -87,7 +87,14 @@ final class PermisoCatalogoService
             'view' => 'Ver', 'generate' => 'Generar asistencia', 'mark' => 'Marcar asistencia',
             'edit' => 'Editar / justificar', 'close' => 'Cerrar asamblea y generar multas', 'delete' => 'Eliminar',
         ],
-        'colegiado_pago' => ['view' => 'Ver', 'create' => 'Registrar deuda', 'register_payment' => 'Registrar pago', 'delete' => 'Eliminar deuda'],
+        'colegiado_pago' => [
+            'view' => 'Ver', 'create' => 'Registrar deuda', 'register_payment' => 'Registrar pago', 'delete' => 'Eliminar deuda',
+            'comprobante_emit' => 'Emitir comprobante', 'comprobante_void' => 'Anular comprobante', 'extorno' => 'Extornar pago',
+        ],
+        // Pantallas de Pagos > Colegiado que operan sobre mora y caja: cada una se asigna por separado.
+        'moras_multas' => ['view' => 'Ver', 'generate' => 'Generar multa', 'configure' => 'Configurar mora y multas'],
+        'recalcular_habilitacion' => ['view' => 'Ver', 'recalculate' => 'Recalcular habilitación'],
+        'cierre_caja' => ['view' => 'Ver', 'register' => 'Registrar cierre de caja'],
         'gestionar_pagos_eventos' => ['view' => 'Ver', 'create' => 'Generar deuda', 'register_payment' => 'Registrar pago'],
     ];
 

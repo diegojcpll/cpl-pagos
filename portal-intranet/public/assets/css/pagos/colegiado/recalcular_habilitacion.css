@@ -1,0 +1,149 @@
+/* =========================================================
+   RECALCULAR HABILITACIÓN (portal-intranet/views/pagos/colegiado/recalcular_habilitacion.php)
+   Solo lo propio de esta pantalla. Encabezado, filtros, tabla y
+   paginación vienen de mantenimientos.css; las tarjetas, de
+   admin.css (.admin-metrics).
+   ========================================================= */
+
+.habilitacion-metricas {
+    margin-bottom: 16px;
+}
+
+.habilitacion-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    color: #374151;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.habilitacion-check input {
+    width: 17px;
+    height: 17px;
+    accent-color: #c90000;
+}
+
+/* Valores cortos centrados; el nombre queda a la izquierda y es la única negrita.
+   Selectores con doble clase para ganar a ".maintenance-data-table td". */
+.maintenance-data-table.habilitacion-tabla th.col-center,
+.maintenance-data-table.habilitacion-tabla td.col-center {
+    text-align: center;
+}
+
+.maintenance-data-table.habilitacion-tabla th.column-id,
+.maintenance-data-table.habilitacion-tabla td.column-id {
+    width: 120px;
+}
+
+.maintenance-data-table.habilitacion-tabla th.column-actions,
+.maintenance-data-table.habilitacion-tabla td.column-actions {
+    width: 230px;
+}
+
+.habilitacion-tabla tr.is-desactualizado td:first-child {
+    box-shadow: inset 3px 0 0 #f59e0b;
+}
+
+.habilitacion-tabla .row-actions--inline {
+    flex-wrap: nowrap;
+    justify-content: center;
+}
+
+.habilitacion-tabla .row-actions-button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+.habilitacion-tabla a.row-actions-button {
+    text-decoration: none;
+}
+
+.habilitacion-hint {
+    color: #6b7280;
+    font-size: 12px;
+}
+
+.habilitacion-alerta-icono {
+    margin-left: 4px;
+    color: #f59e0b;
+}
+
+.habilitacion-atraso {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background-color: #fef3c7;
+    color: #92400e;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.habilitacion-atraso.is-grave {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+.habilitacion-total {
+    padding: 14px 20px;
+    color: #6b7280;
+    font-size: 14px;
+    text-align: right;
+}
+
+.habilitacion-total strong {
+    margin-left: 8px;
+    color: #c90000;
+    font-size: 18px;
+}
+
+.habilitacion-nota {
+    margin: 0;
+    padding: 12px 20px 16px;
+}
+
+.habilitacion-cargando {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 100px;
+    color: #6b7280;
+}
+
+#btnPagoDesdeDetalle {
+    text-decoration: none;
+}
+
+#btnPagoDesdeDetalle[hidden] {
+    display: none;
+}
+
+/* ---- Aviso de resultado ---- */
+.habilitacion-aviso {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding: 12px 14px;
+    border: 1px solid #bbf7d0;
+    border-radius: 10px;
+    background-color: #f0fdf4;
+    color: #166534;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.habilitacion-aviso--error {
+    border-color: #fecaca;
+    background-color: #fef2f2;
+    color: #991b1b;
+}
+
+.habilitacion-aviso[hidden] {
+    display: none;
+}

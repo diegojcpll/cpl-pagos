@@ -206,6 +206,32 @@ $cssSectionMap = [
     'colegiado_pago' =>
     ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/colegiado/colegiado_pago.css'],
 
+    // Pagos > Colegiado: registrar deuda/pago, comprobantes, moras y multas y cierre de caja
+    // comparten las tablas de colegiado_pago.css; las demás traen su propio CSS.
+    'registrar_deuda' =>
+    ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/colegiado/colegiado_pago.css', '/assets/css/pagos/colegiado/pagos_deudores.css'],
+
+    'registrar_pago' =>
+    ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/colegiado/colegiado_pago.css', '/assets/css/pagos/colegiado/pagos_deudores.css'],
+
+    'comprobante_pago' =>
+    ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/colegiado/colegiado_pago.css', '/assets/css/pagos/colegiado/pagos_deudores.css'],
+
+    'moras_multas' =>
+    ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/colegiado/colegiado_pago.css'],
+
+    'cierre_caja' =>
+    ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/colegiado/colegiado_pago.css'],
+
+    'anulaciones_pagos' =>
+    ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/colegiado/anulaciones.css'],
+
+    'cuotas_anio' =>
+    ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/colegiado/cuotas_anio.css'],
+
+    'recalcular_habilitacion' =>
+    ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/colegiado/recalcular_habilitacion.css'],
+
     'gestionar_pagos_eventos' =>
     ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/eventos/gestionar_pagos_eventos.css'],
 
@@ -412,6 +438,14 @@ $moduleIconMap = [
     'persona'                  => 'fa-user',
     'cliente'                  => 'fa-user-tie',
     'colegiado_pago'           => 'fa-address-card',
+    'registrar_deuda'          => 'fa-file-circle-plus',
+    'registrar_pago'           => 'fa-cash-register',
+    'comprobante_pago'         => 'fa-file-invoice',
+    'anulaciones_pagos'        => 'fa-rotate-left',
+    'cuotas_anio'              => 'fa-layer-group',
+    'moras_multas'             => 'fa-gavel',
+    'recalcular_habilitacion'  => 'fa-user-shield',
+    'cierre_caja'              => 'fa-vault',
     'gestionar_pagos_eventos'  => 'fa-calendar-days',
     'concepto_cobro'           => 'fa-file-invoice-dollar',
     'forma_pago'               => 'fa-credit-card',

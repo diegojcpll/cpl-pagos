@@ -6,10 +6,13 @@ namespace PortalIntranet\Services\Pagos\Colegiado;
 
 use PortalIntranet\Dto\Pagos\DeudaDto;
 use PortalIntranet\Dto\Pagos\PagoDto;
+use PortalIntranet\Dto\Pagos\Administrar\PersonaDto;
 use PortalIntranet\Repositories\Pagos\CatalogoRepository;
 use PortalIntranet\Repositories\Pagos\Colegiado\ColegiadoPagoRepository;
 use PortalIntranet\Repositories\Pagos\DeudaRepository;
+use PortalIntranet\Repositories\Pagos\DeudorRepository;
 use PortalIntranet\Repositories\Pagos\PagoRepository;
+use PortalIntranet\Services\Pagos\Administrar\PersonaService;
 use PortalIntranet\Services\Pagos\RegistrarPagoService;
 use PortalIntranet\Validators\Pagos\Colegiado\DeudaValidator;
 use PortalIntranet\Shared\RegistroEnUsoException;
@@ -36,6 +39,8 @@ final class GestionPagosColegiadoService
         private readonly PagoRepository $pagos,
         private readonly CatalogoRepository $catalogos,
         private readonly RegistrarPagoService $registrador,
+        private readonly DeudorRepository $deudores,
+        private readonly PersonaService $personas,
     ) {
     }
 
@@ -67,7 +72,7 @@ final class GestionPagosColegiadoService
         return $data;
     }
 
-    /** @return array{deudas: DeudaDto[], Pagos: PagoDto[]} */
+    /** @return array{deudas: DeudaDto[], pagos: PagoDto[]} */
     public function listarDeudasYPagos(int $perId): array
     {
         return [
@@ -75,20 +80,22 @@ final class GestionPagosColegiadoService
                 static fn (array $f): DeudaDto => DeudaDto::desdeFila($f),
                 $this->deudas->listarPorPersona($perId)
             ),
-            'Pagos' => array_map(
+            'pagos' => array_map(
                 static fn (array $f): PagoDto => PagoDto::desdeFila($f),
                 $this->pagos->listarPorPersona($perId)
             ),
         ];
     }
 
-    /** @return array{conceptos_cobro: array, formas_pago: array, trabajadores: array} */
+    /** @return array{conceptos_cobro: array, formas_pago: array, trabajadores: array, tipos_comprobante: array, tipos_documento: array} */
     public function catalogosFormulario(): array
     {
         return [
             'conceptos_cobro' => $this->catalogos->conceptosCobroActivos(),
             'formas_pago' => $this->catalogos->formasPagoActivas(),
             'trabajadores' => $this->catalogos->trabajadoresActivos(),
+            'tipos_comprobante' => $this->catalogos->tiposComprobanteActivos(),
+            'tipos_documento' => $this->catalogos->tiposDocumentoActivos(),
         ];
     }
 
@@ -141,5 +148,132 @@ final class GestionPagosColegiadoService
     public function registrarPago(array $aplicaciones, string $fpCodigo, int $traId): array
     {
         return $this->registrador->registrar($aplicaciones, $fpCodigo, $traId);
+    }
+
+    /**
+     * Igual que registrarPago(), pero acepta una referencia/N° de
+     * operación opcional (usada por "Registrar pago", la pantalla que
+     * cubre colegiados y externos a la vez).
+     *
+     * @param array<int,array{deu_id:int,monto:float}> $aplicaciones
+     * @return PagoDto[]
+     */
+    public function registrarPagoConReferencia(array $aplicaciones, string $fpCodigo, int $traId, string $referencia): array
+    {
+        return $this->registrador->registrar($aplicaciones, $fpCodigo, $traId, $referencia !== '' ? $referencia : null);
+    }
+
+    /** Colegiados + personas externas con resumen de deuda, para "Registrar deuda" y "Registrar pago". */
+    public function listarDeudores(): array
+    {
+        return $this->deudores->listarConResumenDeuda();
+    }
+
+    /** KPIs para "Resumen de pagos": por cobrar, vencido, recaudado del mes, habilitados, con deuda. */
+    public function resumen(): array
+    {
+        $pdo = $this->deudas->conexion();
+
+        $porCobrar = (float) $pdo->query('SELECT COALESCE(SUM(deu_saldo), 0) FROM DEUDA WHERE deu_saldo > 0')->fetchColumn();
+        $vencido = (float) $pdo->query("SELECT COALESCE(SUM(deu_saldo), 0) FROM DEUDA WHERE deu_saldo > 0 AND deu_fecha_vencimiento < CURDATE()")->fetchColumn();
+        $recaudadoMes = (float) $pdo->query("
+            SELECT COALESCE(SUM(pago_total_pagado), 0) FROM PAGO
+             WHERE pago_estado = 'A' AND DATE_FORMAT(pago_fecha, '%Y-%m') = DATE_FORMAT(CURDATE(), '%Y-%m')
+        ")->fetchColumn();
+        $habilitados = (int) $pdo->query('SELECT COUNT(*) FROM COLEGIADO WHERE esthab_id = 1')->fetchColumn();
+        $conDeuda = (int) $pdo->query('SELECT COUNT(DISTINCT per_id) FROM DEUDA WHERE deu_saldo > 0')->fetchColumn();
+
+        $porTipo = $pdo->query("
+            SELECT
+                CASE
+                    WHEN cc.conc_nombre LIKE '%colegiatura%' OR cc.conc_nombre LIKE '%cuota%' THEN 'Colegiatura'
+                    WHEN cc.conc_nombre LIKE '%evento%' OR cc.conc_nombre LIKE '%inscrip%' THEN 'Eventos'
+                    ELSE 'Otros'
+                END AS grupo,
+                COALESCE(SUM(dp.dp_monto_pagado), 0) AS total
+            FROM DETALLE_PAGO dp
+            JOIN PAGO pg ON pg.pago_id = dp.pago_id
+            JOIN DEUDA d ON d.deu_id = dp.deu_id
+            LEFT JOIN CONCEPTO_COBRO cc ON cc.conc_id = d.conc_id
+            WHERE pg.pago_estado = 'A' AND DATE_FORMAT(pg.pago_fecha, '%Y-%m') = DATE_FORMAT(CURDATE(), '%Y-%m')
+            GROUP BY grupo
+        ")->fetchAll();
+
+        $grupos = ['Colegiatura' => 0.0, 'Eventos' => 0.0, 'Otros' => 0.0];
+        foreach ($porTipo as $fila) {
+            $grupos[$fila['grupo']] = (float) $fila['total'];
+        }
+
+        return [
+            'por_cobrar' => $porCobrar,
+            'vencido' => $vencido,
+            'recaudado_mes' => $recaudadoMes,
+            'colegiados_habilitados' => $habilitados,
+            'con_deuda_pendiente' => $conDeuda,
+            'recaudado_por_tipo' => $grupos,
+        ];
+    }
+
+    /**
+     * Crea una persona no colegiada (natural 'N' o jurídica 'E', según el
+     * tipo de documento que haya elegido el formulario) para poder
+     * generarle deudas/pagos desde "Registrar deuda" / "Registrar pago".
+     */
+    public function crearExterno(array $datos): PersonaDto
+    {
+        if (!in_array($datos['tipo_persona'] ?? '', ['N', 'E'], true)) {
+            $datos['tipo_persona'] = 'N';
+        }
+
+        return $this->personas->crear($datos);
+    }
+
+    /**
+     * Revierte un pago activo: restaura el saldo de cada deuda que cubrió
+     * y lo marca como extornado (PAGO.pago_estado = 'X'). Bloqueado si el
+     * pago tiene un comprobante vigente (hay que anularlo primero) --
+     * ver ComprobanteService, que es quien conoce esa regla real.
+     */
+    public function extornarPago(int $pagoId, string $motivo, callable $tieneComprobanteVigente): void
+    {
+        $motivo = trim($motivo);
+
+        if ($motivo === '') {
+            throw new ValidationException(['motivo' => 'Ingresa el motivo del extorno.']);
+        }
+
+        $pago = $this->pagos->buscarPorId($pagoId);
+
+        if ($pago === null) {
+            throw new RegistroNoEncontradoException('El pago no fue encontrado.');
+        }
+
+        if ((string) $pago['pago_estado'] !== 'A') {
+            throw new ValidationException(['pago_id' => 'El pago ya está extornado.']);
+        }
+
+        if ($tieneComprobanteVigente($pagoId)) {
+            throw new ValidationException(['pago_id' => 'El pago tiene un comprobante vigente. Anúlalo primero.']);
+        }
+
+        $pdo = $this->deudas->conexion();
+        $pdo->beginTransaction();
+
+        try {
+            foreach ($this->pagos->detalleDePago($pagoId) as $linea) {
+                $deuda = $this->deudas->buscarPorId((int) $linea['deu_id']);
+
+                if ($deuda !== null) {
+                    $this->deudas->actualizarSaldo((int) $linea['deu_id'], round((float) $deuda['deu_saldo'] + (float) $linea['dp_monto_pagado'], 2));
+                }
+            }
+
+            $this->pagos->marcarExtornado($pagoId, $motivo);
+            $pdo->commit();
+        } catch (\Throwable $error) {
+            $pdo->rollBack();
+
+            throw new \RuntimeException('No se pudo extornar el pago: ' . $error->getMessage(), previous: $error);
+        }
     }
 }

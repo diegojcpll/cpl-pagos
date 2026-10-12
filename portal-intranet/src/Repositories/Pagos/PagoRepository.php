@@ -31,7 +31,7 @@ final class PagoRepository extends Repository
             LEFT JOIN DETALLE_PAGO dp ON dp.pago_id = pg.pago_id
             LEFT JOIN DEUDA d ON d.deu_id = dp.deu_id
             LEFT JOIN CONCEPTO_COBRO cc ON cc.conc_id = d.conc_id
-            WHERE pg.per_id = ?
+            WHERE pg.per_id = ? AND pg.pago_estado <> "X"
             ORDER BY pg.pago_fecha DESC, pg.pago_id DESC
         ', [$perId]);
     }
@@ -42,11 +42,11 @@ final class PagoRepository extends Repository
      * crearse) un trabajador con id 0 -- insertar 0 ahí viola la FK
      * (SQLSTATE 23000), aunque la columna lo permita como DEFAULT.
      */
-    public function crear(int $perId, float $monto, string $fpCodigo, ?int $traId): int
+    public function crear(int $perId, float $monto, string $fpCodigo, ?int $traId, ?string $referencia = null): int
     {
         $this->ejecutar(
-            'INSERT INTO PAGO (pago_fecha, per_id, pago_total_pagado, fp_codigo, tra_id) VALUES (NOW(), ?, ?, ?, ?)',
-            [$perId, $monto, $fpCodigo, $traId !== null && $traId > 0 ? $traId : null]
+            'INSERT INTO PAGO (pago_fecha, per_id, pago_total_pagado, fp_codigo, tra_id, pago_referencia) VALUES (NOW(), ?, ?, ?, ?, ?)',
+            [$perId, $monto, $fpCodigo, $traId !== null && $traId > 0 ? $traId : null, $referencia !== '' ? $referencia : null]
         );
 
         return (int) $this->pdo->lastInsertId();
@@ -58,5 +58,54 @@ final class PagoRepository extends Repository
             'INSERT INTO DETALLE_PAGO (pago_id, deu_id, dp_monto_pagado) VALUES (?, ?, ?)',
             [$pagoId, $deuId, $monto]
         );
+    }
+
+    /** @return array<string,mixed>|null */
+    public function buscarPorId(int $id): ?array
+    {
+        return $this->consultarUna(
+            'SELECT pg.*, fp.fp_nombre, tr.tra_apellidos_nombres
+               FROM PAGO pg
+               LEFT JOIN FORMA_DE_PAGO fp ON fp.fp_codigo = pg.fp_codigo
+               LEFT JOIN TRABAJADOR tr ON tr.tra_id = pg.tra_id
+              WHERE pg.pago_id = ? LIMIT 1',
+            [$id]
+        );
+    }
+
+    /**
+     * Detalle de un pago puntual (una fila por deuda cubierta), usado
+     * para armar las líneas de un COMPROBANTE_DE_PAGO a partir de un
+     * pago ya registrado.
+     *
+     * @return array<int,array<string,mixed>>
+     */
+    public function detalleDePago(int $pagoId): array
+    {
+        return $this->consultar(
+            'SELECT dp.dp_id, dp.pago_id, dp.deu_id, dp.dp_monto_pagado,
+                    cc.conc_nombre, cc.conc_afecto_igv, d.deu_descripcion
+               FROM DETALLE_PAGO dp
+               JOIN DEUDA d ON d.deu_id = dp.deu_id
+               LEFT JOIN CONCEPTO_COBRO cc ON cc.conc_id = d.conc_id
+              WHERE dp.pago_id = ?
+              ORDER BY dp.dp_id',
+            [$pagoId]
+        );
+    }
+
+    public function marcarExtornado(int $pagoId, string $motivo): void
+    {
+        $this->ejecutar(
+            "UPDATE PAGO SET pago_estado = 'X', pago_motivo_extorno = ? WHERE pago_id = ?",
+            [$motivo, $pagoId]
+        );
+    }
+
+    public function estaActivo(int $pagoId): bool
+    {
+        $fila = $this->consultarUna('SELECT pago_estado FROM PAGO WHERE pago_id = ?', [$pagoId]);
+
+        return $fila !== null && (string) $fila['pago_estado'] === 'A';
     }
 }

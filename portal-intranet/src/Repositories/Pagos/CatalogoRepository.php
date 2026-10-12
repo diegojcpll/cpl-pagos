@@ -77,4 +77,12 @@ final class CatalogoRepository extends Repository
             'SELECT tra_id, tra_apellidos_nombres FROM TRABAJADOR WHERE tra_estado = 1 ORDER BY tra_apellidos_nombres ASC'
         );
     }
+
+    /** @return array<int,array{tcp_id:string,tcp_nombre:string,tcp_abreviatura:string}> */
+    public function tiposComprobanteActivos(): array
+    {
+        return $this->consultar(
+            'SELECT tcp_id, tcp_nombre, tcp_abreviatura FROM TIPO_COMPROBANTE_DE_PAGO WHERE tcp_estado = 1 ORDER BY tcp_id ASC'
+        );
+    }
 }

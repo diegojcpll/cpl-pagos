@@ -2,6 +2,7 @@
 
 namespace PortalIntranet\Controllers\Pagos\Eventos;
 
+use PortalIntranet\Repositories\Pagos\BitacoraRepository;
 use PortalIntranet\Repositories\Pagos\CatalogoRepository;
 use PortalIntranet\Repositories\Pagos\DeudaRepository;
 use PortalIntranet\Repositories\Pagos\Eventos\EventoPagoRepository;
@@ -92,6 +93,8 @@ class GestionarPagosEventosController
             $pdo = \DB::connect();
             $deudaRepo = new DeudaRepository($pdo);
             $pagoRepo = new PagoRepository($pdo);
+            $bitacora = new BitacoraRepository($pdo);
+            $usuId = isset($_SESSION['user']['id']) ? (int) $_SESSION['user']['id'] : null;
             $servicio = new GestionPagosEventosService(
                 new EventoPagoRepository($pdo),
                 $deudaRepo,
@@ -114,7 +117,7 @@ class GestionarPagosEventosController
                     }
                     $inscripciones = array_map(static fn ($dto) => $dto->toArray(), $servicio->listarInscripciones($ceId));
                     $pagos = $servicio->listarPagos($ceId);
-                    echo json_encode(['ok' => true, 'msg' => 'Inscripciones obtenidas.', 'data' => ['inscripciones' => $inscripciones, 'Pagos' => $pagos]], JSON_UNESCAPED_UNICODE);
+                    echo json_encode(['ok' => true, 'msg' => 'Inscripciones obtenidas.', 'data' => ['inscripciones' => $inscripciones, 'pagos' => $pagos]], JSON_UNESCAPED_UNICODE);
                     break;
 
                 case 'catalogos':
@@ -124,6 +127,7 @@ class GestionarPagosEventosController
                 case 'generar_deuda':
                     $input = $leerInput();
                     $dto = $servicio->generarDeuda((int) ($input['ins_id'] ?? 0));
+                    $bitacora->registrar($usuId, 'gestionar_pagos_eventos', 'generar_deuda', 'Inscripcion #' . (int) ($input['ins_id'] ?? 0));
                     http_response_code(201);
                     echo json_encode(['ok' => true, 'msg' => 'Deuda generada correctamente.', 'data' => $dto->toArray()], JSON_UNESCAPED_UNICODE);
                     break;
@@ -136,6 +140,7 @@ class GestionarPagosEventosController
                         $aplicacionesInput
                     );
                     $dtos = $servicio->registrarPago($aplicaciones, (string) ($input['fp_codigo'] ?? ''), (int) ($input['tra_id'] ?? 0));
+                    $bitacora->registrar($usuId, 'gestionar_pagos_eventos', 'registrar_pago', count($dtos) . ' deuda(s) cubiertas, total S/ ' . number_format($dtos !== [] ? $dtos[0]->montoTotalPago : 0, 2));
                     http_response_code(201);
                     echo json_encode(['ok' => true, 'msg' => 'Pago registrado correctamente.', 'data' => array_map(static fn ($dto) => $dto->toArray(), $dtos)], JSON_UNESCAPED_UNICODE);
                     break;
@@ -146,7 +151,7 @@ class GestionarPagosEventosController
             }
         } catch (ValidationException $error) {
             http_response_code(422);
-            echo json_encode(['ok' => false, 'msg' => $error->getMessage(), 'errors' => $error->errores], JSON_UNESCAPED_UNICODE);
+            echo json_encode(['ok' => false, 'msg' => (count($error->errores) === 1 ? (string) array_values($error->errores)[0] : $error->getMessage()), 'errors' => $error->errores], JSON_UNESCAPED_UNICODE);
         } catch (RegistroNoEncontradoException $error) {
             http_response_code(404);
             echo json_encode(['ok' => false, 'msg' => $error->getMessage(), 'data' => []], JSON_UNESCAPED_UNICODE);

@@ -65,6 +65,12 @@ iniciarGenerarConstancias();
 async function iniciarGenerarConstancias() {
     configurarEventos();
     await cargarColegiados();
+
+    // ?col_id=N (ej. desde Pagos > Recalcular habilitación): abre directamente su constancia
+    const colIdUrl = Number(new URLSearchParams(window.location.search).get('col_id') || 0);
+    if (colIdUrl > 0) {
+        await abrirModalGenerar(colIdUrl);
+    }
 }
 
 function configurarEventos() {

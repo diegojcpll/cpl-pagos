@@ -17,7 +17,7 @@ final class PagoDashboardRepository extends Repository
 {
     public function totalRecaudado(): float
     {
-        return (float) $this->conexion()->query('SELECT COALESCE(SUM(pago_total_pagado), 0) FROM PAGO')->fetchColumn();
+        return (float) $this->conexion()->query("SELECT COALESCE(SUM(pago_total_pagado), 0) FROM PAGO WHERE pago_estado = 'A'")->fetchColumn();
     }
 
     public function totalPendiente(): float
@@ -33,7 +33,7 @@ final class PagoDashboardRepository extends Repository
     public function pagosEsteMes(): int
     {
         return (int) $this->conexion()->query(
-            "SELECT COUNT(*) FROM PAGO WHERE DATE_FORMAT(pago_fecha, '%Y-%m') = DATE_FORMAT(CURDATE(), '%Y-%m')"
+            "SELECT COUNT(*) FROM PAGO WHERE pago_estado = 'A' AND DATE_FORMAT(pago_fecha, '%Y-%m') = DATE_FORMAT(CURDATE(), '%Y-%m')"
         )->fetchColumn();
     }
 
@@ -43,7 +43,7 @@ final class PagoDashboardRepository extends Repository
         $filas = $this->consultar(
             "SELECT DATE_FORMAT(pago_fecha, '%Y-%m') AS ym, COALESCE(SUM(pago_total_pagado), 0) AS total
              FROM PAGO
-             WHERE pago_fecha >= DATE_SUB(CURDATE(), INTERVAL 5 MONTH)
+             WHERE pago_estado = 'A' AND pago_fecha >= DATE_SUB(CURDATE(), INTERVAL 5 MONTH)
              GROUP BY ym"
         );
 
@@ -56,6 +56,7 @@ final class PagoDashboardRepository extends Repository
         return $this->consultar(
             'SELECT cc.conc_nombre, COALESCE(SUM(dp.dp_monto_pagado), 0) AS total
              FROM DETALLE_PAGO dp
+             INNER JOIN PAGO pg ON pg.pago_id = dp.pago_id AND pg.pago_estado = \'A\'
              INNER JOIN DEUDA d ON d.deu_id = dp.deu_id
              INNER JOIN CONCEPTO_COBRO cc ON cc.conc_id = d.conc_id
              GROUP BY cc.conc_id, cc.conc_nombre
@@ -71,6 +72,7 @@ final class PagoDashboardRepository extends Repository
             'SELECT COALESCE(fp.fp_nombre, p.fp_codigo) AS forma, COUNT(*) AS total
              FROM PAGO p
              LEFT JOIN FORMA_DE_PAGO fp ON fp.fp_codigo = p.fp_codigo
+             WHERE p.pago_estado = \'A\'
              GROUP BY forma
              ORDER BY total DESC'
         );
@@ -89,6 +91,7 @@ final class PagoDashboardRepository extends Repository
              LEFT JOIN CONCEPTO_COBRO cc ON cc.conc_id = d.conc_id
              LEFT JOIN FORMA_DE_PAGO fp ON fp.fp_codigo = p.fp_codigo
              LEFT JOIN PERSONA per ON per.per_id = p.per_id
+             WHERE p.pago_estado = \'A\'
              ORDER BY p.pago_fecha DESC, p.pago_id DESC
              LIMIT 6'
         );

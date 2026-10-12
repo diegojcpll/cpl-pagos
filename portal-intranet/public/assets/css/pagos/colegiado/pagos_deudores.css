@@ -1,0 +1,159 @@
+/* ============================================================
+   Pagos > Colegiado: Registrar deuda, Registrar pago y Comprobantes
+   ------------------------------------------------------------
+   Alineación y anchos de las tablas de estas 3 pantallas, más dos
+   ajustes del modal de pago. Se enlaza desde cada vista (después de
+   mantenimientos.css), por eso los selectores repiten la clase de la
+   tabla para ganarle en especificidad a ".maintenance-data-table td".
+
+   Regla de columnas: texto libre (nombre) a la izquierda; valores
+   cortos centrados; dinero a la derecha (.column-money, ya definido
+   en admin.css); Acciones al final.
+   ============================================================ */
+
+/* ---- Tabla de deudores (Registrar deuda / Registrar pago) ---- */
+.maintenance-data-table.maintenance-data-table--deudores td:nth-child(3),
+.maintenance-data-table.maintenance-data-table--deudores td:nth-child(4),
+.maintenance-data-table.maintenance-data-table--deudores td:nth-child(6),
+.maintenance-data-table.maintenance-data-table--deudores td:nth-child(7) {
+    text-align: center;
+}
+
+.maintenance-data-table--deudores th:nth-child(2) { width: 32%; }
+.maintenance-data-table--deudores th:nth-child(3) { width: 16%; }
+.maintenance-data-table--deudores th:nth-child(4) { width: 12%; }
+.maintenance-data-table--deudores th:nth-child(5) { width: 14%; }
+.maintenance-data-table--deudores th:nth-child(6) { width: 12%; }
+
+/* Etiqueta pequeña bajo el identificador (COLEGIADO / DNI / RUC). */
+.deudor-hint {
+    display: block;
+    font-size: 11px;
+    color: #6b7280;
+}
+
+/* ---- Pagos pendientes de comprobante ---- */
+.maintenance-data-table.maintenance-data-table--pendientes-comp td:nth-child(3),
+.maintenance-data-table.maintenance-data-table--pendientes-comp td:nth-child(5) {
+    text-align: center;
+}
+
+.maintenance-data-table--pendientes-comp th:nth-child(2) { width: 38%; }
+.maintenance-data-table--pendientes-comp th:nth-child(3) { width: 18%; }
+.maintenance-data-table--pendientes-comp th:nth-child(4) { width: 16%; }
+
+/* ---- Comprobantes emitidos ---- */
+/* ID | N.° | Persona | Tipo | Fecha | Total | Estado | Acciones */
+.maintenance-data-table.maintenance-data-table--comprobantes td:nth-child(4),
+.maintenance-data-table.maintenance-data-table--comprobantes td:nth-child(5),
+.maintenance-data-table.maintenance-data-table--comprobantes td:nth-child(7),
+.maintenance-data-table.maintenance-data-table--comprobantes td:nth-child(8) {
+    text-align: center;
+}
+
+.maintenance-data-table.maintenance-data-table--comprobantes td:nth-child(3) {
+    text-align: left;
+}
+
+.maintenance-data-table--comprobantes th:nth-child(1) { width: 6%; }
+.maintenance-data-table--comprobantes th:nth-child(2) { width: 14%; }
+.maintenance-data-table--comprobantes th:nth-child(3) { width: 26%; }
+.maintenance-data-table--comprobantes th:nth-child(4) { width: 14%; }
+.maintenance-data-table--comprobantes th:nth-child(5) { width: 12%; }
+.maintenance-data-table--comprobantes th:nth-child(6) { width: 11%; }
+.maintenance-data-table--comprobantes th:nth-child(7) { width: 10%; }
+.maintenance-data-table--comprobantes th:nth-child(8) { width: 7%; }
+
+/* ---- Modal "Registrar pago": lista de deudas a cubrir ---- */
+/* En este modal la lista no tiene tope de alto: el pago de varias cuotas
+   se ve completo en vez de tener su propio scroll dentro del modal. */
+.maintenance-payment-list--libre {
+    max-height: none;
+    overflow: visible;
+    gap: 8px;
+}
+
+.maintenance-payment-list--libre .maintenance-payment-list__item {
+    padding: 8px 12px;
+}
+
+.maintenance-payment-list__marca {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    cursor: pointer;
+}
+
+.maintenance-payment-list__marca input[type="checkbox"] {
+    margin: 0;
+    flex: none;
+    accent-color: #c90000;
+}
+
+.maintenance-payment-list__monto input:disabled {
+    background-color: #f3f4f6;
+    color: #9ca3af;
+}
+
+/* Acomoda las tres listas del modal en una sola fila de campos. */
+.pago-campos-fila {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+@media (max-width: 720px) {
+    .pago-campos-fila {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ---- Modal "Estado de cuenta" ---- */
+.estado-cuenta__titulo {
+    margin: 0 0 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #1f2937;
+}
+
+.estado-cuenta__titulo:not(:first-child) {
+    margin-top: 12px;
+}
+
+/* El estilo genérico de .maintenance-form__group (label en bloque, input al 100 %)
+   desarmaba las filas de deuda del modal de pago: se fija aquí el tamaño real de
+   la casilla y que cada fila sea casilla + texto + importe en una sola línea. */
+#modalPago .maintenance-payment-list__item {
+    flex-direction: row;
+    align-items: center;
+}
+
+#modalPago .maintenance-payment-list__marca {
+    display: flex;
+    flex: 1;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    width: auto;
+    margin: 0;
+}
+
+#modalPago .maintenance-payment-list__marca input[type="checkbox"] {
+    width: 18px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0;
+    margin: 0;
+    flex: none;
+}
+
+#modalPago .maintenance-payment-list__info {
+    flex: 1;
+    min-width: 0;
+}
+
+#modalPago .maintenance-payment-list__monto {
+    flex: none;
+    width: 130px;
+}

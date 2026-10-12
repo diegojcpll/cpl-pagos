@@ -460,6 +460,65 @@ $adminMenu = [
                 'label' => 'Colegiado',
                 'items' => [
                     ['key' => 'colegiado_pago', 'label' => 'Gestionar Pagos del colegiado', 'icon' => 'fa-solid fa-address-card', 'url' => $basePath . '/colegiado_pago'],
+                    // Las pantallas siguientes comparten los permisos de 'colegiado_pago' (ver, registrar
+                    // deuda, registrar pago, emitir/anular comprobante, extornar), salvo Moras y multas,
+                    // Recalcular habilitación y Cierre de caja, que tienen su propio módulo de permisos.
+                    [
+                        'key' => 'cuotas_anio',
+                        'label' => 'Generación de cuotas por año',
+                        'icon' => 'fa-solid fa-layer-group',
+                        'url' => $basePath . '/cuotas_anio',
+                        'permission' => ['mod' => 'colegiado_pago', 'perm' => 'view'],
+                    ],
+                    [
+                        'key' => 'registrar_deuda',
+                        'label' => 'Registrar deuda',
+                        'icon' => 'fa-solid fa-file-circle-plus',
+                        'url' => $basePath . '/registrar_deuda',
+                        'permission' => ['mod' => 'colegiado_pago', 'perm' => 'create'],
+                    ],
+                    [
+                        'key' => 'registrar_pago',
+                        'label' => 'Registrar pago',
+                        'icon' => 'fa-solid fa-cash-register',
+                        'url' => $basePath . '/registrar_pago',
+                        'permission' => ['mod' => 'colegiado_pago', 'perm' => 'register_payment'],
+                    ],
+                    [
+                        'key' => 'comprobante_pago',
+                        'label' => 'Comprobantes',
+                        'icon' => 'fa-solid fa-file-invoice',
+                        'url' => $basePath . '/comprobantes_pago',
+                        'permission' => ['mod' => 'colegiado_pago', 'perm' => 'view'],
+                    ],
+                    [
+                        'key' => 'anulaciones_pagos',
+                        'label' => 'Anulaciones y extornos',
+                        'icon' => 'fa-solid fa-rotate-left',
+                        'url' => $basePath . '/anulaciones_pagos',
+                        'permission' => ['mod' => 'colegiado_pago', 'perm' => 'view'],
+                    ],
+                    [
+                        'key' => 'moras_multas',
+                        'label' => 'Moras y multas',
+                        'icon' => 'fa-solid fa-gavel',
+                        'url' => $basePath . '/moras_multas',
+                        'permission' => ['mod' => 'moras_multas', 'perm' => 'view'],
+                    ],
+                    [
+                        'key' => 'recalcular_habilitacion',
+                        'label' => 'Recalcular habilitación',
+                        'icon' => 'fa-solid fa-user-shield',
+                        'url' => $basePath . '/recalcular_habilitacion',
+                        'permission' => ['mod' => 'recalcular_habilitacion', 'perm' => 'view'],
+                    ],
+                    [
+                        'key' => 'cierre_caja',
+                        'label' => 'Cierre de caja',
+                        'icon' => 'fa-solid fa-vault',
+                        'url' => $basePath . '/cierre_caja',
+                        'permission' => ['mod' => 'cierre_caja', 'perm' => 'view'],
+                    ],
                     [
                         'key' => 'reportes_pagos_colegiado',
                         'label' => 'Reportes',

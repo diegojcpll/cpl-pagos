@@ -338,6 +338,14 @@ $router->post('/api/pagos/trabajadores', 'PortalIntranet\Controllers\Pagos\Traba
 $router->get('/api/pagos/colegiado/colegiados', 'PortalIntranet\Controllers\Pagos\Colegiado\ColegiadoPagoController@api');
 $router->post('/api/pagos/colegiado/colegiados', 'PortalIntranet\Controllers\Pagos\Colegiado\ColegiadoPagoController@api');
 
+$router->get('/api/pagos/colegiado/anulaciones', 'PortalIntranet\Controllers\Pagos\Colegiado\AnulacionController@api');
+
+$router->get('/api/pagos/colegiado/cuotas_anio', 'PortalIntranet\Controllers\Pagos\Colegiado\CuotaAnualController@api');
+$router->post('/api/pagos/colegiado/cuotas_anio', 'PortalIntranet\Controllers\Pagos\Colegiado\CuotaAnualController@api');
+
+$router->get('/api/pagos/colegiado/avanzado', 'PortalIntranet\Controllers\Pagos\Colegiado\PagosAvanzadoController@api');
+$router->post('/api/pagos/colegiado/avanzado', 'PortalIntranet\Controllers\Pagos\Colegiado\PagosAvanzadoController@api');
+
 /**
  * Migrado desde api/gestionar_pagos_eventos.php. Maestro/detalle
  * eventos -> inscripciones/pagos, comparte RegistrarPagoService con
