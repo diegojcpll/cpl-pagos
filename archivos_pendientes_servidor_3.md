@@ -368,3 +368,9 @@ En el detalle, la ruta de las imágenes se armaba anteponiendo siempre el prefij
 En el inicio, la ruta de cada archivo se busca primero dentro del proyecto; si venía con el prefijo del sitio (p. ej. `/CPL_PRUEBA/uploads/...` en local) no se encontraba y se mostraba el logo por defecto, aunque el convenio tuviera su portada. Ahora se quita ese prefijo antes de buscar (en el servidor las rutas se guardan sin prefijo, así que ahí ya funcionaba; esto lo deja igual en ambos entornos). También corrige el botón «Descargar» de esas tarjetas. Sin cambios de BD; Ctrl+F5 tras subirlo.
 
 - [ ] portal-public/home/index.php (se une al cambio ya anotado arriba)
+
+### Detalle del convenio: la portada también aparece en la galería
+
+La imagen de portada se muestra en el panel de Información y además dentro de la galería junto con el resto de adjuntos (antes se omitía de la galería para no repetirla). Solo cambia el detalle de convenios; los reconocimientos siguen igual. Pendiente de confirmar con el docente si la portada debe salir o no en la galería. Sin cambios de BD; Ctrl+F5 tras subirlo.
+
+- [ ] portal-public/home/nota_reconocimiento.php (se une al cambio ya anotado arriba)
