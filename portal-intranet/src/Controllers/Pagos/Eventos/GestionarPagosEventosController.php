@@ -38,7 +38,7 @@ class GestionarPagosEventosController
         $canGenerarDeuda = hasPermission('gestionar_pagos_eventos', 'create');
         $canRegistrarPago = hasPermission('gestionar_pagos_eventos', 'register_payment');
 
-        $pageTitle = 'Gestionar Pagos de eventos';
+        $pageTitle = 'Gestionar pagos de eventos';
         $currentSection = 'Pagos';
         $currentSubsection = 'gestionar_pagos_eventos';
 
@@ -159,11 +159,11 @@ class GestionarPagosEventosController
             http_response_code(409);
             echo json_encode(['ok' => false, 'msg' => $error->getMessage(), 'data' => ['relaciones' => $error->cantidadRelaciones]], JSON_UNESCAPED_UNICODE);
         } catch (\PDOException $error) {
-            error_log('Error de base de datos en Gestionar Pagos de eventos: ' . $error->getMessage());
+            error_log('Error de base de datos en Gestionar pagos de eventos: ' . $error->getMessage());
             http_response_code(500);
             echo json_encode(['ok' => false, 'msg' => 'No se pudo consultar la información.', 'data' => []], JSON_UNESCAPED_UNICODE);
         } catch (\Throwable $error) {
-            error_log('Error inesperado en Gestionar Pagos de eventos: ' . $error->getMessage());
+            error_log('Error inesperado en Gestionar pagos de eventos: ' . $error->getMessage());
             http_response_code(500);
             echo json_encode(['ok' => false, 'msg' => 'Ocurrió un error inesperado.', 'data' => []], JSON_UNESCAPED_UNICODE);
         }

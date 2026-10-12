@@ -447,8 +447,8 @@ $adminMenu = [
                     ['key' => 'concepto_cobro', 'label' => 'Concepto de cobro', 'icon' => 'fa-solid fa-file-invoice-dollar', 'url' => $basePath . '/conceptos_cobro'],
                     ['key' => 'persona', 'label' => 'Datos generales de personas', 'icon' => 'fa-solid fa-user', 'url' => $basePath . '/personas'],
                     ['key' => 'forma_pago', 'label' => 'Formas de pago', 'icon' => 'fa-solid fa-credit-card', 'url' => $basePath . '/formas_pago'],
-                    ['key' => 'tipo_comprobante_pago', 'label' => 'Tipo de Comprobante de Pago', 'icon' => 'fa-solid fa-receipt', 'url' => $basePath . '/tipos_comprobante'],
-                    ['key' => 'tipo_documento_identidad', 'label' => 'Tipo de Documento de Identidad', 'icon' => 'fa-solid fa-id-badge', 'url' => $basePath . '/tipos_documento_identidad'],
+                    ['key' => 'tipo_comprobante_pago', 'label' => 'Tipo de comprobante de pago', 'icon' => 'fa-solid fa-receipt', 'url' => $basePath . '/tipos_comprobante'],
+                    ['key' => 'tipo_documento_identidad', 'label' => 'Tipo de documento de identidad', 'icon' => 'fa-solid fa-id-badge', 'url' => $basePath . '/tipos_documento_identidad'],
                     // Físicamente reubicado a portal-intranet/Pagos/ (antes
                     // en portal-intranet/eventos/) para que coincida con su
                     // propio currentSection ('Pagos'), que ya apuntaba
@@ -459,7 +459,7 @@ $adminMenu = [
             [
                 'label' => 'Colegiado',
                 'items' => [
-                    ['key' => 'colegiado_pago', 'label' => 'Gestionar Pagos del colegiado', 'icon' => 'fa-solid fa-address-card', 'url' => $basePath . '/colegiado_pago'],
+                    ['key' => 'colegiado_pago', 'label' => 'Gestionar pagos del colegiado', 'icon' => 'fa-solid fa-address-card', 'url' => $basePath . '/colegiado_pago'],
                     // Las pantallas siguientes comparten los permisos de 'colegiado_pago' (ver, registrar
                     // deuda, registrar pago, emitir/anular comprobante, extornar), salvo Moras y multas,
                     // Recalcular habilitación y Cierre de caja, que tienen su propio módulo de permisos.
@@ -531,7 +531,7 @@ $adminMenu = [
             [
                 'label' => 'Eventos',
                 'items' => [
-                    ['key' => 'gestionar_pagos_eventos', 'label' => 'Gestionar Pagos de eventos', 'icon' => 'fa-solid fa-calendar-days', 'url' => $basePath . '/gestionar_pagos_eventos'],
+                    ['key' => 'gestionar_pagos_eventos', 'label' => 'Gestionar pagos de eventos', 'icon' => 'fa-solid fa-calendar-days', 'url' => $basePath . '/gestionar_pagos_eventos'],
                     [
                         'key' => 'reportes_pagos_eventos',
                         'label' => 'Reportes',

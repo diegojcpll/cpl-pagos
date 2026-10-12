@@ -8,7 +8,7 @@ namespace PortalIntranet\Validators\Pagos;
  * Reglas de validación para registrar un pago aplicado a una o varias
  * deudas (PAGO + N x DETALLE_PAGO) -- ver
  * PortalIntranet\Services\Pagos\RegistrarPagoService, compartido por Gestionar
- * Pagos del colegiado y Gestionar Pagos de eventos.
+ * Pagos del colegiado y Gestionar pagos de eventos.
  */
 final class PagoValidator
 {

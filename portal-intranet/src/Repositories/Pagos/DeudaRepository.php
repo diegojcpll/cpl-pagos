@@ -38,7 +38,7 @@ final class DeudaRepository extends Repository
     /**
      * DEUDA.ins_id enlaza una deuda con la inscripción que la originó
      * (ver extra_sql/adicional15_deuda_inscripcion.sql) -- usado por
-     * "Gestionar Pagos de eventos" para saber si una inscripción ya
+     * "Gestionar pagos de eventos" para saber si una inscripción ya
      * tiene su deuda generada.
      *
      * @return array<string,mixed>|null

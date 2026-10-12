@@ -55,7 +55,7 @@ class ReportesPagosEventosController
             'breadcrumbArea' => 'Pagos',
             'breadcrumbGroup' => 'Eventos',
             'breadcrumbLabel' => 'Reportes',
-            'titulo' => 'Reportes de Pagos de eventos',
+            'titulo' => 'Reportes de pagos de eventos',
             'subtitulo' => 'Ingresos generados por inscripciones a cursos y eventos.',
 
             'stats' => [
@@ -74,7 +74,7 @@ class ReportesPagosEventosController
                     'vacioTexto' => 'Todavía no hay inscripciones con costo registradas.',
                 ],
                 [
-                    'titulo' => 'Últimos Pagos',
+                    'titulo' => 'Últimos pagos',
                     'icono' => 'fa-solid fa-money-check-dollar',
                     'headers' => ['Fecha', 'Persona', 'Monto pagado', 'Forma de pago'],
                     'dinero' => [2],

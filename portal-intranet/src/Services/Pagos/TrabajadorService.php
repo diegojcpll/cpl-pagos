@@ -94,7 +94,7 @@ final class TrabajadorService
 
         $cantidadPagos = $this->repositorio->contarPagosRegistrados($id);
         if ($cantidadPagos > 0) {
-            $sufijo = $cantidadPagos === 1 ? ' pago registrado.' : ' Pagos registrados.';
+            $sufijo = $cantidadPagos === 1 ? ' pago registrado.' : ' pagos registrados.';
             throw new RegistroEnUsoException(
                 'No se puede eliminar el trabajador porque tiene ' . $cantidadPagos . $sufijo . ' Puedes editarlo o desactivarlo.',
                 $cantidadPagos

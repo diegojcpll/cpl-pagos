@@ -1,6 +1,6 @@
 <?php
 // ==============================================================================
-// VISTA: Reportes de Pagos del colegiado
+// VISTA: Reportes de pagos del colegiado
 // NOTA: Configuración de datos y reglas manejados por ReportesPagosColegiadoController.
 // ==============================================================================
 

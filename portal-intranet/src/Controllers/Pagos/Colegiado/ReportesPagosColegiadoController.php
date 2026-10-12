@@ -114,7 +114,7 @@ class ReportesPagosColegiadoController
             'breadcrumbArea' => 'Pagos',
             'breadcrumbGroup' => 'Colegiado',
             'breadcrumbLabel' => 'Reportes',
-            'titulo' => 'Reportes de Pagos del colegiado',
+            'titulo' => 'Reportes de pagos del colegiado',
             'subtitulo' => 'Deudas, Pagos, comprobantes, morosidad y habilitación de colegiados.',
 
             'stats' => [
@@ -139,7 +139,7 @@ class ReportesPagosColegiadoController
                     'filas' => $recaudadoPorConcepto,
                 ],
                 [
-                    'titulo' => 'Últimos Pagos',
+                    'titulo' => 'Últimos pagos',
                     'icono' => 'fa-solid fa-money-check-dollar',
                     'headers' => ['Fecha', 'Colegiado / Persona', 'Monto pagado', 'Forma de pago'],
                     'dinero' => [2],

@@ -35,12 +35,12 @@ if (!function_exists('e')) {
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span>Administrar</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
-                <span class="admin-breadcrumb__current" aria-current="page">Tipo de Documento de Identidad</span>
+                <span class="admin-breadcrumb__current" aria-current="page">Tipo de documento de identidad</span>
             </nav>
 
             <div class="maintenance-header">
                 <div class="maintenance-header__content">
-                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Tipo de Documento de Identidad</h1>
+                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Tipo de documento de identidad</h1>
                     <p>Administra los tipos de documento según el catálogo N.° 06 de SUNAT.</p>
                 </div>
 

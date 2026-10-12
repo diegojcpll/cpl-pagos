@@ -181,3 +181,24 @@ Pedido de Junior. Solo cambia la tabla (columnas: ID, Nombre, Código, Descripci
 - [ ] portal-intranet/views/pagos/administrar/conceptos_cobro.php
 - [ ] portal-intranet/public/assets/js/pagos/administrar/concepto_cobro.js
 - [ ] portal-intranet/public/assets/css/pagos/administrar/conceptos_cobro.css
+
+### Pagos: textos con mayúscula a mitad de frase corregidos (menú, títulos, mensajes)
+
+Los nombres quedaban con mayúsculas dentro de la frase («Tipo de Comprobante de Pago», «Gestionar Pagos del colegiado», «Últimos Pagos», «Cargando Pagos...»). Ahora solo la primera palabra va en mayúscula: «Tipo de comprobante de pago», «Tipo de documento de identidad», «Gestionar pagos del colegiado», «Gestionar pagos de eventos», «Últimos pagos», «Reportes de pagos del colegiado», etc. Solo cambia texto (menú lateral, títulos, encabezados, cabeceras de tabla y mensajes); sin cambios de BD. Ctrl+F5 tras subirlo. Estos archivos se unen a los ya anotados arriba (no se duplican las entradas que ya estaban):
+
+- [ ] portal-intranet/src/Controllers/Pagos/Administrar/TipoComprobanteController.php
+- [ ] portal-intranet/src/Controllers/Pagos/Administrar/TipoDocumentoController.php
+- [ ] portal-intranet/src/Controllers/Pagos/Eventos/ReportesPagosEventosController.php
+- [ ] portal-intranet/src/Repositories/Pagos/DeudaRepository.php
+- [ ] portal-intranet/src/Repositories/Pagos/TrabajadorRepository.php
+- [ ] portal-intranet/src/Services/Pagos/Administrar/FormaPagoService.php
+- [ ] portal-intranet/src/Services/Pagos/Eventos/GestionPagosEventosService.php
+- [ ] portal-intranet/src/Services/Pagos/PagoDashboardService.php
+- [ ] portal-intranet/src/Services/Pagos/TrabajadorService.php
+- [ ] portal-intranet/src/Validators/Pagos/PagoValidator.php
+- [ ] portal-intranet/views/pagos/administrar/tipos_comprobante.php
+- [ ] portal-intranet/views/pagos/administrar/tipos_documento_identidad.php
+- [ ] portal-intranet/views/pagos/colegiado/colegiados.php
+- [ ] portal-intranet/views/pagos/colegiado/reportes_pagos_colegiado.php
+- [ ] portal-intranet/views/pagos/eventos/gestionar_pagos_eventos.php
+- [ ] portal-intranet/views/pagos/eventos/reportes_pagos_eventos.php

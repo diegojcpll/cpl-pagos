@@ -42,7 +42,7 @@ class ColegiadoPagoController
         $canEliminarDeuda = hasPermission('colegiado_pago', 'delete');
         $canRegistrarPago = hasPermission('colegiado_pago', 'register_payment');
 
-        $pageTitle = 'Gestionar Pagos del colegiado';
+        $pageTitle = 'Gestionar pagos del colegiado';
         $currentSection = 'Pagos';
         $currentSubsection = 'colegiado_pago';
 
@@ -137,7 +137,7 @@ class ColegiadoPagoController
                     $resultado = $servicio->listarDeudasYPagos($perId);
                     echo json_encode([
                         'ok' => true,
-                        'msg' => 'Deudas y Pagos obtenidos.',
+                        'msg' => 'Deudas y pagos obtenidos.',
                         'data' => [
                             'deudas' => array_map(static fn ($dto) => $dto->toArray(), $resultado['deudas']),
                             'pagos' => array_map(static fn ($dto) => $dto->toArray(), $resultado['pagos']),
@@ -263,11 +263,11 @@ class ColegiadoPagoController
             http_response_code(409);
             echo json_encode(['ok' => false, 'msg' => $error->getMessage(), 'data' => ['relaciones' => $error->cantidadRelaciones]], JSON_UNESCAPED_UNICODE);
         } catch (\PDOException $error) {
-            error_log('Error de base de datos en Gestionar Pagos del colegiado: ' . $error->getMessage());
+            error_log('Error de base de datos en Gestionar pagos del colegiado: ' . $error->getMessage());
             http_response_code(500);
             echo json_encode(['ok' => false, 'msg' => 'No se pudo consultar la información.', 'data' => []], JSON_UNESCAPED_UNICODE);
         } catch (\Throwable $error) {
-            error_log('Error inesperado en Gestionar Pagos del colegiado: ' . $error->getMessage());
+            error_log('Error inesperado en Gestionar pagos del colegiado: ' . $error->getMessage());
             http_response_code(500);
             echo json_encode(['ok' => false, 'msg' => 'Ocurrió un error inesperado.', 'data' => []], JSON_UNESCAPED_UNICODE);
         }

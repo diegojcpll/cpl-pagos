@@ -7,7 +7,7 @@ namespace PortalIntranet\Repositories\Pagos;
 use PortalIntranet\Shared\Repository;
 
 /**
- * Métricas y gráficos del dashboard de Pagos. Migrado desde
+ * Métricas y gráficos del dashboard de pagos. Migrado desde
  * portal-intranet/pagos/dashboard.php. Cada consulta es independiente
  * (no hay transacción): un fallo aislado no debe tumbar el resto del
  * dashboard, por eso el Service envuelve cada llamada en su propio

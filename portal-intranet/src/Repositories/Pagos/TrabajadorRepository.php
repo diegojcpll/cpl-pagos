@@ -59,7 +59,7 @@ final class TrabajadorRepository extends Repository
         $this->ejecutar('UPDATE TRABAJADOR SET tra_estado = ? WHERE tra_id = ?', [$nuevoEstado, $id]);
     }
 
-    /** Pagos registrados a nombre de este trabajador -- no se elimina en cascada. */
+    /** pagos registrados a nombre de este trabajador -- no se elimina en cascada. */
     public function contarPagosRegistrados(int $id): int
     {
         return $this->contarRelaciones('PAGO', 'tra_id', $id);

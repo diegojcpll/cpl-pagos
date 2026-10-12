@@ -3,7 +3,7 @@
 (function () {
 /*
 |--------------------------------------------------------------------------
-| Gestionar Pagos de eventos -- maestro/detalle (eventos -> sus
+| Gestionar pagos de eventos -- maestro/detalle (eventos -> sus
 | inscripciones). Consume api/gestionar_pagos_eventos.php, que delega
 | en App\Pagos\Services\GestionPagosEventosService.
 |
@@ -257,7 +257,7 @@ async function cargarInscripciones(ceId) {
         tablaInscripcionesBody.innerHTML = `<tr><td colspan="${colspanInscripciones()}" class="maintenance-table-empty"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><span>Cargando inscripciones...</span></td></tr>`;
     }
     if (tablaPagosEventoBody) {
-        tablaPagosEventoBody.innerHTML = '<tr><td colspan="6" class="maintenance-table-empty"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><span>Cargando Pagos...</span></td></tr>';
+        tablaPagosEventoBody.innerHTML = '<tr><td colspan="6" class="maintenance-table-empty"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><span>Cargando pagos...</span></td></tr>';
     }
 
     try {
@@ -335,7 +335,7 @@ function renderizarPagosEvento(pagos) {
     if (!tablaPagosEventoBody) return;
 
     if (pagos.length === 0) {
-        tablaPagosEventoBody.innerHTML = '<tr><td colspan="6" class="maintenance-table-empty"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><span>Este evento no tiene Pagos registrados.</span></td></tr>';
+        tablaPagosEventoBody.innerHTML = '<tr><td colspan="6" class="maintenance-table-empty"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><span>Este evento no tiene pagos registrados.</span></td></tr>';
         return;
     }
 

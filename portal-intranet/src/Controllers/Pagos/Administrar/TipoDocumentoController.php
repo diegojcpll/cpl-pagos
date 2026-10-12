@@ -25,7 +25,7 @@ class TipoDocumentoController
 
         $canCreateTipoDocumento = hasPermission('tipo_documento_identidad', 'create');
 
-        $pageTitle = 'Tipo de Documento de Identidad';
+        $pageTitle = 'Tipo de documento de identidad';
         $currentSection = 'Pagos';
         $currentSubsection = 'tipo_documento_identidad';
 

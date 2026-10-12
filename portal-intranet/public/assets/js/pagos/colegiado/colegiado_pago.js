@@ -3,8 +3,8 @@
 (function () {
 /*
 |--------------------------------------------------------------------------
-| Gestionar Pagos del colegiado -- maestro/detalle (colegiados -> sus
-| deudas y Pagos), mismo patrón que formaciones_profesionales.js /
+| Gestionar pagos del colegiado -- maestro/detalle (colegiados -> sus
+| deudas y pagos), mismo patrón que formaciones_profesionales.js /
 | sanciones.js. Consume api/colegiado_pago.php, que delega en
 | App\Pagos\Services\GestionPagosColegiadoService.
 |--------------------------------------------------------------------------
@@ -384,7 +384,7 @@ function volverAColegiados() {
 
 /*
 |--------------------------------------------------------------------------
-| Vista 2: deudas y Pagos
+| Vista 2: deudas y pagos
 |--------------------------------------------------------------------------
 */
 
@@ -396,7 +396,7 @@ async function cargarDeudasYPagos(perId) {
     deudasSeleccionadas.clear();
 
     if (tablaDeudasBody) tablaDeudasBody.innerHTML = `<tr><td colspan="${colspanDeudas()}" class="maintenance-table-empty"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><span>Cargando deudas...</span></td></tr>`;
-    if (tablaPagosBody) tablaPagosBody.innerHTML = '<tr><td colspan="6" class="maintenance-table-empty"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><span>Cargando Pagos...</span></td></tr>';
+    if (tablaPagosBody) tablaPagosBody.innerHTML = '<tr><td colspan="6" class="maintenance-table-empty"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><span>Cargando pagos...</span></td></tr>';
 
     try {
         const respuesta = await fetch(`${API_URL}?action=listar_por_colegiado&per_id=${perId}`, {
@@ -413,7 +413,7 @@ async function cargarDeudasYPagos(perId) {
         renderizarDeudas(deudasActuales);
         renderizarPagos(pagos);
     } catch (error) {
-        console.error('Error al cargar deudas y Pagos:', error);
+        console.error('Error al cargar deudas y pagos:', error);
         if (tablaDeudasBody) tablaDeudasBody.innerHTML = `<tr><td colspan="${colspanDeudas()}" class="maintenance-table-empty"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>${escaparHtml(error.message)}</span></td></tr>`;
     }
 }
@@ -506,7 +506,7 @@ function renderizarPagos(pagos) {
     if (!tablaPagosBody) return;
 
     if (pagos.length === 0) {
-        tablaPagosBody.innerHTML = '<tr><td colspan="6" class="maintenance-table-empty"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><span>Este colegiado no tiene Pagos registrados.</span></td></tr>';
+        tablaPagosBody.innerHTML = '<tr><td colspan="6" class="maintenance-table-empty"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><span>Este colegiado no tiene pagos registrados.</span></td></tr>';
         return;
     }
 

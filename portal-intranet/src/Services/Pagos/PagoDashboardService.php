@@ -27,7 +27,7 @@ final class PagoDashboardService
                 $this->repositorio->pagosEsteMes(),
             ],
             [0.0, 0.0, 0, 0],
-            'Error al calcular métricas del dashboard de Pagos'
+            'Error al calcular métricas del dashboard de pagos'
         );
 
         return [
@@ -84,7 +84,7 @@ final class PagoDashboardService
     /** @return array<int,array<string,mixed>> */
     public function ultimosPagos(): array
     {
-        return $this->intentar(fn () => $this->repositorio->ultimosPagos(), [], 'Error al consultar los últimos Pagos registrados');
+        return $this->intentar(fn () => $this->repositorio->ultimosPagos(), [], 'Error al consultar los últimos pagos registrados');
     }
 
     /** @return array<int,array<string,mixed>> */

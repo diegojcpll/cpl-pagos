@@ -25,7 +25,7 @@ class TipoComprobanteController
 
         $canCreateTipoComprobante = hasPermission('tipo_comprobante_pago', 'create');
 
-        $pageTitle = 'Tipo de Comprobante de Pago';
+        $pageTitle = 'Tipo de comprobante de pago';
         $currentSection = 'Pagos';
         $currentSubsection = 'tipo_comprobante_pago';
 

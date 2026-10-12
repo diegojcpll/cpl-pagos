@@ -20,9 +20,9 @@ use PortalIntranet\Shared\RegistroNoEncontradoException;
 use PortalIntranet\Shared\ValidationException;
 
 /**
- * Orquesta "Gestionar Pagos del colegiado": para un colegiado (identificado
+ * Orquesta "Gestionar pagos del colegiado": para un colegiado (identificado
  * por su per_id, que es lo que realmente referencian DEUDA y PAGO) permite
- * ver sus deudas y Pagos, registrar una deuda manual y registrar un pago
+ * ver sus deudas y pagos, registrar una deuda manual y registrar un pago
  * que la cubre.
  *
  * Un pago puede cubrir una o varias deudas a la vez (1 PAGO -> N
@@ -128,7 +128,7 @@ final class GestionPagosColegiadoService
 
         if ($pagosAplicados > 0) {
             throw new RegistroEnUsoException(
-                'No se puede eliminar: ya tiene ' . $pagosAplicados . ($pagosAplicados === 1 ? ' pago aplicado.' : ' Pagos aplicados.'),
+                'No se puede eliminar: ya tiene ' . $pagosAplicados . ($pagosAplicados === 1 ? ' pago aplicado.' : ' pagos aplicados.'),
                 $pagosAplicados
             );
         }

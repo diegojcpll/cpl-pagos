@@ -73,7 +73,7 @@ final class EventoPagoRepository extends Repository
     }
 
     /**
-     * Pagos aplicados a deudas de inscripción de este evento (join
+     * pagos aplicados a deudas de inscripción de este evento (join
      * DETALLE_PAGO -> DEUDA -> INSCRIPCION para filtrar por ce_id). Una
      * fila por cada deuda que cubrió un pago, igual que
      * PagoRepository::listarPorPersona.

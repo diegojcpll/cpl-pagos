@@ -164,7 +164,7 @@ if (!function_exists('e')) {
                 <section class="maintenance-list-card">
                     <header class="maintenance-list-card__header">
                         <div>
-                            <h2><i class="fa-solid fa-receipt" aria-hidden="true"></i> Pagos registrados</h2>
+                            <h2><i class="fa-solid fa-receipt" aria-hidden="true"></i> pagos registrados</h2>
                             <p id="totalPagosEvento">Consultando pagos...</p>
                         </div>
                     </header>

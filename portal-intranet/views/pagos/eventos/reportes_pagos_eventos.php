@@ -1,6 +1,6 @@
 <?php
 // ==============================================================================
-// VISTA: Reportes de Pagos de eventos
+// VISTA: Reportes de pagos de eventos
 // NOTA: Configuración de datos y reglas manejados por ReportesPagosEventosController.
 // ==============================================================================
 

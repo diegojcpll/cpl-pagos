@@ -44,7 +44,7 @@ if (!function_exists('e')) {
             <div class="maintenance-header">
                 <div class="maintenance-header__content">
                     <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Registrar deuda</h1>
-                    <p>Busca a la persona y pulsa el ícono de Acciones para registrarle una deuda, o crea un deudor externo nuevo.</p>
+                    <p>Busca a la persona y pulsa el ícono de acciones para registrarle una deuda, o crea un deudor externo nuevo.</p>
                 </div>
                 <div class="maintenance-header__actions">
                     <button type="button" class="maintenance-primary-button" id="btnNuevoDeudor">

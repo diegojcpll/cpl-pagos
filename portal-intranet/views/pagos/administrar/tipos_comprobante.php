@@ -35,12 +35,12 @@ if (!function_exists('e')) {
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span>Administrar</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
-                <span class="admin-breadcrumb__current" aria-current="page">Tipo de Comprobante de Pago</span>
+                <span class="admin-breadcrumb__current" aria-current="page">Tipo de comprobante de pago</span>
             </nav>
 
             <div class="maintenance-header">
                 <div class="maintenance-header__content">
-                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Tipo de Comprobante de Pago</h1>
+                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Tipo de comprobante de pago</h1>
                     <p>Administra los tipos de comprobante que se pueden emitir (boleta, factura, recibo, etc.).</p>
                 </div>
 
