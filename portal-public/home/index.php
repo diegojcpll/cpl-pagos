@@ -650,7 +650,7 @@ include dirname(__DIR__, 2) . '/includes/public/head.php';
                 }
                 ?>
 
-                <div class="home-actions__grid<?= count($quickLinks) <= 3 ? ' home-actions__grid--centrado' : ''; ?>">
+                <div class="home-actions__grid home-actions__grid--centrado">
                 <?php foreach ($quickLinks as $quickLink): ?>
                     <?php
                     $quickHref = $quickLink['href'];

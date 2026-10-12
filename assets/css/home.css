@@ -1302,8 +1302,8 @@
         max-width: 100%;
     }
 }
-/* Accesos rápidos: con 1, 2 o 3 accesos las tarjetas se centran manteniendo el ancho de una
-   columna (con 4 o más se ve la cuadrícula normal de 4 columnas, alineada a la izquierda). */
+/* Accesos rápidos: cuadrícula de 4 columnas en la que la fila incompleta (1, 2 o 3 tarjetas)
+   queda centrada; una fila completa de 4 se ve igual que antes. */
 .home-actions__grid--centrado {
     --acc-cols: 4;
     --acc-gap: 32px;
