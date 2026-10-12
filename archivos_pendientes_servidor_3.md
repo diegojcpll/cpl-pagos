@@ -362,3 +362,9 @@ Pedido del docente: la imagen de un convenio en el portal público (tarjeta de C
 En el detalle, la ruta de las imágenes se armaba anteponiendo siempre el prefijo del sitio; si la ruta guardada ya lo traía (p. ej. `/CPL_PRUEBA/uploads/...` en local) quedaba duplicado (`/CPL_PRUEBA/CPL_PRUEBA/...`) y la imagen salía rota. Ahora no lo vuelve a anteponer (en el servidor las rutas se guardan sin prefijo, así que ahí ya funcionaba; esto lo deja correcto en ambos casos). Sin cambios de BD; Ctrl+F5 tras subirlo.
 
 - [ ] portal-public/home/nota_reconocimiento.php (se une al cambio ya anotado arriba)
+
+### Inicio del portal: la imagen (y el PDF) de un convenio no aparecía cuando la ruta guardada traía el prefijo del sitio
+
+En el inicio, la ruta de cada archivo se busca primero dentro del proyecto; si venía con el prefijo del sitio (p. ej. `/CPL_PRUEBA/uploads/...` en local) no se encontraba y se mostraba el logo por defecto, aunque el convenio tuviera su portada. Ahora se quita ese prefijo antes de buscar (en el servidor las rutas se guardan sin prefijo, así que ahí ya funcionaba; esto lo deja igual en ambos entornos). También corrige el botón «Descargar» de esas tarjetas. Sin cambios de BD; Ctrl+F5 tras subirlo.
+
+- [ ] portal-public/home/index.php (se une al cambio ya anotado arriba)

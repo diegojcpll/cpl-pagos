@@ -38,6 +38,14 @@ function resolve_project_media(string $basePath, ?string $path, string $fallback
     }
 
     $normalized = ltrim(str_replace('\\', '/', $path), '/');
+
+    // Las subidas desde el intranet pueden estar guardadas con el prefijo del sitio
+    // (p. ej. /CPL_PRUEBA/uploads/...): se quita para buscar el archivo dentro del proyecto.
+    $prefijoSitio = trim($basePath, '/');
+    if ($prefijoSitio !== '' && str_starts_with($normalized, $prefijoSitio . '/')) {
+        $normalized = substr($normalized, strlen($prefijoSitio) + 1);
+    }
+
     $basename = basename($normalized);
 
     $candidates = [
