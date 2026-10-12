@@ -210,3 +210,9 @@ Los nombres quedaban con mayúsculas dentro de la frase («Tipo de Comprobante d
 - [ ] portal-intranet/views/layout/admin_menu.php (se une al cambio ya anotado arriba; no se duplica)
 - [ ] portal-public/home/index.php (marca la cuadrícula de accesos rápidos cuando son 3 o menos; se une al cambio anotado arriba)
 - [ ] assets/css/home.css (se agrega al final el estilo `home-actions__grid--centrado`; se une al cambio anotado arriba)
+
+### Mesa de partes: el error_log del servidor ahora dice qué falló
+
+En el servidor la lista de Mesa de partes mostraba «Ocurrió un error al procesar la solicitud». En local la misma consulta funciona; para saber la causa exacta, el error se registra con clase, archivo y línea. Solo agrega detalle al log; la pantalla se ve igual.
+
+- [ ] portal-intranet/src/Controllers/PortalWeb/GestionOperativa/MesaPartesController.php

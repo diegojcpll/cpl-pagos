@@ -128,7 +128,8 @@ class MesaPartesController
             echo json_encode(['ok' => false, 'msg' => $error->getMessage()]);
         } catch (\Throwable $error) {
             http_response_code(500);
-            error_log('api/mesa_partes: ' . $error->getMessage());
+            // Clase, archivo y línea: sin eso el error_log del servidor no dice qué falló.
+            error_log('api/mesa_partes [' . get_class($error) . ' en ' . basename($error->getFile()) . ':' . $error->getLine() . ']: ' . $error->getMessage());
             echo json_encode(['ok' => false, 'msg' => 'Ocurrió un error al procesar la solicitud.']);
         }
     }
