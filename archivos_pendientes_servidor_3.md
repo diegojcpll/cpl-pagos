@@ -161,3 +161,9 @@ Pantallas (todas NUEVAS):
 - [ ] portal-intranet/public/assets/css/pagos/colegiado/recalcular_habilitacion.css
 
 Prueba después de subirlo: (1) menú Pagos > Colegiado muestra 8 entradas nuevas; (2) Registrar deuda a un colegiado y a una persona externa; (3) Registrar pago parcial con referencia; (4) Comprobantes: emitir y anular; (5) Anulaciones: extornar un pago (con comprobante vigente debe pedir anularlo antes) y ver que el saldo de la deuda vuelve; (6) Moras y multas / Recalcular habilitación con un colegiado con 3 o más cuotas vencidas; (7) Cierre de caja de un día con pagos; (8) Reportes del colegiado: las 8 secciones. Si un cargo no ve las pantallas, asignarle permisos en Gestión de permisos (los cargos 9 y 10 ya los reciben con la migración).
+
+### Base de datos: UN SOLO SQL con los cambios de portal-colegiado y de Pagos
+
+Une en un solo archivo, ordenado y repetible, las dos migraciones pendientes: `migracion_reporte_pagos.sql` (portal-colegiado: «Reportar pago», trámite ↔ deuda, forma de pago, avisos personales) y `migracion_pagos_avanzado.sql` (Pagos avanzado del intranet). Probado dos veces seguidas sobre una copia del volcado del servidor, sin errores ni duplicados. Si el profe corre este, NO hace falta correr los otros dos por separado. Correrlo ANTES de subir los archivos.
+
+- [ ] BD_CAMBIOS_COLEGIADO_Y_PAGOS.sql — MIGRACIÓN DE BD, en la RAÍZ del proyecto (no se sube al servidor, solo se ejecuta en phpMyAdmin).
