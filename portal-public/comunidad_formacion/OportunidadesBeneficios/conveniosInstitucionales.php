@@ -37,14 +37,15 @@ function normalizarRutaArchivo(?string $ruta): string {
 }
 try {
 
-    // pm_portada la crea la migración de portada; si aún no existe se usa la primera imagen, como antes.
-    $ordenPortada = '';
+    // La imagen del convenio es solo la marcada como portada; sin portada se muestra el logo del CPL.
+    // pm_portada la crea la migración de portada: mientras no exista se usa la primera imagen, como antes.
+    $filtroPortada = '';
     try {
         if (DB::connect()->query("SHOW COLUMNS FROM publicacion_multimedia LIKE 'pm_portada'")->fetch()) {
-            $ordenPortada = 'pm.pm_portada DESC, ';
+            $filtroPortada = ' AND pm.pm_portada = 1';
         }
     } catch (Throwable $e) {
-        $ordenPortada = '';
+        $filtroPortada = '';
     }
 
     $sql = "
@@ -61,7 +62,7 @@ try {
                 FROM publicacion_multimedia pm
                 INNER JOIN multimedia m 
                     ON m.med_id = pm.pm_med_id
-                WHERE pm.pm_pub_id = p.pub_id
+                WHERE pm.pm_pub_id = p.pub_id{$filtroPortada}
                 AND (
                         m.med_tipo = 'img'
                         OR m.med_mime IN (
@@ -71,7 +72,7 @@ try {
                             'image/webp'
                         )
                     )
-                ORDER BY {$ordenPortada}m.med_id ASC
+                ORDER BY m.med_id ASC
                 LIMIT 1
             ) AS imagen,
 
@@ -179,7 +180,8 @@ try {
             'category'    => $categoria,
             'date'        => date('Y-m-d', strtotime($fechaBase)),
             'year'        => $anio,
-            'image'       => normalizarRutaArchivo($row['imagen'] ?? ''),
+            // Sin portada marcada: logo del CPL por defecto.
+            'image'       => normalizarRutaArchivo($row['imagen'] ?? '') ?: (BASE_PATH . '/assets/img/logo-cpl.png'),
             'file'        => normalizarRutaArchivo($row['archivo_pdf'] ?? ''),
         ];
     }

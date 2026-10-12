@@ -116,14 +116,16 @@ $convenios = [];
 
 $conveniosConfig = $homeConfig['convenios'] ?? null;
 
-// pm_portada la crea la migración de portada; si aún no existe se usa la primera imagen, como antes.
-$ordenPortadaHome = '';
+// La imagen del convenio es solo la que se marcó como portada (estrellita en Publicaciones); sin portada
+// se muestra el logo del CPL. pm_portada la crea la migración de portada: mientras no exista se usa la
+// primera imagen, como antes.
+$filtroPortadaHome = '';
 try {
     if ($pdo->query("SHOW COLUMNS FROM publicacion_multimedia LIKE 'pm_portada'")->fetch()) {
-        $ordenPortadaHome = 'pmi.pm_portada DESC, ';
+        $filtroPortadaHome = ' AND pmi.pm_portada = 1';
     }
 } catch (Throwable $e) {
-    $ordenPortadaHome = '';
+    $filtroPortadaHome = '';
 }
 
 if ($conveniosConfig && (int)$conveniosConfig['hc_activo'] === 1) {
@@ -149,8 +151,8 @@ if ($conveniosConfig && (int)$conveniosConfig['hc_activo'] === 1) {
                 SELECT mi.med_ruta
                 FROM publicacion_multimedia pmi
                 INNER JOIN multimedia mi ON mi.med_id = pmi.pm_med_id
-                WHERE pmi.pm_pub_id = p.pub_id AND mi.med_tipo = 'img'
-                ORDER BY {$ordenPortadaHome}mi.med_id ASC
+                WHERE pmi.pm_pub_id = p.pub_id AND mi.med_tipo = 'img'{$filtroPortadaHome}
+                ORDER BY mi.med_id ASC
                 LIMIT 1
             ) AS imagen,
             MAX(
@@ -194,8 +196,8 @@ if ($conveniosConfig && (int)$conveniosConfig['hc_activo'] === 1) {
                 SELECT mi.med_ruta
                 FROM publicacion_multimedia pmi
                 INNER JOIN multimedia mi ON mi.med_id = pmi.pm_med_id
-                WHERE pmi.pm_pub_id = p.pub_id AND mi.med_tipo = 'img'
-                ORDER BY {$ordenPortadaHome}mi.med_id ASC
+                WHERE pmi.pm_pub_id = p.pub_id AND mi.med_tipo = 'img'{$filtroPortadaHome}
+                ORDER BY mi.med_id ASC
                 LIMIT 1
             ) AS imagen,
             MAX(

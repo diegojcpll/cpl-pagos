@@ -345,3 +345,14 @@ Para que una imagen que no llena la caja (más alta, más ancha o más pequeña)
 - [ ] includes/public/components/card-principal2.php (opción `$imageBlur` y estilos de la caja)
 - [ ] assets/css/home.css (se une al cambio ya anotado arriba)
 - [ ] portal-public/home/index.php (se une al cambio ya anotado arriba)
+
+### Convenios: la imagen es solo la portada elegida; sin portada, el logo del CPL
+
+Pedido del docente: la imagen de un convenio en el portal público (tarjeta de Convenios, tarjeta del inicio y detalle) es **únicamente la que se marcó con la estrellita**; si el usuario no sube ni marca ninguna imagen, se muestra el logo del CPL por defecto, como ahora. Los reconocimientos no cambian. Sin cambios de BD adicionales a la columna de portada.
+
+**Importante:** los convenios que ya estaban publicados tienen imágenes pero ninguna marcada, así que pasarán a mostrar el logo hasta que se les marque la estrellita. Para que sigan viéndose como hasta ahora se puede correr, UNA vez y después de la migración de portada, el SQL opcional de abajo (marca la primera imagen de cada convenio que no tenga portada; no toca los que ya la tengan). Probado dos veces sobre una copia del servidor.
+
+- [ ] opcional_portada_primera_imagen_convenios.sql — OPCIONAL, SQL en la RAÍZ (solo se ejecuta en phpMyAdmin; no se sube).
+- [ ] portal-public/home/index.php (se une al cambio ya anotado arriba)
+- [ ] portal-public/comunidad_formacion/OportunidadesBeneficios/conveniosInstitucionales.php (se une al cambio anotado arriba)
+- [ ] portal-public/home/nota_reconocimiento.php (se une al cambio anotado arriba)

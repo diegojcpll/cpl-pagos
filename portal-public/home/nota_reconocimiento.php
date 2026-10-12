@@ -74,7 +74,9 @@ try {
 } catch (Throwable $e) {
     $conPortada = false;
 }
-$ordenPortada = $conPortada ? 'pm.pm_portada DESC, ' : '';
+// Convenios: la imagen es solo la marcada como portada (sin portada, el logo del CPL). Reconocimientos
+// conservan su regla: foto del colegiado o, si no hay, la primera imagen.
+$filtroPortada = ($esConvenio && $conPortada) ? ' AND pm.pm_portada = 1' : '';
 
 $sql = "
     SELECT
@@ -124,8 +126,8 @@ $sql = "
         (SELECT m.med_ruta
          FROM multimedia m
          INNER JOIN publicacion_multimedia pm ON pm.pm_med_id = m.med_id
-         WHERE pm.pm_pub_id = p.pub_id AND m.med_tipo = 'img'
-         ORDER BY {$ordenPortada}m.med_id ASC
+         WHERE pm.pm_pub_id = p.pub_id AND m.med_tipo = 'img'{$filtroPortada}
+         ORDER BY m.med_id ASC
          LIMIT 1) AS thumbnail_ruta
     FROM publicacion p
     LEFT JOIN publicacion_etiqueta pe ON pe.pe_pub_id = p.pub_id
@@ -314,6 +316,10 @@ $extraCss        = ['assets/css/prensa-multimedia-shared.css', 'assets/css/notas
 $heroImage       = $fotoReconocimiento !== ''
     ? $fotoReconocimiento
     : normalizarRutaDetalle($basePath, $nota['thumbnail_ruta'] ?? '');
+
+if ($esConvenio && $heroImage === '') {
+    $heroImage = rtrim($basePath, '/') . '/assets/img/logo-cpl.png';
+}
 
 $imagenesAdjuntas = $imagenes;
 $imagenes = [];
