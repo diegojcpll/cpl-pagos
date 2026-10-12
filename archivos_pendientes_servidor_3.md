@@ -331,3 +331,9 @@ Pedido del docente. En Publicaciones, cada imagen adjunta tiene una estrellita (
 - [ ] BD_CAMBIOS_COLEGIADO_Y_PAGOS.sql (ahora con la PARTE 3; no se sube, solo se ejecuta)
 
 Prueba: (1) Publicaciones, editar un Convenio con 2 imágenes: marcar la estrellita de la 2.ª y Aceptar; (2) Convenios Interinstitucionales: la tarjeta muestra esa imagen; (3) «Visualizar»: detalle con esa imagen y, a la derecha, «Documentos» con «Descargar»; (4) quitar la estrellita y guardar: vuelve a verse la primera imagen.
+
+### Inicio del portal: la imagen de Reconocimientos se ajusta igual que la de Convenios
+
+En Reconocimientos la imagen se rellenaba y recortaba (`cover`) y parecía desbordarse; en Convenios se mostraba completa (`contain`). Ahora Reconocimientos usa lo mismo que Convenios: la imagen completa dentro de la misma caja, ampliada si es más pequeña, sin recortarla. Solo cambia esa regla; sin cambios de BD. Ctrl+F5 tras subirlo.
+
+- [ ] portal-public/home/index.php (se une al cambio ya anotado arriba)

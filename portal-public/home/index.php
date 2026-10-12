@@ -759,7 +759,8 @@ include dirname(__DIR__, 2) . '/includes/public/head.php';
                     $etiqueta = $item['date'] ?? '';
                     $etiquetaIcon = $basePath . '/assets/img/calendar.svg';
                     $image = $item['image'] ?? '';
-                    $imageFit = 'cover';
+                    // Misma regla que Convenios: la imagen completa, ampliada si es pequeña (sin recortarla).
+                    $imageFit = 'contain';
                     $imageAlt = $title;
                     $fallbackImage = home_asset_url($basePath, [], 'assets/img/logo-cpl.png');
                     $downloadHref = $item['download'] ?? '#';
