@@ -21,7 +21,7 @@
     let filtrados = [];
     let config = null;
     let pagina = 1;
-    let porPagina = 10;
+    let porPagina = 5;
 
     /*
     |--------------------------------------------------------------------------

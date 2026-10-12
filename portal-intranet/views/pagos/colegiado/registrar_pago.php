@@ -84,10 +84,9 @@ if (!function_exists('e')) {
                         <div class="maintenance-page-size">
                             <label for="registrosPorPaginaPago">Mostrar</label>
                             <select id="registrosPorPaginaPago" name="registrosPorPaginaPago" data-cs-select>
-                                <option value="10">10</option>
-                                <option value="25">25</option>
-                                <option value="50">50</option>
-                                <option value="todos">Todos</option>
+                                <option value="5" selected>5</option>
+                                    <option value="10">10</option>
+                                    <option value="15">15</option>
                             </select>
                             <span class="maintenance-page-size__suffix">por página</span>
                         </div>

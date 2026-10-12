@@ -288,3 +288,20 @@ Pedido del profe: la barra de búsqueda lleva su rótulo «Búsqueda» encima (i
 - [ ] portal-intranet/public/assets/js/pagos/eventos/gestionar_pagos_eventos.js (se une al cambio ya anotado arriba)
 - [ ] portal-intranet/views/pagos/colegiado/comprobantes.php (se une al cambio ya anotado arriba)
 - [ ] portal-intranet/public/assets/js/pagos/colegiado/comprobante_pago.js (se une al cambio ya anotado arriba)
+
+### Pagos: el combo «Mostrar» siempre tiene 5 / 10 / 15 y arranca en 5
+
+Seis pantallas nuevas de Pagos traían otras opciones (10/25/50/«Todos») o arrancaban en 10, 15 o 25. Ahora todas las tablas de Pagos ofrecen 5, 10 y 15 por página y empiezan en 5. Sin cambios de BD; Ctrl+F5 tras subirlos. (Se unen a los cambios ya anotados arriba de cada archivo.)
+
+- [ ] portal-intranet/views/pagos/colegiado/moras_multas.php
+- [ ] portal-intranet/views/pagos/colegiado/recalcular_habilitacion.php
+- [ ] portal-intranet/views/pagos/colegiado/cierre_caja.php
+- [ ] portal-intranet/views/pagos/colegiado/registrar_deuda.php
+- [ ] portal-intranet/views/pagos/colegiado/registrar_pago.php
+- [ ] portal-intranet/views/pagos/colegiado/cuotas_anio.php
+- [ ] portal-intranet/public/assets/js/pagos/colegiado/moras_multas.js
+- [ ] portal-intranet/public/assets/js/pagos/colegiado/recalcular_habilitacion.js
+- [ ] portal-intranet/public/assets/js/pagos/colegiado/cierre_caja.js
+- [ ] portal-intranet/public/assets/js/pagos/colegiado/registrar_deuda.js
+- [ ] portal-intranet/public/assets/js/pagos/colegiado/registrar_pago.js
+- [ ] portal-intranet/public/assets/js/pagos/colegiado/cuotas_anio.js

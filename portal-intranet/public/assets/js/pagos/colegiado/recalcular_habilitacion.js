@@ -28,7 +28,7 @@
     let listado = [];
     let filtrados = [];
     let pagina = 1;
-    let porPagina = 25;
+    let porPagina = 5;
     let config = null;
     let temporizadorAviso = null;
 

@@ -19,7 +19,7 @@
 
     let cierres = [];
     let pagina = 1;
-    let porPagina = 10;
+    let porPagina = 5;
     let trabajadoresCargados = false;
     let peticionTotales = 0;
 
@@ -332,7 +332,7 @@
 
     function configurarEventos() {
         $('registrosPorPaginaCierres').addEventListener('change', (e) => {
-            porPagina = Number(e.target.value) || 10;
+            porPagina = Number(e.target.value) || 5;
             pagina = 1;
             renderizarCierres();
         });

@@ -35,7 +35,7 @@ const paginacion = window.MaintenancePagination.crear({
     totalId: 'totalPeriodos',
     singular: 'periodo',
     plural: 'periodos',
-    tamanoInicial: 15,
+    tamanoInicial: 5,
     alRenderizar: renderizarTabla
 });
 

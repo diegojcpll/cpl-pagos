@@ -136,9 +136,9 @@ if (!function_exists('e')) {
                             <div class="maintenance-page-size">
                                 <label for="registrosPorPaginaPeriodos">Mostrar</label>
                                 <select id="registrosPorPaginaPeriodos" name="registrosPorPaginaPeriodos" data-cs-select>
-                                    <option value="5">5</option>
+                                    <option value="5" selected>5</option>
                                     <option value="10">10</option>
-                                    <option value="15" selected>15</option>
+                                    <option value="15">15</option>
                                 </select>
                                 <span class="maintenance-page-size__suffix">por página</span>
                             </div>
@@ -177,9 +177,9 @@ if (!function_exists('e')) {
                             <div class="maintenance-page-size">
                                 <label for="registrosPorPaginaPeriodosInferior">Mostrar</label>
                                 <select id="registrosPorPaginaPeriodosInferior" name="registrosPorPaginaPeriodosInferior" data-cs-select>
-                                    <option value="5">5</option>
+                                    <option value="5" selected>5</option>
                                     <option value="10">10</option>
-                                    <option value="15" selected>15</option>
+                                    <option value="15">15</option>
                                 </select>
                                 <span class="maintenance-page-size__suffix">por página</span>
                             </div>
