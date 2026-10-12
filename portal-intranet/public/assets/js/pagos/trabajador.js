@@ -458,7 +458,7 @@ function crearFilaTrabajador(trabajador) {
 
     return `
         <tr>
-            <td>${id}</td>
+            <td class="column-id">${id}</td>
             <td class="category-name">${nombre}</td>
             <td>${documento !== '' ? documento : '-'}</td>
             <td><span class="status-badge ${claseEstado}">${escaparHtml(trabajador.estado_texto)}</span></td>

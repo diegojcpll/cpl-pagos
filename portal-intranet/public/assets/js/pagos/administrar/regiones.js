@@ -404,7 +404,7 @@ function crearFilaRegion(region) {
 
     return `
         <tr>
-            <td>${id}</td>
+            <td class="column-id">${id}</td>
             <td class="category-name">${nombre}</td>
             <td>${abreviatura !== '' ? abreviatura : '-'}</td>
             <td class="column-actions">

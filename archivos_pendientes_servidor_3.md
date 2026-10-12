@@ -305,3 +305,10 @@ Seis pantallas nuevas de Pagos traían otras opciones (10/25/50/«Todos») o arr
 - [ ] portal-intranet/public/assets/js/pagos/colegiado/registrar_deuda.js
 - [ ] portal-intranet/public/assets/js/pagos/colegiado/registrar_pago.js
 - [ ] portal-intranet/public/assets/js/pagos/colegiado/cuotas_anio.js
+
+### Pagos: la celda ID de Regiones y Trabajadores usa la misma clase que las demás tablas
+
+Estas dos tablas dibujaban el ID con una celda sin la clase estándar `column-id`. Se unifica (el resto de tablas de Pagos ya la usaba). Sin cambios de BD; Ctrl+F5 tras subirlos.
+
+- [ ] portal-intranet/public/assets/js/pagos/administrar/regiones.js
+- [ ] portal-intranet/public/assets/js/pagos/trabajador.js
