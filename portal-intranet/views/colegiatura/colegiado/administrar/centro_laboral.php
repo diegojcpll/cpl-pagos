@@ -43,9 +43,12 @@
                 </div>
 
                 <section class="maintenance-filter-bar" aria-label="Búsqueda y filtros de centros laborales">
-                    <div class="maintenance-search">
-                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                        <input type="search" id="buscarCentroLaboral" name="buscarCentroLaboral" placeholder="Buscar por nombre, RUC o ubicación..." autocomplete="off" aria-label="Buscar centros laborales">
+                    <div class="maintenance-filter maintenance-filter--busqueda">
+                        <label for="buscarCentroLaboral">Búsqueda</label>
+                        <div class="maintenance-search">
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            <input type="search" id="buscarCentroLaboral" name="buscarCentroLaboral" placeholder="Buscar por nombre, RUC o ubicación..." autocomplete="off" aria-label="Buscar centros laborales">
+                        </div>
                     </div>
 
                     <div class="maintenance-filter">

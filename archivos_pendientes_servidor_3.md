@@ -216,3 +216,66 @@ Los nombres quedaban con mayúsculas dentro de la frase («Tipo de Comprobante d
 En el servidor la lista de Mesa de partes mostraba «Ocurrió un error al procesar la solicitud». En local la misma consulta funciona; para saber la causa exacta, el error se registra con clase, archivo y línea. Solo agrega detalle al log; la pantalla se ve igual.
 
 - [ ] portal-intranet/src/Controllers/PortalWeb/GestionOperativa/MesaPartesController.php
+
+### Barras de filtros uniformes: rótulo «Búsqueda» en todo el sistema
+
+Pedido del profe: la barra de búsqueda lleva su rótulo «Búsqueda» encima (igual que «Estado» o «Situación» en los combos), en todas las pantallas que tienen barra de filtros (58 barras en 57 vistas). Con eso todas las barras miden lo mismo (88 px) y arrancan en el mismo punto, así que el contenido ya no «sube y baja» al pasar de Concepto de cobro a Datos generales de personas y viceversa. También se igualaron los márgenes (antes variaban según si la barra iba suelta o dentro de un contenedor) y, en Registrar deuda y Registrar pago, el combo «Situación» ahora tiene su rótulo. Sin cambios de BD; Ctrl+F5 tras subirlos.
+
+- [ ] portal-intranet/public/assets/css/shared/mantenimientos.css (estilo `maintenance-filter--busqueda` y márgenes de la barra; se une al cambio anotado arriba si ya estaba)
+- [ ] portal-intranet/views/colegiatura/colegiado/MiembrosVitalicios/miembros_vitalicios.php
+- [ ] portal-intranet/views/colegiatura/colegiado/administrar/aseguradora.php
+- [ ] portal-intranet/views/colegiatura/colegiado/administrar/cdl_redes_sociales.php
+- [ ] portal-intranet/views/colegiatura/colegiado/administrar/centro_laboral.php
+- [ ] portal-intranet/views/colegiatura/colegiado/administrar/estado_civil.php
+- [ ] portal-intranet/views/colegiatura/colegiado/administrar/redes_sociales.php
+- [ ] portal-intranet/views/colegiatura/colegiado/administrar/situaciones_laborales.php
+- [ ] portal-intranet/views/colegiatura/colegiado/administrar/tipoGradoAcademico.php
+- [ ] portal-intranet/views/colegiatura/colegiado/administrar/ubigeo.php
+- [ ] portal-intranet/views/colegiatura/colegiado/administrar/vinculo_familiar.php
+- [ ] portal-intranet/views/colegiatura/colegiado/informacionColegiado/centros_estudio.php
+- [ ] portal-intranet/views/colegiatura/colegiado/informacionColegiado/datos_generales.php
+- [ ] portal-intranet/views/colegiatura/colegiado/informacionColegiado/familiar.php
+- [ ] portal-intranet/views/colegiatura/colegiado/informacionColegiado/formaciones_profesionales.php
+- [ ] portal-intranet/views/colegiatura/colegiado/informacionColegiado/informacion_laboral.php
+- [ ] portal-intranet/views/colegiatura/colegiado/sanciones/sanciones.php
+- [ ] portal-intranet/views/colegiatura/colegiatura/administrar/categorias.php
+- [ ] portal-intranet/views/colegiatura/colegiatura/administrar/estados_habilitacion.php
+- [ ] portal-intranet/views/colegiatura/colegiatura/administrar/nacionalidades.php
+- [ ] portal-intranet/views/colegiatura/colegiatura/administrar/requisitos.php
+- [ ] portal-intranet/views/colegiatura/colegiatura/constancias/generar_constancias.php
+- [ ] portal-intranet/views/colegiatura/colegiatura/expedienteColegiado/expediente.php
+- [ ] portal-intranet/views/colegiatura/colegiatura/incorporacion/incorporar_colegiados.php
+- [ ] portal-intranet/views/colegiatura/colegiatura/incorporacion/trazabilidad_expedientes.php
+- [ ] portal-intranet/views/colegiatura/colegiatura/requisitos/establecer_requisitos.php
+- [ ] portal-intranet/views/colegiatura/colegiatura/requisitos/ver_requisitos.php
+- [ ] portal-intranet/views/eventos/administrar/tipo_evento.php
+- [ ] portal-intranet/views/eventos/asamblea/asistencias_asamblea.php
+- [ ] portal-intranet/views/eventos/asamblea/convocatoria_asamblea.php
+- [ ] portal-intranet/views/eventos/eventos/curso_evento.php
+- [ ] portal-intranet/views/eventos/eventos/inscripcion.php
+- [ ] portal-intranet/views/pagos/administrar/conceptos_cobro.php (rótulo «Búsqueda»; se une al cambio ya anotado arriba)
+- [ ] portal-intranet/views/pagos/administrar/formas_pago.php
+- [ ] portal-intranet/views/pagos/administrar/personas.php
+- [ ] portal-intranet/views/pagos/administrar/regiones.php
+- [ ] portal-intranet/views/pagos/administrar/tipos_comprobante.php (rótulo «Búsqueda»; se une al cambio ya anotado arriba)
+- [ ] portal-intranet/views/pagos/administrar/tipos_documento_identidad.php (rótulo «Búsqueda»; se une al cambio ya anotado arriba)
+- [ ] portal-intranet/views/pagos/colegiado/anulaciones.php (rótulo «Búsqueda»; se une al cambio ya anotado arriba)
+- [ ] portal-intranet/views/pagos/colegiado/colegiados.php (rótulo «Búsqueda»; se une al cambio ya anotado arriba)
+- [ ] portal-intranet/views/pagos/colegiado/cuotas_anio.php (rótulo «Búsqueda»; se une al cambio ya anotado arriba)
+- [ ] portal-intranet/views/pagos/colegiado/moras_multas.php (rótulo «Búsqueda»; se une al cambio ya anotado arriba)
+- [ ] portal-intranet/views/pagos/colegiado/recalcular_habilitacion.php (rótulo «Búsqueda»; se une al cambio ya anotado arriba)
+- [ ] portal-intranet/views/pagos/colegiado/registrar_deuda.php (rótulo «Búsqueda»; se une al cambio ya anotado arriba)
+- [ ] portal-intranet/views/pagos/colegiado/registrar_pago.php (rótulo «Búsqueda»; se une al cambio ya anotado arriba)
+- [ ] portal-intranet/views/pagos/eventos/gestionar_pagos_eventos.php (rótulo «Búsqueda»; se une al cambio ya anotado arriba)
+- [ ] portal-intranet/views/pagos/trabajadores.php
+- [ ] portal-intranet/views/portalWeb/configuracion/ambiente.php
+- [ ] portal-intranet/views/portalWeb/configuracion/etiquetas.php
+- [ ] portal-intranet/views/portalWeb/configuracion/permisos.php
+- [ ] portal-intranet/views/portalWeb/configuracion/usuarios.php
+- [ ] portal-intranet/views/portalWeb/contenido/comisiones.php
+- [ ] portal-intranet/views/portalWeb/contenido/multimedia.php
+- [ ] portal-intranet/views/portalWeb/contenido/publicaciones.php
+- [ ] portal-intranet/views/portalWeb/gestionOperativa/mesa_partes.php
+- [ ] portal-intranet/views/portalWeb/gestionOperativa/tickets.php
+- [ ] portal-intranet/views/portalWeb/gestionOperativa/tipo_tramites.php
+- [ ] portal-intranet/views/portalWeb/gestionOperativa/tramites.php

@@ -53,9 +53,12 @@ if (!function_exists('e')) {
             </div>
 
             <section class="maintenance-filter-bar" aria-label="Búsqueda y filtros de tipos de documento">
-                <div class="maintenance-search">
-                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                    <input type="search" id="buscarTipoDocumento" name="buscarTipoDocumento" placeholder="Buscar por código, nombre o abreviatura..." autocomplete="off" aria-label="Buscar tipos de documento">
+                <div class="maintenance-filter maintenance-filter--busqueda">
+                    <label for="buscarTipoDocumento">Búsqueda</label>
+                    <div class="maintenance-search">
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                        <input type="search" id="buscarTipoDocumento" name="buscarTipoDocumento" placeholder="Buscar por código, nombre o abreviatura..." autocomplete="off" aria-label="Buscar tipos de documento">
+                    </div>
                 </div>
 
                 <div class="maintenance-filter">

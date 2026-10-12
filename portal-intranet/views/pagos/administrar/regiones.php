@@ -60,9 +60,12 @@ if (!function_exists('e')) {
 
             <!-- Barra de búsqueda -->
             <section class="maintenance-filter-bar" aria-label="Búsqueda de regiones naturales">
-                <div class="maintenance-search">
-                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                    <input type="search" id="buscarRegion" name="buscarRegion" placeholder="Buscar por nombre o abreviatura..." autocomplete="off" aria-label="Buscar regiones naturales">
+                <div class="maintenance-filter maintenance-filter--busqueda">
+                    <label for="buscarRegion">Búsqueda</label>
+                    <div class="maintenance-search">
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                        <input type="search" id="buscarRegion" name="buscarRegion" placeholder="Buscar por nombre o abreviatura..." autocomplete="off" aria-label="Buscar regiones naturales">
+                    </div>
                 </div>
 
                 <button type="button" class="maintenance-secondary-button" id="btnLimpiarFiltrosRegion">

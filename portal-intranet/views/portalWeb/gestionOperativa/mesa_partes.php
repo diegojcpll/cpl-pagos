@@ -70,9 +70,12 @@
 
                 <!-- Filtros -->
                 <section class="maintenance-filter-bar" aria-label="Búsqueda de mesa de partes">
-                    <div class="maintenance-search">
-                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                        <input type="search" id="mesaSearch" placeholder="Buscar por ID, solicitante, tipo persona, asunto o estado..." autocomplete="off" aria-label="Buscar solicitudes">
+                    <div class="maintenance-filter maintenance-filter--busqueda">
+                        <label for="mesaSearch">Búsqueda</label>
+                        <div class="maintenance-search">
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            <input type="search" id="mesaSearch" placeholder="Buscar por ID, solicitante, tipo persona, asunto o estado..." autocomplete="off" aria-label="Buscar solicitudes">
+                        </div>
                     </div>
 
                     <div class="maintenance-filter">

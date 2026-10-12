@@ -102,9 +102,12 @@
                         </select>
                     </div>
 
-                    <div class="maintenance-search">
-                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                        <input type="search" id="buscarAsistencia" name="buscarAsistencia" placeholder="Buscar por nombre, N° colegiatura o DNI..." autocomplete="off" aria-label="Buscar en la asistencia">
+                    <div class="maintenance-filter maintenance-filter--busqueda">
+                        <label for="buscarAsistencia">Búsqueda</label>
+                        <div class="maintenance-search">
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            <input type="search" id="buscarAsistencia" name="buscarAsistencia" placeholder="Buscar por nombre, N° colegiatura o DNI..." autocomplete="off" aria-label="Buscar en la asistencia">
+                        </div>
                     </div>
 
                     <div class="maintenance-filter">

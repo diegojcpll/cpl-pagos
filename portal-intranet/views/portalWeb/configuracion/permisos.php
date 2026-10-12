@@ -44,9 +44,12 @@
                 <div class="maintenance-form-message permisos-aviso" id="avisoPermisos" role="status" aria-live="polite" hidden></div>
 
                 <section class="maintenance-filter-bar" aria-label="Búsqueda de módulos">
-                    <div class="maintenance-search">
-                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                        <input type="search" id="buscarModuloPermiso" name="buscarModuloPermiso" placeholder="Buscar módulo o sección..." autocomplete="off" aria-label="Buscar módulo o sección">
+                    <div class="maintenance-filter maintenance-filter--busqueda">
+                        <label for="buscarModuloPermiso">Búsqueda</label>
+                        <div class="maintenance-search">
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            <input type="search" id="buscarModuloPermiso" name="buscarModuloPermiso" placeholder="Buscar módulo o sección..." autocomplete="off" aria-label="Buscar módulo o sección">
+                        </div>
                     </div>
 
                     <button type="button" class="maintenance-secondary-button" id="btnLimpiarBusquedaPermiso">

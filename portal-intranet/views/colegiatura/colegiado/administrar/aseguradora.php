@@ -43,9 +43,12 @@
                 </div>
 
                 <section class="maintenance-filter-bar" aria-label="Búsqueda y filtros de aseguradoras">
-                    <div class="maintenance-search">
-                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                        <input type="search" id="buscarAseguradora" name="buscarAseguradora" placeholder="Buscar por nombre o abreviatura..." autocomplete="off" aria-label="Buscar aseguradoras">
+                    <div class="maintenance-filter maintenance-filter--busqueda">
+                        <label for="buscarAseguradora">Búsqueda</label>
+                        <div class="maintenance-search">
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            <input type="search" id="buscarAseguradora" name="buscarAseguradora" placeholder="Buscar por nombre o abreviatura..." autocomplete="off" aria-label="Buscar aseguradoras">
+                        </div>
                     </div>
 
                     <div class="maintenance-filter">

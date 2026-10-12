@@ -41,9 +41,12 @@
                 </div>
 
                 <section class="maintenance-filter-bar" aria-label="Búsqueda y filtros de situaciones laborales">
-                    <div class="maintenance-search">
-                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                        <input type="search" id="buscarSituacionLaboral" name="buscarSituacionLaboral" placeholder="Buscar por nombre..." autocomplete="off" aria-label="Buscar situaciones laborales">
+                    <div class="maintenance-filter maintenance-filter--busqueda">
+                        <label for="buscarSituacionLaboral">Búsqueda</label>
+                        <div class="maintenance-search">
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            <input type="search" id="buscarSituacionLaboral" name="buscarSituacionLaboral" placeholder="Buscar por nombre..." autocomplete="off" aria-label="Buscar situaciones laborales">
+                        </div>
                     </div>
 
                     <div class="maintenance-filter">

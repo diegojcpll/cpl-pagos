@@ -32,7 +32,7 @@
     gap: 24px;
 
     width: 100%;
-    margin-bottom: 14px;
+    margin-bottom: 10px;
 }
 
 .maintenance-header__content {
@@ -147,8 +147,8 @@
     flex-wrap: wrap;
 
     width: 100%;
-    margin-bottom: 14px;
-    padding: 10px 16px;
+    margin-bottom: 10px;
+    padding: 8px 16px 10px;
 
     border: 1px solid #e5e7eb;
     border-radius: 12px;
@@ -242,6 +242,20 @@
 .maintenance-filter select:focus {
     border-color: #c90000;
     box-shadow: 0 0 0 3px rgba(201, 0, 0, 0.1);
+}
+
+/* Búsqueda con etiqueta: el campo de texto lleva su rótulo "Búsqueda" encima, igual que
+   "Estado" en los combos, para que todas las barras de filtros midan lo mismo y el contenido
+   no suba ni baje al cambiar de pantalla. */
+.maintenance-filter--busqueda {
+    flex: 1;
+    min-width: 280px;
+}
+
+.maintenance-filter--busqueda .maintenance-search {
+    flex: none;
+    width: 100%;
+    min-width: 0;
 }
 
 /* =========================================================

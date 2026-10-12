@@ -80,9 +80,12 @@
 
                 <!-- Filtros -->
                 <section class="maintenance-filter-bar" aria-label="Búsqueda y filtros de tickets">
-                    <div class="maintenance-search">
-                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                        <input type="search" id="ticketsSearch" placeholder="Buscar por código, solicitante, categoría o asunto..." autocomplete="off" aria-label="Buscar tickets">
+                    <div class="maintenance-filter maintenance-filter--busqueda">
+                        <label for="ticketsSearch">Búsqueda</label>
+                        <div class="maintenance-search">
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            <input type="search" id="ticketsSearch" placeholder="Buscar por código, solicitante, categoría o asunto..." autocomplete="off" aria-label="Buscar tickets">
+                        </div>
                     </div>
 
                     <div class="maintenance-filter">

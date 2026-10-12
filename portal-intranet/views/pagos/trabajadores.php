@@ -58,9 +58,12 @@ if (!function_exists('e')) {
 
             <!-- Barra de búsqueda y filtros -->
             <section class="maintenance-filter-bar" aria-label="Búsqueda y filtros de trabajadores">
-                <div class="maintenance-search">
-                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                    <input type="search" id="buscarTrabajador" name="buscarTrabajador" placeholder="Buscar por apellidos, nombres o documento..." autocomplete="off" aria-label="Buscar trabajadores">
+                <div class="maintenance-filter maintenance-filter--busqueda">
+                    <label for="buscarTrabajador">Búsqueda</label>
+                    <div class="maintenance-search">
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                        <input type="search" id="buscarTrabajador" name="buscarTrabajador" placeholder="Buscar por apellidos, nombres o documento..." autocomplete="off" aria-label="Buscar trabajadores">
+                    </div>
                 </div>
 
                 <div class="maintenance-filter">

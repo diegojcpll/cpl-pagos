@@ -55,10 +55,13 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
 
                 <!-- Barra de búsqueda y filtros -->
                 <section class="maintenance-filter-bar" aria-label="Búsqueda y filtros de ambientes">
-                    <div class="maintenance-search">
-                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                        <input type="search" id="buscarAmbiente" name="buscarAmbiente"
-                            placeholder="Buscar por nombre..." autocomplete="off" aria-label="Buscar ambientes">
+                    <div class="maintenance-filter maintenance-filter--busqueda">
+                        <label for="buscarAmbiente">Búsqueda</label>
+                        <div class="maintenance-search">
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            <input type="search" id="buscarAmbiente" name="buscarAmbiente"
+                                placeholder="Buscar por nombre..." autocomplete="off" aria-label="Buscar ambientes">
+                        </div>
                     </div>
 
                     <div class="maintenance-filter">

@@ -56,9 +56,12 @@ if (!function_exists('e')) {
                 </div>
 
                 <section class="maintenance-filter-bar" aria-label="Búsqueda y filtros de personas">
-                    <div class="maintenance-search">
-                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                        <input type="search" id="buscarPersona" name="buscarPersona" placeholder="Buscar por documento, nombres o razón social..." autocomplete="off" aria-label="Buscar personas">
+                    <div class="maintenance-filter maintenance-filter--busqueda">
+                        <label for="buscarPersona">Búsqueda</label>
+                        <div class="maintenance-search">
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            <input type="search" id="buscarPersona" name="buscarPersona" placeholder="Buscar por documento, nombres o razón social..." autocomplete="off" aria-label="Buscar personas">
+                        </div>
                     </div>
 
                     <div class="maintenance-filter">

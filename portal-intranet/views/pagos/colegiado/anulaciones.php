@@ -121,9 +121,12 @@ if (!function_exists('tarjetaListadoAnulaciones')) {
 
                 <!-- Comprobantes vigentes -->
                 <section class="maintenance-filter-bar" aria-label="Búsqueda de comprobantes">
-                    <div class="maintenance-search">
-                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                        <input type="search" id="buscarComprobante" placeholder="Buscar comprobante por documento o receptor..." autocomplete="off" aria-label="Buscar comprobantes">
+                    <div class="maintenance-filter maintenance-filter--busqueda">
+                        <label for="buscarComprobante">Búsqueda</label>
+                        <div class="maintenance-search">
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            <input type="search" id="buscarComprobante" placeholder="Buscar comprobante por documento o receptor..." autocomplete="off" aria-label="Buscar comprobantes">
+                        </div>
                     </div>
                 </section>
 
@@ -134,9 +137,12 @@ if (!function_exists('tarjetaListadoAnulaciones')) {
 
                 <!-- Pagos vigentes -->
                 <section class="maintenance-filter-bar" aria-label="Búsqueda y filtros de pagos">
-                    <div class="maintenance-search">
-                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                        <input type="search" id="buscarPago" placeholder="Buscar pago por deudor o número..." autocomplete="off" aria-label="Buscar pagos">
+                    <div class="maintenance-filter maintenance-filter--busqueda">
+                        <label for="buscarPago">Búsqueda</label>
+                        <div class="maintenance-search">
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            <input type="search" id="buscarPago" placeholder="Buscar pago por deudor o número..." autocomplete="off" aria-label="Buscar pagos">
+                        </div>
                     </div>
 
                     <div class="maintenance-filter">

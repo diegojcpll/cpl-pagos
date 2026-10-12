@@ -53,9 +53,12 @@ if (!function_exists('e')) {
             </div>
 
             <section class="maintenance-filter-bar" aria-label="Búsqueda y filtros de formas de pago">
-                <div class="maintenance-search">
-                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                    <input type="search" id="buscarFormaPago" name="buscarFormaPago" placeholder="Buscar por código o nombre..." autocomplete="off" aria-label="Buscar formas de pago">
+                <div class="maintenance-filter maintenance-filter--busqueda">
+                    <label for="buscarFormaPago">Búsqueda</label>
+                    <div class="maintenance-search">
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                        <input type="search" id="buscarFormaPago" name="buscarFormaPago" placeholder="Buscar por código o nombre..." autocomplete="off" aria-label="Buscar formas de pago">
+                    </div>
                 </div>
 
                 <div class="maintenance-filter">

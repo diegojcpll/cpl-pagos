@@ -44,9 +44,12 @@
 
                 <!-- Filtros -->
                 <section class="maintenance-filter-bar" aria-label="Búsqueda y filtros de publicaciones">
-                    <div class="maintenance-search">
-                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                        <input type="search" id="pubSearch" placeholder="Buscar publicaciones..." autocomplete="off" aria-label="Buscar publicaciones">
+                    <div class="maintenance-filter maintenance-filter--busqueda">
+                        <label for="pubSearch">Búsqueda</label>
+                        <div class="maintenance-search">
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            <input type="search" id="pubSearch" placeholder="Buscar publicaciones..." autocomplete="off" aria-label="Buscar publicaciones">
+                        </div>
                     </div>
 
                     <div class="maintenance-filter">

@@ -43,9 +43,12 @@
                 </div>
 
                 <section class="maintenance-filter-bar" aria-label="Búsqueda y filtros de estados civiles">
-                    <div class="maintenance-search">
-                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                        <input type="search" id="buscarEstadoCivil" name="buscarEstadoCivil" placeholder="Buscar por nombre o abreviatura..." autocomplete="off" aria-label="Buscar estados civiles">
+                    <div class="maintenance-filter maintenance-filter--busqueda">
+                        <label for="buscarEstadoCivil">Búsqueda</label>
+                        <div class="maintenance-search">
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            <input type="search" id="buscarEstadoCivil" name="buscarEstadoCivil" placeholder="Buscar por nombre o abreviatura..." autocomplete="off" aria-label="Buscar estados civiles">
+                        </div>
                     </div>
 
                     <div class="maintenance-filter">

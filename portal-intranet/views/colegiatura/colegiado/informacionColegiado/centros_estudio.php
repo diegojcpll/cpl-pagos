@@ -42,9 +42,12 @@
 
                 <!-- Filtros -->
                 <section class="maintenance-filter-bar">
-                    <div class="maintenance-search">
-                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                        <input type="search" id="buscarCentroEstudio" placeholder="Buscar por nombre o ubicación..." autocomplete="off">
+                    <div class="maintenance-filter maintenance-filter--busqueda">
+                        <label for="buscarCentroEstudio">Búsqueda</label>
+                        <div class="maintenance-search">
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            <input type="search" id="buscarCentroEstudio" placeholder="Buscar por nombre o ubicación..." autocomplete="off">
+                        </div>
                     </div>
                     <div class="maintenance-filter">
                         <label for="filtrarEstadoCentroEstudio">Estado</label>

@@ -36,9 +36,12 @@
                     </div>
 
                     <section class="maintenance-filter-bar">
-                        <div class="maintenance-search">
-                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                            <input type="search" id="buscarPostulante" placeholder="Buscar por nombre o documento..." autocomplete="off">
+                        <div class="maintenance-filter maintenance-filter--busqueda">
+                            <label for="buscarPostulante">Búsqueda</label>
+                            <div class="maintenance-search">
+                                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                                <input type="search" id="buscarPostulante" placeholder="Buscar por nombre o documento..." autocomplete="off">
+                            </div>
                         </div>
                         <button type="button" class="maintenance-secondary-button" id="btnLimpiarFiltrosPostulante">
                             <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>

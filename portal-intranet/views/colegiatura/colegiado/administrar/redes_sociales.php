@@ -44,9 +44,12 @@
                 </div>
 
                 <section class="maintenance-filter-bar" aria-label="Búsqueda y filtros de redes sociales">
-                    <div class="maintenance-search">
-                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                        <input type="search" id="buscarRedSocial" name="buscarRedSocial" placeholder="Buscar por nombre, abreviatura o uso..." autocomplete="off" aria-label="Buscar redes sociales">
+                    <div class="maintenance-filter maintenance-filter--busqueda">
+                        <label for="buscarRedSocial">Búsqueda</label>
+                        <div class="maintenance-search">
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            <input type="search" id="buscarRedSocial" name="buscarRedSocial" placeholder="Buscar por nombre, abreviatura o uso..." autocomplete="off" aria-label="Buscar redes sociales">
+                        </div>
                     </div>
 
                     <div class="maintenance-filter">

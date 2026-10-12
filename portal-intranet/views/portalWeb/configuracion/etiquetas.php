@@ -52,10 +52,13 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
 
                 <!-- Barra de búsqueda y filtros -->
                 <section class="maintenance-filter-bar" aria-label="Búsqueda y filtros de etiquetas">
-                    <div class="maintenance-search">
-                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                        <input type="search" id="eti-search" name="eti-search"
-                            placeholder="Buscar etiqueta..." autocomplete="off" aria-label="Buscar etiquetas">
+                    <div class="maintenance-filter maintenance-filter--busqueda">
+                        <label for="eti-search">Búsqueda</label>
+                        <div class="maintenance-search">
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            <input type="search" id="eti-search" name="eti-search"
+                                placeholder="Buscar etiqueta..." autocomplete="off" aria-label="Buscar etiquetas">
+                        </div>
                     </div>
 
                     <div class="maintenance-filter">

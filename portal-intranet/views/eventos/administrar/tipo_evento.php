@@ -41,9 +41,12 @@
                 </div>
 
                 <section class="maintenance-filter-bar" aria-label="Búsqueda y filtros de tipo de evento">
-                    <div class="maintenance-search">
-                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                        <input type="search" id="buscarTipoEvento" name="buscarTipoEvento" placeholder="Buscar por nombre o tipo..." autocomplete="off" aria-label="Buscar tipo de evento">
+                    <div class="maintenance-filter maintenance-filter--busqueda">
+                        <label for="buscarTipoEvento">Búsqueda</label>
+                        <div class="maintenance-search">
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            <input type="search" id="buscarTipoEvento" name="buscarTipoEvento" placeholder="Buscar por nombre o tipo..." autocomplete="off" aria-label="Buscar tipo de evento">
+                        </div>
                     </div>
 
                     <div class="maintenance-filter">

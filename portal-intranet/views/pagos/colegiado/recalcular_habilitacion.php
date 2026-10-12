@@ -71,9 +71,12 @@ if (!function_exists('e')) {
                 </section>
 
                 <section class="maintenance-filter-bar" aria-label="Búsqueda y filtros">
-                    <div class="maintenance-search">
-                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                        <input type="search" id="buscarHabilitacion" placeholder="Buscar por nombre o Nº de colegiatura..." autocomplete="off" aria-label="Buscar colegiados">
+                    <div class="maintenance-filter maintenance-filter--busqueda">
+                        <label for="buscarHabilitacion">Búsqueda</label>
+                        <div class="maintenance-search">
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            <input type="search" id="buscarHabilitacion" placeholder="Buscar por nombre o Nº de colegiatura..." autocomplete="off" aria-label="Buscar colegiados">
+                        </div>
                     </div>
 
                     <div class="maintenance-filter">

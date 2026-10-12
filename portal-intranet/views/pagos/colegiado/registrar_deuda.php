@@ -55,16 +55,22 @@ if (!function_exists('e')) {
             </div>
 
             <section class="maintenance-filter-bar">
-                <div class="maintenance-search">
-                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                    <input type="search" id="buscarDeudor" placeholder="Buscar por apellidos, nombres, registro CPP, RUC o documento..." autocomplete="off">
+                <div class="maintenance-filter maintenance-filter--busqueda">
+                    <label for="buscarDeudor">Búsqueda</label>
+                    <div class="maintenance-search">
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                        <input type="search" id="buscarDeudor" placeholder="Buscar por apellidos, nombres, registro CPP, RUC o documento..." autocomplete="off">
+                    </div>
                 </div>
-                <select id="filtroSituacionDeuda" name="filtroSituacionDeuda" data-cs-select>
-                    <option value="">Todas las situaciones</option>
-                    <option value="deuda">Con deuda pendiente</option>
-                    <option value="vencida">Con deuda vencida</option>
-                    <option value="aldia">Al día</option>
-                </select>
+                <div class="maintenance-filter">
+                    <label for="filtroSituacionDeuda">Situación</label>
+                    <select id="filtroSituacionDeuda" name="filtroSituacionDeuda" data-cs-select>
+                        <option value="">Todas las situaciones</option>
+                        <option value="deuda">Con deuda pendiente</option>
+                        <option value="vencida">Con deuda vencida</option>
+                        <option value="aldia">Al día</option>
+                    </select>
+                </div>
                 <button type="button" class="maintenance-secondary-button" id="btnLimpiarFiltrosDeudor">
                     <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
                     <span>Limpiar</span>

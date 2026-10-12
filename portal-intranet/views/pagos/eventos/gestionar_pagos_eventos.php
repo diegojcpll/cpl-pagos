@@ -49,9 +49,12 @@ if (!function_exists('e')) {
                 </div>
 
                 <section class="maintenance-filter-bar">
-                    <div class="maintenance-search">
-                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                        <input type="search" id="buscarEvento" placeholder="Buscar por nombre del evento..." autocomplete="off">
+                    <div class="maintenance-filter maintenance-filter--busqueda">
+                        <label for="buscarEvento">Búsqueda</label>
+                        <div class="maintenance-search">
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            <input type="search" id="buscarEvento" placeholder="Buscar por nombre del evento..." autocomplete="off">
+                        </div>
                     </div>
                     <button type="button" class="maintenance-secondary-button" id="btnLimpiarFiltrosEvento">
                         <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>

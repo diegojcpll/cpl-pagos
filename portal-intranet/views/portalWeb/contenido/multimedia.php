@@ -46,9 +46,12 @@
 
                 <!-- Filtros -->
                 <section class="maintenance-filter-bar" aria-label="Búsqueda y filtros de multimedia">
-                    <div class="maintenance-search">
-                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                        <input type="search" id="medSearch" placeholder="Buscar archivos..." autocomplete="off" aria-label="Buscar archivos">
+                    <div class="maintenance-filter maintenance-filter--busqueda">
+                        <label for="medSearch">Búsqueda</label>
+                        <div class="maintenance-search">
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            <input type="search" id="medSearch" placeholder="Buscar archivos..." autocomplete="off" aria-label="Buscar archivos">
+                        </div>
                     </div>
 
                     <div class="maintenance-filter">

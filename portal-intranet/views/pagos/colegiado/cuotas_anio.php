@@ -98,9 +98,12 @@ if (!function_exists('e')) {
                 </section>
 
                 <section class="maintenance-filter-bar" aria-label="Búsqueda y filtros de periodos">
-                    <div class="maintenance-search">
-                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                        <input type="search" id="buscarPeriodo" name="buscarPeriodo" placeholder="Buscar por mes..." autocomplete="off" aria-label="Buscar periodos">
+                    <div class="maintenance-filter maintenance-filter--busqueda">
+                        <label for="buscarPeriodo">Búsqueda</label>
+                        <div class="maintenance-search">
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            <input type="search" id="buscarPeriodo" name="buscarPeriodo" placeholder="Buscar por mes..." autocomplete="off" aria-label="Buscar periodos">
+                        </div>
                     </div>
 
                     <div class="maintenance-filter">

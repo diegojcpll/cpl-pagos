@@ -44,9 +44,12 @@
                 </div>
 
                 <section class="maintenance-filter-bar" aria-label="Búsqueda y filtros de enlaces">
-                    <div class="maintenance-search">
-                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                        <input type="search" id="buscarCdlRedSocial" name="buscarCdlRedSocial" placeholder="Buscar por colegio, red social o enlace..." autocomplete="off" aria-label="Buscar enlaces">
+                    <div class="maintenance-filter maintenance-filter--busqueda">
+                        <label for="buscarCdlRedSocial">Búsqueda</label>
+                        <div class="maintenance-search">
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            <input type="search" id="buscarCdlRedSocial" name="buscarCdlRedSocial" placeholder="Buscar por colegio, red social o enlace..." autocomplete="off" aria-label="Buscar enlaces">
+                        </div>
                     </div>
 
                     <div class="maintenance-filter">

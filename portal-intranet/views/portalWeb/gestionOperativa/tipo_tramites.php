@@ -44,9 +44,12 @@
 
                 <!-- Filtros -->
                 <section class="maintenance-filter-bar" aria-label="Búsqueda y filtros de tipos de trámite">
-                    <div class="maintenance-search">
-                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                        <input type="search" id="buscarTipoTramite" name="buscarTipoTramite" placeholder="Buscar por grupo o nombre del trámite..." autocomplete="off" aria-label="Buscar tipos de trámite">
+                    <div class="maintenance-filter maintenance-filter--busqueda">
+                        <label for="buscarTipoTramite">Búsqueda</label>
+                        <div class="maintenance-search">
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            <input type="search" id="buscarTipoTramite" name="buscarTipoTramite" placeholder="Buscar por grupo o nombre del trámite..." autocomplete="off" aria-label="Buscar tipos de trámite">
+                        </div>
                     </div>
 
                     <div class="maintenance-filter">

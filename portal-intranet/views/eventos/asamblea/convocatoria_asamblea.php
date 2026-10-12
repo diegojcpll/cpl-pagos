@@ -44,9 +44,12 @@
                     </div>
 
                     <section class="maintenance-filter-bar" aria-label="Búsqueda y filtros de asambleas">
-                        <div class="maintenance-search">
-                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                            <input type="search" id="buscarAsamblea" name="buscarAsamblea" placeholder="Buscar por título, número, lugar o fecha..." autocomplete="off" aria-label="Buscar asambleas">
+                        <div class="maintenance-filter maintenance-filter--busqueda">
+                            <label for="buscarAsamblea">Búsqueda</label>
+                            <div class="maintenance-search">
+                                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                                <input type="search" id="buscarAsamblea" name="buscarAsamblea" placeholder="Buscar por título, número, lugar o fecha..." autocomplete="off" aria-label="Buscar asambleas">
+                            </div>
                         </div>
 
                         <div class="maintenance-filter">
