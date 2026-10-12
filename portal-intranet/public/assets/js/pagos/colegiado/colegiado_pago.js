@@ -133,7 +133,7 @@ function configurarEventos() {
     document.addEventListener('click', (evento) => {
         const accionCol = evento.target.closest('[data-action-col]');
         if (accionCol) {
-            if (accionCol.dataset.actionCol === 'ver-Pagos') {
+            if (accionCol.dataset.actionCol === 'ver-pagos') {
                 verPagosDeColegiado(Number(accionCol.dataset.colId));
             }
             return;

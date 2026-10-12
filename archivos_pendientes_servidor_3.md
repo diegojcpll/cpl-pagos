@@ -167,3 +167,9 @@ Prueba después de subirlo: (1) menú Pagos > Colegiado muestra 8 entradas nueva
 Une en un solo archivo, ordenado y repetible, las dos migraciones pendientes: `migracion_reporte_pagos.sql` (portal-colegiado: «Reportar pago», trámite ↔ deuda, forma de pago, avisos personales) y `migracion_pagos_avanzado.sql` (Pagos avanzado del intranet). Probado dos veces seguidas sobre una copia del volcado del servidor, sin errores ni duplicados. Si el profe corre este, NO hace falta correr los otros dos por separado. Correrlo ANTES de subir los archivos.
 
 - [ ] BD_CAMBIOS_COLEGIADO_Y_PAGOS.sql — MIGRACIÓN DE BD, en la RAÍZ del proyecto (no se sube al servidor, solo se ejecuta en phpMyAdmin).
+
+### Pagos: el botón de acciones de «Gestionar Pagos del colegiado» no abría las deudas y pagos del colegiado
+
+La pantalla comparaba la acción con `ver-Pagos` (mayúscula) pero el botón trae `ver-pagos`, así que al pulsarlo no pasaba nada. Era un resto del mismo reemplazo masivo de «pagos» por «Pagos». Sin cambios de BD; Ctrl+F5 tras subirlo.
+
+- [ ] portal-intranet/public/assets/js/pagos/colegiado/colegiado_pago.js
