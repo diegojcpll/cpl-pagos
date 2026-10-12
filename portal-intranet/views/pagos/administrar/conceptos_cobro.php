@@ -103,14 +103,13 @@ if (!function_exists('e')) {
                                 <th scope="col">Nombre</th>
                                 <th scope="col">Código</th>
                                 <th scope="col">Descripción</th>
-                                <th scope="col">Afecto a IGV</th>
                                 <th scope="col">Estado</th>
                                 <th scope="col" class="column-actions">Acciones</th>
                             </tr>
                         </thead>
                         <tbody id="tablaConceptosCobroBody">
                             <tr>
-                                <td colspan="7" class="maintenance-table-empty">
+                                <td colspan="6" class="maintenance-table-empty">
                                     <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
                                     <span>Cargando conceptos de cobro...</span>
                                 </td>

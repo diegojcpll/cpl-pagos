@@ -173,3 +173,11 @@ Une en un solo archivo, ordenado y repetible, las dos migraciones pendientes: `m
 La pantalla comparaba la acción con `ver-Pagos` (mayúscula) pero el botón trae `ver-pagos`, así que al pulsarlo no pasaba nada. Era un resto del mismo reemplazo masivo de «pagos» por «Pagos». Sin cambios de BD; Ctrl+F5 tras subirlo.
 
 - [ ] portal-intranet/public/assets/js/pagos/colegiado/colegiado_pago.js
+
+### Concepto de cobro: se quita la columna «Afecto a IGV» de la tabla
+
+Pedido de Junior. Solo cambia la tabla (columnas: ID, Nombre, Código, Descripción, Estado, Acciones); el campo «Afecto a IGV» sigue en el formulario de Nuevo/Editar y los datos no se tocan. Sin cambios de BD; Ctrl+F5 tras subirlo.
+
+- [ ] portal-intranet/views/pagos/administrar/conceptos_cobro.php
+- [ ] portal-intranet/public/assets/js/pagos/administrar/concepto_cobro.js
+- [ ] portal-intranet/public/assets/css/pagos/administrar/conceptos_cobro.css

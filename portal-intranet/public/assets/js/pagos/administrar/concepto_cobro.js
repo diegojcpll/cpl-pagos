@@ -354,7 +354,7 @@ function mostrarEstadoCargaConceptosCobro() {
     if (tablaConceptosCobroBody) {
         tablaConceptosCobroBody.innerHTML = `
             <tr>
-                <td colspan="7" class="maintenance-table-empty">
+                <td colspan="6" class="maintenance-table-empty">
                     <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
                     <span>Cargando conceptos de cobro...</span>
                 </td>
@@ -369,7 +369,7 @@ function mostrarEstadoErrorConceptosCobro(mensaje) {
     if (tablaConceptosCobroBody) {
         tablaConceptosCobroBody.innerHTML = `
             <tr>
-                <td colspan="7" class="maintenance-table-empty">
+                <td colspan="6" class="maintenance-table-empty">
                     <i class="fa-regular fa-circle-xmark" aria-hidden="true"></i>
                     <span>${escaparHtml(mensaje)}</span>
                 </td>
@@ -386,7 +386,7 @@ function renderizarConceptosCobro(registros) {
     if (registros.length === 0) {
         tablaConceptosCobroBody.innerHTML = `
             <tr>
-                <td colspan="7" class="maintenance-table-empty">
+                <td colspan="6" class="maintenance-table-empty">
                     <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
                     <span>No se encontraron conceptos de cobro.</span>
                 </td>
@@ -403,7 +403,6 @@ function crearFilaConceptoCobro(registro) {
     const accionEstado = activo ? 'Desactivar' : 'Activar';
     const iconoEstado = activo ? 'fa-solid fa-ban' : 'fa-solid fa-check';
     const claseEstado = activo ? 'status-badge--active' : 'status-badge--inactive';
-    const afectoIgv = String(registro.conc_afecto_igv) === '1';
     const nombre = escaparHtml(registro.conc_nombre || '-');
 
     return `
@@ -412,7 +411,6 @@ function crearFilaConceptoCobro(registro) {
             <td class="category-name">${nombre}</td>
             <td>${escaparHtml(registro.conc_codigo)}</td>
             <td>${escaparHtml(registro.conc_descripcion || '-')}</td>
-            <td><span class="status-badge ${afectoIgv ? 'status-badge--active' : 'status-badge--inactive'}">${afectoIgv ? 'Sí' : 'No'}</span></td>
             <td><span class="status-badge ${claseEstado}">${activo ? 'Activo' : 'Inactivo'}</span></td>
             <td class="column-actions">
                 <div class="row-actions row-actions--inline">

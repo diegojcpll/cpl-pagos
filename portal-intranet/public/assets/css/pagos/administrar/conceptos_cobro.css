@@ -9,7 +9,7 @@
    ============================================================ */
 
 /* Orden: ID (PK real conc_id) | Nombre (única columna en negrita) |
-   Código (conc_codigo, campo aparte) | Descripción | ... | Acciones. */
+   Código (conc_codigo, campo aparte) | Descripción | Estado | Acciones. */
 .maintenance-data-table--conceptos-cobro th:nth-child(1),
 .maintenance-data-table--conceptos-cobro td:nth-child(1) {
     width: 8%;
@@ -17,43 +17,37 @@
 }
 
 .maintenance-data-table--conceptos-cobro th:nth-child(2) {
-    width: 22%;
+    width: 26%;
     text-align: center;
 }
 
 .maintenance-data-table--conceptos-cobro td:nth-child(2) {
-    width: 22%;
+    width: 26%;
 }
 
 .maintenance-data-table--conceptos-cobro th:nth-child(3),
 .maintenance-data-table--conceptos-cobro td:nth-child(3) {
-    width: 10%;
+    width: 14%;
     text-align: center;
 }
 
 .maintenance-data-table--conceptos-cobro th:nth-child(4) {
-    width: 24%;
+    width: 26%;
     text-align: center;
 }
 
 .maintenance-data-table--conceptos-cobro td:nth-child(4) {
-    width: 24%;
+    width: 26%;
 }
 
 .maintenance-data-table--conceptos-cobro th:nth-child(5),
 .maintenance-data-table--conceptos-cobro td:nth-child(5) {
-    width: 10%;
+    width: 12%;
     text-align: center;
 }
 
 .maintenance-data-table--conceptos-cobro th:nth-child(6),
 .maintenance-data-table--conceptos-cobro td:nth-child(6) {
-    width: 10%;
-    text-align: center;
-}
-
-.maintenance-data-table--conceptos-cobro th:nth-child(7),
-.maintenance-data-table--conceptos-cobro td:nth-child(7) {
-    width: 16%;
+    width: 14%;
     text-align: center;
 }
