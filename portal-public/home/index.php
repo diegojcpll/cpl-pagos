@@ -709,6 +709,7 @@ include dirname(__DIR__, 2) . '/includes/public/head.php';
                     $showEtiqueta = false;
                     $showSubtitle = true;
                     $isBcpCard = stripos($title, 'BCP') !== false || stripos($subtitle, 'BCP') !== false;
+                    $imageBlur = !$isBcpCard;
                     $extraClass = 'home-card-principal2' . ($isBcpCard ? ' home-card-convenios--bcp' : '');
                     $cardBorderColor = '#858585';
                     $cardBgColor = '#ffffff';
@@ -759,8 +760,10 @@ include dirname(__DIR__, 2) . '/includes/public/head.php';
                     $etiqueta = $item['date'] ?? '';
                     $etiquetaIcon = $basePath . '/assets/img/calendar.svg';
                     $image = $item['image'] ?? '';
-                    // Misma regla que Convenios: la imagen completa, ampliada si es pequeña (sin recortarla).
+                    // Misma regla que Convenios: la imagen completa, ampliada si es pequeña (sin recortarla),
+                    // sobre su propio fondo difuminado para que no queden franjas.
                     $imageFit = 'contain';
+                    $imageBlur = true;
                     $imageAlt = $title;
                     $fallbackImage = home_asset_url($basePath, [], 'assets/img/logo-cpl.png');
                     $downloadHref = $item['download'] ?? '#';

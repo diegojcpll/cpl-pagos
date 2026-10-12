@@ -31,6 +31,9 @@ if (in_array($component, ['card-principal2', 'card-secundaria', 'card-terciaria'
     $cardBorderColor = $cardBorderColor ?? '#858585';
     $cardBgColor = $cardBgColor ?? '#ffffff';
     $imageFit = $imageFit ?? 'cover';
+    // Opcional: con $imageBlur = true, la imagen se muestra completa (contain) sobre su propio fondo
+    // difuminado, así una imagen que no llena la caja no deja franjas grises.
+    $imageBlur = !empty($imageBlur);
     $etiquetaColor = $etiquetaColor ?? $dateColor ?? '#D6001C';
     $titleColor = $titleColor ?? '#242424';
     $subtitleColor = $subtitleColor ?? '#8E8E8E';
@@ -97,6 +100,31 @@ if (in_array($component, ['card-principal2', 'card-secundaria', 'card-terciaria'
         object-fit: <?= cpl_card_escape($imageFit); ?>;
         display: block;
         background: #efefef;
+    }
+
+    .<?= cpl_card_escape($cardClass); ?> .cpl-card-principal__media {
+        position: relative;
+        width: 100%;
+        height: <?= cpl_card_escape($imageHeight); ?>;
+        flex: 0 0 <?= cpl_card_escape($imageHeight); ?>;
+        overflow: hidden;
+        background: #efefef;
+    }
+
+    .<?= cpl_card_escape($cardClass); ?> .cpl-card-principal__media::before {
+        content: '';
+        position: absolute;
+        inset: -24px;
+        background: var(--media-bg) center / cover no-repeat;
+        filter: blur(20px) saturate(1.15);
+        opacity: .85;
+    }
+
+    .<?= cpl_card_escape($cardClass); ?> .cpl-card-principal__media .cpl-card-principal__image {
+        position: relative;
+        height: 100% !important;
+        flex: none !important;
+        background: transparent;
     }
 
     .<?= cpl_card_escape($cardClass); ?> .cpl-card-principal__content {
@@ -210,12 +238,14 @@ if (in_array($component, ['card-principal2', 'card-secundaria', 'card-terciaria'
 
 <article class="<?= cpl_card_escape($cardClass); ?> <?= cpl_card_escape($cardExtraClass); ?>">
     <?php if ($image): ?>
+        <?php if ($imageBlur): ?><div class="cpl-card-principal__media" style="--media-bg: url('<?= cpl_card_escape($image); ?>');"><?php endif; ?>
         <img
             src="<?= cpl_card_escape($image); ?>"
             alt="<?= cpl_card_escape($imageAlt); ?>"
             class="cpl-card-principal__image"
             <?php if ($fallbackImage): ?>onerror="this.src='<?= cpl_card_escape($fallbackImage); ?>'"<?php endif; ?>
         >
+        <?php if ($imageBlur): ?></div><?php endif; ?>
     <?php endif; ?>
 
     <div class="cpl-card-principal__content">
@@ -328,7 +358,7 @@ if (in_array($component, ['card-principal2', 'card-secundaria', 'card-terciaria'
 </article>
 
     <?php
-    unset($viewPostData);
+    unset($viewPostData, $imageBlur);
     return;
 }
 

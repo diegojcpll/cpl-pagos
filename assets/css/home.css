@@ -1171,9 +1171,15 @@
     }
 
     .home-card-principal .cpl-card-principal__image,
-    .home-card-principal2 .cpl-card-principal__image {
+    .home-card-principal2 .cpl-card-principal__image,
+    .home-card-principal2 .cpl-card-principal__media {
         height: 178px !important;
         flex-basis: 178px !important;
+    }
+
+    .home-card-principal2 .cpl-card-principal__media .cpl-card-principal__image {
+        height: 100% !important;
+        flex-basis: auto !important;
     }
 
     .home-card-principal .cpl-card-principal__content,

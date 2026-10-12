@@ -337,3 +337,11 @@ Prueba: (1) Publicaciones, editar un Convenio con 2 imágenes: marcar la estrell
 En Reconocimientos la imagen se rellenaba y recortaba (`cover`) y parecía desbordarse; en Convenios se mostraba completa (`contain`). Ahora Reconocimientos usa lo mismo que Convenios: la imagen completa dentro de la misma caja, ampliada si es más pequeña, sin recortarla. Solo cambia esa regla; sin cambios de BD. Ctrl+F5 tras subirlo.
 
 - [ ] portal-public/home/index.php (se une al cambio ya anotado arriba)
+
+### Inicio del portal: fondo difuminado detrás de la imagen de Convenios y Reconocimientos
+
+Para que una imagen que no llena la caja (más alta, más ancha o más pequeña) no deje franjas grises, la tarjeta muestra la imagen completa (`contain`) sobre una copia suya difuminada como fondo. Es opcional por tarjeta (`$imageBlur`) y solo se activó en estas dos secciones del inicio; las tarjetas de BCP conservan su regla propia y el resto del portal no cambia. Sin cambios de BD; Ctrl+F5 tras subirlos.
+
+- [ ] includes/public/components/card-principal2.php (opción `$imageBlur` y estilos de la caja)
+- [ ] assets/css/home.css (se une al cambio ya anotado arriba)
+- [ ] portal-public/home/index.php (se une al cambio ya anotado arriba)
