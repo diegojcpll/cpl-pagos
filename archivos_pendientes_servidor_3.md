@@ -202,3 +202,11 @@ Los nombres quedaban con mayúsculas dentro de la frase («Tipo de Comprobante d
 - [ ] portal-intranet/views/pagos/colegiado/reportes_pagos_colegiado.php
 - [ ] portal-intranet/views/pagos/eventos/gestionar_pagos_eventos.php
 - [ ] portal-intranet/views/pagos/eventos/reportes_pagos_eventos.php
+
+### «Página de inicio» pasa a Contenido + accesos rápidos centrados con 1, 2 o 3
+
+1) Menú lateral del intranet: «Página de inicio» se mueve de Portal web > Configuración a Portal web > Contenido (entre Multimedia y Publicaciones). Solo cambia dónde aparece; los permisos y la dirección son los mismos. 2) Portal público: con 1, 2 o 3 accesos rápidos activos las tarjetas se centran (mismo ancho de una columna); con 4 o más se ve la cuadrícula normal. Sin cambios de BD; Ctrl+F5 tras subirlos.
+
+- [ ] portal-intranet/views/layout/admin_menu.php (se une al cambio ya anotado arriba; no se duplica)
+- [ ] portal-public/home/index.php (marca la cuadrícula de accesos rápidos cuando son 3 o menos; se une al cambio anotado arriba)
+- [ ] assets/css/home.css (se agrega al final el estilo `home-actions__grid--centrado`; se une al cambio anotado arriba)

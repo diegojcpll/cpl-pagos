@@ -590,8 +590,7 @@ include dirname(__DIR__, 2) . '/includes/public/head.php';
 
         <?php if (!empty($homeConfig['accesos_rapidos']) && (int)$homeConfig['accesos_rapidos']['hc_activo'] === 1): ?>
         <section class="home-actions reveal-on-scroll">
-            <div class="home-actions__grid">
-                <?php
+            <?php
                 $quickLinks = [];
 
                 $accessConfig = $homeConfig['accesos_rapidos'] ?? null;
@@ -651,6 +650,7 @@ include dirname(__DIR__, 2) . '/includes/public/head.php';
                 }
                 ?>
 
+                <div class="home-actions__grid<?= count($quickLinks) <= 3 ? ' home-actions__grid--centrado' : ''; ?>">
                 <?php foreach ($quickLinks as $quickLink): ?>
                     <?php
                     $quickHref = $quickLink['href'];

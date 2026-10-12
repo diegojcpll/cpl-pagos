@@ -1302,3 +1302,37 @@
         max-width: 100%;
     }
 }
+/* Accesos rápidos: con 1, 2 o 3 accesos las tarjetas se centran manteniendo el ancho de una
+   columna (con 4 o más se ve la cuadrícula normal de 4 columnas, alineada a la izquierda). */
+.home-actions__grid--centrado {
+    --acc-cols: 4;
+    --acc-gap: 32px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--acc-gap);
+}
+
+.home-actions__grid--centrado > * {
+    flex: 0 0 calc((100% - (var(--acc-cols) - 1) * var(--acc-gap)) / var(--acc-cols));
+    min-width: 0;
+}
+
+@media (max-width: 992px) {
+    .home-actions__grid--centrado {
+        --acc-gap: 16px;
+    }
+}
+
+@media (max-width: 900px) {
+    .home-actions__grid--centrado {
+        --acc-cols: 2;
+    }
+}
+
+@media (max-width: 700px) {
+    .home-actions__grid--centrado {
+        --acc-cols: 1;
+        --acc-gap: 12px;
+    }
+}
