@@ -14,7 +14,7 @@ namespace PortalIntranet\Dto\PortalWeb\Configuracion;
 
 final class AmbienteDto
 {
-    public const IMAGEN_POR_DEFECTO = '/assets/img/public/servicios/default.jpg';
+    public const IMAGEN_POR_DEFECTO = '/assets/img/logo-cpl.png';
 
     public function __construct(
         public readonly int $id,

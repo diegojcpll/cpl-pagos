@@ -382,3 +382,14 @@ Cuando no se elige ninguna imagen como portada (o el convenio no tiene imágenes
 - [ ] portal-public/home/nota_reconocimiento.php (se une al cambio ya anotado arriba)
 
 **Corrección (misma fecha):** el logo del CPL por defecto aparece SOLO en el panel de Información del detalle del convenio cuando no hay portada; NO se agrega a la galería. Se revierte el punto anterior «el logo también va en la galería». La portada elegida sí se muestra en el panel y en la galería. Mismo archivo: `portal-public/home/nota_reconocimiento.php`.
+
+## Revisión completa de portal-intranet/ antes de pasar la carpeta entera (2026-10-12)
+
+Junior pasará toda la carpeta `portal-intranet/`. Antes se revisó: sintaxis de los 392 PHP y los 78 JS, las 115 pantallas (86 dan 200; 27 son direcciones antiguas que redirigen a una pantalla con 200; 2 piden parámetros), las 60 APIs de lectura, nombres de tabla contra el volcado del servidor, mayúsculas/minúsculas de archivos referenciados, y todo repetido contra una copia de la BD del servidor (volcado del 1/oct + `migracion_asamblea.sql` + `BD_CAMBIOS_COLEGIADO_Y_PAGOS.sql`). Resultado: ninguna pantalla ni API da 500.
+
+Dos arreglos que salieron de la revisión:
+
+- [ ] portal-intranet/public/assets/css/shared/custom-select.css — el combo estándar abría su lista DETRÁS de los modales de banners (z-index 1400 contra 99999 del modal), por eso «Tipo de banner» parecía no funcionar en «Nuevo banner». Ahora la lista queda por encima (150000). Afecta a todo combo estándar dentro de un modal; Ctrl+F5 tras subirlo.
+- [ ] portal-intranet/src/Dto/PortalWeb/Configuracion/AmbienteDto.php — la imagen por defecto de un ambiente apuntaba a `/assets/img/public/servicios/default.jpg`, que no existe en el proyecto (imagen rota); ahora usa `/assets/img/logo-cpl.png`.
+
+Importante para el servidor: la carpeta `portal-intranet/` por sí sola NO basta. Deben estar al día además: `core/db.php` (ya subido), el SQL `BD_CAMBIOS_COLEGIADO_Y_PAGOS.sql` ejecutado en phpMyAdmin, y en la raíz `includes/public/components/card-principal2.php`, `assets/css/home.css`, `assets/js/home-paginacion.js` y la carpeta `portal-public/` (el portal público, otras libretas). Sin el SQL, las pantallas de Pagos, «Reportar pago» y la estrella de portada fallan.
