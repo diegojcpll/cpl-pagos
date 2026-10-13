@@ -446,3 +446,10 @@ Decisión del profe: la imagen marcada con la estrellita se muestra únicamente 
 El router (Bramus) recortaba de la URL tantos caracteres como medía INTRANET_BASE, sin comprobar que coincidiera: con un `INTRANET_BASE_PATH` distinto de la URL real (por ejemplo el `.env` de local, `/CPL_PRUEBA/portal-intranet`, en el servidor donde el subdominio ya cuelga de la raíz) las rutas quedaban cortadas y la pantalla respondía «404 - Ruta no definida en la nueva arquitectura del portal admin», por ejemplo justo después de ingresar. Ahora `public/index.php` solo usa ese prefijo si la URL realmente lo trae; si no, usa cero. Probado en un servidor local sin carpeta intermedia con `INTRANET_BASE_PATH` correcto, vacío y deliberadamente equivocado: el ingreso y las pantallas cargan en los tres casos. Sin cambios de BD. IMPORTANTE: el `.htaccess` del servidor lleva `RewriteBase /` (no el de local, `/CPL_PRUEBA/portal-intranet/`); el zip del 2026-10-13 ya trae el del servidor.
 
 - [ ] portal-intranet/public/index.php
+
+### Publicaciones/Multimedia: el aviso genérico de error ahora trae la causa técnica (2026-10-13)
+
+En el servidor, al subir una imagen nueva y marcarla como portada, aparecía solo «Ocurrió un error al procesar la solicitud» y la causa quedaba en un error_log al que no se tiene acceso. Con esto el mismo aviso agrega entre paréntesis la clase de error, el mensaje y el archivo:línea (p. ej. `PDOException: SQLSTATE[42S22] ... @MultimediaRepository.php:130`), para poder ver la causa exacta en la propia pantalla. Solo lo ven usuarios con permiso sobre esas APIs. Localmente el flujo completo (subir imagen, vincular, marcar portada, guardar) funciona; si el servidor no tiene la columna `pm_portada` (SQL de cambios sin ejecutar) marcar la portada no hace nada pero no falla.
+
+- [ ] portal-intranet/src/Controllers/PortalWeb/Contenido/MultimediaController.php
+- [ ] portal-intranet/src/Controllers/PortalWeb/Contenido/PublicacionController.php

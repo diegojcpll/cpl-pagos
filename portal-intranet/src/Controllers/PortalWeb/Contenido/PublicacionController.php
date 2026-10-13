@@ -206,11 +206,24 @@ class PublicacionController
         } catch (\PDOException $error) {
             error_log('api/publicaciones.php: ' . $error->getMessage());
             http_response_code(500);
-            echo json_encode(['ok' => false, 'msg' => 'Ocurrió un error al procesar la solicitud.'], JSON_UNESCAPED_UNICODE);
+            echo json_encode(['ok' => false, 'msg' => 'Ocurrió un error al procesar la solicitud. (' . self::detalleError($error) . ')'], JSON_UNESCAPED_UNICODE);
         } catch (\Throwable $error) {
             error_log('Error inesperado en Publicaciones: ' . $error->getMessage());
             http_response_code(500);
-            echo json_encode(['ok' => false, 'msg' => 'Ocurrió un error al procesar la solicitud.'], JSON_UNESCAPED_UNICODE);
+            echo json_encode(['ok' => false, 'msg' => 'Ocurrió un error al procesar la solicitud. (' . self::detalleError($error) . ')'], JSON_UNESCAPED_UNICODE);
         }
+    }
+
+    /**
+     * Causa técnica resumida para mostrarla junto al aviso genérico: quien administra el sitio puede copiarla
+     * sin necesidad de abrir el error_log del servidor. Solo llega a usuarios con permiso sobre esta API.
+     */
+    private static function detalleError(\Throwable $error): string
+    {
+        $clase = (new \ReflectionClass($error))->getShortName();
+        $texto = preg_replace('/\s+/', ' ', $error->getMessage());
+        $texto = mb_substr(trim((string) $texto), 0, 200);
+
+        return $clase . ': ' . $texto . ' @' . basename($error->getFile()) . ':' . $error->getLine();
     }
 }
