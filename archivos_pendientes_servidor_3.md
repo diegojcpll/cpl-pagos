@@ -414,3 +414,10 @@ Las opciones del combo de Rol (Nuevo usuario y Editar usuario) se armaban con cl
 
 - [ ] portal-intranet/public/assets/css/shared/mantenimientos.css (estilos de las opciones al final del archivo)
 - [ ] portal-intranet/public/assets/js/administracion/sistema_seguridad/usuarios.js (las opciones usan la clase nueva)
+
+### Agenda: «Agregar archivos» no hacía nada al entrar desde el menú lateral (2026-10-12)
+
+Causa: la navegación AJAX del menú solo reinsertaba los modales con clase `maintenance-modal`. Agenda tiene tres modales sueltos con otras clases (`modalImagenAgenda` = `agenda-upload-overlay`, `modalFecha` y `modalEliminar` = `modal-backdrop`), que se perdían al entrar por AJAX: el botón «Agregar archivos» (y el de eliminar/fecha) no encontraba su ventana. Con recarga completa (F5) sí funcionaba. Arreglo: el servidor ahora también manda esos modales (cualquier elemento suelto de `<body>` cuyo id o clase contenga modal/overlay/backdrop) y el cliente los muda en la primera navegación para que no queden duplicados. Probado: entrar por menú, ir a otra pantalla y volver, y carga completa. Sin cambios de BD; Ctrl+F5 tras subirlos.
+
+- [ ] portal-intranet/src/Support/View.php
+- [ ] portal-intranet/public/assets/js/shared/admin-ajax-nav.js

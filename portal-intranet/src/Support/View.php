@@ -152,6 +152,31 @@ final class View
             $modales .= $doc->saveHTML($modal);
         }
 
+        // Otros modales sueltos a nivel de <body> que NO llevan la clase
+        // maintenance-modal (ej. agenda.php: modal-backdrop y
+        // agenda-upload-overlay; publicaciones: modal-upload-overlay). Sin
+        // esto, al entrar por AJAX desde el menú el modal no existía y
+        // botones como «Agregar archivos» de Agenda no hacían nada.
+        if ($layout !== null) {
+            for ($nodo = $layout->nextSibling; $nodo !== null; $nodo = $nodo->nextSibling) {
+                if (!($nodo instanceof \DOMElement)) {
+                    continue;
+                }
+                $etiqueta = strtolower($nodo->tagName);
+                if (in_array($etiqueta, ['script', 'link', 'style', 'noscript'], true)) {
+                    continue;
+                }
+                $clases = ' ' . preg_replace('/\s+/', ' ', trim($nodo->getAttribute('class'))) . ' ';
+                if (str_contains($clases, ' maintenance-modal ') || str_contains($clases, ' cs-select__menu ')) {
+                    continue; // los maintenance-modal ya se capturaron arriba
+                }
+                $pistas = $clases . ' ' . $nodo->getAttribute('id');
+                if (preg_match('/modal|overlay|backdrop/i', $pistas) === 1) {
+                    $modales .= $doc->saveHTML($nodo);
+                }
+            }
+        }
+
         $scripts = [];
         if ($layout !== null) {
             // Scripts que la vista agrega DESPUÉS de #adminLayout (los

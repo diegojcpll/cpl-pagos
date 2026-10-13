@@ -61,6 +61,22 @@
             }
         });
 
+        // Otros modales sueltos a nivel de <body> sin la clase maintenance-modal
+        // (Agenda: modal-backdrop y agenda-upload-overlay; Publicaciones:
+        // modal-upload-overlay). El servidor los manda en datos.modales; aquí se
+        // mudan los de la carga completa para que no queden duplicados por id.
+        Array.prototype.slice.call(document.body.children).forEach(function (el) {
+            if (el === contenedorModales || el.id === 'adminLayout' || el.tagName === 'SCRIPT') {
+                return;
+            }
+            if (el.classList.contains('maintenance-modal') || el.classList.contains('cs-select__menu')) {
+                return;
+            }
+            if (/modal|overlay|backdrop/i.test(el.className + ' ' + el.id)) {
+                contenedorModales.appendChild(el);
+            }
+        });
+
         return contenedorModales;
     }
 
