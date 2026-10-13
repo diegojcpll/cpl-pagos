@@ -428,3 +428,9 @@ El selector «Subir archivos > Mi multimedia» de Agenda solo mostraba un ícono
 
 - [ ] portal-intranet/views/portalWeb/contenido/agenda.php
 - [ ] portal-intranet/public/assets/css/portalWeb/contenido/agenda.css (estilos al final del archivo)
+
+### Inicio: marco de la imagen más alto y fijo en Convenios y Reconocimientos (2026-10-12)
+
+Pedido del profe: que la zona de la imagen tenga un alto fijo y algo mayor, igual en todas las tarjetas, para que el título, la descripción y los botones queden siempre en la misma posición. La caja ya tenía alto fijo (180 px) pero sobraban unos 50 px en blanco debajo de los botones; ahora mide 220 px (la tarjeta sigue en 390 px). Medido en 1440 y 1000 px de ancho: las 9 tarjetas tienen exactamente la misma altura de imagen y el mismo espacio inferior; el fondo difuminado y el `contain` se mantienen. Sin cambios de BD; Ctrl+F5 tras subirlo.
+
+- [ ] portal-public/home/index.php (se une al cambio ya anotado arriba)
