@@ -469,3 +469,9 @@ El volcado del servidor del 13/oct indica PHP 8.4.26 / MariaDB 10.11 y que la ú
 - [ ] portal-intranet/src/Services/PortalWeb/Configuracion/IdentidadVisualUploader.php (logos/favicon)
 - [ ] portal-intranet/src/Services/PortalWeb/Contenido/DocumentoInstitucionalService.php (PDF de documentos)
 - [ ] portal-intranet/src/Services/PortalWeb/Contenido/BolsaLaboralService.php (PDF de bolsa laboral)
+
+### Intranet: un error fatal de PHP ahora muestra su causa en pantalla (2026-10-13)
+
+`/agenda` responde HTTP 500 con cuerpo vacío en el servidor (PHP/8.2.34 confirmado por el header `X-Powered-By`) y en local, con el código del 4/oct y con el volcado del servidor del 13/oct, da 200 incluso con 8 MB de memoria; es decir, la causa depende del entorno del servidor y no se ve porque el error fatal queda solo en un error_log al que no se tiene acceso. `public/index.php` ahora registra un manejador de cierre: ante un error fatal (clase inexistente, memoria, tiempo máximo, etc.) y con sesión iniciada, en vez de la pantalla en blanco muestra «No se pudo cargar esta pantalla» con el mensaje técnico resumido (y, en las rutas /api/, el mismo aviso en JSON). Nunca se muestra a quien no tiene sesión. Probado simulando un error fatal en pantalla y en API. Sin cambios de BD.
+
+- [ ] portal-intranet/public/index.php (se une al cambio ya anotado arriba)
