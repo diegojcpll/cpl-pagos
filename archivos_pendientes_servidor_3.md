@@ -393,3 +393,17 @@ Dos arreglos que salieron de la revisión:
 - [ ] portal-intranet/src/Dto/PortalWeb/Configuracion/AmbienteDto.php — la imagen por defecto de un ambiente apuntaba a `/assets/img/public/servicios/default.jpg`, que no existe en el proyecto (imagen rota); ahora usa `/assets/img/logo-cpl.png`.
 
 Importante para el servidor: la carpeta `portal-intranet/` por sí sola NO basta. Deben estar al día además: `core/db.php` (ya subido), el SQL `BD_CAMBIOS_COLEGIADO_Y_PAGOS.sql` ejecutado en phpMyAdmin, y en la raíz `includes/public/components/card-principal2.php`, `assets/css/home.css`, `assets/js/home-paginacion.js` y la carpeta `portal-public/` (el portal público, otras libretas). Sin el SQL, las pantallas de Pagos, «Reportar pago» y la estrella de portada fallan.
+
+### Rutas de archivos subidos con el prefijo del sitio duplicado en el intranet (2026-10-12)
+
+Multimedia (y otras pantallas) armaban la URL como `MAIN_SITE_URL + ruta`; si la ruta guardada ya traía el prefijo del sitio (`/CPL_PRUEBA/uploads/...`, caso local) quedaba `/CPL_PRUEBA/CPL_PRUEBA/uploads/...` y la imagen no cargaba. Se agregó la función global `window.cplRutaMedia()` (quita ese prefijo solo si existe; en el servidor, con el sitio en la raíz, no hace nada) y se usa en las pantallas que muestran archivos subidos. Sin cambios de BD; Ctrl+F5 tras subirlos. Ya van dentro del zip `portal-intranet_completo`, pero por si se pasan sueltos:
+
+- [ ] portal-intranet/views/layout/admin_head.php (define `cplRutaMedia`; los demás JS dependen de él, subirlo PRIMERO)
+- [ ] portal-intranet/public/assets/js/portalWeb/contenido/multimedia.js
+- [ ] portal-intranet/public/assets/js/portalWeb/contenido/comisiones.js
+- [ ] portal-intranet/public/assets/js/portalWeb/contenido/agenda.js
+- [ ] portal-intranet/public/assets/js/portalWeb/contenido/bolsa_laboral.js
+- [ ] portal-intranet/public/assets/js/administracion/sistema_seguridad/Banners_AccesosRapidos.js
+- [ ] portal-intranet/public/assets/js/portalWeb/gestion_operativa/tramites.js
+- [ ] portal-intranet/public/assets/js/portalWeb/gestion_operativa/tickets.js
+- [ ] portal-intranet/views/portalWeb/configuracion/identidad_visual.php
