@@ -421,3 +421,10 @@ Causa: la navegación AJAX del menú solo reinsertaba los modales con clase `mai
 
 - [ ] portal-intranet/src/Support/View.php
 - [ ] portal-intranet/public/assets/js/shared/admin-ajax-nav.js
+
+### Agenda: vista previa de las imágenes en «Mi multimedia» (2026-10-12)
+
+El selector «Subir archivos > Mi multimedia» de Agenda solo mostraba un ícono genérico por cada imagen; nunca cargó la miniatura. Ahora cada imagen muestra su vista previa (la ruta se normaliza para no duplicar el prefijo del sitio); si el archivo no existe, queda el ícono de siempre. Videos y documentos mantienen su ícono. Sin cambios de BD; Ctrl+F5 tras subirlos.
+
+- [ ] portal-intranet/views/portalWeb/contenido/agenda.php
+- [ ] portal-intranet/public/assets/css/portalWeb/contenido/agenda.css (estilos al final del archivo)

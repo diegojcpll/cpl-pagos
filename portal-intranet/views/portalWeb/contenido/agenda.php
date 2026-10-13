@@ -856,7 +856,18 @@
                                     <div
                                         class="agenda-media-card__thumb agenda-media-card__thumb--<?php echo e($media['tipo']); ?>">
                                         <?php if ($media['tipo'] === 'img'): ?>
+                                            <?php
+                                            // Vista previa: la ruta puede venir con el prefijo del sitio (local) o
+                                            // el viejo /portal_cpl_1; se normaliza para no duplicarlo.
+                                            $prefijoSitio = rtrim((string) (parse_url(MAIN_SITE_URL, PHP_URL_PATH) ?? ''), '/');
+                                            $rutaPrevia = '/' . ltrim(preg_replace('#^/?portal_cpl_1/#', '/', (string) $media['ruta']), '/');
+                                            if ($prefijoSitio !== '' && str_starts_with($rutaPrevia, $prefijoSitio . '/')) {
+                                                $rutaPrevia = substr($rutaPrevia, strlen($prefijoSitio));
+                                            }
+                                            ?>
                                             <i class="fa-regular fa-image"></i>
+                                            <img class="agenda-media-card__img" src="<?php echo e(MAIN_SITE_URL . $rutaPrevia); ?>"
+                                                alt="" loading="lazy" decoding="async" onerror="this.remove()">
                                         <?php elseif ($media['tipo'] === 'vid'): ?>
                                             <i class="fa-regular fa-file-video"></i>
                                         <?php elseif ($media['tipo'] === 'pdf'): ?>
