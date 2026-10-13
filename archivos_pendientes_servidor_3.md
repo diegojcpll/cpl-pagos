@@ -453,3 +453,10 @@ En el servidor, al subir una imagen nueva y marcarla como portada, aparecía sol
 
 - [ ] portal-intranet/src/Controllers/PortalWeb/Contenido/MultimediaController.php
 - [ ] portal-intranet/src/Controllers/PortalWeb/Contenido/PublicacionController.php
+
+### Multimedia: subir una imagen NUEVA fallaba en el servidor sin decir por qué (2026-10-13)
+
+Síntoma (profe): en el servidor solo se pueden usar las imágenes que ya existen; al subir una nueva sale «Ocurrió un error al procesar la solicitud». En local la subida funciona, así que el fallo es de entorno. Se refuerza el paso de subida para que diga la causa o no falle por una dependencia opcional: (1) comprueba que `uploads/multimedia/` exista y tenga permiso de escritura y, si no, muestra «La carpeta de subidas no tiene permiso de escritura: uploads/multimedia/»; (2) el MIME ya no depende solo de `mime_content_type` (usa `finfo` y, si el servidor no tiene ninguna, confía en la extensión de la lista blanca); (3) el aviso genérico agrega la causa técnica (nota anterior). Se mantiene el rechazo de un archivo cuyo contenido no corresponde a su extensión (probado). Sin cambios de BD; Ctrl+F5 tras subirlos.
+
+- [ ] portal-intranet/src/Services/PortalWeb/Contenido/MultimediaService.php
+- [ ] portal-intranet/src/Services/PortalWeb/Contenido/MultimediaUploader.php

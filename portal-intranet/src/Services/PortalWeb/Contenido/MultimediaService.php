@@ -46,15 +46,27 @@ final class MultimediaService
         $nombreArchivo = MultimediaUploader::nombreArchivo($file['name']);
         $subcarpeta = MultimediaUploader::subcarpeta($tipo);
 
-        if ($subcarpeta !== '' && !is_dir($this->uploadDir . $subcarpeta)) {
-            mkdir($this->uploadDir . $subcarpeta, 0755, true);
+        $carpetaDestino = $this->uploadDir . $subcarpeta;
+
+        if (!is_dir($carpetaDestino)) {
+            @mkdir($carpetaDestino, 0755, true);
         }
 
-        if (!move_uploaded_file($file['tmp_name'], $this->uploadDir . $subcarpeta . $nombreArchivo)) {
-            throw new RuntimeException('No se pudo guardar el archivo');
+        // Mensajes concretos: el aviso genérico no dejaba ver que la carpeta del servidor no existe o no
+        // tiene permiso de escritura (lo más común cuando solo fallan las imágenes nuevas).
+        if (!is_dir($carpetaDestino)) {
+            throw new RuntimeException('La carpeta de subidas no existe y no se pudo crear: uploads/multimedia/' . $subcarpeta);
         }
 
-        $mime = (string) mime_content_type($this->uploadDir . $subcarpeta . $nombreArchivo);
+        if (!is_writable($carpetaDestino)) {
+            throw new RuntimeException('La carpeta de subidas no tiene permiso de escritura: uploads/multimedia/' . $subcarpeta);
+        }
+
+        if (!move_uploaded_file($file['tmp_name'], $carpetaDestino . $nombreArchivo)) {
+            throw new RuntimeException('No se pudo guardar el archivo en uploads/multimedia/' . $subcarpeta);
+        }
+
+        $mime = (string) (MultimediaUploader::detectarMime($carpetaDestino . $nombreArchivo) ?? '');
         $ruta = $this->uploadUrl . $subcarpeta . $nombreArchivo;
 
         $medId = $this->repositorio->crear($file['name'], $tipo, $mime, $file['size'], $ruta);

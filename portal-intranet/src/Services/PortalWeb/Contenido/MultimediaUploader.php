@@ -51,7 +51,13 @@ final class MultimediaUploader
      */
     public static function mimeValido(string $tmpPath, string $tipo): bool
     {
-        $mime = (string) mime_content_type($tmpPath);
+        $mime = self::detectarMime($tmpPath);
+
+        // Sin ninguna forma de detectar el MIME en el servidor (extensión fileinfo desactivada)
+        // la extensión de la lista blanca ya fue validada arriba: no se bloquea la subida.
+        if ($mime === null) {
+            return true;
+        }
 
         foreach (self::MIME_PREFIJOS_POR_TIPO[$tipo] as $prefijo) {
             if (str_starts_with($mime, $prefijo)) {
@@ -60,6 +66,30 @@ final class MultimediaUploader
         }
 
         return false;
+    }
+
+    /** MIME real del archivo, o null si el servidor no tiene cómo detectarlo. */
+    public static function detectarMime(string $ruta): ?string
+    {
+        if (function_exists('finfo_open')) {
+            $finfo = @finfo_open(FILEINFO_MIME_TYPE);
+            if ($finfo !== false) {
+                $mime = @finfo_file($finfo, $ruta);
+                finfo_close($finfo);
+                if (is_string($mime) && $mime !== '') {
+                    return $mime;
+                }
+            }
+        }
+
+        if (function_exists('mime_content_type')) {
+            $mime = @mime_content_type($ruta);
+            if (is_string($mime) && $mime !== '') {
+                return $mime;
+            }
+        }
+
+        return null;
     }
 
     /** Nombre de archivo saneado: fecha + nombre original sin caracteres raros + extensión. */
