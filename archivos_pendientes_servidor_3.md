@@ -434,3 +434,9 @@ El selector «Subir archivos > Mi multimedia» de Agenda solo mostraba un ícono
 Pedido del profe: que la zona de la imagen tenga un alto fijo y algo mayor, igual en todas las tarjetas, para que el título, la descripción y los botones queden siempre en la misma posición. La caja ya tenía alto fijo (180 px) pero sobraban unos 50 px en blanco debajo de los botones; ahora mide 200 px (la tarjeta sigue en 390 px). Medido en 1440 y 1000 px de ancho: las 9 tarjetas tienen exactamente la misma altura de imagen y el mismo espacio inferior; el fondo difuminado y el `contain` se mantienen. Sin cambios de BD; Ctrl+F5 tras subirlo.
 
 - [ ] portal-public/home/index.php (se une al cambio ya anotado arriba)
+
+### Convenios: la portada elegida ya NO se repite en la galería (2026-10-13) — reemplaza la nota anterior de «la portada también en la galería»
+
+Decisión del profe: la imagen marcada con la estrellita se muestra únicamente en el panel de Información; la galería del detalle lista los demás adjuntos (sin la portada). Sin portada elegida, el panel muestra el logo del CPL y la galería no cambia (todas las imágenes adjuntas). Probado con una publicación de 5 adjuntos: con portada, galería de 4 y la portada no aparece; sin portada, galería de 5. Reconocimientos ya funcionaba así. Sin cambios de BD; Ctrl+F5 tras subirlo.
+
+- [ ] portal-public/home/nota_reconocimiento.php (se une al cambio ya anotado arriba)

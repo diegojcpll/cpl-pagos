@@ -357,9 +357,9 @@ $rutasPreview = [];
 $heroImageNormalizada = $heroImage !== '' ? normalizarRutaDetalle($basePath, $heroImage) : '';
 foreach ($multimedia as $media) {
     $mediaUrl = normalizarRutaDetalle($basePath, $media['med_ruta'] ?? '');
-    // En reconocimientos la foto principal no se repite en la galería. En convenios la portada se muestra
-    // en el panel Y también en la galería junto con el resto de adjuntos.
-    $esPrincipalRepetida = !$esConvenio && $mediaUrl === $heroImageNormalizada;
+    // La imagen principal (en convenios, la portada elegida con la estrellita) se muestra en el panel de
+    // Información y no se repite en la galería. Sin portada, el panel usa el logo y la galería queda igual.
+    $esPrincipalRepetida = $mediaUrl === $heroImageNormalizada;
     if ($mediaUrl === '' || $esPrincipalRepetida || in_array($mediaUrl, $rutasPreview, true)) {
         continue;
     }
