@@ -440,3 +440,9 @@ Pedido del profe: que la zona de la imagen tenga un alto fijo y algo mayor, igua
 Decisión del profe: la imagen marcada con la estrellita se muestra únicamente en el panel de Información; la galería del detalle lista los demás adjuntos (sin la portada). Sin portada elegida, el panel muestra el logo del CPL y la galería no cambia (todas las imágenes adjuntas). Probado con una publicación de 5 adjuntos: con portada, galería de 4 y la portada no aparece; sin portada, galería de 5. Reconocimientos ya funcionaba así. Sin cambios de BD; Ctrl+F5 tras subirlo.
 
 - [ ] portal-public/home/nota_reconocimiento.php (se une al cambio ya anotado arriba)
+
+### Intranet: «404 - Ruta no definida...» si INTRANET_BASE_PATH del .env no coincide con la URL (2026-10-13)
+
+El router (Bramus) recortaba de la URL tantos caracteres como medía INTRANET_BASE, sin comprobar que coincidiera: con un `INTRANET_BASE_PATH` distinto de la URL real (por ejemplo el `.env` de local, `/CPL_PRUEBA/portal-intranet`, en el servidor donde el subdominio ya cuelga de la raíz) las rutas quedaban cortadas y la pantalla respondía «404 - Ruta no definida en la nueva arquitectura del portal admin», por ejemplo justo después de ingresar. Ahora `public/index.php` solo usa ese prefijo si la URL realmente lo trae; si no, usa cero. Probado en un servidor local sin carpeta intermedia con `INTRANET_BASE_PATH` correcto, vacío y deliberadamente equivocado: el ingreso y las pantallas cargan en los tres casos. Sin cambios de BD. IMPORTANTE: el `.htaccess` del servidor lleva `RewriteBase /` (no el de local, `/CPL_PRUEBA/portal-intranet/`); el zip del 2026-10-13 ya trae el del servidor.
+
+- [ ] portal-intranet/public/index.php

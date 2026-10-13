@@ -29,7 +29,16 @@ require_once PROJECT_ROOT . '/portal-intranet/src/Support/auth.php';
 require_once PORTAL_INTRANET_ROOT . '/src/Support/helpers.php';
 
 $router = new \Bramus\Router\Router();
-$router->setBasePath(INTRANET_BASE);
+// Bramus quita de REQUEST_URI tantos caracteres como mida el prefijo, sin comprobar que coincida:
+// si INTRANET_BASE_PATH del .env no corresponde a la URL con la que se entró (p. ej. el .env de
+// local copiado al servidor, donde el subdominio ya cuelga de la raíz), la ruta quedaba cortada
+// y todo respondía «Ruta no definida». Solo se usa el prefijo si la URL realmente lo trae.
+$rutaPeticion = (string) parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
+$prefijoRouter = rtrim((string) INTRANET_BASE, '/');
+if ($prefijoRouter !== '' && $rutaPeticion !== $prefijoRouter && strpos($rutaPeticion, $prefijoRouter . '/') !== 0) {
+    $prefijoRouter = '';
+}
+$router->setBasePath($prefijoRouter);
 
 require PORTAL_INTRANET_ROOT . '/routes/web.php';
 require PORTAL_INTRANET_ROOT . '/routes/api.php';
