@@ -407,3 +407,10 @@ Multimedia (y otras pantallas) armaban la URL como `MAIN_SITE_URL + ruta`; si la
 - [ ] portal-intranet/public/assets/js/portalWeb/gestion_operativa/tramites.js
 - [ ] portal-intranet/public/assets/js/portalWeb/gestion_operativa/tickets.js
 - [ ] portal-intranet/views/portalWeb/configuracion/identidad_visual.php
+
+### Usuarios: el combo de Rol se veía desbordado (casillas gigantes) (2026-10-12)
+
+Las opciones del combo de Rol (Nuevo usuario y Editar usuario) se armaban con clases de Tailwind que esta pantalla no carga, y las casillas heredaban el estilo de los campos del formulario (cuadro enorme y el nombre pegado a la derecha). Ahora cada opción usa la clase `maintenance-roles-option`: casilla de 16 px y nombre en una fila, con el mismo ancho del botón. Sin cambios de BD; Ctrl+F5 tras subirlos.
+
+- [ ] portal-intranet/public/assets/css/shared/mantenimientos.css (estilos de las opciones al final del archivo)
+- [ ] portal-intranet/public/assets/js/administracion/sistema_seguridad/usuarios.js (las opciones usan la clase nueva)

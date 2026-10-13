@@ -2511,3 +2511,41 @@ SEPARACIÓN ENTRE ENCABEZADO Y FILTROS
 }
 
 /* Columnas de esta tabla: ver assets/css/colegiatura/ubigeo.css */
+
+/* Opciones del combo de Rol (Usuarios: nuevo y editar): casilla + nombre en una fila.
+   Sin esto heredaban el estilo de los campos del formulario (casilla gigante y texto a la derecha). */
+.maintenance-roles-dropdown .maintenance-roles-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: 8px;
+    color: #374151;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.3;
+    cursor: pointer;
+}
+
+.maintenance-roles-dropdown .maintenance-roles-option:hover {
+    background-color: #f9fafb;
+}
+
+.maintenance-roles-dropdown .maintenance-roles-option input[type="checkbox"] {
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border-radius: 4px;
+    accent-color: #c90000;
+    cursor: pointer;
+}
+
+.maintenance-roles-dropdown .maintenance-roles-option span {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: left;
+}

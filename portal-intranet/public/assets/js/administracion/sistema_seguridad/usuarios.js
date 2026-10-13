@@ -1036,8 +1036,8 @@ function cargarOpciones() {
                 contenedorCargos.innerHTML = '';
                 data.cargos.forEach(cargo => {
                     contenedorCargos.innerHTML += `
-                    <label class="flex items-center gap-2 px-3 py-1.5 hover:bg-gray-50 cursor-pointer text-[12px] text-gray-700">
-                        <input type="checkbox" name="new-cargos" value="${cargo.cargo_id}" class="accent-primary w-3.5 h-3.5 rounded border-gray-300" onchange="actualizarTextoRoles()" />
+                    <label class="maintenance-roles-option">
+                        <input type="checkbox" name="new-cargos" value="${cargo.cargo_id}" onchange="actualizarTextoRoles()" />
                         <span>${cargo.cargo_nombre}</span>
                     </label>
                 `;
@@ -1062,8 +1062,8 @@ function cargarOpciones() {
                     editContenedorCargos.innerHTML = '';
                     data.cargos.forEach(cargo => {
                         editContenedorCargos.innerHTML += `
-            <label class="flex items-center gap-2 px-3 py-1.5 hover:bg-gray-50 cursor-pointer text-[12px] text-gray-700">
-                <input type="checkbox" name="edit-cargos" value="${cargo.cargo_id}" class="accent-primary w-3.5 h-3.5 rounded border-gray-300" onchange="actualizarTextoRolesEdit()" />
+            <label class="maintenance-roles-option">
+                <input type="checkbox" name="edit-cargos" value="${cargo.cargo_id}" onchange="actualizarTextoRolesEdit()" />
                 <span>${cargo.cargo_nombre}</span>
             </label>
         `;
