@@ -752,7 +752,7 @@ $botonTerciarioRojoConfig = [
             const computedAbreviatura = abreviatura || getAbreviaturaFromText(nombre);
             const rutaImagen = item.sim_ruta_imagen || '';
             const hasImage = Boolean(rutaImagen);
-            const imageSrc = hasImage ? `${window.__MAIN_SITE_URL}/` + rutaImagen : '';
+            const imageSrc = hasImage ? `${window.__MAIN_SITE_URL}/` + window.cplRutaMedia(rutaImagen).replace(/^\/+/, '') : '';
             const isDisabled = item.sim_estado === 0 || item.sim_estado === '0';
             const disabledClass = isDisabled ? 'simbologia-row-disabled' : '';
 
@@ -1048,7 +1048,7 @@ $botonTerciarioRojoConfig = [
                     if (data.contacto) {
                         if (data.contacto.cdl_logo_principal) {
                             const prev = document.getElementById('preview-logo-principal');
-                            prev.src = `${window.__MAIN_SITE_URL}/` + data.contacto.cdl_logo_principal;
+                            prev.src = `${window.__MAIN_SITE_URL}/` + window.cplRutaMedia(data.contacto.cdl_logo_principal).replace(/^\/+/, '');
                             prev.classList.remove('hidden');
                             prev.closest('.upload-zone').querySelector('.upload-content').classList.add('opacity-0');
                             prev.dataset.actual = data.contacto.cdl_logo_principal;
@@ -1057,7 +1057,7 @@ $botonTerciarioRojoConfig = [
                         }
                         if (data.contacto.cdl_logo_oscuro) {
                             const prev = document.getElementById('preview-logo-oscuro');
-                            prev.src = `${window.__MAIN_SITE_URL}/` + data.contacto.cdl_logo_oscuro;
+                            prev.src = `${window.__MAIN_SITE_URL}/` + window.cplRutaMedia(data.contacto.cdl_logo_oscuro).replace(/^\/+/, '');
                             prev.classList.remove('hidden');
                             prev.closest('.upload-zone').querySelector('.upload-content').classList.add('opacity-0');
                             prev.dataset.actual = data.contacto.cdl_logo_oscuro;
@@ -1066,7 +1066,7 @@ $botonTerciarioRojoConfig = [
                         }
                         if (data.contacto.cdl_favicon) {
                             const prev = document.getElementById('preview-favicon');
-                            prev.src = `${window.__MAIN_SITE_URL}/` + data.contacto.cdl_favicon;
+                            prev.src = `${window.__MAIN_SITE_URL}/` + window.cplRutaMedia(data.contacto.cdl_favicon).replace(/^\/+/, '');
                             prev.classList.remove('hidden');
                             prev.closest('.upload-zone').querySelector('.upload-content').classList.add('opacity-0');
                             prev.dataset.actual = data.contacto.cdl_favicon;

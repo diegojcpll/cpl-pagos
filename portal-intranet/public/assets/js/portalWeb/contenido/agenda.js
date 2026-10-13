@@ -600,7 +600,7 @@ function iniciarAgenda() {
     // En multimedia quedaron rutas viejas con el prefijo /portal_cpl_1 (el sitio público
     // también lo quita al mostrarlas): se quita solo para mostrar, no para guardar.
     function sinPrefijoLegado(path) {
-        return String(path).replace(/^\/?portal_cpl_1\//, '/');
+        return window.cplRutaMedia(String(path).replace(/^\/?portal_cpl_1\//, '/'));
     }
 
     function getFileUrl(path) {
@@ -1142,7 +1142,7 @@ function iniciarAgenda() {
             return path;
         }
 
-        const cleanPath = String(path).replace(/^\/+/, '');
+        const cleanPath = window.cplRutaMedia(String(path)).replace(/^\/+/, '');
 
         // Las fotos de los ambientes (assets/img/ambientes/...) y lo subido por los
         // admins viven en la raíz compartida del dominio principal, no en el

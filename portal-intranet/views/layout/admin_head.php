@@ -518,6 +518,17 @@ if (class_exists('DB')) {
         // uploads/ de la raíz COMPARTIDA, no dentro de portal-intranet/ --
         // ver MAIN_SITE_URL en config/basePath.php.
         window.__MAIN_SITE_URL = <?php echo json_encode(MAIN_SITE_URL, JSON_UNESCAPED_SLASHES); ?>;
+        // Una ruta guardada puede traer ya el prefijo del sitio (p. ej. /CPL_PRUEBA/uploads/... en local):
+        // al anteponer __MAIN_SITE_URL quedaba duplicado (/CPL_PRUEBA/CPL_PRUEBA/...). Este helper
+        // quita ese prefijo; en el servidor (sitio en la raíz) no hace nada.
+        window.cplRutaMedia = function (ruta) {
+            var r = String(ruta == null ? '' : ruta);
+            if (!r || /^(https?:)?\/\//i.test(r) || /^(data|blob):/i.test(r)) { return r; }
+            var p = '';
+            try { p = new URL(window.__MAIN_SITE_URL || '', window.location.href).pathname.replace(/\/+$/, ''); } catch (e) {}
+            if (p && (r === p || r.indexOf(p + '/') === 0)) { r = r.slice(p.length); }
+            return r;
+        };
         window.__ADMIN_USER_ID = <?php echo json_encode($_SESSION['user']['id'] ?? null); ?>;
     </script>
 

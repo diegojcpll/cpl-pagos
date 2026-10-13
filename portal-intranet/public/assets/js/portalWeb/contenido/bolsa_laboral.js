@@ -444,7 +444,7 @@ function iniciarBolsaLaboralPrincipal() {
         } else if (imagen) {
             // La imagen vive en assets/uploads/ de la raíz del dominio principal.
             const principal = window.__MAIN_SITE_URL || window.basePath || '';
-            renderLogoPreview(`${principal}/${String(imagen).replace(/^\/+/, '')}`);
+            renderLogoPreview(`${principal}/${window.cplRutaMedia(String(imagen)).replace(/^\/+/, '')}`);
         }
 
         if (archivo) {
@@ -769,7 +769,7 @@ function iniciarBolsaLaboralPrincipal() {
 
                 if (ruta) {
                     const principal = window.__MAIN_SITE_URL || window.basePath || '';
-                    renderLogoPreview(`${principal}/${String(ruta).replace(/^\/+/, '')}`);
+                    renderLogoPreview(`${principal}/${window.cplRutaMedia(String(ruta)).replace(/^\/+/, '')}`);
                 } else {
                     resetLogoPreview();
                 }
