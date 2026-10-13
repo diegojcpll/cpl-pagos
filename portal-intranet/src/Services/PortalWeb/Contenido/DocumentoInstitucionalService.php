@@ -160,7 +160,7 @@ final class DocumentoInstitucionalService
         }
 
         $extension = strtolower(pathinfo($archivo['name'], PATHINFO_EXTENSION));
-        $mime = mime_content_type($archivo['tmp_name']);
+        $mime = \PortalIntranet\Services\PortalWeb\Contenido\MultimediaUploader::detectarMime($archivo['tmp_name']);
 
         if ($extension !== 'pdf' || $mime !== 'application/pdf') {
             throw new ValidationException('Solo se aceptan archivos PDF válidos');

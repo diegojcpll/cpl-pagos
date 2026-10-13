@@ -460,3 +460,12 @@ Síntoma (profe): en el servidor solo se pueden usar las imágenes que ya existe
 
 - [ ] portal-intranet/src/Services/PortalWeb/Contenido/MultimediaService.php
 - [ ] portal-intranet/src/Services/PortalWeb/Contenido/MultimediaUploader.php
+
+### Subidas: ya no dependen de la extensión fileinfo de PHP (el servidor pasó a PHP 8.4.26) (2026-10-13)
+
+El volcado del servidor del 13/oct indica PHP 8.4.26 / MariaDB 10.11 y que la última imagen subida desde el intranet es la id 842 del 10/oct: desde ahí no entra ninguna imagen nueva. Al cambiar de versión de PHP en el hosting las extensiones se configuran por versión y `fileinfo` (`mime_content_type`/`finfo_open`) puede quedar desactivada: la subida fallaba con «Call to undefined function» dentro del aviso genérico. Ahora todas las subidas usan `MultimediaUploader::detectarMime()`: fileinfo si existe; si no, imágenes con `getimagesize` y PDF por su firma `%PDF-`. Con fileinfo ausente una imagen que no lo sea se rechaza; video/audio/Office confían en la extensión de la lista blanca. Probado con y sin fileinfo (`php -n`): acepta imagen y PDF reales, rechaza un texto renombrado a .jpg. Sin cambios de BD.
+
+- [ ] portal-intranet/src/Services/PortalWeb/Contenido/MultimediaUploader.php (se une a lo anterior)
+- [ ] portal-intranet/src/Services/PortalWeb/Configuracion/IdentidadVisualUploader.php (logos/favicon)
+- [ ] portal-intranet/src/Services/PortalWeb/Contenido/DocumentoInstitucionalService.php (PDF de documentos)
+- [ ] portal-intranet/src/Services/PortalWeb/Contenido/BolsaLaboralService.php (PDF de bolsa laboral)

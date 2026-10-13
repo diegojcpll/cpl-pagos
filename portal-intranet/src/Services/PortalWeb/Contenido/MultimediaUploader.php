@@ -53,10 +53,11 @@ final class MultimediaUploader
     {
         $mime = self::detectarMime($tmpPath);
 
-        // Sin ninguna forma de detectar el MIME en el servidor (extensión fileinfo desactivada)
-        // la extensión de la lista blanca ya fue validada arriba: no se bloquea la subida.
+        // Sin ninguna forma de detectar el MIME (fileinfo desactivado y el archivo no es una imagen
+        // ni un PDF reconocible): una imagen se rechaza (una imagen real siempre la reconoce GD);
+        // videos, audio y documentos Office confían en la extensión de la lista blanca.
         if ($mime === null) {
-            return true;
+            return $tipo !== 'img';
         }
 
         foreach (self::MIME_PREFIJOS_POR_TIPO[$tipo] as $prefijo) {
@@ -87,6 +88,18 @@ final class MultimediaUploader
             if (is_string($mime) && $mime !== '') {
                 return $mime;
             }
+        }
+
+        // Sin la extensión fileinfo (frecuente al cambiar de versión de PHP en el hosting):
+        // las imágenes se identifican con GD/getimagesize y los PDF por su firma «%PDF-».
+        $info = @getimagesize($ruta);
+        if (is_array($info) && !empty($info['mime'])) {
+            return (string) $info['mime'];
+        }
+
+        $inicio = @file_get_contents($ruta, false, null, 0, 5);
+        if ($inicio === '%PDF-') {
+            return 'application/pdf';
         }
 
         return null;

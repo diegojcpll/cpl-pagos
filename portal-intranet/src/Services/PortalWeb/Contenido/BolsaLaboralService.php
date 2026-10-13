@@ -346,9 +346,7 @@ final class BolsaLaboralService
         }
 
         if ($extension === 'pdf') {
-            $finfo = finfo_open(FILEINFO_MIME_TYPE);
-            $mime = finfo_file($finfo, $archivo['tmp_name']);
-            finfo_close($finfo);
+            $mime = \PortalIntranet\Services\PortalWeb\Contenido\MultimediaUploader::detectarMime($archivo['tmp_name']);
 
             if (!in_array($mime, ['application/pdf', 'application/x-pdf'], true)) {
                 throw new ValidationException('El archivo debe ser un PDF válido.');

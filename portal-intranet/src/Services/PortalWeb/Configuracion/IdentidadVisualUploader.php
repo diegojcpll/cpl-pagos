@@ -55,14 +55,9 @@ final class IdentidadVisualUploader
             return stripos($inicio, '<svg') !== false;
         }
 
-        $finfo = finfo_open(FILEINFO_MIME_TYPE);
-        $mime = $finfo ? finfo_file($finfo, $tmpPath) : false;
+        $mime = \PortalIntranet\Services\PortalWeb\Contenido\MultimediaUploader::detectarMime($tmpPath);
 
-        if ($finfo) {
-            finfo_close($finfo);
-        }
-
-        return $mime !== false && in_array($mime, self::MIME_PERMITIDOS[$ext], true);
+        return $mime !== null && in_array($mime, self::MIME_PERMITIDOS[$ext], true);
     }
 
     /**
