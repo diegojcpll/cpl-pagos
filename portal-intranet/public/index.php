@@ -19,6 +19,9 @@ define('VIEWS_PATH', PORTAL_INTRANET_ROOT . '/views');
 // BASE_PATH + sesión (ADMIN_SESSION, porque la ruta contiene /portal-intranet/)
 require_once PROJECT_ROOT . '/config/basePath.php';
 
+// Sustitutos de mb_* por si el PHP del servidor no trae la extensión mbstring (ver el archivo)
+require_once PORTAL_INTRANET_ROOT . '/src/Support/mbstring_fallback.php';
+
 // Composer: PortalIntranet\ (portal-intranet/src) y Bramus\Router
 require_once PROJECT_ROOT . '/vendor/autoload.php';
 

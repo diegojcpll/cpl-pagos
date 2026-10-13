@@ -475,3 +475,15 @@ El volcado del servidor del 13/oct indica PHP 8.4.26 / MariaDB 10.11 y que la ú
 `/agenda` responde HTTP 500 con cuerpo vacío en el servidor (PHP/8.2.34 confirmado por el header `X-Powered-By`) y en local, con el código del 4/oct y con el volcado del servidor del 13/oct, da 200 incluso con 8 MB de memoria; es decir, la causa depende del entorno del servidor y no se ve porque el error fatal queda solo en un error_log al que no se tiene acceso. `public/index.php` ahora registra un manejador de cierre: ante un error fatal (clase inexistente, memoria, tiempo máximo, etc.) y con sesión iniciada, en vez de la pantalla en blanco muestra «No se pudo cargar esta pantalla» con el mensaje técnico resumido (y, en las rutas /api/, el mismo aviso en JSON). Nunca se muestra a quien no tiene sesión. Probado simulando un error fatal en pantalla y en API. Sin cambios de BD.
 
 - [ ] portal-intranet/public/index.php (se une al cambio ya anotado arriba)
+
+### Intranet sin las extensiones mbstring / fileinfo (el servidor cambió de versión de PHP) (2026-10-13)
+
+Confirmado con la consola del navegador en el servidor (`X-Powered-By: PHP/8.2.34`): subir un archivo `.txt` responde 200 «Tipo de archivo no permitido», pero un `.png` responde 500 → falla en la detección del tipo (`mime_content_type`, extensión `fileinfo`). Además `AgendaController` usa `mb_strtolower` en cada carga de `/agenda`: sin la extensión `mbstring` esa pantalla termina en HTTP 500 en blanco (el mismo síntoma que se vio en Agenda). Las extensiones se activan por versión de PHP en cPanel, y al cambiar de versión pueden quedar desactivadas. Cambios para que el intranet no dependa de ellas:
+
+- `fileinfo`: ver nota anterior (`MultimediaUploader::detectarMime`: fileinfo si existe; si no, `getimagesize` para imágenes y la firma `%PDF-`).
+- `mbstring`: archivo nuevo `src/Support/mbstring_fallback.php` con `mb_strtolower`, `mb_strtoupper`, `mb_strlen`, `mb_substr`, `mb_convert_case` y las constantes `MB_CASE_*`, definidos SOLO si no existen (con la extensión instalada no hacen nada) y cargado desde `public/index.php`. Resultado idéntico a mbstring para español (probado con y sin la extensión).
+
+Prueba de extremo a extremo con un PHP sin mbstring ni fileinfo (`php -n` + solo pdo_mysql/mysqli/openssl/curl/zip/gd): ingreso, Agenda (completa y por AJAX), Dashboard, Eventos, Multimedia, subir una imagen válida (OK) y subir un archivo falso (rechazado) funcionan. Extensiones que SÍ conviene tener activas en cPanel para esa versión: mbstring, fileinfo, gd, iconv, dom/xml, zip, curl, openssl, pdo_mysql, mysqli.
+
+- [ ] portal-intranet/src/Support/mbstring_fallback.php (ARCHIVO NUEVO)
+- [ ] portal-intranet/public/index.php (se une al cambio ya anotado arriba)
