@@ -40,3 +40,10 @@ Caso visto: la foto principal (campo «Foto del colegiado») y un adjunto eran l
 
 - [ ] portal-public/home/nota_reconocimiento.php (se une al cambio ya anotado en la libreta 3)
 (Ajuste al cambio anterior de nota_reconocimiento.php, mismo archivo: en un convenio sin portada, que usa el logo del CPL por defecto, no se compara por nombre, para no ocultar un adjunto que se llame igual que el logo. Con portada elegida, el mismo adjunto subido dos veces tampoco se repite en la galería del convenio.)
+
+### Página de inicio > Convenios: la vista previa muestra la portada elegida (2026-10-13)
+
+La vista previa de Convenios en el intranet tomaba, de TODOS los adjuntos de cada convenio, la imagen de ruta alfabéticamente mayor (`MAX(med_ruta)`), así que no coincidía con lo que muestra el portal público (la imagen marcada con la estrella; sin portada, el logo del CPL). Ahora la consulta usa solo la portada marcada (si la migración de portada aún no se corrió, la primera imagen, como antes) y, si no hay portada, la vista previa muestra el logo del CPL, igual que el portal. Sin cambios de BD. Ctrl+F5 tras subirlo.
+
+- [ ] portal-intranet/src/Repositories/PortalWeb/Configuracion/PaginaInicioRepository.php
+- [ ] portal-intranet/public/assets/js/portalWeb/configuracion/pagina_inicio_secciones.js

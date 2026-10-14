@@ -117,6 +117,15 @@ final class PaginaInicioRepository extends Repository
      */
     public function publicacionesConvenio(): array
     {
+        // La imagen de un convenio es SOLO la que se marcó como portada con la estrella (igual que en el portal
+        // público); antes se tomaba la de ruta alfabéticamente mayor entre todos los adjuntos. Si la migración de
+        // portada aún no se corrió, se usa la primera imagen, como antes.
+        $conPortada = $this->consultarUna(
+            "SELECT 1 FROM information_schema.COLUMNS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'publicacion_multimedia' AND COLUMN_NAME = 'pm_portada' LIMIT 1"
+        ) !== null;
+        $filtroPortada = $conPortada ? ' AND pm2.pm_portada = 1' : '';
+
         return $this->consultar(
             "SELECT
                 p.pub_id,
@@ -124,12 +133,15 @@ final class PaginaInicioRepository extends Repository
                 p.pub_extracto,
                 p.pub_fecha_pub,
                 MAX(CASE WHEN LOWER(TRIM(tc.tcam_nombre)) = 'institucion' THEN pcv.pcv_valor END) AS institucion,
-                MAX(CASE WHEN m.med_tipo = 'img' THEN m.med_ruta END) AS imagen
+                (SELECT m2.med_ruta
+                   FROM publicacion_multimedia pm2
+                   INNER JOIN multimedia m2 ON m2.med_id = pm2.pm_med_id
+                  WHERE pm2.pm_pub_id = p.pub_id AND m2.med_tipo = 'img'{$filtroPortada}
+                  ORDER BY m2.med_id ASC
+                  LIMIT 1) AS imagen
              FROM publicacion p
              LEFT JOIN publicacion_campo_valor pcv ON p.pub_id = pcv.pcv_pub_id
              LEFT JOIN tipo_campo tc ON pcv.pcv_tcam_id = tc.tcam_id
-             LEFT JOIN publicacion_multimedia pm ON p.pub_id = pm.pm_pub_id
-             LEFT JOIN multimedia m ON pm.pm_med_id = m.med_id
              WHERE p.pub_tc_id = 5
                AND p.pub_estado = 'publicado'
              GROUP BY p.pub_id, p.pub_titulo, p.pub_extracto, p.pub_fecha_pub
