@@ -33,3 +33,9 @@ Pedido del profe: el difuminado le gusta, pero con imágenes de fondo blanco (lo
 - [ ] assets/js/card-principal.js (ARCHIVO NUEVO)
 - [ ] assets/css/card-principal.css (se une al cambio anotado arriba)
 - [ ] includes/public/components/card-principal2.php (se une al cambio anotado arriba)
+
+### Detalle de Reconocimientos: la misma imagen ya no sale en el panel y en la galería (2026-10-13)
+
+Caso visto: la foto principal (campo «Foto del colegiado») y un adjunto eran la MISMA imagen subida dos veces (nombres con distinta marca de hora: `…_221530_Logo.png` y `…_221303_Logo.png`), y la regla de no repetir comparaba rutas exactas, así que aparecía dos veces. Ahora también se reconoce por el nombre original (sin la marca de hora) y se omite de la galería. Además, en un Reconocimiento sin foto del colegiado, la imagen marcada con la estrella pasa a ser la principal (antes se tomaba la primera). Convenios no cambia. Sin cambios de BD. Ctrl+F5 tras subirlo.
+
+- [ ] portal-public/home/nota_reconocimiento.php (se une al cambio ya anotado en la libreta 3)

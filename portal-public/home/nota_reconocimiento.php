@@ -77,6 +77,8 @@ try {
 // Convenios: la imagen es solo la marcada como portada (sin portada, el logo del CPL). Reconocimientos
 // conservan su regla: foto del colegiado o, si no hay, la primera imagen.
 $filtroPortada = ($esConvenio && $conPortada) ? ' AND pm.pm_portada = 1' : '';
+// Reconocimientos: la marcada con la estrella va primero (sin portada elegida, sigue la primera imagen).
+$ordenPortada = (!$esConvenio && $conPortada) ? 'pm.pm_portada DESC, ' : '';
 
 $sql = "
     SELECT
@@ -127,7 +129,7 @@ $sql = "
          FROM multimedia m
          INNER JOIN publicacion_multimedia pm ON pm.pm_med_id = m.med_id
          WHERE pm.pm_pub_id = p.pub_id AND m.med_tipo = 'img'{$filtroPortada}
-         ORDER BY m.med_id ASC
+         ORDER BY {$ordenPortada}m.med_id ASC
          LIMIT 1) AS thumbnail_ruta
     FROM publicacion p
     LEFT JOIN publicacion_etiqueta pe ON pe.pe_pub_id = p.pub_id
@@ -252,6 +254,17 @@ function tipoPreviewReconocimiento(array $media): string
     return 'file';
 }
 
+/**
+ * Clave de un archivo subido: su nombre original, sin la marca de fecha y hora que le pone el sistema
+ * (20261013_221530_Logo.png -> logo.png). Sirve para reconocer la MISMA imagen subida dos veces.
+ */
+function claveArchivoSubido(string $ruta): string
+{
+    $nombre = strtolower(basename(str_replace('\\', '/', $ruta)));
+
+    return preg_replace('/^\d{8}_\d{6}_/', '', $nombre) ?? $nombre;
+}
+
 function etiquetaPreviewReconocimiento(string $tipo): string
 {
     return match ($tipo) {
@@ -355,11 +368,13 @@ foreach ($imagenesAdjuntas as $img) {
 $archivosPreview = [];
 $rutasPreview = [];
 $heroImageNormalizada = $heroImage !== '' ? normalizarRutaDetalle($basePath, $heroImage) : '';
+$heroClave = $heroImageNormalizada !== '' ? claveArchivoSubido($heroImageNormalizada) : '';
 foreach ($multimedia as $media) {
     $mediaUrl = normalizarRutaDetalle($basePath, $media['med_ruta'] ?? '');
     // La imagen principal (en convenios, la portada elegida con la estrellita) se muestra en el panel de
     // Información y no se repite en la galería. Sin portada, el panel usa el logo y la galería queda igual.
-    $esPrincipalRepetida = $mediaUrl === $heroImageNormalizada;
+    $esPrincipalRepetida = $mediaUrl === $heroImageNormalizada
+        || ($heroClave !== '' && claveArchivoSubido($mediaUrl) === $heroClave);
     if ($mediaUrl === '' || $esPrincipalRepetida || in_array($mediaUrl, $rutasPreview, true)) {
         continue;
     }
