@@ -48,3 +48,5 @@ La vista previa de Convenios en el intranet tomaba, de TODOS los adjuntos de cad
 - [ ] portal-intranet/src/Repositories/PortalWeb/Configuracion/PaginaInicioRepository.php
 - [ ] portal-intranet/public/assets/js/portalWeb/configuracion/pagina_inicio_secciones.js
 (Ajuste al mismo archivo `pagina_inicio_secciones.js` de la nota anterior: también los Reconocimientos sin foto, o cuyo archivo no carga, muestran el logo del CPL en la vista previa, como el portal público; antes quedaba un ícono genérico.)
+(Otro ajuste a la misma vista previa: la miniatura de Reconocimientos recortaba la imagen —`object-fit: cover`— y un logo o una foto vertical se veían desbordados; ahora usa `contain`, igual que el portal público y que Convenios.)
+- [ ] portal-intranet/public/assets/css/portalWeb/configuracion/banners_accesos_rapidos.css (se une a los cambios anotados arriba)

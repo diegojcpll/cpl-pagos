@@ -703,18 +703,19 @@
     border-radius: 8px;
 }
 
+/* La imagen se ve completa (como en el portal público: contain), sin recortarla; un logo o una foto vertical
+   ya no se desbordan de la miniatura. */
 .pi-media img {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    background: #fff;
 }
 
 .pi-card--convenios .pi-media img {
     padding: 6px;
-    object-fit: contain;
-    background: #fff;
 }
 
 .pi-media--grande {
