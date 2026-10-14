@@ -216,7 +216,7 @@ include dirname(__DIR__, 3) . '/includes/public/head.php';
 
 <link rel="stylesheet" href="<?= BASE_PATH ?>/assets/css/prensa-multimedia-shared.css">
 
-<link rel="stylesheet" href="<?= BASE_PATH ?>/portal-public/comunidad_formacion/OportunidadesBeneficios/css/conveniosInstitucionales.css?v=1.3.12">
+<link rel="stylesheet" href="<?= BASE_PATH ?>/portal-public/comunidad_formacion/OportunidadesBeneficios/css/conveniosInstitucionales.css?v=1.4.2">
 
 <div class="header-flex">
 
@@ -323,7 +323,8 @@ include dirname(__DIR__, 3) . '/includes/public/head.php';
 
         <?php
 
-        $component       = 'card-principal3';
+        // Misma tarjeta que Convenios/Reconocimientos del inicio (componente y hoja compartidos).
+        $component       = 'card-principal2';
 
         $title           = $convenio['title'];
         $subtitle        = trim((string)$convenio['description']) !== '' ? $convenio['description'] : ' ';
@@ -352,7 +353,7 @@ include dirname(__DIR__, 3) . '/includes/public/head.php';
 
         $extraClass      = 'convenio-grid-card';
 
-        $cardBorderColor = '#C90000';
+        $cardBorderColor = '#858585';
         $cardBgColor     = '#ffffff';
 
         $titleColor      = '#242424';
@@ -362,18 +363,19 @@ include dirname(__DIR__, 3) . '/includes/public/head.php';
         $viewBgColor     = '#D60000';
 
         $cardWidth       = '100%';
-        $cardHeight      = 'auto';
+        $cardHeight      = '390px';
 
-        $imageHeight     = '220px';
-        $imageFit        = 'cover';
+        $imageHeight     = '200px';
+        $imageFit        = 'contain';
+        $imageBlur       = true;
 
-        $titleMinHeight  = '44px';
+        $titleMinHeight  = '50px';
 
         $contentPadding  = '16px 16px 18px';
         $contentGap      = '10px';
 
 
-        include dirname(__DIR__, 3) . '/includes/public/components/card-principal3.php';
+        include dirname(__DIR__, 3) . '/includes/public/components/card-principal2.php';
 
         ?>
 

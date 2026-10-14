@@ -1,6 +1,15 @@
 /* 1. IMPORTACIÓN */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
 
+/* =============================================================================
+   Convenios interinstitucionales
+
+   La TARJETA es el componente compartido card-principal2 (el mismo de Convenios y
+   Reconocimientos del inicio); su aspecto vive en assets/css/card-principal.css.
+   Aquí solo se define la página: cabecera, filtros, la rejilla que ordena las tarjetas
+   y la vista de lista.
+   ============================================================================= */
+
 /* 2. CABECERA */
 .cpl-convenios-page .header-flex {
     display: flex !important;
@@ -47,54 +56,58 @@
     cursor: pointer !important;
 }
 
-/* 4. GRID Y TARJETAS */
+/* 4. REJILLA DE TARJETAS (vista cuadrícula) */
 .cpl-convenios-page .cpl-gallery-grid {
-    display: grid !important;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)) !important;
-    gap: 20px !important;
-    width: 100% !important;
-    box-sizing: border-box !important;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 36px;
+    width: 100%;
+    box-sizing: border-box;
 }
 
 .cpl-convenios-page .cpl-card-item {
-    width: 100% !important;
-    min-width: 0 !important;
-    box-sizing: border-box !important;
-    flex: unset !important;
-    float: none !important;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
 }
 
-.cpl-convenios-page .cpl-card-item > article {
-    width: 100% !important;
-    max-width: 100% !important;
-    box-sizing: border-box !important;
+.cpl-convenios-page .convenio-grid-card {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
 }
 
-.cpl-convenios-page .cpl-card-item img {
-    max-width: 100% !important;
-    object-fit: contain !important;
-}
-
-/* IMAGEN DE LA CARD — Vista Grid */
-.cpl-convenios-page .cpl-card-item .cpl-card-principal__image {
-    width: 100% !important;
-    height: 160px !important;
-    object-fit: contain !important;
-    object-position: center !important;
-    padding: 24px 32px !important;
-    background-color: #f3f4f6 !important;
-    border-radius: 14px 14px 0 0 !important;
-    box-sizing: border-box !important;
-}
-
-/* 5. RESPONSIVO — Tablet grande (1024px) */
-@media (max-width: 1024px) {
-    .cpl-convenios-page .cpl-gallery-grid {
-        grid-template-columns: repeat(2, 1fr) !important;
+@media (max-width: 1200px) {
+    .cpl-convenios-page .cpl-gallery-grid:not(.list-view) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
 
-/* 6. RESPONSIVO — Tablet (768px) */
+@media (max-width: 992px) {
+    .cpl-convenios-page .cpl-gallery-grid:not(.list-view) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 576px) {
+    .cpl-convenios-page .cpl-gallery-grid:not(.list-view) {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+}
+
+/* Efecto al pasar el cursor (solo cuadrícula) */
+.cpl-convenios-page .convenio-grid-card {
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.cpl-convenios-page .convenio-grid-card:hover {
+    border-color: #D60000;
+    box-shadow: 0 6px 18px rgba(214, 0, 0, 0.15);
+    transform: translateY(-2px);
+}
+
+/* 5. RESPONSIVO — cabecera y filtros */
 @media (max-width: 768px) {
     .cpl-convenios-page .header-flex {
         flex-direction: column !important;
@@ -118,37 +131,15 @@
         flex: 1 1 calc(50% - 6px) !important;
         min-width: 130px !important;
     }
-
-    .cpl-convenios-page .cpl-gallery-grid {
-        grid-template-columns: repeat(2, 1fr) !important;
-        gap: 14px !important;
-    }
-
-    .cpl-convenios-page .cpl-card-item .cpl-card-principal__image {
-        height: 130px !important;
-        padding: 16px 20px !important;
-    }
 }
 
-/* 7. RESPONSIVO — Móvil (480px) */
 @media (max-width: 480px) {
     .cpl-convenios-page .cpl-filters select {
         flex: 1 1 100% !important;
     }
-
-    .cpl-convenios-page .cpl-gallery-grid {
-        grid-template-columns: 1fr !important;
-        gap: 12px !important;
-    }
-
-    .cpl-convenios-page .cpl-card-item .cpl-card-principal__image {
-        height: 150px !important;
-        padding: 20px 24px !important;
-    }
 }
 
-/* 8. PAGINACIÓN */
-/* 9. BARRA DERECHA (filtros + toggle juntos) */
+/* 6. BARRA DERECHA (filtros + toggle juntos) */
 .cpl-convenios-page .cpl-filters-bar {
     display: flex !important;
     align-items: center !important;
@@ -157,7 +148,7 @@
     flex-shrink: 0 !important;
 }
 
-/* 10. TOGGLE BOTONES */
+/* 7. TOGGLE BOTONES */
 .cpl-convenios-page .cpl-view-toggle {
     display: flex !important;
     border: 1px solid #e2e8f0 !important;
@@ -188,149 +179,6 @@
     color: #fff !important;
 }
 
-/* ============================================================
-   VISTA LISTA
-   ============================================================ */
-
-/* Contenedor en fila */
-.cpl-convenios-page .cpl-gallery-grid.list-view {
-    grid-template-columns: 1fr !important;
-    gap: 16px !important;
-}
-
-/* Article: flex horizontal, altura fija para que todos los cards sean iguales */
-.cpl-convenios-page .cpl-gallery-grid.list-view .cpl-card-item > article {
-    position: relative !important;
-    display: flex !important;
-    flex-direction: row !important;
-    width: 100% !important;
-    height: auto !important;
-    min-height: 160px !important;
-    max-height: unset !important;
-    align-items: stretch !important;
-    overflow: hidden !important;
-    background: #fff !important;
-    border: 1.5px solid #858585 !important;
-    border-radius: 16px !important;
-}
-
-/* Fondo gris que ocupa TODA la altura de la card */
-.cpl-convenios-page .cpl-gallery-grid.list-view .cpl-card-item > article::before {
-    content: '' !important;
-    position: absolute !important;
-    top: 0 !important;
-    left: 0 !important;
-    width: 200px !important;
-    height: 100% !important;
-    background-color: #f3f4f6 !important;
-    z-index: 0 !important;
-}
-
-/* Imagen: encima del ::before, centrada, tamaño fijo */
-.cpl-convenios-page .cpl-gallery-grid.list-view .cpl-card-item .cpl-card-principal__image {
-    position: relative !important;
-    z-index: 1 !important;
-    width: 200px !important;
-    min-width: 200px !important;
-    max-width: 200px !important;
-    flex: 0 0 200px !important;
-    height: 160px !important;
-    min-height: unset !important;
-    max-height: unset !important;
-    align-self: center !important;
-    object-fit: contain !important;
-    object-position: center !important;
-    padding: 20px !important;
-    background-color: transparent !important; /* el fondo lo da el ::before */
-    border-radius: 0 !important;
-    box-sizing: border-box !important;
-}
-
-/* Contenido: encima del ::before */
-.cpl-convenios-page .cpl-gallery-grid.list-view .cpl-card-item .cpl-card-principal__content {
-    position: relative !important;
-    z-index: 1 !important;
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: space-between !important;
-    padding: 24px 30px !important;
-    text-align: left !important;
-    width: 100% !important;
-}
-
-/* Título */
-.cpl-convenios-page .cpl-gallery-grid.list-view .cpl-card-item .cpl-card-principal__title {
-    justify-content: flex-start !important;
-    text-align: left !important;
-    height: auto !important;
-    margin-bottom: 12px !important;
-    font-size: 1.4rem !important;
-}
-
-/* Subtítulo: clamp a 2 líneas para uniformidad entre cards */
-.cpl-convenios-page .cpl-gallery-grid.list-view .cpl-card-item .cpl-card-principal__subtitle {
-    text-align: left !important;
-    min-height: unset !important;
-    margin-bottom: 20px !important;
-    display: -webkit-box !important;
-    -webkit-line-clamp: 2 !important;
-    -webkit-box-orient: vertical !important;
-    overflow: hidden !important;
-}
-
-/* Botones a la derecha */
-.cpl-convenios-page .cpl-gallery-grid.list-view .cpl-card-item .cpl-card-principal__actions {
-    display: flex !important;
-    justify-content: flex-end !important;
-    margin-top: auto !important;
-    width: 100% !important;
-    gap: 15px !important;
-}
-
-.cpl-convenios-page .cpl-gallery-grid.list-view .cpl-card-item .cpl-card-principal__actions > a,
-.cpl-convenios-page .cpl-gallery-grid.list-view .cpl-card-item .cpl-card-principal__actions > button,
-.cpl-convenios-page .cpl-gallery-grid.list-view .cpl-card-item .cpl-card-principal__button {
-    width: auto !important;
-    min-width: 160px !important;
-    flex: none !important;
-}
-
-/* Espaciado subtítulo vista grid */
-.cpl-convenios-page .cpl-card-item .cpl-card-principal__subtitle {
-    margin-bottom: 16px !important;
-}
-
-/* Responsivo lista → columna en pantallas pequeñas */
-@media (max-width: 850px) {
-    .cpl-convenios-page .cpl-gallery-grid.list-view .cpl-card-item > article {
-        flex-direction: column !important;
-    }
-
-    .cpl-convenios-page .cpl-gallery-grid.list-view .cpl-card-item > article::before {
-        width: 100% !important;
-        height: 160px !important;
-    }
-
-    .cpl-convenios-page .cpl-gallery-grid.list-view .cpl-card-item .cpl-card-principal__image {
-        width: 100% !important;
-        min-width: unset !important;
-        max-width: 100% !important;
-        flex: unset !important;
-        align-self: center !important;
-        border-radius: 0 !important;
-    }
-}
-
-/* Card presentation aligned with Pronunciamientos. */
-.cpl-convenios-page .cpl-gallery-grid {
-    grid-template-columns: repeat(4, 1fr) !important;
-    gap: 36px !important;
-}
-
-.cpl-convenios-page .convenio-list-card-shell {
-    display: none;
-}
-
 .cpl-convenios-page .convenio-view-icon--grid {
     display: none;
 }
@@ -343,130 +191,7 @@
     display: inline-block;
 }
 
-.cpl-convenios-page .cpl-gallery-grid.list-view {
-    grid-template-columns: 1fr !important;
-    gap: 16px !important;
-}
-
-
-.cpl-convenios-page .convenio-grid-card .cpl-card-principal__image {
-    height: 178px !important;
-    padding: 0 !important;
-    object-fit: cover !important;
-    border-radius: 0 !important;
-}
-
-.cpl-convenios-page .cpl-gallery-grid:not(.list-view) .convenio-grid-card .cpl-card-principal__content:not(:has(.cpl-card-principal__actions))::after {
-    content: '';
-    display: block;
-    width: 100%;
-    height: 40px;
-    min-height: 40px;
-}
-
-.cpl-convenios-page .convenio-grid-card .cpl-card-principal__etiqueta,
-.cpl-convenios-page .convenio-list-card .cpl-card-lista__etiqueta {
-    height: 20px;
-    min-height: 20px;
-}
-
-.cpl-convenios-page .convenio-grid-card .cpl-card-principal__content {
-    padding-top: 14px !important;
-}
-
-.cpl-convenios-page .convenio-grid-card .cpl-card-principal__title {
-    height: 44px;
-    min-height: 44px;
-    margin: 0;
-    text-transform: uppercase;
-}
-
-.cpl-convenios-page .convenio-list-card .cpl-card-lista__thumbnail img {
-    object-fit: cover !important;
-}
-
-.cpl-convenios-page .convenio-list-card .cpl-card-lista__content {
-    padding: 20px 24px 18px !important;
-}
-
-.cpl-convenios-page .convenio-list-card .cpl-card-lista__etiqueta {
-    margin-bottom: 8px;
-    gap: 8px;
-    font-weight: 500;
-}
-
-.cpl-convenios-page .convenio-list-card .cpl-card-lista__title {
-    height: 24px;
-    min-height: 24px;
-    margin: 10px 0 8px;
-    font-size: 20px;
-    font-weight: 800;
-    color: #111827;
-    line-height: 1.2;
-    display: -webkit-box;
-    -webkit-line-clamp: 1;
-    line-clamp: 1;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.cpl-convenios-page .convenio-list-card .cpl-card-lista__description {
-    margin: 0;
-}
-
-.cpl-convenios-page .convenio-list-card .cpl-card-lista__actions {
-    gap: 10px;
-    margin-top: 14px !important;
-    padding: 0 !important;
-}
-
-@media (max-width: 1200px) {
-    .cpl-convenios-page .cpl-gallery-grid:not(.list-view) {
-        grid-template-columns: repeat(3, 1fr) !important;
-    }
-}
-
-@media (max-width: 992px) {
-    .cpl-convenios-page .cpl-gallery-grid:not(.list-view) {
-        grid-template-columns: repeat(2, 1fr) !important;
-    }
-}
-
-@media (max-width: 576px) {
-    .cpl-convenios-page .cpl-gallery-grid:not(.list-view) {
-        grid-template-columns: 1fr !important;
-    }
-}
-
-.convenios-pagination.pagination {
-    gap: 30px !important;
-    padding: var(--spacing-lg) 0 !important;
-    margin-top: 0 !important;
-    margin-bottom: 0 !important;
-}
-
-.cpl-convenios-page .convenio-grid-card,
-.cpl-convenios-page .convenio-grid-card article {
-    border: 1.5px solid #858585 !important;
-    transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease !important;
-}
-
-.cpl-convenios-page .convenio-grid-card:hover,
-.cpl-convenios-page .convenio-grid-card:hover article {
-    border-color: #D60000 !important;
-    box-shadow: 0 6px 18px rgba(214, 0, 0, 0.15) !important;
-    transform: translateY(-2px) !important;
-}
-
 /* Botón al costado de los filtros */
-.cpl-convenios-page .page-header__filters {
-    display: flex !important;
-    align-items: end !important;
-    gap: 12px !important;
-}
-
-/* Botón vista junto a filtros */
 .cpl-convenios-page .page-header__filters {
     display: flex !important;
     align-items: end !important;
@@ -498,46 +223,87 @@
     background: #fff !important;
 }
 
-/* Vista horizontal */
+/* 8. VISTA LISTA: la misma tarjeta, en una fila (imagen a la izquierda, texto y botones a la derecha) */
 .cpl-convenios-page .cpl-gallery-grid.list-view {
-    grid-template-columns: 1fr !important;
-    gap: 18px !important;
+    grid-template-columns: 1fr;
+    gap: 16px;
 }
 
-.cpl-convenios-page .cpl-gallery-grid.list-view .cpl-card-item {
-    width: 100% !important;
-}
-
-.cpl-convenios-page .cpl-gallery-grid.list-view .convenio-grid-card-shell article,
 .cpl-convenios-page .cpl-gallery-grid.list-view .convenio-grid-card {
-    display: flex !important;
-    flex-direction: row !important;
-    width: 100% !important;
-    min-height: 220px !important;
+    flex-direction: row;
+    width: 100%;
+    height: auto;
+    min-height: 180px;
+    align-items: stretch;
 }
 
-.cpl-convenios-page .cpl-gallery-grid.list-view .cpl-card-principal__image {
-    width: 320px !important;
-    min-width: 320px !important;
-    height: 220px !important;
-    object-fit: cover !important;
+.cpl-convenios-page .cpl-gallery-grid.list-view .cpl-card-principal__media {
+    flex: 0 0 240px;
+    width: 240px;
+    height: auto;
+    min-height: 180px;
+}
+
+/* La imagen no aporta altura: se ajusta a la columna, para que todas las filas de la lista queden parejas */
+.cpl-convenios-page .cpl-gallery-grid.list-view .cpl-card-principal__media .cpl-card-principal__image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
 }
 
 .cpl-convenios-page .cpl-gallery-grid.list-view .cpl-card-principal__content {
-    flex: 1 !important;
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: space-between !important;
+    justify-content: space-between;
+    padding: 20px 28px;
+    text-align: left;
 }
 
+.cpl-convenios-page .cpl-gallery-grid.list-view .cpl-card-principal__title {
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    margin-bottom: 8px;
+    font-size: 1.25rem;
+    text-align: left;
+}
+
+.cpl-convenios-page .cpl-gallery-grid.list-view .cpl-card-principal__subtitle {
+    height: auto;
+    min-height: 0;
+    max-height: none;
+}
+
+.cpl-convenios-page .cpl-gallery-grid.list-view .cpl-card-principal__actions {
+    justify-content: flex-end;
+    gap: 15px;
+    width: 100%;
+}
+
+.cpl-convenios-page .cpl-gallery-grid.list-view .cpl-card-principal__actions > a,
+.cpl-convenios-page .cpl-gallery-grid.list-view .cpl-card-principal__actions > button,
+.cpl-convenios-page .cpl-gallery-grid.list-view .cpl-card-principal__actions > form {
+    width: auto;
+    min-width: 160px;
+    flex: none;
+}
+
+/* En pantallas pequeñas la lista pasa a columna (imagen arriba) */
 @media (max-width: 768px) {
-    .cpl-convenios-page .cpl-gallery-grid.list-view .convenio-grid-card-shell article,
     .cpl-convenios-page .cpl-gallery-grid.list-view .convenio-grid-card {
-        flex-direction: column !important;
+        flex-direction: column;
     }
 
-    .cpl-convenios-page .cpl-gallery-grid.list-view .cpl-card-principal__image {
-        width: 100% !important;
-        min-width: 100% !important;
+    .cpl-convenios-page .cpl-gallery-grid.list-view .cpl-card-principal__media {
+        flex: 0 0 200px;
+        width: 100%;
+        height: 200px;
+        min-height: 200px;
     }
+}
+
+/* 9. PAGINACIÓN */
+.convenios-pagination.pagination {
+    gap: 30px !important;
+    padding: var(--spacing-lg) 0 !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
 }

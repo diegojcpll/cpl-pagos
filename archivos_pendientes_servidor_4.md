@@ -14,4 +14,14 @@ Recordatorios para armar el zip del profe:
 
 ## Pendientes
 
-(sin pendientes todavía)
+
+### Tarjetas de Convenios y Reconocimientos: un solo componente con su CSS en una hoja compartida (2026-10-13)
+
+Pedido: uniformizar la estética de las tarjetas (sin cambiar redirecciones). Antes cada tarjeta imprimía su propio `<style>` con un nombre de clase aleatorio (`uniqid()`), por lo que un cambio no se reflejaba en las demás y el CSS no aparecía en ningún archivo; además la página de Convenios usaba otro componente (`card-principal3`) con otro aspecto.
+
+Qué cambia: (1) el estilo de la tarjeta vive en `assets/css/card-principal.css` (clases fijas + variables CSS en el `<article>`); `card-principal2.php` ya no imprime `<style>` y enlaza esa hoja una sola vez por página. En el inicio se verificó que las medidas quedan iguales a las de antes (390 px de tarjeta, 200 px de imagen, `contain`, fondo difuminado). (2) La página de Convenios interinstitucionales usa ahora el mismo componente y los mismos valores que el inicio (borde gris, imagen completa con fondo difuminado, título sin mayúsculas forzadas), y su CSS se reescribió y simplificó: solo la rejilla (4/3/2/1 columnas) y la vista de lista. Vista cuadrícula, lista y móvil comprobadas. Sin cambios de BD ni de enlaces/redirecciones. Ctrl+F5 tras subirlo.
+
+- [ ] assets/css/card-principal.css (ARCHIVO NUEVO)
+- [ ] includes/public/components/card-principal2.php
+- [ ] portal-public/comunidad_formacion/OportunidadesBeneficios/conveniosInstitucionales.php
+- [ ] portal-public/comunidad_formacion/OportunidadesBeneficios/css/conveniosInstitucionales.css
