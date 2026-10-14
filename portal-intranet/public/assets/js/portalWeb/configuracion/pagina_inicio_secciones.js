@@ -225,12 +225,15 @@
     }
 
     function htmlMiniatura(seccion, item, grande) {
-        // Un convenio sin portada elegida muestra el logo del CPL, igual que en el portal público.
-        const ruta = urlArchivo(item.imagen || (seccion === 'convenios' ? '/assets/img/logo-cpl.png' : ''));
+        // Convenio sin portada elegida o reconocimiento sin foto: el portal público muestra el logo del CPL, y la
+        // vista previa también (antes quedaba un ícono genérico).
+        const logo = urlArchivo('/assets/img/logo-cpl.png');
+        const ruta = urlArchivo(item.imagen) || logo;
         const icono = seccion === 'reconocimientos' ? 'fa-award' : 'fa-handshake';
         // El ícono queda detrás; si la imagen carga, lo tapa; si falla, se quita y se ve el ícono.
         return `<span class="pi-media${grande ? ' pi-media--grande' : ''}"><i class="fa-solid ${icono}" aria-hidden="true"></i>${
-            ruta ? `<img src="${escaparHtml(ruta)}" alt="" loading="lazy" onerror="this.remove()">` : ''
+            // Si el archivo no carga (el portal público también cae al logo cuando no lo encuentra), se prueba con el logo; si tampoco, se quita y queda el ícono.
+            `<img src="${escaparHtml(ruta)}" alt="" loading="lazy" onerror="if(this.dataset.logo){this.remove()}else{this.dataset.logo='1';this.src='${escaparHtml(logo)}'}">`
         }</span>`;
     }
 
