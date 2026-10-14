@@ -72,6 +72,16 @@
     background: transparent;
 }
 
+/* Si los bordes de la imagen son lisos (logo de fondo blanco o de un color), el fondo se rellena liso
+   con ese color en vez de difuminarse; lo decide assets/js/card-principal.js */
+.cpl-card-principal2 .cpl-card-principal__media[data-fondo="solido"] {
+    background: var(--media-solid, #ffffff);
+}
+
+.cpl-card-principal2 .cpl-card-principal__media[data-fondo="solido"]::before {
+    display: none;
+}
+
 /* Contenido */
 .cpl-card-principal2 .cpl-card-principal__content {
     width: 100%;

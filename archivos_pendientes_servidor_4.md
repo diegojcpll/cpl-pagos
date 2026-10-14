@@ -25,3 +25,11 @@ Qué cambia: (1) el estilo de la tarjeta vive en `assets/css/card-principal.css`
 - [ ] includes/public/components/card-principal2.php
 - [ ] portal-public/comunidad_formacion/OportunidadesBeneficios/conveniosInstitucionales.php
 - [ ] portal-public/comunidad_formacion/OportunidadesBeneficios/css/conveniosInstitucionales.css
+
+### Tarjetas: fondo liso cuando la imagen es un logo de fondo blanco (2026-10-13)
+
+Pedido del profe: el difuminado le gusta, pero con imágenes de fondo blanco (logos como UCV o ANP) se veía raro (manchas rojas/azules a los lados del rectángulo blanco). Ahora un pequeño script mira el borde de la imagen: si es blanco o de un solo color (o un PNG transparente), el fondo de la caja se rellena liso con ese color y el logo se funde con la tarjeta; si es una foto, se conserva el difuminado. Si el navegador no puede leer la imagen, no hace nada y queda el difuminado de siempre. Probado con logo sobre blanco, foto, fondo de color liso y PNG transparente (y con el logo del CPL que toca el borde). Sin cambios de BD. Ctrl+F5 tras subirlo.
+
+- [ ] assets/js/card-principal.js (ARCHIVO NUEVO)
+- [ ] assets/css/card-principal.css (se une al cambio anotado arriba)
+- [ ] includes/public/components/card-principal2.php (se une al cambio anotado arriba)

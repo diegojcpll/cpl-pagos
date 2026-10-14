@@ -87,6 +87,9 @@ if (empty($GLOBALS['__cpl_card_principal2_css'])) {
     $cardCssBase = defined('BASE_PATH') ? BASE_PATH : $assetsBasePath;
     $cardCssFile = dirname(__DIR__, 3) . '/assets/css/card-principal.css';
     echo '<link rel="stylesheet" href="' . cpl_card_escape($cardCssBase . '/assets/css/card-principal.css?v=' . (int) @filemtime($cardCssFile)) . '">' . "\n";
+    // Adapta el fondo de la imagen: liso si sus bordes son blancos/de un color, difuminado si es una foto.
+    $cardJsFile = dirname(__DIR__, 3) . '/assets/js/card-principal.js';
+    echo '<script src="' . cpl_card_escape($cardCssBase . '/assets/js/card-principal.js?v=' . (int) @filemtime($cardJsFile)) . '" defer></script>' . "\n";
 }
 
 // Valores propios de esta tarjeta como variables CSS (solo las que difieren de la hoja).
