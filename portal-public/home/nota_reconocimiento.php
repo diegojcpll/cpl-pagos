@@ -368,7 +368,8 @@ foreach ($imagenesAdjuntas as $img) {
 $archivosPreview = [];
 $rutasPreview = [];
 $heroImageNormalizada = $heroImage !== '' ? normalizarRutaDetalle($basePath, $heroImage) : '';
-$heroClave = $heroImageNormalizada !== '' ? claveArchivoSubido($heroImageNormalizada) : '';
+// Con el logo por defecto (convenio sin portada) no se compara por nombre: un adjunto llamado igual no es "la misma foto".
+$heroClave = ($heroImageNormalizada !== '' && !$portadaPorDefecto) ? claveArchivoSubido($heroImageNormalizada) : '';
 foreach ($multimedia as $media) {
     $mediaUrl = normalizarRutaDetalle($basePath, $media['med_ruta'] ?? '');
     // La imagen principal (en convenios, la portada elegida con la estrellita) se muestra en el panel de
