@@ -65,3 +65,5 @@ composer.phar
 
 
 tailwindcss-windows-x64.exe
+# Sesiones de respaldo creadas por config/basePath.php
+storage/sessions/

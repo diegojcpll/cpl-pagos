@@ -28,6 +28,35 @@ if (
 }
 
 if (session_status() === PHP_SESSION_NONE) {
+    // Si la carpeta de sesiones de esta versión de PHP no existe o no se puede
+    // escribir (pasa en cPanel al cambiar de versión: /var/cpanel/php/sessions/
+    // alt-phpXX), session_start() falla con avisos y no se guarda el login.
+    // En ese caso se usa una carpeta propia, fuera del acceso web.
+    $rutaSesiones = trim((string) session_save_path());
+    if (($pos = strrpos($rutaSesiones, ';')) !== false) {
+        $rutaSesiones = substr($rutaSesiones, $pos + 1);
+    }
+
+    if ($rutaSesiones === '' || !is_dir($rutaSesiones) || !is_writable($rutaSesiones)) {
+        $candidatas = [
+            dirname(__DIR__) . '/storage/sessions',
+            rtrim(str_replace('\\', '/', sys_get_temp_dir()), '/') . '/cpl_sessions',
+        ];
+        foreach ($candidatas as $dir) {
+            if (!is_dir($dir)) {
+                @mkdir($dir, 0700, true);
+            }
+            if (is_dir($dir) && is_writable($dir)) {
+                $ht = $dir . '/.htaccess';
+                if (!is_file($ht)) {
+                    @file_put_contents($ht, "Require all denied\n");
+                }
+                session_save_path($dir);
+                break;
+            }
+        }
+    }
+
     if (session_name() !== $sessionName) {
         session_name($sessionName);
     }

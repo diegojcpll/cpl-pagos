@@ -109,3 +109,9 @@ Títulos y etiquetas de Portal web y otras pantallas del intranet que estaban en
 - [ ] portal-intranet/views/portalWeb/gestionOperativa/mesa_partes.php
 - [ ] portal-intranet/views/portalWeb/gestionOperativa/tickets.php
 - [ ] portal-intranet/views/portalWeb/gestionOperativa/tramites.php
+
+### Sesiones: carpeta de respaldo si la de PHP no existe (2026-10-15)
+
+En el servidor, tras cambiar a PHP 8.2 (alt-php82), `session_start()` mostraba «open(/var/cpanel/php/sessions/alt-php82/…) failed: No such file or directory» en `config/basePath.php` y la sesión no se guardaba. Ahora, antes de iniciar la sesión, se comprueba que la carpeta de sesiones exista y sea escribible; si no, se usa `storage/sessions` (con `.htaccess` «Require all denied», se crea sola) o, en último caso, la carpeta temporal del sistema. Si la de PHP es válida no cambia nada. Sin cambios de BD. Nota: la causa real es de cPanel (falta la carpeta de la versión); esto es solo la protección.
+
+- [ ] config/basePath.php (se une al cambio de INTRANET_URL anotado arriba)
