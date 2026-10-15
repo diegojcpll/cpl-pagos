@@ -42,11 +42,19 @@ final class MoraService
     ) {
     }
 
-    /** @return array{tolerancia_inhabilitacion:float,limite_suspension:float,monto_multa:float} */
+    /** @return array{tolerancia_inhabilitacion:float,limite_suspension:float,monto_multa:float,limite_perdida_condicion:float} */
     public function config(): array
     {
         if ($this->config === null) {
-            $this->config = ['tolerancia_inhabilitacion' => 3.0, 'limite_suspension' => 6.0, 'monto_multa' => 20.0];
+            $this->config = [
+                'tolerancia_inhabilitacion' => 3.0,
+                // Reglamento Art. 70: "más de seis" cuotas = desde la séptima.
+                'limite_suspension' => 7.0,
+                // Reglamento Art. 70: 1.5 % de la UIT (UIT 2026 = S/ 5,500).
+                'monto_multa' => 82.5,
+                // Estatuto Art. 24.b: dos años consecutivos sin cotizar = 24 cuotas mensuales.
+                'limite_perdida_condicion' => 24.0,
+            ];
             foreach ($this->colegiados->conexion()->query('SELECT cfg_clave, cfg_valor FROM CONFIG_MORA')->fetchAll(\PDO::FETCH_KEY_PAIR) as $k => $v) {
                 if (isset($this->config[$k])) {
                     $this->config[$k] = (float) $v;
@@ -101,8 +109,13 @@ final class MoraService
                 'cuotas_vencidas' => $vencidas,
                 'saldo_vencido' => (float) $f['saldo_vencido'],
                 'nivel' => $nivel,
+                // Art. 24.b: 2 años sin cotizar (24 cuotas) implica perder la condición de miembro
+                // habilitado y la suspensión de sus derechos. El estado sigue siendo Suspendido.
+                'pierde_condicion' => $vencidas >= $this->config()['limite_perdida_condicion'],
                 'nivel_texto' => match ($nivel) {
-                    'SUS' => 'Suspensión',
+                    'SUS' => $vencidas >= $this->config()['limite_perdida_condicion']
+                        ? 'Suspensión (2 años sin cotizar: pierde la condición, Art. 24.b)'
+                        : 'Suspensión',
                     'INH' => 'Inhabilitación',
                     default => 'Al día',
                 },

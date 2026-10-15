@@ -13,6 +13,8 @@ final class RequisitoDto
         public readonly string $nombreApp,
         public readonly string $abreviatura,
         public readonly bool $activo,
+        /** Categoría a la que aplica (Estatuto Art. 13 y 14); null = todas. */
+        public readonly ?int $catId = null,
     ) {
     }
 
@@ -25,6 +27,7 @@ final class RequisitoDto
             nombreApp: trim((string) ($fila['req_nombre_app'] ?? '')),
             abreviatura: trim((string) ($fila['req_abreviatura'] ?? '')),
             activo: (string) ($fila['req_estado'] ?? '0') === '1',
+            catId: isset($fila['req_cat_id']) && $fila['req_cat_id'] !== '' ? (int) $fila['req_cat_id'] : null,
         );
     }
 
@@ -38,6 +41,12 @@ final class RequisitoDto
             'abreviatura' => $this->abreviatura,
             'estado' => $this->activo ? '1' : '0',
             'estado_texto' => $this->activo ? 'Activo' : 'Inactivo',
+            'cat_id' => $this->catId,
+            'categoria_texto' => match ($this->catId) {
+                1 => 'Solo ordinarios',
+                2 => 'Solo transitorios',
+                default => 'Todas las categorías',
+            },
         ];
     }
 }

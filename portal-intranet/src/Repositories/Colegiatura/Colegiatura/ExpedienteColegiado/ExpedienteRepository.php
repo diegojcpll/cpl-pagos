@@ -103,8 +103,10 @@ final class ExpedienteRepository extends BaseRepository
             SELECT r.req_nombre_app, COALESCE(rc.rc_estado, 0) AS rc_estado
             FROM REQUISITO r
             LEFT JOIN REQUISITO_COLEGIADO rc ON rc.req_id = r.req_id AND rc.col_id = ?
-            WHERE r.req_estado = 1 OR rc.rc_id IS NOT NULL
+            WHERE (r.req_estado = 1 AND (r.req_cat_id IS NULL
+                      OR r.req_cat_id = (SELECT c0.cat_id FROM COLEGIADO c0 WHERE c0.col_id = ?)))
+               OR rc.rc_id IS NOT NULL
             ORDER BY r.req_nombre_app ASC
-        ', [$colId]);
+        ', [$colId, $colId]);
     }
 }

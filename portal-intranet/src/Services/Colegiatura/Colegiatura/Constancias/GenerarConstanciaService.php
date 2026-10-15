@@ -93,6 +93,9 @@ final class GenerarConstanciaService
 
             if ($esHabilidad && (string) ($colegiado['esthab_abreviatura'] ?? '') !== 'HAB') {
                 $errores['tit_id'] = 'Este colegiado no está habilitado; no se le puede emitir un Certificado de habilidad.';
+            } elseif ($esHabilidad && $this->repositorio->contarDeudasVencidas($colId) > 0) {
+                // Art. 45: la constancia solo se entrega a quien no tiene deuda alguna ni sanción.
+                $errores['tit_id'] = 'Este colegiado tiene cuotas vencidas sin pagar; el Art. 45 del Estatuto exige no tener deuda alguna para emitir el Certificado de habilidad.';
             }
         }
 

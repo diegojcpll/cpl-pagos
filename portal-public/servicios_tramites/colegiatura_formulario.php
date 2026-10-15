@@ -318,7 +318,7 @@ include dirname(__DIR__, 2) . '/includes/public/head.php';
         <section>
             <h1 class="text-3xl font-bold mb-4">Trámite de colegiatura</h1>
             <div class="mb-8 flex flex-col md:flex-row md:items-end gap-6">
-                <p class="text-gray-600 flex-1">Para poder realizar de manera exitosa el trámite de colegiatura, se necesitan los datos solicitados y subir los siguientes archivos: Título profesional (original y copia), DNI (copia), Solicitud de Inscripción, Fotografía de tamaño carnet o pasaporte, Comprobante de pago por derecho de inscripción.</p>
+                <p class="text-gray-600 flex-1">Para poder realizar de manera exitosa el trámite de colegiatura, se necesitan los datos solicitados y subir los siguientes archivos: Título profesional legalizado (original y copia) con su constancia de inscripción en SUNEDU, DNI (copia), Certificado Único Laboral, Solicitud dirigida al decano, Ficha de inscripción, cuatro (4) fotografías tamaño pasaporte con fondo blanco, Declaración jurada, Formato de firma digital y comprobante de pago por derecho de colegiación (Estatuto Art. 13 y Reglamento Art. 38).</p>
                 <?php renderBotonTerciario([
                     'icon' => $basePath . '/assets/img/eye.svg',
                     'slot' => 'Ver requisitos',

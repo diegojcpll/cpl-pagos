@@ -33,7 +33,7 @@ final class SancionRepository extends BaseRepository
     {
         return $this->consultar('
             SELECT sanc_id, col_id, sanc_tipo, sanc_motivo, sanc_organo, sanc_resolucion,
-                   sanc_fecha_inicio, sanc_fecha_fin, sanc_estado
+                   sanc_fecha_inicio, sanc_fecha_hecho, sanc_fecha_fin, sanc_estado
             FROM SANCION
             WHERE col_id = ?
             ORDER BY sanc_fecha_inicio DESC, sanc_id DESC
@@ -45,9 +45,20 @@ final class SancionRepository extends BaseRepository
     {
         return $this->consultarUna('
             SELECT sanc_id, col_id, sanc_tipo, sanc_motivo, sanc_organo, sanc_resolucion,
-                   sanc_fecha_inicio, sanc_fecha_fin, sanc_estado
+                   sanc_fecha_inicio, sanc_fecha_hecho, sanc_fecha_fin, sanc_estado
             FROM SANCION WHERE sanc_id = ? LIMIT 1
         ', [$sancId]);
+    }
+
+    /** Suspensiones ya impuestas al colegiado (reincidencia del Art. 88.b), sin contar $excluirSancId. */
+    public function contarSuspensionesPrevias(int $colId, int $excluirSancId = 0): int
+    {
+        $fila = $this->consultarUna(
+            'SELECT COUNT(*) AS total FROM SANCION WHERE col_id = ? AND sanc_tipo = ? AND sanc_id <> ?',
+            [$colId, 'Suspensión', $excluirSancId]
+        );
+
+        return (int) ($fila['total'] ?? 0);
     }
 
     public function existeColegiado(int $colId): bool
@@ -59,9 +70,9 @@ final class SancionRepository extends BaseRepository
     public function crear(array $datos): void
     {
         $this->ejecutar('
-            INSERT INTO SANCION (col_id, sanc_tipo, sanc_motivo, sanc_organo, sanc_resolucion, sanc_fecha_inicio, sanc_fecha_fin, sanc_estado)
-            VALUES (?, ?, ?, ?, ?, ?, ?, 1)
-        ', [$datos['col_id'], $datos['sanc_tipo'], $datos['sanc_motivo'], $datos['sanc_organo'], $datos['sanc_resolucion'], $datos['sanc_fecha_inicio'], $datos['sanc_fecha_fin']]);
+            INSERT INTO SANCION (col_id, sanc_tipo, sanc_motivo, sanc_organo, sanc_resolucion, sanc_fecha_inicio, sanc_fecha_hecho, sanc_fecha_fin, sanc_estado)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)
+        ', [$datos['col_id'], $datos['sanc_tipo'], $datos['sanc_motivo'], $datos['sanc_organo'], $datos['sanc_resolucion'], $datos['sanc_fecha_inicio'], $datos['sanc_fecha_hecho'], $datos['sanc_fecha_fin']]);
     }
 
     /** @param array<string,mixed> $datos */
@@ -70,9 +81,9 @@ final class SancionRepository extends BaseRepository
         $this->ejecutar('
             UPDATE SANCION
             SET col_id = ?, sanc_tipo = ?, sanc_motivo = ?, sanc_organo = ?,
-                sanc_resolucion = ?, sanc_fecha_inicio = ?, sanc_fecha_fin = ?
+                sanc_resolucion = ?, sanc_fecha_inicio = ?, sanc_fecha_hecho = ?, sanc_fecha_fin = ?
             WHERE sanc_id = ?
-        ', [$datos['col_id'], $datos['sanc_tipo'], $datos['sanc_motivo'], $datos['sanc_organo'], $datos['sanc_resolucion'], $datos['sanc_fecha_inicio'], $datos['sanc_fecha_fin'], $sancId]);
+        ', [$datos['col_id'], $datos['sanc_tipo'], $datos['sanc_motivo'], $datos['sanc_organo'], $datos['sanc_resolucion'], $datos['sanc_fecha_inicio'], $datos['sanc_fecha_hecho'], $datos['sanc_fecha_fin'], $sancId]);
     }
 
     public function actualizarEstado(int $sancId, int $nuevoEstado): void

@@ -39,9 +39,10 @@ final class RequisitoService
         return RequisitoDto::desdeFila($fila);
     }
 
-    public function crear(string $nombreWeb, string $nombreApp, string $abreviatura): void
+    public function crear(string $nombreWeb, string $nombreApp, string $abreviatura, ?int $catId = null): void
     {
         [$nombreWeb, $nombreApp, $abreviatura, $errores] = $this->normalizar($nombreWeb, $nombreApp, $abreviatura);
+        $catId = $this->categoriaValida($catId);
 
         if ($errores !== []) {
             throw new ValidationException($errores, 'Revisa los campos señalados.');
@@ -54,12 +55,13 @@ final class RequisitoService
             );
         }
 
-        $this->repositorio->crear($nombreWeb, $nombreApp, $abreviatura);
+        $this->repositorio->crear($nombreWeb, $nombreApp, $abreviatura, $catId);
     }
 
-    public function actualizar(int $id, string $nombreWeb, string $nombreApp, string $abreviatura): void
+    public function actualizar(int $id, string $nombreWeb, string $nombreApp, string $abreviatura, ?int $catId = null): void
     {
         [$nombreWeb, $nombreApp, $abreviatura, $errores] = $this->normalizar($nombreWeb, $nombreApp, $abreviatura);
+        $catId = $this->categoriaValida($catId);
 
         if ($errores !== []) {
             throw new ValidationException($errores, 'Revisa los campos señalados.');
@@ -80,7 +82,7 @@ final class RequisitoService
             );
         }
 
-        $this->repositorio->actualizar($id, $nombreWeb, $nombreApp, $abreviatura);
+        $this->repositorio->actualizar($id, $nombreWeb, $nombreApp, $abreviatura, $catId);
     }
 
     public function cambiarEstado(int $id): RequisitoDto
@@ -122,6 +124,12 @@ final class RequisitoService
             // confirmar su existencia una línea antes.
             throw new RuntimeException('No se pudo confirmar la eliminación del requisito.');
         }
+    }
+
+    /** Solo Ordinario (1) y Transitorio (2) se incorporan por expediente (Art. 13 y 14); otro valor = todas. */
+    private function categoriaValida(?int $catId): ?int
+    {
+        return $catId === 1 || $catId === 2 ? $catId : null;
     }
 
     /**

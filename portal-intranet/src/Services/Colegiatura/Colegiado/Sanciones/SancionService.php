@@ -113,6 +113,7 @@ final class SancionService
             'sanc_organo' => (string) $fila['sanc_organo'],
             'sanc_resolucion' => trim((string) ($fila['sanc_resolucion'] ?? '')),
             'sanc_fecha_inicio' => $this->fechaIso($fila['sanc_fecha_inicio'] ?? null),
+            'sanc_fecha_hecho' => $this->fechaIso($fila['sanc_fecha_hecho'] ?? null),
             'sanc_fecha_fin' => $this->fechaIso($fila['sanc_fecha_fin'] ?? null),
             'sanc_estado' => (int) $fila['sanc_estado'],
         ];
@@ -129,6 +130,7 @@ final class SancionService
         $organo = trim((string) ($input['sanc_organo'] ?? ''));
         $resolucion = trim((string) ($input['sanc_resolucion'] ?? ''));
         $fechaInicio = trim((string) ($input['sanc_fecha_inicio'] ?? ''));
+        $fechaHecho = trim((string) ($input['sanc_fecha_hecho'] ?? ''));
         $fechaFin = trim((string) ($input['sanc_fecha_fin'] ?? ''));
 
         if ($accion === 'actualizar' && $sancId <= 0) {
@@ -161,6 +163,23 @@ final class SancionService
             $errores['sanc_fecha_inicio'] = 'Ingresa una fecha de inicio válida.';
         }
 
+        // Art. 89: no se puede iniciar investigación ni aplicar sanción por hechos con
+        // más de dos años desde su comisión. La fecha de los hechos es obligatoria al
+        // registrar; al editar una sanción antigua (sin ese dato) se permite dejarla vacía.
+        if ($fechaHecho === '') {
+            if ($accion !== 'actualizar') {
+                $errores['sanc_fecha_hecho'] = 'Ingresa la fecha en que ocurrieron los hechos.';
+            }
+        } elseif (!$this->fechaSqlValida($fechaHecho)) {
+            $errores['sanc_fecha_hecho'] = 'Ingresa una fecha de los hechos válida.';
+        } elseif (empty($errores['sanc_fecha_inicio'])) {
+            if ($fechaHecho > $fechaInicio) {
+                $errores['sanc_fecha_hecho'] = 'La fecha de los hechos no puede ser posterior al inicio de la sanción.';
+            } elseif ($fechaInicio > date('Y-m-d', strtotime($fechaHecho . ' +2 years'))) {
+                $errores['sanc_fecha_hecho'] = 'Art. 89 del Estatuto: la falta prescribió (pasaron más de 2 años desde los hechos); no se puede aplicar la sanción.';
+            }
+        }
+
         // Art. 88.b: la Suspensión es temporal y exige un periodo; las demás
         // sanciones de esta lista son permanentes -- se ignora cualquier
         // fecha_fin enviada para ellas en vez de rechazar la petición.
@@ -169,6 +188,18 @@ final class SancionService
                 $errores['sanc_fecha_fin'] = 'La suspensión requiere una fecha de fin.';
             } elseif (empty($errores['sanc_fecha_inicio']) && $fechaFin <= $fechaInicio) {
                 $errores['sanc_fecha_fin'] = 'La fecha de fin debe ser posterior a la de inicio.';
+            } elseif (empty($errores['sanc_fecha_inicio']) && $colId > 0) {
+                // Art. 88.b: mínimo 6 meses y máximo 2 años; 4 años en caso de reincidencia.
+                $reincidente = $this->repositorio->contarSuspensionesPrevias($colId, $sancId) > 0;
+                $anios = $reincidente ? 4 : 2;
+
+                if ($fechaFin < date('Y-m-d', strtotime($fechaInicio . ' +6 months'))) {
+                    $errores['sanc_fecha_fin'] = 'La suspensión debe durar como mínimo 6 meses (Art. 88.b).';
+                } elseif ($fechaFin > date('Y-m-d', strtotime($fechaInicio . ' +' . $anios . ' years'))) {
+                    $errores['sanc_fecha_fin'] = $reincidente
+                        ? 'Por reincidencia la suspensión puede durar como máximo 4 años (Art. 88.b).'
+                        : 'La suspensión puede durar como máximo 2 años (Art. 88.b); 4 años solo en caso de reincidencia.';
+                }
             }
         } else {
             $fechaFin = '';
@@ -185,6 +216,7 @@ final class SancionService
             'sanc_organo' => $organo,
             'sanc_resolucion' => $resolucion !== '' ? $resolucion : null,
             'sanc_fecha_inicio' => $fechaInicio,
+            'sanc_fecha_hecho' => $fechaHecho !== '' ? $fechaHecho : null,
             'sanc_fecha_fin' => $fechaFin !== '' ? $fechaFin : null,
         ];
 

@@ -168,6 +168,11 @@ function constancia_pdf_emitir(array $d): void
 
     // Fecha de vencimiento de la habilidad (vacío si no hay registro)
     $vencRaw = $d['col_fecha_vencimiento_habilidad'] ?? null;
+    // Estatuto Art. 47: la constancia de habilidad profesional tiene una vigencia de
+    // tres meses a partir de su emisión; esa fecha manda sobre cualquier otra.
+    if (stripos((string) ($d['tit_nombre'] ?? ''), 'habilidad') !== false) {
+        $vencRaw = date('Y-m-d', strtotime('+3 months', $emisionTs));
+    }
     if (!empty($vencRaw) && ($vencTs = strtotime((string) $vencRaw)) !== false) {
         $vencDia  = date('d', $vencTs);
         $vencMes  = $months[(int) date('n', $vencTs)] ?? '';

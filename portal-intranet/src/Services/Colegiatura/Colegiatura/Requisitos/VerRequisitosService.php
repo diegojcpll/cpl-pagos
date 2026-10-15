@@ -28,6 +28,8 @@ final class VerRequisitosService
                 'num_colegiatura' => trim((string) ($fila['col_nro_registro_cpp'] ?? (string) $fila['col_id'])),
                 'nombre_colegiado' => $this->nombreCompleto($fila, (int) $fila['col_id']),
                 'cumplidos' => (int) $fila['cumplidos'],
+                // Requisitos que aplican a su categoría (Art. 13 ordinarios / Art. 14 transitorios).
+                'total' => (int) ($fila['total_aplicables'] ?? $totalActivos),
             ];
         }
 

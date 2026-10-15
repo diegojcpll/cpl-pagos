@@ -335,7 +335,8 @@ function renderizarColegiados(registros) {
         .map((item) => {
             const numColegiatura = escaparHtml(item.num_colegiatura);
             const nombre = escaparHtml(item.nombre_colegiado);
-            const completo = totalRequisitosActivos > 0 && item.cumplidos >= totalRequisitosActivos;
+            const totalItem = Number(item.total ?? totalRequisitosActivos);
+            const completo = totalItem > 0 && item.cumplidos >= totalItem;
             const clasePildora = completo ? 'status-badge--active' : '';
             const claseEstado = completo ? 'status-badge--active' : 'status-badge--inactive';
 
@@ -347,7 +348,7 @@ function renderizarColegiados(registros) {
                     <td><span class="status-badge ${claseEstado}">${completo ? 'Cumplió' : 'No cumplió'}</span></td>
                     <td class="column-actions">
                         <button type="button" class="row-actions-button" data-action-col="ver-requisitos" data-col-id="${item.col_id}" title="Establecer requisitos" aria-label="Establecer requisitos de ${nombre}">
-                            <span class="status-badge ${clasePildora}">${item.cumplidos} / ${totalRequisitosActivos}</span>
+                            <span class="status-badge ${clasePildora}">${item.cumplidos} / ${totalItem}</span>
                         </button>
                     </td>
                 </tr>

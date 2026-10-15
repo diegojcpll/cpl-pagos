@@ -23,7 +23,7 @@ final class RequisitoColegiadoService
     {
         $totalActivos = $this->repositorio->contarRequisitosActivos();
 
-        $data = array_map(static function (array $f): array {
+        $data = array_map(static function (array $f) use ($totalActivos): array {
             $nombreCompleto = trim(
                 ($f['per_ape_paterno'] ?? '') . ' ' . ($f['per_ape_materno'] ?? '') . ', ' . ($f['per_nombres'] ?? '')
             );
@@ -37,6 +37,8 @@ final class RequisitoColegiadoService
                 'num_colegiatura' => trim((string) ($f['col_nro_registro_cpp'] ?? (string) $f['col_id'])),
                 'nombre_colegiado' => $nombreCompleto,
                 'cumplidos' => (int) $f['cumplidos'],
+                // Requisitos que aplican a su categoría (Art. 13 ordinarios / Art. 14 transitorios).
+                'total' => (int) ($f['total_aplicables'] ?? $totalActivos),
             ];
         }, $this->repositorio->listarColegiadosConAvance());
 

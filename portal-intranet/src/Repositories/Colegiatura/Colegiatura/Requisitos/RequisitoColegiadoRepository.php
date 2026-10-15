@@ -32,12 +32,15 @@ final class RequisitoColegiadoRepository extends Repository
                 p.per_ape_paterno,
                 p.per_ape_materno,
                 p.per_nombres,
-                SUM(CASE WHEN rc.rc_estado = 1 AND r.req_id IS NOT NULL THEN 1 ELSE 0 END) AS cumplidos
+                SUM(CASE WHEN rc.rc_estado = 1 AND r.req_id IS NOT NULL
+                          AND (r.req_cat_id IS NULL OR r.req_cat_id = c.cat_id) THEN 1 ELSE 0 END) AS cumplidos,
+                (SELECT COUNT(*) FROM REQUISITO r2
+                  WHERE r2.req_estado = 1 AND (r2.req_cat_id IS NULL OR r2.req_cat_id = c.cat_id)) AS total_aplicables
             FROM COLEGIADO c
             INNER JOIN PERSONA p ON c.per_id = p.per_id
             LEFT JOIN REQUISITO_COLEGIADO rc ON rc.col_id = c.col_id
             LEFT JOIN REQUISITO r ON r.req_id = rc.req_id AND r.req_estado = 1
-            GROUP BY c.col_id, c.col_nro_registro_cpp, p.per_ape_paterno, p.per_ape_materno, p.per_nombres
+            GROUP BY c.col_id, c.cat_id, c.col_nro_registro_cpp, p.per_ape_paterno, p.per_ape_materno, p.per_nombres
             ORDER BY c.col_nro_registro_cpp ASC, p.per_ape_paterno ASC
         ');
     }
@@ -67,9 +70,11 @@ final class RequisitoColegiadoRepository extends Repository
                 rc.rc_id, COALESCE(rc.rc_estado, 0) AS rc_estado
             FROM REQUISITO r
             LEFT JOIN REQUISITO_COLEGIADO rc ON rc.req_id = r.req_id AND rc.col_id = ?
-            WHERE r.req_estado = 1 OR rc.rc_id IS NOT NULL
+            WHERE (r.req_estado = 1 AND (r.req_cat_id IS NULL
+                      OR r.req_cat_id = (SELECT c0.cat_id FROM COLEGIADO c0 WHERE c0.col_id = ?)))
+               OR rc.rc_id IS NOT NULL
             ORDER BY r.req_nombre_app ASC
-        ', [$colId]);
+        ', [$colId, $colId]);
     }
 
     /** @return array<string,mixed>|null */
@@ -111,8 +116,9 @@ final class RequisitoColegiadoRepository extends Repository
                  SELECT ?, r.req_id, 1
                  FROM REQUISITO r
                  WHERE r.req_estado = 1
+                   AND (r.req_cat_id IS NULL OR r.req_cat_id = (SELECT c0.cat_id FROM COLEGIADO c0 WHERE c0.col_id = ?))
                    AND NOT EXISTS (SELECT 1 FROM REQUISITO_COLEGIADO rc WHERE rc.col_id = ? AND rc.req_id = r.req_id)',
-                [$colId, $colId]
+                [$colId, $colId, $colId]
             );
             $marcados = $nuevos->rowCount();
 
@@ -120,8 +126,9 @@ final class RequisitoColegiadoRepository extends Repository
                 'UPDATE REQUISITO_COLEGIADO rc
                  INNER JOIN REQUISITO r ON r.req_id = rc.req_id
                  SET rc.rc_estado = 1
-                 WHERE rc.col_id = ? AND r.req_estado = 1 AND rc.rc_estado <> 1',
-                [$colId]
+                 WHERE rc.col_id = ? AND r.req_estado = 1 AND rc.rc_estado <> 1
+                   AND (r.req_cat_id IS NULL OR r.req_cat_id = (SELECT c0.cat_id FROM COLEGIADO c0 WHERE c0.col_id = ?))',
+                [$colId, $colId]
             );
             $marcados += $pendientes->rowCount();
 

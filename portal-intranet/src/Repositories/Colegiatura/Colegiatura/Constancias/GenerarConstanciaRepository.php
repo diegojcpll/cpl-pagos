@@ -59,6 +59,19 @@ final class GenerarConstanciaRepository extends BaseRepository
         ', [$colId]);
     }
 
+    /** Cuotas/deudas con saldo y fecha de vencimiento ya pasada (Estatuto Art. 45: sin deuda alguna). */
+    public function contarDeudasVencidas(int $colId): int
+    {
+        $fila = $this->consultarUna('
+            SELECT COUNT(*) AS total
+            FROM DEUDA d
+            INNER JOIN COLEGIADO c ON c.per_id = d.per_id
+            WHERE c.col_id = ? AND d.deu_saldo > 0 AND d.deu_fecha_vencimiento < CURDATE()
+        ', [$colId]);
+
+        return (int) ($fila['total'] ?? 0);
+    }
+
     /** @return array<string,mixed>|null */
     public function buscarTipoConstancia(int $titId): ?array
     {

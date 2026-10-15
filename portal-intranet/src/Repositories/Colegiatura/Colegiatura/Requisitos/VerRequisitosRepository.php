@@ -24,11 +24,14 @@ final class VerRequisitosRepository extends BaseRepository
                 p.per_ape_paterno,
                 p.per_ape_materno,
                 p.per_nombres,
-                SUM(CASE WHEN rc.rc_estado = 1 THEN 1 ELSE 0 END) AS cumplidos
+                SUM(CASE WHEN rc.rc_estado = 1 AND (r.req_cat_id IS NULL OR r.req_cat_id = c.cat_id) THEN 1 ELSE 0 END) AS cumplidos,
+                (SELECT COUNT(*) FROM REQUISITO r2
+                  WHERE r2.req_estado = 1 AND (r2.req_cat_id IS NULL OR r2.req_cat_id = c.cat_id)) AS total_aplicables
             FROM COLEGIADO c
             INNER JOIN PERSONA p ON c.per_id = p.per_id
             LEFT JOIN REQUISITO_COLEGIADO rc ON rc.col_id = c.col_id
-            GROUP BY c.col_id, c.col_nro_registro_cpp, p.per_ape_paterno, p.per_ape_materno, p.per_nombres
+            LEFT JOIN REQUISITO r ON r.req_id = rc.req_id
+            GROUP BY c.col_id, c.cat_id, c.col_nro_registro_cpp, p.per_ape_paterno, p.per_ape_materno, p.per_nombres
             ORDER BY c.col_nro_registro_cpp ASC, p.per_ape_paterno ASC
         ');
     }
@@ -58,8 +61,10 @@ final class VerRequisitosRepository extends BaseRepository
                 COALESCE(rc.rc_estado, 0) AS rc_estado
             FROM REQUISITO r
             LEFT JOIN REQUISITO_COLEGIADO rc ON rc.req_id = r.req_id AND rc.col_id = ?
-            WHERE r.req_estado = 1 OR rc.rc_id IS NOT NULL
+            WHERE (r.req_estado = 1 AND (r.req_cat_id IS NULL
+                      OR r.req_cat_id = (SELECT c0.cat_id FROM COLEGIADO c0 WHERE c0.col_id = ?)))
+               OR rc.rc_id IS NOT NULL
             ORDER BY r.req_nombre_app ASC
-        ', [$colId]);
+        ', [$colId, $colId]);
     }
 }

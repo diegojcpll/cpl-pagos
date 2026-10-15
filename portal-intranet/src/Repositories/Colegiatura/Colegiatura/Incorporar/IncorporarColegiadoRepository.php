@@ -111,12 +111,12 @@ final class IncorporarColegiadoRepository extends BaseRepository
         $this->ejecutar('
             INSERT INTO COLEGIADO (
                 per_id, col_nro_registro_cpp, col_estciv, col_nro_hijos_depend,
-                aseg_id, cat_id, esthab_id, col_fecha_registro, ga_id, sl_id
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                aseg_id, cat_id, esthab_id, col_fecha_registro, col_fecha_vigencia, ga_id, sl_id
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ', [
             $datos['per_id'], $datos['col_nro_registro_cpp'], $datos['col_estciv'], $datos['col_nro_hijos_depend'],
             $datos['aseg_id'], $datos['cat_id'], $datos['esthab_id'], $datos['col_fecha_registro'],
-            $datos['ga_id'], $datos['sl_id'],
+            $datos['col_fecha_vigencia'], $datos['ga_id'], $datos['sl_id'],
         ]);
 
         return (int) $this->getConnection()->lastInsertId();

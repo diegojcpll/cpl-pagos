@@ -37,6 +37,7 @@ const requisitoId = document.getElementById('requisitoId');
 const requisitoNombreWeb = document.getElementById('requisitoNombreWeb');
 const requisitoNombreApp = document.getElementById('requisitoNombreApp');
 const requisitoAbreviatura = document.getElementById('requisitoAbreviatura');
+const requisitoCategoria = document.getElementById('requisitoCategoria');
 const tituloModalRequisito = document.getElementById('tituloModalRequisito');
 const textoBtnGuardarRequisito = document.getElementById('textoBtnGuardarRequisito');
 const btnGuardarRequisito = document.getElementById('btnGuardarRequisito');
@@ -486,7 +487,7 @@ function crearFilaRequisito(item) {
     return `
         <tr>
             <td class="column-id">${id}</td>
-            <td class="category-name">${nombreWeb}</td>
+            <td class="category-name">${nombreWeb}${item.cat_id ? `<br><small>${escaparHtml(item.categoria_texto || '')}</small>` : ''}</td>
             <td>${escaparHtml(item.nombre_app || '-')}</td>
             <td>${escaparHtml(item.abreviatura)}</td>
             <td>
@@ -545,6 +546,7 @@ function abrirModalCrear() {
 
     formRequisito.reset();
     limpiarErroresFormulario();
+    requisitoCategoria?.dispatchEvent(new Event('change', { bubbles: true }));
 
     modoFormularioRequisito.value = 'crear';
     requisitoId.value = '';
@@ -576,6 +578,10 @@ function abrirModalEditar(id) {
     requisitoNombreWeb.value = item.nombre_web || '';
     requisitoNombreApp.value = item.nombre_app || '';
     requisitoAbreviatura.value = item.abreviatura || '';
+    if (requisitoCategoria) {
+        requisitoCategoria.value = item.cat_id ? String(item.cat_id) : '';
+        requisitoCategoria.dispatchEvent(new Event('change', { bubbles: true }));
+    }
 
     tituloModalRequisito.textContent = 'Editar requisito';
     cambiarEstadoBotonGuardar(false);
@@ -613,7 +619,8 @@ async function guardarRequisito(evento) {
         req_id: Number(requisitoId.value || 0),
         req_nombre_web: requisitoNombreWeb.value.replace(/\s+/g, ' ').trim(),
         req_nombre_app: requisitoNombreApp.value.replace(/\s+/g, ' ').trim(),
-        req_abreviatura: requisitoAbreviatura.value.trim().toUpperCase()
+        req_abreviatura: requisitoAbreviatura.value.trim().toUpperCase(),
+        req_cat_id: requisitoCategoria ? Number(requisitoCategoria.value || 0) : 0
     };
 
     let formularioValido = true;

@@ -107,6 +107,7 @@ class RequisitoController
                                 'nombre_web' => $dto->nombreWeb,
                                 'nombre_app' => $dto->nombreApp,
                                 'abreviatura' => $dto->abreviatura,
+                                'cat_id' => $dto->catId,
                                 'estado' => $dto->activo ? '1' : '0',
                             ],
                         ],
@@ -124,12 +125,13 @@ class RequisitoController
                     $nombreWeb = (string) ($input['req_nombre_web'] ?? '');
                     $nombreApp = (string) ($input['req_nombre_app'] ?? '');
                     $abreviatura = (string) ($input['req_abreviatura'] ?? '');
+                    $catId = (int) ($input['req_cat_id'] ?? 0) ?: null;
 
                     if ($action === 'actualizar') {
-                        $servicio->actualizar((int) ($input['req_id'] ?? 0), $nombreWeb, $nombreApp, $abreviatura);
+                        $servicio->actualizar((int) ($input['req_id'] ?? 0), $nombreWeb, $nombreApp, $abreviatura, $catId);
                         $msg = 'Requisito actualizado correctamente.';
                     } else {
-                        $servicio->crear($nombreWeb, $nombreApp, $abreviatura);
+                        $servicio->crear($nombreWeb, $nombreApp, $abreviatura, $catId);
                         $msg = 'Requisito registrado correctamente.';
                     }
 

@@ -246,6 +246,12 @@
                         </div>
 
                         <div class="maintenance-form__group">
+                            <label for="sancionFechaHecho">Fecha de los hechos (Art. 89: prescriben a los 2 años) <span class="maintenance-form__required">*</span></label>
+                            <input type="date" id="sancionFechaHecho" name="sanc_fecha_hecho">
+                            <small class="maintenance-form__error" id="errorSancionFechaHecho" aria-live="polite"></small>
+                        </div>
+
+                        <div class="maintenance-form__group">
                             <label for="sancionResolucion">N.° de resolución</label>
                             <input type="text" id="sancionResolucion" name="sanc_resolucion" maxlength="100" placeholder="Ej: Resolución N.° 012-2026-TH-CPL" autocomplete="off">
                             <small class="maintenance-form__error" id="errorSancionResolucion" aria-live="polite"></small>

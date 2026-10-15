@@ -115,3 +115,41 @@ Títulos y etiquetas de Portal web y otras pantallas del intranet que estaban en
 En el servidor, tras cambiar a PHP 8.2 (alt-php82), `session_start()` mostraba «open(/var/cpanel/php/sessions/alt-php82/…) failed: No such file or directory» en `config/basePath.php` y la sesión no se guardaba. Ahora, antes de iniciar la sesión, se comprueba que la carpeta de sesiones exista y sea escribible; si no, se usa `storage/sessions` (con `.htaccess` «Require all denied», se crea sola) o, en último caso, la carpeta temporal del sistema. Si la de PHP es válida no cambia nada. Sin cambios de BD. Nota: la causa real es de cPanel (falta la carpeta de la versión); esto es solo la protección.
 
 - [ ] config/basePath.php (se une al cambio de INTRANET_URL anotado arriba)
+
+### Colegiatura alineada al Estatuto 2024 (2026-10-15)
+
+Revisión de Colegiatura contra el Estatuto/Reglamento (con el cuaderno de NotebookLM y el PDF). Cambios:
+
+- **BD (ejecutar `migracion_estatuto_colegiatura.sql` ANTES de subir los archivos; es repetible):** `REQUISITO.req_cat_id` (a qué categoría aplica), 4 fotos en vez de 5 (Art. 13.f), se activan «Ficha de inscripción» y «Formato de firma digital», nuevo «Declaración jurada» (Art. 13.b), requisitos de transitorios (pasaporte/carné, expediente con 2 copias, antecedentes policiales: Art. 14), `SANCION.sanc_fecha_hecho`, y `CONFIG_MORA` (multa S/ 82.50 = 1.5 % UIT, suspensión desde la 7.ª cuota, límite 24 cuotas). Solo toca valores que seguían en el default anterior.
+- **Requisitos por categoría:** el checklist de cada colegiado muestra solo los que le aplican (ordinario/transitorio); «Aplica a» en Administrar requisitos; totales por colegiado.
+- **Sanciones:** suspensión mínimo 6 meses y máximo 2 años (4 si es reincidente) (Art. 88.b); nueva «Fecha de los hechos» obligatoria al registrar, prescripción a los 2 años (Art. 89).
+- **Mora:** multa 1.5 % UIT y suspensión con «más de 6» cuotas (Reglamento Art. 70); a las 24 cuotas (2 años sin cotizar) se marca «pierde la condición» (Art. 24.b).
+- **Constancias:** el certificado de habilidad vence a los 3 meses de la emisión (Art. 47) y no se emite si hay cuotas vencidas (Art. 45).
+- **Incorporación:** el carné nace con vigencia de 2 años (`col_fecha_vigencia`, Art. 99.f). Los colegiados existentes quedan sin dato (no hay forma de saber cuándo se emitió su carné).
+- **Portal público:** el texto de requisitos del formulario de colegiatura menciona las 4 fotos, la declaración jurada, la ficha y la firma digital.
+
+- [ ] core/constancia_pdf_render.php
+- [ ] portal-intranet/public/assets/js/colegiatura/colegiado/sanciones/sanciones.js
+- [ ] portal-intranet/public/assets/js/colegiatura/colegiatura/administrar/requisitos.js
+- [ ] portal-intranet/public/assets/js/colegiatura/colegiatura/requisitos/establecer_requisitos.js
+- [ ] portal-intranet/public/assets/js/colegiatura/colegiatura/requisitos/ver_requisitos.js
+- [ ] portal-intranet/src/Controllers/Colegiatura/Colegiatura/Administrar/RequisitoController.php
+- [ ] portal-intranet/src/Dto/Colegiatura/Colegiatura/Administrar/RequisitoDto.php
+- [ ] portal-intranet/src/Repositories/Colegiatura/Colegiado/Sanciones/SancionRepository.php
+- [ ] portal-intranet/src/Repositories/Colegiatura/Colegiatura/Administrar/RequisitoRepository.php
+- [ ] portal-intranet/src/Repositories/Colegiatura/Colegiatura/Constancias/GenerarConstanciaRepository.php
+- [ ] portal-intranet/src/Repositories/Colegiatura/Colegiatura/ExpedienteColegiado/ExpedienteRepository.php
+- [ ] portal-intranet/src/Repositories/Colegiatura/Colegiatura/Incorporar/IncorporarColegiadoRepository.php
+- [ ] portal-intranet/src/Repositories/Colegiatura/Colegiatura/Requisitos/RequisitoColegiadoRepository.php
+- [ ] portal-intranet/src/Repositories/Colegiatura/Colegiatura/Requisitos/VerRequisitosRepository.php
+- [ ] portal-intranet/src/Services/Colegiatura/Colegiado/Sanciones/SancionService.php
+- [ ] portal-intranet/src/Services/Colegiatura/Colegiatura/Administrar/RequisitoService.php
+- [ ] portal-intranet/src/Services/Colegiatura/Colegiatura/Constancias/GenerarConstanciaService.php
+- [ ] portal-intranet/src/Services/Colegiatura/Colegiatura/Incorporar/IncorporarColegiadoService.php
+- [ ] portal-intranet/src/Services/Colegiatura/Colegiatura/Requisitos/RequisitoColegiadoService.php
+- [ ] portal-intranet/src/Services/Colegiatura/Colegiatura/Requisitos/VerRequisitosService.php
+- [ ] portal-intranet/src/Services/Pagos/MoraService.php
+- [ ] portal-intranet/views/colegiatura/colegiado/sanciones/sanciones.php
+- [ ] portal-intranet/views/colegiatura/colegiatura/administrar/requisitos.php
+- [ ] portal-public/servicios_tramites/colegiatura_formulario.php
+- [ ] migracion_estatuto_colegiatura.sql

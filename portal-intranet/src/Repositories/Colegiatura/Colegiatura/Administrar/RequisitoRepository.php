@@ -9,7 +9,7 @@ use PortalIntranet\Shared\Repository;
 /** Acceso a datos de REQUISITO. */
 final class RequisitoRepository extends Repository
 {
-    private const SELECT = 'SELECT req_id, req_nombre_web, req_nombre_app, req_abreviatura, req_estado FROM REQUISITO';
+    private const SELECT = 'SELECT req_id, req_nombre_web, req_nombre_app, req_abreviatura, req_estado, req_cat_id FROM REQUISITO';
 
     /** @return array<int,array<string,mixed>> */
     public function listar(): array
@@ -40,21 +40,21 @@ final class RequisitoRepository extends Repository
         return $this->consultarUna($sql . ' LIMIT 1', $parametros) !== null;
     }
 
-    public function crear(string $nombreWeb, string $nombreApp, string $abreviatura): int
+    public function crear(string $nombreWeb, string $nombreApp, string $abreviatura, ?int $catId = null): int
     {
         $this->ejecutar(
-            'INSERT INTO REQUISITO (req_nombre_web, req_nombre_app, req_abreviatura, req_estado) VALUES (?, ?, ?, 1)',
-            [$nombreWeb, $nombreApp, $abreviatura]
+            'INSERT INTO REQUISITO (req_nombre_web, req_nombre_app, req_abreviatura, req_estado, req_cat_id) VALUES (?, ?, ?, 1, ?)',
+            [$nombreWeb, $nombreApp, $abreviatura, $catId]
         );
 
         return (int) $this->conexion()->lastInsertId();
     }
 
-    public function actualizar(int $id, string $nombreWeb, string $nombreApp, string $abreviatura): void
+    public function actualizar(int $id, string $nombreWeb, string $nombreApp, string $abreviatura, ?int $catId = null): void
     {
         $this->ejecutar(
-            'UPDATE REQUISITO SET req_nombre_web = ?, req_nombre_app = ?, req_abreviatura = ? WHERE req_id = ?',
-            [$nombreWeb, $nombreApp, $abreviatura, $id]
+            'UPDATE REQUISITO SET req_nombre_web = ?, req_nombre_app = ?, req_abreviatura = ?, req_cat_id = ? WHERE req_id = ?',
+            [$nombreWeb, $nombreApp, $abreviatura, $catId, $id]
         );
     }
 

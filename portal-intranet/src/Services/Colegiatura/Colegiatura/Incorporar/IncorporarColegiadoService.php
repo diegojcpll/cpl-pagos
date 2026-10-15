@@ -215,6 +215,9 @@ final class IncorporarColegiadoService
                 'cat_id' => $catId,
                 'esthab_id' => $esthabId,
                 'col_fecha_registro' => $fechaIncorporacion,
+                // Estatuto Art. 99.f: el carné de colegiatura vence a los 2 años de su emisión
+                // (la renovación es obligatoria); se cuenta desde la incorporación.
+                'col_fecha_vigencia' => date('Y-m-d', strtotime($fechaIncorporacion . ' +2 years')),
                 'ga_id' => $tc['ga_id'],
                 'sl_id' => $tc['sl_id'],
             ]);

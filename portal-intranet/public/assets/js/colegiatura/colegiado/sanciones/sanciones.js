@@ -79,6 +79,8 @@ const sancionTipo = document.getElementById('sancionTipo');
 const grupoSancionFechaFin = document.getElementById('grupoSancionFechaFin');
 const sancionFechaFin = document.getElementById('sancionFechaFin');
 const sancionFechaInicio = document.getElementById('sancionFechaInicio');
+const sancionFechaHecho = document.getElementById('sancionFechaHecho');
+const errorSancionFechaHecho = document.getElementById('errorSancionFechaHecho');
 const sancionOrgano = document.getElementById('sancionOrgano');
 const sancionResolucion = document.getElementById('sancionResolucion');
 const sancionMotivo = document.getElementById('sancionMotivo');
@@ -1006,6 +1008,7 @@ async function abrirModalEditar(sancId) {
         sancionColId.value = data.col_id;
         sancionTipo.value = data.sanc_tipo || '';
         sancionFechaInicio.value = data.sanc_fecha_inicio || '';
+        if (sancionFechaHecho) sancionFechaHecho.value = data.sanc_fecha_hecho || '';
         sancionOrgano.value = data.sanc_organo || '';
         sancionResolucion.value = data.sanc_resolucion || '';
 
@@ -1061,6 +1064,7 @@ async function guardarSancion(evento) {
         sanc_organo: sancionOrgano.value,
         sanc_resolucion: sancionResolucion.value.trim(),
         sanc_fecha_inicio: sancionFechaInicio.value || '',
+        sanc_fecha_hecho: sancionFechaHecho ? (sancionFechaHecho.value || '') : '',
         sanc_fecha_fin: sancionTipo.value === 'Suspensión' ? (sancionFechaFin.value || '') : ''
     };
 
@@ -1073,6 +1077,11 @@ async function guardarSancion(evento) {
 
     if (payload.sanc_fecha_inicio === '') {
         mostrarErrorCampo(sancionFechaInicio, errorSancionFechaInicio, 'Ingresa la fecha de inicio.');
+        formularioValido = false;
+    }
+
+    if (payload.sanc_fecha_hecho === '' && Number(payload.sanc_id || 0) <= 0 && sancionFechaHecho) {
+        mostrarErrorCampo(sancionFechaHecho, errorSancionFechaHecho, 'Ingresa la fecha en que ocurrieron los hechos.');
         formularioValido = false;
     }
 
@@ -1143,6 +1152,10 @@ function mostrarErroresApi(errors) {
         mostrarErrorCampo(sancionFechaInicio, errorSancionFechaInicio, errors.sanc_fecha_inicio);
     }
 
+    if (errors.sanc_fecha_hecho && sancionFechaHecho) {
+        mostrarErrorCampo(sancionFechaHecho, errorSancionFechaHecho, errors.sanc_fecha_hecho);
+    }
+
     if (errors.sanc_fecha_fin) {
         mostrarErrorCampo(sancionFechaFin, errorSancionFechaFin, errors.sanc_fecha_fin);
     }
@@ -1169,6 +1182,8 @@ function mostrarErrorCampo(input, contenedorError, mensaje) {
 }
 
 function limpiarErroresFormulario() {
+    sancionFechaHecho?.classList.remove('is-invalid');
+    if (errorSancionFechaHecho) errorSancionFechaHecho.textContent = '';
     [sancionTipo, sancionFechaInicio, sancionOrgano, sancionResolucion, sancionMotivo, sancionFechaFin].forEach((campo) => campo?.classList.remove('is-invalid'));
     [errorSancionTipo, errorSancionFechaInicio, errorSancionOrgano, errorSancionResolucion, errorSancionMotivo, errorSancionFechaFin].forEach((contenedor) => {
         if (contenedor) {

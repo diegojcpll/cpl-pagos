@@ -168,6 +168,15 @@
                         <input type="text" id="requisitoAbreviatura" name="req_abreviatura" maxlength="12" placeholder="Ej: TITULO-PROFE" autocomplete="off" required>
                         <small class="maintenance-form__error" id="errorRequisitoAbreviatura" aria-live="polite"></small>
                     </div>
+
+                    <div class="maintenance-form__group">
+                        <label for="requisitoCategoria">Aplica a</label>
+                        <select id="requisitoCategoria" name="req_cat_id" data-cs-select>
+                            <option value="">Todas las categorías</option>
+                            <option value="1">Solo ordinarios (Art. 13)</option>
+                            <option value="2">Solo transitorios (Art. 14)</option>
+                        </select>
+                    </div>
                 </div>
 
                 <footer class="maintenance-modal__footer">
