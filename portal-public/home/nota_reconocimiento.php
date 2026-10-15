@@ -1026,13 +1026,18 @@ foreach ($multimedia as $media) {
         flex-shrink: 0;
     }
 
+    /* La imagen principal se ve COMPLETA dentro del cuadro (contain): un logo o una foto vertical ya no se
+       recortan ni se agrandan. El margen interno evita que el dibujo toque el borde. */
     .nd-profile-photo {
         width: 100%;
         aspect-ratio: 1 / 1;
         border-radius: 14px;
-        object-fit: cover;
+        object-fit: contain;
+        object-position: center;
+        padding: 10px;
+        box-sizing: border-box;
         border: 1px solid var(--color-gray-200, #e5e5e5);
-        background: var(--color-gray-100, #f0f0f0);
+        background: #ffffff;
         margin-bottom: 14px;
     }
 </style>

@@ -50,3 +50,9 @@ La vista previa de Convenios en el intranet tomaba, de TODOS los adjuntos de cad
 (Ajuste al mismo archivo `pagina_inicio_secciones.js` de la nota anterior: también los Reconocimientos sin foto, o cuyo archivo no carga, muestran el logo del CPL en la vista previa, como el portal público; antes quedaba un ícono genérico.)
 (Otro ajuste a la misma vista previa: la miniatura de Reconocimientos recortaba la imagen —`object-fit: cover`— y un logo o una foto vertical se veían desbordados; ahora usa `contain`, igual que el portal público y que Convenios.)
 - [ ] portal-intranet/public/assets/css/portalWeb/configuracion/banners_accesos_rapidos.css (se une a los cambios anotados arriba)
+
+### Detalle (convenio/reconocimiento): el logo de la imagen principal mantiene su encuadre (2026-10-15)
+
+Pedido del profe: en el panel «Información» del detalle la imagen principal se agrandaba y se recortaba (`object-fit: cover` en un cuadro cuadrado; en el logo de la ANP quedaba cortado «UTCUBAMBA»). Ahora el cuadro usa `contain` con un margen interno y fondo blanco: el logo o la foto se ven completos y sin deformarse. Solo CSS. Sin cambios de BD. Ctrl+F5 tras subirlo.
+
+- [ ] portal-public/home/nota_reconocimiento.php (se une a los cambios anotados arriba)
