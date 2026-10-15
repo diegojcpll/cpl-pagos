@@ -792,7 +792,7 @@
                         <div id="campos-galeria" class="hidden">
                             <div class="np-section-card">
                                 <div class="np-section-header">
-                                    <p class="np-section-title">Galería de Decanos</p>
+                                    <p class="np-section-title">Galería de decanos</p>
                                     <p class="np-section-desc">Registra los decanos con sus periodos de gestión desde los colegiados</p>
                                 </div>
 

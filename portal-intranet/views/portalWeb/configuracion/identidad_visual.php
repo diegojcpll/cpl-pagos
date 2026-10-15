@@ -500,7 +500,7 @@ $botonTerciarioRojoConfig = [
                             </div>
 
                             <div class="field-group">
-                                <label class="field-label required">Teléfono Fijo</label>
+                                <label class="field-label required">Teléfono fijo</label>
                                 <input type="text" id="contacto_tel" class="field-input" placeholder="074-228661"
                                     value="074-228661">
                             </div>
@@ -513,7 +513,7 @@ $botonTerciarioRojoConfig = [
 
                             <!-- Horario: ancho completo -->
                             <div class="field-group md:col-span-2">
-                                <label class="field-label required">Horario de Atención</label>
+                                <label class="field-label required">Horario de atención</label>
                                 <input type="text" id="contacto_horario" class="field-input"
                                     placeholder="Lunes a viernes de 09:00 a.m. a 06:00 p.m."
                                     value="Lunes a viernes de 09:00 a.m. a 06:00 p.m.">
@@ -1536,7 +1536,7 @@ $botonTerciarioRojoConfig = [
                 },
                 {
                     id: 'contacto_tel',
-                    nombre: 'Teléfono Fijo'
+                    nombre: 'Teléfono fijo'
                 },
                 {
                     id: 'contacto_cel',
@@ -1544,7 +1544,7 @@ $botonTerciarioRojoConfig = [
                 },
                 {
                     id: 'contacto_horario',
-                    nombre: 'Horario de Atención'
+                    nombre: 'Horario de atención'
                 }
             ];
 

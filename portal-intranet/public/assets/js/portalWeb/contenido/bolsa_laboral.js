@@ -372,7 +372,7 @@ function iniciarBolsaLaboralPrincipal() {
         if (archivoPdfActual) archivoPdfActual.value = '';
 
         if (tituloModalFormulario) {
-            tituloModalFormulario.textContent = 'Nueva Oferta Laboral';
+            tituloModalFormulario.textContent = 'Nueva oferta laboral';
         }
 
         if (textoSubmitOferta) {
@@ -414,7 +414,7 @@ function iniciarBolsaLaboralPrincipal() {
         if (archivoPdfActual) archivoPdfActual.value = archivo;
 
         if (tituloModalFormulario) {
-            tituloModalFormulario.textContent = 'Editar Oferta Laboral';
+            tituloModalFormulario.textContent = 'Editar oferta laboral';
         }
 
         if (textoSubmitOferta) {

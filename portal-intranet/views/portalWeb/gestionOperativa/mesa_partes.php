@@ -167,7 +167,7 @@
         <div class="maintenance-modal__dialog maintenance-modal__dialog--wide">
             <header class="maintenance-modal__header">
                 <div>
-                    <h2 id="tituloModalVerMesaParte">Detalle de Mesa de Partes</h2>
+                    <h2 id="tituloModalVerMesaParte">Detalle de mesa de partes</h2>
                     <p>Información completa de la solicitud recibida.</p>
                 </div>
                 <button type="button" class="maintenance-modal__close" id="btnCerrarModalVerMesaParte" aria-label="Cerrar">

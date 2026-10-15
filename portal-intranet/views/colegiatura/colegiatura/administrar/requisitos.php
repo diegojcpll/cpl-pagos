@@ -160,7 +160,7 @@
 
                     <div class="maintenance-form__group">
                         <label for="requisitoNombreApp">Nombre app (resumen corto)</label>
-                        <input type="text" id="requisitoNombreApp" name="req_nombre_app" maxlength="255" placeholder="Ej: Título Profesional" autocomplete="off">
+                        <input type="text" id="requisitoNombreApp" name="req_nombre_app" maxlength="255" placeholder="Ej: Título profesional" autocomplete="off">
                     </div>
 
                     <div class="maintenance-form__group">

@@ -765,7 +765,7 @@ function abrirRevision(asisId, soloLectura) {
 
         pista.textContent = aprobada
             ? `Ya está aprobada como ${esTardanza ? 'Tardanza justificada (Tf)' : 'Falta justificada (Fj)'}.`
-            : 'Módulo de Buzón de trámite pendiente — se muestra la información disponible.';
+            : 'Módulo de buzón de trámite pendiente — se muestra la información disponible.';
         aprobar.textContent = esTardanza ? 'Aprobar — Tardanza justificada (Tf)' : 'Aprobar — Falta justificada (Fj)';
         rechazar.textContent = esTardanza ? 'Rechazar — Tardanza (T)' : 'Rechazar — Falta (F)';
     }

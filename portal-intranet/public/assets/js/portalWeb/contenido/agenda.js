@@ -1250,7 +1250,7 @@ function iniciarAgenda() {
         const ambiente = getAmbienteById(ambienteId);
 
         if (!ambiente) {
-            showToast('Selecciona un Ambiente para ver el mapa.', 'error');
+            showToast('Selecciona un ambiente para ver el mapa.', 'error');
             return;
         }
 
@@ -2670,7 +2670,7 @@ function iniciarAgenda() {
             const ambiente = getAmbienteById(ambienteId);
 
             if (!ambiente) {
-                showToast('Selecciona un Ambiente para ver el mapa.', 'error');
+                showToast('Selecciona un ambiente para ver el mapa.', 'error');
                 return;
             }
 

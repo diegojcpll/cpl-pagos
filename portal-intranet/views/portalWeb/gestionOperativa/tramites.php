@@ -145,7 +145,7 @@
                                     <tr>
                                         <th scope="col">ID</th>
                                         <th scope="col">Solicitante</th>
-                                        <th scope="col">Tipo de Trámite</th>
+                                        <th scope="col">Tipo de trámite</th>
                                         <th scope="col">Título</th>
                                         <th scope="col">Asunto</th>
                                         <th scope="col">Estado</th>
@@ -230,7 +230,7 @@
 
                                 <div class="tramite-resumen-card tramite-resumen-card--colegiatura field-hidden" id="verTramiteColegiaturaCard">
                                     <div class="tramite-resumen-card__header">
-                                        <h3><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> Detalles de Colegiatura (Postulante)</h3>
+                                        <h3><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> Detalles de colegiatura (postulante)</h3>
                                         <p>Información específica registrada por el postulante en el formulario de colegiatura.</p>
                                     </div>
                                     <div class="maintenance-detail-grid">
@@ -238,20 +238,20 @@
                                         <div class="maintenance-detail-field"><p>Teléfono / Celular</p><p id="colContacto">-</p></div>
                                         <div class="maintenance-detail-field"><p>Ubicación (Dep-Prov-Dis)</p><p id="colUbicacion">-</p></div>
                                         <div class="maintenance-detail-field"><p>Dirección</p><p id="colDireccion">-</p></div>
-                                        <div class="maintenance-detail-field"><p>Grado Académico</p><p id="colGrado">-</p></div>
-                                        <div class="maintenance-detail-field"><p>Situación Laboral</p><p id="colSituacionLaboral">-</p></div>
+                                        <div class="maintenance-detail-field"><p>Grado académico</p><p id="colGrado">-</p></div>
+                                        <div class="maintenance-detail-field"><p>Situación laboral</p><p id="colSituacionLaboral">-</p></div>
                                         <div class="maintenance-detail-field"><p>Aseguradora</p><p id="colAseguradora">-</p></div>
                                         <div class="maintenance-detail-field"><p>Nacionalidad</p><p id="colNacionalidad">-</p></div>
                                         <div class="maintenance-detail-field"><p>Género</p><p id="colGenero">-</p></div>
-                                        <div class="maintenance-detail-field"><p>Estado Civil</p><p id="colEstadoCivil">-</p></div>
+                                        <div class="maintenance-detail-field"><p>Estado civil</p><p id="colEstadoCivil">-</p></div>
                                         <div class="maintenance-detail-field"><p>N° Hijos</p><p id="colHijos">-</p></div>
-                                        <div class="maintenance-detail-field"><p>Fecha Nacimiento</p><p id="colFecnac">-</p></div>
+                                        <div class="maintenance-detail-field"><p>Fecha de nacimiento</p><p id="colFecnac">-</p></div>
                                     </div>
                                 </div>
 
                                 <div class="tramite-resumen-card tramite-resumen-card--colegiado field-hidden" id="verTramiteColegiadoCard">
                                     <div class="tramite-resumen-card__header">
-                                        <h3><i class="fa-solid fa-id-card" aria-hidden="true"></i> Datos del Colegiado</h3>
+                                        <h3><i class="fa-solid fa-id-card" aria-hidden="true"></i> Datos del colegiado</h3>
                                         <p>Información del colegiado registrada en la base de datos del sistema.</p>
                                     </div>
                                     <div class="maintenance-detail-grid">
@@ -273,7 +273,7 @@
 
                                 <div class="tramite-resumen-card">
                                     <div class="tramite-resumen-card__header">
-                                        <h3><i class="fa-solid fa-folder-open" aria-hidden="true"></i> Documentos / Archivos Adjuntos</h3>
+                                        <h3><i class="fa-solid fa-folder-open" aria-hidden="true"></i> Documentos / archivos adjuntos</h3>
                                     </div>
                                     <div id="verTramiteDocumentos" class="tramite-document-box">
                                         Sin documento adjunto.

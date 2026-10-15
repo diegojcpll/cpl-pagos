@@ -637,7 +637,7 @@ async function _procesarArchivoLocal(file) {
                 tipo: duplicado.med_tipo, origen: "multimedia", med_id: duplicado.med_id,
             });
             if (typeof actualizarBotonConfirmar === "function") actualizarBotonConfirmar();
-            mostrarAlertaCentro(`Ya tenías "${file.name}" en tu Biblioteca Multimedia.<br>Lo usamos sin subirlo de nuevo.`);
+            mostrarAlertaCentro(`Ya tenías "${file.name}" en tu biblioteca multimedia.<br>Lo usamos sin subirlo de nuevo.`);
         }
         if (typeof resetearEstadoUpload === "function") resetearEstadoUpload();
         return;

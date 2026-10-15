@@ -251,7 +251,7 @@
 
                         <div class="maintenance-form__group">
                             <label for="etapaDocumento">Documento (opcional)</label>
-                            <input type="text" id="etapaDocumento" name="tce_documento" maxlength="255" placeholder="Ej: Resolución Decanal Nº 045-2026" autocomplete="off">
+                            <input type="text" id="etapaDocumento" name="tce_documento" maxlength="255" placeholder="Ej: Resolución decanal Nº 045-2026" autocomplete="off">
                             <small class="maintenance-form__error" id="errorEtapaDocumento" aria-live="polite"></small>
                         </div>
 

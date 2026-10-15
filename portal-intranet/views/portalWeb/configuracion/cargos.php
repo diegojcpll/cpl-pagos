@@ -161,7 +161,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                 <div class="modal-card max-w-xl" id="modal-asignacion-content">
                     <div class="p-6 border-b border-gray-100 flex items-center justify-between">
                         <div>
-                            <h2 class="text-base font-bold text-gray-900">Gestión de Asignaciones</h2>
+                            <h2 class="text-base font-bold text-gray-900">Gestión de asignaciones</h2>
                             <p class="text-sm text-gray-400 mt-0.5" id="asig-subtitle">Usuario: <span class="font-bold text-[#C90000]" id="asig-user-name">...</span></p>
                         </div>
                         <button id="btnCerrarModalAsignacion" class="text-gray-400 hover:text-gray-600 transition-colors">

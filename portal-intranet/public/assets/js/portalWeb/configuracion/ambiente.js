@@ -642,7 +642,7 @@ function actualizarContadoresPaginadosAmbientes(cantidadFiltrada, cantidadTotal)
 
 /*
 |--------------------------------------------------------------------------
-| Errores del formulario "Nuevo Ambiente"
+| Errores del formulario "Nuevo ambiente"
 |--------------------------------------------------------------------------
 */
 
@@ -729,7 +729,7 @@ function validarNuevoAmbiente() {
 
 /*
 |--------------------------------------------------------------------------
-| Modal: Nuevo Ambiente
+| Modal: Nuevo ambiente
 |--------------------------------------------------------------------------
 */
 
@@ -795,7 +795,7 @@ async function crearNuevoAmbiente() {
 
 /*
 |--------------------------------------------------------------------------
-| Errores del formulario "Editar Ambiente"
+| Errores del formulario "Editar ambiente"
 |--------------------------------------------------------------------------
 */
 
@@ -872,7 +872,7 @@ function validarEditarAmbiente() {
 
 /*
 |--------------------------------------------------------------------------
-| Modal: Editar Ambiente
+| Modal: Editar ambiente
 |--------------------------------------------------------------------------
 */
 

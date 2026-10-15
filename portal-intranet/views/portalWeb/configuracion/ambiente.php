@@ -38,7 +38,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                 <!-- Encabezado: mismo patrón .maintenance-header que categorias.php
                      y el resto de páginas unificadas (mismo motivo que Permisos.php,
                      Banners_AccesosRapidos.php, pagina_inicio.php e Identidad Visual).
-                     Sin botón: "Nuevo Ambiente" vive junto al buscador/filtro, no aquí. -->
+                     Sin botón: "Nuevo ambiente" vive junto al buscador/filtro, no aquí. -->
                 <div class="maintenance-header">
                     <div class="maintenance-header__content">
                         <h1><i class="fa-solid <?php echo e($moduleIcon); ?>" aria-hidden="true"></i> Ambientes</h1>
@@ -48,7 +48,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                     <?php if ($canCreateAmbiente): ?>
                         <button type="button" class="maintenance-primary-button" id="btnNuevoAmbiente">
                             <i class="fa-solid fa-plus" aria-hidden="true"></i>
-                            <span>Nuevo Ambiente</span>
+                            <span>Nuevo ambiente</span>
                         </button>
                     <?php endif; ?>
                 </div>
@@ -110,7 +110,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                                 <tr>
                                     <th scope="col">Ambiente</th>
                                     <th scope="col">Capacidad</th>
-                                    <th scope="col" class="column-money">Precio Base</th>
+                                    <th scope="col" class="column-money">Precio base</th>
                                     <th scope="col">Estado</th>
                                     <?php if ($hasAnyAmbienteAction): ?>
                                         <th scope="col" class="column-actions">Acciones</th>
@@ -160,7 +160,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
             </button>
 
             <div class="ambiente-modal__header">
-                <h2>Nuevo Ambiente</h2>
+                <h2>Nuevo ambiente</h2>
                 <p>Complete los datos del nuevo espacio. Los campos con * son obligatorios.</p>
             </div>
 
@@ -181,7 +181,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                     </div>
 
                     <div class="form-group">
-                        <label for="new-precio" class="form-label">Precio Base (S/) <span>*</span></label>
+                        <label for="new-precio" class="form-label">Precio base (S/) <span>*</span></label>
                         <input type="number" id="new-precio" placeholder="Ej: 500.00" min="0" step="0.01"
                             class="input-principal">
                         <div class="field-error-message" id="error-new-precio"></div>
@@ -232,7 +232,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
             </button>
 
             <div class="ambiente-modal__header">
-                <h2>Editar Ambiente</h2>
+                <h2>Editar ambiente</h2>
                 <p>Modifica los datos del ambiente seleccionado. Los campos con * son obligatorios.</p>
             </div>
 
@@ -254,7 +254,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                     </div>
 
                     <div class="form-group">
-                        <label for="edit-precio" class="form-label">Precio Base (S/) <span>*</span></label>
+                        <label for="edit-precio" class="form-label">Precio base (S/) <span>*</span></label>
                         <input type="number" id="edit-precio" placeholder="Ej: 500.00" min="0" step="0.01"
                             class="input-principal">
                         <div class="field-error-message" id="error-edit-precio"></div>

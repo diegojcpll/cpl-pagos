@@ -84,3 +84,28 @@ El oscurecido con desenfoque que se ve al abrir un modal estaba solo en algunas 
 - [ ] portal-intranet/views/portalWeb/contenido/agenda.php
 - [ ] portal-intranet/views/portalWeb/contenido/nueva_publicacion.php
 - [ ] portal-intranet/views/portalWeb/configuracion/ambiente.php (se une al cambio anotado arriba)
+
+### Textos con solo la inicial en mayúscula (2026-10-15)
+
+Títulos y etiquetas de Portal web y otras pantallas del intranet que estaban en «Title Case» pasan a oración: «Nueva oferta laboral», «Editar oferta laboral», «Nuevo ambiente», «Precio base», «Crear curso o evento», «Seleccionar ambiente», «Datos del colegiado», «Estado civil», «Detalle del ticket», «Detalle de mesa de partes», «Horario de atención», «Galería de decanos», etc. No se tocaron valores guardados en BD (tipos de contenido, estados, cargos) ni nombres propios. Sin cambios de BD. Ctrl+F5 tras subirlo.
+
+- [ ] portal-intranet/public/assets/js/eventos/asamblea/asistencias_asamblea.js
+- [ ] portal-intranet/public/assets/js/portalWeb/configuracion/ambiente.js
+- [ ] portal-intranet/public/assets/js/portalWeb/contenido/agenda.js
+- [ ] portal-intranet/public/assets/js/portalWeb/contenido/bolsa_laboral.js
+- [ ] portal-intranet/public/assets/js/portalWeb/contenido/nueva_publicacion_api.js
+- [ ] portal-intranet/views/colegiatura/colegiado/MiembrosVitalicios/miembros_vitalicios.php
+- [ ] portal-intranet/views/colegiatura/colegiatura/administrar/requisitos.php
+- [ ] portal-intranet/views/colegiatura/colegiatura/incorporacion/trazabilidad_expedientes.php
+- [ ] portal-intranet/views/eventos/asamblea/asistencias_asamblea.php
+- [ ] portal-intranet/views/inicio.php
+- [ ] portal-intranet/views/portalWeb/configuracion/ambiente.php
+- [ ] portal-intranet/views/portalWeb/configuracion/cargos.php
+- [ ] portal-intranet/views/portalWeb/configuracion/datos_generales_colegio.php
+- [ ] portal-intranet/views/portalWeb/configuracion/identidad_visual.php
+- [ ] portal-intranet/views/portalWeb/contenido/agenda.php
+- [ ] portal-intranet/views/portalWeb/contenido/bolsa_laboral.php
+- [ ] portal-intranet/views/portalWeb/contenido/nueva_publicacion.php
+- [ ] portal-intranet/views/portalWeb/gestionOperativa/mesa_partes.php
+- [ ] portal-intranet/views/portalWeb/gestionOperativa/tickets.php
+- [ ] portal-intranet/views/portalWeb/gestionOperativa/tramites.php

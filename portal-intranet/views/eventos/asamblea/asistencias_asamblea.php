@@ -242,7 +242,7 @@
                                     <div class="asistencia-documento">
                                         <i class="fa-regular fa-file-lines" aria-hidden="true"></i>
                                         <p>Enviado desde el <strong>Buzón de trámite</strong> del colegiado.</p>
-                                        <small id="pistaDocumentoRevision">Módulo de Buzón de trámite pendiente — se muestra la información disponible.</small>
+                                        <small id="pistaDocumentoRevision">Módulo de buzón de trámite pendiente — se muestra la información disponible.</small>
                                         <button type="button" class="maintenance-secondary-button" id="btnVerDocumentoRevision">
                                             <i class="fa-regular fa-eye" aria-hidden="true"></i>
                                             <span id="textoBtnVerDocumentoRevision">Ver justificación</span>

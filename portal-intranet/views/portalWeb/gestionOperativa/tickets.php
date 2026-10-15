@@ -191,7 +191,7 @@
         <div class="maintenance-modal__dialog maintenance-modal__dialog--wide">
             <header class="maintenance-modal__header">
                 <div>
-                    <h2 id="tituloModalVerTicket">Detalle del Ticket</h2>
+                    <h2 id="tituloModalVerTicket">Detalle del ticket</h2>
                     <p>Información completa del ticket seleccionado.</p>
                 </div>
                 <button type="button" class="maintenance-modal__close" id="btnCerrarModalVerTicket" aria-label="Cerrar">

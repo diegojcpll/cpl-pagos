@@ -39,7 +39,7 @@
                 <a
                     class="module-card"
                     href="<?= e(url('/dashboard')); ?>"
-                    aria-label="Ingresar al módulo de Administración">
+                    aria-label="Ingresar al módulo de administración">
                     <div class="module-card__visual">
                         <div class="module-card__placeholder">
                             <img
@@ -64,7 +64,7 @@
                             <img
                                 class="module-card__image"
                                 src="<?= e(asset('/assets/img/inicio-admin/Colegiatura.png')); ?>"
-                                alt="Módulo de Colegiatura">
+                                alt="Módulo de colegiatura">
                         </div>
                     </div>
                     <div class="module-card__content">
@@ -83,7 +83,7 @@
                             <img
                                 class="module-card__image"
                                 src="<?= e(asset('/assets/img/inicio-admin/Eventos.png')); ?>"
-                                alt="Módulo de Eventos">
+                                alt="Módulo de eventos">
                         </div>
                     </div>
                     <div class="module-card__content">
@@ -104,7 +104,7 @@
                             <img
                                 class="module-card__image"
                                 src="<?= e(asset('/assets/img/inicio-admin/Pagos.png')); ?>"
-                                alt="Módulo de Pagos">
+                                alt="Módulo de pagos">
                         </div>
                     </div>
                     <div class="module-card__content">

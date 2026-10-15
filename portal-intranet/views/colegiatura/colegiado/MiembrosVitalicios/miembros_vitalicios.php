@@ -159,7 +159,7 @@
                     <div id="vistaFormularioMiembroVitalicio" hidden>
                         <div class="maintenance-header">
                             <div class="maintenance-header__content">
-                                <h1><i class="fa-solid <?= e($moduleIcon ?? 'fa-award'); ?>" aria-hidden="true"></i> Solicitud de Miembro Vitalicio</h1>
+                                <h1><i class="fa-solid <?= e($moduleIcon ?? 'fa-award'); ?>" aria-hidden="true"></i> Solicitud de miembro vitalicio</h1>
                                 <p id="descripcionModalEditarColegiado">Revisa el requisito del Art. 17° del Estatuto y aprueba o rechaza la solicitud.</p>
                             </div>
                             <div class="maintenance-header__actions">

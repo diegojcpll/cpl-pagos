@@ -237,7 +237,7 @@ if (!function_exists('claseEstado')) {
 
                     <header class="page__header">
                         <div>
-                            <h1 id="tituloModalFormulario">Nueva Oferta Laboral</h1>
+                            <h1 id="tituloModalFormulario">Nueva oferta laboral</h1>
                             <p class="p">Completa la información para publicar una nueva oferta.</p>
                         </div>
 

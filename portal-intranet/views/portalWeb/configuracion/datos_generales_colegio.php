@@ -96,7 +96,7 @@
                             </div>
 
                             <div class="maintenance-form__group maintenance-form__group--full">
-                                <label for="datosGeneralesColegioRegistroPj">Registro de Personas Jurídicas</label>
+                                <label for="datosGeneralesColegioRegistroPj">Registro de personas jurídicas</label>
                                 <input type="text" id="datosGeneralesColegioRegistroPj" name="cdl_registro_pj" maxlength="255" placeholder="Ej: Registro de Personas Jurídicas con Partida Nº 11196117" autocomplete="off" disabled>
                                 <small class="maintenance-form__error" id="errorDatosGeneralesColegioRegistroPj" aria-live="polite"></small>
                             </div>

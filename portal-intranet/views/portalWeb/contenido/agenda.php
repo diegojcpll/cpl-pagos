@@ -46,7 +46,7 @@
                                 'tag' => 'button',
                                 'type' => 'button',
                                 'icon' => ($basePath ?? '') . '/public/assets/img/plus_app.svg',
-                                'slot' => 'Nuevo Curso / Evento',
+                                'slot' => 'Nuevo curso / evento',
                                 'bgColor' => '#C90000',
                                 'textColor' => '#FFFFFF',
                                 'borderColor' => '#C90000',
@@ -277,7 +277,7 @@
                         <div class="modal modal--lg modal--compact">
                             <div class="modal__header">
                                 <div class="modal__header-copy">
-                                    <h2>Crear Curso o Evento</h2>
+                                    <h2>Crear curso o evento</h2>
                                     <p>Completa la información del curso o evento.</p>
                                 </div>
 
@@ -438,7 +438,7 @@
                                         <div class="agenda-ambiente-card">
                                             <div class="agenda-ambiente-card__title">
                                                 <i class="fa-solid fa-location-dot"></i>
-                                                <span>Seleccionar Ambiente</span>
+                                                <span>Seleccionar ambiente</span>
                                             </div>
 
                                             <select id="nuevoAmbiente" data-cs-select>
@@ -497,7 +497,7 @@
                         <div class="modal modal--lg modal--compact">
                             <div class="modal__header">
                                 <div class="modal__header-copy">
-                                    <h2>Editar Curso o Evento</h2>
+                                    <h2>Editar curso o evento</h2>
                                     <p>Actualiza la información del curso o evento.</p>
                                 </div>
 
@@ -660,7 +660,7 @@
                                         <div class="agenda-ambiente-card">
                                             <div class="agenda-ambiente-card__title">
                                                 <i class="fa-solid fa-location-dot"></i>
-                                                <span>Seleccionar Ambiente</span>
+                                                <span>Seleccionar ambiente</span>
                                             </div>
 
                                             <select id="editAmbiente" data-cs-select>
