@@ -209,40 +209,15 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
             </div>
 
             <div class="ambiente-modal__footer">
-                <?php renderBotonSecundario([
-                    'id' => 'btnCancelarNuevoAmbiente',
-                    'tag' => 'button',
-                    'type' => 'button',
-                                        // Antes decía "X Cancelar" -- una "X" mayúscula suelta
-                    // (parece un intento fallido de símbolo "✗" a juego con
-                    // el "✓" de "Aceptar" de abajo) que quedó como texto
-                    // literal. El otro modal de esta página (Editar
-                    // Ambiente) usa "Cancelar" a secas, sin prefijo.
-                    'slot' => 'Cancelar',
-                    'bgColor' => '#8E8E93',
-                    'textColor' => '#FFFFFF',
-                    'borderColor' => '#8E8E93',
-                    'hoverBgColor' => '#FFFFFF',
-                    'hoverTextColor' => '#8E8E93',
-                    'hoverBorderColor' => '#8E8E93',
-                    'extraClass' => 'shrink-0',
-                ]); ?>
+                <button type="button" id="btnCancelarNuevoAmbiente" class="maintenance-secondary-button" title="Cancelar">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    <span>Cancelar</span>
+                </button>
 
-                <?php renderBotonPrincipal([
-                    'id' => 'btnCrearAmbiente',
-                    'tag' => 'button',
-                    'type' => 'button',
-                    
-                    'slot' => '✓ Aceptar',
-                    'bgColor' => '#C90000',
-                    'textColor' => '#FFFFFF',
-                    'borderColor' => '#C90000',
-                    'hoverBgColor' => '#FFFFFF',
-                    'hoverTextColor' => '#C90000',
-                    'iconColor' => '#FFFFFF',
-                    'iconHoverColor' => '#C90000',
-                    'extraClass' => 'h-11 min-h-11 px-4 py-0 rounded-lg text-sm font-semibold shrink-0',
-                ]); ?>
+                <button type="button" id="btnCrearAmbiente" class="maintenance-primary-button" title="Aceptar">
+                    <i class="fa-solid fa-check" aria-hidden="true"></i>
+                    <span>Aceptar</span>
+                </button>
             </div>
 
         </div>
@@ -306,35 +281,15 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
             </div>
 
             <div class="ambiente-modal__footer">
-                <?php renderBotonSecundario([
-                    'id' => 'btnCancelarEditarAmbiente',
-                    'tag' => 'button',
-                    'type' => 'button',
-                                        'slot' => 'Cancelar',
-                    'bgColor' => '#8E8E93',
-                    'textColor' => '#FFFFFF',
-                    'borderColor' => '#8E8E93',
-                    'hoverBgColor' => '#FFFFFF',
-                    'hoverTextColor' => '#8E8E93',
-                    'hoverBorderColor' => '#8E8E93',
-                    'extraClass' => 'shrink-0',
-                ]); ?>
+                <button type="button" id="btnCancelarEditarAmbiente" class="maintenance-secondary-button" title="Cancelar">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    <span>Cancelar</span>
+                </button>
 
-                <?php renderBotonPrincipal([
-                    'id' => 'btnGuardarEditarAmbiente',
-                    'tag' => 'button',
-                    'type' => 'button',
-                                        'icon' => $basePath . '/public/assets/img/save_app.svg',
-                    'slot' => 'Guardar Cambios',
-                    'bgColor' => '#C90000',
-                    'textColor' => '#FFFFFF',
-                    'borderColor' => '#C90000',
-                    'hoverBgColor' => '#FFFFFF',
-                    'hoverTextColor' => '#C90000',
-                    'iconColor' => '#FFFFFF',
-                    'iconHoverColor' => '#C90000',
-                    'extraClass' => 'h-11 min-h-11 px-4 py-0 rounded-lg text-sm font-semibold shrink-0',
-                ]); ?>
+                <button type="button" id="btnGuardarEditarAmbiente" class="maintenance-primary-button" title="Aceptar">
+                    <i class="fa-solid fa-check" aria-hidden="true"></i>
+                    <span>Aceptar</span>
+                </button>
             </div>
 
         </div>

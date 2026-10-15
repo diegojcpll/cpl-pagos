@@ -67,3 +67,9 @@ Antes el botón (barra superior, escritorio y móvil) apuntaba al `portal-admin/
 
 - [ ] config/basePath.php (carpeta `config/` de la RAÍZ del proyecto, no de portal-intranet; solo cambia el cálculo por defecto de `INTRANET_URL`)
 - [ ] includes/public/header.php (se une al cambio anotado arriba: es la misma barra superior del portal público)
+
+### Ambientes: botones de los modales Nuevo/Editar estandarizados (2026-10-15)
+
+Los dos modales de Ambientes eran los únicos de Portal web que usaban los botones antiguos del portal público (`renderBotonSecundario/Principal`): «Cancelar» gris sin ícono y «Guardar Cambios» con un ícono de disquete (el de «Nuevo» decía «✓ Aceptar» como texto). Ahora llevan los del resto del sistema: «✕ Cancelar» (secundario) y «✓ Aceptar» (primario), manteniendo los mismos `id`, así que el JS no cambia. Revisado el resto de Portal web: Contenido, Configuración y Gestión operativa ya usan ese patrón; quedan a propósito con su texto propio los botones de pantalla (Identidad visual, Datos generales, Permisos) y los modales «Gestionar» de Tickets y Mesa de partes, cuyo botón cambia según la acción (convención de la libreta anterior). Sin cambios de BD. Ctrl+F5 tras subirlo.
+
+- [ ] portal-intranet/views/portalWeb/configuracion/ambiente.php
