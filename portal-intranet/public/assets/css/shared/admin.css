@@ -1832,3 +1832,11 @@ td.column-money {
     text-align: right !important;
     font-variant-numeric: tabular-nums;
 }
+
+/* Fondo de los modales que usan un overlay propio (Ambientes, Página de inicio, Agenda, Etiquetas, Nueva publicación):
+   mismo oscurecido y desenfoque que .maintenance-modal__backdrop, para que todos los modales del sistema se vean igual. */
+.modal-overlay-blur {
+    background-color: rgba(15, 23, 42, 0.58) !important;
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+}

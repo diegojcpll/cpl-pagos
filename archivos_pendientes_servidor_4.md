@@ -73,3 +73,14 @@ Antes el botón (barra superior, escritorio y móvil) apuntaba al `portal-admin/
 Los dos modales de Ambientes eran los únicos de Portal web que usaban los botones antiguos del portal público (`renderBotonSecundario/Principal`): «Cancelar» gris sin ícono y «Guardar Cambios» con un ícono de disquete (el de «Nuevo» decía «✓ Aceptar» como texto). Ahora llevan los del resto del sistema: «✕ Cancelar» (secundario) y «✓ Aceptar» (primario), manteniendo los mismos `id`, así que el JS no cambia. Revisado el resto de Portal web: Contenido, Configuración y Gestión operativa ya usan ese patrón; quedan a propósito con su texto propio los botones de pantalla (Identidad visual, Datos generales, Permisos) y los modales «Gestionar» de Tickets y Mesa de partes, cuyo botón cambia según la acción (convención de la libreta anterior). Sin cambios de BD. Ctrl+F5 tras subirlo.
 
 - [ ] portal-intranet/views/portalWeb/configuracion/ambiente.php
+
+### Modales: el fondo difuminado es el mismo en todo Portal web (2026-10-15)
+
+El oscurecido con desenfoque que se ve al abrir un modal estaba solo en algunas pantallas: Ambientes (Nuevo/Editar), Página de inicio (banner y acceso rápido), Etiquetas (2 modales), Agenda (fecha, eliminar y subir archivos) y Nueva publicación (subir archivos y valor institucional) tenían un fondo negro plano sin desenfoque. Se creó la clase `modal-overlay-blur` en `admin.css` (la hoja que se carga siempre; mismo `rgba(15,23,42,.58)` + `blur(2px)` de los modales estándar `maintenance-modal`) y se agregó a esos 9 overlays. Cargos, Bolsa laboral y el resto ya lo tenían. Sin cambios de BD. Ctrl+F5 tras subirlo.
+
+- [ ] portal-intranet/public/assets/css/shared/admin.css
+- [ ] portal-intranet/views/portalWeb/configuracion/pagina_inicio.php
+- [ ] portal-intranet/views/portalWeb/configuracion/etiquetas.php
+- [ ] portal-intranet/views/portalWeb/contenido/agenda.php
+- [ ] portal-intranet/views/portalWeb/contenido/nueva_publicacion.php
+- [ ] portal-intranet/views/portalWeb/configuracion/ambiente.php (se une al cambio anotado arriba)

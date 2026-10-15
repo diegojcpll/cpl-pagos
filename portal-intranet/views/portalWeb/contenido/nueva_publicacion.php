@@ -1057,7 +1057,7 @@
 
     <!-- MODAL: NUEVO / EDITAR VALOR INSTITUCIONAL
      Clase mv-modal-overlay (definida en public.css) para el overlay=========== -->
-    <div id="mv-modal-valor" class="mv-modal-overlay" onclick="mvCerrarModalFuera(event)">
+    <div id="mv-modal-valor" class="mv-modal-overlay modal-overlay-blur" onclick="mvCerrarModalFuera(event)">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 relative overflow-hidden">
             <button onclick="mvCerrarModal()"
                 style="position:absolute;top:16px;right:16px;background:none;border:none;cursor:pointer;color:#9ca3af;padding:4px;"
@@ -1133,7 +1133,7 @@
         </div>
     </div>
     <!-- MODAL: SUBIR ARCHIVO -->
-    <div id="modal-subir" class="modal-upload-overlay" onclick="cerrarModalSubirFuera(event)">
+    <div id="modal-subir" class="modal-upload-overlay modal-overlay-blur" onclick="cerrarModalSubirFuera(event)">
         <div class="modal-upload-box">
             <div class="modal-upload-header">
                 <h3 class="text-base font-semibold text-gray-900">Subir archivos</h3>

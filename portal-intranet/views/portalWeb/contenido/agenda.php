@@ -718,7 +718,7 @@
     </div>
 
     <!-- MODAL DE FECHA -->
-    <div class="modal-backdrop" id="modalFecha">
+    <div class="modal-backdrop modal-overlay-blur" id="modalFecha">
         <div class="modal modal--lg">
             <div class="modal__header">
                 <div class="modal__header-copy">
@@ -739,7 +739,7 @@
 
     <!-- MODAL ELIMINAR -->
     <?php if ($canDeleteAgenda): ?>
-        <div class="modal-backdrop" id="modalEliminar">
+        <div class="modal-backdrop modal-overlay-blur" id="modalEliminar">
             <div class="modal modal--sm">
                 <div class="modal__header">
                     <div class="modal__header-copy">
@@ -777,7 +777,7 @@
     <?php endif; ?>
 
     <!-- MODAL IMAGEN -->
-    <div id="modalImagenAgenda" class="agenda-upload-overlay">
+    <div id="modalImagenAgenda" class="agenda-upload-overlay modal-overlay-blur">
         <div class="agenda-upload-modal">
 
             <div class="agenda-upload-modal__header">

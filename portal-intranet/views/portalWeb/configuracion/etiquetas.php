@@ -148,7 +148,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                 <!-- =====================================================
                     MODAL CREAR / EDITAR ETIQUETA
                 ===================================================== -->
-                <div id="eti-modal" class="modal-overlay">
+                <div id="eti-modal" class="modal-overlay modal-overlay-blur">
                     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 relative">
 
                         <button id="btnCerrarEtiModal"
@@ -242,7 +242,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                 <!-- =====================================================
                     MODAL ELIMINAR ETIQUETA
                 ===================================================== -->
-                <div id="eti-modal-del" class="modal-overlay">
+                <div id="eti-modal-del" class="modal-overlay modal-overlay-blur">
                     <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 p-6">
                         <div class="flex items-center gap-3 mb-4">
                             <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center shrink-0">

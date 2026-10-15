@@ -279,7 +279,7 @@ $seccionesPublicacion = [
             </main>
 
     <?php if ($verBanners): ?>
-    <div id="modal-banner" class="fixed inset-0 bg-black/40 hidden items-center justify-center p-4 modal-overlay-topmost">
+    <div id="modal-banner" class="fixed inset-0 bg-black/40 hidden items-center justify-center p-4 modal-overlay-topmost modal-overlay-blur">
         <div id="modal-banner-content" class="bg-white rounded-[20px] shadow-2xl w-full max-w-[760px] relative flex flex-col">
             <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
                 <h2 id="modal-banner-title" class="text-[20px] font-bold text-black">Agregar nuevo banner</h2>
@@ -391,7 +391,7 @@ $seccionesPublicacion = [
         </div>
     </div>
 
-    <div id="modal-acceso" class="fixed inset-0 bg-black/40 z-50 hidden items-center justify-center p-4">
+    <div id="modal-acceso" class="fixed inset-0 bg-black/40 z-50 hidden items-center justify-center p-4 modal-overlay-blur">
         <div id="modal-acceso-content" class="bg-white rounded-[20px] shadow-2xl w-full max-w-[500px] relative flex flex-col">
             <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
                 <h2 id="modal-acceso-title" class="text-[20px] font-bold text-black">Agregar acceso rápido</h2>

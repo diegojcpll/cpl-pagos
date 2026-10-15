@@ -152,7 +152,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
 
             </main>
     <!-- ===================== MODAL: NUEVO AMBIENTE ===================== -->
-    <div id="modal-nuevo-ambiente" class="fixed inset-0 bg-black/40 z-50 hidden items-center justify-center">
+    <div id="modal-nuevo-ambiente" class="fixed inset-0 bg-black/40 z-50 hidden items-center justify-center modal-overlay-blur">
         <div class="ambiente-modal">
 
             <button type="button" id="btnCerrarModalNuevoAmbiente" class="ambiente-modal__close">
@@ -224,7 +224,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
     </div>
 
     <!-- ===================== MODAL: EDITAR AMBIENTE ===================== -->
-    <div id="modal-editar-ambiente" class="fixed inset-0 bg-black/40 z-50 hidden items-center justify-center">
+    <div id="modal-editar-ambiente" class="fixed inset-0 bg-black/40 z-50 hidden items-center justify-center modal-overlay-blur">
         <div class="ambiente-modal">
 
             <button type="button" id="btnCerrarModalEditarAmbiente" class="ambiente-modal__close">
