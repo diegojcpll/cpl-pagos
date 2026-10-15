@@ -60,3 +60,10 @@ Pedido del profe: en el panel «Información» del detalle la imagen principal s
 (Ajuste, mismos archivos de las tarjetas: la descripción de la tarjeta —«El Colegio de Periodistas de Lambayeque y la ANP Utcubamba…»— queda centrada, igual que el título; en la vista de lista de Convenios se mantiene a la izquierda. Solo CSS.)
 
 (Ajuste al detalle, mismos archivos: la imagen principal del panel «Información» ahora va en un cuadro con la propia imagen difuminada de fondo —como las tarjetas— o fondo liso si es un logo blanco, en vez de franjas blancas a los lados de una foto vertical. `nota_reconocimiento.php` carga además `assets/js/card-principal.js`, que ya está en la lista. Solo CSS/JS. Sin cambios de BD.)
+
+### Botón «Administrador» del portal público lleva al intranet nuevo (2026-10-15)
+
+Antes el botón (barra superior, escritorio y móvil) apuntaba al `portal-admin/dashboard.php` antiguo del dominio principal. Ahora lleva al intranet: en el servidor a `https://intranet.<dominio>/` (se arma solo a partir del dominio con que se entra: `cpplambayeque.pe` o `www.cpplambayeque.pe` → `https://intranet.cpplambayeque.pe`) y en local a `/CPL_PRUEBA/portal-intranet/`. Si el `.env` del servidor declara `INTRANET_URL=https://...`, manda ese valor. Sin cambios de BD ni de `.env` (no hace falta tocarlo). El `portal-admin/` antiguo no se borra: sigue accesible por su dirección directa. Ctrl+F5 tras subirlo.
+
+- [ ] config/basePath.php (carpeta `config/` de la RAÍZ del proyecto, no de portal-intranet; solo cambia el cálculo por defecto de `INTRANET_URL`)
+- [ ] includes/public/header.php (se une al cambio anotado arriba: es la misma barra superior del portal público)

@@ -124,11 +124,32 @@ define('INTRANET_BASE', $intranetBase);
 // un enlace hacia el intranet ya no puede ser una ruta relativa una vez que
 // portal-intranet/ vive en su propio dominio -- tiene que ser una URL
 // absoluta a ese otro dominio (ej. https://intranet.cpplambayeque.pe).
-// Por defecto (sin declarar INTRANET_URL en el .env) se usa la ruta
-// relativa de siempre, que es lo correcto mientras todo viva bajo el mismo
-// docroot compartido (como en local).
-$intranetUrl = $_ENV['INTRANET_URL'] ?? (BASE_PATH . '/portal-intranet');
-define('INTRANET_URL', rtrim($intranetUrl, '/'));
+// Si el .env declara INTRANET_URL, manda ese valor. Si no:
+//  - en local (localhost, una IP, .localhost/.test/.local) se usa la ruta relativa de siempre
+//    (BASE_PATH/portal-intranet), porque todo vive bajo el mismo docroot compartido;
+//  - en el servidor se arma el subdominio a partir del dominio con que se entró:
+//    cpplambayeque.pe / www.cpplambayeque.pe  ->  https://intranet.cpplambayeque.pe
+$intranetUrl = $_ENV['INTRANET_URL'] ?? '';
+
+if (trim((string) $intranetUrl) === '') {
+    $hostActual = strtolower((string) preg_replace('/:\d+$/', '', (string) ($_SERVER['HTTP_HOST'] ?? '')));
+    $esLocal = $hostActual === ''
+        || $hostActual === 'localhost'
+        || filter_var($hostActual, FILTER_VALIDATE_IP) !== false
+        || preg_match('/\.(localhost|test|local|invalid)$/', $hostActual) === 1;
+
+    if ($esLocal) {
+        $intranetUrl = BASE_PATH . '/portal-intranet';
+    } else {
+        $hostBase = preg_replace('/^(www|intranet)\./', '', $hostActual);
+        $esquema = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+            || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https')
+            ? 'https' : 'http';
+        $intranetUrl = $esquema . '://intranet.' . $hostBase;
+    }
+}
+
+define('INTRANET_URL', rtrim((string) $intranetUrl, '/'));
 
 // ════════════════════════════════════════════════════════════
 // 2d. DEFINIR MAIN_SITE_URL (para enlazar DESDE portal-intranet/ HACIA
