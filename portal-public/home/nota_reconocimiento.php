@@ -1026,19 +1026,50 @@ foreach ($multimedia as $media) {
         flex-shrink: 0;
     }
 
-    /* La imagen principal se ve COMPLETA dentro del cuadro (contain): un logo o una foto vertical ya no se
-       recortan ni se agrandan. El margen interno evita que el dibujo toque el borde. */
-    .nd-profile-photo {
+    /* Imagen principal del panel: se ve COMPLETA (contain) dentro de un cuadro; lo que sobra a los lados se rellena
+       con la propia imagen difuminada (fotos) o liso (logos de fondo blanco), igual que las tarjetas del portal.
+       El fondo lo decide assets/js/card-principal.js. */
+    .nd-profile-media {
+        position: relative;
         width: 100%;
         aspect-ratio: 1 / 1;
         border-radius: 14px;
+        overflow: hidden;
+        border: 1px solid var(--color-gray-200, #e5e5e5);
+        background: var(--color-gray-100, #f0f0f0);
+        margin-bottom: 14px;
+    }
+
+    .nd-profile-media::before {
+        content: '';
+        position: absolute;
+        inset: -24px;
+        background: var(--media-bg) center / cover no-repeat;
+        filter: blur(20px) saturate(1.15);
+        opacity: .85;
+    }
+
+    .nd-profile-media[data-fondo="solido"] {
+        background: var(--media-solid, #ffffff);
+    }
+
+    .nd-profile-media[data-fondo="solido"]::before {
+        display: none;
+    }
+
+    .nd-profile-photo {
+        position: relative;
+        display: block;
+        width: 100%;
+        height: 100%;
         object-fit: contain;
         object-position: center;
-        padding: 10px;
         box-sizing: border-box;
-        border: 1px solid var(--color-gray-200, #e5e5e5);
-        background: #ffffff;
-        margin-bottom: 14px;
+    }
+
+    /* Un logo sobre fondo liso: un poco de margen para que no toque el borde */
+    .nd-profile-media[data-fondo="solido"] .nd-profile-photo {
+        padding: 10px;
     }
 </style>
 
@@ -1222,10 +1253,12 @@ foreach ($multimedia as $media) {
                 <!-- Información -->
                 <div class="nd-side-card">
                     <?php if ($heroImage !== ''): ?>
-                        <img
-                            src="<?= htmlspecialchars($heroImage, ENT_QUOTES, 'UTF-8'); ?>"
-                            alt="<?= htmlspecialchars($colegiadoNombre !== '' ? $colegiadoNombre : $pageTitle, ENT_QUOTES, 'UTF-8'); ?>"
-                            class="nd-profile-photo">
+                        <div class="nd-profile-media" style="--media-bg: url('<?= htmlspecialchars($heroImage, ENT_QUOTES, 'UTF-8'); ?>');">
+                            <img
+                                src="<?= htmlspecialchars($heroImage, ENT_QUOTES, 'UTF-8'); ?>"
+                                alt="<?= htmlspecialchars($colegiadoNombre !== '' ? $colegiadoNombre : $pageTitle, ENT_QUOTES, 'UTF-8'); ?>"
+                                class="nd-profile-photo">
+                        </div>
                     <?php endif; ?>
                     <p class="nd-side-card__title">Información</p>
                     <div class="nd-info-row">
@@ -1322,6 +1355,8 @@ foreach ($multimedia as $media) {
 </div>
 
 <?php include dirname(__DIR__, 2) . '/includes/public/footer.php'; ?>
+
+<script src="<?= htmlspecialchars($basePath, ENT_QUOTES, 'UTF-8'); ?>/assets/js/card-principal.js?v=<?= (int) @filemtime(dirname(__DIR__, 2) . '/assets/js/card-principal.js') ?>" defer></script>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>

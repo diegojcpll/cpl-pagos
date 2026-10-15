@@ -75,7 +75,7 @@
     }
 
     function evaluar(media) {
-        var img = media.querySelector('img.cpl-card-principal__image');
+        var img = media.querySelector('img');
 
         if (!img || media.dataset.fondoEvaluado === '1') {
             return;
@@ -96,7 +96,7 @@
     }
 
     function preparar(media) {
-        var img = media.querySelector('img.cpl-card-principal__image');
+        var img = media.querySelector('img');
 
         if (!img) {
             return;
@@ -110,7 +110,7 @@
     }
 
     function iniciar() {
-        document.querySelectorAll('.cpl-card-principal2 .cpl-card-principal__media').forEach(preparar);
+        document.querySelectorAll('.cpl-card-principal2 .cpl-card-principal__media, .nd-profile-media').forEach(preparar);
     }
 
     if (document.readyState === 'loading') {

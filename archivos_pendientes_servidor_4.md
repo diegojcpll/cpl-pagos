@@ -58,3 +58,5 @@ Pedido del profe: en el panel «Información» del detalle la imagen principal s
 - [ ] portal-public/home/nota_reconocimiento.php (se une a los cambios anotados arriba)
 
 (Ajuste, mismos archivos de las tarjetas: la descripción de la tarjeta —«El Colegio de Periodistas de Lambayeque y la ANP Utcubamba…»— queda centrada, igual que el título; en la vista de lista de Convenios se mantiene a la izquierda. Solo CSS.)
+
+(Ajuste al detalle, mismos archivos: la imagen principal del panel «Información» ahora va en un cuadro con la propia imagen difuminada de fondo —como las tarjetas— o fondo liso si es un logo blanco, en vez de franjas blancas a los lados de una foto vertical. `nota_reconocimiento.php` carga además `assets/js/card-principal.js`, que ya está en la lista. Solo CSS/JS. Sin cambios de BD.)
