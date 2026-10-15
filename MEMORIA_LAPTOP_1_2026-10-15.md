@@ -1,0 +1,65 @@
+# Dónde vamos — 2026-10-15 (memoria para la laptop 1)
+
+Este documento resume la **Libreta 4** (`archivos_pendientes_servidor_4.md`) para que la laptop 1 se ponga al día. Continúa a `MEMORIA_LAPTOP_2_2026-10-10.md` (que a su vez continúa a la del 04-oct). Todo lo de abajo ya está en GitHub, rama `main`.
+
+## TAREA INICIAL (antes de tocar nada)
+
+1. En `D:\CPL_PRUEBA`: `git pull origin main` (si falla con «Unsupported SSL backend 'openssl'»: `git -c http.sslBackend=schannel pull origin main`).
+2. `git log --oneline -3` debe mostrar arriba el commit de esta memoria y, debajo, `82364a3` (Colegiatura alineada al Estatuto) y `3cf579f` (sesiones).
+3. Actualizar el clon que sirve Apache: `D:\xampp\htdocs\CPL_PRUEBA` (pull allí o copiar desde el repo). Archivos **nuevos** que deben existir: `assets/css/card-principal.css`, `assets/js/card-principal.js`, `portal-intranet/src/Support/mbstring_fallback.php`, `migracion_estatuto_colegiatura.sql`.
+4. **BD local de la laptop 1:** ejecutar `migracion_estatuto_colegiatura.sql` (es repetible; agrega `REQUISITO.req_cat_id`, `SANCION.sanc_fecha_hecho`, cambia `CONFIG_MORA` y siembra requisitos). Sin ella fallan Requisitos y Sanciones.
+5. Decirle a Claude: «Lee `MEMORIA_LAPTOP_1_2026-10-15.md` y `archivos_pendientes_servidor_4.md` y retoma desde ahí».
+
+`uploads/` y `.env` nunca se commitean. Zips para el profe: siempre desde `D:\CPL_PRUEBA`, nunca desde `xampp\htdocs`.
+
+## Estado del servidor (lo que hay que recordar)
+
+- **Libretas 1, 2 y 3 ya corren en el servidor** (la 3 se cerró el 13-oct con `portal-intranet_2026-10-13.zip`).
+- **Libreta 4: NADA subido todavía.** El zip único es `C:\Users\yzgon\Downloads\pendiente_servidor_2026-10-15.zip` (58 archivos + `PASOS_PARA_EL_PROFE.txt` + `LISTA_DE_ARCHIVOS.txt`). Se sigue **regenerando el mismo zip** hasta que Junior lo pase. Ojo: el zip y los scripts de armado viven en la laptop 2 (carpeta temporal); en la laptop 1, rearmar con la lista de archivos de la libreta 4 si hace falta.
+- **Primero la BD, después los archivos:** el profe debe ejecutar `migracion_estatuto_colegiatura.sql` en phpMyAdmin (base `rguetvhl_defaultdb`, con respaldo) antes de subir el zip.
+- **PHP del servidor:** el profe cambió a PHP 8.2 (`alt-php82`) en el intranet; el dominio principal sigue en 8.1.34. Cada versión de cPanel trae **sus propias extensiones y su propia carpeta de sesiones**. Tras el cambio faltaban `fileinfo` y `mbstring` (causa de los 500 en Agenda y de las subidas) y la carpeta `/var/cpanel/php/sessions/alt-php82` (avisos `session_start()` en `basePath.php`). El código ya se protege de las tres cosas (ver abajo); la causa real es de cPanel.
+- **Subdominio del intranet:** `intranet.<dominio>` en el servidor; en local es ruta relativa. `.htaccess` del servidor lleva `RewriteBase /`; el local `RewriteBase /CPL_PRUEBA/portal-intranet/`.
+
+## Qué se hizo (en el orden de la libreta 4)
+
+| Tema | Resumen | Commit(s) |
+|---|---|---|
+| **Tarjetas** | Un solo componente (`card-principal2.php`) con su CSS en `assets/css/card-principal.css` y JS `card-principal.js`; la página de Convenios usa la misma tarjeta. Difuminado solo en fotos; fondo liso si la imagen es un logo de fondo blanco. Subtítulo centrado | `71118c6`, `dba4c6a`, `acf3ae5` |
+| **Detalle** | Reconocimientos: la imagen principal ya no se repite en la galería; la imagen principal del panel se ve completa (contain) con su propio fondo difuminado/liso | `2de6c0c`, `45a9a6f`, `04c04c1`, `b6b5e57` |
+| **Página de inicio (intranet)** | La vista previa de Convenios/Reconocimientos muestra la portada elegida (o el logo CPL) con la imagen completa | `d2b5882`, `949ef92`, `6611cf5` |
+| **Botón Administrador** | El botón del portal público lleva al intranet (`INTRANET_URL` en `config/basePath.php`) | `9f46527` |
+| **Modales** | Ambientes con botones estándar (X Cancelar / check Aceptar); mismo fondo difuminado en todo Portal web (clase `modal-overlay-blur` en `admin.css`) | `5168301`, `0ab3e1e` |
+| **Textos** | Solo la inicial en mayúscula en títulos/etiquetas (47 cambios en 19 archivos). No se tocaron valores guardados en BD ni nombres propios | `6a6f910` |
+| **Sesiones** | `basePath.php` usa `storage/sessions` (o la carpeta temporal) si la de PHP no existe/escribible | `3cf579f` |
+| **Colegiatura vs. Estatuto** | Ver sección siguiente | `82364a3` |
+
+Resiliencia ya aplicada antes (misma libreta, ver `estado-sesion-2026-10-13`): `MultimediaUploader::detectarMime()` (finfo → mime_content_type → getimagesize → firma `%PDF-`), `src/Support/mbstring_fallback.php`, `window.cplRutaMedia()` contra rutas duplicadas, modales sueltos reinyectados por la navegación AJAX, y el manejador de errores fatales que muestra la causa técnica a usuarios logueados.
+
+## Colegiatura alineada al Estatuto 2024 (lo más reciente, `82364a3`)
+
+Se cruzó el módulo con el Estatuto/Reglamento (cuaderno de NotebookLM «Ingeniería y Calidad de Software», fuente ESTATUTO-2024.pdf, y el PDF `assets/pdfs/estatutos/estatuto-codigo-etica.pdf`). Ya estaba bien: 4 categorías, etapas de trazabilidad (Mesa de Partes → Comisión Calificadora → Notificación → Dictamen → Consejo Nacional), vitalicio a 70 años, habilitación por sanciones y por mora (inhabilita a 3 cuotas). Se corrigió:
+
+- **Requisitos**: 4 fotos (no 5, Art. 13.f); nuevo «Declaración jurada»; activos «Ficha de inscripción» y «Formato de firma digital»; requisitos de **transitorios** (Art. 14: pasaporte/carné de extranjería, expediente con 2 copias legalizadas, antecedentes policiales). Columna `REQUISITO.req_cat_id` (NULL = todas, 1 = ordinarios, 2 = transitorios); selector «Aplica a» en Administrar requisitos; el checklist de cada colegiado y los totales (`total_aplicables`) filtran por su categoría.
+- **Sanciones** (`SancionService`): suspensión de 6 meses a 2 años (4 si es reincidente, Art. 88.b); campo nuevo «Fecha de los hechos» (`SANCION.sanc_fecha_hecho`), obligatorio al registrar; prescripción a 2 años (Art. 89).
+- **Mora** (`MoraService`): multa 1.5 % de la UIT (S/ 82.50 con UIT 2026 = S/ 5,500, **verificar el valor**); suspensión «más de 6» = desde la 7.ª cuota; a 24 cuotas (2 años) se marca `pierde_condicion` (Art. 24.b; el estado sigue Suspendido). Claves en `CONFIG_MORA`.
+- **Constancias**: el certificado de habilidad vence a los **3 meses** de la emisión (Art. 47, en `core/constancia_pdf_render.php`, vale también para el portal del colegiado) y no se emite con cuotas vencidas (Art. 45).
+- **Incorporación**: `col_fecha_vigencia` = fecha de incorporación + 2 años (Art. 99.f). Los colegiados existentes quedan **sin dato** (no hay cómo saber cuándo se emitió su carné).
+- **Portal público**: el texto de requisitos del formulario de colegiatura lista los nuevos.
+
+## Pendiente / por decidir
+
+- **PDF «Requisitos de colegiatura 2026.pdf»**: Junior lo mencionó pero nunca llegó (no está en el repo ni en Descargas). Cuando lo pase, cruzarlo con la tabla `REQUISITO` (cuántas fotos, si van declaración jurada/ficha, requisitos por categoría).
+- **UIT 2026**: confirmar S/ 5,500 (afecta la multa por defecto; es configurable en la pantalla de mora).
+- **DNI y Certificado Único Laboral** se piden también a transitorios (podría ser demasiado estricto; cambiarlo afectaría a vitalicios, que antes fueron ordinarios).
+- **Probar con datos reales** (no se pudo en local): incorporar un postulante (vigencia del carné) y emitir un certificado a un colegiado Habilitado con deuda vencida (debe rechazar).
+- **Subir al servidor** el zip de la libreta 4 cuando Junior lo decida; luego marcar `[x]` en la libreta y abrir la 5.
+- Portal del colegiado: la solicitud de habilidad solo mira el estado Habilitado (la mora lo mantiene sincronizado); no revisa deuda aparte.
+- Heredado de memorias anteriores: ordenar secciones del inicio (diferido) y navegación AJAX sin parpadeo (anotada, no iniciada).
+
+## Trampas ya vividas (para no repetir)
+
+- **Heredocs de bash** estropean comillas/`\`/`${}` en PHP y regex: escribir los scripts de parcheo con la herramienta Write y correrlos con `D:\xampp\php\php.exe`.
+- **CRLF**: normalizar a `\n`, reemplazar, y restaurar CRLF al guardar.
+- Apache/MySQL de XAMPP pueden estar apagados al iniciar; levantarlos antes de probar. PHP CLI: `D:\xampp\php\php.exe`. MySQL: `D:\xampp\mysql\bin\mysql.exe -uroot rguetvhl_defaultdb`.
+- **Tablas en el servidor** (Linux, sensible a mayúsculas): las viejas van en MAYÚSCULAS (`REQUISITO`, `COLEGIADO`, `SANCION`, `CONFIG_MORA`) y las nuevas en minúsculas; usar en SQL la misma capitalización que el código. El MariaDB del hosting rechaza `CHECK` con `AND/OR` sin paréntesis.
+- Login local de pruebas: ver la memoria `local-dev-login` (usuario `junior.gonzales`, solo contra localhost).
