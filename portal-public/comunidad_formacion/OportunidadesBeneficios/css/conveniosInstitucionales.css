@@ -270,6 +270,7 @@
     height: auto;
     min-height: 0;
     max-height: none;
+    text-align: left;
 }
 
 .cpl-convenios-page .cpl-gallery-grid.list-view .cpl-card-principal__actions {

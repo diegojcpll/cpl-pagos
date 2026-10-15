@@ -216,7 +216,7 @@ include dirname(__DIR__, 3) . '/includes/public/head.php';
 
 <link rel="stylesheet" href="<?= BASE_PATH ?>/assets/css/prensa-multimedia-shared.css">
 
-<link rel="stylesheet" href="<?= BASE_PATH ?>/portal-public/comunidad_formacion/OportunidadesBeneficios/css/conveniosInstitucionales.css?v=1.4.2">
+<link rel="stylesheet" href="<?= BASE_PATH ?>/portal-public/comunidad_formacion/OportunidadesBeneficios/css/conveniosInstitucionales.css?v=1.4.3">
 
 <div class="header-flex">
 

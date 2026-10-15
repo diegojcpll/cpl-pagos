@@ -56,3 +56,5 @@ La vista previa de Convenios en el intranet tomaba, de TODOS los adjuntos de cad
 Pedido del profe: en el panel «Información» del detalle la imagen principal se agrandaba y se recortaba (`object-fit: cover` en un cuadro cuadrado; en el logo de la ANP quedaba cortado «UTCUBAMBA»). Ahora el cuadro usa `contain` con un margen interno y fondo blanco: el logo o la foto se ven completos y sin deformarse. Solo CSS. Sin cambios de BD. Ctrl+F5 tras subirlo.
 
 - [ ] portal-public/home/nota_reconocimiento.php (se une a los cambios anotados arriba)
+
+(Ajuste, mismos archivos de las tarjetas: la descripción de la tarjeta —«El Colegio de Periodistas de Lambayeque y la ANP Utcubamba…»— queda centrada, igual que el título; en la vista de lista de Convenios se mantiene a la izquierda. Solo CSS.)
