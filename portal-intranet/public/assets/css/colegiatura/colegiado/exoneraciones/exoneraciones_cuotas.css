@@ -1,0 +1,58 @@
+/* ============================================================
+   Exoneración de cuotas (portal-intranet/exoneraciones_cuotas)
+   ------------------------------------------------------------
+   Anchos y alineación de las 7 columnas (ID, Colegiado, Causal,
+   Solicitud, Inicio, Estado, Acciones). Los bloques de verificación,
+   documentos y seguimiento reutilizan las clases .traslado-* de
+   traslados_adscripcion.css, que esta página también carga.
+   ============================================================ */
+
+.maintenance-data-table--exoneraciones {
+    min-width: 960px;
+}
+
+.maintenance-data-table--exoneraciones th:nth-child(1),
+.maintenance-data-table--exoneraciones td:nth-child(1) {
+    width: 6%;
+    text-align: center;
+}
+
+.maintenance-data-table--exoneraciones th:nth-child(2) {
+    width: 28%;
+    text-align: center;
+}
+
+.maintenance-data-table--exoneraciones td:nth-child(2) {
+    width: 28%;
+}
+
+.maintenance-data-table--exoneraciones td:nth-child(2) small {
+    font-weight: 400;
+    color: #6b7280;
+}
+
+.maintenance-data-table--exoneraciones th:nth-child(3),
+.maintenance-data-table--exoneraciones td:nth-child(3) {
+    width: 16%;
+    text-align: center;
+}
+
+.maintenance-data-table--exoneraciones th:nth-child(4),
+.maintenance-data-table--exoneraciones td:nth-child(4),
+.maintenance-data-table--exoneraciones th:nth-child(5),
+.maintenance-data-table--exoneraciones td:nth-child(5) {
+    width: 11%;
+    text-align: center;
+}
+
+.maintenance-data-table--exoneraciones th:nth-child(6),
+.maintenance-data-table--exoneraciones td:nth-child(6) {
+    width: 16%;
+    text-align: center;
+}
+
+.maintenance-data-table--exoneraciones th:nth-child(7),
+.maintenance-data-table--exoneraciones td:nth-child(7) {
+    width: 12%;
+    text-align: center;
+}

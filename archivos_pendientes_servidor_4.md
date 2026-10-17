@@ -244,3 +244,29 @@ Pantalla nueva en Colegiatura → Incorporación → «Traslados de adscripción
 - [ ] portal-intranet/views/colegiatura/colegiatura/traslados/traslados_adscripcion.php
 - [ ] portal-intranet/public/assets/js/colegiatura/colegiatura/traslados/traslados_adscripcion.js
 - [ ] portal-intranet/public/assets/css/colegiatura/colegiatura/traslados/traslados_adscripcion.css
+
+### Módulo nuevo: Exoneración de cuotas (Reglamento, Título VIII, Art. 76 a 79) (2026-10-17)
+
+Pantalla nueva en Colegiado → «Exoneración de cuotas» (`/exoneraciones_cuotas`) para el colegiado que no puede ejercer y pide no pagar la cuota ordinaria. **Requiere BD: ejecutar `migracion_exoneracion_cuotas.sql` ANTES de subir los archivos** (tabla `exoneracion_cuota` y los 4 permisos del módulo `exoneraciones_cuotas`: view/create/edit/delete; el Decano tiene acceso total, al resto se le asigna en Gestión de permisos).
+
+- **Solicitud (Art. 76 y 77):** causal (salud; ausencia del país de más de 6 meses, con fechas validadas; otra norma interna con detalle obligatorio), quién la presenta (el colegiado o un representante acreditado, con sus datos) y por qué medio (escrito o plataforma virtual).
+- **Documentos (Art. 78):** a) sustento, b) constancia de no adeudos, c) recibo de la tasa, d) recibo de la aportación mensual adelantada (con sus N°). El sistema comprueba solo el 78.b: el colegiado no debe tener deudas pendientes.
+- **Resolución (Art. 79):** se registra el N° y la fecha de la resolución del Consejo Directivo Departamental y desde cuándo rige; luego se registra su publicación.
+- **Flujo:** Solicitada → Otorgada → Revocada (o Rechazada con motivo). Para otorgar deben estar los 4 documentos, los 2 recibos, la resolución, la fecha de inicio y no tener deudas. Solo se edita en «Solicitada»; otorgada/revocada no se elimina (historial). **Revocar** = el colegiado vuelve al régimen de aportes regulares (Art. 79).
+- **Efecto en Pagos:** mientras una exoneración está otorgada y ya iniciada, el colegiado no entra en la generación de cuotas (`CuotaAnualRepository::personasQueCotizan`; si la tabla aún no existe, se genera como siempre). Su estado de habilitación no cambia (exonerado de cotizar, no inhabilitado): **decisión a confirmar con el ingeniero**.
+- No pueden pedirla los honorarios (no cotizan, Art. 15), los vitalicios (ya exonerados, Art. 17 y 44) ni los trasladados. Las acciones nuevas (`otorgar_exoneracion`, `rechazar_exoneracion`, `registrar_publicacion_exoneracion`, `revocar_exoneracion`) se registraron en el guardián `requireApiColegiatura` como escrituras (`edit`).
+
+- [ ] migracion_exoneracion_cuotas.sql
+- [ ] portal-intranet/routes/api.php (se une a los cambios de Traslados)
+- [ ] portal-intranet/routes/web.php (se une a los cambios de Traslados)
+- [ ] portal-intranet/src/Support/auth.php (se une a los cambios de Traslados)
+- [ ] portal-intranet/views/layout/admin_head.php (se une a los cambios de Traslados)
+- [ ] portal-intranet/views/layout/admin_menu.php (se une a los cambios de Traslados)
+- [ ] portal-intranet/views/layout/admin_sidebar.php (se une a los cambios de Traslados)
+- [ ] portal-intranet/src/Repositories/Pagos/CuotaAnualRepository.php
+- [ ] portal-intranet/src/Controllers/Colegiatura/Colegiado/Exoneraciones/ExoneracionCuotaController.php
+- [ ] portal-intranet/src/Services/Colegiatura/Colegiado/Exoneraciones/ExoneracionCuotaService.php
+- [ ] portal-intranet/src/Repositories/Colegiatura/Colegiado/Exoneraciones/ExoneracionCuotaRepository.php
+- [ ] portal-intranet/views/colegiatura/colegiado/exoneraciones/exoneraciones_cuotas.php
+- [ ] portal-intranet/public/assets/js/colegiatura/colegiado/exoneraciones/exoneraciones_cuotas.js
+- [ ] portal-intranet/public/assets/css/colegiatura/colegiado/exoneraciones/exoneraciones_cuotas.css

@@ -79,6 +79,9 @@ $cssSectionMap = [
     'miembros_vitalicios' =>
     ['/assets/css/shared/mantenimientos.css', '/assets/css/colegiatura/colegiado/miembrosVitalicios/miembros_vitalicios.css'],
 
+    'exoneraciones_cuotas' =>
+    ['/assets/css/shared/mantenimientos.css', '/assets/css/colegiatura/colegiatura/traslados/traslados_adscripcion.css', '/assets/css/colegiatura/colegiado/exoneraciones/exoneraciones_cuotas.css'],
+
     'reportes_colegiado' =>
     '/assets/css/shared/mantenimientos.css',
 
@@ -402,6 +405,7 @@ $moduleIconMap = [
     'estado_civil'              => 'fa-people-arrows',
     'datos_generales_colegio'   => 'fa-landmark',
     'miembros_vitalicios'       => 'fa-user-clock',
+    'exoneraciones_cuotas'      => 'fa-hand-holding-dollar',
     'reportes_colegiado'        => 'fa-chart-column',
     'reportes_colegiatura'      => 'fa-chart-column',
     'reportes_pagos_colegiado'  => 'fa-chart-column',

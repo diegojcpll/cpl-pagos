@@ -219,6 +219,13 @@ $adminMenu = [
                         ],
                     ],
                     [
+                        'key' => 'exoneraciones_cuotas',
+                        'label' => 'Exoneración de cuotas',
+                        'icon' => 'fa-solid fa-hand-holding-dollar',
+                        'url' => $basePath . '/exoneraciones_cuotas',
+                        'permission' => ['mod' => 'exoneraciones_cuotas', 'perm' => 'view'],
+                    ],
+                    [
                         'key' => 'reportes_colegiado',
                         'label' => 'Reportes',
                         'icon' => 'fa-solid fa-chart-column',

@@ -284,6 +284,10 @@ $router->post('/api/colegiatura/colegiatura/incorporar/incorporar_colegiados', '
 $router->get('/api/colegiatura/colegiado/miembrosvitalicios/miembros_vitalicios', 'PortalIntranet\Controllers\Colegiatura\Colegiado\MiembrosVitalicios\MiembrosVitaliciosController@api');
 $router->post('/api/colegiatura/colegiado/miembrosvitalicios/miembros_vitalicios', 'PortalIntranet\Controllers\Colegiatura\Colegiado\MiembrosVitalicios\MiembrosVitaliciosController@api');
 
+/** Exoneración del pago de cuotas ordinarias (Reglamento Art. 76 a 79). */
+$router->get('/api/colegiatura/colegiado/exoneraciones/exoneraciones_cuotas', 'PortalIntranet\Controllers\Colegiatura\Colegiado\Exoneraciones\ExoneracionCuotaController@api');
+$router->post('/api/colegiatura/colegiado/exoneraciones/exoneraciones_cuotas', 'PortalIntranet\Controllers\Colegiatura\Colegiado\Exoneraciones\ExoneracionCuotaController@api');
+
 /**
  * Migrado desde api/gestion_colegiado/informaciones_laborales.php.
  */

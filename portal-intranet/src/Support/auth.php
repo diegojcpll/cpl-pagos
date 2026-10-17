@@ -638,6 +638,11 @@ function requireApiColegiatura(string $modulo): void
         'rechazar_traslado' => ['edit'],
         'completar_traslado' => ['edit'],
         'registrar_aviso_traslado' => ['edit'],
+        // Exoneración de cuotas: cada paso del flujo es una escritura (permiso edit).
+        'otorgar_exoneracion' => ['edit'],
+        'rechazar_exoneracion' => ['edit'],
+        'registrar_publicacion_exoneracion' => ['edit'],
+        'revocar_exoneracion' => ['edit'],
         'cambiar_estado' => ['change_status', 'edit'],
         'eliminar' => ['delete'],
     ];

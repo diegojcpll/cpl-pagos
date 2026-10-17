@@ -166,6 +166,9 @@ $router->get('/sanciones', 'PortalIntranet\Controllers\Colegiatura\Colegiado\San
 //Miembros vitalicios
 $router->get('/miembros_vitalicios', 'PortalIntranet\Controllers\Colegiatura\Colegiado\MiembrosVitalicios\MiembrosVitaliciosController@index');
 
+//Exoneración de cuotas (Reglamento Art. 76 a 79)
+$router->get('/exoneraciones_cuotas', 'PortalIntranet\Controllers\Colegiatura\Colegiado\Exoneraciones\ExoneracionCuotaController@index');
+
 //Reportes
 $router->get('/reportes_colegiado', 'PortalIntranet\Controllers\Colegiatura\Colegiado\Reportes\ReporteController@index');
 

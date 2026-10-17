@@ -46,13 +46,23 @@ final class CuotaAnualRepository extends Repository
      */
     public function personasQueCotizan(): array
     {
-        $filas = $this->consultar(
-            'SELECT c.per_id FROM COLEGIADO c
+        $base = 'SELECT c.per_id FROM COLEGIADO c
                INNER JOIN PERSONA p ON p.per_id = c.per_id
               WHERE p.per_estado = 1
                 AND c.cat_id NOT IN (3, 4)
-                AND c.col_id = (SELECT MIN(c2.col_id) FROM COLEGIADO c2 WHERE c2.per_id = c.per_id)'
-        );
+                AND c.col_id = (SELECT MIN(c2.col_id) FROM COLEGIADO c2 WHERE c2.per_id = c.per_id)';
+
+        try {
+            // Reglamento Art. 76 a 79: quien tiene una exoneración otorgada y ya iniciada (sin revocar) no cotiza.
+            $filas = $this->consultar(
+                $base . " AND NOT EXISTS (
+                    SELECT 1 FROM exoneracion_cuota e
+                     WHERE e.col_id = c.col_id AND e.exo_estado = 'Otorgada' AND e.exo_fecha_inicio <= CURDATE())"
+            );
+        } catch (\Throwable $error) {
+            // Si la tabla de exoneraciones aún no existe (migración sin ejecutar), se genera como siempre.
+            $filas = $this->consultar($base);
+        }
 
         return array_map(static fn (array $f): int => (int) $f['per_id'], $filas);
     }
