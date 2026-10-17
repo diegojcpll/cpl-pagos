@@ -243,7 +243,7 @@ final class IncorporarColegiadoService
         });
     }
 
-    /** Descarta (elimina) una solicitud pendiente que no se va a incorporar. */
+    /** Descarta una solicitud pendiente que no se va a incorporar (el trámite queda Rechazado, ver el repositorio). */
     public function descartar(int $tcId): void
     {
         if ($tcId <= 0) {

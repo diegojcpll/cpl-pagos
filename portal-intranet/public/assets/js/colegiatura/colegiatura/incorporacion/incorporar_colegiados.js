@@ -266,7 +266,7 @@ function renderizarLista() {
         .join('');
 }
 
-/** Elimina una solicitud pendiente que no se va a incorporar (p. ej. documento ya registrado, duplicada o de prueba). */
+/** Descarta una solicitud pendiente que no se va a incorporar (p. ej. documento ya registrado, duplicada o de prueba). */
 async function descartarPostulante(tcId) {
     const fila = listadoPostulantes.find((p) => Number(p.tc_id) === Number(tcId));
     const nombre = fila?.nombre_completo || 'este postulante';
@@ -274,7 +274,7 @@ async function descartarPostulante(tcId) {
     const confirmado = await window.cplConfirmar({
         titulo: 'Descartar solicitud',
         mensaje: `¿Descartar la solicitud de ${nombre}?`,
-        ayuda: 'Se elimina su expediente de la lista de postulantes y su trámite queda como Rechazado. No se puede deshacer.',
+        ayuda: 'Sale de esta lista y su trámite queda como Rechazado en Portal web > Trámites, donde se conserva su información.',
         textoAceptar: 'Descartar',
         icono: 'fa-trash-can',
         variante: 'peligro'

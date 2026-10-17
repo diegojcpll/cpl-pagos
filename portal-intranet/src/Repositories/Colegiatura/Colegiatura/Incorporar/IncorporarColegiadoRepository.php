@@ -30,6 +30,7 @@ final class IncorporarColegiadoRepository extends BaseRepository
             LEFT JOIN tramite t ON t.tra_id = tc.tra_id
             LEFT JOIN TIPO_DOC_IDENTIDAD td ON td.tipo_dociden_id = tc.tipo_dociden_id
             WHERE tc.col_id IS NULL
+              AND (t.tra_estado IS NULL OR t.tra_estado <> "Rechazados")
             ORDER BY tc.tc_id DESC
         ');
     }
@@ -123,22 +124,26 @@ final class IncorporarColegiadoRepository extends BaseRepository
     }
 
     /**
-     * Descarta una solicitud que no llegó a incorporarse: borra su expediente (y las etapas de
-     * trazabilidad) y deja el trámite general como Rechazado para que no quede «Pendiente» en
-     * Portal web > Trámites. Los archivos subidos no se tocan.
+     * Descarta una solicitud que no llegó a incorporarse. Si tiene trámite general, el trámite queda
+     * como Rechazado (con comentario) y el expediente se CONSERVA: Portal web > Trámites toma de ahí
+     * el nombre y el documento del solicitante, y así queda el historial. La lista de postulantes ya
+     * no lo muestra porque excluye los trámites rechazados. Solo si no hay trámite vinculado (un
+     * expediente huérfano) no hay dónde dejar constancia y se elimina el expediente con sus etapas.
      */
     public function descartarPostulante(int $tcId, ?int $traId, string $comentario): void
     {
         $this->transaccion(function () use ($tcId, $traId, $comentario): void {
-            $this->ejecutar('DELETE FROM tramite_colegiatura_etapa WHERE tc_id = ?', [$tcId]);
-            $this->ejecutar('DELETE FROM TRAMITE_COLEGIATURA WHERE tc_id = ? AND col_id IS NULL', [$tcId]);
-
             if ($traId !== null && $traId > 0) {
                 $this->ejecutar(
                     "UPDATE tramite SET tra_estado = 'Rechazados', tra_comentarios = ?, tra_fecha_actualizacion = NOW() WHERE tra_id = ?",
                     [$comentario, $traId]
                 );
+
+                return;
             }
+
+            $this->ejecutar('DELETE FROM tramite_colegiatura_etapa WHERE tc_id = ?', [$tcId]);
+            $this->ejecutar('DELETE FROM TRAMITE_COLEGIATURA WHERE tc_id = ? AND col_id IS NULL', [$tcId]);
         });
     }
 
