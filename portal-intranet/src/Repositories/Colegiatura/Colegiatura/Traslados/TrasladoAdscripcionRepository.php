@@ -203,6 +203,28 @@ final class TrasladoAdscripcionRepository extends BaseRepository
         return (int) ($fila['total'] ?? 0);
     }
 
+    /**
+     * Pagos adelantados (Art. 52): lo ya pagado de cuotas cuyo vencimiento es posterior a hoy.
+     *
+     * @return array{monto:float,cuotas:int}
+     */
+    public function pagosAdelantados(int $colId): array
+    {
+        $marcas = implode(',', array_fill(0, count(self::CONCEPTOS_CUOTA), '?'));
+        $fila = $this->consultarUna(
+            'SELECT COUNT(*) AS cuotas, COALESCE(SUM(d.deu_monto_original - d.deu_saldo), 0) AS monto
+               FROM DEUDA d
+               INNER JOIN COLEGIADO c ON c.per_id = d.per_id
+               INNER JOIN CONCEPTO_COBRO cc ON cc.conc_id = d.conc_id
+              WHERE c.col_id = ? AND d.deu_fecha_vencimiento > CURDATE()
+                AND d.deu_monto_original > d.deu_saldo
+                AND cc.conc_codigo IN (' . $marcas . ')',
+            array_merge([$colId], self::CONCEPTOS_CUOTA)
+        );
+
+        return ['monto' => round((float) ($fila['monto'] ?? 0), 2), 'cuotas' => (int) ($fila['cuotas'] ?? 0)];
+    }
+
     /** Sanciones del Tribunal de Honor registradas al colegiado, de cualquier fecha (Art. 49.b). */
     public function contarSanciones(int $colId): int
     {

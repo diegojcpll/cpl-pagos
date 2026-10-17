@@ -105,7 +105,7 @@ final class TrasladoAdscripcionService
     /**
      * Art. 49: condiciones para poder trasladarse, evaluadas con los datos del sistema.
      *
-     * @return array{criterios:array<int,array<string,mixed>>,cumple_todo:bool}
+     * @return array{criterios:array<int,array<string,mixed>>,cumple_todo:bool,pagos_adelantados:array{monto:float,cuotas:int}}
      */
     public function verificar(int $colId): array
     {
@@ -152,7 +152,8 @@ final class TrasladoAdscripcionService
             $cumple = $cumple && $c['cumple'];
         }
 
-        return ['criterios' => $criterios, 'cumple_todo' => $cumple];
+        // Art. 52: lo que el colegiado ya pagó por adelantado a esta sede pasa a la nueva (se sugiere en el formulario).
+        return ['criterios' => $criterios, 'cumple_todo' => $cumple, 'pagos_adelantados' => $this->repositorio->pagosAdelantados($colId)];
     }
 
     // ------------------------------------------------------------------ escritura

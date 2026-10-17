@@ -225,7 +225,7 @@ Pantalla nueva en Colegiatura → Incorporación → «Traslados de adscripción
 - **Entrante** (llega de otra sede): se registran sus datos y, al completar, se crea la persona y el colegiado (ordinario, Habilitado) con el N° de registro que ya tenía (registro único nacional, Art. 7 y 49).
 - **Flujo:** Solicitado → Aprobado → Completado (o Rechazado con motivo). Para aprobar deben estar los 8 documentos del Art. 50 y el N° de recibo. Solo se edita en «Solicitado»; aprobado/completado no se elimina (historial).
 - **Completar saliente:** el colegiado queda «Trasladado» (la mora no lo evalúa más). **Aviso al Consejo Directivo Nacional** (Art. 52, entrantes): vence a los 2 días hábiles del traslado (lunes a viernes; no se consideran feriados) y se marca en la pantalla.
-- Derecho de traslado y pagos adelantados se registran a mano (la resolución anual fija el monto; reparto 50 % / 50 % mostrado, Art. 51 y 52).
+- El derecho de traslado se registra a mano (la resolución anual fija el monto; reparto 50 % / 50 % mostrado, Art. 51). Los **pagos adelantados** (Art. 52) se calculan desde Pagos para un traslado saliente (lo ya pagado de cuotas con vencimiento futuro) y se proponen en el formulario, ajustables; en un entrante se escriben a mano.
 - Honorarios no pueden pedir traslado (no tienen registro, Art. 15). Eliminar un colegiado con traslados ahora avisa que tiene traslados asociados.
 - Las acciones nuevas (`aprobar_traslado`, `rechazar_traslado`, `completar_traslado`, `registrar_aviso_traslado`) se registraron en el guardián `requireApiColegiatura` como escrituras (`edit`).
 

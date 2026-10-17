@@ -360,8 +360,21 @@ function rellenar(t) {
     aplicarModoSegunEstado(t);
 }
 
+/** Texto de ayuda del campo «Pagos adelantados»: lo calculado desde Pagos (Art. 52), si hay. */
+function pintarSugerenciaAdelantados(v) {
+    const ayuda = $('textoPagosAdelantados');
+    const base = 'Los pagos adelantados a la sede de origen pasan a la nueva sede (Art. 52).';
+    const pa = v && v.pagos_adelantados;
+
+    ayuda.textContent = pa && pa.cuotas > 0
+        ? `${base} Según Pagos: ${pa.cuotas} cuota(s) pagada(s) por adelantado, ${soles(pa.monto)}. Puedes ajustar el monto.`
+        : (v ? `${base} Según Pagos no hay cuotas pagadas por adelantado.` : base);
+}
+
 function pintarVerificacion(v) {
     const panel = $('panelVerificacion');
+
+    pintarSugerenciaAdelantados(v);
 
     if (!v) {
         panel.hidden = true;
@@ -393,6 +406,14 @@ async function verificarColegiadoElegido() {
     try {
         const resultado = await pedir('verificar', { query: `&col_id=${colId}` });
         pintarVerificacion(resultado.data);
+
+        // Al elegir al colegiado se propone el monto calculado, salvo que ya se haya escrito uno.
+        const campo = $('trasladoPagosAdelantados');
+        const calculado = resultado.data.pagos_adelantados?.monto || 0;
+
+        if (!actual && Number(String(campo.value).replace(',', '.')) === 0 && calculado > 0) {
+            campo.value = Number(calculado).toFixed(2);
+        }
     } catch (error) {
         pintarVerificacion(null);
     }

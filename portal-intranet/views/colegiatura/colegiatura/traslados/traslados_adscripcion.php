@@ -271,7 +271,7 @@
                                             <label for="trasladoPagosAdelantados">Pagos adelantados que se trasladan (S/)</label>
                                             <input type="text" id="trasladoPagosAdelantados" inputmode="decimal" value="0.00" autocomplete="off">
                                             <small class="maintenance-form__error" id="errorTrasladoPagosAdelantados" aria-live="polite"></small>
-                                            <p class="maintenance-form__help">Los pagos adelantados a la sede de origen pasan a la nueva sede (Art. 52).</p>
+                                            <p class="maintenance-form__help" id="textoPagosAdelantados">Los pagos adelantados a la sede de origen pasan a la nueva sede (Art. 52).</p>
                                         </div>
                                     </div>
                                 </div>
