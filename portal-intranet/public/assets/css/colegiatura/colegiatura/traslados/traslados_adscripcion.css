@@ -1,0 +1,211 @@
+/* ============================================================
+   Traslados de adscripción (portal-intranet/traslados_adscripcion)
+   ------------------------------------------------------------
+   Anchos y alineación de las 8 columnas (ID, Solicitante, Tipo, Sede de
+   origen, Sede de destino, Fecha, Estado, Acciones) y los bloques propios
+   de la pantalla (verificación del Art. 49, documentos del Art. 50 y
+   seguimiento). El resto de componentes viene de mantenimientos.css.
+   ============================================================ */
+
+.maintenance-data-table--traslados {
+    min-width: 1000px;
+}
+
+.maintenance-data-table--traslados th:nth-child(1),
+.maintenance-data-table--traslados td:nth-child(1) {
+    width: 5%;
+    text-align: center;
+}
+
+.maintenance-data-table--traslados th:nth-child(2) {
+    width: 23%;
+    text-align: center;
+}
+
+.maintenance-data-table--traslados td:nth-child(2) {
+    width: 23%;
+}
+
+.maintenance-data-table--traslados td:nth-child(2) small {
+    font-weight: 400;
+    color: #6b7280;
+}
+
+.maintenance-data-table--traslados th:nth-child(3),
+.maintenance-data-table--traslados td:nth-child(3) {
+    width: 12%;
+    text-align: center;
+}
+
+.maintenance-data-table--traslados th:nth-child(4),
+.maintenance-data-table--traslados td:nth-child(4),
+.maintenance-data-table--traslados th:nth-child(5),
+.maintenance-data-table--traslados td:nth-child(5) {
+    width: 12%;
+    text-align: center;
+}
+
+.maintenance-data-table--traslados th:nth-child(6),
+.maintenance-data-table--traslados td:nth-child(6) {
+    width: 9%;
+    text-align: center;
+}
+
+.maintenance-data-table--traslados th:nth-child(7),
+.maintenance-data-table--traslados td:nth-child(7) {
+    width: 15%;
+    text-align: center;
+}
+
+.maintenance-data-table--traslados th:nth-child(8),
+.maintenance-data-table--traslados td:nth-child(8) {
+    width: 12%;
+    text-align: center;
+}
+
+/* Aviso al Consejo Directivo Nacional (Art. 52), bajo el estado del traslado */
+.traslado-aviso {
+    display: inline-block;
+    margin-top: 4px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.traslado-aviso--pendiente {
+    color: #b45309;
+}
+
+.traslado-aviso--vencido {
+    color: #b91c1c;
+}
+
+.traslado-aviso--cumplido {
+    color: #15803d;
+}
+
+/* Verificación del Art. 49 */
+.traslado-verificacion {
+    margin-top: 16px;
+    padding: 16px 18px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background: #f9fafb;
+}
+
+.traslado-verificacion__title {
+    margin: 0 0 12px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.traslado-verificacion__lista {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.traslado-verificacion__item {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-size: 14px;
+}
+
+.traslado-verificacion__item small {
+    color: #6b7280;
+}
+
+.traslado-verificacion__item--ok i {
+    color: #15803d;
+}
+
+.traslado-verificacion__item--falla i {
+    color: #b91c1c;
+}
+
+.traslado-verificacion__resumen {
+    margin-top: 4px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.traslado-verificacion__resumen--ok {
+    background: #ecfdf3;
+    color: #15803d;
+}
+
+.traslado-verificacion__resumen--falla {
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+/* Documentos del Art. 50 */
+.traslado-documentos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 24px;
+}
+
+.traslado-check {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-size: 14px;
+    line-height: 1.4;
+    cursor: pointer;
+}
+
+.traslado-check input {
+    flex: 0 0 auto;
+    margin-top: 3px;
+    accent-color: #c80000;
+}
+
+/* Seguimiento */
+.traslado-seguimiento {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+}
+
+/* Lista de requisitos que faltan, dentro del mensaje del formulario */
+.traslado-mensaje__lista {
+    margin: 8px 0 0;
+    padding-left: 20px;
+}
+
+/* Pie: botones del flujo a la izquierda, Cancelar / Aceptar a la derecha */
+.traslado-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.traslado-footer__flujo,
+.traslado-footer__guardar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+}
+
+.traslado-footer__guardar {
+    margin-left: auto;
+}
+
+@media (max-width: 768px) {
+    .traslado-documentos {
+        grid-template-columns: 1fr;
+    }
+}

@@ -227,6 +227,10 @@ $router->get('/api/colegiatura/colegiatura/requisitos/ver_requisitos', 'PortalIn
 $router->get('/api/colegiatura/colegiatura/incorporar/trazabilidad_expedientes', 'PortalIntranet\Controllers\Colegiatura\Colegiatura\Incorporar\TrazabilidadExpedientesController@api');
 $router->post('/api/colegiatura/colegiatura/incorporar/trazabilidad_expedientes', 'PortalIntranet\Controllers\Colegiatura\Colegiatura\Incorporar\TrazabilidadExpedientesController@api');
 
+/** Traslados de adscripción entre Consejos Departamentales (Estatuto Art. 49 a 52). */
+$router->get('/api/colegiatura/colegiatura/traslados/traslados_adscripcion', 'PortalIntranet\Controllers\Colegiatura\Colegiatura\Traslados\TrasladoAdscripcionController@api');
+$router->post('/api/colegiatura/colegiatura/traslados/traslados_adscripcion', 'PortalIntranet\Controllers\Colegiatura\Colegiatura\Traslados\TrasladoAdscripcionController@api');
+
 /**
  * Migrado desde api/gestion_colegiado/generar_constancias.php.
  */

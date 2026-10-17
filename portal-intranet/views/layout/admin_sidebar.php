@@ -75,7 +75,7 @@ if (!function_exists('esAjaxNavPiloto')) {
             'datos_generales', 'centros_estudio', 'familiar', 'formaciones_profesionales',
             'informacion_laboral', 'expediente', 'categorias', 'config_constancias',
             'estados_habilitacion', 'nacionalidades', 'requisitos', 'incorporar_colegiados',
-            'trazabilidad_expedientes', 'establecer_requisitos', 'ver_requisitos',
+            'trazabilidad_expedientes', 'traslados_adscripcion', 'establecer_requisitos', 'ver_requisitos',
             'generar_constancias', 'tipo_evento', 'curso_evento', 'inscripcion',
             'asistencias_asamblea', 'convocatoria_asamblea', 'concepto_cobro', 'persona',
             'forma_pago', 'tipo_comprobante_pago', 'tipo_documento_identidad', 'regiones',

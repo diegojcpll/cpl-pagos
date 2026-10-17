@@ -278,6 +278,9 @@ $adminMenu = [
                     // en tramite_colegiatura_etapa, ver
                     // extra_sql/adicional16_trazabilidad_expedientes.sql.
                     ['key' => 'trazabilidad_expedientes', 'label' => 'Trazabilidad de expedientes', 'icon' => 'fa-solid fa-timeline', 'url' => $basePath . '/trazabilidad_expedientes'],
+                    // Traslado de adscripción entre Consejos Departamentales (Estatuto Art. 49 a 52); ver
+                    // migracion_traslado_adscripcion.sql.
+                    ['key' => 'traslados_adscripcion', 'label' => 'Traslados de adscripción', 'icon' => 'fa-solid fa-right-left', 'url' => $basePath . '/traslados_adscripcion'],
                 ],
             ],
             [

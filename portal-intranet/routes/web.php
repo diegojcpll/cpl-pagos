@@ -198,6 +198,7 @@ $router->get('/expediente', 'PortalIntranet\Controllers\Colegiatura\Colegiatura\
 //Incorporar colegiado
 $router->get('/incorporar_colegiados', 'PortalIntranet\Controllers\Colegiatura\Colegiatura\Incorporar\IncorporarColegiadosController@index');
 $router->get('/trazabilidad_expedientes', 'PortalIntranet\Controllers\Colegiatura\Colegiatura\Incorporar\TrazabilidadExpedientesController@index');
+$router->get('/traslados_adscripcion', 'PortalIntranet\Controllers\Colegiatura\Colegiatura\Traslados\TrasladoAdscripcionController@index');
 
 //Constancias
 $router->get('/generar_constancias', 'PortalIntranet\Controllers\Colegiatura\Colegiatura\Constancias\GenerarConstanciasController@index');

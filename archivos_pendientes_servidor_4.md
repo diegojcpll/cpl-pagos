@@ -216,3 +216,31 @@ Estatuto Art. 15 y 54: el honorario es una distinción que no confiere derechos 
 - [ ] portal-intranet/src/Repositories/Colegiatura/Colegiado/Sanciones/SancionRepository.php (se une al cambio de Estatuto)
 - [ ] portal-intranet/src/Services/Colegiatura/Colegiado/Sanciones/SancionService.php (se une al cambio de Estatuto)
 - [ ] portal-intranet/public/assets/js/colegiatura/colegiado/sanciones/sanciones.js (se une al cambio de Estatuto)
+
+### Módulo nuevo: Traslados de adscripción (Estatuto/Reglamento Art. 49 a 52) (2026-10-17)
+
+Pantalla nueva en Colegiatura → Incorporación → «Traslados de adscripción» (`/traslados_adscripcion`) para el colegiado que cambia su registro de un Consejo Departamental a otro. **Requiere BD: ejecutar `migracion_traslado_adscripcion.sql` ANTES de subir los archivos** (tabla `traslado_adscripcion`, estado de habilitación «Trasladado» (TRL) y los 4 permisos del módulo `traslados_adscripcion`: view/create/edit/delete; el Decano tiene acceso total, al resto se le asigna en Gestión de permisos).
+
+- **Saliente** (un colegiado de Lambayeque pide irse): el sistema verifica los requisitos del Art. 49 con sus propios datos (cuotas vencidas, sanciones, multas/otras deudas, estado inhabilitado/expulsado; el 49.d se acredita con la declaración jurada). No se puede aprobar si alguno falla.
+- **Entrante** (llega de otra sede): se registran sus datos y, al completar, se crea la persona y el colegiado (ordinario, Habilitado) con el N° de registro que ya tenía (registro único nacional, Art. 7 y 49).
+- **Flujo:** Solicitado → Aprobado → Completado (o Rechazado con motivo). Para aprobar deben estar los 8 documentos del Art. 50 y el N° de recibo. Solo se edita en «Solicitado»; aprobado/completado no se elimina (historial).
+- **Completar saliente:** el colegiado queda «Trasladado» (la mora no lo evalúa más). **Aviso al Consejo Directivo Nacional** (Art. 52, entrantes): vence a los 2 días hábiles del traslado (lunes a viernes; no se consideran feriados) y se marca en la pantalla.
+- Derecho de traslado y pagos adelantados se registran a mano (la resolución anual fija el monto; reparto 50 % / 50 % mostrado, Art. 51 y 52).
+- Honorarios no pueden pedir traslado (no tienen registro, Art. 15). Eliminar un colegiado con traslados ahora avisa que tiene traslados asociados.
+- Las acciones nuevas (`aprobar_traslado`, `rechazar_traslado`, `completar_traslado`, `registrar_aviso_traslado`) se registraron en el guardián `requireApiColegiatura` como escrituras (`edit`).
+
+- [ ] migracion_traslado_adscripcion.sql
+- [ ] portal-intranet/routes/api.php
+- [ ] portal-intranet/routes/web.php
+- [ ] portal-intranet/src/Support/auth.php
+- [ ] portal-intranet/views/layout/admin_head.php
+- [ ] portal-intranet/views/layout/admin_menu.php
+- [ ] portal-intranet/views/layout/admin_sidebar.php
+- [ ] portal-intranet/src/Repositories/Colegiatura/Colegiado/InformacionColegiado/ColegiadoRepository.php
+- [ ] portal-intranet/src/Repositories/Pagos/Colegiado/ColegiadoPagoRepository.php
+- [ ] portal-intranet/src/Controllers/Colegiatura/Colegiatura/Traslados/TrasladoAdscripcionController.php
+- [ ] portal-intranet/src/Services/Colegiatura/Colegiatura/Traslados/TrasladoAdscripcionService.php
+- [ ] portal-intranet/src/Repositories/Colegiatura/Colegiatura/Traslados/TrasladoAdscripcionRepository.php
+- [ ] portal-intranet/views/colegiatura/colegiatura/traslados/traslados_adscripcion.php
+- [ ] portal-intranet/public/assets/js/colegiatura/colegiatura/traslados/traslados_adscripcion.js
+- [ ] portal-intranet/public/assets/css/colegiatura/colegiatura/traslados/traslados_adscripcion.css

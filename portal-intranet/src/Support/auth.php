@@ -633,6 +633,11 @@ function requireApiColegiatura(string $modulo): void
         'actualizar' => ['edit'],
         'editar' => ['edit'],
         'renovar_carne' => ['edit'],
+        // Traslados de adscripción: cada paso del flujo es una escritura (permiso edit).
+        'aprobar_traslado' => ['edit'],
+        'rechazar_traslado' => ['edit'],
+        'completar_traslado' => ['edit'],
+        'registrar_aviso_traslado' => ['edit'],
         'cambiar_estado' => ['change_status', 'edit'],
         'eliminar' => ['delete'],
     ];

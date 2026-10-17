@@ -41,6 +41,7 @@ final class ColegiadoRepository extends BaseRepository
         'requisito_colegiado' => ['requisito de expediente', 'requisitos de expediente'],
         'sancion' => ['sanción', 'sanciones'],
         'tramite_colegiatura' => ['trámite de colegiatura', 'trámites de colegiatura'],
+        'traslado_adscripcion' => ['traslado de adscripción', 'traslados de adscripción'],
     ];
 
     /** @return array<int,array<string,mixed>> */
