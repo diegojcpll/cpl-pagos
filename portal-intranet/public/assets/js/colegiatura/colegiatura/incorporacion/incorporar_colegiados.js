@@ -572,7 +572,7 @@ async function incorporarColegiado(evento) {
 
     if (!formularioValido) {
         // Cada campo ya muestra su propio error: no hace falta un banner genérico; se lleva el foco al primero.
-        formIncorporar.querySelector('.is-invalid')?.focus();
+        enfocarPrimerCampoConError();
         return;
     }
 
@@ -624,11 +624,27 @@ async function incorporarColegiado(evento) {
             mostrarMensajeFormulario(mensajeError);
         } else {
             // Errores de campos concretos del servidor: ya están junto a cada campo.
-            formIncorporar.querySelector('.is-invalid')?.focus();
+            enfocarPrimerCampoConError();
         }
     } finally {
         cambiarEstadoBotonGuardar(false);
     }
+}
+
+/** Lleva el foco al primer campo con error; si es un combo del sistema (el <select> nativo está oculto), a su botón. */
+function enfocarPrimerCampoConError() {
+    const campo = formIncorporar?.querySelector('.is-invalid');
+
+    if (!campo) {
+        return;
+    }
+
+    const grupo = campo.closest('.maintenance-form__group');
+    // Un combo del sistema se enfoca por su botón visible, no por el <select> nativo que queda oculto.
+    const destino = grupo?.querySelector('.cs-select__trigger')
+        ?? (campo.offsetParent !== null ? campo : grupo?.querySelector('input:not([type="hidden"]), textarea'));
+
+    destino?.focus({ preventScroll: false });
 }
 
 function mostrarConfirmacionExitosa(data) {
