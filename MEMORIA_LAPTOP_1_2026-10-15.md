@@ -7,7 +7,7 @@ Este documento resume la **Libreta 4** (`archivos_pendientes_servidor_4.md`) par
 1. En `D:\CPL_PRUEBA`: `git pull origin main` (si falla con «Unsupported SSL backend 'openssl'»: `git -c http.sslBackend=schannel pull origin main`).
 2. `git log --oneline -3` debe mostrar arriba el commit de esta memoria y, debajo, `82364a3` (Colegiatura alineada al Estatuto) y `3cf579f` (sesiones).
 3. Actualizar el clon que sirve Apache: `D:\xampp\htdocs\CPL_PRUEBA` (pull allí o copiar desde el repo). Archivos **nuevos** que deben existir: `assets/css/card-principal.css`, `assets/js/card-principal.js`, `portal-intranet/src/Support/mbstring_fallback.php`, `migracion_estatuto_colegiatura.sql`.
-4. **BD local de la laptop 1:** ejecutar `migracion_estatuto_colegiatura.sql` (es repetible; agrega `REQUISITO.req_cat_id`, `SANCION.sanc_fecha_hecho`, cambia `CONFIG_MORA` y siembra requisitos). Sin ella fallan Requisitos y Sanciones.
+4. **BD local de la laptop 1 (ACTUALIZADO 2026-10-17): ejecutar las 4 migraciones, en este orden** (todas repetibles): `migracion_estatuto_colegiatura.sql`, `migracion_traslado_adscripcion.sql`, `migracion_exoneracion_cuotas.sql` y `migracion_renuncia_orden.sql`. Sin ellas fallan Requisitos, Sanciones y los 3 módulos nuevos. Ver la sección «Actualización 2026-10-17» al final.
 5. Decirle a Claude: «Lee `MEMORIA_LAPTOP_1_2026-10-15.md` y `archivos_pendientes_servidor_4.md` y retoma desde ahí».
 
 `uploads/` y `.env` nunca se commitean. Zips para el profe: siempre desde `D:\CPL_PRUEBA`, nunca desde `xampp\htdocs`.
@@ -63,3 +63,28 @@ Se cruzó el módulo con el Estatuto/Reglamento (cuaderno de NotebookLM «Ingeni
 - Apache/MySQL de XAMPP pueden estar apagados al iniciar; levantarlos antes de probar. PHP CLI: `D:\xampp\php\php.exe`. MySQL: `D:\xampp\mysql\bin\mysql.exe -uroot rguetvhl_defaultdb`.
 - **Tablas en el servidor** (Linux, sensible a mayúsculas): las viejas van en MAYÚSCULAS (`REQUISITO`, `COLEGIADO`, `SANCION`, `CONFIG_MORA`) y las nuevas en minúsculas; usar en SQL la misma capitalización que el código. El MariaDB del hosting rechaza `CHECK` con `AND/OR` sin paréntesis.
 - Login local de pruebas: ver la memoria `local-dev-login` (usuario `junior.gonzales`, solo contra localhost).
+
+## Actualización 2026-10-17 (lo último; sustituye a «Pendiente / por decidir» donde se contradiga)
+
+Todo está en GitHub (`main`) y en la libreta 4. Último commit de código al cierre del día: `5cce961`. El zip `pendiente_servidor_2026-10-15.zip` (98 entradas) sigue **sin subir**; trae un `PASOS_PARA_EL_PROFE.txt` que indica el orden: primero las 4 migraciones de BD, después los archivos.
+
+**Módulos nuevos (todos con permisos propios `view/create/edit/delete`; el Decano tiene acceso total, al resto se asigna en Gestión de permisos):**
+
+| Módulo | Menú | Base legal | Migración |
+|---|---|---|---|
+| Traslados de adscripción | Colegiatura → Incorporación | Estatuto/Reglamento Art. 49 a 52 | `migracion_traslado_adscripcion.sql` (tabla `traslado_adscripcion`, estado «Trasladado» TRL) |
+| Exoneración de cuotas | Colegiado | Reglamento Art. 76 a 79 | `migracion_exoneracion_cuotas.sql` (tabla `exoneracion_cuota`) |
+| Renuncias a la Orden | Colegiado | Estatuto Art. 24.a y 88.d | `migracion_renuncia_orden.sql` (tabla `renuncia_orden`, estado «Retirado» RET) |
+
+Cada uno sigue el mismo patrón (Controller/Service/Repository + vista + JS + CSS, flujo por estados, acciones del flujo registradas en `requireApiColegiatura` como `edit`). Efectos cruzados: Trasladados y Retirados salen de la generación de cuotas (`CuotaAnualRepository`) y de la mora; una exoneración otorgada vigente también saca al colegiado de la generación de cuotas.
+
+**Otros cambios de hoy (además de lo ya descrito arriba):**
+- Incorporar colegiados: al aceptar vuelve a la lista; el error real sale en un cuadro del sistema (sin banner repetido); botón «Descartar solicitud» (deja el trámite Rechazado y conserva el expediente).
+- Datos del colegiado: campo y columna «Vigencia del carné» (Art. 99.f), botón «Renovar carné» (hoy + 2 años), la categoría Honorario oculta N.° de registro / vencimiento / estado.
+- Honorarios: sin checklist de requisitos ni mora; no se les puede suspender (la expulsión sí los deja «Expulsado»).
+- Sesiones: carpeta de respaldo si la de PHP no existe (error del servidor tras cambiar a PHP 8.2).
+- Pagos adelantados (Art. 52) se calculan desde Pagos en los traslados salientes.
+
+**Decisiones por confirmar con el ingeniero (no bloquean nada):** si un honorario puede ser sancionado; si el Colegio quiere registrar en el sistema la ceremonia de juramento (Art. 20; se dejó fuera a propósito); si una exoneración debe cambiar el estado de habilitación (hoy sigue «Habilitado»); qué hacer con un retirado que quiera volver; el monto de la UIT 2026 (S/ 5,500 en la multa por mora) y el derecho de traslado (se escribe a mano).
+
+**Ya resuelto (quitar de «Pendiente»):** la consulta pública de colegiados (`consulta.php`) no está enlazada en el menú, así que su columna «Vigencia» no importa; el PDF «Requisitos de colegiatura 2026» no hace falta: los requisitos se administran desde el intranet.
