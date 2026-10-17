@@ -610,15 +610,17 @@ async function incorporarColegiado(evento) {
     } catch (error) {
         console.error('Error al incorporar:', error);
         const mensajeError = error.message || 'No se pudo incorporar al colegiado.';
-        mostrarMensajeFormulario(mensajeError);
 
         if (error.avisarEnCuadro !== false && typeof window.cplAvisar === 'function') {
+            // Con el cuadro no se repite el mensaje en el banner del formulario.
             await window.cplAvisar({
                 titulo: 'No se pudo incorporar',
                 mensaje: mensajeError,
                 icono: 'fa-circle-exclamation',
                 variante: 'peligro'
             });
+        } else {
+            mostrarMensajeFormulario(mensajeError);
         }
     } finally {
         cambiarEstadoBotonGuardar(false);
