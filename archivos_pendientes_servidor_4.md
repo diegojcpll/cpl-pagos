@@ -196,3 +196,15 @@ Estatuto Art. 99.f: el carné vale 2 años y se renueva. Hasta ahora `col_fecha_
 - [ ] portal-intranet/src/Services/Colegiatura/Colegiado/InformacionColegiado/ColegiadoService.php (se une al cambio de Honorarios)
 - [ ] portal-intranet/src/Repositories/Colegiatura/Colegiado/InformacionColegiado/ColegiadoRepository.php
 - [ ] portal-intranet/src/Repositories/Colegiatura/DashboardRepository.php
+
+### Datos del colegiado: botón «Renovar carné» y columna Acciones centrada (2026-10-17)
+
+(1) Botón «Renovar carné» (ícono de carné) en la columna Acciones de Colegiado > Datos del colegiado: pide confirmación mostrando la vigencia actual y la nueva (hoy + 2 años, Estatuto Art. 99.f y Reglamento Art. 57), y al aceptar actualiza `col_fecha_vigencia` y recarga la tabla. Solo para quien puede editar colegiados (permiso `colegiados`/`edit`) y no para Honorarios (no tienen carné; el servidor también los rechaza). La acción nueva `renovar_carne` se registró en el guardián `requireApiColegiatura` (`auth.php`) como escritura (`edit`); sin eso habría quedado protegida solo por el permiso de lectura. (2) Los íconos de Acciones quedaron descentrados al agregar la columna «Vigencia del carné»: las reglas de ancho/alineación del CSS son por posición (`nth-child`) y estaban hechas para 8 columnas; ahora son 9, con ancho mínimo de tabla (1100 px) para que 3 botones no se aplasten. Sin cambios de BD. Ctrl+F5 tras subirlo.
+
+- [ ] portal-intranet/src/Support/auth.php
+- [ ] portal-intranet/src/Controllers/Colegiatura/Colegiado/InformacionColegiado/ColegiadoController.php
+- [ ] portal-intranet/public/assets/css/colegiatura/colegiado/informacionColegiado/datos_generales.css
+- [ ] portal-intranet/public/assets/js/colegiatura/colegiado/informacionColegiado/datos_generales.js (se une a los cambios anteriores)
+- [ ] portal-intranet/views/colegiatura/colegiado/informacionColegiado/datos_generales.php (se une a los cambios anteriores)
+- [ ] portal-intranet/src/Services/Colegiatura/Colegiado/InformacionColegiado/ColegiadoService.php (se une a los cambios anteriores)
+- [ ] portal-intranet/src/Repositories/Colegiatura/Colegiado/InformacionColegiado/ColegiadoRepository.php (se une a los cambios anteriores)

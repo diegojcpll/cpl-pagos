@@ -8,11 +8,17 @@
    siguen viviendo en mantenimientos.css/admin.css, que esta página
    sigue cargando también.
 
-   8 columnas: ID, Apellidos y nombres, N° Documento, N° Registro CPP,
-   Categoría, Grado académico, Habilitación, Acciones -- Apellidos y
+   9 columnas: ID, Apellidos y nombres, N° Documento, N° Registro CPP,
+   Categoría, Grado académico, Habilitación, Vigencia del carné, Acciones -- Apellidos y
    nombres se adelantó a la posición 2 (antes iba después de N°
    Documento) a pedido; los anchos viajan con cada columna.
    ============================================================ */
+
+/* 9 columnas con 3 botones en Acciones (editar, renovar carné, eliminar): por debajo de este ancho la tabla
+   se desplaza en horizontal en vez de aplastar la columna y descentrar los botones. */
+.maintenance-data-table--datos-generales {
+    min-width: 1100px;
+}
 
 .maintenance-data-table--datos-generales th:nth-child(1),
 .maintenance-data-table--datos-generales td:nth-child(1) {
@@ -21,46 +27,52 @@
 }
 
 .maintenance-data-table--datos-generales th:nth-child(2) {
-    width: 22%;
+    width: 20%;
     text-align: center;
 }
 
 .maintenance-data-table--datos-generales td:nth-child(2) {
-    width: 22%;
+    width: 20%;
 }
 
 .maintenance-data-table--datos-generales th:nth-child(3),
 .maintenance-data-table--datos-generales td:nth-child(3) {
-    width: 13%;
+    width: 11%;
     text-align: center;
 }
 
 .maintenance-data-table--datos-generales th:nth-child(4),
 .maintenance-data-table--datos-generales td:nth-child(4) {
-    width: 12%;
+    width: 9%;
     text-align: center;
 }
 
 .maintenance-data-table--datos-generales th:nth-child(5),
 .maintenance-data-table--datos-generales td:nth-child(5) {
-    width: 13%;
+    width: 11%;
     text-align: center;
 }
 
 .maintenance-data-table--datos-generales th:nth-child(6),
 .maintenance-data-table--datos-generales td:nth-child(6) {
-    width: 13%;
+    width: 11%;
     text-align: center;
 }
 
 .maintenance-data-table--datos-generales th:nth-child(7),
 .maintenance-data-table--datos-generales td:nth-child(7) {
-    width: 12%;
+    width: 11%;
     text-align: center;
 }
 
 .maintenance-data-table--datos-generales th:nth-child(8),
 .maintenance-data-table--datos-generales td:nth-child(8) {
     width: 10%;
+    text-align: center;
+}
+
+.maintenance-data-table--datos-generales th:nth-child(9),
+.maintenance-data-table--datos-generales td:nth-child(9) {
+    width: 12%;
     text-align: center;
 }

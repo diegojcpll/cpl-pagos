@@ -176,6 +176,11 @@ final class ColegiadoRepository extends BaseRepository
         ]);
     }
 
+    public function actualizarVigenciaCarne(int $colId, string $fecha): void
+    {
+        $this->ejecutar('UPDATE COLEGIADO SET col_fecha_vigencia = ? WHERE col_id = ?', [$fecha, $colId]);
+    }
+
     /** @return array<string,int> etiqueta => cantidad, solo tablas con relaciones encontradas */
     public function contarRelacionesPorTabla(int $colId): array
     {

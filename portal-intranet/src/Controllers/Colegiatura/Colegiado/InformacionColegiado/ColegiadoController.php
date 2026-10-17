@@ -25,6 +25,7 @@ class ColegiadoController
         // 2. Permisos Granulares
         $canCreateColegiado = hasPermission('colegiados', 'create');
         $canEliminarColegiado = hasPermission('colegiados', 'delete');
+        $canEditarColegiado = hasPermission('colegiados', 'edit');
 
         // 3. Variables de Vista
         $pageTitle = 'Datos del colegiado';
@@ -114,6 +115,17 @@ class ColegiadoController
                     $data = $servicio->actualizar((int) ($input['col_id'] ?? 0), $input);
 
                     echo json_encode(['ok' => true, 'msg' => 'colegiado actualizado correctamente.', 'data' => $data], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                    break;
+
+                case 'renovar_carne':
+                    if (!$requierePost()) {
+                        break;
+                    }
+
+                    $input = $leerInput();
+                    $data = $servicio->renovarCarne((int) ($input['col_id'] ?? 0));
+
+                    echo json_encode(['ok' => true, 'msg' => 'Carné renovado correctamente.', 'data' => $data], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
                     break;
 
                 case 'eliminar':

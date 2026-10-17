@@ -132,6 +132,8 @@ function configurarEventos() {
             abrirVistaEditarColegiado(id);
         } else if (accion.dataset.actionColegiado === 'eliminar') {
             abrirModalEliminarColegiado(id);
+        } else if (accion.dataset.actionColegiado === 'renovar-carne') {
+            renovarCarneColegiado(id);
         }
     });
 
@@ -321,6 +323,49 @@ function estadoCarne(fechaIso) {
     return `<span class="status-badge ${clase}" title="${texto}">${fecha}</span>`;
 }
 
+/** Renueva el carné de un colegiado: la nueva vigencia es hoy + 2 años (Estatuto Art. 99.f). */
+async function renovarCarneColegiado(colId) {
+    const registro = registrosColegiados.find((r) => Number(r.col_id) === colId);
+    if (!registro) return;
+
+    const nueva = new Date();
+    nueva.setFullYear(nueva.getFullYear() + 2);
+    const textoNueva = nueva.toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    const [anio, mes, dia] = String(registro.col_fecha_vigencia || '').slice(0, 10).split('-');
+    const textoActual = registro.col_fecha_vigencia ? `${dia}/${mes}/${anio}` : 'sin fecha registrada';
+
+    const confirmado = await window.cplConfirmar({
+        titulo: 'Renovar carné',
+        mensaje: `¿Renovar el carné de ${registro.nombre_completo}?`,
+        ayuda: `Vigencia actual: ${textoActual}. La nueva vigencia será hasta el ${textoNueva} (2 años desde hoy, Art. 99.f).`,
+        textoAceptar: 'Renovar',
+        icono: 'fa-id-card',
+        variante: 'ok'
+    });
+
+    if (!confirmado) return;
+
+    try {
+        const respuesta = await fetch(`${API_URL}?action=renovar_carne`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({ col_id: colId })
+        });
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok || !resultado.ok) {
+            throw new Error(resultado.msg || 'No se pudo renovar el carné.');
+        }
+
+        await cargarColegiados();
+        await window.cplAvisar({ titulo: 'Carné renovado', mensaje: `El carné de ${registro.nombre_completo} quedó vigente hasta el ${textoNueva}.`, icono: 'fa-circle-check', variante: 'ok' });
+    } catch (error) {
+        console.error('Error al renovar el carné:', error);
+        await window.cplAvisar({ titulo: 'No se pudo renovar', mensaje: error.message || 'No se pudo renovar el carné.', icono: 'fa-circle-exclamation', variante: 'peligro' });
+    }
+}
+
 function renderizarColegiados(registros) {
     if (!tablaColegiadosBody) return;
 
@@ -337,6 +382,10 @@ function renderizarColegiados(registros) {
 
         const acciones = [];
         acciones.push(`<button type="button" class="row-actions-button" data-action-colegiado="editar" data-col-id="${r.col_id}" title="Editar colegiado" aria-label="Editar ${nombre}"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i></button>`);
+        // Renovar carné (Art. 99.f): quien puede editar, salvo honorarios (no tienen carné de colegiado).
+        if (window.puedeEditarColegiado && String(r.cat_id) !== CATEGORIA_HONORARIO) {
+            acciones.push(`<button type="button" class="row-actions-button" data-action-colegiado="renovar-carne" data-col-id="${r.col_id}" title="Renovar carné" aria-label="Renovar carné de ${nombre}"><i class="fa-solid fa-id-card" aria-hidden="true"></i></button>`);
+        }
         if (window.puedeEliminarColegiado) {
             acciones.push(`<button type="button" class="row-actions-button row-actions-button--danger" data-action-colegiado="eliminar" data-col-id="${r.col_id}" title="Eliminar colegiado" aria-label="Eliminar ${nombre}"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>`);
         }

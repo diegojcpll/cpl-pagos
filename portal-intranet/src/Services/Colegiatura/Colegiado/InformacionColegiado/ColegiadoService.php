@@ -128,6 +128,34 @@ final class ColegiadoService
         $this->repositorio->eliminar($colId);
     }
 
+    /**
+     * Renueva el carné: nueva vigencia = hoy + 2 años (Estatuto Art. 99.f y Reglamento Art. 57: vigencia de
+     * dos años, renovación obligatoria). Un honorario no tiene carné de colegiado (recibe insignia, Art. 16).
+     *
+     * @return array{col_id:int,col_fecha_vigencia:string,col_fecha_vigencia_anterior:string}
+     */
+    public function renovarCarne(int $colId): array
+    {
+        $fila = $colId > 0 ? $this->repositorio->buscarPorId($colId) : null;
+
+        if ($fila === null) {
+            throw new RegistroNoEncontradoException('El colegiado no fue encontrado.');
+        }
+
+        if ((int) ($fila['cat_id'] ?? 0) === self::CATEGORIA_HONORARIO) {
+            throw new ValidationException('Los miembros honorarios no tienen carné de colegiado (Estatuto Art. 15 y 16).', []);
+        }
+
+        $nueva = date('Y-m-d', strtotime('+2 years'));
+        $this->repositorio->actualizarVigenciaCarne($colId, $nueva);
+
+        return [
+            'col_id' => $colId,
+            'col_fecha_vigencia' => $nueva,
+            'col_fecha_vigencia_anterior' => $this->fechaParaInput($fila['col_fecha_vigencia'] ?? null),
+        ];
+    }
+
     /** Categoría «Honorario» (Estatuto Art. 11 y 15). */
     private const CATEGORIA_HONORARIO = 3;
 

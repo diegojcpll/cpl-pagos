@@ -333,6 +333,7 @@
         window.basePath = <?= json_encode($basePath ?? '', JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
         window.puedeCrearColegiado = <?= json_encode($canCreateColegiado ?? false); ?>;
         window.puedeEliminarColegiado = <?= json_encode($canEliminarColegiado ?? false); ?>;
+        window.puedeEditarColegiado = <?= json_encode($canEditarColegiado ?? false); ?>;
     </script>
     <script src="<?= asset('/assets/js/shared/admin-menu.js') ?>"></script>
     <script src="<?= asset('/assets/js/colegiatura/colegiado/informacionColegiado/datos_generales.js') ?>"></script>

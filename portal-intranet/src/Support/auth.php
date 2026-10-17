@@ -632,6 +632,7 @@ function requireApiColegiatura(string $modulo): void
         'guardar' => ['create', 'edit'],
         'actualizar' => ['edit'],
         'editar' => ['edit'],
+        'renovar_carne' => ['edit'],
         'cambiar_estado' => ['change_status', 'edit'],
         'eliminar' => ['delete'],
     ];
