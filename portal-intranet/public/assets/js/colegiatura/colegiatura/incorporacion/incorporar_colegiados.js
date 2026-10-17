@@ -99,6 +99,10 @@ function configurarEventos() {
         if (elementoAccion && elementoAccion.dataset.actionTc === 'incorporar') {
             abrirVistaIncorporar(Number(elementoAccion.dataset.tcId));
         }
+
+        if (elementoAccion && elementoAccion.dataset.actionTc === 'descartar') {
+            descartarPostulante(Number(elementoAccion.dataset.tcId));
+        }
     });
 
     btnVolverListaPostulantes?.addEventListener('click', cerrarVistaIncorporar);
@@ -222,6 +226,9 @@ function renderizarLista() {
         return;
     }
 
+    // Quien puede incorporar puede también descartar una solicitud (mismo permiso).
+    const puedeDescartar = window.incorporarPermissions?.canCreate !== false;
+
     tablaPostulantesBody.innerHTML = filtradosPostulantes
         .map((item) => {
             const nombre = escaparHtml(item.nombre_completo);
@@ -249,11 +256,53 @@ function renderizarLista() {
                         <button type="button" class="row-actions-button" data-action-tc="incorporar" data-tc-id="${item.tc_id}" title="Incorporar" aria-label="Incorporar a ${nombre}">
                             <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
                         </button>
+                        ${puedeDescartar ? `<button type="button" class="row-actions-button row-actions-button--danger" data-action-tc="descartar" data-tc-id="${item.tc_id}" title="Descartar solicitud" aria-label="Descartar la solicitud de ${nombre}">
+                            <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                        </button>` : ''}
                     </td>
                 </tr>
             `;
         })
         .join('');
+}
+
+/** Elimina una solicitud pendiente que no se va a incorporar (p. ej. documento ya registrado, duplicada o de prueba). */
+async function descartarPostulante(tcId) {
+    const fila = listadoPostulantes.find((p) => Number(p.tc_id) === Number(tcId));
+    const nombre = fila?.nombre_completo || 'este postulante';
+
+    const confirmado = await window.cplConfirmar({
+        titulo: 'Descartar solicitud',
+        mensaje: `¿Descartar la solicitud de ${nombre}?`,
+        ayuda: 'Se elimina su expediente de la lista de postulantes y su trámite queda como Rechazado. No se puede deshacer.',
+        textoAceptar: 'Descartar',
+        icono: 'fa-trash-can',
+        variante: 'peligro'
+    });
+
+    if (!confirmado) {
+        return;
+    }
+
+    try {
+        const respuesta = await fetch(`${API_URL}?action=descartar`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({ tc_id: tcId })
+        });
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok || !resultado.ok) {
+            throw new Error(resultado.msg || 'No se pudo descartar la solicitud.');
+        }
+
+        await cargarPostulantes();
+        await window.cplAvisar({ titulo: 'Solicitud descartada', mensaje: `Se descartó la solicitud de ${nombre}.`, icono: 'fa-circle-check', variante: 'ok' });
+    } catch (error) {
+        console.error('Error al descartar:', error);
+        await window.cplAvisar({ titulo: 'No se pudo descartar', mensaje: error.message || 'No se pudo descartar la solicitud.', icono: 'fa-circle-exclamation', variante: 'peligro' });
+    }
 }
 
 function mostrarEstadoCarga() {

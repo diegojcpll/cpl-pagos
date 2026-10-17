@@ -243,6 +243,27 @@ final class IncorporarColegiadoService
         });
     }
 
+    /** Descarta (elimina) una solicitud pendiente que no se va a incorporar. */
+    public function descartar(int $tcId): void
+    {
+        if ($tcId <= 0) {
+            throw new ValidationException('Identificador no válido.');
+        }
+
+        $tc = $this->repositorio->buscarPostulantePorId($tcId);
+
+        if ($tc === null) {
+            throw new RegistroNoEncontradoException('El postulante no fue encontrado (quizá ya se descartó).');
+        }
+
+        if ($tc['col_id'] !== null) {
+            throw new RegistroEnUsoException('Este postulante ya fue incorporado y no se puede descartar.', 0);
+        }
+
+        $traId = $tc['tra_id'] !== null ? (int) $tc['tra_id'] : null;
+        $this->repositorio->descartarPostulante($tcId, $traId, 'Solicitud descartada desde Incorporar colegiados el ' . date('d/m/Y H:i') . '.');
+    }
+
     /** @param array<string,mixed> $t */
     private function nombreCompletoTramite(array $t): string
     {

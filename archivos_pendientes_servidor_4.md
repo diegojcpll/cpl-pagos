@@ -159,3 +159,12 @@ Revisión de Colegiatura contra el Estatuto/Reglamento (con el cuaderno de Noteb
 Al pulsar «Aceptar» la incorporación se guardaba bien, pero la pantalla se quedaba en el formulario: `cerrarVistaIncorporar()` no cierra mientras el botón siga deshabilitado («Guardando…») y el botón solo se soltaba después, en el `finally`. Ahora se suelta antes de cerrar, así vuelve a la tabla (ya sin ese postulante) y muestra el aviso con el número de colegiatura. Además, cuando el servidor rechaza la incorporación (p. ej. «Ya existe una persona registrada con ese mismo documento»), el mensaje real ya no lo tapa el genérico «Revisa los campos señalados» y sale en un cuadro del sistema (`cplAvisar`, variante peligro) y ya no se repite en el banner del formulario; los errores de un campo concreto se ven solo junto al campo (ya no hay banner genérico «Revisa los campos señalados»; el foco pasa al primer campo con error). Sin cambios de BD. Ctrl+F5 tras subirlo.
 
 - [ ] portal-intranet/public/assets/js/colegiatura/colegiatura/incorporacion/incorporar_colegiados.js
+
+### Incorporar colegiados: «Descartar solicitud» (2026-10-17)
+
+Una solicitud pendiente que no se puede o no se quiere incorporar (p. ej. el documento ya existe como persona, duplicada, de prueba) se quedaba para siempre en la lista. Ahora cada fila tiene un botón de papelera (rojo) → cuadro de confirmación → acción `descartar` de la API: borra el expediente (`TRAMITE_COLEGIATURA`) y sus etapas de trazabilidad, y deja el trámite general como «Rechazados» con un comentario (así no queda «Pendiente» en Portal web > Trámites). No toca los archivos subidos. No se puede descartar a quien ya fue incorporado (409). Usa el mismo permiso que incorporar (`incorporar_colegiados` / create); no hay permiso nuevo ni cambios de BD. Ctrl+F5 tras subirlo.
+
+- [ ] portal-intranet/src/Controllers/Colegiatura/Colegiatura/Incorporar/IncorporarColegiadosController.php
+- [ ] portal-intranet/src/Services/Colegiatura/Colegiatura/Incorporar/IncorporarColegiadoService.php (se une al cambio anotado arriba)
+- [ ] portal-intranet/src/Repositories/Colegiatura/Colegiatura/Incorporar/IncorporarColegiadoRepository.php (se une al cambio anotado arriba)
+- [ ] portal-intranet/public/assets/js/colegiatura/colegiatura/incorporacion/incorporar_colegiados.js (se une al cambio anotado arriba)

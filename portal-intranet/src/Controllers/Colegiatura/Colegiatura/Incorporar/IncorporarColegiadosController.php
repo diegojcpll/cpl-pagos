@@ -99,6 +99,24 @@ class IncorporarColegiadosController
                     echo json_encode(['ok' => true, 'msg' => 'colegiado incorporado correctamente.', 'data' => $resultado], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
                     break;
 
+                case 'descartar':
+                    if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'POST') {
+                        http_response_code(405);
+                        echo json_encode(['ok' => false, 'msg' => 'Método no permitido.', 'data' => []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                        break;
+                    }
+
+                    // Mismo permiso que incorporar: quien puede incorporar puede descartar.
+                    requireApiPermission([['mod' => 'incorporar_colegiados', 'perm' => 'create']]);
+
+                    $inputJson = json_decode(file_get_contents('php://input'), true);
+                    $input = is_array($inputJson) ? $inputJson : $_POST;
+
+                    $servicio->descartar((int) ($input['tc_id'] ?? 0));
+
+                    echo json_encode(['ok' => true, 'msg' => 'Solicitud descartada.', 'data' => []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                    break;
+
                 default:
                     http_response_code(400);
                     echo json_encode(['ok' => false, 'msg' => 'Acción no reconocida.', 'data' => []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);

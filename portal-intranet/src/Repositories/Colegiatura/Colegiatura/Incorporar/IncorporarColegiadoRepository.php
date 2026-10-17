@@ -122,6 +122,26 @@ final class IncorporarColegiadoRepository extends BaseRepository
         return (int) $this->getConnection()->lastInsertId();
     }
 
+    /**
+     * Descarta una solicitud que no llegó a incorporarse: borra su expediente (y las etapas de
+     * trazabilidad) y deja el trámite general como Rechazado para que no quede «Pendiente» en
+     * Portal web > Trámites. Los archivos subidos no se tocan.
+     */
+    public function descartarPostulante(int $tcId, ?int $traId, string $comentario): void
+    {
+        $this->transaccion(function () use ($tcId, $traId, $comentario): void {
+            $this->ejecutar('DELETE FROM tramite_colegiatura_etapa WHERE tc_id = ?', [$tcId]);
+            $this->ejecutar('DELETE FROM TRAMITE_COLEGIATURA WHERE tc_id = ? AND col_id IS NULL', [$tcId]);
+
+            if ($traId !== null && $traId > 0) {
+                $this->ejecutar(
+                    "UPDATE tramite SET tra_estado = 'Rechazados', tra_comentarios = ?, tra_fecha_actualizacion = NOW() WHERE tra_id = ?",
+                    [$comentario, $traId]
+                );
+            }
+        });
+    }
+
     public function vincularTramiteAColegiado(int $tcId, int $colId): void
     {
         $this->ejecutar('UPDATE TRAMITE_COLEGIATURA SET col_id = ? WHERE tc_id = ?', [$colId, $tcId]);
