@@ -647,7 +647,9 @@ function mostrarConfirmacionExitosa(data) {
 }
 
 function mostrarErroresApi(errors) {
-    if (errors.general) {
+    // El error "general" lo muestra el cuadro del sistema (ver incorporarColegiado); solo si ese
+    // cuadro no existiera se usa el banner del formulario.
+    if (errors.general && typeof window.cplAvisar !== 'function') {
         mostrarMensajeFormulario(errors.general);
     }
 
