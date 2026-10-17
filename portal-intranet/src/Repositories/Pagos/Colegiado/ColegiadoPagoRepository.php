@@ -47,6 +47,7 @@ final class ColegiadoPagoRepository extends Repository
             LEFT JOIN DEUDA d ON d.per_id = c.per_id
             LEFT JOIN CONCEPTO_COBRO cc ON cc.conc_id = d.conc_id
             WHERE c.col_id = (SELECT MIN(c2.col_id) FROM COLEGIADO c2 WHERE c2.per_id = c.per_id)
+              AND COALESCE(c.cat_id, 0) <> 3
             GROUP BY c.col_id, c.col_nro_registro_cpp, c.per_id, c.esthab_id, eh.esthab_nombre,
                      p.per_ape_paterno, p.per_ape_materno, p.per_nombres
             ORDER BY cuotas_vencidas DESC, p.per_ape_paterno ASC

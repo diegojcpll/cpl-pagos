@@ -76,6 +76,10 @@ final class RequisitoColegiadoService
             throw new RegistroNoEncontradoException('El colegiado no fue encontrado.');
         }
 
+        if ($this->repositorio->esHonorario($colId)) {
+            throw new ValidationException([], 'Los miembros honorarios no presentan requisitos de colegiatura (Estatuto Art. 15).');
+        }
+
         if ($reqId <= 0 || !$this->repositorio->requisitoExiste($reqId)) {
             throw new RegistroNoEncontradoException('El requisito no fue encontrado.');
         }
@@ -107,6 +111,10 @@ final class RequisitoColegiadoService
 
         if (!$this->repositorio->colegiadoExiste($colId)) {
             throw new RegistroNoEncontradoException('El colegiado no fue encontrado.');
+        }
+
+        if ($this->repositorio->esHonorario($colId)) {
+            throw new ValidationException([], 'Los miembros honorarios no presentan requisitos de colegiatura (Estatuto Art. 15).');
         }
 
         $marcados = $this->repositorio->marcarTodosCumplidos($colId);

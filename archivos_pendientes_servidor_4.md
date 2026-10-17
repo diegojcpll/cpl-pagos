@@ -168,3 +168,13 @@ Una solicitud pendiente que no se puede o no se quiere incorporar (p. ej. el doc
 - [ ] portal-intranet/src/Services/Colegiatura/Colegiatura/Incorporar/IncorporarColegiadoService.php (se une al cambio anotado arriba)
 - [ ] portal-intranet/src/Repositories/Colegiatura/Colegiatura/Incorporar/IncorporarColegiadoRepository.php (se une al cambio anotado arriba)
 - [ ] portal-intranet/public/assets/js/colegiatura/colegiatura/incorporacion/incorporar_colegiados.js (se une al cambio anotado arriba)
+
+### Honorarios: sin checklist de requisitos ni evaluación de mora (2026-10-17)
+
+Estatuto Art. 15: el miembro honorario es una distinción honorífica (no se incorpora por expediente, no cotiza, no habilita para ejercer). Por eso los colegiados de categoría 3 (Honorario) ya no aparecen en «Establecer requisitos» ni «Ver requisitos», su expediente no lista requisitos, no se les puede marcar requisitos (422) y la pantalla de mora no los evalúa (antes «Recalcular todos» los habría pasado a Habilitado). Los vitalicios (que fueron ordinarios) conservan su checklist. Sin cambios de BD. Ctrl+F5 tras subirlo.
+
+- [ ] portal-intranet/src/Repositories/Colegiatura/Colegiatura/Requisitos/RequisitoColegiadoRepository.php (se une al cambio de Estatuto)
+- [ ] portal-intranet/src/Repositories/Colegiatura/Colegiatura/Requisitos/VerRequisitosRepository.php (se une al cambio de Estatuto)
+- [ ] portal-intranet/src/Repositories/Colegiatura/Colegiatura/ExpedienteColegiado/ExpedienteRepository.php (se une al cambio de Estatuto)
+- [ ] portal-intranet/src/Services/Colegiatura/Colegiatura/Requisitos/RequisitoColegiadoService.php (se une al cambio de Estatuto)
+- [ ] portal-intranet/src/Repositories/Pagos/Colegiado/ColegiadoPagoRepository.php

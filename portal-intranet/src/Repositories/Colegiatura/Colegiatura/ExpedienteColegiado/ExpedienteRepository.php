@@ -99,6 +99,11 @@ final class ExpedienteRepository extends BaseRepository
     /** Mismo criterio de visibilidad que establecer_requisitos.php / ver_requisitos.php. @return array<int,array<string,mixed>> */
     public function listarRequisitos(int $colId): array
     {
+        // Honorarios (cat. 3, Estatuto Art. 15): no presentan expediente de incorporación.
+        if ($this->consultarUna('SELECT col_id FROM COLEGIADO WHERE col_id = ? AND cat_id = 3 LIMIT 1', [$colId]) !== null) {
+            return [];
+        }
+
         return $this->consultar('
             SELECT r.req_nombre_app, COALESCE(rc.rc_estado, 0) AS rc_estado
             FROM REQUISITO r

@@ -40,9 +40,16 @@ final class RequisitoColegiadoRepository extends Repository
             INNER JOIN PERSONA p ON c.per_id = p.per_id
             LEFT JOIN REQUISITO_COLEGIADO rc ON rc.col_id = c.col_id
             LEFT JOIN REQUISITO r ON r.req_id = rc.req_id AND r.req_estado = 1
+            WHERE COALESCE(c.cat_id, 0) <> 3
             GROUP BY c.col_id, c.cat_id, c.col_nro_registro_cpp, p.per_ape_paterno, p.per_ape_materno, p.per_nombres
             ORDER BY c.col_nro_registro_cpp ASC, p.per_ape_paterno ASC
         ');
+    }
+
+    /** Honorario (cat. 3): distinción honorífica, no presenta expediente de incorporación (Estatuto Art. 15). */
+    public function esHonorario(int $colId): bool
+    {
+        return $this->consultarUna('SELECT col_id FROM COLEGIADO WHERE col_id = ? AND cat_id = 3 LIMIT 1', [$colId]) !== null;
     }
 
     public function colegiadoExiste(int $colId): bool
@@ -64,6 +71,10 @@ final class RequisitoColegiadoRepository extends Repository
      */
     public function listarPorColegiado(int $colId): array
     {
+        if ($this->esHonorario($colId)) {
+            return [];
+        }
+
         return $this->consultar('
             SELECT
                 r.req_id, r.req_nombre_app, r.req_nombre_web, r.req_abreviatura, r.req_estado,
