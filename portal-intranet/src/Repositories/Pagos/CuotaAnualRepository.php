@@ -50,6 +50,7 @@ final class CuotaAnualRepository extends Repository
                INNER JOIN PERSONA p ON p.per_id = c.per_id
               WHERE p.per_estado = 1
                 AND c.cat_id NOT IN (3, 4)
+                AND COALESCE(c.esthab_id, 0) NOT IN (SELECT esthab_id FROM ESTADO_HABILITACION WHERE esthab_abreviatura IN (\'TRL\', \'RET\'))
                 AND c.col_id = (SELECT MIN(c2.col_id) FROM COLEGIADO c2 WHERE c2.per_id = c.per_id)';
 
         try {

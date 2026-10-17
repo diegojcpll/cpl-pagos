@@ -1,0 +1,52 @@
+/* ============================================================
+   Renuncias a la Orden (portal-intranet/renuncias_orden)
+   ------------------------------------------------------------
+   Anchos y alineación de las 6 columnas (ID, Colegiado, Solicitud,
+   Retiro del registro, Estado, Acciones). Los bloques de información
+   y seguimiento reutilizan las clases .traslado-* de
+   traslados_adscripcion.css, que esta página también carga.
+   ============================================================ */
+
+.maintenance-data-table--renuncias {
+    min-width: 900px;
+}
+
+.maintenance-data-table--renuncias th:nth-child(1),
+.maintenance-data-table--renuncias td:nth-child(1) {
+    width: 6%;
+    text-align: center;
+}
+
+.maintenance-data-table--renuncias th:nth-child(2) {
+    width: 34%;
+    text-align: center;
+}
+
+.maintenance-data-table--renuncias td:nth-child(2) {
+    width: 34%;
+}
+
+.maintenance-data-table--renuncias td:nth-child(2) small {
+    font-weight: 400;
+    color: #6b7280;
+}
+
+.maintenance-data-table--renuncias th:nth-child(3),
+.maintenance-data-table--renuncias td:nth-child(3),
+.maintenance-data-table--renuncias th:nth-child(4),
+.maintenance-data-table--renuncias td:nth-child(4) {
+    width: 16%;
+    text-align: center;
+}
+
+.maintenance-data-table--renuncias th:nth-child(5),
+.maintenance-data-table--renuncias td:nth-child(5) {
+    width: 14%;
+    text-align: center;
+}
+
+.maintenance-data-table--renuncias th:nth-child(6),
+.maintenance-data-table--renuncias td:nth-child(6) {
+    width: 14%;
+    text-align: center;
+}

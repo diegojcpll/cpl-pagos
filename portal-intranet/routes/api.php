@@ -288,6 +288,10 @@ $router->post('/api/colegiatura/colegiado/miembrosvitalicios/miembros_vitalicios
 $router->get('/api/colegiatura/colegiado/exoneraciones/exoneraciones_cuotas', 'PortalIntranet\Controllers\Colegiatura\Colegiado\Exoneraciones\ExoneracionCuotaController@api');
 $router->post('/api/colegiatura/colegiado/exoneraciones/exoneraciones_cuotas', 'PortalIntranet\Controllers\Colegiatura\Colegiado\Exoneraciones\ExoneracionCuotaController@api');
 
+/** Renuncia a la Orden Profesional (Estatuto Art. 24.a y 88.d). */
+$router->get('/api/colegiatura/colegiado/renuncias/renuncias_orden', 'PortalIntranet\Controllers\Colegiatura\Colegiado\Renuncias\RenunciaOrdenController@api');
+$router->post('/api/colegiatura/colegiado/renuncias/renuncias_orden', 'PortalIntranet\Controllers\Colegiatura\Colegiado\Renuncias\RenunciaOrdenController@api');
+
 /**
  * Migrado desde api/gestion_colegiado/informaciones_laborales.php.
  */

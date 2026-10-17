@@ -169,6 +169,9 @@ $router->get('/miembros_vitalicios', 'PortalIntranet\Controllers\Colegiatura\Col
 //Exoneración de cuotas (Reglamento Art. 76 a 79)
 $router->get('/exoneraciones_cuotas', 'PortalIntranet\Controllers\Colegiatura\Colegiado\Exoneraciones\ExoneracionCuotaController@index');
 
+//Renuncias a la Orden (Estatuto Art. 24.a y 88.d)
+$router->get('/renuncias_orden', 'PortalIntranet\Controllers\Colegiatura\Colegiado\Renuncias\RenunciaOrdenController@index');
+
 //Reportes
 $router->get('/reportes_colegiado', 'PortalIntranet\Controllers\Colegiatura\Colegiado\Reportes\ReporteController@index');
 

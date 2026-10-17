@@ -325,8 +325,8 @@ final class ExoneracionCuotaService
             $errores['col_id'] = 'Un miembro honorario no cotiza, no necesita exoneración (Estatuto Art. 15).';
         } elseif ((int) ($colegiado['cat_id'] ?? 0) === 4) {
             $errores['col_id'] = 'Los miembros vitalicios ya están exonerados de la cuota mensual (Estatuto Art. 17 y Reglamento Art. 44).';
-        } elseif (($colegiado['esthab_abreviatura'] ?? '') === 'TRL') {
-            $errores['col_id'] = 'Este colegiado ya figura como trasladado.';
+        } elseif (in_array((string) ($colegiado['esthab_abreviatura'] ?? ''), ['TRL', 'RET'], true)) {
+            $errores['col_id'] = 'Este colegiado ya no figura en el registro (estado «' . (string) $colegiado['esthab_nombre'] . '»).';
         } elseif ($this->repositorio->existeExoneracionActiva($colId, $idActual)) {
             $errores['col_id'] = 'Este colegiado ya tiene una exoneración solicitada u otorgada.';
         }

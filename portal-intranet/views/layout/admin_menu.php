@@ -226,6 +226,13 @@ $adminMenu = [
                         'permission' => ['mod' => 'exoneraciones_cuotas', 'perm' => 'view'],
                     ],
                     [
+                        'key' => 'renuncias_orden',
+                        'label' => 'Renuncias a la Orden',
+                        'icon' => 'fa-solid fa-person-walking-arrow-right',
+                        'url' => $basePath . '/renuncias_orden',
+                        'permission' => ['mod' => 'renuncias_orden', 'perm' => 'view'],
+                    ],
+                    [
                         'key' => 'reportes_colegiado',
                         'label' => 'Reportes',
                         'icon' => 'fa-solid fa-chart-column',

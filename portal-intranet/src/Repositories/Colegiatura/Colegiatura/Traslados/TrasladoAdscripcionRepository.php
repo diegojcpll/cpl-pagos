@@ -153,7 +153,7 @@ final class TrasladoAdscripcionRepository extends BaseRepository
             INNER JOIN PERSONA p ON p.per_id = c.per_id
             LEFT JOIN ESTADO_HABILITACION eh ON eh.esthab_id = c.esthab_id
             WHERE COALESCE(c.cat_id, 0) <> 3
-              AND (eh.esthab_abreviatura IS NULL OR eh.esthab_abreviatura <> \'TRL\')
+              AND (eh.esthab_abreviatura IS NULL OR eh.esthab_abreviatura NOT IN (\'TRL\', \'RET\'))
             ORDER BY p.per_ape_paterno ASC, p.per_ape_materno ASC, p.per_nombres ASC
         ');
     }

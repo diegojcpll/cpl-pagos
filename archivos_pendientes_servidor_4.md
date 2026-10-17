@@ -270,3 +270,32 @@ Pantalla nueva en Colegiado → «Exoneración de cuotas» (`/exoneraciones_cuot
 - [ ] portal-intranet/views/colegiatura/colegiado/exoneraciones/exoneraciones_cuotas.php
 - [ ] portal-intranet/public/assets/js/colegiatura/colegiado/exoneraciones/exoneraciones_cuotas.js
 - [ ] portal-intranet/public/assets/css/colegiatura/colegiado/exoneraciones/exoneraciones_cuotas.css
+
+### Módulo nuevo: Renuncias a la Orden (Estatuto Art. 24.a y 88.d) (2026-10-17)
+
+Pantalla nueva en Colegiado → «Renuncias a la Orden» (`/renuncias_orden`): el colegiado que renuncia, de forma definitiva, a la Orden Profesional y es retirado de inmediato del registro. Antes no había dónde registrarlo (la renuncia no es una sanción y se había dejado fuera de Sanciones). **Requiere BD: ejecutar `migracion_renuncia_orden.sql` ANTES de subir los archivos** (tabla `renuncia_orden`, estado de habilitación «Retirado» (RET) y los 4 permisos del módulo `renuncias_orden`: view/create/edit/delete; el Decano tiene acceso total, al resto se le asigna en Gestión de permisos).
+
+- **Flujo:** Solicitada → Aceptada (o Rechazada con motivo). Para aceptar debe estar marcada la carta de renuncia firmada (Art. 24.a: solicitud de parte y definitiva); el N° y fecha de resolución y la devolución del carné (Art. 9) son opcionales. Al aceptar el colegiado pasa a «Retirado» (fecha de retiro = hoy). **Es irrevocable:** una renuncia aceptada no se edita, no se elimina ni se deshace.
+- **Avisos antes de aceptar (no bloquean, la renuncia es un derecho):** deudas pendientes (el retiro no las extingue), sanciones vigentes y cargo directivo vigente (los cargos son irrenunciables salvo causas justificadas, Art. 90; se vacan aparte, Art. 92).
+- **Efecto en otros módulos:** un colegiado Retirado (y también uno Trasladado: **corrección de un hueco del módulo de Traslados**) ya no entra en la generación de cuotas (`CuotaAnualRepository::personasQueCotizan`), no se evalúa en mora (`ColegiadoPagoRepository`) y no puede pedir traslado ni exoneración. No pueden renunciar los honorarios (sin registro, Art. 15) ni quienes ya no figuran (trasladados, retirados, expulsados).
+- No toca su cuenta de acceso (usuario del portal del colegiado): se administra en Usuarios. Un retirado que quisiera volver tendría que reincorporarse (decisión a confirmar con el ingeniero). Las acciones nuevas (`aceptar_renuncia`, `rechazar_renuncia`) se registraron en el guardián `requireApiColegiatura` como escrituras (`edit`).
+
+- [ ] migracion_renuncia_orden.sql
+- [ ] portal-intranet/routes/api.php
+- [ ] portal-intranet/routes/web.php
+- [ ] portal-intranet/src/Support/auth.php
+- [ ] portal-intranet/views/layout/admin_head.php
+- [ ] portal-intranet/views/layout/admin_menu.php
+- [ ] portal-intranet/views/layout/admin_sidebar.php
+- [ ] portal-intranet/src/Repositories/Pagos/CuotaAnualRepository.php
+- [ ] portal-intranet/src/Repositories/Pagos/Colegiado/ColegiadoPagoRepository.php
+- [ ] portal-intranet/src/Repositories/Colegiatura/Colegiatura/Traslados/TrasladoAdscripcionRepository.php
+- [ ] portal-intranet/src/Services/Colegiatura/Colegiatura/Traslados/TrasladoAdscripcionService.php
+- [ ] portal-intranet/src/Repositories/Colegiatura/Colegiado/Exoneraciones/ExoneracionCuotaRepository.php
+- [ ] portal-intranet/src/Services/Colegiatura/Colegiado/Exoneraciones/ExoneracionCuotaService.php
+- [ ] portal-intranet/src/Controllers/Colegiatura/Colegiado/Renuncias/RenunciaOrdenController.php
+- [ ] portal-intranet/src/Services/Colegiatura/Colegiado/Renuncias/RenunciaOrdenService.php
+- [ ] portal-intranet/src/Repositories/Colegiatura/Colegiado/Renuncias/RenunciaOrdenRepository.php
+- [ ] portal-intranet/views/colegiatura/colegiado/renuncias/renuncias_orden.php
+- [ ] portal-intranet/public/assets/js/colegiatura/colegiado/renuncias/renuncias_orden.js
+- [ ] portal-intranet/public/assets/css/colegiatura/colegiado/renuncias/renuncias_orden.css
