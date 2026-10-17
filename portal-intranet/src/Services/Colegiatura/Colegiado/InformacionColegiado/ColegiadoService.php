@@ -144,6 +144,7 @@ final class ColegiadoService
             $campos['col_nro_registro_cpp'] = null;
             $campos['esthab_id'] = null;
             $campos['col_fecha_vencimiento_habilidad'] = null;
+            $campos['col_fecha_vigencia'] = null;
         }
 
         return $campos;
@@ -165,6 +166,8 @@ final class ColegiadoService
             'col_tipo_cobertura' => trim((string) ($input['col_tipo_cobertura'] ?? '')) ?: null,
             'col_fecha_registro' => trim((string) ($input['col_fecha_registro'] ?? '')) ?: null,
             'col_fecha_vencimiento_habilidad' => trim((string) ($input['col_fecha_vencimiento_habilidad'] ?? '')) ?: null,
+            // Vigencia del carné (Estatuto Art. 99.f: 2 años, renovación obligatoria).
+            'col_fecha_vigencia' => trim((string) ($input['col_fecha_vigencia'] ?? '')) ?: null,
         ];
     }
 
@@ -212,6 +215,10 @@ final class ColegiadoService
             $errores['esthab_id'] = 'El estado de habilitación seleccionado no es válido.';
         }
 
+        if ($campos['col_fecha_vigencia'] !== null && !$this->fechaValida($campos['col_fecha_vigencia'])) {
+            $errores['col_fecha_vigencia'] = 'Ingresa una fecha de vigencia del carné válida.';
+        }
+
         if ($campos['ga_id'] !== null && !$this->repositorio->existeGradoAcademico($campos['ga_id'])) {
             $errores['ga_id'] = 'El grado académico seleccionado no es válido.';
         }
@@ -251,6 +258,12 @@ final class ColegiadoService
     }
 
     /** "Y-m-d" para <input type="date">, o cadena vacía si no hay fecha. */
+    private function fechaValida(string $fecha): bool
+    {
+        return (bool) preg_match('/^\d{4}-\d{2}-\d{2}$/', $fecha)
+            && checkdate((int) substr($fecha, 5, 2), (int) substr($fecha, 8, 2), (int) substr($fecha, 0, 4));
+    }
+
     private function fechaParaInput(mixed $valor): string
     {
         if (empty($valor)) {
@@ -288,6 +301,7 @@ final class ColegiadoService
             'col_tipo_cobertura' => trim((string) ($fila['col_tipo_cobertura'] ?? '')),
             'col_fecha_registro' => $this->fechaParaInput($fila['col_fecha_registro'] ?? null),
             'col_fecha_vencimiento_habilidad' => $this->fechaParaInput($fila['col_fecha_vencimiento_habilidad'] ?? null),
+            'col_fecha_vigencia' => $this->fechaParaInput($fila['col_fecha_vigencia'] ?? null),
         ];
     }
 }

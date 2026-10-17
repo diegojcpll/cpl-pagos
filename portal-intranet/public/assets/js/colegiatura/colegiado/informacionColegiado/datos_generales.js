@@ -45,6 +45,7 @@ const colegiadoPersona = document.getElementById('colegiadoPersona');
 const colegiadoNroRegistro = document.getElementById('colegiadoNroRegistro');
 const colegiadoFechaRegistro = document.getElementById('colegiadoFechaRegistro');
 const colegiadoFechaVencimiento = document.getElementById('colegiadoFechaVencimiento');
+const colegiadoFechaVigencia = document.getElementById('colegiadoFechaVigencia');
 const colegiadoCategoria = document.getElementById('colegiadoCategoria');
 const colegiadoEsthab = document.getElementById('colegiadoEsthab');
 
@@ -100,6 +101,17 @@ function configurarEventos() {
 
     btnNuevoColegiado?.addEventListener('click', abrirVistaNuevaColegiado);
     colegiadoCategoria?.addEventListener('change', aplicarReglasCategoria);
+    // Sugerencia: el carné vence a los 2 años (Art. 99.f); solo si el campo está vacío y se puede cambiar.
+    colegiadoFechaRegistro?.addEventListener('change', () => {
+        if (colegiadoFechaVigencia && colegiadoFechaVigencia.value === '' && colegiadoFechaRegistro.value) {
+            const base = new Date(`${colegiadoFechaRegistro.value.slice(0, 10)}T00:00:00`);
+
+            if (!Number.isNaN(base.getTime())) {
+                base.setFullYear(base.getFullYear() + 2);
+                colegiadoFechaVigencia.value = base.toISOString().slice(0, 10);
+            }
+        }
+    });
     btnVolverListaColegiado?.addEventListener('click', cerrarVistaFormularioColegiado);
     document.getElementById('btnCancelarColegiado')?.addEventListener('click', cerrarVistaFormularioColegiado);
     formColegiado?.addEventListener('submit', guardarColegiado);
@@ -153,7 +165,7 @@ async function cargarColegiados() {
     } catch (error) {
         console.error('Error al cargar colegiados:', error);
         if (tablaColegiadosBody) {
-            tablaColegiadosBody.innerHTML = `<tr><td colspan="8" class="maintenance-table-empty"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>${escaparHtml(error.message)}</span></td></tr>`;
+            tablaColegiadosBody.innerHTML = `<tr><td colspan="9" class="maintenance-table-empty"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>${escaparHtml(error.message)}</span></td></tr>`;
         }
         if (totalColegiados) totalColegiados.textContent = 'Error al consultar registros';
         if (resumenColegiados) resumenColegiados.textContent = 'No se pudo cargar la información.';
@@ -280,22 +292,46 @@ function actualizarContadoresColegiados(cantidadFiltrada, cantidadTotal) {
 
 function mostrarEstadoCargaColegiados() {
     if (tablaColegiadosBody) {
-        tablaColegiadosBody.innerHTML = '<tr><td colspan="8" class="maintenance-table-empty"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><span>Cargando colegiados...</span></td></tr>';
+        tablaColegiadosBody.innerHTML = '<tr><td colspan="9" class="maintenance-table-empty"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><span>Cargando colegiados...</span></td></tr>';
     }
     if (totalColegiados) totalColegiados.textContent = 'Consultando registros...';
     if (resumenColegiados) resumenColegiados.textContent = 'Cargando registros...';
+}
+
+/**
+ * Vigencia del carné (Estatuto Art. 99.f): fecha + estado. Vencido = ya pasó; Por vencer = faltan 60 días o menos.
+ * Sin fecha (colegiados antiguos y honorarios) se muestra un guion.
+ */
+function estadoCarne(fechaIso) {
+    if (!fechaIso) return '-';
+
+    const vence = new Date(`${String(fechaIso).slice(0, 10)}T00:00:00`);
+
+    if (Number.isNaN(vence.getTime())) return '-';
+
+    const hoy = new Date();
+    hoy.setHours(0, 0, 0, 0);
+
+    const dias = Math.round((vence - hoy) / 86400000);
+    const [anio, mes, dia] = String(fechaIso).slice(0, 10).split('-');
+    const fecha = `${dia}/${mes}/${anio}`;
+    const clase = dias < 0 ? 'status-badge--inactive' : dias <= 60 ? 'status-badge--info' : 'status-badge--active';
+    const texto = dias < 0 ? 'Vencido' : dias <= 60 ? 'Por vencer' : 'Vigente';
+
+    return `<span class="status-badge ${clase}" title="${texto}">${fecha}</span>`;
 }
 
 function renderizarColegiados(registros) {
     if (!tablaColegiadosBody) return;
 
     if (registros.length === 0) {
-        tablaColegiadosBody.innerHTML = '<tr><td colspan="8" class="maintenance-table-empty"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><span>No se encontraron colegiados.</span></td></tr>';
+        tablaColegiadosBody.innerHTML = '<tr><td colspan="9" class="maintenance-table-empty"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><span>No se encontraron colegiados.</span></td></tr>';
         return;
     }
 
     tablaColegiadosBody.innerHTML = registros.map((r) => {
         const habilitado = Number(r.esthab_id) === 1;
+        const carne = estadoCarne(r.col_fecha_vigencia);
         const nombre = escaparHtml(r.nombre_completo);
         const documento = [r.tipo_documento, r.nro_documento].filter(Boolean).join(' ').trim();
 
@@ -314,6 +350,7 @@ function renderizarColegiados(registros) {
                 <td>${escaparHtml(r.categoria || '-')}</td>
                 <td>${escaparHtml(r.grado_academico || '-')}</td>
                 <td><span class="status-badge ${habilitado ? 'status-badge--active' : 'status-badge--inactive'}">${escaparHtml(r.esthab_nombre || '-')}</span></td>
+                <td>${carne}</td>
                 <td class="column-actions"><div class="row-actions row-actions--inline">${acciones.join('')}</div></td>
             </tr>
         `;
@@ -413,14 +450,15 @@ async function abrirVistaNuevaColegiado() {
 function aplicarReglasCategoria() {
     const esHonorario = colegiadoCategoria.value === CATEGORIA_HONORARIO;
 
-    [colegiadoNroRegistro, colegiadoFechaVencimiento, colegiadoEsthab].forEach((campo) => {
+    [colegiadoNroRegistro, colegiadoFechaVencimiento, colegiadoFechaVigencia, colegiadoEsthab].forEach((campo) => {
         const grupo = campo?.closest('.maintenance-form__group');
 
         if (!grupo) return;
 
         // .maintenance-form__group usa display:flex, que anula el atributo hidden: se oculta con style.
         grupo.style.display = esHonorario ? 'none' : '';
-        campo.required = !esHonorario && campo !== colegiadoFechaVencimiento;
+        // Solo el N° de registro y el estado son obligatorios (para las demás categorías); las fechas son opcionales.
+        campo.required = !esHonorario && (campo === colegiadoNroRegistro || campo === colegiadoEsthab);
 
         if (esHonorario) {
             campo.value = '';
@@ -461,6 +499,7 @@ async function abrirVistaEditarColegiado(id) {
     colegiadoNroRegistro.value = registro.col_nro_registro_cpp ?? '';
     colegiadoFechaRegistro.value = registro.col_fecha_registro ?? '';
     colegiadoFechaVencimiento.value = registro.col_fecha_vencimiento_habilidad ?? '';
+    colegiadoFechaVigencia.value = registro.col_fecha_vigencia ?? '';
     colegiadoCategoria.value = registro.cat_id ?? '';
     colegiadoEsthab.value = registro.esthab_id ?? '';
     colegiadoGradoAcademico.value = registro.ga_id ?? '';
@@ -501,6 +540,7 @@ async function guardarColegiado(evento) {
         col_nro_registro_cpp: colegiadoNroRegistro.value.trim(),
         col_fecha_registro: colegiadoFechaRegistro.value,
         col_fecha_vencimiento_habilidad: colegiadoFechaVencimiento.value,
+        col_fecha_vigencia: colegiadoFechaVigencia.value,
         cat_id: colegiadoCategoria.value,
         esthab_id: colegiadoEsthab.value,
         ga_id: colegiadoGradoAcademico.value,
@@ -554,6 +594,7 @@ async function guardarColegiado(evento) {
                     col_nro_registro_cpp: [colegiadoNroRegistro, 'errorColegiadoNroRegistro'],
                     cat_id: [colegiadoCategoria, 'errorColegiadoCategoria'],
                     esthab_id: [colegiadoEsthab, 'errorColegiadoEsthab'],
+                    col_fecha_vigencia: [colegiadoFechaVigencia, 'errorColegiadoFechaVigencia'],
                     col_nro_hijos_depend: [colegiadoNroHijos, 'errorColegiadoNroHijos'],
                 };
                 Object.entries(resultado.errors).forEach(([campo, mensaje]) => {

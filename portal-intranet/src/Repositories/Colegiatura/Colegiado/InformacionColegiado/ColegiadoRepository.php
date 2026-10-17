@@ -12,7 +12,7 @@ final class ColegiadoRepository extends BaseRepository
     private const SELECT_COLEGIADO = '
         c.col_id, c.per_id, c.col_nro_registro_cpp, c.col_estciv, c.col_nro_hijos_depend,
         c.col_seguro, c.aseg_id, c.col_tipo_cobertura, c.cat_id, c.esthab_id,
-        c.col_fecha_vencimiento_habilidad, c.col_fecha_registro, c.ga_id, c.sl_id,
+        c.col_fecha_vencimiento_habilidad, c.col_fecha_vigencia, c.col_fecha_registro, c.ga_id, c.sl_id,
         p.per_nro_dociden, p.per_ape_paterno, p.per_ape_materno, p.per_nombres, p.per_razon_social,
         td.tipo_dociden_abreviatura,
         cat.cat_nombre, eh.esthab_nombre, ga.ga_nombre, sl.sl_nombre, aseg.aseg_nombre
@@ -148,12 +148,12 @@ final class ColegiadoRepository extends BaseRepository
             INSERT INTO COLEGIADO (
                 per_id, col_nro_registro_cpp, col_estciv, col_nro_hijos_depend,
                 col_seguro, aseg_id, col_tipo_cobertura, cat_id, esthab_id,
-                col_fecha_vencimiento_habilidad, col_fecha_registro, ga_id, sl_id
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                col_fecha_vencimiento_habilidad, col_fecha_vigencia, col_fecha_registro, ga_id, sl_id
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ', [
             $datos['per_id'], $datos['col_nro_registro_cpp'], $datos['col_estciv'], $datos['col_nro_hijos_depend'],
             $datos['col_seguro'], $datos['aseg_id'], $datos['col_tipo_cobertura'], $datos['cat_id'], $datos['esthab_id'],
-            $datos['col_fecha_vencimiento_habilidad'], $datos['col_fecha_registro'], $datos['ga_id'], $datos['sl_id'],
+            $datos['col_fecha_vencimiento_habilidad'], $datos['col_fecha_vigencia'], $datos['col_fecha_registro'], $datos['ga_id'], $datos['sl_id'],
         ]);
 
         return (int) $this->getConnection()->lastInsertId();
@@ -166,12 +166,12 @@ final class ColegiadoRepository extends BaseRepository
             UPDATE COLEGIADO SET
                 col_nro_registro_cpp = ?, col_estciv = ?, col_nro_hijos_depend = ?,
                 col_seguro = ?, aseg_id = ?, col_tipo_cobertura = ?, cat_id = ?, esthab_id = ?,
-                col_fecha_vencimiento_habilidad = ?, col_fecha_registro = ?, ga_id = ?, sl_id = ?
+                col_fecha_vencimiento_habilidad = ?, col_fecha_vigencia = ?, col_fecha_registro = ?, ga_id = ?, sl_id = ?
             WHERE col_id = ?
         ', [
             $datos['col_nro_registro_cpp'], $datos['col_estciv'], $datos['col_nro_hijos_depend'],
             $datos['col_seguro'], $datos['aseg_id'], $datos['col_tipo_cobertura'], $datos['cat_id'], $datos['esthab_id'],
-            $datos['col_fecha_vencimiento_habilidad'], $datos['col_fecha_registro'], $datos['ga_id'], $datos['sl_id'],
+            $datos['col_fecha_vencimiento_habilidad'], $datos['col_fecha_vigencia'], $datos['col_fecha_registro'], $datos['ga_id'], $datos['sl_id'],
             $colId,
         ]);
     }

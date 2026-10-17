@@ -186,3 +186,13 @@ Al elegir «Honorario» en el formulario de colegiado se ocultan (y se vacían) 
 - [ ] portal-intranet/public/assets/js/colegiatura/colegiado/informacionColegiado/datos_generales.js
 - [ ] portal-intranet/views/colegiatura/colegiado/informacionColegiado/datos_generales.php
 - [ ] portal-intranet/src/Services/Colegiatura/Colegiado/InformacionColegiado/ColegiadoService.php
+
+### Vigencia del carné: campo editable y columna en Datos del colegiado (2026-10-17)
+
+Estatuto Art. 99.f: el carné vale 2 años y se renueva. Hasta ahora `col_fecha_vigencia` solo se escribía al incorporar y se veía en el expediente. Ahora: (1) «Vigencia del carné» es un campo del formulario de colegiado (crear/editar; opcional; al elegir la fecha de registro se sugiere +2 años si está vacío; se oculta para Honorarios); (2) la tabla de Datos del colegiado tiene la columna «Vigencia del carné» con la fecha y un color: Vigente, Por vencer (60 días o menos) o Vencido; sin fecha muestra un guion; (3) el servidor valida la fecha. Además, el contador «Postulantes por incorporar» del dashboard de Colegiatura ya no cuenta las solicitudes descartadas (trámite Rechazado), igual que la lista. Sin cambios de BD. Ctrl+F5 tras subirlo.
+
+- [ ] portal-intranet/public/assets/js/colegiatura/colegiado/informacionColegiado/datos_generales.js (se une al cambio de Honorarios)
+- [ ] portal-intranet/views/colegiatura/colegiado/informacionColegiado/datos_generales.php (se une al cambio de Honorarios)
+- [ ] portal-intranet/src/Services/Colegiatura/Colegiado/InformacionColegiado/ColegiadoService.php (se une al cambio de Honorarios)
+- [ ] portal-intranet/src/Repositories/Colegiatura/Colegiado/InformacionColegiado/ColegiadoRepository.php
+- [ ] portal-intranet/src/Repositories/Colegiatura/DashboardRepository.php

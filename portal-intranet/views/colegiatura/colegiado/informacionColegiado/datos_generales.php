@@ -97,12 +97,13 @@
                                         <th scope="col">Categoría</th>
                                         <th scope="col">Grado académico</th>
                                         <th scope="col">Habilitación</th>
+                                        <th scope="col">Vigencia del carné</th>
                                         <th scope="col" class="column-actions">Acciones</th>
                                     </tr>
                                 </thead>
                                 <tbody id="tablaColegiadosBody">
                                     <tr>
-                                        <td colspan="8" class="maintenance-table-empty">
+                                        <td colspan="9" class="maintenance-table-empty">
                                             <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
                                             <span>Cargando colegiados...</span>
                                         </td>
@@ -178,6 +179,13 @@
                                         <div class="maintenance-form__group">
                                             <label for="colegiadoFechaRegistro">Fecha de registro</label>
                                             <input type="date" id="colegiadoFechaRegistro" name="col_fecha_registro">
+                                        </div>
+
+                                        <div class="maintenance-form__group">
+                                            <label for="colegiadoFechaVigencia">Vigencia del carné</label>
+                                            <input type="date" id="colegiadoFechaVigencia" name="col_fecha_vigencia">
+                                            <small class="maintenance-form__error" id="errorColegiadoFechaVigencia" aria-live="polite"></small>
+                                            <p class="maintenance-form__help">El carné dura 2 años y se renueva (Art. 99.f). Se sugiere al elegir la fecha de registro.</p>
                                         </div>
 
                                         <div class="maintenance-form__group">

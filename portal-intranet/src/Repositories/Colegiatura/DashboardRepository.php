@@ -31,8 +31,10 @@ class DashboardRepository
     {
         return (int) $this->pdo->query('
             SELECT COUNT(*)
-            FROM TRAMITE_COLEGIATURA
-            WHERE col_id IS NULL
+            FROM TRAMITE_COLEGIATURA tc
+            LEFT JOIN tramite t ON t.tra_id = tc.tra_id
+            WHERE tc.col_id IS NULL
+              AND (t.tra_estado IS NULL OR t.tra_estado <> "Rechazados")
         ')->fetchColumn();
     }
 
