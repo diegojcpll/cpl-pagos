@@ -64,7 +64,7 @@ final class ColegiadoService
             throw new ValidationException('Revisa los campos señalados.', $errores);
         }
 
-        $colId = $this->repositorio->crear(array_merge($campos, ['per_id' => $perId]));
+        $colId = $this->repositorio->crear(array_merge($this->paraGuardar($campos), ['per_id' => $perId]));
         $fila = $this->repositorio->buscarPorId($colId);
 
         return $fila !== null ? $this->colegiadoAArray($fila) : [];
@@ -96,7 +96,7 @@ final class ColegiadoService
             throw new ValidationException('Revisa los campos señalados.', $errores);
         }
 
-        $this->repositorio->actualizar($colId, $campos);
+        $this->repositorio->actualizar($colId, $this->paraGuardar($campos));
         $fila = $this->repositorio->buscarPorId($colId);
 
         return $fila !== null ? $this->colegiadoAArray($fila) : [];
@@ -126,6 +126,27 @@ final class ColegiadoService
         }
 
         $this->repositorio->eliminar($colId);
+    }
+
+    /** Categoría «Honorario» (Estatuto Art. 11 y 15). */
+    private const CATEGORIA_HONORARIO = 3;
+
+    /**
+     * Un honorario se guarda sin N.º de registro, sin estado de habilitación y sin vencimiento de habilidad
+     * (NULL, no cadena vacía ni 0).
+     *
+     * @param array<string,mixed> $campos
+     * @return array<string,mixed>
+     */
+    private function paraGuardar(array $campos): array
+    {
+        if ($campos['cat_id'] === self::CATEGORIA_HONORARIO) {
+            $campos['col_nro_registro_cpp'] = null;
+            $campos['esthab_id'] = null;
+            $campos['col_fecha_vencimiento_habilidad'] = null;
+        }
+
+        return $campos;
     }
 
     /** @param array<string,mixed> $input @return array<string,mixed> */
@@ -164,8 +185,12 @@ final class ColegiadoService
         }
 
         $numRegistro = $campos['col_nro_registro_cpp'];
+        $esHonorario = $campos['cat_id'] === self::CATEGORIA_HONORARIO;
 
-        if ($numRegistro === '') {
+        // Honorario (Art. 15): distinción honorífica; no tiene registro, ni habilitación, ni vencimiento.
+        if ($esHonorario) {
+            // nada que validar de esos campos
+        } elseif ($numRegistro === '') {
             $errores['col_nro_registro_cpp'] = 'Ingresa el número de registro CPP.';
         } elseif (mb_strlen($numRegistro, 'UTF-8') > 255) {
             $errores['col_nro_registro_cpp'] = 'El número de registro admite como máximo 255 caracteres.';
@@ -179,7 +204,9 @@ final class ColegiadoService
             $errores['cat_id'] = 'La categoría seleccionada no es válida.';
         }
 
-        if ($campos['esthab_id'] <= 0) {
+        if ($esHonorario) {
+            // sin estado de habilitación
+        } elseif ($campos['esthab_id'] <= 0) {
             $errores['esthab_id'] = 'Selecciona el estado de habilitación.';
         } elseif (!$this->repositorio->existeEstadoHabilitacion($campos['esthab_id'])) {
             $errores['esthab_id'] = 'El estado de habilitación seleccionado no es válido.';

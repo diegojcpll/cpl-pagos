@@ -191,6 +191,7 @@
                                                 <option value="">Selecciona la categoría</option>
                                             </select>
                                             <small class="maintenance-form__error" id="errorColegiadoCategoria" aria-live="polite"></small>
+                                            <p class="maintenance-form__help" id="ayudaCategoriaHonorario" style="display:none">Honorario (Art. 15): es una distinción honorífica; no lleva N° de registro, estado de habilitación ni vencimiento.</p>
                                         </div>
 
                                         <div class="maintenance-form__group">

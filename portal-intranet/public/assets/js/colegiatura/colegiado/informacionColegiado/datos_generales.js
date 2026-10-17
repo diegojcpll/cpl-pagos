@@ -47,6 +47,9 @@ const colegiadoFechaRegistro = document.getElementById('colegiadoFechaRegistro')
 const colegiadoFechaVencimiento = document.getElementById('colegiadoFechaVencimiento');
 const colegiadoCategoria = document.getElementById('colegiadoCategoria');
 const colegiadoEsthab = document.getElementById('colegiadoEsthab');
+
+// Categoría «Honorario» (Estatuto Art. 11 y 15): no lleva N° de registro, estado de habilitación ni vencimiento.
+const CATEGORIA_HONORARIO = '3';
 const colegiadoGradoAcademico = document.getElementById('colegiadoGradoAcademico');
 const colegiadoSituacionLaboral = document.getElementById('colegiadoSituacionLaboral');
 const colegiadoEstadoCivil = document.getElementById('colegiadoEstadoCivil');
@@ -96,6 +99,7 @@ function configurarEventos() {
     registrosPorPaginaColegiadosInferiorSelect?.addEventListener('change', controlarCambioRegistrosPorPaginaColegiados);
 
     btnNuevoColegiado?.addEventListener('click', abrirVistaNuevaColegiado);
+    colegiadoCategoria?.addEventListener('change', aplicarReglasCategoria);
     btnVolverListaColegiado?.addEventListener('click', cerrarVistaFormularioColegiado);
     document.getElementById('btnCancelarColegiado')?.addEventListener('click', cerrarVistaFormularioColegiado);
     formColegiado?.addEventListener('submit', guardarColegiado);
@@ -398,7 +402,35 @@ async function abrirVistaNuevaColegiado() {
     descripcionModalColegiado.textContent = 'Completa los datos del colegiado.';
     cambiarEstadoBotonGuardar(false);
 
+    aplicarReglasCategoria();
     mostrarVistaFormularioColegiado(colegiadoPersona);
+}
+
+/**
+ * Si la categoría es Honorario se ocultan (y se vacían) N° de registro, vencimiento y estado de habilitación;
+ * la cuadrícula de dos columnas reacomoda el resto sin dejar huecos. Con cualquier otra categoría vuelven a verse.
+ */
+function aplicarReglasCategoria() {
+    const esHonorario = colegiadoCategoria.value === CATEGORIA_HONORARIO;
+
+    [colegiadoNroRegistro, colegiadoFechaVencimiento, colegiadoEsthab].forEach((campo) => {
+        const grupo = campo?.closest('.maintenance-form__group');
+
+        if (!grupo) return;
+
+        // .maintenance-form__group usa display:flex, que anula el atributo hidden: se oculta con style.
+        grupo.style.display = esHonorario ? 'none' : '';
+        campo.required = !esHonorario && campo !== colegiadoFechaVencimiento;
+
+        if (esHonorario) {
+            campo.value = '';
+            campo.classList.remove('is-invalid');
+            campo.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+    });
+
+    const ayuda = document.getElementById('ayudaCategoriaHonorario');
+    if (ayuda) ayuda.style.display = esHonorario ? '' : 'none';
 }
 
 function mostrarVistaFormularioColegiado(elementoFoco) {
@@ -443,7 +475,8 @@ async function abrirVistaEditarColegiado(id) {
     descripcionModalColegiado.textContent = 'Actualiza la información del colegiado seleccionado.';
     cambiarEstadoBotonGuardar(false);
 
-    mostrarVistaFormularioColegiado(colegiadoNroRegistro);
+    aplicarReglasCategoria();
+    mostrarVistaFormularioColegiado(colegiadoNroRegistro.offsetParent !== null ? colegiadoNroRegistro : colegiadoCategoria);
 }
 
 function cerrarVistaFormularioColegiado() {
@@ -485,7 +518,9 @@ async function guardarColegiado(evento) {
         mostrarErrorColegiado(colegiadoPersona, 'errorColegiadoPersona', 'Selecciona una persona registrada.');
         valido = false;
     }
-    if (payload.col_nro_registro_cpp === '') {
+    const esHonorario = payload.cat_id === CATEGORIA_HONORARIO;
+
+    if (!esHonorario && payload.col_nro_registro_cpp === '') {
         mostrarErrorColegiado(colegiadoNroRegistro, 'errorColegiadoNroRegistro', 'Ingresa el número de registro CPP.');
         valido = false;
     }
@@ -493,7 +528,7 @@ async function guardarColegiado(evento) {
         mostrarErrorColegiado(colegiadoCategoria, 'errorColegiadoCategoria', 'Selecciona la categoría.');
         valido = false;
     }
-    if (!payload.esthab_id) {
+    if (!esHonorario && !payload.esthab_id) {
         mostrarErrorColegiado(colegiadoEsthab, 'errorColegiadoEsthab', 'Selecciona el estado de habilitación.');
         valido = false;
     }

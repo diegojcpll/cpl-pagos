@@ -178,3 +178,11 @@ Estatuto Art. 15: el miembro honorario es una distinción honorífica (no se inc
 - [ ] portal-intranet/src/Repositories/Colegiatura/Colegiatura/ExpedienteColegiado/ExpedienteRepository.php (se une al cambio de Estatuto)
 - [ ] portal-intranet/src/Services/Colegiatura/Colegiatura/Requisitos/RequisitoColegiadoService.php (se une al cambio de Estatuto)
 - [ ] portal-intranet/src/Repositories/Pagos/Colegiado/ColegiadoPagoRepository.php
+
+### Datos del colegiado: la categoría Honorario oculta N° de registro, vencimiento y estado de habilitación (2026-10-17)
+
+Al elegir «Honorario» en el formulario de colegiado se ocultan (y se vacían) «N° de registro CPP», «Vencimiento de habilidad» y «Estado de habilitación» (Estatuto Art. 15: distinción honorífica); la cuadrícula reacomoda el resto sin huecos y aparece una nota bajo la categoría. Con cualquier otra categoría todo vuelve a verse y a ser obligatorio como antes. El servidor lo respalda: para un honorario no exige esos campos y los guarda en NULL (el N° de registro y el estado siguen siendo obligatorios para el resto). Sin cambios de BD. Ctrl+F5 tras subirlo.
+
+- [ ] portal-intranet/public/assets/js/colegiatura/colegiado/informacionColegiado/datos_generales.js
+- [ ] portal-intranet/views/colegiatura/colegiado/informacionColegiado/datos_generales.php
+- [ ] portal-intranet/src/Services/Colegiatura/Colegiado/InformacionColegiado/ColegiadoService.php
