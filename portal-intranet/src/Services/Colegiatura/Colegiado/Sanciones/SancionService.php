@@ -50,6 +50,7 @@ final class SancionService
                 'num_colegiatura' => trim((string) ($f['col_nro_registro_cpp'] ?? (string) $f['col_id'])),
                 'nombre_colegiado' => $nombreCompleto,
                 'esthab_nombre' => trim((string) ($f['esthab_nombre'] ?? 'Sin estado')),
+                'cat_id' => $f['cat_id'] !== null ? (int) $f['cat_id'] : null,
                 'total_sanciones' => (int) $f['total_sanciones'],
                 'sanciones_vigentes' => (int) $f['sanciones_vigentes'],
             ];
@@ -161,6 +162,12 @@ final class SancionService
 
         if ($fechaInicio === '' || !$this->fechaSqlValida($fechaInicio)) {
             $errores['sanc_fecha_inicio'] = 'Ingresa una fecha de inicio válida.';
+        }
+
+        // Honorario (Art. 15 y 54): su distinción no confiere derechos, así que no hay nada que suspender.
+        // Sí admite amonestación y el retiro de la distinción (separación / expulsión).
+        if ($tipo === 'Suspensión' && $colId > 0 && empty($errores['col_id']) && $this->repositorio->esHonorario($colId)) {
+            $errores['sanc_tipo'] = 'Un miembro honorario no puede ser suspendido: su distinción no confiere derechos que suspender (Art. 15 y 54). Usa amonestación o el retiro de la distinción (separación o expulsión).';
         }
 
         // Art. 89: no se puede iniciar investigación ni aplicar sanción por hechos con
@@ -307,12 +314,17 @@ final class SancionService
 
         $tiposVigentes = $this->repositorio->tiposVigentesPorColegiado($colId);
         $esthabActual = $this->repositorio->obtenerEsthabActual($colId);
+        $esHonorario = $this->repositorio->esHonorario($colId);
 
         if ($idExp !== null && in_array('Expulsión', $tiposVigentes, true)) {
+            // También para un honorario: la expulsión equivale al retiro de su distinción y queda como «Expulsado».
             $nuevoEsthab = $idExp;
-        } elseif ($idSus !== null && in_array('Suspensión', $tiposVigentes, true)) {
+        } elseif (!$esHonorario && $idSus !== null && in_array('Suspensión', $tiposVigentes, true)) {
             $nuevoEsthab = $idSus;
-        } elseif ($idHab !== null && in_array($esthabActual, array_filter([$idSus, $idExp]), true)) {
+        } elseif ($esHonorario && in_array($esthabActual, array_filter([$idSus, $idExp]), true)) {
+            // Sin sanción que lo sostenga, un honorario vuelve a no tener estado (nunca «Habilitado»: no está habilitado).
+            $nuevoEsthab = null;
+        } elseif (!$esHonorario && $idHab !== null && in_array($esthabActual, array_filter([$idSus, $idExp]), true)) {
             $nuevoEsthab = $idHab;
         } else {
             return;

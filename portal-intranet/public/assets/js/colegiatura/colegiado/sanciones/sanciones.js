@@ -916,10 +916,7 @@ async function asegurarCatalogosCargados() {
         organosDisponibles = Array.isArray(resultado.data?.organos) ? resultado.data.organos : [];
         catalogosCargados = true;
 
-        if (sancionTipo) {
-            sancionTipo.innerHTML = '<option value="">Selecciona el tipo</option>'
-                + tiposDisponibles.map((t) => `<option value="${escaparHtml(t)}">${escaparHtml(t)}</option>`).join('');
-        }
+        poblarTiposSancion();
 
         if (sancionOrgano) {
             sancionOrgano.innerHTML = '<option value="">Selecciona el órgano</option>'
@@ -949,6 +946,17 @@ function actualizarVisibilidadFechaFin() {
 |--------------------------------------------------------------------------
 */
 
+/** Un honorario (cat. 3) no puede ser suspendido (Estatuto Art. 15 y 54): no se le ofrece ese tipo. */
+function poblarTiposSancion() {
+    if (!sancionTipo) return;
+
+    const esHonorario = String(colegiadoActual?.cat_id ?? '') === '3';
+    const tipos = esHonorario ? tiposDisponibles.filter((t) => t !== 'Suspensión') : tiposDisponibles;
+
+    sancionTipo.innerHTML = '<option value="">Selecciona el tipo</option>'
+        + tipos.map((t) => `<option value="${escaparHtml(t)}">${escaparHtml(t)}</option>`).join('');
+}
+
 async function abrirModalCrear() {
     if (!modalSancion || !formSancion || !colegiadoActual) {
         return;
@@ -957,6 +965,7 @@ async function abrirModalCrear() {
     elementoConFocoAntesDelModal = document.activeElement;
 
     await asegurarCatalogosCargados();
+    poblarTiposSancion();
 
     formSancion.reset();
     limpiarErroresFormulario();
@@ -980,6 +989,7 @@ async function abrirModalEditar(sancId) {
     elementoConFocoAntesDelModal = document.activeElement;
 
     await asegurarCatalogosCargados();
+    poblarTiposSancion();
 
     try {
         const respuesta = await fetch(`${API_URL}?action=obtener&sanc_id=${sancId}`, {

@@ -14,7 +14,7 @@ final class SancionRepository extends BaseRepository
     {
         return $this->consultar('
             SELECT
-                c.col_id, c.col_nro_registro_cpp,
+                c.col_id, c.col_nro_registro_cpp, c.cat_id,
                 p.per_ape_paterno, p.per_ape_materno, p.per_nombres,
                 eh.esthab_nombre,
                 COUNT(s.sanc_id) AS total_sanciones,
@@ -23,7 +23,7 @@ final class SancionRepository extends BaseRepository
             INNER JOIN PERSONA p ON c.per_id = p.per_id
             LEFT JOIN ESTADO_HABILITACION eh ON eh.esthab_id = c.esthab_id
             LEFT JOIN SANCION s ON c.col_id = s.col_id
-            GROUP BY c.col_id, c.col_nro_registro_cpp, p.per_ape_paterno, p.per_ape_materno, p.per_nombres, eh.esthab_nombre
+            GROUP BY c.col_id, c.col_nro_registro_cpp, c.cat_id, p.per_ape_paterno, p.per_ape_materno, p.per_nombres, eh.esthab_nombre
             ORDER BY c.col_nro_registro_cpp ASC, p.per_ape_paterno ASC
         ');
     }
@@ -117,7 +117,13 @@ final class SancionRepository extends BaseRepository
         return $fila !== null && $fila['esthab_id'] !== null ? (int) $fila['esthab_id'] : null;
     }
 
-    public function actualizarEsthab(int $colId, int $esthabId): void
+    /** Honorario (cat. 3): distinción honorífica sin habilitación ni derechos (Estatuto Art. 15 y 54). */
+    public function esHonorario(int $colId): bool
+    {
+        return $this->consultarUna('SELECT col_id FROM COLEGIADO WHERE col_id = ? AND cat_id = 3 LIMIT 1', [$colId]) !== null;
+    }
+
+    public function actualizarEsthab(int $colId, ?int $esthabId): void
     {
         $this->ejecutar('UPDATE COLEGIADO SET esthab_id = ? WHERE col_id = ?', [$esthabId, $colId]);
     }

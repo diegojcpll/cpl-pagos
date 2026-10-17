@@ -208,3 +208,11 @@ Estatuto Art. 99.f: el carné vale 2 años y se renueva. Hasta ahora `col_fecha_
 - [ ] portal-intranet/views/colegiatura/colegiado/informacionColegiado/datos_generales.php (se une a los cambios anteriores)
 - [ ] portal-intranet/src/Services/Colegiatura/Colegiado/InformacionColegiado/ColegiadoService.php (se une a los cambios anteriores)
 - [ ] portal-intranet/src/Repositories/Colegiatura/Colegiado/InformacionColegiado/ColegiadoRepository.php (se une a los cambios anteriores)
+
+### Sanciones a un honorario: sin suspensión; la expulsión se mantiene como «Expulsado» (2026-10-17)
+
+Estatuto Art. 15 y 54: el honorario es una distinción que no confiere derechos ni habilita, así que no hay derechos que suspender. Ahora: (1) a un honorario no se le ofrece el tipo «Suspensión» en el combo y el servidor también la rechaza (422 con explicación); sí admite amonestación y separación/expulsión (retiro de la distinción); (2) la Expulsión de un honorario sigue dejándolo «Expulsado» (igual que al resto); (3) si se revoca o elimina esa sanción, un honorario vuelve a «Sin estado» (antes habría quedado «Habilitado», que no le corresponde); el resto de colegiados se comporta como siempre. Sin cambios de BD. Ctrl+F5 tras subirlo.
+
+- [ ] portal-intranet/src/Repositories/Colegiatura/Colegiado/Sanciones/SancionRepository.php (se une al cambio de Estatuto)
+- [ ] portal-intranet/src/Services/Colegiatura/Colegiado/Sanciones/SancionService.php (se une al cambio de Estatuto)
+- [ ] portal-intranet/public/assets/js/colegiatura/colegiado/sanciones/sanciones.js (se une al cambio de Estatuto)
