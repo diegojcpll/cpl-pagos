@@ -592,7 +592,13 @@ async function incorporarColegiado(evento) {
                 mostrarErroresApi(resultado.errors);
             }
 
-            throw new Error(resultado.msg || 'No se pudo incorporar al colegiado.');
+            // El error "general" (p. ej. documento ya registrado) explica la causa; el mensaje genérico
+            // "Revisa los campos señalados" lo taparía.
+            const falla = new Error(resultado.errors?.general || resultado.msg || 'No se pudo incorporar al colegiado.');
+            // Errores de campos concretos se ven junto al campo; el resto (documento repetido,
+            // fallo del servidor) va además en un cuadro del sistema, que no depende del scroll.
+            falla.avisarEnCuadro = !resultado.errors || Boolean(resultado.errors.general);
+            throw falla;
         }
 
         // Se suelta el botón ANTES de cerrar: cerrarVistaIncorporar() no cierra mientras
@@ -603,7 +609,17 @@ async function incorporarColegiado(evento) {
         await cargarPostulantes();
     } catch (error) {
         console.error('Error al incorporar:', error);
-        mostrarMensajeFormulario(error.message || 'No se pudo incorporar al colegiado.');
+        const mensajeError = error.message || 'No se pudo incorporar al colegiado.';
+        mostrarMensajeFormulario(mensajeError);
+
+        if (error.avisarEnCuadro !== false && typeof window.cplAvisar === 'function') {
+            await window.cplAvisar({
+                titulo: 'No se pudo incorporar',
+                mensaje: mensajeError,
+                icono: 'fa-circle-exclamation',
+                variante: 'peligro'
+            });
+        }
     } finally {
         cambiarEstadoBotonGuardar(false);
     }
