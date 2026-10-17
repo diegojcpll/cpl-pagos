@@ -571,7 +571,8 @@ async function incorporarColegiado(evento) {
     }
 
     if (!formularioValido) {
-        mostrarMensajeFormulario('Revisa los campos señalados.');
+        // Cada campo ya muestra su propio error: no hace falta un banner genérico; se lleva el foco al primero.
+        formIncorporar.querySelector('.is-invalid')?.focus();
         return;
     }
 
@@ -619,8 +620,11 @@ async function incorporarColegiado(evento) {
                 icono: 'fa-circle-exclamation',
                 variante: 'peligro'
             });
-        } else {
+        } else if (error.avisarEnCuadro !== false) {
             mostrarMensajeFormulario(mensajeError);
+        } else {
+            // Errores de campos concretos del servidor: ya están junto a cada campo.
+            formIncorporar.querySelector('.is-invalid')?.focus();
         }
     } finally {
         cambiarEstadoBotonGuardar(false);
