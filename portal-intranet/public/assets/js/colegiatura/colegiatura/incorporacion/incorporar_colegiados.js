@@ -595,6 +595,9 @@ async function incorporarColegiado(evento) {
             throw new Error(resultado.msg || 'No se pudo incorporar al colegiado.');
         }
 
+        // Se suelta el botón ANTES de cerrar: cerrarVistaIncorporar() no cierra mientras
+        // el botón sigue deshabilitado (guarda contra cerrar a mitad de un guardado).
+        cambiarEstadoBotonGuardar(false);
         cerrarVistaIncorporar();
         mostrarConfirmacionExitosa(resultado.data);
         await cargarPostulantes();

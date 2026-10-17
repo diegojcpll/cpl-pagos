@@ -153,3 +153,9 @@ Revisión de Colegiatura contra el Estatuto/Reglamento (con el cuaderno de Noteb
 - [ ] portal-intranet/views/colegiatura/colegiatura/administrar/requisitos.php
 - [ ] portal-public/servicios_tramites/colegiatura_formulario.php
 - [ ] migracion_estatuto_colegiatura.sql
+
+### Incorporar colegiados: al aceptar vuelve a la lista de postulantes (2026-10-17)
+
+Al pulsar «Aceptar» la incorporación se guardaba bien, pero la pantalla se quedaba en el formulario: `cerrarVistaIncorporar()` no cierra mientras el botón siga deshabilitado («Guardando…») y el botón solo se soltaba después, en el `finally`. Ahora se suelta antes de cerrar, así vuelve a la tabla (ya sin ese postulante) y muestra el aviso con el número de colegiatura. Sin cambios de BD. Ctrl+F5 tras subirlo.
+
+- [ ] portal-intranet/public/assets/js/colegiatura/colegiatura/incorporacion/incorporar_colegiados.js
