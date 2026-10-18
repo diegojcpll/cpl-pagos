@@ -1,0 +1,31 @@
+/* ============================================================
+   Asistencias de cursos y eventos (portal-intranet/asistencias_evento)
+   Anchos y alineación de ESTA tabla (8 columnas). Persona es texto libre
+   (izquierda); el resto son valores cortos (centrados).
+   ============================================================ */
+
+.maintenance-data-table--asistencia-evento th,
+.maintenance-data-table--asistencia-evento td {
+    text-align: center;
+}
+
+.maintenance-data-table--asistencia-evento td.category-name {
+    text-align: left;
+}
+
+.maintenance-data-table--asistencia-evento .status-badge {
+    white-space: nowrap;
+}
+
+.maintenance-data-table--asistencia-evento th:nth-child(1), .maintenance-data-table--asistencia-evento td:nth-child(1) { width: 6%; }
+.maintenance-data-table--asistencia-evento th:nth-child(2), .maintenance-data-table--asistencia-evento td:nth-child(2) { width: 26%; }
+.maintenance-data-table--asistencia-evento th:nth-child(3), .maintenance-data-table--asistencia-evento td:nth-child(3) { width: 12%; }
+.maintenance-data-table--asistencia-evento th:nth-child(4), .maintenance-data-table--asistencia-evento td:nth-child(4) { width: 10%; }
+.maintenance-data-table--asistencia-evento th:nth-child(5), .maintenance-data-table--asistencia-evento td:nth-child(5) { width: 11%; }
+.maintenance-data-table--asistencia-evento th:nth-child(6), .maintenance-data-table--asistencia-evento td:nth-child(6) { width: 9%; }
+.maintenance-data-table--asistencia-evento th:nth-child(7), .maintenance-data-table--asistencia-evento td:nth-child(7) { width: 16%; }
+.maintenance-data-table--asistencia-evento th:nth-child(8), .maintenance-data-table--asistencia-evento td:nth-child(8) { width: 10%; min-width: 96px; }
+
+.maintenance-data-table--asistencia-evento td.column-money {
+    white-space: nowrap;
+}

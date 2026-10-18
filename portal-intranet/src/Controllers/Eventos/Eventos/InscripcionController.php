@@ -68,9 +68,9 @@ class InscripcionController
         $action = trim((string) ($_REQUEST['action'] ?? ''));
 
         $accionesPorPermiso = [
-            'view' => ['listar', 'personas', 'cursos', 'tarifa', 'certificado'],
+            'view' => ['listar', 'personas', 'cursos', 'tarifa'],
             'create' => ['crear'],
-            'edit' => ['actualizar', 'asistencia', 'emitir_certificado'],
+            'edit' => ['actualizar'],
             'delete' => ['eliminar'],
         ];
 
@@ -118,36 +118,6 @@ class InscripcionController
 
                 case 'tarifa':
                     echo json_encode(['ok' => true, 'msg' => 'Tarifa calculada.', 'data' => $servicio->tarifa((int) ($_GET['per_id'] ?? 0), (int) ($_GET['ce_id'] ?? 0))], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-                    break;
-
-                case 'certificado':
-                    // Descarga del PDF (Estatuto Art. 43.b): solo si el certificado ya fue emitido.
-                    $datos = $servicio->datosCertificado((int) ($_GET['ins_id'] ?? 0));
-                    require_once PROJECT_ROOT . '/core/certificado_curso_pdf.php';
-                    certificado_curso_emitir($datos);
-                    break;
-
-                case 'asistencia':
-                    if (!$requierePost()) {
-                        break;
-                    }
-
-                    $input = $leerInput();
-                    $asistio = $servicio->marcarAsistencia((int) ($input['ins_id'] ?? 0), filter_var($input['asistio'] ?? false, FILTER_VALIDATE_BOOLEAN));
-
-                    echo json_encode(['ok' => true, 'msg' => $asistio ? 'Asistencia registrada.' : 'Asistencia quitada.', 'data' => ['asistio' => $asistio]], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-                    break;
-
-                case 'emitir_certificado':
-                    if (!$requierePost()) {
-                        break;
-                    }
-
-                    $input = $leerInput();
-                    $usuario = function_exists('userFullName') ? userFullName() : null;
-                    $res = $servicio->emitirCertificado((int) ($input['ins_id'] ?? 0), $usuario !== '' ? $usuario : null);
-
-                    echo json_encode(['ok' => true, 'msg' => $res['nuevo'] ? 'Certificado emitido: ' . $res['codigo'] : 'La inscripción ya tenía el certificado ' . $res['codigo'], 'data' => $res], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
                     break;
 
                 case 'crear':

@@ -379,3 +379,19 @@ Revisión cruzada con el Estatuto (Art. 43.a, 52-58) y el Reglamento (Art. 13-23
 - [ ] portal-intranet/src/Controllers/Eventos/Eventos/InscripcionController.php
 - [ ] portal-intranet/views/eventos/eventos/inscripcion.php
 - [ ] portal-intranet/public/assets/js/eventos/eventos/inscripcion.js
+
+## 2026-10-18 · Módulo «Asistencias eventos» (menú Eventos > Eventos)
+- Nueva pantalla para marcar la asistencia de los inscritos a cursos y eventos (uno por uno, «Marcar a todos» / «Quitar a todos») y emitir certificados (uno por uno o «Emitir certificados» en bloque, informando cuántos se omiten y por qué). Descarga del PDF. Reglas y BD: las de `migracion_certificados_cursos.sql` (sin migración nueva).
+- Inscripción queda solo para registrar: las acciones de asistencia/certificado pasaron al módulo nuevo; en la tabla quedan las columnas «Asistió» y «Certificado» solo para consulta.
+- Permisos nuevos asignables (Asignar permisos): `asistencias_evento` = ver / marcar asistencia / emitir certificados.
+
+- [ ] portal-intranet/src/Controllers/Eventos/Eventos/AsistenciasEventoController.php (NUEVO)
+- [ ] portal-intranet/src/Services/Eventos/Eventos/AsistenciaEventoService.php (NUEVO)
+- [ ] portal-intranet/views/eventos/eventos/asistencias_evento.php (NUEVO)
+- [ ] portal-intranet/public/assets/js/eventos/eventos/asistencias_evento.js (NUEVO)
+- [ ] portal-intranet/public/assets/css/eventos/asistencias_evento.css (NUEVO)
+- [ ] portal-intranet/public/assets/css/eventos/inscripcion.css
+- [ ] portal-intranet/src/Repositories/Eventos/Eventos/InscripcionRepository.php
+- [ ] portal-intranet/src/Controllers/Eventos/Eventos/InscripcionController.php
+- [ ] portal-intranet/public/assets/js/eventos/eventos/inscripcion.js
+- [ ] portal-intranet/routes/web.php · views/layout/admin_menu.php · admin_sidebar.php · admin_head.php · src/Services/PortalWeb/Configuracion/PermisoCatalogoService.php

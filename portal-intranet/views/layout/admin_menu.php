@@ -395,6 +395,7 @@ $adminMenu = [
                     // -- coincide con la tabla real y con el modulo de
                     // permisos que ya usan esos archivos.
                     ['key' => 'inscripcion', 'label' => 'Inscripción', 'icon' => 'fa-solid fa-user-plus', 'url' => $basePath . '/inscripcion'],
+                    ['key' => 'asistencias_evento', 'label' => 'Asistencias eventos', 'icon' => 'fa-solid fa-clipboard-user', 'url' => $basePath . '/asistencias_evento'],
                     ['key' => 'reportes_eventos', 'label' => 'Reportes', 'icon' => 'fa-solid fa-chart-column', 'disabled' => true],
                 ],
             ],

@@ -227,6 +227,16 @@ $router->get('/curso_evento', 'PortalIntranet\Controllers\Eventos\Eventos\CursoE
 //inscripcion
 $router->get('/inscripcion', 'PortalIntranet\Controllers\Eventos\Eventos\InscripcionController@index');
 
+//Asistencias de cursos y eventos (marcar asistencia y emitir certificados)
+$router->get('/asistencias_evento', 'PortalIntranet\Controllers\Eventos\Eventos\AsistenciasEventoController@index');
+$router->get('/asistencias_evento/cursos', 'PortalIntranet\Controllers\Eventos\Eventos\AsistenciasEventoController@cursos');
+$router->get('/asistencias_evento/listar', 'PortalIntranet\Controllers\Eventos\Eventos\AsistenciasEventoController@listar');
+$router->get('/asistencias_evento/certificado', 'PortalIntranet\Controllers\Eventos\Eventos\AsistenciasEventoController@certificado');
+$router->post('/asistencias_evento/marcar', 'PortalIntranet\Controllers\Eventos\Eventos\AsistenciasEventoController@marcar');
+$router->post('/asistencias_evento/marcar_todos', 'PortalIntranet\Controllers\Eventos\Eventos\AsistenciasEventoController@marcarTodos');
+$router->post('/asistencias_evento/emitir', 'PortalIntranet\Controllers\Eventos\Eventos\AsistenciasEventoController@emitir');
+$router->post('/asistencias_evento/emitir_todos', 'PortalIntranet\Controllers\Eventos\Eventos\AsistenciasEventoController@emitirTodos');
+
 //Asistencia asamblea
 $router->get('/asistencias_asamblea', 'PortalIntranet\Controllers\Eventos\Asamblea\AsistenciasAsambleaController@index');
 $router->get('/asistencias_asamblea/asambleas', 'PortalIntranet\Controllers\Eventos\Asamblea\AsistenciasAsambleaController@asambleas');

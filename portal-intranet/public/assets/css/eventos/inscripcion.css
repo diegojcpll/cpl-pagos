@@ -12,58 +12,16 @@
    por eso se centran tanto el encabezado como el dato.
    ============================================================ */
 
-/* ID 6% */
-.maintenance-data-table--inscripcion th:nth-child(1),
-.maintenance-data-table--inscripcion td:nth-child(1) {
-    width: 6%;
-    text-align: center;
-}
-
-/* Persona 24% -- texto libre */
-.maintenance-data-table--inscripcion th:nth-child(2) {
-    width: 24%;
-    text-align: center;
-}
-
-.maintenance-data-table--inscripcion td:nth-child(2) {
-    width: 24%;
-}
-
-/* Curso / Evento 22% -- texto libre */
-.maintenance-data-table--inscripcion th:nth-child(3) {
-    width: 22%;
-    text-align: center;
-}
-
-.maintenance-data-table--inscripcion td:nth-child(3) {
-    width: 22%;
-}
-
-/* Costo 10% */
-.maintenance-data-table--inscripcion th:nth-child(4),
-.maintenance-data-table--inscripcion td:nth-child(4) {
-    width: 10%;
-    text-align: center;
-}
-
-/* Fecha 14% */
-.maintenance-data-table--inscripcion th:nth-child(5),
-.maintenance-data-table--inscripcion td:nth-child(5) {
-    width: 14%;
-    text-align: center;
-}
-
-/* Estado 8% */
-.maintenance-data-table--inscripcion th:nth-child(6),
-.maintenance-data-table--inscripcion td:nth-child(6) {
-    width: 8%;
-    text-align: center;
-}
-
-/* Acciones 16% */
-.maintenance-data-table--inscripcion th:nth-child(7),
-.maintenance-data-table--inscripcion td:nth-child(7) {
-    width: 16%;
-    min-width: 112px; /* caben todos los botones de acción */
-    text-align: center;
-}
+/* 9 columnas: ID, Persona, Curso/Evento, Costo, Fecha, Estado, Asistió, Certificado, Acciones.
+   La asistencia y los certificados se gestionan en «Asistencias eventos»; aquí solo se consultan. */
+.maintenance-data-table--inscripcion th:nth-child(1), .maintenance-data-table--inscripcion td:nth-child(1) { width: 5%; text-align: center; }
+.maintenance-data-table--inscripcion th:nth-child(2) { width: 20%; text-align: center; }
+.maintenance-data-table--inscripcion td:nth-child(2) { width: 20%; }
+.maintenance-data-table--inscripcion th:nth-child(3) { width: 19%; text-align: center; }
+.maintenance-data-table--inscripcion td:nth-child(3) { width: 19%; }
+.maintenance-data-table--inscripcion th:nth-child(4), .maintenance-data-table--inscripcion td:nth-child(4) { width: 9%; text-align: center; }
+.maintenance-data-table--inscripcion th:nth-child(5), .maintenance-data-table--inscripcion td:nth-child(5) { width: 12%; text-align: center; }
+.maintenance-data-table--inscripcion th:nth-child(6), .maintenance-data-table--inscripcion td:nth-child(6) { width: 6%; text-align: center; }
+.maintenance-data-table--inscripcion th:nth-child(7), .maintenance-data-table--inscripcion td:nth-child(7) { width: 7%; text-align: center; }
+.maintenance-data-table--inscripcion th:nth-child(8), .maintenance-data-table--inscripcion td:nth-child(8) { width: 14%; text-align: center; }
+.maintenance-data-table--inscripcion th:nth-child(9), .maintenance-data-table--inscripcion td:nth-child(9) { width: 8%; min-width: 112px; text-align: center; } /* caben editar, duplicar y eliminar */

@@ -53,7 +53,7 @@ final class InscripcionRepository extends BaseRepository
     public function cursoParaInscripcion(int $ceId): ?array
     {
         return $this->consultarUna(
-            'SELECT ce_id, ce_nombre, ce_estado, ce_costo_colegiado, ce_costo_externo FROM CURSO_EVENTO WHERE ce_id = ? LIMIT 1',
+            'SELECT ce_id, ce_nombre, ce_estado, ce_fecha_inicio, ce_fecha_fin, ce_costo_colegiado, ce_costo_externo FROM CURSO_EVENTO WHERE ce_id = ? LIMIT 1',
             [$ceId]
         );
     }
@@ -74,6 +74,60 @@ final class InscripcionRepository extends BaseRepository
               LIMIT 1',
             [$perId]
         );
+    }
+
+    /** @return array<int,array<string,mixed>> cursos y eventos con inscritos y su avance de asistencia y certificados */
+    public function cursosConResumen(): array
+    {
+        return $this->consultar(
+            'SELECT ce.ce_id, ce.ce_nombre, ce.ce_fecha_inicio, ce.ce_fecha_fin,
+                    COUNT(i.ins_id) AS inscritos,
+                    COALESCE(SUM(i.ins_asistio), 0) AS asistieron,
+                    COUNT(cer.cer_id) AS certificados
+               FROM CURSO_EVENTO ce
+               INNER JOIN INSCRIPCION i ON i.ce_id = ce.ce_id
+               LEFT JOIN certificado_curso cer ON cer.ins_id = i.ins_id
+              GROUP BY ce.ce_id, ce.ce_nombre, ce.ce_fecha_inicio, ce.ce_fecha_fin
+              ORDER BY ce.ce_fecha_inicio DESC, ce.ce_id DESC'
+        );
+    }
+
+    /** @return array<int,array<string,mixed>> inscritos del curso con asistencia, certificado y estado de pago */
+    public function inscritosDeCurso(int $ceId): array
+    {
+        return $this->consultar(
+            'SELECT i.ins_id, i.ins_costo, i.ins_asistio, cer.cer_codigo,
+                    p.per_nombres, p.per_ape_paterno, p.per_ape_materno, p.per_nro_dociden,
+                    (SELECT COUNT(*) FROM DEUDA d WHERE d.ins_id = i.ins_id) AS deudas,
+                    (SELECT COUNT(*) FROM DEUDA d WHERE d.ins_id = i.ins_id AND d.deu_saldo > 0) AS pendientes
+               FROM INSCRIPCION i
+               LEFT JOIN PERSONA p ON p.per_id = i.per_id
+               LEFT JOIN certificado_curso cer ON cer.ins_id = i.ins_id
+              WHERE i.ce_id = ?
+              ORDER BY p.per_ape_paterno ASC, p.per_ape_materno ASC, p.per_nombres ASC',
+            [$ceId]
+        );
+    }
+
+    /**
+     * Marca o quita la asistencia de los inscritos del curso que aún no tienen certificado.
+     *
+     * @param array<int,int> $ids si se indican, solo esas inscripciones
+     */
+    public function marcarAsistenciaCurso(int $ceId, bool $asistio, array $ids = []): int
+    {
+        $sql = 'UPDATE INSCRIPCION i
+                LEFT JOIN certificado_curso cer ON cer.ins_id = i.ins_id
+                   SET i.ins_asistio = ?
+                 WHERE i.ce_id = ? AND cer.cer_id IS NULL AND i.ins_asistio <> ?';
+        $params = [$asistio ? 1 : 0, $ceId, $asistio ? 1 : 0];
+
+        if ($ids !== []) {
+            $sql .= ' AND i.ins_id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')';
+            array_push($params, ...$ids);
+        }
+
+        return $this->ejecutar($sql, $params)->rowCount();
     }
 
     public function marcarAsistencia(int $id, bool $asistio): void
