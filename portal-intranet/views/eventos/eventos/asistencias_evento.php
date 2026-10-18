@@ -97,6 +97,18 @@
                                     <span>Quitar a todos</span>
                                 </button>
                             <?php endif; ?>
+
+                            <div class="maintenance-pagination" id="paginacionAsistenciaSuperior" aria-label="Paginación superior de los inscritos"></div>
+
+                            <div class="maintenance-page-size">
+                                <label for="registrosPorPaginaAsistencia">Mostrar</label>
+                                <select id="registrosPorPaginaAsistencia" name="registrosPorPaginaAsistencia" data-cs-select>
+                                    <option value="5">5</option>
+                                    <option value="10">10</option>
+                                    <option value="15">15</option>
+                                </select>
+                                <span class="maintenance-page-size__suffix">por página</span>
+                            </div>
                         </div>
                     </header>
 
@@ -127,6 +139,20 @@
 
                     <footer class="maintenance-list-card__footer">
                         <span id="resumenAsistencia" class="maintenance-list-summary">Selecciona un curso o evento...</span>
+
+                        <div class="maintenance-list-controls maintenance-list-controls--bottom">
+                            <div class="maintenance-page-size">
+                                <label for="registrosPorPaginaAsistenciaInferior">Mostrar</label>
+                                <select id="registrosPorPaginaAsistenciaInferior" name="registrosPorPaginaAsistenciaInferior" data-cs-select>
+                                    <option value="5">5</option>
+                                    <option value="10">10</option>
+                                    <option value="15">15</option>
+                                </select>
+                                <span class="maintenance-page-size__suffix">por página</span>
+                            </div>
+
+                            <div class="maintenance-pagination" id="paginacionAsistenciaInferior" aria-label="Paginación inferior de los inscritos"></div>
+                        </div>
                     </footer>
                 </section>
             </main>
@@ -143,6 +169,7 @@
         window.asistenciaRutas = <?= json_encode($asistenciaRutas ?? [], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
     </script>
     <script src="<?= asset('/assets/js/shared/admin-menu.js') ?>"></script>
+    <script src="<?= asset('/assets/js/shared/maintenance-pagination.js') ?>"></script>
     <script src="<?= asset('/assets/js/eventos/eventos/asistencias_evento.js') ?>"></script>
 </body>
 </html>

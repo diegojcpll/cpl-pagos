@@ -19,6 +19,18 @@ const PERMISOS = window.asistenciaEventoPermissions || {};
 
 const $ = (id) => document.getElementById(id);
 
+// Paginación compartida (5/10/15 por página, arriba y abajo). Las acciones «a todos» actúan sobre el curso completo, no solo la página.
+const paginacion = window.MaintenancePagination.crear({
+    barraSuperiorId: 'paginacionAsistenciaSuperior',
+    barraInferiorId: 'paginacionAsistenciaInferior',
+    tamanoSuperiorId: 'registrosPorPaginaAsistencia',
+    tamanoInferiorId: 'registrosPorPaginaAsistenciaInferior',
+    resumenId: 'resumenAsistencia',
+    singular: 'inscrito',
+    plural: 'inscritos',
+    alRenderizar: pintarFilas
+});
+
 let cursoId = 0;
 let datos = null;
 let temporizadorAviso = null;
@@ -96,7 +108,8 @@ async function cargarCursos() {
 
         if (elegida && cursos.some((c) => Number(c.id) === elegida)) {
             select.value = String(elegida);
-            await cambiarCurso(elegida);
+            // Si ya se estaba viendo este curso (refresco tras una acción) se conserva la página; la primera vez, empieza en la 1.
+            await cambiarCurso(elegida, cursoId === elegida);
         }
     } catch (error) {
         select.innerHTML = '';
@@ -106,7 +119,7 @@ async function cargarCursos() {
 
 }
 
-async function cambiarCurso(id) {
+async function cambiarCurso(id, conservarPagina = false) {
     cursoId = Number(id) || 0;
     datos = null;
 
@@ -122,7 +135,7 @@ async function cambiarCurso(id) {
         avisar(error.message, false);
     }
 
-    pintar();
+    pintar(!conservarPagina);
 }
 
 /*
@@ -131,8 +144,7 @@ async function cambiarCurso(id) {
 |--------------------------------------------------------------------------
 */
 
-function pintar() {
-    const cuerpo = $('tablaAsistenciaBody');
+function pintar(reiniciarPagina = true) {
     const hay = Boolean(datos);
     const inscritos = hay ? datos.inscritos : [];
     const resumen = hay ? datos.resumen : {inscritos: 0, asistieron: 0, certificados: 0};
@@ -151,32 +163,33 @@ function pintar() {
     if (!hay) {
         $('tituloTablaAsistencia').textContent = 'Asistencia del curso o evento';
         $('totalAsistencia').textContent = 'Selecciona un curso o evento...';
+        paginacion.mostrar([], 0, true);
         $('resumenAsistencia').textContent = 'Selecciona un curso o evento...';
-        cuerpo.innerHTML = `
-            <tr><td colspan="8" class="maintenance-table-empty">
-                <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
-                <span>Selecciona un curso o evento para ver a sus inscritos.</span>
-            </td></tr>`;
         return;
     }
 
     const curso = datos.curso;
     $('tituloTablaAsistencia').textContent = `Asistencia · ${curso.nombre}`;
     $('totalAsistencia').textContent = curso.terminado
-        ? `${resumen.inscritos} inscrito(s). El curso o evento ya terminó: se pueden emitir certificados.`
-        : `${resumen.inscritos} inscrito(s). El curso o evento aún no termina (${fechaCorta(curso.fin || curso.inicio)}): los certificados se emiten al finalizar.`;
-    $('resumenAsistencia').textContent = `${resumen.asistieron} de ${resumen.inscritos} asistieron · ${resumen.certificados} certificado(s) emitido(s)`;
+        ? `${resumen.asistieron} de ${resumen.inscritos} asistieron · ${resumen.certificados} certificado(s). El curso o evento ya terminó: se pueden emitir certificados.`
+        : `${resumen.asistieron} de ${resumen.inscritos} asistieron. El curso o evento aún no termina (${fechaCorta(curso.fin || curso.inicio)}): los certificados se emiten al finalizar.`;
+    paginacion.mostrar(inscritos, inscritos.length, reiniciarPagina);
+}
 
-    if (inscritos.length === 0) {
+/** Dibuja las filas de la página actual (lo llama el componente de paginación). */
+function pintarFilas(registros) {
+    const cuerpo = $('tablaAsistenciaBody');
+
+    if (registros.length === 0) {
         cuerpo.innerHTML = `
             <tr><td colspan="8" class="maintenance-table-empty">
                 <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
-                <span>Este curso o evento no tiene inscritos.</span>
+                <span>${datos ? 'Este curso o evento no tiene inscritos.' : 'Selecciona un curso o evento para ver a sus inscritos.'}</span>
             </td></tr>`;
         return;
     }
 
-    cuerpo.innerHTML = inscritos.map(filaHtml).join('');
+    cuerpo.innerHTML = registros.map(filaHtml).join('');
 }
 
 function filaHtml(i) {
@@ -225,7 +238,7 @@ async function ejecutar(accion, cuerpo, recargarCursos = false) {
             await window.cplAvisar({titulo: 'Certificados', mensaje: resultado.msg, icono: 'fa-award'});
         }
 
-        await cambiarCurso(cursoId);
+        await cambiarCurso(cursoId, true);
         if (recargarCursos) await cargarCursos();
     } catch (error) {
         avisar(error.message, false);
