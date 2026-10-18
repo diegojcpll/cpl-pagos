@@ -553,6 +553,13 @@ $adminMenu = [
                         'url' => $basePath . '/reportes_pagos_colegiado',
                         'permission' => ['mod' => 'reportes_pagos_colegiado', 'perm' => 'view'],
                     ],
+                    [
+                        'key' => 'informe_economico',
+                        'label' => 'Informe económico',
+                        'icon' => 'fa-solid fa-scale-balanced',
+                        'url' => $basePath . '/informe_economico',
+                        'permission' => ['mod' => 'informe_economico', 'perm' => 'view'],
+                    ],
                 ],
             ],
             [

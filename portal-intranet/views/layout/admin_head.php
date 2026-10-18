@@ -259,6 +259,9 @@ $cssSectionMap = [
     'parametros_economicos' =>
     ['/assets/css/shared/mantenimientos.css'],
 
+    'informe_economico' =>
+    ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/colegiado/informe_economico.css'],
+
     'forma_pago' =>
     ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/administrar/formas_pago.css'],
 
@@ -476,6 +479,7 @@ $moduleIconMap = [
     'gestionar_pagos_eventos'  => 'fa-calendar-days',
     'concepto_cobro'           => 'fa-file-invoice-dollar',
     'parametros_economicos'    => 'fa-sliders',
+    'informe_economico'        => 'fa-scale-balanced',
     'forma_pago'               => 'fa-credit-card',
     'tipo_comprobante_pago'    => 'fa-receipt',
     'tipo_documento_identidad' => 'fa-id-badge',

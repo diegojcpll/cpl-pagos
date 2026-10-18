@@ -1,0 +1,20 @@
+/* ============================================================
+   Informe económico (portal-intranet/informe_economico)
+   Tablas de solo lectura: el concepto va a la izquierda y los montos a la derecha.
+   ============================================================ */
+
+.informe-bloque {
+    margin-top: 16px;
+}
+
+.maintenance-data-table--informe th,
+.maintenance-data-table--informe td {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.maintenance-data-table--informe th:first-child,
+.maintenance-data-table--informe td:first-child {
+    text-align: left;
+    white-space: normal;
+}

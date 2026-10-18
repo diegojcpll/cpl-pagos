@@ -290,6 +290,10 @@ $router->get('/formas_pago', 'PortalIntranet\Controllers\Pagos\Administrar\Forma
 $router->get('/pagos/conceptos_cobro.php', function () { header('Location: ' . INTRANET_BASE . '/conceptos_cobro', true, 301); exit; });
 $router->get('/conceptos_cobro', 'PortalIntranet\Controllers\Pagos\Administrar\ConceptoCobroController@index');
 
+//Informe economico (ingresos, reparto entre Consejos, Art. 104): Pagos > Colegiado
+$router->get('/informe_economico', 'PortalIntranet\Controllers\Pagos\Colegiado\InformeEconomicoController@index');
+$router->get('/informe_economico/datos', 'PortalIntranet\Controllers\Pagos\Colegiado\InformeEconomicoController@datos');
+
 //Parametros economicos (UIT, inflacion, ratificacion de la cuota): Pagos > Administrar
 $router->get('/parametros_economicos', 'PortalIntranet\Controllers\Pagos\Administrar\ParametroEconomicoController@index');
 $router->get('/parametros_economicos/listar', 'PortalIntranet\Controllers\Pagos\Administrar\ParametroEconomicoController@listar');
