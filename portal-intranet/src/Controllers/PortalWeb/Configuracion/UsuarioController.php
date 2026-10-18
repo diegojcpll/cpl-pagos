@@ -6,6 +6,7 @@ use PortalIntranet\Repositories\PortalWeb\Configuracion\UsuarioRepository;
 use PortalIntranet\Services\PortalWeb\Configuracion\UsuarioService;
 use PortalIntranet\Shared\RegistroNoEncontradoException;
 use PortalIntranet\Shared\ValidationException;
+use PortalIntranet\Support\ExcelExport;
 use PortalIntranet\Support\View;
 
 /**
@@ -76,7 +77,7 @@ class UsuarioController
         if ($action === 'exportar') {
             requireLogin('/login_admin.php');
             requirePermission('gestion_usuarios', 'export');
-            $this->exportarCsv();
+            $this->exportarExcel();
 
             return;
         }
@@ -212,7 +213,7 @@ class UsuarioController
         }
     }
 
-    private function exportarCsv(): void
+    private function exportarExcel(): void
     {
         try {
             $servicio = new UsuarioService(new UsuarioRepository(\DB::connect()));
@@ -222,18 +223,13 @@ class UsuarioController
                 'rol' => (string) ($_GET['rol'] ?? ''),
             ]);
 
-            header('Content-Type: text/csv; charset=utf-8');
-            header('Content-Disposition: attachment; filename=lista_usuarios_' . date('dmY') . '.csv');
-
-            $output = fopen('php://output', 'w');
-            fprintf($output, chr(0xEF) . chr(0xBB) . chr(0xBF));
-            fputcsv($output, ['DNI/DOC', 'Nombres', 'Apellido Paterno', 'Apellido Materno', 'Email', 'Celular', 'Dirección', 'Usuario', 'Roles']);
-
-            foreach ($usuarios as $fila) {
-                fputcsv($output, $fila);
-            }
-
-            fclose($output);
+            ExcelExport::descargar('lista_usuarios_' . date('dmY'), [[
+                'nombre' => 'Usuarios',
+                'titulo' => 'Lista de usuarios',
+                'subtitulo' => 'Generado el ' . date('d/m/Y H:i'),
+                'encabezados' => ['DNI/DOC', 'Nombres', 'Apellido Paterno', 'Apellido Materno', 'Email', 'Celular', 'Dirección', 'Usuario', 'Roles'],
+                'filas' => array_map('array_values', $usuarios),
+            ]]);
         } catch (\Throwable $error) {
             error_log('Error al exportar usuarios: ' . $error->getMessage());
             http_response_code(500);

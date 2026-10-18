@@ -441,3 +441,8 @@ Revisión cruzada con el Estatuto (Art. 43.a, 52-58) y el Reglamento (Art. 13-23
 - [ ] migracion_pagos_estatuto.sql · ParametroEconomicoController/Service/Repository · parametros_economicos.php/.js · MoraService · moras_multas.js · CatalogoRepository · GestionPagosColegiadoService · registrar_deuda.js · CuotaAnualService · cuotas_anio.php/.js · routes/web.php · admin_menu/sidebar/head · PermisoCatalogoService (incluidos en el zip de 164 entradas)
 - **Hecho también:** «Informe económico» (Pagos > Colegiado): ingresos y cuentas por cobrar por concepto, reparto entre Consejos (30 % incorporación, 40 % carné, 50 % traslado, 100 % apelación para el Nacional), informe Art. 104 y colegiados por estado, por año o semestre, con exportación a CSV. Solo ingresos (el sistema no registra egresos). Permiso nuevo `informe_economico`.
 - [ ] InformeEconomicoController/Service/Repository · informe_economico.php/.js/.css (incluidos en el zip de 164 entradas)
+
+## 2026-10-18 · Todas las exportaciones pasan de CSV a Excel (.xlsx)
+- Nuevo ayudante `src/Support/ExcelExport.php` (PhpSpreadsheet): una o varias hojas, encabezado rojo, filtro, fila fija, columnas autoajustadas, montos con 2 decimales y textos que empiezan con = + - @ nunca se interpretan como fórmula. Requiere la extensión `zip` de PHP en el servidor (ya la usa la exportación de habilitación).
+- Convertidos: Informe económico (nuevo endpoint `/informe_economico/exportar`, una hoja por bloque), Miembros vitalicios, Usuarios y Bolsa laboral (`?exportar=excel`). Ya no queda ninguna exportación a CSV.
+- Sin cambios de BD.

@@ -41,12 +41,12 @@ class BolsaLaboralController
         $filtroTipo = in_array(trim($_GET['tipo'] ?? ''), $tiposPermitidos, true) ? trim($_GET['tipo']) : '';
 
         // Exportación CSV
-        if (isset($_GET['exportar']) && $_GET['exportar'] === 'csv') {
+        if (isset($_GET['exportar']) && $_GET['exportar'] === 'excel') {
             if (!$canExportOferta) {
                 http_response_code(403);
                 die('No tienes permiso para exportar.');
             }
-            $this->exportarCsv($busqueda, $filtroTipo, $filtroEstado);
+            $this->exportarExcel($busqueda, $filtroTipo, $filtroEstado);
             exit;
         }
 
@@ -75,7 +75,7 @@ class BolsaLaboralController
         }
 
         $queryExportar = $_GET;
-        $queryExportar['exportar'] = 'csv';
+        $queryExportar['exportar'] = 'excel';
         unset($queryExportar['pagina']);
         $urlExportar = '?' . http_build_query($queryExportar);
 
@@ -241,24 +241,20 @@ class BolsaLaboralController
         exit;
     }
 
-    private function exportarCsv($busqueda, $filtroTipo, $filtroEstado) {
+    private function exportarExcel($busqueda, $filtroTipo, $filtroEstado) {
         $ofertas = $this->repository->obtenerOfertas($busqueda, $filtroTipo, $filtroEstado);
 
-        header('Content-Type: text/csv; charset=utf-8');
-        header('Content-Disposition: attachment; filename="oportunidad_laboral_' . date('Ymd_His') . '.csv"');
-
-        $out = fopen('php://output', 'w');
-        fprintf($out, chr(0xEF) . chr(0xBB) . chr(0xBF));
-        fputcsv($out, ['ID', 'Nombre', 'Descripción', 'Ubicación', 'Tipo', 'Imagen', 'Archivo PDF', 'Enlace', 'Destacado', 'Estado', 'Fecha publicación', 'Fecha finalización']);
-
-        foreach ($ofertas as $fila) {
-            fputcsv($out, [
+        \PortalIntranet\Support\ExcelExport::descargar('oportunidad_laboral_' . date('Ymd_His'), [[
+            'nombre' => 'Oportunidades laborales',
+            'titulo' => 'Oportunidades laborales',
+            'subtitulo' => 'Generado el ' . date('d/m/Y H:i'),
+            'encabezados' => ['ID', 'Nombre', 'Descripción', 'Ubicación', 'Tipo', 'Imagen', 'Archivo PDF', 'Enlace', 'Destacado', 'Estado', 'Fecha publicación', 'Fecha finalización'],
+            'filas' => array_map(static fn ($fila): array => [
                 $fila['id'], $fila['titulo'], $fila['descripcion'], $fila['ubicacion'], $fila['tipo'],
                 $fila['imagen'], $fila['archivo_pdf'], $fila['url_oficial'],
                 (int) $fila['destacado'] === 1 ? 'Sí' : 'No', $fila['estado'],
                 $fila['fecha_publicacion'], $fila['fecha_finalizacion'],
-            ]);
-        }
-        fclose($out);
+            ], $ofertas),
+        ]]);
     }
 }

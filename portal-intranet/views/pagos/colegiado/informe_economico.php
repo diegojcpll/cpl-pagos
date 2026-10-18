@@ -34,8 +34,8 @@
 
                     <div class="maintenance-header__actions">
                         <button type="button" class="maintenance-secondary-button" id="btnExportarInforme" disabled>
-                            <i class="fa-solid fa-file-csv" aria-hidden="true"></i>
-                            <span>Exportar CSV</span>
+                            <i class="fa-solid fa-file-excel" aria-hidden="true"></i>
+                            <span>Exportar Excel</span>
                         </button>
                     </div>
                 </div>

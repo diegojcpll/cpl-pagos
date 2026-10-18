@@ -77,40 +77,12 @@ function pintar() {
     $('tablaColegiados').innerHTML = informe.colegiados.map((c) => `<tr><td class="category-name">${texto(c.estado)}</td><td class="informe-centrado">${c.total}</td></tr>`).join('');
 }
 
-/** CSV simple (separado por «;» para que Excel en español lo abra bien). */
+/** Descarga el mismo informe en un libro de Excel (una hoja por bloque), generado en el servidor. */
 function exportar() {
     if (!informe) return;
 
-    const celda = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const filas = [
-        [`Informe económico · ${informe.etiqueta} (${informe.desde} al ${informe.hasta})`],
-        [],
-        ['INGRESOS Y CUENTAS POR COBRAR'], ['Concepto', 'Generado', 'Recaudado', 'Por cobrar'],
-        ...informe.conceptos.map((c) => [c.nombre, c.generado, c.recaudado, c.porCobrar]),
-        ['Total', informe.totales.generado, informe.totales.recaudado, informe.totales.porCobrar],
-        [],
-        ['REPARTO ENTRE CONSEJOS'], ['Concepto', 'Recaudado', '% Nacional', 'Consejo Nacional', 'Departamental'],
-        ...informe.reparto.map((r) => [r.concepto, r.recaudado, r.pctNacional, r.nacional, r.departamental]),
-        ['Total', informe.repartoTotales.recaudado, '', informe.repartoTotales.nacional, informe.repartoTotales.departamental],
-        [],
-        ['INFORME AL CONSEJO NACIONAL (ART. 104)'], ['Concepto', 'Pagos / cuotas', 'Monto recaudado'],
-        ['Derechos de incorporación', informe.art104.incorporaciones.cantidad, informe.art104.incorporaciones.monto],
-        ['Cotizaciones mensuales', informe.art104.cotizaciones.cantidad, informe.art104.cotizaciones.monto],
-        [],
-        ['COLEGIADOS POR ESTADO'], ['Estado', 'Total'],
-        ...informe.colegiados.map((c) => [c.estado, c.total]),
-    ];
-
-    const csv = '﻿' + filas.map((f) => f.map(celda).join(';')).join('\r\n');
-    const enlace = document.createElement('a');
-    enlace.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8'}));
-    enlace.download = `informe_economico_${informe.anio}_${informe.periodo}.csv`;
-    document.body.appendChild(enlace);
-    enlace.click();
-    enlace.remove();
-    URL.revokeObjectURL(enlace.href);
+    window.location.href = `${BASE}/exportar?anio=${informe.anio}&periodo=${encodeURIComponent(informe.periodo)}`;
 }
-
 $('informeAnio').value = new Date().getFullYear();
 $('informeAnio').addEventListener('change', cargar);
 $('informePeriodo').addEventListener('change', cargar);

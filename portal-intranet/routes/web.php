@@ -298,6 +298,7 @@ $router->post('/cuotas_extraordinarias/crear', 'PortalIntranet\Controllers\Pagos
 //Informe economico (ingresos, reparto entre Consejos, Art. 104): Pagos > Colegiado
 $router->get('/informe_economico', 'PortalIntranet\Controllers\Pagos\Colegiado\InformeEconomicoController@index');
 $router->get('/informe_economico/datos', 'PortalIntranet\Controllers\Pagos\Colegiado\InformeEconomicoController@datos');
+$router->get('/informe_economico/exportar', 'PortalIntranet\Controllers\Pagos\Colegiado\InformeEconomicoController@exportar');
 
 //Parametros economicos (UIT, inflacion, ratificacion de la cuota): Pagos > Administrar
 $router->get('/parametros_economicos', 'PortalIntranet\Controllers\Pagos\Administrar\ParametroEconomicoController@index');

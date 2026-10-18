@@ -3,6 +3,7 @@ namespace PortalIntranet\Controllers\Colegiatura\Colegiado\MiembrosVitalicios;
 
 use PortalIntranet\Repositories\Colegiatura\Colegiado\MiembrosVitalicios\MiembroVitalicioRepository;
 use PortalIntranet\Services\Colegiatura\Colegiado\MiembrosVitalicios\MiembroVitalicioService;
+use PortalIntranet\Support\ExcelExport;
 use PortalIntranet\Support\View;
 use PortalIntranet\Validators\RegistroNoEncontradoException;
 use PortalIntranet\Validators\ValidationException;
@@ -174,21 +175,16 @@ class MiembrosVitaliciosController
         $servicio = new MiembroVitalicioService(new MiembroVitalicioRepository());
         $filas = $servicio->listarParaExportar(trim((string) ($_GET['q'] ?? '')), trim((string) ($_GET['estado'] ?? '')));
 
-        header('Content-Type: text/csv; charset=utf-8');
-        header('Content-Disposition: attachment; filename=miembros_vitalicios_' . date('dmY') . '.csv');
-
-        $output = fopen('php://output', 'w');
-        fprintf($output, chr(0xEF) . chr(0xBB) . chr(0xBF));
-        fputcsv($output, ['DNI/Doc.', 'Nombres', 'Apellido Paterno', 'Apellido Materno', 'Estado', 'Fecha de nacimiento', 'Email', 'Celular', 'Estado solicitud', 'Aprobado por', 'Fecha resolución', 'Documento de aprobación']);
-
-        foreach ($filas as $fila) {
-            fputcsv($output, [
+        ExcelExport::descargar('miembros_vitalicios_' . date('dmY'), [[
+            'nombre' => 'Miembros vitalicios',
+            'titulo' => 'Miembros vitalicios',
+            'subtitulo' => 'Generado el ' . date('d/m/Y H:i'),
+            'encabezados' => ['DNI/Doc.', 'Nombres', 'Apellido Paterno', 'Apellido Materno', 'Estado', 'Fecha de nacimiento', 'Email', 'Celular', 'Estado solicitud', 'Aprobado por', 'Fecha resolución', 'Documento de aprobación'],
+            'filas' => array_map(static fn (array $fila): array => [
                 $fila['per_nro_dociden'], $fila['per_nombres'], $fila['per_ape_paterno'], $fila['per_ape_materno'],
                 $fila['cat_nombre'], $fila['per_fecha_nacimiento'], $fila['per_email'], $fila['per_celular'],
                 $fila['col_estado_solicitud_vitalicio'], $fila['col_aprobado_por'], $fila['col_fecha_vitalicio'], $fila['col_resolucion_vitalicio'],
-            ]);
-        }
-
-        fclose($output);
+            ], $filas),
+        ]]);
     }
 }
