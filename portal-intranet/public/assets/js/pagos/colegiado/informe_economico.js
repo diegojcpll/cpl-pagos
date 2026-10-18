@@ -65,16 +65,16 @@ function pintar() {
     const rt = informe.repartoTotales;
     $('tablaReparto').innerHTML = informe.reparto.length === 0
         ? filaVacia(5, 'No hubo cobros repartibles en este período.')
-        : informe.reparto.map((r) => `<tr><td class="category-name" title="${texto(r.base)}">${texto(r.concepto)}</td><td>${monto(r.recaudado)}</td><td>${Number(r.pctNacional)} %</td><td>${monto(r.nacional)}</td><td>${monto(r.departamental)}</td></tr>`).join('')
+        : informe.reparto.map((r) => `<tr><td class="category-name" title="${texto(r.base)}">${texto(r.concepto)}</td><td>${monto(r.recaudado)}</td><td class="informe-centrado">${Number(r.pctNacional)} %</td><td>${monto(r.nacional)}</td><td>${monto(r.departamental)}</td></tr>`).join('')
             + `<tr><td class="category-name"><strong>Total</strong></td><td><strong>${monto(rt.recaudado)}</strong></td><td></td><td><strong>${monto(rt.nacional)}</strong></td><td><strong>${monto(rt.departamental)}</strong></td></tr>`;
 
     // Art. 104
     const a = informe.art104;
     $('tablaArt104').innerHTML = `
-        <tr><td class="category-name">Derechos de incorporación</td><td>${a.incorporaciones.cantidad}</td><td>${monto(a.incorporaciones.monto)}</td></tr>
-        <tr><td class="category-name">Cotizaciones mensuales</td><td>${a.cotizaciones.cantidad}</td><td>${monto(a.cotizaciones.monto)}</td></tr>`;
+        <tr><td class="category-name">Derechos de incorporación</td><td class="informe-centrado">${a.incorporaciones.cantidad}</td><td>${monto(a.incorporaciones.monto)}</td></tr>
+        <tr><td class="category-name">Cotizaciones mensuales</td><td class="informe-centrado">${a.cotizaciones.cantidad}</td><td>${monto(a.cotizaciones.monto)}</td></tr>`;
 
-    $('tablaColegiados').innerHTML = informe.colegiados.map((c) => `<tr><td class="category-name">${texto(c.estado)}</td><td>${c.total}</td></tr>`).join('');
+    $('tablaColegiados').innerHTML = informe.colegiados.map((c) => `<tr><td class="category-name">${texto(c.estado)}</td><td class="informe-centrado">${c.total}</td></tr>`).join('');
 }
 
 /** CSV simple (separado por «;» para que Excel en español lo abra bien). */

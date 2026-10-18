@@ -1,0 +1,20 @@
+/* ============================================================
+   Parámetros económicos (portal-intranet/parametros_economicos)
+   Los montos en soles (UIT, multa por mora, apelación) van a la derecha, encabezado y dato;
+   el resto de las columnas (año, inflación, ratificación, acciones) va centrado.
+   ============================================================ */
+
+.maintenance-data-table--parametros th,
+.maintenance-data-table--parametros td {
+    text-align: center;
+}
+
+.maintenance-data-table--parametros th:nth-child(2),
+.maintenance-data-table--parametros td:nth-child(2),
+.maintenance-data-table--parametros th:nth-child(3),
+.maintenance-data-table--parametros td:nth-child(3),
+.maintenance-data-table--parametros th:nth-child(4),
+.maintenance-data-table--parametros td:nth-child(4) {
+    text-align: right;
+    white-space: nowrap;
+}

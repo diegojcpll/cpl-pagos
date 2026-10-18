@@ -257,10 +257,10 @@ $cssSectionMap = [
     ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/administrar/conceptos_cobro.css'],
 
     'parametros_economicos' =>
-    ['/assets/css/shared/mantenimientos.css'],
+    ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/administrar/parametros_economicos.css'],
 
     'cuotas_extraordinarias' =>
-    ['/assets/css/shared/mantenimientos.css'],
+    ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/colegiado/cuotas_extraordinarias.css'],
 
     'informe_economico' =>
     ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/colegiado/informe_economico.css'],

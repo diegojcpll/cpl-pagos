@@ -18,3 +18,8 @@
     text-align: left;
     white-space: normal;
 }
+/* Lo que no son soles va centrado: el % del reparto, la cantidad de pagos y el total de colegiados. */
+.maintenance-data-table--informe th.informe-centrado,
+.maintenance-data-table--informe td.informe-centrado {
+    text-align: center;
+}

@@ -93,7 +93,7 @@
                                 <tr>
                                     <th scope="col">Concepto</th>
                                     <th scope="col">Recaudado (S/)</th>
-                                    <th scope="col">% Nacional</th>
+                                    <th scope="col" class="informe-centrado">% Nacional</th>
                                     <th scope="col">Corresponde al Consejo Nacional (S/)</th>
                                     <th scope="col">Queda en el Departamental (S/)</th>
                                 </tr>
@@ -115,7 +115,7 @@
                             <thead>
                                 <tr>
                                     <th scope="col">Concepto</th>
-                                    <th scope="col">Pagos / cuotas</th>
+                                    <th scope="col" class="informe-centrado">Pagos / cuotas</th>
                                     <th scope="col">Monto recaudado (S/)</th>
                                 </tr>
                             </thead>
@@ -127,7 +127,7 @@
                             <thead>
                                 <tr>
                                     <th scope="col">Colegiados por estado de habilitación</th>
-                                    <th scope="col">Total</th>
+                                    <th scope="col" class="informe-centrado">Total</th>
                                 </tr>
                             </thead>
                             <tbody id="tablaColegiados"></tbody>

@@ -1,0 +1,22 @@
+/* ============================================================
+   Cuotas extraordinarias (portal-intranet/cuotas_extraordinarias)
+   Cuota (texto libre) a la izquierda; los montos en soles (Monto y Recaudado) a la derecha; el resto centrado.
+   ============================================================ */
+
+.maintenance-data-table--cuotas-extra th,
+.maintenance-data-table--cuotas-extra td {
+    text-align: center;
+}
+
+.maintenance-data-table--cuotas-extra td.category-name,
+.maintenance-data-table--cuotas-extra th:first-child {
+    text-align: left;
+}
+
+.maintenance-data-table--cuotas-extra th:nth-child(2),
+.maintenance-data-table--cuotas-extra td:nth-child(2),
+.maintenance-data-table--cuotas-extra th:nth-child(7),
+.maintenance-data-table--cuotas-extra td:nth-child(7) {
+    text-align: right;
+    white-space: nowrap;
+}
