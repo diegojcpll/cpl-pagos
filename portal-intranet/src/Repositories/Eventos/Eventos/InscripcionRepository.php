@@ -204,6 +204,23 @@ final class InscripcionRepository extends BaseRepository
         return ['total' => (int) ($f['total'] ?? 0), 'pendientes' => (int) ($f['pendientes'] ?? 0)];
     }
 
+    /** @return array<int,array<string,mixed>> deudas de la inscripción con el número de pagos aplicados a cada una */
+    public function deudasDeInscripcion(int $insId): array
+    {
+        return $this->consultar(
+            'SELECT d.deu_id, d.deu_monto_original, d.deu_saldo,
+                    (SELECT COUNT(*) FROM DETALLE_PAGO dp WHERE dp.deu_id = d.deu_id) AS pagos
+               FROM DEUDA d
+              WHERE d.ins_id = ?',
+            [$insId]
+        );
+    }
+
+    public function eliminarDeuda(int $deuId): void
+    {
+        $this->ejecutar('DELETE FROM DEUDA WHERE deu_id = ?', [$deuId]);
+    }
+
     /** Firmantes vigentes del Consejo (Decano/a y Director/a Secretario/a, Estatuto Art. 43.b). @return array<int,string> cargo_id => nombre */
     public function firmantes(): array
     {

@@ -182,9 +182,6 @@ $cssSectionMap = [
     'tipo_evento' =>
     ['/assets/css/shared/mantenimientos.css', '/assets/css/shared/categorias.css', '/assets/css/eventos/administrar/tipo_evento.css'],
 
-    'estado_inscripcion' =>
-    ['/assets/css/shared/mantenimientos.css', '/assets/css/eventos/administrar/estado_inscripcion.css'],
-
     'regiones' =>
     ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/administrar/regiones.css'],
 
@@ -454,7 +451,6 @@ $moduleIconMap = [
     'redes_sociales'           => 'fa-share-nodes',
     'cdl_redes_sociales'       => 'fa-link',
     'tipo_evento'              => 'fa-list',
-    'estado_inscripcion'       => 'fa-list-check',
     'curso_evento'             => 'fa-calendar-check',
     'inscripcion'              => 'fa-user-plus',
     'asistencias_evento'       => 'fa-clipboard-user',

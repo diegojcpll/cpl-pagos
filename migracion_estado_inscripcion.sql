@@ -4,8 +4,8 @@
 -- Tabla estado_inscripcion con sus reglas:
 --   esi_cuenta  = 1: cuenta como inscrito (participa, se cobra, se le toma asistencia y puede recibir certificado).
 --   esi_vigente = 1: es un registro activo (bloquea inscribir dos veces a la misma persona en el mismo curso).
--- Estados iniciales: I Inscrito, L En lista de espera (INACTIVO: el Estatuto no la prevé y el Colegio no la usa), C Cancelado.
--- La lista es fija; desde Eventos > Administrar > Estados de inscripción solo se renombra y se activa o desactiva.
+-- Estados: I Inscrito y C Cancelado (la lista de espera no se usa: el Estatuto no la prevé). La lista es fija porque cada estado
+-- tiene lógica en el sistema. Cancelar NO devuelve lo pagado (el Colegio ya hizo el gasto del evento).
 -- Es REPETIBLE. Respaldar la BD antes. Ejecutar DESPUÉS de las migraciones anteriores.
 -- =====================================================================
 
@@ -20,9 +20,11 @@ CREATE TABLE IF NOT EXISTS `estado_inscripcion` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT IGNORE INTO `estado_inscripcion` (`esi_codigo`, `esi_nombre`, `esi_cuenta`, `esi_vigente`, `esi_orden`, `esi_estado`) VALUES
-  ('I', 'Inscrito',          1, 1, 1, 1),
-  ('L', 'En lista de espera', 0, 1, 2, 0),
-  ('C', 'Cancelado',         0, 0, 3, 1);
+  ('I', 'Inscrito',   1, 1, 1, 1),
+  ('C', 'Cancelado',  0, 0, 2, 1);
+
+-- Si una versión anterior de esta migración creó «En lista de espera», se retira (solo si ninguna inscripción la usa).
+DELETE FROM `estado_inscripcion` WHERE `esi_codigo` = 'L' AND NOT EXISTS (SELECT 1 FROM `INSCRIPCION` WHERE `ins_estado` = 'L');
 
 -- Las inscripciones sin estado se consideran «Inscrito».
 UPDATE `INSCRIPCION` SET `ins_estado` = 'I' WHERE `ins_estado` IS NULL OR `ins_estado` = '';

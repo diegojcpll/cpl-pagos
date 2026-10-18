@@ -421,8 +421,8 @@ Revisión cruzada con el Estatuto (Art. 43.a, 52-58) y el Reglamento (Art. 13-23
 - Corregido: las etiquetas de «Asistencias eventos» e «Inscripción» usaban clases de color inexistentes (`--success`/`--danger`); ahora usan las del sistema.
 - [ ] migracion_estado_inscripcion.sql (NUEVO) · EventoPagoRepository · PagoReporteRepository · DashboardRepository · CursoEventoRepository · InscripcionRepository/Service/Controller · inscripcion.php · inscripcion.js · asistencias_evento.js
 
-## 2026-10-18 · Mantenimiento «Estados de inscripción» (Eventos > Administrar)
-- Pantalla nueva con la lista FIJA de estados (I Inscrito, L En lista de espera, C Cancelado): solo se renombra y se activa/desactiva. No se crean ni se eliminan estados (cada uno tiene lógica en el sistema). «Inscrito» y «Cancelado» son base y no se desactivan. «En lista de espera» viene DESACTIVADA (el Estatuto no la prevé).
-- El combo de Inscripción solo ofrece los estados activos (más el que ya tenga el registro al editarlo); un estado inactivo no se acepta al crear.
-- Permisos nuevos (Asignar permisos): `estado_inscripcion` = ver / editar nombre / activar-desactivar. La migración `migracion_estado_inscripcion.sql` ya deja «En lista de espera» inactiva (si ya la ejecutaron antes de esta versión: `UPDATE estado_inscripcion SET esi_estado = 0 WHERE esi_codigo = 'L';`).
-- [ ] EstadoInscripcionController/Service/Repository · estado_inscripcion.php/.js/.css · routes/web.php · admin_menu/sidebar/head · PermisoCatalogoService · InscripcionRepository/Service · inscripcion.js · migracion_estado_inscripcion.sql
+## 2026-10-18 · Cancelar una inscripción NO devuelve lo pagado (se descartó el mantenimiento de estados)
+- **Decisión:** no hay pantalla «Estados de inscripción» (se probó y se retiró). Los estados son solo **Inscrito** y **Cancelado** (la lista de espera se descartó: el Estatuto no la prevé). `migracion_estado_inscripcion.sql` crea la tabla con esos dos y retira «En lista de espera» si una versión anterior la hubiera creado.
+- **Regla de cancelar (Inscripción):** el Colegio ya hizo el gasto del evento, así que no se devuelve el dinero: una deuda ya pagada se conserva tal cual en Pagos. Una deuda SIN pagos se anula (la persona nunca pagó). Con un pago parcial no se deja cancelar (se regulariza antes en Pagos). Con certificado emitido tampoco.
+- Solo «Inscrito» cuenta (contadores, Pagos de eventos, asistencia, certificados, tablero); «Cancelado» no cuenta y no bloquea volver a inscribirse.
+- [ ] migracion_estado_inscripcion.sql · InscripcionRepository/Service/Controller · inscripcion.php · inscripcion.js · asistencias_evento.js · EventoPagoRepository · PagoReporteRepository · DashboardRepository · CursoEventoRepository

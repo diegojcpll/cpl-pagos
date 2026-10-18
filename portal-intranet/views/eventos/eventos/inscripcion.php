@@ -292,7 +292,7 @@
                                     <select id="inscripcionEstado" name="ins_estado" data-cs-select>
                                         <option value="I">Inscrito</option>
                                     </select>
-                                    <small class="maintenance-form__help">Solo los «Inscritos» cuentan, se cobran y reciben certificado.</small>
+                                    <small class="maintenance-form__help">Solo «Inscrito» cuenta y certifica. Cancelar no devuelve lo pagado.</small>
                                     <small class="maintenance-form__error" id="errorInscripcionEstado" aria-live="polite"></small>
                                 </div>
                             </div>
