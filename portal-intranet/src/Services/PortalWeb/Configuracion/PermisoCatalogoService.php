@@ -83,6 +83,7 @@ final class PermisoCatalogoService
         'sanciones' => ['view' => 'Ver', 'create' => 'Crear', 'change_status' => 'Cambiar estado', 'delete' => 'Eliminar'],
         'curso_evento' => ['view' => 'Ver', 'create' => 'Crear', 'edit' => 'Editar', 'delete' => 'Eliminar', 'change_status' => 'Cambiar estado'],
         'convocatoria_asamblea' => ['view' => 'Ver', 'create' => 'Crear', 'edit' => 'Editar', 'change_status' => 'Cambiar estado', 'delete' => 'Eliminar'],
+        'estado_inscripcion' => ['view' => 'Ver', 'edit' => 'Editar nombre', 'change_status' => 'Activar / desactivar'],
         'asistencias_evento' => ['view' => 'Ver', 'mark' => 'Marcar asistencia', 'certify' => 'Emitir certificados'],
         'convocatoria_ceremonia' => ['view' => 'Ver', 'create' => 'Crear', 'edit' => 'Editar', 'change_status' => 'Cambiar estado', 'delete' => 'Eliminar'],
         'asistencias_ceremonia' => [

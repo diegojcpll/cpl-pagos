@@ -154,13 +154,13 @@ final class InscripcionRepository extends BaseRepository
     /** @return array<int,array<string,mixed>> estados disponibles para el combo */
     public function estados(): array
     {
-        return $this->consultar('SELECT esi_codigo, esi_nombre, esi_cuenta, esi_vigente FROM estado_inscripcion WHERE esi_estado = 1 ORDER BY esi_orden ASC, esi_codigo ASC');
+        return $this->consultar('SELECT esi_codigo, esi_nombre, esi_cuenta, esi_vigente, esi_estado FROM estado_inscripcion ORDER BY esi_orden ASC, esi_codigo ASC');
     }
 
     /** @return array<string,mixed>|null */
     public function estadoPorCodigo(string $codigo): ?array
     {
-        return $this->consultarUna('SELECT esi_codigo, esi_nombre, esi_cuenta, esi_vigente FROM estado_inscripcion WHERE esi_codigo = ? AND esi_estado = 1 LIMIT 1', [$codigo]);
+        return $this->consultarUna('SELECT esi_codigo, esi_nombre, esi_cuenta, esi_vigente, esi_estado FROM estado_inscripcion WHERE esi_codigo = ? LIMIT 1', [$codigo]);
     }
 
     public function marcarAsistencia(int $id, bool $asistio): void

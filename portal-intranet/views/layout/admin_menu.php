@@ -376,6 +376,7 @@ $adminMenu = [
                 'label' => 'Administrar',
                 'items' => [
                     ['key' => 'tipo_evento', 'label' => 'Tipo de evento', 'icon' => 'fa-solid fa-list', 'url' => $basePath . '/tipo_evento'],
+                    ['key' => 'estado_inscripcion', 'label' => 'Estados de inscripción', 'icon' => 'fa-solid fa-list-check', 'url' => $basePath . '/estado_inscripcion'],
                 ],
             ],
             [

@@ -355,15 +355,21 @@ async function cargarEstados() {
 
         estadosInscripcion = Array.isArray(resultado.data) ? resultado.data : [];
 
-        if (inscripcionEstado && estadosInscripcion.length > 0) {
-            inscripcionEstado.innerHTML = estadosInscripcion
-                .map((e) => `<option value="${escaparHtml(e.codigo)}">${escaparHtml(e.nombre)}</option>`)
-                .join('');
-            inscripcionEstado.value = 'I';
-        }
+        rellenarComboEstados('I');
     } catch (error) {
         console.error('Error al cargar los estados de la inscripción:', error);
     }
+}
+
+/** Combo de estado: solo los estados activos (Mantenimiento «Estados de inscripción») más el que ya tiene el registro. */
+function rellenarComboEstados(actual) {
+    if (!inscripcionEstado || estadosInscripcion.length === 0) return;
+
+    inscripcionEstado.innerHTML = estadosInscripcion
+        .filter((e) => e.activo || e.codigo === actual)
+        .map((e) => `<option value="${escaparHtml(e.codigo)}">${escaparHtml(e.nombre)}${e.activo ? '' : ' (inactivo)'}</option>`)
+        .join('');
+    inscripcionEstado.value = actual;
 }
 
 /** Clase de color de la etiqueta de estado: Inscrito (verde), En lista de espera (ámbar), Cancelado (rojo). */
@@ -916,7 +922,7 @@ function abrirModalEditarInscripcion(inscripcion) {
     if (inscripcionCosto) inscripcionCosto.value = inscripcion.costo != null ? Number(inscripcion.costo).toFixed(2) : '';
     fijarCursoEnModal();
     if (inscripcionFecha) inscripcionFecha.value = formatearFechaParaInput(inscripcion.fecha);
-    if (inscripcionEstado) inscripcionEstado.value = inscripcion.estado ?? '';
+    rellenarComboEstados(inscripcion.estado || 'I');
     if (tituloModalInscripcion) tituloModalInscripcion.textContent = 'Editar inscripción';
     if (descripcionModalInscripcion) descripcionModalInscripcion.textContent = 'Actualiza los datos de la inscripción seleccionada.';
     cambiarEstadoBotonGuardar(false);

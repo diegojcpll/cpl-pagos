@@ -4,7 +4,8 @@
 -- Tabla estado_inscripcion con sus reglas:
 --   esi_cuenta  = 1: cuenta como inscrito (participa, se cobra, se le toma asistencia y puede recibir certificado).
 --   esi_vigente = 1: es un registro activo (bloquea inscribir dos veces a la misma persona en el mismo curso).
--- Estados iniciales: I Inscrito, L En lista de espera, C Cancelado.
+-- Estados iniciales: I Inscrito, L En lista de espera (INACTIVO: el Estatuto no la prevé y el Colegio no la usa), C Cancelado.
+-- La lista es fija; desde Eventos > Administrar > Estados de inscripción solo se renombra y se activa o desactiva.
 -- Es REPETIBLE. Respaldar la BD antes. Ejecutar DESPUÉS de las migraciones anteriores.
 -- =====================================================================
 
@@ -20,7 +21,7 @@ CREATE TABLE IF NOT EXISTS `estado_inscripcion` (
 
 INSERT IGNORE INTO `estado_inscripcion` (`esi_codigo`, `esi_nombre`, `esi_cuenta`, `esi_vigente`, `esi_orden`, `esi_estado`) VALUES
   ('I', 'Inscrito',          1, 1, 1, 1),
-  ('L', 'En lista de espera', 0, 1, 2, 1),
+  ('L', 'En lista de espera', 0, 1, 2, 0),
   ('C', 'Cancelado',         0, 0, 3, 1);
 
 -- Las inscripciones sin estado se consideran «Inscrito».

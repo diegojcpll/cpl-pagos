@@ -221,6 +221,12 @@ $router->get('/eventos_dashboard', 'PortalIntranet\Controllers\Eventos\Dashboard
 //tipo evento
 $router->get('/tipo_evento', 'PortalIntranet\Controllers\Eventos\Administrar\TipoEventoController@index');
 
+//Estados de inscripción (Eventos > Administrar): lista fija, solo renombrar y activar/desactivar
+$router->get('/estado_inscripcion', 'PortalIntranet\Controllers\Eventos\Administrar\EstadoInscripcionController@index');
+$router->get('/estado_inscripcion/listar', 'PortalIntranet\Controllers\Eventos\Administrar\EstadoInscripcionController@listar');
+$router->post('/estado_inscripcion/editar', 'PortalIntranet\Controllers\Eventos\Administrar\EstadoInscripcionController@editar');
+$router->post('/estado_inscripcion/estado', 'PortalIntranet\Controllers\Eventos\Administrar\EstadoInscripcionController@estado');
+
 //Gestionar evento
 $router->get('/curso_evento', 'PortalIntranet\Controllers\Eventos\Eventos\CursoEventoController@index');
 

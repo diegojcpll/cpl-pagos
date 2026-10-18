@@ -107,7 +107,8 @@ final class InscripcionService
         // La fecha de inscripción no se modifica al editar.
         $fecha = (string) ($actual['ins_fecha'] ?? date('Y-m-d H:i:s'));
 
-        $estadoNuevo = $this->estadoValido($estado);
+        // Si el estado no cambia se acepta aunque hoy esté desactivado (la inscripción ya lo tenía).
+        $estadoNuevo = $this->estadoValido($estado, $estado !== (string) ($actual['ins_estado'] ?? 'I'));
         $vigenteAntes = (int) ($this->repositorio->estadoPorCodigo((string) ($actual['ins_estado'] ?? 'I'))['esi_vigente'] ?? 1) === 1;
         $vigenteAhora = (int) $estadoNuevo['esi_vigente'] === 1;
 
@@ -247,15 +248,16 @@ final class InscripcionService
             'codigo' => (string) $f['esi_codigo'],
             'nombre' => (string) $f['esi_nombre'],
             'cuenta' => (int) $f['esi_cuenta'] === 1,
+            'activo' => (int) $f['esi_estado'] === 1,
         ], $this->repositorio->estados());
     }
 
     /** @return array<string,mixed> */
-    private function estadoValido(string $codigo): array
+    private function estadoValido(string $codigo, bool $exigirActivo = true): array
     {
         $estado = $this->repositorio->estadoPorCodigo($codigo);
 
-        if ($estado === null) {
+        if ($estado === null || ($exigirActivo && (int) $estado['esi_estado'] !== 1)) {
             throw new ValidationException('El estado de la inscripción no es válido.', ['ins_estado' => 'Estado no válido.']);
         }
 
