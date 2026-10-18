@@ -315,6 +315,8 @@ async function cargarCatalogos() {
                 + (catalogos.tipos_documento || []).map((t) => `<option value="${escaparHtml(t.tipo_dociden_id)}">${escaparHtml(t.tipo_dociden_nombre)}</option>`).join('');
         }
 
+        deudaConcepto?.addEventListener('change', aplicarReglaDeMonto);
+
         window.CustomSelect?.refrescar();
     } catch (error) {
         console.error('Error al cargar catálogos:', error);
@@ -327,6 +329,22 @@ async function cargarCatalogos() {
 |--------------------------------------------------------------------------
 */
 
+/** Si el Estatuto fija el monto como % de la UIT (apelación 10 %, reincorporación 1.5 %), se precarga y no se edita. */
+function aplicarReglaDeMonto() {
+    const concepto = (catalogos.conceptos_cobro || []).find((c) => Number(c.conc_id) === Number(deudaConcepto?.value));
+    const pct = concepto && concepto.rg_pct_uit !== null && concepto.rg_pct_uit !== undefined ? Number(concepto.rg_pct_uit) : null;
+    const uit = catalogos.uit ? Number(catalogos.uit) : null;
+
+    if (pct !== null && uit !== null) {
+        deudaMonto.value = (Math.round(uit * pct) / 100).toFixed(2);
+        deudaMonto.readOnly = true;
+        deudaMonto.title = `${pct} % de la UIT (S/ ${uit.toLocaleString('es-PE')}) según el Estatuto`;
+    } else {
+        deudaMonto.readOnly = false;
+        deudaMonto.title = '';
+    }
+}
+
 function abrirModalDeuda(perId, nombreConocido = '') {
     const fila = listado.find((f) => Number(f.per_id) === perId);
     const nombre = fila ? nombreDeudor(fila) : nombreConocido;
@@ -335,6 +353,8 @@ function abrirModalDeuda(perId, nombreConocido = '') {
     focoAntesModal = document.activeElement;
 
     formDeuda.reset();
+    deudaMonto.readOnly = false;
+    deudaMonto.title = '';
     limpiarErrores([deudaConcepto, deudaMonto, deudaDescripcion],
         ['errorDeudaConcepto', 'errorDeudaMonto', 'errorDeudaDescripcion'], mensajeFormularioDeuda);
 

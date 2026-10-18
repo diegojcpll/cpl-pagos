@@ -260,6 +260,9 @@
         $('cfgTolerancia').value = config.tolerancia_inhabilitacion;
         $('cfgLimite').value = config.limite_suspension;
         $('cfgMulta').value = config.monto_multa;
+        // Con la UIT cargada en «Parámetros económicos» la multa es el 1.5 % de la UIT y no se edita aquí (Reglamento Art. 70).
+        $('cfgMulta').readOnly = Boolean(config.multa_desde_uit);
+        $('cfgMulta').title = config.multa_desde_uit ? 'Es el 1.5 % de la UIT: se cambia en Parámetros económicos' : '';
         limpiarErroresConfig();
     }
 

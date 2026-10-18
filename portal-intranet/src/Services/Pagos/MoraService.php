@@ -60,13 +60,40 @@ final class MoraService
                     $this->config[$k] = (float) $v;
                 }
             }
+
+            // Reglamento Art. 70: la multa es el 1.5 % de la UIT. Si «Parámetros económicos» tiene la UIT del año, manda ese valor.
+            $uit = $this->uitDelAnio();
+            $this->config['uit'] = $uit;
+            $this->config['multa_desde_uit'] = $uit !== null;
+            if ($uit !== null) {
+                $this->config['monto_multa'] = round($uit * 0.015, 2);
+            }
         }
 
         return $this->config;
     }
 
+    /** UIT del año en curso según «Parámetros económicos»; null si no está cargada (o la tabla aún no existe). */
+    private function uitDelAnio(): ?float
+    {
+        try {
+            $stmt = $this->colegiados->conexion()->prepare('SELECT pe_uit FROM parametro_economico WHERE pe_anio = ?');
+            $stmt->execute([(int) date('Y')]);
+            $valor = $stmt->fetchColumn();
+
+            return $valor !== false && (float) $valor > 0 ? (float) $valor : null;
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
     public function guardarConfig(float $tolerancia, float $limite, float $multa, ?int $usuId): array
     {
+        // Con la UIT cargada la multa no se escribe a mano: es el 1.5 % de la UIT.
+        if ($this->config()['multa_desde_uit']) {
+            $multa = $this->config()['monto_multa'];
+        }
+
         if ($tolerancia < 1 || $limite <= $tolerancia || $multa < 0) {
             throw new ValidationException(['config' => 'La suspensión debe ser mayor que la inhabilitación (mínimo 1 cuota) y la multa no puede ser negativa.']);
         }

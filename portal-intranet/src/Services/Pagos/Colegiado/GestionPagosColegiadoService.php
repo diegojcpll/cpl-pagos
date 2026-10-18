@@ -92,6 +92,7 @@ final class GestionPagosColegiadoService
     {
         return [
             'conceptos_cobro' => $this->catalogos->conceptosCobroActivos(),
+            'uit' => $this->catalogos->uitDelAnio(),
             'formas_pago' => $this->catalogos->formasPagoActivas(),
             'trabajadores' => $this->catalogos->trabajadoresActivos(),
             'tipos_comprobante' => $this->catalogos->tiposComprobanteActivos(),
@@ -104,6 +105,18 @@ final class GestionPagosColegiadoService
         $descripcion = preg_replace('/\s+/u', ' ', trim($descripcion)) ?? trim($descripcion);
 
         $errores = DeudaValidator::validar($concId, $monto, $descripcion);
+
+        // Si el Estatuto fija el monto como % de la UIT (apelación 10 %, reincorporación 1.5 %), no se escribe a mano.
+        $pct = $concId > 0 ? $this->catalogos->porcentajeUitDelConcepto($concId) : null;
+        $uit = $pct !== null ? $this->catalogos->uitDelAnio() : null;
+        if ($pct !== null && $uit !== null) {
+            $esperado = round($uit * $pct / 100, 2);
+
+            if (abs($monto - $esperado) > 0.005) {
+                $errores['deu_monto_original'] = 'El monto de este concepto lo fija el Estatuto: ' . rtrim(rtrim(number_format($pct, 3, '.', ''), '0'), '.')
+                    . ' % de la UIT (S/ ' . number_format($uit, 2) . ') = S/ ' . number_format($esperado, 2) . '.';
+            }
+        }
 
         if ($errores !== []) {
             throw new ValidationException($errores);

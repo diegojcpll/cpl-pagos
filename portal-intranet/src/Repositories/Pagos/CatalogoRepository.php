@@ -41,12 +41,32 @@ final class CatalogoRepository extends Repository
         );
     }
 
-    /** @return array<int,array{conc_id:int,conc_nombre:string}> */
+    /** @return array<int,array{conc_id:int,conc_nombre:string,rg_pct_uit:?string}> rg_pct_uit: % de la UIT si el Estatuto fija el monto */
     public function conceptosCobroActivos(): array
     {
         return $this->consultar(
-            'SELECT conc_id, conc_nombre FROM CONCEPTO_COBRO WHERE conc_estado = 1 ORDER BY conc_nombre ASC'
+            'SELECT c.conc_id, c.conc_nombre, r.rg_pct_uit
+               FROM CONCEPTO_COBRO c
+               LEFT JOIN concepto_regla r ON r.conc_id = c.conc_id
+              WHERE c.conc_estado = 1
+              ORDER BY c.conc_nombre ASC'
         );
+    }
+
+    /** UIT del año en curso según «Parámetros económicos»; null si no está cargada. */
+    public function uitDelAnio(): ?float
+    {
+        $fila = $this->consultarUna('SELECT pe_uit FROM parametro_economico WHERE pe_anio = ? LIMIT 1', [(int) date('Y')]);
+
+        return $fila !== null && (float) $fila['pe_uit'] > 0 ? (float) $fila['pe_uit'] : null;
+    }
+
+    /** % de la UIT que el Estatuto fija como monto del concepto; null si el monto es libre. */
+    public function porcentajeUitDelConcepto(int $concId): ?float
+    {
+        $fila = $this->consultarUna('SELECT rg_pct_uit FROM concepto_regla WHERE conc_id = ? LIMIT 1', [$concId]);
+
+        return $fila !== null && $fila['rg_pct_uit'] !== null ? (float) $fila['rg_pct_uit'] : null;
     }
 
     /**

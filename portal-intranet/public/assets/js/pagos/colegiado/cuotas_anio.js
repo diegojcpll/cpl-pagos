@@ -457,6 +457,17 @@ async function abrirCuotas(anio, periodo, modo) {
     const mes = periodo ? gc.datos.meses.find((m) => m.periodo === periodo) : null;
     $('gcMonto').value = Number(mes && mes.n ? mes.maximo : gc.datos.monto_sugerido).toFixed(2);
 
+    // Reglamento Art. 40: tope por inflación y ratificación de la Asamblea (se cargan en «Parámetros económicos»).
+    const regla = gc.datos.estatuto || {};
+    const avisos = [];
+    if (regla.tope !== null && regla.tope !== undefined) {
+        avisos.push(`Máximo S/ ${Number(regla.tope).toFixed(2)} (año anterior S/ ${Number(regla.monto_anterior).toFixed(2)} + inflación ${Number(regla.inflacion)} %).`);
+    }
+    avisos.push(regla.ratificada
+        ? `Cuota ratificada por la Asamblea${regla.acta ? ` (${regla.acta})` : ''}.`
+        : 'Falta registrar la ratificación de la Asamblea en Parámetros económicos (Art. 40).');
+    if ($('gcMontoEstatuto')) $('gcMontoEstatuto').textContent = avisos.join(' ');
+
     aplicarAnio(false);
     window.setTimeout(() => $('gcMonto').focus(), 0);
 }

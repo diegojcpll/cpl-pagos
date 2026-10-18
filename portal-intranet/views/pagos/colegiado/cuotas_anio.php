@@ -221,6 +221,7 @@ if (!function_exists('e')) {
                             <div class="maintenance-form__group">
                                 <label for="gcMonto">Valor de la cuota S/ <span class="maintenance-form__required" aria-hidden="true">*</span></label>
                                 <input type="number" id="gcMonto" name="gcMonto" class="cuotas-input-monto" step="0.10" min="0" autocomplete="off">
+                                <small class="maintenance-form__help" id="gcMontoEstatuto"></small>
                                 <small class="maintenance-form__error" id="gcMontoError" aria-live="polite"></small>
                             </div>
 

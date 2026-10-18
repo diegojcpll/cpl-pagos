@@ -93,6 +93,7 @@ final class CuotaAnualService
             'concepto' => $concepto,
             'colegiados_cotizan' => count($cotizan),
             'monto_sugerido' => $this->montoSugerido($anio, $colegiatura),
+            'estatuto' => $this->reglaDeLaCuota($anio, $concepto),
             'meses' => $meses,
         ];
     }
@@ -150,6 +151,16 @@ final class CuotaAnualService
         }
 
         $concepto = $this->concepto();
+
+        // Reglamento Art. 40: la cotización mensual no puede exceder la inflación anual respecto del año anterior.
+        if ($generar) {
+            $regla = $this->reglaDeLaCuota($anio, $concepto);
+            if ($regla['tope'] !== null && $monto > $regla['tope'] + 0.004) {
+                throw new ValidationException(['monto' => 'La cuota no puede exceder la inflación anual de ' . rtrim(rtrim(number_format((float) $regla['inflacion'], 3, '.', ''), '0'), '.')
+                    . ' % sobre la del año anterior (S/ ' . number_format((float) $regla['monto_anterior'], 2) . '): máximo S/ ' . number_format($regla['tope'], 2) . ' (Reglamento Art. 40).']);
+            }
+        }
+
         $pdo = $this->cuotas->conexion();
 
         // Evita que dos personas generen el mismo año a la vez y dupliquen cuotas
@@ -237,6 +248,51 @@ final class CuotaAnualService
         }
 
         return ['creadas' => $creadas, 'eliminadas' => $eliminadas, 'omitidas' => $omitidas, 'monto' => round($creadas * $monto, 2)];
+    }
+
+    /**
+     * Lo que el Estatuto exige de la cuota mensual del año (Reglamento Art. 40): no exceder la inflación anual sobre la del año
+     * anterior y ser ratificada por la Asamblea. Los valores salen de «Parámetros económicos».
+     *
+     * @param array<string,mixed> $concepto
+     * @return array{inflacion:?float,monto_anterior:?float,tope:?float,ratificada:bool,acta:?string}
+     */
+    private function reglaDeLaCuota(int $anio, array $concepto): array
+    {
+        $inflacion = null;
+        $ratificada = false;
+        $acta = null;
+
+        try {
+            $stmt = $this->cuotas->conexion()->prepare('SELECT pe_inflacion, pe_cuota_ratificada, pe_ratificacion_acta FROM parametro_economico WHERE pe_anio = ?');
+            $stmt->execute([$anio]);
+            $fila = $stmt->fetch(\PDO::FETCH_ASSOC);
+            if ($fila !== false) {
+                $inflacion = $fila['pe_inflacion'] !== null ? (float) $fila['pe_inflacion'] : null;
+                $ratificada = (int) $fila['pe_cuota_ratificada'] === 1;
+                $acta = $fila['pe_ratificacion_acta'];
+            }
+        } catch (Throwable) {
+            // La tabla aún no existe: sin tope ni ratificación que exigir.
+        }
+
+        // Monto del año anterior: el mayor valor de la cuota ordinaria generada ese año.
+        $anterior = null;
+        foreach ($this->cuotasPorMes($anio - 1) as $cuotas) {
+            foreach ($cuotas as $c) {
+                if ((int) ($c['conc_id'] ?? $concepto['conc_id']) === (int) $concepto['conc_id']) {
+                    $anterior = max($anterior ?? 0.0, (float) $c['deu_monto_original']);
+                }
+            }
+        }
+
+        return [
+            'inflacion' => $inflacion,
+            'monto_anterior' => $anterior !== null ? round($anterior, 2) : null,
+            'tope' => $inflacion !== null && $anterior !== null && $anterior > 0 ? round($anterior * (1 + $inflacion / 100), 2) : null,
+            'ratificada' => $ratificada,
+            'acta' => $acta,
+        ];
     }
 
     /**
