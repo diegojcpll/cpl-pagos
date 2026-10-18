@@ -427,3 +427,8 @@ Revisión cruzada con el Estatuto (Art. 43.a, 52-58) y el Reglamento (Art. 13-23
 - Solo «Inscrito» cuenta (contadores, Pagos de eventos, asistencia, certificados, tablero); «Cancelado» no cuenta y no bloquea volver a inscribirse.
 - [ ] migracion_estado_inscripcion.sql · InscripcionRepository/Service/Controller · inscripcion.php · inscripcion.js · asistencias_evento.js · EventoPagoRepository · PagoReporteRepository · DashboardRepository · CursoEventoRepository
 - Corregido: Asistencias eventos (`asistencias_evento.js`) quedaba con el combo en «Cargando…» al entrar por el menú por segunda vez, porque el sistema navega sin recargar y el script (sin envolver en función) se volvía a ejecutar y fallaba. Ahora va envuelto en una función propia, igual que los demás.
+
+## 2026-10-18 · Sin avisos verdes en línea (no desplazan la página)
+- Se quitaron los avisos verdes de éxito que empujaban la página hacia abajo: Asistencias eventos, Asistencias de asamblea y de ceremonias, Asignar permisos, Datos generales del colegio y el detalle de Requisitos (la lista ya muestra el cambio).
+- Lo que sí necesita explicación va en un cuadro (generar padrón y cerrar asamblea/ceremonia; emisión de certificados en bloque con omitidos). Los guardados sin cambio visible (Asignar permisos, Datos generales del colegio) usan un aviso flotante `cplToast` (nuevo en `shared/utils.js`) abajo a la derecha, que no ocupa espacio. Los errores siguen visibles.
+- Archivos: utils.js, asistencias_evento.js, asistencias_asamblea.js, permisos.js, datos_generales_colegio.js, establecer_requisitos.js.

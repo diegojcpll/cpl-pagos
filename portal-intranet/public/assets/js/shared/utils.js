@@ -180,6 +180,38 @@ function escaparHtml(valor) {
         return abrirDialogo(op);
     };
 
+    /**
+     * Aviso flotante breve (abajo a la derecha) para confirmar un guardado cuya consecuencia no se ve en pantalla.
+     * No ocupa espacio en la página: no la desplaza como lo hacía el aviso verde en línea.
+     *   cplToast('Datos guardados correctamente.')
+     */
+    window.cplToast = function (mensaje, milisegundos) {
+        if (!document.getElementById('cplToastEstilos')) {
+            const estilos = document.createElement('style');
+            estilos.id = 'cplToastEstilos';
+            estilos.textContent = '.cpl-toast{position:fixed;right:24px;bottom:24px;z-index:10050;max-width:360px;padding:12px 16px;'
+                + 'border-radius:10px;background:#166534;color:#fff;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);'
+                + 'opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s}'
+                + '.cpl-toast.is-visible{opacity:1;transform:none}';
+            document.head.appendChild(estilos);
+        }
+
+        document.querySelectorAll('.cpl-toast').forEach((t) => t.remove());
+
+        const toast = document.createElement('div');
+        toast.className = 'cpl-toast';
+        toast.setAttribute('role', 'status');
+        toast.setAttribute('aria-live', 'polite');
+        toast.textContent = mensaje;
+        document.body.appendChild(toast);
+
+        window.requestAnimationFrame(() => toast.classList.add('is-visible'));
+        window.setTimeout(() => {
+            toast.classList.remove('is-visible');
+            window.setTimeout(() => toast.remove(), 250);
+        }, milisegundos || 3200);
+    };
+
     window.cplPedirTexto = function (opciones) {
         const op = Object.assign({ titulo: 'Ingresar dato', icono: 'fa-pen', variante: 'ok' }, opciones || {}, { conCampo: true });
         if (!hayEstilos()) {

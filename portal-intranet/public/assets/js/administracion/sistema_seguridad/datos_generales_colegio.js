@@ -247,7 +247,7 @@ async function guardarDatosGeneralesColegio(datos) {
 
         datosGeneralesColegioActuales = resultado.data;
         rellenarFormulario(datosGeneralesColegioActuales);
-        mostrarMensajeFormulario('Datos guardados correctamente.', 'success');
+        window.cplToast('Datos guardados correctamente.');
     } catch (error) {
         console.error('Error al guardar los datos generales del colegio:', error);
         mostrarMensajeFormulario(error.message || 'No se pudieron guardar los datos generales del colegio.');

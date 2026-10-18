@@ -219,7 +219,12 @@ async function ejecutar(accion, cuerpo, recargarCursos = false) {
     try {
         const resultado = await pedir(accion, cuerpo);
 
-        avisar(resultado.msg || 'Listo.', true);
+        // Sin aviso verde: la fila o la tarjeta ya muestran el resultado. Solo el resumen de la emisión en bloque, si omitió
+        // a alguien, se explica en un cuadro (no desplaza la página).
+        if (Number(resultado.omitidos) > 0 && typeof window.cplAvisar === 'function') {
+            await window.cplAvisar({titulo: 'Certificados', mensaje: resultado.msg, icono: 'fa-award'});
+        }
+
         await cambiarCurso(cursoId);
         if (recargarCursos) await cargarCursos();
     } catch (error) {

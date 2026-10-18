@@ -518,7 +518,7 @@ async function guardarPermisos() {
         await enviar('guardar', {cargo_id: cargoActualId, permisos});
 
         guardado[cargoActualId] = clonar(estado[cargoActualId]);
-        avisar(`Permisos guardados para "${cargo.cargo_nombre}". Los usuarios con este cargo los recibirán en su próxima acción, sin cerrar sesión.`);
+        window.cplToast(`Permisos guardados para "${cargo.cargo_nombre}". Los usuarios con este cargo los recibirán en su próxima acción.`, 4500);
     } catch (error) {
         avisar(error.message, 'error');
     }

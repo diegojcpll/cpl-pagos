@@ -116,6 +116,16 @@ function normalizar(valor) {
 }
 
 /** Aviso en la página (reemplaza al toast): resultado de una acción. */
+/**
+ * Resultado de una acción correcta: sin aviso verde (la tabla ya muestra el cambio). Solo la generación del padrón y el cierre
+ * (que crean o multan en bloque) se explican en un cuadro.
+ */
+function notificarExito(mensaje) {
+    if (mensaje && /Padrón generado|cerrad[ao]/i.test(mensaje) && typeof window.cplAvisar === 'function') {
+        window.cplAvisar({titulo: 'Listo', mensaje, icono: 'fa-circle-check'});
+    }
+}
+
 function avisar(texto, correcto = true) {
     const aviso = $('avisoAsistencia');
 
@@ -613,7 +623,7 @@ async function aceptarConfirmacion() {
         cerrarModal($('modalConfirmarAsistencia'));
         alAceptarConfirmacion = null;
 
-        if (mensaje) avisar(mensaje, true);
+        notificarExito(mensaje);
     } catch (error) {
         mostrarMensaje('mensajeConfirmarAsistencia', error.message);
     } finally {
@@ -877,7 +887,7 @@ function guardarRevision(evento) {
 
     guardarRevisionReal().then((mensaje) => {
         cerrarModal($('modalRevisionAsistencia'));
-        if (mensaje) avisar(mensaje, true);
+        notificarExito(mensaje);
     }).catch((error) => mostrarMensaje('mensajeRevisionAsistencia', error.message));
 }
 

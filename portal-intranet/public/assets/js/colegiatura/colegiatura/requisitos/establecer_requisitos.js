@@ -760,7 +760,6 @@ async function confirmarCumplioRequisitos() {
             colegiadoEnLista.cumplidos = listadoRequisitos.filter((r) => r.cumplido).length;
         }
 
-        mostrarMensajeDetalle(resultado.msg || 'Requisitos marcados como cumplidos.', true);
     } catch (error) {
         console.error('Error al marcar los requisitos:', error);
 
