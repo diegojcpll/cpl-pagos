@@ -11,12 +11,14 @@ final class InscripcionRepository extends BaseRepository
 {
     private const SELECT = '
         SELECT
-            ins.ins_id, ins.per_id, ins.ce_id, ins.ins_costo, ins.ins_fecha, ins.ins_estado,
+            ins.ins_id, ins.per_id, ins.ce_id, ins.ins_costo, ins.ins_fecha, ins.ins_estado, ins.ins_asistio,
             p.per_nombres, p.per_ape_paterno, p.per_ape_materno,
-            COALESCE(ce.ce_nombre, \'\') AS ce_nombre
+            COALESCE(ce.ce_nombre, \'\') AS ce_nombre,
+            cer.cer_codigo
         FROM INSCRIPCION ins
         LEFT JOIN PERSONA p ON p.per_id = ins.per_id
         LEFT JOIN CURSO_EVENTO ce ON ce.ce_id = ins.ce_id
+        LEFT JOIN certificado_curso cer ON cer.ins_id = ins.ins_id
     ';
 
     /** @return array<int,array<string,mixed>> */
@@ -72,6 +74,92 @@ final class InscripcionRepository extends BaseRepository
               LIMIT 1',
             [$perId]
         );
+    }
+
+    public function marcarAsistencia(int $id, bool $asistio): void
+    {
+        $this->ejecutar('UPDATE INSCRIPCION SET ins_asistio = ? WHERE ins_id = ?', [$asistio ? 1 : 0, $id]);
+    }
+
+    /** @return array<string,mixed>|null certificado ya emitido para la inscripción */
+    public function certificadoDe(int $insId): ?array
+    {
+        return $this->consultarUna('SELECT cer_id, ins_id, cer_codigo, cer_fecha_emision FROM certificado_curso WHERE ins_id = ? LIMIT 1', [$insId]);
+    }
+
+    /** @return array<string,mixed>|null inscripción con persona y curso, para validar y dibujar el certificado */
+    public function datosParaCertificado(int $insId): ?array
+    {
+        return $this->consultarUna(
+            'SELECT i.ins_id, i.ins_costo, i.ins_asistio,
+                    p.per_nombres, p.per_ape_paterno, p.per_ape_materno, p.per_nro_dociden,
+                    ce.ce_nombre, ce.ce_fecha_inicio, ce.ce_fecha_fin, ce.ce_horas, ce.ce_creditos,
+                    tce.tce_nombre
+               FROM INSCRIPCION i
+               LEFT JOIN PERSONA p ON p.per_id = i.per_id
+               LEFT JOIN CURSO_EVENTO ce ON ce.ce_id = i.ce_id
+               LEFT JOIN TIPO_CURSO_EVENTO tce ON tce.tce_id = ce.tce_id
+              WHERE i.ins_id = ?
+              LIMIT 1',
+            [$insId]
+        );
+    }
+
+    /** Deudas de la inscripción: cuántas hay y cuántas siguen con saldo. @return array{total:int,pendientes:int} */
+    public function resumenPago(int $insId): array
+    {
+        $f = $this->consultarUna(
+            'SELECT COUNT(*) AS total, COALESCE(SUM(CASE WHEN deu_saldo > 0 THEN 1 ELSE 0 END), 0) AS pendientes FROM DEUDA WHERE ins_id = ?',
+            [$insId]
+        );
+
+        return ['total' => (int) ($f['total'] ?? 0), 'pendientes' => (int) ($f['pendientes'] ?? 0)];
+    }
+
+    /** Firmantes vigentes del Consejo (Decano/a y Director/a Secretario/a, Estatuto Art. 43.b). @return array<int,string> cargo_id => nombre */
+    public function firmantes(): array
+    {
+        $filas = $this->consultar(
+            'SELECT cd.cargo_id, p.per_nombres, p.per_ape_paterno, p.per_ape_materno
+               FROM consejo_directivo cd
+               INNER JOIN periodo pe ON pe.perio_id = cd.perio_id
+               INNER JOIN COLEGIADO c ON c.col_id = cd.col_id
+               INNER JOIN PERSONA p ON p.per_id = c.per_id
+              WHERE cd.cargo_id IN (1, 2, 7, 8) AND CURDATE() BETWEEN DATE(pe.perio_fecha_inicio) AND DATE(pe.perio_fecha_final)
+              ORDER BY cd.cons_id DESC'
+        );
+        $nombres = [];
+        foreach ($filas as $f) {
+            $nombres[(int) $f['cargo_id']] ??= trim(preg_replace('/\s+/', ' ', $f['per_nombres'] . ' ' . $f['per_ape_paterno'] . ' ' . $f['per_ape_materno']) ?? '');
+        }
+
+        return $nombres;
+    }
+
+    /** Inserta el certificado con el siguiente correlativo del año; devuelve el código. */
+    public function emitirCertificado(int $insId, ?string $usuario): string
+    {
+        $anio = date('Y');
+
+        for ($intento = 0; $intento < 3; $intento++) {
+            $f = $this->consultarUna('SELECT COUNT(*) AS n FROM certificado_curso WHERE cer_codigo LIKE ?', ["CPL-CE-{$anio}-%"]);
+            $codigo = sprintf('CPL-CE-%s-%05d', $anio, (int) ($f['n'] ?? 0) + 1 + $intento);
+
+            try {
+                $this->ejecutar(
+                    'INSERT INTO certificado_curso (ins_id, cer_codigo, cer_fecha_emision, cer_emitido_por) VALUES (?, ?, NOW(), ?)',
+                    [$insId, $codigo, $usuario]
+                );
+
+                return $codigo;
+            } catch (\PDOException $e) {
+                if ($intento === 2 || !str_contains($e->getMessage(), 'Duplicate')) {
+                    throw $e;
+                }
+            }
+        }
+
+        throw new \RuntimeException('No se pudo generar el código del certificado.');
     }
 
     public function existeInscripcion(int $perId, int $ceId, int $excluirId = 0): bool

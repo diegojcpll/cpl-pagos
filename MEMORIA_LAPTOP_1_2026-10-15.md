@@ -94,3 +94,8 @@ Cada uno sigue el mismo patrón (Controller/Service/Repository + vista + JS + CS
 - **Catálogo de permisos** ahora incluye traslados_adscripcion, exoneraciones_cuotas, renuncias_orden, trazabilidad_expedientes y los 2 módulos de ceremonias.
 - Total: **6 migraciones SQL en orden** (estatuto_colegiatura, traslado, exoneracion, renuncia, asamblea_estatuto, ceremonias_oficiales). Zip pendiente: 113 entradas, sin subir.
 - Padrón de ceremonias: todos los colegiados hábiles (HAB, cualquier categoría), según Reglamento Art. 22 y 23 (los de asamblea siguen siendo directivos + ordinarios/vitalicios hábiles). Duda para el ingeniero: Art. 65 no nombra ceremonias al fijar la multa de S/ 10.
+
+## Actualización 2026-10-18 (tarde): Eventos cruzado con el Estatuto
+- **Inscripción:** el costo es automático y de solo lectura (tarifa del curso: colegiado hábil/honorario = costo colegiado; los demás = costo externo; Reglamento Art. 40). No se inscribe en cursos inactivos ni dos veces.
+- **Certificados de cursos (Art. 43.b):** asistencia + curso terminado + pagado → «Emitir certificado» con código CPL-CE-AAAA-NNNNN y PDF firmado por Decano y Director Secretario. **7.ª migración: `migracion_certificados_cursos.sql`** (va al final). Zip: ver libreta 4.
+- Pendiente/para el ingeniero: ceremonia de juramento (Art. 9 y 20), multa en ceremonias (Art. 65 no las nombra), asistencia obligatoria a cursos (el Estatuto no la exige).

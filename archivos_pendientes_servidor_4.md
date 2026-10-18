@@ -365,3 +365,17 @@ Revisión cruzada con el Estatuto (Art. 43.a, 52-58) y el Reglamento (Art. 13-23
 - [ ] portal-intranet/src/Controllers/Eventos/Eventos/InscripcionController.php
 - [ ] portal-intranet/views/eventos/eventos/inscripcion.php
 - [ ] portal-intranet/public/assets/js/eventos/eventos/inscripcion.js
+
+## 2026-10-18 · Certificados de cursos y eventos (Estatuto Art. 43.b, 95.a, 99.h)
+- **BD:** `migracion_certificados_cursos.sql` (columna INSCRIPCION.ins_asistio + tabla certificado_curso con código único CPL-CE-AAAA-NNNNN). Va DESPUÉS de las demás. Sin ella la pantalla Inscripción falla.
+- **Inscripción:** columnas Asistió y Certificado; acciones «Marcar que asistió», «Emitir certificado» y «Descargar certificado» (PDF A4 horizontal firmado por Decano y Director Secretario, tomados del Consejo vigente).
+- **Reglas al emitir:** asistió + el curso ya terminó + inscripción pagada (si tiene costo). Un certificado emitido bloquea quitar la asistencia, eliminar la inscripción y cambiar persona o curso.
+- Permisos: usa los de Inscripción (editar = marcar y emitir; ver = descargar).
+
+- [ ] migracion_certificados_cursos.sql (NUEVO)
+- [ ] core/certificado_curso_pdf.php (NUEVO)
+- [ ] portal-intranet/src/Repositories/Eventos/Eventos/InscripcionRepository.php
+- [ ] portal-intranet/src/Services/Eventos/Eventos/InscripcionService.php
+- [ ] portal-intranet/src/Controllers/Eventos/Eventos/InscripcionController.php
+- [ ] portal-intranet/views/eventos/eventos/inscripcion.php
+- [ ] portal-intranet/public/assets/js/eventos/eventos/inscripcion.js

@@ -437,7 +437,7 @@ function renderizarInscripciones(registros) {
     if (registros.length === 0) {
         tablaInscripcionesBody.innerHTML = `
             <tr>
-                <td colspan="7" class="maintenance-table-empty">
+                <td colspan="9" class="maintenance-table-empty">
                     <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
                     <span>No se encontraron inscripciones.</span>
                 </td>
@@ -516,6 +516,28 @@ function crearFilaInscripcion(inscripcion) {
         `
         : '';
 
+    const botonAsistencia = permisos.canEdit && !inscripcion.certificado
+        ? `
+            <button type="button" class="row-actions-button" data-action="asistencia" data-id="${id}" data-asistio="${inscripcion.asistio ? '0' : '1'}" title="${inscripcion.asistio ? 'Quitar asistencia' : 'Marcar que asistió'}" aria-label="${inscripcion.asistio ? 'Quitar asistencia de' : 'Marcar asistencia de'} ${perNombre}">
+                <i class="fa-solid ${inscripcion.asistio ? 'fa-user-xmark' : 'fa-user-check'}" aria-hidden="true"></i>
+            </button>
+        `
+        : '';
+
+    const botonCertificado = inscripcion.certificado
+        ? `
+            <button type="button" class="row-actions-button" data-action="descargar-certificado" data-id="${id}" title="Descargar certificado ${escaparHtml(inscripcion.certificado)}" aria-label="Descargar certificado de ${perNombre}">
+                <i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i>
+            </button>
+        `
+        : (permisos.canEdit && inscripcion.asistio
+            ? `
+            <button type="button" class="row-actions-button" data-action="emitir-certificado" data-id="${id}" title="Emitir certificado" aria-label="Emitir certificado de ${perNombre}">
+                <i class="fa-solid fa-award" aria-hidden="true"></i>
+            </button>
+        `
+            : '');
+
     const botonDuplicar = permisos.canCreate
         ? `
             <button type="button" class="row-actions-button" data-action="duplicar" data-id="${id}" title="Duplicar inscripción" aria-label="Duplicar inscripción de ${perNombre}">
@@ -540,8 +562,12 @@ function crearFilaInscripcion(inscripcion) {
             <td class="column-money">S/ ${formatearCosto(inscripcion.costo)}</td>
             <td>${formatearFecha(inscripcion.fecha)}</td>
             <td>${estado !== '' ? estado : '-'}</td>
+            <td>${inscripcion.asistio ? 'Sí' : 'No'}</td>
+            <td>${inscripcion.certificado ? escaparHtml(inscripcion.certificado) : '-'}</td>
             <td class="column-actions">
                 <div class="row-actions row-actions--inline">
+                    ${botonAsistencia}
+                    ${botonCertificado}
                     ${botonEditar}
                     ${botonDuplicar}
                     ${botonEliminar}
@@ -568,6 +594,24 @@ function controlarClickDocumento(evento) {
     const accion = elementoAccion.dataset.action;
     const id = Number(elementoAccion.dataset.id);
 
+    if (accion === 'asistencia') {
+        cerrarMenusAcciones();
+        accionCertificado('asistencia', {ins_id: id, asistio: elementoAccion.dataset.asistio === '1'});
+        return;
+    }
+
+    if (accion === 'emitir-certificado') {
+        cerrarMenusAcciones();
+        accionCertificado('emitir_certificado', {ins_id: id});
+        return;
+    }
+
+    if (accion === 'descargar-certificado') {
+        cerrarMenusAcciones();
+        window.location.href = `${window.basePath}/api/eventos/eventos/inscripcion?action=certificado&ins_id=${id}`;
+        return;
+    }
+
     if (accion === 'editar') {
         cerrarMenusAcciones();
         seleccionarInscripcionParaEditar(id);
@@ -583,6 +627,33 @@ function controlarClickDocumento(evento) {
     if (accion === 'eliminar') {
         cerrarMenusAcciones();
         seleccionarInscripcionParaEliminar(id);
+    }
+}
+
+/** Marca la asistencia o emite el certificado (Estatuto Art. 43.b) y recarga la tabla; los rechazos se muestran en un aviso. */
+async function accionCertificado(accion, cuerpo) {
+    try {
+        const respuesta = await fetch(`${window.basePath}/api/eventos/eventos/inscripcion?action=${accion}`, {
+            method: 'POST',
+            headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify(cuerpo)
+        });
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok || !resultado.ok) throw new Error(resultado.msg || 'No se pudo completar la acción.');
+
+        await cargarInscripciones();
+
+        if (accion === 'emitir_certificado' && typeof window.cplAvisar === 'function') {
+            await window.cplAvisar({titulo: 'Certificado emitido', mensaje: resultado.msg, icono: 'fa-award'});
+        }
+    } catch (error) {
+        if (typeof window.cplAvisar === 'function') {
+            await window.cplAvisar({titulo: 'No se pudo completar', mensaje: error.message, icono: 'fa-triangle-exclamation'});
+        } else {
+            window.alert(error.message);
+        }
     }
 }
 
@@ -1119,7 +1190,7 @@ function mostrarEstadoCarga() {
     if (tablaInscripcionesBody) {
         tablaInscripcionesBody.innerHTML = `
             <tr>
-                <td colspan="7" class="maintenance-table-empty">
+                <td colspan="9" class="maintenance-table-empty">
                     <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
                     <span>Cargando inscripciones...</span>
                 </td>
@@ -1135,7 +1206,7 @@ function mostrarEstadoError(mensaje) {
     if (tablaInscripcionesBody) {
         tablaInscripcionesBody.innerHTML = `
             <tr>
-                <td colspan="7" class="maintenance-table-empty">
+                <td colspan="9" class="maintenance-table-empty">
                     <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
                     <span>${escaparHtml(mensaje)}</span>
                 </td>

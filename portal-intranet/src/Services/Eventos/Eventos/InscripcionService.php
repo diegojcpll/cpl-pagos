@@ -84,6 +84,10 @@ final class InscripcionService
         if ((int) $actual['per_id'] === $perId && (int) $actual['ce_id'] === $ceId) {
             $costo = (float) $actual['ins_costo'];
         } else {
+            if ($this->repositorio->certificadoDe($id) !== null) {
+                throw new ValidationException('No se puede cambiar la persona ni el curso: la inscripción ya tiene un certificado emitido.');
+            }
+
             $this->validarInscribible($perId, $ceId, $id);
             $costo = $this->tarifa($perId, $ceId)['costo'];
         }
@@ -99,11 +103,106 @@ final class InscripcionService
             throw new RegistroNoEncontradoException('La inscripción no fue encontrada.');
         }
 
-        // Nadie referencia ins_id como FK -- no hace falta bloquear por
-        // relaciones (a diferencia de curso_evento, donde INSCRIPCION sí
-        // es la tabla que bloquea).
+        if ($this->repositorio->certificadoDe($id) !== null) {
+            throw new ValidationException('No se puede eliminar: la inscripción ya tiene un certificado emitido.');
+        }
+
+        // Fuera del certificado, nadie referencia ins_id como FK (DEUDA.ins_id es opcional).
         if ($this->repositorio->eliminar($id) !== 1) {
             throw new RuntimeException('No se pudo confirmar la eliminación de la inscripción.');
+        }
+    }
+
+    public function marcarAsistencia(int $id, bool $asistio): bool
+    {
+        $this->inscripcionExistente($id);
+
+        if (!$asistio && $this->repositorio->certificadoDe($id) !== null) {
+            throw new ValidationException('No se puede quitar la asistencia: ya se emitió el certificado.');
+        }
+
+        $this->repositorio->marcarAsistencia($id, $asistio);
+
+        return $asistio;
+    }
+
+    /**
+     * Emite el certificado de la inscripción (Estatuto Art. 43.b). Requisitos: haber asistido, que el curso o evento ya
+     * haya terminado y tener la inscripción pagada (si tiene costo). Si ya existe, devuelve el mismo código.
+     *
+     * @return array{codigo:string,nuevo:bool}
+     */
+    public function emitirCertificado(int $id, ?string $usuario): array
+    {
+        $this->inscripcionExistente($id);
+
+        $existente = $this->repositorio->certificadoDe($id);
+        if ($existente !== null) {
+            return ['codigo' => (string) $existente['cer_codigo'], 'nuevo' => false];
+        }
+
+        $d = $this->repositorio->datosParaCertificado($id);
+        if ($d === null) {
+            throw new RegistroNoEncontradoException('La inscripción no fue encontrada.');
+        }
+
+        if ((int) $d['ins_asistio'] !== 1) {
+            throw new ValidationException('Marca primero la asistencia de la persona al curso o evento.');
+        }
+
+        $termino = $d['ce_fecha_fin'] ?? $d['ce_fecha_inicio'];
+        if ($termino !== null && strtotime((string) $termino) > time()) {
+            throw new ValidationException('El curso o evento aún no termina: el certificado se emite al finalizar.');
+        }
+
+        if ((float) $d['ins_costo'] > 0) {
+            $pago = $this->repositorio->resumenPago($id);
+            if ($pago['total'] === 0 || $pago['pendientes'] > 0) {
+                throw new ValidationException('La inscripción tiene un saldo pendiente: se emite el certificado cuando esté pagada.');
+            }
+        }
+
+        return ['codigo' => $this->repositorio->emitirCertificado($id, $usuario), 'nuevo' => true];
+    }
+
+    /** @return array<string,mixed> datos listos para dibujar el certificado ya emitido */
+    public function datosCertificado(int $id): array
+    {
+        $cer = $this->repositorio->certificadoDe($id);
+        $d = $this->repositorio->datosParaCertificado($id);
+
+        if ($cer === null || $d === null) {
+            throw new RegistroNoEncontradoException('Esta inscripción aún no tiene certificado emitido.');
+        }
+
+        $firmantes = $this->repositorio->firmantes();
+        $decano = $firmantes[1] ?? $firmantes[2] ?? null;
+        $secretario = $firmantes[7] ?? $firmantes[8] ?? null;
+        $femDecano = isset($firmantes[2]) && !isset($firmantes[1]);
+        $femSecretario = isset($firmantes[8]) && !isset($firmantes[7]);
+
+        return [
+            'codigo' => (string) $cer['cer_codigo'],
+            'emision' => (string) $cer['cer_fecha_emision'],
+            'persona' => $this->nombrePersona($d),
+            'documento' => $d['per_nro_dociden'] !== null ? (string) $d['per_nro_dociden'] : null,
+            'curso' => trim((string) $d['ce_nombre']),
+            'tipo' => $d['tce_nombre'] !== null ? (string) $d['tce_nombre'] : null,
+            'inicio' => $d['ce_fecha_inicio'] !== null ? (string) $d['ce_fecha_inicio'] : null,
+            'fin' => $d['ce_fecha_fin'] !== null ? (string) $d['ce_fecha_fin'] : null,
+            'horas' => $d['ce_horas'] !== null ? (int) $d['ce_horas'] : null,
+            'creditos' => $d['ce_creditos'] !== null ? (int) $d['ce_creditos'] : null,
+            'decano' => $decano,
+            'decano_cargo' => $femDecano ? 'Decana' : 'Decano',
+            'secretario' => $secretario,
+            'secretario_cargo' => $femSecretario ? 'Directora Secretaria' : 'Director Secretario',
+        ];
+    }
+
+    private function inscripcionExistente(int $id): void
+    {
+        if ($id <= 0 || $this->repositorio->buscarPorId($id) === null) {
+            throw new RegistroNoEncontradoException('La inscripción no fue encontrada.');
         }
     }
 
@@ -199,6 +298,8 @@ final class InscripcionService
             'costo' => $fila['ins_costo'] !== null ? (float) $fila['ins_costo'] : null,
             'fecha' => $fila['ins_fecha'],
             'estado' => trim((string) ($fila['ins_estado'] ?? '')),
+            'asistio' => (int) ($fila['ins_asistio'] ?? 0) === 1,
+            'certificado' => $fila['cer_codigo'] !== null ? (string) $fila['cer_codigo'] : null,
         ];
     }
 

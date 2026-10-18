@@ -94,12 +94,14 @@
                                     <th scope="col" class="column-money">Costo</th>
                                     <th scope="col">Fecha</th>
                                     <th scope="col">Estado</th>
+                                    <th scope="col">Asistió</th>
+                                    <th scope="col">Certificado</th>
                                     <th scope="col" class="column-actions">Acciones</th>
                                 </tr>
                             </thead>
                             <tbody id="tablaInscripcionesBody">
                                 <tr>
-                                    <td colspan="7" class="maintenance-table-empty">
+                                    <td colspan="9" class="maintenance-table-empty">
                                         <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
                                         <span>Cargando inscripciones...</span>
                                     </td>
