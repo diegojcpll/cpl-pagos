@@ -290,6 +290,11 @@ $router->get('/formas_pago', 'PortalIntranet\Controllers\Pagos\Administrar\Forma
 $router->get('/pagos/conceptos_cobro.php', function () { header('Location: ' . INTRANET_BASE . '/conceptos_cobro', true, 301); exit; });
 $router->get('/conceptos_cobro', 'PortalIntranet\Controllers\Pagos\Administrar\ConceptoCobroController@index');
 
+//Cuotas extraordinarias aprobadas por la Asamblea (Art. 99.d y 100.b): Pagos > Colegiado
+$router->get('/cuotas_extraordinarias', 'PortalIntranet\Controllers\Pagos\Colegiado\CuotaExtraordinariaController@index');
+$router->get('/cuotas_extraordinarias/listar', 'PortalIntranet\Controllers\Pagos\Colegiado\CuotaExtraordinariaController@listar');
+$router->post('/cuotas_extraordinarias/crear', 'PortalIntranet\Controllers\Pagos\Colegiado\CuotaExtraordinariaController@crear');
+
 //Informe economico (ingresos, reparto entre Consejos, Art. 104): Pagos > Colegiado
 $router->get('/informe_economico', 'PortalIntranet\Controllers\Pagos\Colegiado\InformeEconomicoController@index');
 $router->get('/informe_economico/datos', 'PortalIntranet\Controllers\Pagos\Colegiado\InformeEconomicoController@datos');

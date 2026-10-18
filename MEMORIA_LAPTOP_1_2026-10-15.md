@@ -102,3 +102,8 @@ Cada uno sigue el mismo patrón (Controller/Service/Repository + vista + JS + CS
 - **Módulo «Asistencias eventos»** (Eventos > Eventos): marcar asistencia de los inscritos (individual o a todos) y emitir certificados (individual o en bloque) + descargar PDF. Inscripción quedó solo para registrar. Sin migración extra (usa la 7.ª).
 - **Inscripción rediseñada** como maestro/detalle: lista de cursos y eventos -> «Ver inscritos» -> inscritos del evento (alta ligada al evento). Sin BD nueva.
 - **Estados de inscripción** (8.ª migración `migracion_estado_inscripcion.sql`): solo Inscrito y Cancelado (sin pantalla de mantenimiento: se descartó). **Cancelar no devuelve lo pagado**: deuda pagada se conserva, deuda sin pagos se anula, pago parcial deja la deuda por lo pagado (saldo anulado); el certificado bloquea. Hay confirmación al cancelar. Solo Inscrito cuenta, se cobra y certifica.
+
+## Actualización 2026-10-18 (noche): Pagos alineado al Estatuto
+- **9.ª migración `migracion_pagos_estatuto.sql`** (va al final): parametro_economico (UIT/inflación/ratificación por año), concepto_regla (% UIT y % al Consejo Nacional por concepto), cuota_extraordinaria, concepto «Renovación de carné».
+- Pantallas nuevas en Pagos: **Parámetros económicos** (Administrar), **Cuotas extraordinarias** e **Informe económico** (Colegiado). La multa por mora es 1.5 % de la UIT del año; Registrar deuda fija el monto de apelación (10 % UIT) y reincorporación (1.5 %); la cuota mensual tiene tope por inflación y aviso de ratificación (Reglamento 40); pago anual adelantado = constancia de habilidad gratis (Reglamento 48).
+- Valores a confirmar: UIT 2026 = S/ 5,500 (editable en Parámetros económicos) e inflación anual (vacía = sin tope). Zip: 164 entradas, sin subir.

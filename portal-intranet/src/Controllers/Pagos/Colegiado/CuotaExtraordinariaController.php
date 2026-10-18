@@ -1,0 +1,80 @@
+<?php
+/**
+ * PROPOSITO: Puente entre HTTP y las Cuotas extraordinarias (Pagos > Colegiado): lista las ya generadas y genera una nueva para
+ * todos los colegiados que cotizan, con el acuerdo de la Asamblea. Sin SQL ni reglas de negocio.
+ */
+declare(strict_types=1);
+
+namespace PortalIntranet\Controllers\Pagos\Colegiado;
+
+use PortalIntranet\Middlewares\Auth;
+use PortalIntranet\Repositories\Pagos\BitacoraRepository;
+use PortalIntranet\Repositories\Pagos\CatalogoRepository;
+use PortalIntranet\Repositories\Pagos\Colegiado\CuotaExtraordinariaRepository;
+use PortalIntranet\Repositories\Pagos\CuotaAnualRepository;
+use PortalIntranet\Services\Pagos\Colegiado\CuotaExtraordinariaService;
+use PortalIntranet\Support\Json;
+use PortalIntranet\Support\RespondeJson;
+use PortalIntranet\Support\View;
+
+final class CuotaExtraordinariaController
+{
+    use RespondeJson;
+
+    private const MODULO = 'cuotas_extraordinarias';
+
+    private CuotaExtraordinariaService $service;
+
+    public function __construct()
+    {
+        require_once PROJECT_ROOT . '/core/db.php';
+
+        $pdo = \DB::connect();
+        $this->service = new CuotaExtraordinariaService(
+            new CuotaExtraordinariaRepository(),
+            new CuotaAnualRepository($pdo),
+            new CatalogoRepository($pdo),
+            new BitacoraRepository($pdo)
+        );
+    }
+
+    /** GET /cuotas_extraordinarias -- pantalla. */
+    public function index(): void
+    {
+        Auth::pagina(self::MODULO, 'view');
+
+        $canCreate = hasPermission(self::MODULO, 'create');
+
+        $pageTitle = 'Cuotas extraordinarias';
+        $currentSection = 'Pagos';
+        $currentSubsection = self::MODULO;
+        $cuotaRutas = ['base' => INTRANET_BASE . '/' . self::MODULO];
+
+        View::render(VIEWS_PATH . '/pagos/colegiado/cuotas_extraordinarias.php', get_defined_vars());
+    }
+
+    /** GET /cuotas_extraordinarias/listar */
+    public function listar(): void
+    {
+        Auth::json(self::MODULO, 'view');
+
+        $this->ejecutar(function (): array {
+            $r = $this->service->listar();
+
+            return ['msg' => '', 'data' => $r['data'], 'cotizan' => $r['cotizan']];
+        });
+    }
+
+    /** POST /cuotas_extraordinarias/crear */
+    public function crear(): void
+    {
+        Auth::json(self::MODULO, 'create');
+
+        $this->ejecutar(function (): array {
+            $usuario = function_exists('userFullName') ? userFullName() : '';
+            $r = $this->service->crear(Json::cuerpo(), (int) (currentUser()['id'] ?? 0) ?: null, $usuario !== '' ? $usuario : null);
+
+            return ['msg' => "Cuota extraordinaria generada: {$r['generadas']} colegiado(s), S/ " . number_format($r['total'], 2), 'data' => $r];
+        });
+    }
+}

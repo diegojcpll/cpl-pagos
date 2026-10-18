@@ -83,6 +83,7 @@ final class PermisoCatalogoService
         'sanciones' => ['view' => 'Ver', 'create' => 'Crear', 'change_status' => 'Cambiar estado', 'delete' => 'Eliminar'],
         'curso_evento' => ['view' => 'Ver', 'create' => 'Crear', 'edit' => 'Editar', 'delete' => 'Eliminar', 'change_status' => 'Cambiar estado'],
         'convocatoria_asamblea' => ['view' => 'Ver', 'create' => 'Crear', 'edit' => 'Editar', 'change_status' => 'Cambiar estado', 'delete' => 'Eliminar'],
+        'cuotas_extraordinarias' => ['view' => 'Ver', 'create' => 'Generar cuota extraordinaria'],
         'informe_economico' => ['view' => 'Ver'],
         'parametros_economicos' => ['view' => 'Ver', 'create' => 'Agregar año', 'edit' => 'Editar'],
         'asistencias_evento' => ['view' => 'Ver', 'mark' => 'Marcar asistencia', 'certify' => 'Emitir certificados'],

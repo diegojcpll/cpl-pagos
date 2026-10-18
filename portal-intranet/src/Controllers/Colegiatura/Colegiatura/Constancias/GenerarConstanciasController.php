@@ -176,7 +176,7 @@ class GenerarConstanciasController
                     $resultado = $servicio->generar($input);
 
                     echo json_encode(
-                        ['ok' => true, 'msg' => 'Constancia generada y aprobada. El colegiado ya puede descargarla desde su portal.', 'data' => $resultado],
+                        ['ok' => true, 'msg' => 'Constancia generada y aprobada. El colegiado ya puede descargarla desde su portal.' . ($resultado['gratis'] ? ' Sin costo: el colegiado pagó el año completo por adelantado (Reglamento Art. 48).' : ''), 'data' => $resultado],
                         JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
                     );
                     break;

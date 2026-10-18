@@ -259,6 +259,9 @@ $cssSectionMap = [
     'parametros_economicos' =>
     ['/assets/css/shared/mantenimientos.css'],
 
+    'cuotas_extraordinarias' =>
+    ['/assets/css/shared/mantenimientos.css'],
+
     'informe_economico' =>
     ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/colegiado/informe_economico.css'],
 
@@ -480,6 +483,7 @@ $moduleIconMap = [
     'concepto_cobro'           => 'fa-file-invoice-dollar',
     'parametros_economicos'    => 'fa-sliders',
     'informe_economico'        => 'fa-scale-balanced',
+    'cuotas_extraordinarias'   => 'fa-hand-holding-dollar',
     'forma_pago'               => 'fa-credit-card',
     'tipo_comprobante_pago'    => 'fa-receipt',
     'tipo_documento_identidad' => 'fa-id-badge',

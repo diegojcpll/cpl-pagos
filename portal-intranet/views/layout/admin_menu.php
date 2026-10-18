@@ -554,6 +554,13 @@ $adminMenu = [
                         'permission' => ['mod' => 'reportes_pagos_colegiado', 'perm' => 'view'],
                     ],
                     [
+                        'key' => 'cuotas_extraordinarias',
+                        'label' => 'Cuotas extraordinarias',
+                        'icon' => 'fa-solid fa-hand-holding-dollar',
+                        'url' => $basePath . '/cuotas_extraordinarias',
+                        'permission' => ['mod' => 'cuotas_extraordinarias', 'perm' => 'view'],
+                    ],
+                    [
                         'key' => 'informe_economico',
                         'label' => 'Informe económico',
                         'icon' => 'fa-solid fa-scale-balanced',

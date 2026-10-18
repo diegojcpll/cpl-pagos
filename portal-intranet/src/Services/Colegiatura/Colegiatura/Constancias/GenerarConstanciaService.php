@@ -52,7 +52,7 @@ final class GenerarConstanciaService
 
     /**
      * @param array<string,mixed> $input
-     * @return array{tra_id:int,tipo:string}
+     * @return array{tra_id:int,tipo:string,gratis:bool}
      */
     public function generar(array $input): array
     {
@@ -107,6 +107,17 @@ final class GenerarConstanciaService
 
         $comentario = 'Generado directamente en oficina por el administrador.';
 
+        // Reglamento Art. 48: quien paga las cotizaciones mensuales del año calendario recibe gratis la certificación de habilidad
+        // de los primeros tres meses. Se entrega una constancia gratuita por colegiado y por año.
+        $monto = $tipo['tit_monto'];
+        $gratis = false;
+        $anio = (int) date('Y');
+        if ($esHabilidad && $this->repositorio->pagoElAnioCompleto($colId, $anio) && !$this->repositorio->constanciaGratuitaYaEntregada($colId, $anio)) {
+            $gratis = true;
+            $monto = 0;
+            $comentario .= " Sin costo por pago anual adelantado (Reglamento Art. 48). [ART48 col={$colId} anio={$anio}]";
+        }
+
         if ($observacion !== '') {
             $comentario .= ' Observación: ' . $observacion;
         }
@@ -116,10 +127,10 @@ final class GenerarConstanciaService
             'tit_id' => $titId,
             'titulo' => $tipo['tit_nombre'] . ' - ' . $nombreCompleto,
             'descripcion' => '[' . $tipo['tit_nombre'] . ']',
-            'monto' => $tipo['tit_monto'],
+            'monto' => $monto,
             'comentario' => $comentario,
         ]);
 
-        return ['tra_id' => $traId, 'tipo' => $tipo['tit_nombre']];
+        return ['tra_id' => $traId, 'tipo' => $tipo['tit_nombre'], 'gratis' => $gratis];
     }
 }

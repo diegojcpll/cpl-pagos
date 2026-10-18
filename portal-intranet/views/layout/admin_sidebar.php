@@ -77,7 +77,7 @@ if (!function_exists('esAjaxNavPiloto')) {
             'estados_habilitacion', 'nacionalidades', 'requisitos', 'incorporar_colegiados',
             'trazabilidad_expedientes', 'traslados_adscripcion', 'establecer_requisitos', 'ver_requisitos',
             'generar_constancias', 'tipo_evento', 'curso_evento', 'inscripcion',
-            'asistencias_evento', 'asistencias_asamblea', 'convocatoria_asamblea', 'asistencias_ceremonia', 'convocatoria_ceremonia', 'concepto_cobro', 'parametros_economicos', 'informe_economico', 'persona',
+            'asistencias_evento', 'asistencias_asamblea', 'convocatoria_asamblea', 'asistencias_ceremonia', 'convocatoria_ceremonia', 'concepto_cobro', 'parametros_economicos', 'informe_economico', 'cuotas_extraordinarias', 'persona',
             'forma_pago', 'tipo_comprobante_pago', 'tipo_documento_identidad', 'regiones',
             'colegiado_pago', 'gestionar_pagos_eventos', 'dashboard', 'colegiatura_dashboard',
             'eventos_dashboard', 'pagos_dashboard', 'sanciones', 'miembros_vitalicios', 'exoneraciones_cuotas', 'renuncias_orden',

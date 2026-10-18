@@ -72,6 +72,33 @@ final class GenerarConstanciaRepository extends BaseRepository
         return (int) ($fila['total'] ?? 0);
     }
 
+    /**
+     * Reglamento Art. 48: ¿pagó el colegiado todas las cuotas mensuales del año calendario? Cuenta si las 12 cuotas del año
+     * existen y ninguna tiene saldo (año completo pagado por adelantado).
+     */
+    public function pagoElAnioCompleto(int $colId, int $anio): bool
+    {
+        $fila = $this->consultarUna(
+            "SELECT COUNT(*) AS cuotas, COALESCE(SUM(d.deu_saldo > 0), 0) AS con_saldo
+               FROM DEUDA d
+               INNER JOIN COLEGIADO c ON c.per_id = d.per_id
+               INNER JOIN CONCEPTO_COBRO cc ON cc.conc_id = d.conc_id
+              WHERE c.col_id = ? AND cc.conc_codigo = 'COL-CUO-ORDI' AND YEAR(d.deu_fecha_generacion) = ?",
+            [$colId, $anio]
+        );
+
+        return (int) ($fila['cuotas'] ?? 0) >= 12 && (int) ($fila['con_saldo'] ?? 0) === 0;
+    }
+
+    /** ¿Ya se entregó a este colegiado la constancia gratuita del Art. 48 en el año? (queda marcada en el comentario del trámite) */
+    public function constanciaGratuitaYaEntregada(int $colId, int $anio): bool
+    {
+        return $this->consultarUna(
+            'SELECT 1 FROM tramite WHERE tra_comentarios LIKE ? LIMIT 1',
+            ['%[ART48 col=' . $colId . ' anio=' . $anio . ']%']
+        ) !== null;
+    }
+
     /** @return array<string,mixed>|null */
     public function buscarTipoConstancia(int $titId): ?array
     {
