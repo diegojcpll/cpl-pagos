@@ -56,6 +56,7 @@
                                     <th scope="col">UIT (S/)</th>
                                     <th scope="col" title="1.5 % de la UIT (Reglamento Art. 70)">Multa por mora (S/)</th>
                                     <th scope="col" title="10 % de la UIT (Reglamento Art. 75)">Apelación (S/)</th>
+                                    <th scope="col" title="Derecho de renovación del carné, fijado por la Asamblea (Reglamento Art. 57)">Carné (S/)</th>
                                     <th scope="col" title="Tope del aumento de la cuota mensual (Reglamento Art. 40)">Inflación anual</th>
                                     <th scope="col">Cuota ratificada por la Asamblea</th>
                                     <th scope="col" class="column-actions">Acciones</th>
@@ -63,7 +64,7 @@
                             </thead>
                             <tbody id="tablaParametrosBody">
                                 <tr>
-                                    <td colspan="7" class="maintenance-table-empty">
+                                    <td colspan="8" class="maintenance-table-empty">
                                         <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
                                         <span>Cargando parámetros...</span>
                                     </td>
@@ -109,9 +110,16 @@
                                     </div>
                                 </div>
 
-                                <div class="maintenance-form__group">
-                                    <label for="parametroInflacion">Inflación anual (%)</label>
-                                    <input type="number" id="parametroInflacion" min="0" max="100" step="0.001" placeholder="Opcional: el tope del aumento de la cuota mensual">
+                                <div class="maintenance-form__grid">
+                                    <div class="maintenance-form__group">
+                                        <label for="parametroInflacion">Inflación anual (%)</label>
+                                        <input type="number" id="parametroInflacion" min="0" max="100" step="0.001" placeholder="Opcional (tope de cuotas)">
+                                    </div>
+
+                                    <div class="maintenance-form__group">
+                                        <label for="parametroCarne">Derecho de carné (S/)</label>
+                                        <input type="number" id="parametroCarne" min="0" step="0.01" placeholder="Renovación cada 2 años">
+                                    </div>
                                 </div>
 
                                 <div class="maintenance-form__group maintenance-form__group--switch">

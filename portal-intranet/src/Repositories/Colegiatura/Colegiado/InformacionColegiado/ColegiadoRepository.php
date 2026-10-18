@@ -177,6 +177,42 @@ final class ColegiadoRepository extends BaseRepository
         ]);
     }
 
+    /** Derecho de renovación del carné del año en curso (Parámetros económicos); null si no hay tarifa cargada o la tabla no existe. */
+    public function tarifaCarneDelAnio(): ?float
+    {
+        try {
+            $fila = $this->consultarUna('SELECT pe_carne FROM parametro_economico WHERE pe_anio = ? LIMIT 1', [(int) date('Y')]);
+        } catch (\Throwable) {
+            return null;
+        }
+
+        return $fila !== null && $fila['pe_carne'] !== null && (float) $fila['pe_carne'] > 0 ? (float) $fila['pe_carne'] : null;
+    }
+
+    /** Genera la deuda del derecho de carné (concepto COL-DER-CARN). Devuelve su id, o null si ya existía una con esa descripción o falta el concepto. */
+    public function crearDeudaCarne(int $colId, float $monto, string $descripcion): ?int
+    {
+        $concepto = $this->consultarUna("SELECT conc_id FROM CONCEPTO_COBRO WHERE conc_codigo = 'COL-DER-CARN' AND conc_estado = 1 LIMIT 1");
+        $colegiado = $this->consultarUna('SELECT per_id FROM COLEGIADO WHERE col_id = ? LIMIT 1', [$colId]);
+
+        if ($concepto === null || $colegiado === null) {
+            return null;
+        }
+
+        $yaExiste = $this->consultarUna('SELECT 1 FROM DEUDA WHERE per_id = ? AND conc_id = ? AND deu_descripcion = ? LIMIT 1', [$colegiado['per_id'], $concepto['conc_id'], $descripcion]);
+        if ($yaExiste !== null) {
+            return null;
+        }
+
+        $this->ejecutar(
+            'INSERT INTO DEUDA (per_id, conc_id, ins_id, deu_descripcion, deu_monto_original, deu_saldo, deu_fecha_generacion, deu_fecha_vencimiento, deu_estado_deudor)
+             VALUES (?, ?, NULL, ?, ?, ?, NOW(), NOW(), 1)',
+            [$colegiado['per_id'], $concepto['conc_id'], $descripcion, $monto, $monto]
+        );
+
+        return (int) $this->getConnection()->lastInsertId();
+    }
+
     public function actualizarVigenciaCarne(int $colId, string $fecha): void
     {
         $this->ejecutar('UPDATE COLEGIADO SET col_fecha_vigencia = ? WHERE col_id = ?', [$fecha, $colId]);

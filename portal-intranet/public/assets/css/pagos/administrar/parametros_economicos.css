@@ -14,7 +14,9 @@
 .maintenance-data-table--parametros th:nth-child(3),
 .maintenance-data-table--parametros td:nth-child(3),
 .maintenance-data-table--parametros th:nth-child(4),
-.maintenance-data-table--parametros td:nth-child(4) {
+.maintenance-data-table--parametros td:nth-child(4),
+.maintenance-data-table--parametros th:nth-child(5),
+.maintenance-data-table--parametros td:nth-child(5) {
     text-align: right;
     white-space: nowrap;
 }

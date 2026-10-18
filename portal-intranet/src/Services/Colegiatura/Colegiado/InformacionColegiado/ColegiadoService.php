@@ -132,7 +132,9 @@ final class ColegiadoService
      * Renueva el carné: nueva vigencia = hoy + 2 años (Estatuto Art. 99.f y Reglamento Art. 57: vigencia de
      * dos años, renovación obligatoria). Un honorario no tiene carné de colegiado (recibe insignia, Art. 16).
      *
-     * @return array{col_id:int,col_fecha_vigencia:string,col_fecha_vigencia_anterior:string}
+     * La renovación genera el cobro del derecho de carné con la tarifa del año (Parámetros económicos; Reglamento Art. 57).
+     *
+     * @return array{col_id:int,col_fecha_vigencia:string,col_fecha_vigencia_anterior:string,deuda_id:?int,deuda_monto:?float}
      */
     public function renovarCarne(int $colId): array
     {
@@ -147,12 +149,23 @@ final class ColegiadoService
         }
 
         $nueva = date('Y-m-d', strtotime('+2 years'));
-        $this->repositorio->actualizarVigenciaCarne($colId, $nueva);
+        $tarifa = $this->repositorio->tarifaCarneDelAnio();
+        $deudaId = null;
+
+        $this->repositorio->transaccion(function () use ($colId, $nueva, $tarifa, &$deudaId): void {
+            $this->repositorio->actualizarVigenciaCarne($colId, $nueva);
+
+            if ($tarifa !== null) {
+                $deudaId = $this->repositorio->crearDeudaCarne($colId, $tarifa, 'Renovación de carné hasta ' . date('d/m/Y', strtotime($nueva)));
+            }
+        });
 
         return [
             'col_id' => $colId,
             'col_fecha_vigencia' => $nueva,
             'col_fecha_vigencia_anterior' => $this->fechaParaInput($fila['col_fecha_vigencia'] ?? null),
+            'deuda_id' => $deudaId,
+            'deuda_monto' => $deudaId !== null ? $tarifa : null,
         ];
     }
 

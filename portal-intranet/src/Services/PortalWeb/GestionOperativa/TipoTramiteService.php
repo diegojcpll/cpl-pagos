@@ -53,8 +53,24 @@ final class TipoTramiteService
             throw new ValidationException('Revisa los campos señalados.', $errores);
         }
 
-        if ($this->repositorio->buscarPorId($id) === null) {
+        $actual = $this->repositorio->buscarPorId($id);
+        if ($actual === null) {
             throw new RegistroNoEncontradoException('El tipo de trámite no fue encontrado.');
+        }
+
+        // Reglamento Art. 40: la cuota de incorporación (el trámite «Colegiatura») no puede subir más que la inflación anual.
+        // Se compara con el monto vigente; sin inflación cargada en Parámetros económicos no se controla.
+        $anterior = (float) ($actual['tit_monto'] ?? 0);
+        $inflacion = mb_strtolower(trim((string) ($actual['tit_nombre'] ?? '')), 'UTF-8') === 'colegiatura' && $anterior > 0 && $monto > $anterior
+            ? $this->repositorio->inflacionDelAnio()
+            : null;
+        if ($inflacion !== null && $monto > round($anterior * (1 + $inflacion / 100), 2) + 0.004) {
+            $tope = round($anterior * (1 + $inflacion / 100), 2);
+
+            throw new ValidationException('Revisa los campos señalados.', [
+                'tit_monto' => 'La cuota de incorporación no puede exceder la inflación anual de ' . rtrim(rtrim(number_format($inflacion, 3, '.', ''), '0'), '.')
+                    . ' % sobre el monto vigente (S/ ' . number_format($anterior, 2) . '): máximo S/ ' . number_format($tope, 2) . ' (Reglamento Art. 40).',
+            ]);
         }
 
         $this->repositorio->actualizar($id, $grupo, $nombre, $monto);

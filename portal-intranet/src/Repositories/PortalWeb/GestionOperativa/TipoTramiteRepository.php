@@ -17,6 +17,18 @@ final class TipoTramiteRepository extends BaseRepository
         return $this->consultar(self::SELECT . ' ORDER BY tit_id DESC');
     }
 
+    /** Inflación anual cargada para el año en curso en Parámetros económicos; null si no hay (o la tabla no existe). */
+    public function inflacionDelAnio(): ?float
+    {
+        try {
+            $fila = $this->consultarUna('SELECT pe_inflacion FROM parametro_economico WHERE pe_anio = ? LIMIT 1', [(int) date('Y')]);
+        } catch (\Throwable) {
+            return null;
+        }
+
+        return $fila !== null && $fila['pe_inflacion'] !== null ? (float) $fila['pe_inflacion'] : null;
+    }
+
     /** @return array<string,mixed>|null */
     public function buscarPorId(int $id): ?array
     {

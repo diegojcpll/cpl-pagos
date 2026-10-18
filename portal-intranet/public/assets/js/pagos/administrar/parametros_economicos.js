@@ -55,7 +55,7 @@ async function cargar() {
         parametros = (await pedir('listar')).data || [];
         pintar();
     } catch (error) {
-        $('tablaParametrosBody').innerHTML = `<tr><td colspan="7" class="maintenance-table-empty"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>${texto(error.message)}</span></td></tr>`;
+        $('tablaParametrosBody').innerHTML = `<tr><td colspan="8" class="maintenance-table-empty"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>${texto(error.message)}</span></td></tr>`;
     }
 }
 
@@ -63,7 +63,7 @@ function pintar() {
     $('totalParametros').textContent = parametros.length === 1 ? 'Se encontró 1 año.' : `Se encontraron ${parametros.length} años.`;
 
     if (parametros.length === 0) {
-        $('tablaParametrosBody').innerHTML = '<tr><td colspan="7" class="maintenance-table-empty"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><span>Aún no hay parámetros. Agrega el año en curso.</span></td></tr>';
+        $('tablaParametrosBody').innerHTML = '<tr><td colspan="8" class="maintenance-table-empty"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><span>Aún no hay parámetros. Agrega el año en curso.</span></td></tr>';
         return;
     }
 
@@ -81,6 +81,7 @@ function pintar() {
                 <td>${monto(p.uit)}</td>
                 <td>${monto(p.multaMora)}</td>
                 <td>${monto(p.apelacion)}</td>
+                <td>${p.carne === null ? '-' : monto(p.carne)}</td>
                 <td>${p.inflacion === null ? '-' : `${Number(p.inflacion).toLocaleString('es-PE', {maximumFractionDigits: 3})} %`}</td>
                 <td>${ratificacion}</td>
                 <td class="column-actions"><div class="row-actions row-actions--inline">${botonEditar}</div></td>
@@ -112,6 +113,7 @@ function abrirModal(anio) {
     $('parametroAnio').readOnly = Boolean(existente);
     $('parametroUit').value = existente ? existente.uit : '';
     $('parametroInflacion').value = existente && existente.inflacion !== null ? existente.inflacion : '';
+    $('parametroCarne').value = existente && existente.carne !== null ? existente.carne : '';
     $('parametroRatificada').checked = existente ? existente.ratificada : false;
     $('parametroFecha').value = existente && existente.fechaRatificacion ? existente.fechaRatificacion : '';
     $('parametroActa').value = existente && existente.acta ? existente.acta : '';
@@ -141,6 +143,7 @@ async function guardar(evento) {
             anio: Number($('parametroAnio').value),
             uit: $('parametroUit').value,
             inflacion: $('parametroInflacion').value,
+            carne: $('parametroCarne').value,
             ratificada: $('parametroRatificada').checked,
             fecha: $('parametroFecha').value,
             acta: $('parametroActa').value,

@@ -21,6 +21,9 @@ CREATE TABLE IF NOT EXISTS `parametro_economico` (
   PRIMARY KEY (`pe_anio`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+ALTER TABLE `parametro_economico`
+  ADD COLUMN IF NOT EXISTS `pe_carne` DECIMAL(10,2) NULL DEFAULT NULL COMMENT 'Derecho de renovación del carné del año (S/), fijado por resolución aprobada por la Asamblea (Reglamento Art. 57). NULL = sin tarifa cargada' AFTER `pe_inflacion`;
+
 INSERT IGNORE INTO `parametro_economico` (`pe_anio`, `pe_uit`, `pe_nota`) VALUES
   (2026, 5500.00, 'UIT 2026. Verificar con la norma vigente y corregir aquí si cambia.');
 

@@ -29,6 +29,7 @@ final class ParametroEconomicoService
                 'multaMora' => round($uit * 0.015, 2),
                 'apelacion' => round($uit * 0.10, 2),
                 'inflacion' => $f['pe_inflacion'] !== null ? (float) $f['pe_inflacion'] : null,
+                'carne' => $f['pe_carne'] !== null ? (float) $f['pe_carne'] : null,
                 'ratificada' => (int) $f['pe_cuota_ratificada'] === 1,
                 'fechaRatificacion' => $f['pe_ratificacion_fecha'],
                 'acta' => $f['pe_ratificacion_acta'],
@@ -83,6 +84,15 @@ final class ParametroEconomicoService
             }
         }
 
+        $carneTexto = trim((string) ($in['carne'] ?? ''));
+        $carne = null;
+        if ($carneTexto !== '') {
+            $carne = (float) $carneTexto;
+            if ($carne < 0 || $carne > 10000) {
+                throw new ValidationException('El derecho de carné debe ser un monto entre 0 y 10,000.');
+            }
+        }
+
         $ratificada = filter_var($in['ratificada'] ?? false, FILTER_VALIDATE_BOOLEAN);
         $fecha = trim((string) ($in['fecha'] ?? ''));
         $acta = mb_substr(trim((string) ($in['acta'] ?? '')), 0, 80);
@@ -111,6 +121,7 @@ final class ParametroEconomicoService
             'anio' => $anio,
             'uit' => round($uit, 2),
             'inflacion' => $inflacion,
+            'carne' => $carne !== null ? round($carne, 2) : null,
             'ratificada' => $ratificada ? 1 : 0,
             'fecha' => $fecha !== '' ? $fecha : null,
             'acta' => $acta !== '' ? $acta : null,

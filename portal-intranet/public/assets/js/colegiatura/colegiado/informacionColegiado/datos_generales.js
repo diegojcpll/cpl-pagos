@@ -359,7 +359,13 @@ async function renovarCarneColegiado(colId) {
         }
 
         await cargarColegiados();
-        await window.cplAvisar({ titulo: 'Carné renovado', mensaje: `El carné de ${registro.nombre_completo} quedó vigente hasta el ${textoNueva}.`, icono: 'fa-circle-check', variante: 'ok' });
+
+        // Reglamento Art. 57: la renovación se cobra con la tarifa del año (Parámetros económicos).
+        const monto = resultado.data && resultado.data.deuda_monto;
+        const cobro = monto
+            ? ` Se generó una deuda de S/ ${Number(monto).toFixed(2)} por el derecho de carné: se cobra en Pagos.`
+            : ' No se generó cobro: no hay una tarifa de carné cargada para este año en Parámetros económicos.';
+        await window.cplAvisar({ titulo: 'Carné renovado', mensaje: `El carné de ${registro.nombre_completo} quedó vigente hasta el ${textoNueva}.${cobro}`, icono: 'fa-circle-check', variante: 'ok' });
     } catch (error) {
         console.error('Error al renovar el carné:', error);
         await window.cplAvisar({ titulo: 'No se pudo renovar', mensaje: error.message || 'No se pudo renovar el carné.', icono: 'fa-circle-exclamation', variante: 'peligro' });

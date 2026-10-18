@@ -446,3 +446,8 @@ Revisión cruzada con el Estatuto (Art. 43.a, 52-58) y el Reglamento (Art. 13-23
 - Nuevo ayudante `src/Support/ExcelExport.php` (PhpSpreadsheet): una o varias hojas, encabezado rojo, filtro, fila fija, columnas autoajustadas, montos con 2 decimales y textos que empiezan con = + - @ nunca se interpretan como fórmula. Requiere la extensión `zip` de PHP en el servidor (ya la usa la exportación de habilitación).
 - Convertidos: Informe económico (nuevo endpoint `/informe_economico/exportar`, una hoja por bloque), Miembros vitalicios, Usuarios y Bolsa laboral (`?exportar=excel`). Ya no queda ninguna exportación a CSV.
 - Sin cambios de BD.
+
+## 2026-10-18 · Pagos: renovación de carné con cobro y tope de inflación a la cuota de incorporación
+- **Renovar carné (Reglamento Art. 57):** ahora genera una deuda con el concepto «Renovación de carné» por la tarifa del año, que se carga en Parámetros económicos (columna nueva «Carné (S/)»: `pe_carne`, incluida en `migracion_pagos_estatuto.sql`). Sin tarifa cargada renueva igual y avisa que no se generó cobro. El reparto 60/40 sale en el Informe económico.
+- **Cuota de incorporación (Reglamento Art. 40):** en Tipos de trámite, el trámite «Colegiatura» no puede subir más que la inflación anual cargada en Parámetros económicos (sobre el monto vigente). Bajar siempre se permite; sin inflación cargada no se controla.
+- Archivos: ColegiadoRepository/Service, datos_generales.js, TipoTramiteRepository/Service, parámetros económicos (repositorio, servicio, vista, js, css) y la migración.

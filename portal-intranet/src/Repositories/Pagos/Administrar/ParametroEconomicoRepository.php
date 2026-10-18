@@ -25,9 +25,9 @@ final class ParametroEconomicoRepository extends BaseRepository
     public function insertar(array $d): void
     {
         $this->ejecutar(
-            'INSERT INTO parametro_economico (pe_anio, pe_uit, pe_inflacion, pe_cuota_ratificada, pe_ratificacion_fecha, pe_ratificacion_acta, pe_nota)
-             VALUES (?, ?, ?, ?, ?, ?, ?)',
-            [$d['anio'], $d['uit'], $d['inflacion'], $d['ratificada'], $d['fecha'], $d['acta'], $d['nota']]
+            'INSERT INTO parametro_economico (pe_anio, pe_uit, pe_inflacion, pe_carne, pe_cuota_ratificada, pe_ratificacion_fecha, pe_ratificacion_acta, pe_nota)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+            [$d['anio'], $d['uit'], $d['inflacion'], $d['carne'], $d['ratificada'], $d['fecha'], $d['acta'], $d['nota']]
         );
     }
 
@@ -36,9 +36,9 @@ final class ParametroEconomicoRepository extends BaseRepository
     {
         $this->ejecutar(
             'UPDATE parametro_economico
-                SET pe_uit = ?, pe_inflacion = ?, pe_cuota_ratificada = ?, pe_ratificacion_fecha = ?, pe_ratificacion_acta = ?, pe_nota = ?
+                SET pe_uit = ?, pe_inflacion = ?, pe_carne = ?, pe_cuota_ratificada = ?, pe_ratificacion_fecha = ?, pe_ratificacion_acta = ?, pe_nota = ?
               WHERE pe_anio = ?',
-            [$d['uit'], $d['inflacion'], $d['ratificada'], $d['fecha'], $d['acta'], $d['nota'], $d['anio']]
+            [$d['uit'], $d['inflacion'], $d['carne'], $d['ratificada'], $d['fecha'], $d['acta'], $d['nota'], $d['anio']]
         );
     }
 }
