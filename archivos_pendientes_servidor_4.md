@@ -401,3 +401,8 @@ Revisión cruzada con el Estatuto (Art. 43.a, 52-58) y el Reglamento (Art. 13-23
 - **Vista 2:** inscritos del evento elegido (persona, documento, costo, fecha, estado) con «Nueva inscripción» ya ligada al evento (el selector de curso se oculta), editar, duplicar y eliminar; «Volver a cursos y eventos». También abre directo con `?ce_id=N`.
 - Se quitaron de esta tabla las columnas Asistió/Certificado (viven en Asistencias eventos). Sin cambios de BD.
 - Archivos (ya listados salvo el CSS): inscripcion.php, inscripcion.js, inscripcion.css, InscripcionRepository/Service/Controller.
+
+## 2026-10-18 · Orden de los listados de cursos y eventos (Inscripción y Gestionar eventos)
+- Orden mixto: primero lo próximo o en curso (el más cercano arriba) y después lo pasado, del último registrado al más antiguo. Antes Gestionar eventos salía por orden alfabético y Inscripción por fecha.
+- [ ] portal-intranet/src/Repositories/Eventos/Eventos/CursoEventoRepository.php
+- [ ] portal-intranet/src/Repositories/Eventos/Eventos/InscripcionRepository.php

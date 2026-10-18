@@ -30,7 +30,10 @@ final class CursoEventoRepository extends BaseRepository
     /** @return array<int,array<string,mixed>> */
     public function listar(): array
     {
-        return $this->consultar(self::SELECT . ' ORDER BY ce.ce_nombre ASC');
+        // Primero lo próximo o en curso (el más cercano arriba) y luego lo pasado, del último registrado al más antiguo.
+        return $this->consultar(self::SELECT . ' ORDER BY (CASE WHEN COALESCE(ce.ce_fecha_fin, ce.ce_fecha_inicio) >= NOW() THEN 0 ELSE 1 END) ASC,
+                      (CASE WHEN COALESCE(ce.ce_fecha_fin, ce.ce_fecha_inicio) >= NOW() THEN ce.ce_fecha_inicio END) ASC,
+                      ce.ce_id DESC');
     }
 
     /** @return array<int,array<string,mixed>> Tipos disponibles para el <select> del formulario. */
