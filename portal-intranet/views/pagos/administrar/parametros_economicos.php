@@ -114,10 +114,14 @@
                                     <input type="number" id="parametroInflacion" min="0" max="100" step="0.001" placeholder="Opcional: el tope del aumento de la cuota mensual">
                                 </div>
 
-                                <div class="maintenance-form__group">
-                                    <label class="maintenance-checkbox">
+                                <div class="maintenance-form__group maintenance-form__group--switch">
+                                    <label for="parametroRatificada">
+                                        Cuota ratificada por la Asamblea
+                                        <small class="maintenance-form__help">La Asamblea ratificó la cuota mensual de este año (Reglamento Art. 40).</small>
+                                    </label>
+                                    <label class="maintenance-switch">
                                         <input type="checkbox" id="parametroRatificada">
-                                        <span>La Asamblea ratificó la cuota mensual de este año</span>
+                                        <span class="maintenance-switch__track"><span class="maintenance-switch__thumb"></span></span>
                                     </label>
                                 </div>
 
