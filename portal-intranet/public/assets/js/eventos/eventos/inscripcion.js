@@ -95,7 +95,7 @@ iniciarInscripciones();
 
 async function iniciarInscripciones() {
     configurarEventos();
-    await Promise.all([cargarPersonas(), cargarCursos(), cargarEventos()]);
+    await Promise.all([cargarPersonas(), cargarCursos(), cargarEstados(), cargarEventos()]);
 
     // ?ce_id=N abre directamente los inscritos de ese curso o evento.
     const preseleccionado = Number(new URLSearchParams(window.location.search).get('ce_id') || 0);
@@ -191,7 +191,7 @@ function pintarFilasEventos(registros) {
             <td>${formatearFechaCorta(e.inicio) || '-'}</td>
             <td>${textoCostos(e.costoColegiado, e.costoExterno)}</td>
             <td>${escaparHtml(e.inscritos)}</td>
-            <td><span class="status-badge ${e.activo ? 'status-badge--success' : 'status-badge--neutral'}">${e.activo ? 'Activo' : 'Inactivo'}</span></td>
+            <td><span class="status-badge ${e.activo ? 'status-badge--active' : 'status-badge--inactive'}">${e.activo ? 'Activo' : 'Inactivo'}</span></td>
             <td class="column-actions">
                 <div class="row-actions row-actions--inline">
                     <button type="button" class="row-actions-button" data-action="ver-inscritos" data-id="${escaparHtml(e.id)}" title="Ver inscritos" aria-label="Ver inscritos de ${escaparHtml(e.nombre)}">
@@ -293,10 +293,6 @@ function configurarEventos() {
         actualizarTarifa();
     });
 
-    inscripcionEstado?.addEventListener('input', (evento) => {
-        evento.target.value = evento.target.value.toUpperCase();
-    });
-
     formInscripcion?.addEventListener('submit', controlarEnvioFormulario);
 
     document.addEventListener('click', controlarClickDocumento);
@@ -347,6 +343,32 @@ async function cargarPersonas() {
     } catch (error) {
         console.error('Error al cargar las personas disponibles:', error);
     }
+}
+
+/** Estados de la inscripción (tabla estado_inscripcion) para el combo del formulario y las etiquetas de la tabla. */
+let estadosInscripcion = [];
+
+async function cargarEstados() {
+    try {
+        const respuesta = await fetch(`${window.basePath}/api/eventos/eventos/inscripcion?action=estados`, { credentials: 'same-origin' });
+        const resultado = await respuesta.json();
+
+        estadosInscripcion = Array.isArray(resultado.data) ? resultado.data : [];
+
+        if (inscripcionEstado && estadosInscripcion.length > 0) {
+            inscripcionEstado.innerHTML = estadosInscripcion
+                .map((e) => `<option value="${escaparHtml(e.codigo)}">${escaparHtml(e.nombre)}</option>`)
+                .join('');
+            inscripcionEstado.value = 'I';
+        }
+    } catch (error) {
+        console.error('Error al cargar los estados de la inscripción:', error);
+    }
+}
+
+/** Clase de color de la etiqueta de estado: Inscrito (verde), En lista de espera (ámbar), Cancelado (rojo). */
+function claseEstadoInscripcion(codigo) {
+    return { I: 'status-badge--active', L: 'status-badge--info', C: 'status-badge--inactive' }[codigo] ?? 'status-badge--neutral';
 }
 
 async function cargarCursos() {
@@ -680,6 +702,7 @@ function crearFilaInscripcion(inscripcion) {
     const perNombre = escaparHtml(inscripcion.perNombre);
     const ceNombre = escaparHtml(inscripcion.ceNombre);
     const estado = escaparHtml(inscripcion.estado);
+    const estadoNombre = escaparHtml(inscripcion.estadoNombre || inscripcion.estado);
 
     const botonEditar = permisos.canEdit
         ? `
@@ -712,7 +735,7 @@ function crearFilaInscripcion(inscripcion) {
             <td>${inscripcion.documento ? escaparHtml(inscripcion.documento) : '-'}</td>
             <td class="column-money">${textoCosto(inscripcion.costo)}</td>
             <td>${formatearFecha(inscripcion.fecha)}</td>
-            <td>${estado !== '' ? estado : '-'}</td>
+            <td>${estado !== '' ? `<span class="status-badge ${claseEstadoInscripcion(inscripcion.estado)}">${estadoNombre}</span>` : '-'}</td>
             <td class="column-actions">
                 <div class="row-actions row-actions--inline">
                     ${botonEditar}
@@ -865,7 +888,7 @@ async function actualizarTarifa() {
         if (Number(inscripcionPersona?.value || 0) !== perId || Number(inscripcionCurso?.value || 0) !== ceId) return;
 
         if (inscripcionCosto) inscripcionCosto.value = Number(resultado.data.costo).toFixed(2);
-        if (ayuda) ayuda.textContent = `${resultado.data.motivo}. La tarifa la fija el curso (Reglamento Art. 40).`;
+        if (ayuda) ayuda.textContent = resultado.data.motivo;
     } catch (error) {
         if (inscripcionCosto) inscripcionCosto.value = '';
         if (ayuda) ayuda.textContent = error.message;

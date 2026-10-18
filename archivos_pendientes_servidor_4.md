@@ -414,3 +414,9 @@ Revisión cruzada con el Estatuto (Art. 43.a, 52-58) y el Reglamento (Art. 13-23
 - [ ] portal-intranet/views/eventos/eventos/inscripcion.php · public/assets/js/eventos/eventos/inscripcion.js · asistencias_evento.js
 - Gestionar eventos: fecha arriba y hora abajo en Fecha inicio/fin y columna Acciones con ancho para los 4 botones (sin barra de desplazamiento horizontal). Archivos ya listados: curso_evento.js y curso_evento.css.
 - Inscripción: la fecha de inscripción se pone sola (la del registro), no se escribe ni se modifica al editar (campo de solo lectura en el modal). Archivos ya listados: InscripcionRepository/Service, inscripcion.php, inscripcion.js.
+
+## 2026-10-18 · Estados de la inscripción (combo) y colores de etiquetas
+- **BD:** `migracion_estado_inscripcion.sql` (tabla estado_inscripcion con I Inscrito, L En lista de espera, C Cancelado; banderas «cuenta» y «vigente»; inscripciones sin estado pasan a «I»). Va al final del orden (8.ª migración). Sin ella la pantalla Inscripción falla.
+- El campo «Código de estado» pasó a combo «Estado de la inscripción» (Inscrito por defecto). Solo «Inscrito» cuenta (contadores, Pagos de eventos, asistencia, certificados, tablero de Eventos); «Lista de espera» y «Cancelado» no. Cancelado no bloquea inscribirse de nuevo; lista de espera sí bloquea duplicados. No se cancela una inscripción con certificado, deuda o pago.
+- Corregido: las etiquetas de «Asistencias eventos» e «Inscripción» usaban clases de color inexistentes (`--success`/`--danger`); ahora usan las del sistema.
+- [ ] migracion_estado_inscripcion.sql (NUEVO) · EventoPagoRepository · PagoReporteRepository · DashboardRepository · CursoEventoRepository · InscripcionRepository/Service/Controller · inscripcion.php · inscripcion.js · asistencias_evento.js

@@ -26,7 +26,7 @@ final class EventoPagoRepository extends Repository
                 COUNT(i.ins_id) AS total_inscritos,
                 SUM(CASE WHEN i.ins_id IS NOT NULL AND (d.deu_id IS NULL OR d.deu_saldo > 0) THEN 1 ELSE 0 END) AS pendientes_pago
             FROM CURSO_EVENTO ce
-            LEFT JOIN INSCRIPCION i ON i.ce_id = ce.ce_id
+            LEFT JOIN INSCRIPCION i ON i.ce_id = ce.ce_id AND i.ins_estado IN (SELECT esi_codigo FROM estado_inscripcion WHERE esi_cuenta = 1)
             LEFT JOIN DEUDA d ON d.ins_id = i.ins_id
             GROUP BY ce.ce_id, ce.ce_nombre, ce.ce_fecha_inicio
             ORDER BY ce.ce_fecha_inicio DESC
@@ -49,7 +49,7 @@ final class EventoPagoRepository extends Repository
             FROM INSCRIPCION i
             INNER JOIN PERSONA p ON p.per_id = i.per_id
             LEFT JOIN DEUDA d ON d.ins_id = i.ins_id
-            WHERE i.ce_id = ?
+            WHERE i.ce_id = ? AND i.ins_estado IN (SELECT esi_codigo FROM estado_inscripcion WHERE esi_cuenta = 1)
             ORDER BY (d.deu_id IS NULL) DESC, (d.deu_saldo > 0) DESC, p.per_ape_paterno ASC
         ', [$ceId]);
     }

@@ -199,7 +199,7 @@ final class PagoReporteRepository extends Repository
         return $this->consultar(
             'SELECT ce.ce_nombre, COUNT(i.ins_id) AS inscritos, COALESCE(SUM(i.ins_costo), 0) AS total
              FROM CURSO_EVENTO ce
-             LEFT JOIN INSCRIPCION i ON i.ce_id = ce.ce_id
+             LEFT JOIN INSCRIPCION i ON i.ce_id = ce.ce_id AND i.ins_estado IN (SELECT esi_codigo FROM estado_inscripcion WHERE esi_cuenta = 1)
              GROUP BY ce.ce_id, ce.ce_nombre
              HAVING inscritos > 0
              ORDER BY total DESC

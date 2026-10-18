@@ -176,7 +176,7 @@ function pintar() {
 }
 
 function filaHtml(i) {
-    const clasePago = i.pago === 'Pendiente' ? 'status-badge--danger' : (i.pago === 'Pagado' ? 'status-badge--success' : 'status-badge--neutral');
+    const clasePago = i.pago === 'Pendiente' ? 'status-badge--inactive' : (i.pago === 'Pagado' ? 'status-badge--active' : 'status-badge--neutral');
 
     const botonAsistencia = PERMISOS.canMark && !i.certificado
         ? `<button type="button" class="row-actions-button" data-accion="marcar" data-id="${i.id}" data-asistio="${i.asistio ? '0' : '1'}"
@@ -199,7 +199,7 @@ function filaHtml(i) {
             <td>${texto(i.documento) || '-'}</td>
             <td class="column-money">${Number(i.costo) > 0 ? `S/ ${formatearMonto(i.costo)}` : 'Gratis'}</td>
             <td><span class="status-badge ${clasePago}">${texto(i.pago)}</span></td>
-            <td><span class="status-badge ${i.asistio ? 'status-badge--success' : 'status-badge--neutral'}">${i.asistio ? 'Sí' : 'No'}</span></td>
+            <td><span class="status-badge ${i.asistio ? 'status-badge--active' : 'status-badge--neutral'}">${i.asistio ? 'Sí' : 'No'}</span></td>
             <td>${i.certificado ? texto(i.certificado) : '-'}</td>
             <td class="column-actions"><div class="row-actions row-actions--inline">${botonAsistencia}${botonCertificado}</div></td>
         </tr>`;

@@ -23,7 +23,7 @@ final class CursoEventoRepository extends BaseRepository
             ce.ce_costo_colegiado, ce.ce_costo_externo,
             ce.ce_horas, ce.ce_creditos, ce.ce_estado,
             COALESCE(tce.tce_nombre, \'\') AS tce_nombre,
-            (SELECT COUNT(*) FROM INSCRIPCION ins WHERE ins.ce_id = ce.ce_id) AS inscritos
+            (SELECT COUNT(*) FROM INSCRIPCION ins WHERE ins.ce_id = ce.ce_id AND ins.ins_estado IN (SELECT esi_codigo FROM estado_inscripcion WHERE esi_cuenta = 1)) AS inscritos
         FROM CURSO_EVENTO ce
         LEFT JOIN TIPO_CURSO_EVENTO tce ON tce.tce_id = ce.tce_id
     ';

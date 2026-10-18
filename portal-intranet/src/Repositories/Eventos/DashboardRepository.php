@@ -24,7 +24,7 @@ class DashboardRepository
 
     public function getTotalInscripciones(): int
     {
-        return (int) $this->pdo->query('SELECT COUNT(*) FROM INSCRIPCION')->fetchColumn();
+        return (int) $this->pdo->query('SELECT COUNT(*) FROM INSCRIPCION WHERE ins_estado IN (SELECT esi_codigo FROM estado_inscripcion WHERE esi_cuenta = 1)')->fetchColumn();
     }
 
     public function getTotalConvocatorias(): int
@@ -49,7 +49,7 @@ class DashboardRepository
         $sql = '
             SELECT ce.ce_nombre, COUNT(ins.ins_id) AS total
             FROM CURSO_EVENTO ce
-            INNER JOIN INSCRIPCION ins ON ins.ce_id = ce.ce_id
+            INNER JOIN INSCRIPCION ins ON ins.ce_id = ce.ce_id AND ins.ins_estado IN (SELECT esi_codigo FROM estado_inscripcion WHERE esi_cuenta = 1)
             GROUP BY ce.ce_id, ce.ce_nombre
             ORDER BY total DESC, ce.ce_nombre ASC
             LIMIT ?
@@ -65,7 +65,7 @@ class DashboardRepository
         $sql = "
             SELECT DATE_FORMAT(ins_fecha, '%Y-%m') AS ym, COUNT(*) AS total
             FROM INSCRIPCION
-            WHERE ins_fecha >= DATE_SUB(CURDATE(), INTERVAL 5 MONTH)
+            WHERE ins_fecha >= DATE_SUB(CURDATE(), INTERVAL 5 MONTH) AND ins_estado IN (SELECT esi_codigo FROM estado_inscripcion WHERE esi_cuenta = 1)
             GROUP BY ym
         ";
         $filas = $this->pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);

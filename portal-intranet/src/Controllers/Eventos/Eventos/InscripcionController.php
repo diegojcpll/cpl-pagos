@@ -68,7 +68,7 @@ class InscripcionController
         $action = trim((string) ($_REQUEST['action'] ?? ''));
 
         $accionesPorPermiso = [
-            'view' => ['listar', 'eventos', 'personas', 'cursos', 'tarifa'],
+            'view' => ['listar', 'eventos', 'estados', 'personas', 'cursos', 'tarifa'],
             'create' => ['crear'],
             'edit' => ['actualizar'],
             'delete' => ['eliminar'],
@@ -110,6 +110,10 @@ class InscripcionController
 
                 case 'eventos':
                     echo json_encode(['ok' => true, 'msg' => 'Cursos y eventos obtenidos correctamente.', 'data' => $servicio->listarEventos()], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                    break;
+
+                case 'estados':
+                    echo json_encode(['ok' => true, 'msg' => 'Estados obtenidos correctamente.', 'data' => $servicio->listarEstados()], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
                     break;
 
                 case 'personas':

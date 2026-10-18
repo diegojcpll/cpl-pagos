@@ -14,11 +14,12 @@ final class InscripcionRepository extends BaseRepository
             ins.ins_id, ins.per_id, ins.ce_id, ins.ins_costo, ins.ins_fecha, ins.ins_estado, ins.ins_asistio,
             p.per_nombres, p.per_ape_paterno, p.per_ape_materno, p.per_nro_dociden,
             COALESCE(ce.ce_nombre, \'\') AS ce_nombre,
-            cer.cer_codigo
+            cer.cer_codigo, esi.esi_nombre
         FROM INSCRIPCION ins
         LEFT JOIN PERSONA p ON p.per_id = ins.per_id
         LEFT JOIN CURSO_EVENTO ce ON ce.ce_id = ins.ce_id
         LEFT JOIN certificado_curso cer ON cer.ins_id = ins.ins_id
+        LEFT JOIN estado_inscripcion esi ON esi.esi_codigo = ins.ins_estado
     ';
 
     /** @return array<int,array<string,mixed>> */
@@ -39,7 +40,7 @@ final class InscripcionRepository extends BaseRepository
                     ce.ce_estado, COALESCE(tce.tce_nombre, \'\') AS tipo, COUNT(i.ins_id) AS inscritos
                FROM CURSO_EVENTO ce
                LEFT JOIN TIPO_CURSO_EVENTO tce ON tce.tce_id = ce.tce_id
-               LEFT JOIN INSCRIPCION i ON i.ce_id = ce.ce_id
+               LEFT JOIN INSCRIPCION i ON i.ce_id = ce.ce_id AND i.ins_estado IN (SELECT esi_codigo FROM estado_inscripcion WHERE esi_cuenta = 1)
               GROUP BY ce.ce_id, ce.ce_nombre, ce.ce_fecha_inicio, ce.ce_fecha_fin, ce.ce_costo_colegiado, ce.ce_costo_externo, ce.ce_estado, tce.tce_nombre
               ORDER BY (CASE WHEN COALESCE(ce.ce_fecha_fin, ce.ce_fecha_inicio) >= NOW() THEN 0 ELSE 1 END) ASC,
                       (CASE WHEN COALESCE(ce.ce_fecha_fin, ce.ce_fecha_inicio) >= NOW() THEN ce.ce_fecha_inicio END) ASC,
@@ -66,7 +67,7 @@ final class InscripcionRepository extends BaseRepository
     /** @return array<string,mixed>|null */
     public function buscarPorId(int $id): ?array
     {
-        return $this->consultarUna('SELECT ins_id, per_id, ce_id, ins_costo, ins_fecha FROM INSCRIPCION WHERE ins_id = ? LIMIT 1', [$id]);
+        return $this->consultarUna('SELECT ins_id, per_id, ce_id, ins_costo, ins_fecha, ins_estado FROM INSCRIPCION WHERE ins_id = ? LIMIT 1', [$id]);
     }
 
     /** @return array<string,mixed>|null estado y tarifas del curso o evento */
@@ -105,7 +106,7 @@ final class InscripcionRepository extends BaseRepository
                     COALESCE(SUM(i.ins_asistio), 0) AS asistieron,
                     COUNT(cer.cer_id) AS certificados
                FROM CURSO_EVENTO ce
-               INNER JOIN INSCRIPCION i ON i.ce_id = ce.ce_id
+               INNER JOIN INSCRIPCION i ON i.ce_id = ce.ce_id AND i.ins_estado IN (SELECT esi_codigo FROM estado_inscripcion WHERE esi_cuenta = 1)
                LEFT JOIN certificado_curso cer ON cer.ins_id = i.ins_id
               GROUP BY ce.ce_id, ce.ce_nombre, ce.ce_fecha_inicio, ce.ce_fecha_fin
               ORDER BY ce.ce_fecha_inicio DESC, ce.ce_id DESC'
@@ -123,7 +124,7 @@ final class InscripcionRepository extends BaseRepository
                FROM INSCRIPCION i
                LEFT JOIN PERSONA p ON p.per_id = i.per_id
                LEFT JOIN certificado_curso cer ON cer.ins_id = i.ins_id
-              WHERE i.ce_id = ?
+              WHERE i.ce_id = ? AND i.ins_estado IN (SELECT esi_codigo FROM estado_inscripcion WHERE esi_cuenta = 1)
               ORDER BY p.per_ape_paterno ASC, p.per_ape_materno ASC, p.per_nombres ASC',
             [$ceId]
         );
@@ -139,7 +140,7 @@ final class InscripcionRepository extends BaseRepository
         $sql = 'UPDATE INSCRIPCION i
                 LEFT JOIN certificado_curso cer ON cer.ins_id = i.ins_id
                    SET i.ins_asistio = ?
-                 WHERE i.ce_id = ? AND cer.cer_id IS NULL AND i.ins_asistio <> ?';
+                 WHERE i.ce_id = ? AND cer.cer_id IS NULL AND i.ins_asistio <> ? AND i.ins_estado IN (SELECT esi_codigo FROM estado_inscripcion WHERE esi_cuenta = 1)';
         $params = [$asistio ? 1 : 0, $ceId, $asistio ? 1 : 0];
 
         if ($ids !== []) {
@@ -148,6 +149,18 @@ final class InscripcionRepository extends BaseRepository
         }
 
         return $this->ejecutar($sql, $params)->rowCount();
+    }
+
+    /** @return array<int,array<string,mixed>> estados disponibles para el combo */
+    public function estados(): array
+    {
+        return $this->consultar('SELECT esi_codigo, esi_nombre, esi_cuenta, esi_vigente FROM estado_inscripcion WHERE esi_estado = 1 ORDER BY esi_orden ASC, esi_codigo ASC');
+    }
+
+    /** @return array<string,mixed>|null */
+    public function estadoPorCodigo(string $codigo): ?array
+    {
+        return $this->consultarUna('SELECT esi_codigo, esi_nombre, esi_cuenta, esi_vigente FROM estado_inscripcion WHERE esi_codigo = ? AND esi_estado = 1 LIMIT 1', [$codigo]);
     }
 
     public function marcarAsistencia(int $id, bool $asistio): void
@@ -165,7 +178,7 @@ final class InscripcionRepository extends BaseRepository
     public function datosParaCertificado(int $insId): ?array
     {
         return $this->consultarUna(
-            'SELECT i.ins_id, i.ins_costo, i.ins_asistio,
+            'SELECT i.ins_id, i.ins_costo, i.ins_asistio, i.ins_estado, COALESCE(esi.esi_cuenta, 1) AS esi_cuenta,
                     p.per_nombres, p.per_ape_paterno, p.per_ape_materno, p.per_nro_dociden,
                     ce.ce_nombre, ce.ce_fecha_inicio, ce.ce_fecha_fin, ce.ce_horas, ce.ce_creditos,
                     tce.tce_nombre
@@ -173,6 +186,7 @@ final class InscripcionRepository extends BaseRepository
                LEFT JOIN PERSONA p ON p.per_id = i.per_id
                LEFT JOIN CURSO_EVENTO ce ON ce.ce_id = i.ce_id
                LEFT JOIN TIPO_CURSO_EVENTO tce ON tce.tce_id = ce.tce_id
+               LEFT JOIN estado_inscripcion esi ON esi.esi_codigo = i.ins_estado
               WHERE i.ins_id = ?
               LIMIT 1',
             [$insId]
@@ -239,7 +253,8 @@ final class InscripcionRepository extends BaseRepository
     public function existeInscripcion(int $perId, int $ceId, int $excluirId = 0): bool
     {
         return $this->consultarUna(
-            'SELECT 1 FROM INSCRIPCION WHERE per_id = ? AND ce_id = ? AND ins_id <> ? LIMIT 1',
+            'SELECT 1 FROM INSCRIPCION i LEFT JOIN estado_inscripcion esi ON esi.esi_codigo = i.ins_estado
+              WHERE i.per_id = ? AND i.ce_id = ? AND i.ins_id <> ? AND COALESCE(esi.esi_vigente, 1) = 1 LIMIT 1',
             [$perId, $ceId, $excluirId]
         ) !== null;
     }

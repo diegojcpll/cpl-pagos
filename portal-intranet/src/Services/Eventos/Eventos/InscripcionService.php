@@ -70,7 +70,12 @@ final class InscripcionService
         [$perId, $ceId, , , $estado] = $this->extraerCampos($input);
 
         $this->validarSelecciones($perId, $ceId);
-        $this->validarInscribible($perId, $ceId, 0);
+        $estadoNuevo = $this->estadoValido($estado);
+
+        // Un registro cancelado no necesita las reglas de una inscripción vigente.
+        if ((int) $estadoNuevo['esi_vigente'] === 1) {
+            $this->validarInscribible($perId, $ceId, 0);
+        }
 
         // La fecha de inscripción es la del registro: no la escribe el usuario.
         $fecha = date('Y-m-d H:i:s');
@@ -102,18 +107,27 @@ final class InscripcionService
         // La fecha de inscripción no se modifica al editar.
         $fecha = (string) ($actual['ins_fecha'] ?? date('Y-m-d H:i:s'));
 
-        // Si no cambió ni la persona ni el curso se conserva el costo ya registrado; si cambió alguno se recalcula.
-        if ((int) $actual['per_id'] === $perId && (int) $actual['ce_id'] === $ceId) {
-            $costo = (float) $actual['ins_costo'];
-        } else {
-            if ($this->repositorio->certificadoDe($id) !== null) {
-                throw new ValidationException('No se puede cambiar la persona ni el curso: la inscripción ya tiene un certificado emitido.');
-            }
+        $estadoNuevo = $this->estadoValido($estado);
+        $vigenteAntes = (int) ($this->repositorio->estadoPorCodigo((string) ($actual['ins_estado'] ?? 'I'))['esi_vigente'] ?? 1) === 1;
+        $vigenteAhora = (int) $estadoNuevo['esi_vigente'] === 1;
 
-            $this->validarInscribible($perId, $ceId, $id);
-            $costo = $this->tarifa($perId, $ceId)['costo'];
+        if (!$vigenteAhora && $vigenteAntes) {
+            $this->validarPuedeCancelarse($id);
         }
 
+        $cambio = (int) $actual['per_id'] !== $perId || (int) $actual['ce_id'] !== $ceId;
+
+        if ($cambio && $this->repositorio->certificadoDe($id) !== null) {
+            throw new ValidationException('No se puede cambiar la persona ni el curso: la inscripción ya tiene un certificado emitido.');
+        }
+
+        // Una inscripción vigente exige curso activo y sin duplicados cuando cambia la persona o el curso, o al reactivarla.
+        if ($vigenteAhora && ($cambio || !$vigenteAntes)) {
+            $this->validarInscribible($perId, $ceId, $id);
+        }
+
+        // Si no cambió ni la persona ni el curso se conserva el costo ya registrado; si cambió alguno se recalcula.
+        $costo = $cambio ? $this->tarifa($perId, $ceId)['costo'] : (float) $actual['ins_costo'];
         $this->repositorio->actualizar($id, $perId, $ceId, $costo, $fecha, $estado);
 
         return ['id' => $id];
@@ -138,6 +152,7 @@ final class InscripcionService
     public function marcarAsistencia(int $id, bool $asistio): bool
     {
         $this->inscripcionExistente($id);
+        $this->exigirQueCuente($id);
 
         if (!$asistio && $this->repositorio->certificadoDe($id) !== null) {
             throw new ValidationException('No se puede quitar la asistencia: ya se emitió el certificado.');
@@ -166,6 +181,10 @@ final class InscripcionService
         $d = $this->repositorio->datosParaCertificado($id);
         if ($d === null) {
             throw new RegistroNoEncontradoException('La inscripción no fue encontrada.');
+        }
+
+        if ((int) $d['esi_cuenta'] !== 1) {
+            throw new ValidationException('La inscripción no está en un estado que dé derecho al certificado.');
         }
 
         if ((int) $d['ins_asistio'] !== 1) {
@@ -219,6 +238,50 @@ final class InscripcionService
             'secretario' => $secretario,
             'secretario_cargo' => $femSecretario ? 'Directora Secretaria' : 'Director Secretario',
         ];
+    }
+
+    /** @return array<int,array<string,mixed>> estados para el combo del formulario */
+    public function listarEstados(): array
+    {
+        return array_map(static fn (array $f): array => [
+            'codigo' => (string) $f['esi_codigo'],
+            'nombre' => (string) $f['esi_nombre'],
+            'cuenta' => (int) $f['esi_cuenta'] === 1,
+        ], $this->repositorio->estados());
+    }
+
+    /** @return array<string,mixed> */
+    private function estadoValido(string $codigo): array
+    {
+        $estado = $this->repositorio->estadoPorCodigo($codigo);
+
+        if ($estado === null) {
+            throw new ValidationException('El estado de la inscripción no es válido.', ['ins_estado' => 'Estado no válido.']);
+        }
+
+        return $estado;
+    }
+
+    /** Una inscripción se cancela solo si no tiene certificado ni una deuda ya generada (anula primero en Pagos de eventos). */
+    private function validarPuedeCancelarse(int $id): void
+    {
+        if ($this->repositorio->certificadoDe($id) !== null) {
+            throw new ValidationException('No se puede cancelar: la inscripción ya tiene un certificado emitido.', ['ins_estado' => 'Ya tiene certificado.']);
+        }
+
+        if ($this->repositorio->resumenPago($id)['total'] > 0) {
+            throw new ValidationException('No se puede cancelar: la inscripción ya tiene una deuda o un pago registrado en Pagos de eventos.', ['ins_estado' => 'Tiene deuda o pago registrado.']);
+        }
+    }
+
+    /** La asistencia y los certificados son solo de los inscritos (no de la lista de espera ni de los cancelados). */
+    private function exigirQueCuente(int $id): void
+    {
+        $d = $this->repositorio->datosParaCertificado($id);
+
+        if ($d !== null && (int) $d['esi_cuenta'] !== 1) {
+            throw new ValidationException('Solo los inscritos pueden tener asistencia: esta inscripción está en otro estado.');
+        }
     }
 
     private function inscripcionExistente(int $id): void
@@ -321,6 +384,7 @@ final class InscripcionService
             'costo' => $fila['ins_costo'] !== null ? (float) $fila['ins_costo'] : null,
             'fecha' => $fila['ins_fecha'],
             'estado' => trim((string) ($fila['ins_estado'] ?? '')),
+            'estadoNombre' => trim((string) ($fila['esi_nombre'] ?? $fila['ins_estado'] ?? '')),
             'asistio' => (int) ($fila['ins_asistio'] ?? 0) === 1,
             'certificado' => $fila['cer_codigo'] !== null ? (string) $fila['cer_codigo'] : null,
         ];
