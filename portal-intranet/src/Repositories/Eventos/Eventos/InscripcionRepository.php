@@ -41,7 +41,7 @@ final class InscripcionRepository extends BaseRepository
                LEFT JOIN TIPO_CURSO_EVENTO tce ON tce.tce_id = ce.tce_id
                LEFT JOIN INSCRIPCION i ON i.ce_id = ce.ce_id
               GROUP BY ce.ce_id, ce.ce_nombre, ce.ce_fecha_inicio, ce.ce_fecha_fin, ce.ce_costo_colegiado, ce.ce_costo_externo, ce.ce_estado, tce.tce_nombre
-              ORDER BY ce.ce_estado DESC, ce.ce_fecha_inicio DESC, ce.ce_id DESC'
+              ORDER BY ce.ce_id DESC'
         );
     }
 
