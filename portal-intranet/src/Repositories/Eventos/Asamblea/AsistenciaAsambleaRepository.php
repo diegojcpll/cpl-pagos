@@ -139,13 +139,31 @@ final class AsistenciaAsambleaRepository extends BaseRepository
            )";
 
     /** Agrega al padrón a los miembros que conforman la asamblea como Falta (los que ya estaban se respetan). */
-    public function generarPadron(int $asamId): int
+    /**
+     * Ceremonias oficiales (Reglamento Art. 22 y 23): participan todos los miembros activos, es decir, todos los
+     * colegiados hábiles (cualquier categoría). Trasladados, retirados, suspendidos, licenciados, etc. no.
+     */
+    private const PADRON_CEREMONIA = "
+        SELECT c.col_id
+          FROM COLEGIADO c
+          INNER JOIN ESTADO_HABILITACION eh ON eh.esthab_id = c.esthab_id
+         WHERE eh.esthab_abreviatura = 'HAB'
+    ";
+
+    /** @return array{0:string,1:array<int,int>} consulta de elegibles y sus parámetros */
+    private function elegibles(int $asamId, bool $ceremonia): array
     {
+        return $ceremonia ? [self::PADRON_CEREMONIA, []] : [self::PADRON_ELEGIBLES, [$asamId]];
+    }
+
+    public function generarPadron(int $asamId, bool $ceremonia = false): int
+    {
+        [$consulta, $extra] = $this->elegibles($asamId, $ceremonia);
         $stmt = $this->getConnection()->prepare(
             "INSERT IGNORE INTO asistencia_asamblea (asam_id, col_id, asis_condicion)
-             SELECT ?, e.col_id, 'F' FROM (" . self::PADRON_ELEGIBLES . ') e'
+             SELECT ?, e.col_id, 'F' FROM (" . $consulta . ') e'
         );
-        $stmt->execute([$asamId, $asamId]);
+        $stmt->execute([$asamId, ...$extra]);
 
         return $stmt->rowCount();
     }
@@ -154,14 +172,15 @@ final class AsistenciaAsambleaRepository extends BaseRepository
      * Quita del padrón a quienes no conforman la asamblea (por ejemplo, padrones generados antes de esta regla con
      * todos los colegiados): solo si siguen en Falta, sin multa ni deuda.
      */
-    public function depurarPadron(int $asamId): int
+    public function depurarPadron(int $asamId, bool $ceremonia = false): int
     {
+        [$consulta, $extra] = $this->elegibles($asamId, $ceremonia);
         $stmt = $this->getConnection()->prepare(
             "DELETE FROM asistencia_asamblea
               WHERE asam_id = ? AND asis_condicion = 'F' AND asis_genera_multa = 0 AND deu_id IS NULL
-                AND col_id NOT IN (SELECT e.col_id FROM (" . self::PADRON_ELEGIBLES . ') e)'
+                AND col_id NOT IN (SELECT e.col_id FROM (" . $consulta . ') e)'
         );
-        $stmt->execute([$asamId, $asamId]);
+        $stmt->execute([$asamId, ...$extra]);
 
         return $stmt->rowCount();
     }

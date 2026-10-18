@@ -80,14 +80,17 @@ final class AsistenciaAsambleaService
         $asamblea = $this->asambleaEditable($asamId);
         $this->exigirNoAnulada($asamblea);
 
-        $depurados = $this->repository->depurarPadron($asamId);
-        $agregados = $this->repository->generarPadron($asamId);
+        $ceremonia = (string) $asamblea['asam_tipo'] === 'C';
+        $depurados = $this->repository->depurarPadron($asamId, $ceremonia);
+        $agregados = $this->repository->generarPadron($asamId, $ceremonia);
 
-        $nota = $depurados > 0 ? " y {$depurados} retirado(s) por no conformar la asamblea (Estatuto Art. 56.a)" : '';
+        $regla = $ceremonia ? 'Reglamento Art. 22 y 23' : 'Estatuto Art. 56.a';
+        $quienes = $ceremonia ? 'todos los colegiados hábiles' : 'los directivos y los ordinarios y vitalicios hábiles';
+        $nota = $depurados > 0 ? " y {$depurados} retirado(s) por no corresponderles ({$regla})" : '';
 
         return $agregados > 0
-            ? "Padrón generado: {$agregados} miembro(s) agregado(s){$nota}. Lo conforman los directivos y los ordinarios y vitalicios hábiles."
-            : ($depurados > 0 ? "El padrón ya estaba completo; se depuraron {$depurados} que no conforman la asamblea (Estatuto Art. 56.a)" : 'El padrón ya estaba completo');
+            ? "Padrón generado: {$agregados} miembro(s) agregado(s){$nota}. Lo conforman {$quienes}."
+            : ($depurados > 0 ? "El padrón ya estaba completo; se depuraron {$depurados} que no corresponden ({$regla})" : 'El padrón ya estaba completo');
     }
 
     /**

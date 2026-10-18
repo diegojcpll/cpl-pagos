@@ -349,3 +349,4 @@ Revisión cruzada con el Estatuto (Art. 43.a, 52-58) y el Reglamento (Art. 13-23
 - [ ] portal-intranet/views/layout/admin_menu.php
 - [ ] portal-intranet/views/layout/admin_sidebar.php
 - [ ] portal-intranet/views/layout/admin_head.php
+- Ceremonias: el padrón incluye a **todos los colegiados hábiles** (Reglamento Art. 22 y 23); la asamblea sigue con directivos + ordinarios/vitalicios hábiles. Archivos ya listados arriba (AsistenciaAsambleaRepository.php y AsistenciaAsambleaService.php).
