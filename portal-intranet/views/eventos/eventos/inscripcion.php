@@ -166,8 +166,9 @@
 
                                 <div class="maintenance-form__grid">
                                     <div class="maintenance-form__group">
-                                        <label for="inscripcionCosto">Costo</label>
-                                        <input type="number" id="inscripcionCosto" name="ins_costo" step="0.01" min="0" placeholder="0.00">
+                                        <label for="inscripcionCosto">Costo (S/)</label>
+                                        <input type="number" id="inscripcionCosto" name="ins_costo" step="0.01" min="0" placeholder="Se calcula solo" readonly tabindex="-1">
+                                        <small class="maintenance-form__help" id="ayudaInscripcionCosto">La tarifa la fija el curso: costo de colegiado si la persona es colegiada hábil; si no, costo de externo (Reglamento Art. 40).</small>
                                     </div>
 
                                     <div class="maintenance-form__group">

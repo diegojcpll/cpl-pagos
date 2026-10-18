@@ -125,11 +125,13 @@ function configurarEventos() {
     inscripcionPersona?.addEventListener('change', () => {
         inscripcionPersona.classList.remove('is-invalid');
         if (errorInscripcionPersona) errorInscripcionPersona.textContent = '';
+        actualizarTarifa();
     });
 
     inscripcionCurso?.addEventListener('change', () => {
         inscripcionCurso.classList.remove('is-invalid');
         if (errorInscripcionCurso) errorInscripcionCurso.textContent = '';
+        actualizarTarifa();
     });
 
     inscripcionEstado?.addEventListener('input', (evento) => {
@@ -654,6 +656,37 @@ function abrirModalNuevaInscripcion() {
     mostrarModalInscripcion();
 }
 
+/** Pide al servidor la tarifa que corresponde a la persona y al curso elegidos y la muestra (no es editable). */
+async function actualizarTarifa() {
+    const perId = Number(inscripcionPersona?.value || 0);
+    const ceId = Number(inscripcionCurso?.value || 0);
+    const ayuda = document.getElementById('ayudaInscripcionCosto');
+
+    if (perId <= 0 || ceId <= 0) {
+        if (inscripcionCosto) inscripcionCosto.value = '';
+        return;
+    }
+
+    try {
+        const respuesta = await fetch(`${window.basePath}/api/eventos/eventos/inscripcion?action=tarifa&per_id=${perId}&ce_id=${ceId}`, {
+            headers: { Accept: 'application/json' },
+            credentials: 'same-origin'
+        });
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok || !resultado.ok) throw new Error(resultado.msg || 'No se pudo calcular la tarifa.');
+
+        // Si la selección cambió mientras se consultaba, se descarta esta respuesta.
+        if (Number(inscripcionPersona?.value || 0) !== perId || Number(inscripcionCurso?.value || 0) !== ceId) return;
+
+        if (inscripcionCosto) inscripcionCosto.value = Number(resultado.data.costo).toFixed(2);
+        if (ayuda) ayuda.textContent = `${resultado.data.motivo}. La tarifa la fija el curso (Reglamento Art. 40).`;
+    } catch (error) {
+        if (inscripcionCosto) inscripcionCosto.value = '';
+        if (ayuda) ayuda.textContent = error.message;
+    }
+}
+
 function abrirModalEditarInscripcion(inscripcion) {
     if (!modalInscripcion || !formInscripcion) return;
 
@@ -666,7 +699,7 @@ function abrirModalEditarInscripcion(inscripcion) {
     if (inscripcionId) inscripcionId.value = inscripcion.id;
     if (inscripcionPersona) inscripcionPersona.value = inscripcion.perId != null ? String(inscripcion.perId) : '';
     if (inscripcionCurso) inscripcionCurso.value = inscripcion.ceId != null ? String(inscripcion.ceId) : '';
-    if (inscripcionCosto) inscripcionCosto.value = inscripcion.costo ?? '';
+    if (inscripcionCosto) inscripcionCosto.value = inscripcion.costo != null ? Number(inscripcion.costo).toFixed(2) : '';
     if (inscripcionFecha) inscripcionFecha.value = formatearFechaParaInput(inscripcion.fecha);
     if (inscripcionEstado) inscripcionEstado.value = inscripcion.estado ?? '';
     if (tituloModalInscripcion) tituloModalInscripcion.textContent = 'Editar inscripción';
@@ -690,6 +723,7 @@ function abrirModalDuplicarInscripcion(inscripcion) {
     }
     if (inscripcionEstado) inscripcionEstado.value = 'I';
     if (tituloModalInscripcion) tituloModalInscripcion.textContent = 'Duplicar inscripción';
+    actualizarTarifa();
     if (descripcionModalInscripcion) descripcionModalInscripcion.textContent = 'Se creará una inscripción nueva con estos datos. Cambia la persona o el curso si hace falta.';
     cambiarEstadoBotonGuardar(false);
 }

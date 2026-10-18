@@ -51,9 +51,13 @@ final class InscripcionService
     /** @param array<string,mixed> $input @return array{id:int} */
     public function crear(array $input): array
     {
-        [$perId, $ceId, $costo, $fecha, $estado] = $this->extraerCampos($input);
+        [$perId, $ceId, , $fecha, $estado] = $this->extraerCampos($input);
 
         $this->validarSelecciones($perId, $ceId);
+        $this->validarInscribible($perId, $ceId, 0);
+
+        // El costo no se escribe: lo fija el curso (Reglamento Art. 40) según la condición de la persona.
+        $costo = $this->tarifa($perId, $ceId)['costo'];
 
         $id = $this->repositorio->crear($perId, $ceId, $costo, $fecha, $estado);
 
@@ -67,13 +71,22 @@ final class InscripcionService
             throw new ValidationException('La inscripción seleccionada no es válida.');
         }
 
-        if ($this->repositorio->buscarPorId($id) === null) {
+        $actual = $this->repositorio->buscarPorId($id);
+        if ($actual === null) {
             throw new RegistroNoEncontradoException('La inscripción no fue encontrada.');
         }
 
-        [$perId, $ceId, $costo, $fecha, $estado] = $this->extraerCampos($input);
+        [$perId, $ceId, , $fecha, $estado] = $this->extraerCampos($input);
 
         $this->validarSelecciones($perId, $ceId);
+
+        // Si no cambió ni la persona ni el curso se conserva el costo ya registrado; si cambió alguno se recalcula.
+        if ((int) $actual['per_id'] === $perId && (int) $actual['ce_id'] === $ceId) {
+            $costo = (float) $actual['ins_costo'];
+        } else {
+            $this->validarInscribible($perId, $ceId, $id);
+            $costo = $this->tarifa($perId, $ceId)['costo'];
+        }
 
         $this->repositorio->actualizar($id, $perId, $ceId, $costo, $fecha, $estado);
 
@@ -91,6 +104,59 @@ final class InscripcionService
         // es la tabla que bloquea).
         if ($this->repositorio->eliminar($id) !== 1) {
             throw new RuntimeException('No se pudo confirmar la eliminación de la inscripción.');
+        }
+    }
+
+    /**
+     * Tarifa que corresponde a la persona en el curso: costo de colegiado si es colegiada hábil (incluye vitalicios)
+     * u honoraria (Estatuto Art. 12 y 44); costo de externo en los demás casos (no colegiada, inhabilitada,
+     * suspendida, trasladada, retirada o expulsada).
+     *
+     * @return array{costo:float,aplica:string,motivo:string}
+     */
+    public function tarifa(int $perId, int $ceId): array
+    {
+        $this->validarSelecciones($perId, $ceId);
+
+        $curso = $this->repositorio->cursoParaInscripcion($ceId);
+        if ($curso === null) {
+            throw new RegistroNoEncontradoException('El curso o evento no fue encontrado.');
+        }
+
+        $condicion = $this->repositorio->condicionDeColegiado($perId);
+        $estado = $condicion !== null ? (string) ($condicion['esthab_abreviatura'] ?? '') : '';
+        $esHonorario = $condicion !== null && (int) $condicion['cat_id'] === 3 && !in_array($estado, ['EXP', 'RET', 'TRL'], true);
+        $esHabil = $condicion !== null && ($estado === 'HAB' || $esHonorario);
+
+        if ($esHabil) {
+            return [
+                'costo' => (float) ($curso['ce_costo_colegiado'] ?? 0),
+                'aplica' => 'Colegiado',
+                'motivo' => 'Colegiado hábil (tarifa de colegiado del curso)',
+            ];
+        }
+
+        $motivo = $condicion === null
+            ? 'No es colegiado (tarifa de externo del curso)'
+            : 'Colegiado no hábil (tarifa de externo del curso)';
+
+        return ['costo' => (float) ($curso['ce_costo_externo'] ?? 0), 'aplica' => 'Externo', 'motivo' => $motivo];
+    }
+
+    /** El curso debe estar activo y la persona no puede inscribirse dos veces en el mismo curso. */
+    private function validarInscribible(int $perId, int $ceId, int $excluirId): void
+    {
+        $curso = $this->repositorio->cursoParaInscripcion($ceId);
+        if ($curso === null) {
+            throw new RegistroNoEncontradoException('El curso o evento no fue encontrado.');
+        }
+
+        if ((string) $curso['ce_estado'] !== '1') {
+            throw new ValidationException('El curso o evento está inactivo: no admite inscripciones.', ['ce_id' => 'Curso o evento inactivo.']);
+        }
+
+        if ($this->repositorio->existeInscripcion($perId, $ceId, $excluirId)) {
+            throw new ValidationException('Esta persona ya está inscrita en el curso o evento.', ['per_id' => 'Ya está inscrita en este curso o evento.']);
         }
     }
 

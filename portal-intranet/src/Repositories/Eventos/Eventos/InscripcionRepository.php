@@ -44,7 +44,42 @@ final class InscripcionRepository extends BaseRepository
     /** @return array<string,mixed>|null */
     public function buscarPorId(int $id): ?array
     {
-        return $this->consultarUna('SELECT ins_id FROM INSCRIPCION WHERE ins_id = ? LIMIT 1', [$id]);
+        return $this->consultarUna('SELECT ins_id, per_id, ce_id, ins_costo FROM INSCRIPCION WHERE ins_id = ? LIMIT 1', [$id]);
+    }
+
+    /** @return array<string,mixed>|null estado y tarifas del curso o evento */
+    public function cursoParaInscripcion(int $ceId): ?array
+    {
+        return $this->consultarUna(
+            'SELECT ce_id, ce_nombre, ce_estado, ce_costo_colegiado, ce_costo_externo FROM CURSO_EVENTO WHERE ce_id = ? LIMIT 1',
+            [$ceId]
+        );
+    }
+
+    /**
+     * Condición de la persona como colegiada (categoría y estado de habilitación); null si no es colegiada.
+     *
+     * @return array<string,mixed>|null
+     */
+    public function condicionDeColegiado(int $perId): ?array
+    {
+        return $this->consultarUna(
+            'SELECT c.cat_id, eh.esthab_abreviatura
+               FROM COLEGIADO c
+               LEFT JOIN ESTADO_HABILITACION eh ON eh.esthab_id = c.esthab_id
+              WHERE c.per_id = ?
+              ORDER BY c.col_id ASC
+              LIMIT 1',
+            [$perId]
+        );
+    }
+
+    public function existeInscripcion(int $perId, int $ceId, int $excluirId = 0): bool
+    {
+        return $this->consultarUna(
+            'SELECT 1 FROM INSCRIPCION WHERE per_id = ? AND ce_id = ? AND ins_id <> ? LIMIT 1',
+            [$perId, $ceId, $excluirId]
+        ) !== null;
     }
 
     public function crear(int $perId, int $ceId, float $costo, string $fecha, string $estado): int

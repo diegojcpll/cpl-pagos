@@ -354,3 +354,14 @@ Revisión cruzada con el Estatuto (Art. 43.a, 52-58) y el Reglamento (Art. 13-23
 - Ceremonias: la pantalla Convocatoria ceremonias también habla de «ceremonia» en todo el texto visible (listado, formulario, modales, placeholders). Archivos ya listados: convocatoria_asamblea.php y convocatoria_asamblea.js.
 - Ceremonias: los mensajes del servidor (avisos al crear/editar/eliminar/cerrar y errores) también hablan de «ceremonia».
 - [ ] portal-intranet/src/Support/RespondeJsonPorFamilia.php (NUEVO)
+
+## 2026-10-18 · Inscripción a cursos y eventos: costo automático (Estatuto Art. 99.h; Reglamento Art. 40)
+- El costo ya no se escribe: lo fija el curso (costo colegiado si la persona es colegiada hábil u honoraria; costo externo si no es colegiada o no está hábil). Campo de solo lectura que se calcula al elegir persona y curso; al editar solo se recalcula si cambia la persona o el curso.
+- No se puede inscribir en un curso inactivo ni inscribir dos veces a la misma persona en el mismo curso.
+- Sin cambios de BD. Los costos se registran en Curso evento (Costo colegiado / Costo externo).
+
+- [ ] portal-intranet/src/Repositories/Eventos/Eventos/InscripcionRepository.php
+- [ ] portal-intranet/src/Services/Eventos/Eventos/InscripcionService.php
+- [ ] portal-intranet/src/Controllers/Eventos/Eventos/InscripcionController.php
+- [ ] portal-intranet/views/eventos/eventos/inscripcion.php
+- [ ] portal-intranet/public/assets/js/eventos/eventos/inscripcion.js
