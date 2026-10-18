@@ -165,6 +165,8 @@ $router->post('/api/portalweb/contenido/comisiones', 'PortalIntranet\Controllers
  */
 $router->get('/api/portalweb/gestionoperativa/mesa_partes', 'PortalIntranet\Controllers\PortalWeb\GestionOperativa\MesaPartesController@api');
 $router->post('/api/portalweb/gestionoperativa/mesa_partes', 'PortalIntranet\Controllers\PortalWeb\GestionOperativa\MesaPartesController@api');
+// Descarga de TODOS los archivos de una solicitud en un solo ZIP.
+$router->get('/api/portalweb/gestionoperativa/mesa_partes_zip', 'PortalIntranet\Controllers\PortalWeb\GestionOperativa\MesaPartesController@descargarZip');
 
 /**
  * Migrado desde api/documentos.php. 'crear' llega como multipart/form-data

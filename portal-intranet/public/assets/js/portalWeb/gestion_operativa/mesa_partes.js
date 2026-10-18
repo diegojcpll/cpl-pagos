@@ -20,19 +20,21 @@ let idAGestionarMesa = null;
 const API_URL = `${window.basePath}/api/portalweb/gestionoperativa/mesa_partes`;
 
 const PERMISOS_MESA = window.__PERMISOS_MESA_PARTES || {
-    view: true, accept: false, observe: false, reject: false, derive: false, delete: false
+    view: true, review: false, accept: false, observe: false, reject: false, derive: false, delete: false
 };
 
 const MESA_ESTADO_BADGE = {
     Aceptado: 'status-badge--active',
     Derivado: 'status-badge--active',
     Registrado: 'status-badge--info',
+    'En revisión': 'status-badge--neutral',
     Observado: 'status-badge--info',
     Rechazado: 'status-badge--inactive',
     Cerrado: 'status-badge--inactive',
 };
 
 const MESA_ACCION_TEXTOS = {
+    revisar: { titulo: 'Poner en revisión', descripcion: 'La solicitud pasará al estado En revisión y se notificará al solicitante por correo.', boton: 'Poner en revisión' },
     aceptar: { titulo: 'Aceptar solicitud', descripcion: 'La solicitud pasará al estado Aceptado.', boton: 'Aceptar' },
     observar: { titulo: 'Observar solicitud', descripcion: 'La solicitud pasará al estado Observado.', boton: 'Guardar observación' },
     rechazar: { titulo: 'Rechazar solicitud', descripcion: 'La solicitud pasará al estado Rechazado.', boton: 'Rechazar' },
@@ -348,8 +350,12 @@ function crearFilaMesa(item) {
 
     const acciones = [
         `<button type="button" class="row-actions-button" data-action="ver" data-id="${item.id}" title="Ver detalle" aria-label="Ver detalle de la solicitud ${item.id}"><i class="fa-regular fa-eye" aria-hidden="true"></i></button>`,
+        `<button type="button" class="row-actions-button" data-action="descargar_zip" data-id="${item.id}" title="Descargar todo (ZIP)" aria-label="Descargar todos los archivos de la solicitud ${item.id} en ZIP"><i class="fa-solid fa-file-zipper" aria-hidden="true"></i></button>`,
     ];
 
+    if (PERMISOS_MESA.review) {
+        acciones.push(`<button type="button" class="row-actions-button" data-action="revisar" data-id="${item.id}" title="Poner en revisión" aria-label="Poner en revisión la solicitud ${item.id}"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>`);
+    }
     if (PERMISOS_MESA.accept) {
         acciones.push(`<button type="button" class="row-actions-button row-actions-button--activate" data-action="aceptar" data-id="${item.id}" title="Aceptar" aria-label="Aceptar solicitud ${item.id}"><i class="fa-solid fa-check" aria-hidden="true"></i></button>`);
     }
@@ -419,7 +425,11 @@ function controlarClickDocumentoMesa(evento) {
         abrirModalVerMesa(id);
         return;
     }
-    if (['aceptar', 'observar', 'rechazar', 'derivar'].includes(accion)) {
+    if (accion === 'descargar_zip') {
+        window.open(`${API_URL}_zip?id=${id}`, '_blank');
+        return;
+    }
+    if (['revisar', 'aceptar', 'observar', 'rechazar', 'derivar'].includes(accion)) {
         abrirModalGestionarMesa(accion, id);
         return;
     }

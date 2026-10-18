@@ -225,10 +225,68 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             ]);
         }
 
+        // ID del expediente de colegiatura recien creado (ultimo INSERT).
+        $tcId = (int) $pdo->lastInsertId();
+
+        // PASO D: la solicitud tambien queda en Mesa de Partes de la intranet, enlazada por tra_id.
+        // La abreviatura del tipo de documento es FK de MESA_PARTES; si no se resuelve, queda NULL.
+        $docAbrev = null;
+        if ($tipo_doc !== null) {
+            try {
+                $stmtAbrev = $pdo->prepare("SELECT tipo_dociden_abreviatura FROM TIPO_DOC_IDENTIDAD WHERE tipo_dociden_id = ? LIMIT 1");
+                $stmtAbrev->execute([$tipo_doc]);
+                $docAbrev = $stmtAbrev->fetchColumn() ?: null;
+            } catch (Exception $eAbrev) {
+                $docAbrev = null;
+            }
+        }
+
+        $stmtMesa = $pdo->prepare("INSERT INTO MESA_PARTES (
+            tra_id, per_tipo_persona, tipo_dociden_abreviatura, per_nro_dociden,
+            per_ape_paterno, per_ape_materno, per_nombres, per_genero, per_direccion,
+            ubigeo_id, per_telefono, per_email, asunto, mensaje, rutas_pdf, estado
+        ) VALUES (?, 'Natural', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Registrado')");
+        $stmtMesa->execute([
+            $traIdGeneral, $docAbrev, $num_doc,
+            $ap_paterno, $ap_materno, $nombres, $genero, $direccion,
+            $ubigeo, $telefono, $correo,
+            'Solicitud de Colegiatura - ' . trim($nombres . ' ' . $ap_paterno . ' ' . $ap_materno),
+            'Solicitud de incorporacion al CPL enviada desde el portal publico.',
+            $rutasText
+        ]);
+
+        // PASO E: primera etapa del seguimiento del expediente.
+        $pdo->prepare("INSERT INTO tramite_colegiatura_etapa
+            (tc_id, tce_etapa, tce_estado_etapa, tce_responsable, tce_accion, tce_fecha_hora)
+            VALUES (?, 'Mesa de Partes', 'En trámite', 'Portal publico', 'Solicitud registrada por el postulante', NOW())")
+            ->execute([$tcId]);
+
         $pdo->commit();
         $registroExitoso = true;
 
-    } catch (Exception $e) { 
+        // PASO F: correo de confirmacion al postulante, ya fuera de la transaccion.
+        // Si el correo falla no se pierde la solicitud (Mailer registra el error).
+        try {
+            require_once dirname(__DIR__, 2) . '/core/lib/ColegiaturaMailer.php';
+            $adjuntosCorreo = [];
+            foreach ($rutasGuardadas as $rutaRel) {
+                $abs = dirname(__DIR__, 2) . '/' . ltrim($rutaRel, '/');
+                if (is_file($abs)) {
+                    $adjuntosCorreo[] = $abs;
+                }
+            }
+            ColegiaturaMailer::notificar([
+                'evento' => 'confirmacion',
+                'para' => $correo,
+                'nombre' => trim($nombres . ' ' . $ap_paterno),
+                'expediente' => ColegiaturaMailer::numeroExpediente($tcId),
+                'adjuntos' => $adjuntosCorreo,
+            ]);
+        } catch (Throwable $eMail) {
+            error_log('[Colegiatura] No se pudo enviar el correo de confirmacion: ' . $eMail->getMessage());
+        }
+
+    } catch (Exception $e) {
         $pdo->rollBack();
         
         // 🔴 EL CHIVATO: Esto detendrá la página y te mostrará el error en la cara si algo falla en SQL

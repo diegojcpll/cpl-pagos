@@ -284,6 +284,7 @@
         window.basePath = <?= json_encode($basePath ?? '', JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
         window.__PERMISOS_MESA_PARTES = {
             view: true,
+            review: <?= json_encode($canReviewMesaPartes ?? false); ?>,
             accept: <?= json_encode($canAcceptMesaPartes ?? false); ?>,
             observe: <?= json_encode($canObserveMesaPartes ?? false); ?>,
             reject: <?= json_encode($canRejectMesaPartes ?? false); ?>,

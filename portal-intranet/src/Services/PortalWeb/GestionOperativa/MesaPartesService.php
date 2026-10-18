@@ -64,10 +64,11 @@ final class MesaPartesService
         ];
     }
 
-    /** @return string nuevo estado */
-    public function gestionar(int $id, string $accion, string $observacion, string $areaDestino): string
+    /** @return array{estado:string, notificacion:?array<string,mixed>} */
+    public function gestionar(int $id, string $accion, string $observacion, string $areaDestino): array
     {
         $permisoPorAccion = [
+            'revisar' => 'review',
             'aceptar' => 'accept',
             'observar' => 'observe',
             'rechazar' => 'reject',
@@ -82,11 +83,13 @@ final class MesaPartesService
             throw new ValidationException('No tienes permisos para realizar esta acción.');
         }
 
-        if ($this->repositorio->buscarPorId($id) === null) {
+        $fila = $this->repositorio->buscarCompleto($id);
+        if ($fila === null) {
             throw new RegistroNoEncontradoException('La solicitud no fue encontrada.');
         }
 
         $estadosPorAccion = [
+            'revisar' => ['estado' => 'En revisión', 'obsPorDefecto' => 'Solicitud en revisión.'],
             'aceptar' => ['estado' => 'Aceptado', 'obsPorDefecto' => 'Solicitud aceptada.'],
             'observar' => ['estado' => 'Observado', 'obsPorDefecto' => 'Solicitud observada.'],
             'rechazar' => ['estado' => 'Rechazado', 'obsPorDefecto' => 'Solicitud rechazada.'],
@@ -106,7 +109,145 @@ final class MesaPartesService
 
         $this->repositorio->actualizarEstado($id, $nuevoEstado, $obs);
 
-        return $nuevoEstado;
+        // Registra la etapa de seguimiento (rapido) y PREPARA el correo, pero no
+        // lo envia aqui: el correo se manda despues de responderle al navegador
+        // (ver MesaPartesController), para que "Aceptar" no se quede esperando.
+        $notificacion = $this->registrarYPrepararNotificacion($fila, $nuevoEstado, (string) $obs);
+
+        return ['estado' => $nuevoEstado, 'notificacion' => $notificacion];
+    }
+
+    /**
+     * Registra la etapa de trazabilidad (cuando la solicitud viene de Colegiatura)
+     * y devuelve el "payload" del correo a enviar, o null si no hay que notificar.
+     *
+     * @param array<string,mixed> $fila Fila de mesa_partes (buscarCompleto)
+     * @return array<string,mixed>|null
+     */
+    private function registrarYPrepararNotificacion(array $fila, string $nuevoEstado, string $observacion): ?array
+    {
+        // Cargar el notificador ANTES de usar cualquiera de sus metodos estaticos.
+        require_once PROJECT_ROOT . '/core/lib/ColegiaturaMailer.php';
+
+        $traId = isset($fila['tra_id']) ? (int) $fila['tra_id'] : 0;
+        $correo = trim((string) ($fila['per_email'] ?? ''));
+
+        $nombre = trim((string) ($fila['per_razon_social'] ?? '')) !== ''
+            ? trim((string) $fila['per_razon_social'])
+            : trim(((string) ($fila['per_nombres'] ?? '')) . ' ' . ((string) ($fila['per_ape_paterno'] ?? '')));
+
+        // Expediente + etapa solo si la solicitud proviene de un tramite de colegiatura.
+        $tcId = $traId > 0 ? $this->repositorio->obtenerTcIdPorTramite($traId) : null;
+        $expediente = $tcId !== null ? \ColegiaturaMailer::numeroExpediente($tcId) : '';
+
+        if ($tcId !== null) {
+            try {
+                $usuario = function_exists('currentUser') ? (currentUser() ?? []) : [];
+                $responsable = trim((string) ($usuario['nombre'] ?? $usuario['per_nombres'] ?? 'Mesa de Partes'));
+                $usuId = isset($usuario['id']) ? (int) $usuario['id'] : null;
+                $this->repositorio->registrarEtapa(
+                    $tcId,
+                    'Mesa de Partes',
+                    $this->estadoDeEtapa($nuevoEstado),
+                    $responsable !== '' ? $responsable : 'Mesa de Partes',
+                    $observacion !== '' ? $observacion : ('Estado cambiado a ' . $nuevoEstado),
+                    $usuId
+                );
+            } catch (\Throwable $e) {
+                error_log('[MesaPartes] No se pudo registrar la etapa: ' . $e->getMessage());
+            }
+        }
+
+        // Correo: solo para los estados notificables y si hay destinatario.
+        $evento = \ColegiaturaMailer::eventoPorEstado($nuevoEstado);
+        if ($evento === null || $correo === '') {
+            return null;
+        }
+
+        return [
+            'evento' => $evento,
+            'para' => $correo,
+            'nombre' => $nombre,
+            'expediente' => $expediente,
+            'comentario' => $observacion,
+            // Los adjuntos solo se envian al aceptar (para no reenviar todo en cada cambio).
+            'adjuntos' => $evento === 'aceptado'
+                ? $this->resolverAdjuntosFisicos((string) ($fila['rutas_pdf'] ?? ''))
+                : [],
+        ];
+    }
+
+    /** La etapa de seguimiento solo admite Completado, Observado o En trámite: se traduce el estado de Mesa de partes. */
+    private function estadoDeEtapa(string $estado): string
+    {
+        return match ($estado) {
+            'Observado' => 'Observado',
+            'Registrado', 'En revisión' => 'En trámite',
+            default => 'Completado',
+        };
+    }
+
+    /**
+     * Envia el correo de seguimiento. Pensado para llamarse DESPUES de haberle
+     * respondido al navegador (envio "en segundo plano"). Nunca lanza.
+     *
+     * @param array<string,mixed> $notificacion Payload de registrarYPrepararNotificacion
+     */
+    public function enviarNotificacion(array $notificacion): void
+    {
+        if (empty($notificacion)) {
+            return;
+        }
+        try {
+            require_once PROJECT_ROOT . '/core/lib/ColegiaturaMailer.php';
+            \ColegiaturaMailer::notificar($notificacion);
+        } catch (\Throwable $e) {
+            error_log('[MesaPartes] No se pudo enviar el correo: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Convierte rutas_pdf en rutas FISICAS existentes, restringidas a las
+     * carpetas de subidas permitidas (uploads/tramites y mesa_partes_pdf).
+     *
+     * @return array<int,string>
+     */
+    private function resolverAdjuntosFisicos(string $rutas): array
+    {
+        $rutas = trim($rutas);
+        if ($rutas === '') {
+            return [];
+        }
+
+        $json = json_decode($rutas, true);
+        $partes = json_last_error() === JSON_ERROR_NONE && is_array($json)
+            ? $json
+            : explode(',', $rutas);
+
+        $permitidas = array_filter([
+            realpath(PROJECT_ROOT . '/uploads/tramites'),
+            realpath(PROJECT_ROOT . '/portal-public/mesa_partes_pdf'),
+        ]);
+
+        $fisicas = [];
+        foreach ($partes as $ruta) {
+            $ruta = trim((string) $ruta);
+            if ($ruta === '' || preg_match('#^https?://#i', $ruta)) {
+                continue;
+            }
+            $abs = realpath(PROJECT_ROOT . '/' . ltrim($ruta, '/'));
+            if ($abs === false || !is_file($abs)) {
+                continue;
+            }
+            foreach ($permitidas as $base) {
+                if (strncmp($abs, $base, strlen($base)) === 0) {
+                    $fisicas[] = $abs;
+                    break;
+                }
+            }
+        }
+
+        return $fisicas;
     }
 
     public function eliminar(int $id, string $projectRoot): void
@@ -137,6 +278,25 @@ final class MesaPartesService
                 @unlink($rutaSegura);
             }
         }
+    }
+
+    /**
+     * Datos para la descarga en ZIP de todos los archivos de una solicitud.
+     *
+     * @return array{id:int, nombre:string, archivos:array<int,string>}
+     */
+    public function archivosParaDescarga(int $id): array
+    {
+        $fila = $this->repositorio->buscarCompleto($id);
+        if ($fila === null) {
+            throw new RegistroNoEncontradoException('La solicitud no fue encontrada.');
+        }
+
+        return [
+            'id' => (int) $fila['mesa_parte_id'],
+            'nombre' => $this->obtenerSolicitante($fila),
+            'archivos' => $this->resolverAdjuntosFisicos((string) ($fila['rutas_pdf'] ?? '')),
+        ];
     }
 
     private function sumarDiasHabiles(string $fecha, int $dias = 10): string

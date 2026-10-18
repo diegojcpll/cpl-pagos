@@ -70,7 +70,7 @@ final class PermisoCatalogoService
     private const ACCIONES_PROPIAS = [
         'bolsa_laboral' => ['view' => 'Ver', 'create' => 'Crear', 'edit' => 'Editar', 'delete' => 'Eliminar', 'export' => 'Exportar'],
         'tramites' => ['view' => 'Ver', 'review' => 'Revisar', 'approve' => 'Aprobar', 'reject' => 'Rechazar', 'observe' => 'Observar', 'delete' => 'Eliminar'],
-        'mesa_partes' => ['view' => 'Ver', 'delete' => 'Eliminar', 'accept' => 'Aceptar', 'observe' => 'Observar', 'reject' => 'Rechazar', 'derive' => 'Derivar'],
+        'mesa_partes' => ['view' => 'Ver', 'delete' => 'Eliminar', 'review' => 'Poner en revisión', 'accept' => 'Aceptar', 'observe' => 'Observar', 'reject' => 'Rechazar', 'derive' => 'Derivar'],
         'gestion_tickets' => ['view' => 'Ver', 'delete' => 'Eliminar', 'accept' => 'Aceptar', 'observe' => 'Observar', 'reject' => 'Rechazar', 'derive' => 'Derivar'],
         'tipo_tramites' => ['view' => 'Ver', 'create' => 'Crear', 'edit' => 'Editar', 'disable' => 'Desactivar', 'delete' => 'Eliminar'],
         'publicaciones' => ['view' => 'Ver', 'create' => 'Crear', 'edit' => 'Editar', 'delete' => 'Eliminar', 'duplicate' => 'Duplicar', 'change_status' => 'Cambiar estado'],

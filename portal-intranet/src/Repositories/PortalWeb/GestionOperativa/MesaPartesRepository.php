@@ -54,6 +54,42 @@ final class MesaPartesRepository extends BaseRepository
         return $this->consultarUna('SELECT mesa_parte_id, rutas_pdf FROM MESA_PARTES WHERE mesa_parte_id = ?', [$id]);
     }
 
+    /**
+     * Fila con los datos necesarios para notificar por correo y enlazar con el
+     * tramite de colegiatura (cuando la solicitud vino de ese formulario).
+     *
+     * @return array<string,mixed>|null
+     */
+    public function buscarCompleto(int $id): ?array
+    {
+        return $this->consultarUna(
+            'SELECT mesa_parte_id, tra_id, per_email, per_nombres, per_ape_paterno, per_ape_materno,
+                    per_razon_social, asunto, estado, rutas_pdf
+             FROM MESA_PARTES WHERE mesa_parte_id = ?',
+            [$id]
+        );
+    }
+
+    /**
+     * Devuelve el tc_id (expediente de colegiatura) asociado a un tra_id, o null.
+     */
+    public function obtenerTcIdPorTramite(int $traId): ?int
+    {
+        $fila = $this->consultarUna('SELECT tc_id FROM TRAMITE_COLEGIATURA WHERE tra_id = ? LIMIT 1', [$traId]);
+        return $fila !== null ? (int) $fila['tc_id'] : null;
+    }
+
+    /** Registra una etapa de trazabilidad del expediente de colegiatura. */
+    public function registrarEtapa(int $tcId, string $etapa, string $estado, string $responsable, string $accion, ?int $usuId): void
+    {
+        $this->ejecutar(
+            'INSERT INTO tramite_colegiatura_etapa
+                (tc_id, tce_etapa, tce_estado_etapa, tce_responsable, tce_accion, tce_fecha_hora, usu_id)
+             VALUES (?, ?, ?, ?, ?, NOW(), ?)',
+            [$tcId, $etapa, $estado, $responsable, $accion, $usuId]
+        );
+    }
+
     public function actualizarEstado(int $id, string $estado, string $observacion): void
     {
         $this->ejecutar('UPDATE MESA_PARTES SET estado = ?, observacion = ? WHERE mesa_parte_id = ?', [$estado, $observacion, $id]);
