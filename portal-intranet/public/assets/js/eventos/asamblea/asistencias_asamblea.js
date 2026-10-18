@@ -645,7 +645,7 @@ async function accion(nombre, cuerpo, recargarAsambleas = false) {
 
 function generarAsistencia() {
     if (!PERMISOS.canGenerate) return avisar('Sin permisos para generar la asistencia.', false);
-    if (!asambleaId) return avisar('Selecciona una asamblea primero.', false);
+    if (!asambleaId) return avisar(t('Selecciona una asamblea primero.'), false);
 
     confirmar({
         titulo: 'Generar asistencia',
@@ -734,7 +734,7 @@ function reiniciar() {
 
 function cerrarAsamblea() {
     if (!PERMISOS.canClose) return avisar(t('Sin permisos para cerrar la asamblea.'), false);
-    if (!asambleaId) return avisar('Selecciona una asamblea primero.', false);
+    if (!asambleaId) return avisar(t('Selecciona una asamblea primero.'), false);
 
     const faltas = padron.filter((r) => r.asis_condicion === 'F' && Number(r.asis_genera_multa) !== 1).length;
     const tardanzas = padron.filter((r) => r.asis_condicion === 'T' && Number(r.asis_genera_multa) !== 1).length;
