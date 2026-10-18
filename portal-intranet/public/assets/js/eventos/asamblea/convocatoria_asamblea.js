@@ -18,6 +18,11 @@ const PERMISOS = window.asambleaPermissions || {};
 
 const TIPOS = {O: 'Ordinaria', E: 'Extraordinaria', C: 'Ceremonia'};
 const ES_CEREMONIA = window.familiaConvocatoria === 'ceremonia';
+
+/** En ceremonias los textos fijos hablan de «ceremonia» en vez de «asamblea». */
+const t = (s) => (ES_CEREMONIA
+    ? s.replace(/asambleas/g, 'ceremonias').replace(/Asambleas/g, 'Ceremonias').replace(/asamblea/g, 'ceremonia').replace(/Asamblea/g, 'Ceremonia')
+    : s);
 const MODALIDADES = {P: 'Presencial', V: 'Virtual', M: 'Mixta'};
 const REGISTROS = {C: 'Convocada', E: 'En curso', R: 'Realizada', A: 'Anulada'};
 const CLASE_REGISTRO = {C: 'neutral', E: 'info', R: 'active', A: 'inactive'};
@@ -80,8 +85,8 @@ const paginacion = MaintenancePagination.crear({
     tamanoInferiorId: 'registrosPorPaginaAsambleasInferior',
     resumenId: 'resumenAsambleas',
     totalId: 'totalAsambleas',
-    singular: 'asamblea',
-    plural: 'asambleas',
+    singular: ES_CEREMONIA ? 'ceremonia' : 'asamblea',
+    plural: ES_CEREMONIA ? 'ceremonias' : 'asambleas',
     alRenderizar: pintarFilas
 });
 
@@ -187,7 +192,7 @@ async function cargarAsambleas() {
         const resultado = await pedir('listar');
 
         if (!resultado.ok) {
-            throw new Error(resultado.msg || 'No se pudieron cargar las asambleas.');
+            throw new Error(resultado.msg || t('No se pudieron cargar las asambleas.'));
         }
 
         asambleas = (resultado.data || []).sort((a, b) => Number(b.asam_id) - Number(a.asam_id));
@@ -235,7 +240,7 @@ function crearFila(a) {
     if (PERMISOS.canEdit && !cerrada) {
         acciones.push(`
         <button type="button" class="row-actions-button" data-action="editar" data-id="${id}"
-                title="Editar asamblea" aria-label="Editar ${titulo}">
+                title="${t('Editar asamblea')}" aria-label="Editar ${titulo}">
             <i class="fa-regular fa-pen-to-square" aria-hidden="true"></i>
         </button>`);
     }
@@ -252,7 +257,7 @@ function crearFila(a) {
     if (PERMISOS.canDelete && !cerrada) {
         acciones.push(`
         <button type="button" class="row-actions-button row-actions-button--danger" data-action="eliminar" data-id="${id}"
-                title="Eliminar asamblea" aria-label="Eliminar ${titulo}">
+                title="${t('Eliminar asamblea')}" aria-label="Eliminar ${titulo}">
             <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
         </button>`);
     }
@@ -610,7 +615,7 @@ async function guardarAsamblea(evento) {
         const resultado = await enviar(id ? 'editar' : 'crear', datos);
 
         if (!resultado.ok) {
-            throw new Error(resultado.msg || 'No se pudo guardar la asamblea.');
+            throw new Error(resultado.msg || t('No se pudo guardar la asamblea.'));
         }
 
         mostrarLista();
@@ -651,7 +656,7 @@ function abrirConfirmacionEstado(ids, nuevoEstado, descripcion) {
 
     accionPendiente = {tipo: 'estado', ids, nuevoEstado};
 
-    $('tituloModalEstadoAsamblea').textContent = `${activar ? 'Activar' : 'Desactivar'} ${ids.length > 1 ? 'asambleas' : 'asamblea'}`;
+    $('tituloModalEstadoAsamblea').textContent = `${activar ? 'Activar' : 'Desactivar'} ${t(ids.length > 1 ? 'asambleas' : 'asamblea')}`;
     $('descripcionModalEstadoAsamblea').textContent = descripcion;
     $('textoBtnConfirmarEstadoAsamblea').textContent = activar ? 'Activar' : 'Desactivar';
 
@@ -678,7 +683,7 @@ function pedirCambioEstado(id) {
     abrirConfirmacionEstado(
         [id],
         activa ? 0 : 1,
-        `¿Deseas ${activa ? 'desactivar' : 'activar'} la asamblea "${asamblea.asam_titulo}"?`
+        `¿Deseas ${activa ? 'desactivar' : 'activar'} ${t('la asamblea')} "${asamblea.asam_titulo}"?`
     );
 }
 
@@ -721,7 +726,7 @@ function pedirEliminar(id) {
 
     if (!PERMISOS.canDelete || !asamblea) return;
 
-    abrirConfirmacionEliminar([id], `¿Deseas eliminar permanentemente la asamblea "${asamblea.asam_titulo}"?`);
+    abrirConfirmacionEliminar([id], `¿Deseas eliminar permanentemente ${t('la asamblea')} "${asamblea.asam_titulo}"?`);
 }
 
 async function confirmarEliminacion() {

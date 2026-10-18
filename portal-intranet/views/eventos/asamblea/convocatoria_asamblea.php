@@ -4,6 +4,48 @@
 // NOTA: Permisos ($can*), $conceptos, $conceptoMonto y $asambleaRutas los arma
 //       ConvocatoriaAsambleaController::index(). Sin lógica de negocio aquí.
 // ==============================================================================
+// En ceremonias, dentro del contenido de la página (<main>) el texto visible habla de «ceremonia» en vez de «asamblea».
+// Solo se tocan los nodos de texto y los atributos placeholder/title/aria-label: nunca ids, clases, rutas ni scripts.
+// Se respeta lo que cita al Estatuto sobre la asamblea que aprueba la multa.
+if ($esCeremonia) {
+    ob_start(static function (string $html): string {
+        $cambiar = static function (string $texto): string {
+            $texto = str_replace(
+                ['Ej: Asamblea General Ordinaria 2026', 'aprobación de la asamblea)'],
+                ['Ej: Ceremonia de juramento 2026', 'aprobación de la asamblea__KEEP)'],
+                $texto
+            );
+            $texto = preg_replace(
+                ['/(?<![\w-])asambleas(?![\w-])/u', '/(?<![\w-])Asambleas(?![\w-])/u', '/(?<![\w-])asamblea(?![\w-])/u', '/(?<![\w-])Asamblea(?![\w-])/u'],
+                ['ceremonias', 'Ceremonias', 'ceremonia', 'Ceremonia'],
+                $texto
+            ) ?? $texto;
+
+            return str_replace('asamblea__KEEP', 'asamblea', $texto);
+        };
+
+        $inicio = strpos($html, '<main');
+        $fin = strrpos($html, '</main>');
+        if ($inicio === false || $fin === false) {
+            return $html;
+        }
+
+        $partes = preg_split('/(<script\b.*?<\/script>|<style\b.*?<\/style>|<[^>]+>)/is', substr($html, $inicio, $fin - $inicio), -1, PREG_SPLIT_DELIM_CAPTURE);
+        foreach ($partes as $n => $parte) {
+            if ($n % 2 === 0) {
+                $partes[$n] = $cambiar($parte);
+            } elseif ($parte !== '' && $parte[0] === '<' && !preg_match('/^<(script|style)\b/i', $parte)) {
+                $partes[$n] = preg_replace_callback(
+                    '/\b(placeholder|title|aria-label)="([^"]*)"/u',
+                    static fn (array $m): string => $m[1] . '="' . $cambiar($m[2]) . '"',
+                    $parte
+                );
+            }
+        }
+
+        return substr($html, 0, $inicio) . implode('', $partes) . substr($html, $fin);
+    });
+}
 ?>
 <!DOCTYPE html>
 <html lang="es">
