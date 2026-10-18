@@ -29,8 +29,10 @@
 
                 <div class="maintenance-header">
                     <div class="maintenance-header__content">
-                        <h1><i class="fa-solid <?= e($moduleIcon ?? 'fa-clipboard-check'); ?>" aria-hidden="true"></i> Asistencias</h1>
-                        <p>Asistencia de colegiados convocados. "Marcar a todos" registra en bloque; al cerrar la asamblea se generan las multas (DEUDA) por falta injustificada.</p>
+                        <h1><i class="fa-solid <?= e($moduleIcon ?? 'fa-clipboard-check'); ?>" aria-hidden="true"></i> <?= $esCeremonia ? 'Asistencias ceremonias' : 'Asistencias asamblea'; ?></h1>
+                        <p><?= $esCeremonia
+                            ? 'Asistencia de los colegiados convocados a la ceremonia. "Marcar a todos" registra en bloque; al cerrar la ceremonia se generan las multas (DEUDA) por falta injustificada.'
+                            : 'Asistencia de colegiados convocados. "Marcar a todos" registra en bloque; al cerrar la asamblea se generan las multas (DEUDA) por falta injustificada.'; ?></p>
                     </div>
 
                     <div class="maintenance-header__actions">
@@ -96,11 +98,11 @@
 
                 <p class="maintenance-form-message asistencia-quorum" id="panelQuorum" role="status" aria-live="polite" hidden></p>
 
-                <section class="maintenance-filter-bar" aria-label="Asamblea, búsqueda y filtros de la asistencia">
+                <section class="maintenance-filter-bar" aria-label="Evento, búsqueda y filtros de la asistencia">
                     <div class="maintenance-filter asistencia-selector">
-                        <label for="selectAsambleaAsistencia">Asamblea</label>
+                        <label for="selectAsambleaAsistencia"><?= $esCeremonia ? 'Ceremonia' : 'Asamblea'; ?></label>
                         <select id="selectAsambleaAsistencia" name="selectAsambleaAsistencia" data-cs-select>
-                            <option value="">Cargando asambleas...</option>
+                            <option value=""><?= $esCeremonia ? 'Cargando ceremonias...' : 'Cargando asambleas...'; ?></option>
                         </select>
                     </div>
 
@@ -135,8 +137,8 @@
                 <section class="maintenance-list-card">
                     <header class="maintenance-list-card__header asistencia-encabezado">
                         <div>
-                            <h2><i class="fa-solid <?= e($moduleIcon ?? 'fa-clipboard-check'); ?>" aria-hidden="true"></i> <span id="tituloTablaAsistencia">Asistencia de la asamblea</span></h2>
-                            <p id="totalAsistencia">Selecciona una asamblea...</p>
+                            <h2><i class="fa-solid <?= e($moduleIcon ?? 'fa-clipboard-check'); ?>" aria-hidden="true"></i> <span id="tituloTablaAsistencia"><?= $esCeremonia ? 'Asistencia de la ceremonia' : 'Asistencia de la asamblea'; ?></span></h2>
+                            <p id="totalAsistencia"><?= $esCeremonia ? 'Selecciona una ceremonia...' : 'Selecciona una asamblea...'; ?></p>
                         </div>
 
                         <div class="maintenance-list-controls">
@@ -193,7 +195,7 @@
                                 <tr>
                                     <td colspan="7" class="maintenance-table-empty">
                                         <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
-                                        <span>Selecciona una asamblea para ver la asistencia.</span>
+                                        <span><?= $esCeremonia ? 'Selecciona una ceremonia para ver la asistencia.' : 'Selecciona una asamblea para ver la asistencia.'; ?></span>
                                     </td>
                                 </tr>
                             </tbody>
@@ -201,7 +203,7 @@
                     </div>
 
                     <footer class="maintenance-list-card__footer">
-                        <span id="resumenAsistencia" class="maintenance-list-summary">Selecciona una asamblea...</span>
+                        <span id="resumenAsistencia" class="maintenance-list-summary"><?= $esCeremonia ? 'Selecciona una ceremonia...' : 'Selecciona una asamblea...'; ?></span>
 
                         <div class="maintenance-list-controls maintenance-list-controls--bottom">
                             <div class="maintenance-page-size">
@@ -333,6 +335,7 @@
     </div>
 
     <script>
+        window.familiaConvocatoria = <?= json_encode($esCeremonia ? 'ceremonia' : 'asamblea'); ?>;
         window.basePath = <?= json_encode($basePath ?? '', JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
         window.asistenciaAsambleaPermissions = {
             canGenerate: <?= json_encode($canGenerar ?? false); ?>,

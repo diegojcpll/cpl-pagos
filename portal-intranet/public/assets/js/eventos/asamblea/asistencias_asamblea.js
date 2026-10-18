@@ -21,6 +21,12 @@
 const ASISTENCIA_BASE = (window.asistenciaRutas && window.asistenciaRutas.base) || '';
 const PERMISOS = window.asistenciaAsambleaPermissions || {};
 
+/** Las ceremonias oficiales reutilizan esta pantalla: los textos fijos hablan de «ceremonia» en vez de «asamblea». */
+const CER = window.familiaConvocatoria === 'ceremonia';
+const t = (s) => (CER
+    ? s.replace(/asambleas/g, 'ceremonias').replace(/Asambleas/g, 'Ceremonias').replace(/asamblea/g, 'ceremonia').replace(/Asamblea/g, 'Ceremonia')
+    : s);
+
 const COND_ETIQUETA = {A: 'Asistió', F: 'Falta', J: 'Falta justificada', T: 'Tardanza', TJ: 'Tardanza justificada'};
 const COND_CORTA = {A: 'A', F: 'F', J: 'Fj', T: 'T', TJ: 'Tf'};
 const COND_TODAS = ['A', 'T', 'TJ', 'F', 'J'];
@@ -167,19 +173,19 @@ async function cargarAsambleas() {
         const resultado = await pedir('asambleas');
 
         if (!resultado.ok) {
-            throw new Error(resultado.msg || 'No se pudieron cargar las asambleas.');
+            throw new Error(resultado.msg || t('No se pudieron cargar las asambleas.'));
         }
 
         asambleas = resultado.data || [];
         select.replaceChildren();
 
         if (asambleas.length === 0) {
-            select.add(new Option('No hay asambleas registradas', ''));
+            select.add(new Option(t('No hay asambleas registradas'), ''));
             select.value = '';
             return;
         }
 
-        select.add(new Option('— Selecciona una asamblea —', ''));
+        select.add(new Option(t('— Selecciona una asamblea —'), ''));
 
         asambleas.forEach((a) => {
             const marca = Number(a.asam_multas_generadas) === 1
@@ -217,8 +223,8 @@ function cambiarAsamblea(id) {
         sincronizarBotones();
         actualizarEncabezados();
         paginacion.mostrar([], 0, true);
-        $('totalAsistencia').textContent = 'Selecciona una asamblea...';
-        $('tituloTablaAsistencia').textContent = 'Asistencia de la asamblea';
+        $('totalAsistencia').textContent = t('Selecciona una asamblea...');
+        $('tituloTablaAsistencia').textContent = t('Asistencia de la asamblea');
         return;
     }
 
@@ -258,7 +264,7 @@ async function cargarPadron(reiniciarPagina = false) {
 
         $('tituloTablaAsistencia').textContent = asambleaActual
             ? `Asistencia · ${asambleaActual.asam_titulo}${cerrada ? ' (CERRADA)' : ''}`
-            : 'Asistencia de la asamblea';
+            : t('Asistencia de la asamblea');
 
         aplicarFiltros(reiniciarPagina);
     } catch (error) {
@@ -368,7 +374,7 @@ function aplicarFiltros(reiniciarPagina = true) {
     const total = $('totalAsistencia');
 
     if (!asambleaId) {
-        total.textContent = 'Selecciona una asamblea...';
+        total.textContent = t('Selecciona una asamblea...');
     } else if (padron.length === 0) {
         total.textContent = 'Asistencia sin generar';
     } else {
@@ -388,7 +394,7 @@ function pintarFilas(registros) {
         cuerpoTabla.innerHTML = `
             <tr><td colspan="6" class="maintenance-table-empty">
                 <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
-                <span>Selecciona una asamblea para ver la asistencia.</span>
+                <span>${t('Selecciona una asamblea para ver la asistencia.')}</span>
             </td></tr>`;
         return;
     }
@@ -643,7 +649,9 @@ function generarAsistencia() {
 
     confirmar({
         titulo: 'Generar asistencia',
-        texto: 'Se agregará a TODOS los colegiados (habilitados y no) a la asistencia de esta asamblea. ¿Continuar?',
+        texto: CER
+            ? 'Se agregarán a la asistencia todos los colegiados hábiles (Reglamento Art. 22 y 23). ¿Continuar?'
+            : 'Se agregarán a la asistencia los miembros que conforman la asamblea: directivos y ordinarios o vitalicios hábiles (Estatuto Art. 56.a). ¿Continuar?',
         boton: 'Generar',
         alAceptar: () => accion('generar', {asam_id: asambleaId}, true)
     });
@@ -668,7 +676,7 @@ async function marcarCondicion(asisId, condicion) {
         if (!Number.isNaN(inicio.getTime()) && inicio.toDateString() === ahora.toDateString() && minutos > 30) {
             const seguir = await window.cplConfirmar({
                 titulo: 'Tardanza fuera de plazo',
-                mensaje: `Han pasado ${minutos} minutos del inicio de la asamblea.`,
+                mensaje: t(`Han pasado ${minutos} minutos del inicio de la asamblea.`),
                 ayuda: 'El Reglamento (Art. 65) considera tardanza solo hasta 30 minutos; pasado ese tiempo corresponde la Falta. ¿Registrar como tardanza de todos modos?',
                 textoAceptar: 'Registrar tardanza',
                 icono: 'fa-clock',
@@ -703,7 +711,7 @@ function marcarTodos() {
 
     confirmar({
         titulo: 'Marcar asistencia a todos',
-        texto: `Se marcará ASISTIÓ a ${alcance} de "${asambleaActual?.asam_titulo || 'la asamblea'}" (no toca a las faltas justificadas ni a los ya multados). ¿Continuar?`,
+        texto: `Se marcará ASISTIÓ a ${alcance} de "${asambleaActual?.asam_titulo || t('la asamblea')}" (no toca a las faltas justificadas ni a los ya multados). ¿Continuar?`,
         boton: 'Marcar',
         alAceptar: () => accion('marcar_todos', ids ? {asam_id: asambleaId, ids} : {asam_id: asambleaId})
     });
@@ -725,7 +733,7 @@ function reiniciar() {
 }
 
 function cerrarAsamblea() {
-    if (!PERMISOS.canClose) return avisar('Sin permisos para cerrar la asamblea.', false);
+    if (!PERMISOS.canClose) return avisar(t('Sin permisos para cerrar la asamblea.'), false);
     if (!asambleaId) return avisar('Selecciona una asamblea primero.', false);
 
     const faltas = padron.filter((r) => r.asis_condicion === 'F' && Number(r.asis_genera_multa) !== 1).length;
@@ -734,8 +742,8 @@ function cerrarAsamblea() {
     const montoTardanza = Math.round((monto / 2) * 100) / 100;
 
     confirmar({
-        titulo: 'Cerrar asamblea y generar multas',
-        texto: `Se cerrará la asamblea y se generará una DEUDA de S/ ${formatearMonto(monto)} por cada FALTA injustificada `
+        titulo: t('Cerrar asamblea y generar multas'),
+        texto: t(`Se cerrará la asamblea y se generará una DEUDA de S/ ${formatearMonto(monto)} por cada FALTA injustificada `)
             + `y de S/ ${formatearMonto(montoTardanza)} por cada TARDANZA injustificada. `
             + `Ahora mismo hay ~${faltas} falta(s) y ~${tardanzas} tardanza(s) sin multar. Esta acción NO se puede deshacer. ¿Continuar?`,
         boton: 'Cerrar y generar multas',
@@ -749,7 +757,7 @@ function quitarDeAsistencia(asisId) {
 
     confirmar({
         titulo: 'Quitar de la asistencia',
-        texto: 'Se quitará a este colegiado de la asistencia de la asamblea. ¿Continuar?',
+        texto: t('Se quitará a este colegiado de la asistencia de la asamblea. ¿Continuar?'),
         boton: 'Quitar',
         variante: 'peligro',
         alAceptar: () => accion('eliminar', {asis_id: asisId}, true)
