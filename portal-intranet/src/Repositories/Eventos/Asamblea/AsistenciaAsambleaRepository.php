@@ -13,15 +13,19 @@ use PortalIntranet\Repositories\BaseRepository;
 final class AsistenciaAsambleaRepository extends BaseRepository
 {
     /** @return array<int,array<string,mixed>> asambleas para el selector */
-    public function asambleasParaSelector(): array
+    public function asambleasParaSelector(array $tipos = ['O', 'E']): array
     {
-        return $this->getConnection()->query(
+        $stmt = $this->getConnection()->prepare(
             'SELECT a.asam_id, a.asam_titulo, a.asam_numero, a.asam_tipo, a.asam_fecha,
                     a.asam_monto_multa, a.asam_estado_registro, a.asam_multas_generadas,
                     (SELECT COUNT(*) FROM asistencia_asamblea x WHERE x.asam_id = a.asam_id) AS padron_total
              FROM asamblea a
+             WHERE a.asam_tipo IN (' . implode(',', array_fill(0, count($tipos), '?')) . ')
              ORDER BY a.asam_fecha DESC, a.asam_id DESC'
-        )->fetchAll(PDO::FETCH_ASSOC);
+        );
+        $stmt->execute($tipos);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
     /** @return array<string,mixed>|null */
@@ -171,7 +175,7 @@ final class AsistenciaAsambleaRepository extends BaseRepository
     {
         $stmt = $this->getConnection()->prepare(
             'SELECT aa.asis_id, aa.asam_id, aa.asis_condicion, aa.asis_genera_multa, aa.deu_id,
-                    a.asam_multas_generadas, a.asam_estado_registro, a.asam_hora_inicio,
+                    a.asam_multas_generadas, a.asam_estado_registro, a.asam_hora_inicio, a.asam_tipo,
                     d.deu_estado_deudor
              FROM asistencia_asamblea aa
              INNER JOIN asamblea a ON a.asam_id = aa.asam_id

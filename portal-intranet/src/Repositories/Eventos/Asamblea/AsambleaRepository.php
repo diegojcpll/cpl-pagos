@@ -85,6 +85,11 @@ final class AsambleaRepository extends BaseRepository
             $params[] = $filtros['tipo'];
         }
 
+        if (!empty($filtros['tipos'])) {
+            $where[] = 'a.asam_tipo IN (' . $this->marcadores($filtros['tipos']) . ')';
+            array_push($params, ...$filtros['tipos']);
+        }
+
         if (($filtros['registro'] ?? null) !== null) {
             $where[] = 'a.asam_estado_registro = ?';
             $params[] = $filtros['registro'];

@@ -16,7 +16,8 @@
 const ASAMBLEA_BASE = (window.asambleaRutas && window.asambleaRutas.base) || '';
 const PERMISOS = window.asambleaPermissions || {};
 
-const TIPOS = {O: 'Ordinaria', E: 'Extraordinaria'};
+const TIPOS = {O: 'Ordinaria', E: 'Extraordinaria', C: 'Ceremonia'};
+const ES_CEREMONIA = window.familiaConvocatoria === 'ceremonia';
 const MODALIDADES = {P: 'Presencial', V: 'Virtual', M: 'Mixta'};
 const REGISTROS = {C: 'Convocada', E: 'En curso', R: 'Realizada', A: 'Anulada'};
 const CLASE_REGISTRO = {C: 'neutral', E: 'info', R: 'active', A: 'inactive'};
@@ -163,7 +164,7 @@ function formatearHoraAgenda(hhmm) {
 /** Estatuto Art. 57.d y Reglamento Art. 16: como mínimo dos asambleas ordinarias al año. */
 function actualizarFrecuencia() {
     const caja = $('resumenFrecuenciaAsambleas');
-    if (!caja) return;
+    if (!caja || ES_CEREMONIA) return;
 
     const anio = new Date().getFullYear();
     const ordinarias = asambleas.filter((a) => a.asam_tipo === 'O' && a.asam_estado_registro !== 'A'
@@ -333,17 +334,18 @@ function leerFecha(base) {
 /** Siguiente N° de convocatoria correlativo "NNN-AAAA" del año en curso. */
 function siguienteNumero() {
     const anio = new Date().getFullYear();
+    const prefijo = ES_CEREMONIA ? 'C' : '';
     let maximo = 0;
 
     asambleas.forEach((a) => {
-        const m = /^(\d+)-(\d{4})$/.exec(String(a.asam_numero || '').trim());
+        const m = /^C?(\d+)-(\d{4})$/.exec(String(a.asam_numero || '').trim());
 
         if (m && parseInt(m[2], 10) === anio) {
             maximo = Math.max(maximo, parseInt(m[1], 10));
         }
     });
 
-    return `${String(maximo + 1).padStart(3, '0')}-${anio}`;
+    return `${prefijo}${String(maximo + 1).padStart(3, '0')}-${anio}`;
 }
 
 /** Autocompleta el monto con el último importe usado para el concepto elegido. */
@@ -450,7 +452,8 @@ function prepararFormulario(asamblea) {
 
     const editando = Boolean(asamblea);
 
-    $('tituloFormularioAsamblea').textContent = editando ? 'Editar asamblea' : 'Nueva asamblea';
+    const nombre = ES_CEREMONIA ? 'ceremonia' : 'asamblea';
+    $('tituloFormularioAsamblea').textContent = editando ? `Editar ${nombre}` : `Nueva ${nombre}`;
     cambiarEstadoBotonGuardar(false);
     $('asambleaId').value = editando ? asamblea.asam_id : '';
 
@@ -460,7 +463,7 @@ function prepararFormulario(asamblea) {
     $('asambleaLugar').value = asamblea?.asam_lugar || '';
     $('asambleaEnlace').value = asamblea?.asam_enlace || '';
 
-    establecerSelect('asambleaTipo', asamblea?.asam_tipo || 'O');
+    establecerSelect('asambleaTipo', asamblea?.asam_tipo || (ES_CEREMONIA ? 'C' : 'O'));
     establecerSelect('asambleaModalidad', asamblea?.asam_modalidad || 'P');
     establecerSelect('asambleaEstadoRegistro', asamblea?.asam_estado_registro || 'C');
     establecerSelect('asambleaConcepto', asamblea?.conc_id || 14);

@@ -325,3 +325,27 @@ Revisión cruzada con el Estatuto (Art. 43.a, 52-58) y el Reglamento (Art. 13-23
 - [ ] portal-intranet/views/eventos/asamblea/asistencias_asamblea.php
 - [ ] portal-intranet/public/assets/js/eventos/asamblea/convocatoria_asamblea.js
 - [ ] portal-intranet/public/assets/js/eventos/asamblea/asistencias_asamblea.js
+
+## 2026-10-18 · Ceremonias oficiales (Reglamento Art. 22, 23 y 65) + catálogo de permisos
+- **Menú:** «Convocatoria» y «Asistencias» pasan a llamarse **Convocatoria asamblea** y **Asistencias asamblea**; nuevo grupo **Ceremonias oficiales** con **Asistencias ceremonias** y **Convocatoria ceremonias** (misma pantalla/flujo, módulos y permisos propios; usa la tabla `asamblea` con tipo «C»).
+- **BD:** `migracion_ceremonias_oficiales.sql` (amplía el CHECK `ck_asam_tipo` a O/E/C). Va DESPUÉS de `migracion_asamblea_estatuto.sql`.
+- **Permisos:** `PermisoCatalogoService` ahora incluye convocatoria_ceremonia, asistencias_ceremonia, trazabilidad_expedientes, traslados_adscripcion, exoneraciones_cuotas y renuncias_orden (antes no se podían asignar a cargos distintos del Decano).
+
+- [ ] migracion_ceremonias_oficiales.sql
+- [ ] portal-intranet/routes/web.php
+- [ ] portal-intranet/src/Controllers/Eventos/Asamblea/ConvocatoriaCeremoniaController.php
+- [ ] portal-intranet/src/Controllers/Eventos/Asamblea/AsistenciasCeremoniaController.php
+- [ ] portal-intranet/src/Controllers/Eventos/Asamblea/ConvocatoriaAsambleaController.php
+- [ ] portal-intranet/src/Controllers/Eventos/Asamblea/AsistenciasAsambleaController.php
+- [ ] portal-intranet/src/Services/Eventos/Asamblea/ConvocatoriaAsambleaService.php
+- [ ] portal-intranet/src/Services/Eventos/Asamblea/AsistenciaAsambleaService.php
+- [ ] portal-intranet/src/Repositories/Eventos/Asamblea/AsambleaRepository.php
+- [ ] portal-intranet/src/Repositories/Eventos/Asamblea/AsistenciaAsambleaRepository.php
+- [ ] portal-intranet/src/Validators/Eventos/Asamblea/AsambleaValidator.php
+- [ ] portal-intranet/src/Services/PortalWeb/Configuracion/PermisoCatalogoService.php
+- [ ] portal-intranet/views/eventos/asamblea/convocatoria_asamblea.php
+- [ ] portal-intranet/views/eventos/asamblea/asistencias_asamblea.php
+- [ ] portal-intranet/public/assets/js/eventos/asamblea/convocatoria_asamblea.js
+- [ ] portal-intranet/views/layout/admin_menu.php
+- [ ] portal-intranet/views/layout/admin_sidebar.php
+- [ ] portal-intranet/views/layout/admin_head.php

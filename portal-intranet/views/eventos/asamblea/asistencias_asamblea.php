@@ -22,7 +22,7 @@
                     <span class="admin-breadcrumb__separator">&gt;</span>
                     <span>Eventos</span>
                     <span class="admin-breadcrumb__separator">&gt;</span>
-                    <span>Asamblea General</span>
+                    <span><?= $esCeremonia ? 'Ceremonias oficiales' : 'Asamblea General'; ?></span>
                     <span class="admin-breadcrumb__separator">&gt;</span>
                     <span class="admin-breadcrumb__current" aria-current="page">Asistencias</span>
                 </nav>

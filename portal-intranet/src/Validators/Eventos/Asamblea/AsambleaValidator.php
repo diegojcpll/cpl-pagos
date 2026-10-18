@@ -25,8 +25,8 @@ final class AsambleaValidator
         }
         $this->maximo($dto->titulo, 255, 'El título');
 
-        if (!in_array($dto->tipo, ['O', 'E'], true)) {
-            throw new ValidationException('El tipo de asamblea no es válido');
+        if (!in_array($dto->tipo, ['O', 'E', 'C'], true)) {
+            throw new ValidationException('El tipo de convocatoria no es válido');
         }
 
         if (!in_array($dto->modalidad, ['P', 'V', 'M'], true)) {
@@ -37,8 +37,8 @@ final class AsambleaValidator
             throw new ValidationException('El estado de registro no es válido');
         }
 
-        if ($dto->numero !== null && !preg_match('/^\d{3,6}-\d{4}$/', $dto->numero)) {
-            throw new ValidationException('El N° de convocatoria debe tener el formato 001-2026');
+        if ($dto->numero !== null && !preg_match('/^C?\d{3,6}-\d{4}$/', $dto->numero)) {
+            throw new ValidationException('El N° de convocatoria debe tener el formato 001-2026 (C001-2026 en las ceremonias)');
         }
 
         $this->maximo($dto->descripcion, 5000, 'La descripción');
@@ -68,6 +68,11 @@ final class AsambleaValidator
      */
     public function validarEstatuto(AsambleaDto $dto, bool $esNueva, ?array $extraordinariaCercana): void
     {
+        // Una ceremonia oficial (Reglamento Art. 22 y 23) no tiene convocatoria con plazos, citaciones ni quórum.
+        if ($dto->tipo === 'C') {
+            return;
+        }
+
         if (!in_array($dto->citacionRealizada, [1, 2, 3], true)) {
             throw new ValidationException('La citación en que se realiza debe ser la 1.ª, 2.ª o 3.ª');
         }

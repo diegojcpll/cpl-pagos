@@ -16,8 +16,36 @@ final class ConvocatoriaAsambleaService
 {
     public function __construct(
         private readonly AsambleaRepository $repository = new AsambleaRepository(),
-        private readonly AsambleaValidator $validator = new AsambleaValidator()
+        private readonly AsambleaValidator $validator = new AsambleaValidator(),
+        /** «asamblea» (tipos O y E) o «ceremonia» (tipo C): cada pantalla solo ve y toca lo suyo. */
+        private readonly string $familia = 'asamblea'
     ) {
+    }
+
+    /** @return array<int,string> */
+    private function tiposDeLaFamilia(): array
+    {
+        return $this->familia === 'ceremonia' ? ['C'] : ['O', 'E'];
+    }
+
+    /** @param array<string,mixed> $datos @return array<string,mixed> */
+    private function conTipoDeLaFamilia(array $datos): array
+    {
+        if ($this->familia === 'ceremonia') {
+            $datos['asam_tipo'] = 'C';
+        } elseif (strtoupper((string) ($datos['asam_tipo'] ?? 'O')) === 'C') {
+            throw new ValidationException('Una ceremonia se registra en «Convocatoria ceremonias»');
+        }
+
+        return $datos;
+    }
+
+    /** @param array<string,mixed>|null $fila */
+    private function exigirFamilia(?array $fila): void
+    {
+        if ($fila !== null && !in_array((string) $fila['asam_tipo'], $this->tiposDeLaFamilia(), true)) {
+            throw new ValidationException($this->familia === 'ceremonia' ? 'El registro no es una ceremonia' : 'El registro no es una asamblea');
+        }
     }
 
     /**
@@ -39,13 +67,15 @@ final class ConvocatoriaAsambleaService
      */
     public function listar(array $filtros): array
     {
+        $filtros['tipos'] = $this->tiposDeLaFamilia();
+
         return $this->repository->listar($filtros);
     }
 
     /** @param array<string,mixed> $datos */
     public function crear(array $datos): int
     {
-        $dto = AsambleaDto::desdeArray($datos);
+        $dto = AsambleaDto::desdeArray($this->conTipoDeLaFamilia($datos));
 
         $this->validar($dto);
         $this->validarNumeroLibre($dto);
@@ -56,7 +86,7 @@ final class ConvocatoriaAsambleaService
     /** @param array<string,mixed> $datos */
     public function editar(array $datos): void
     {
-        $dto = AsambleaDto::desdeArray($datos);
+        $dto = AsambleaDto::desdeArray($this->conTipoDeLaFamilia($datos));
 
         if ($dto->id <= 0) {
             throw new ValidationException('ID requerido');
@@ -69,6 +99,8 @@ final class ConvocatoriaAsambleaService
             if ($actual === null) {
                 throw new ValidationException('La asamblea no existe');
             }
+
+            $this->exigirFamilia($actual);
 
             if ((int) $actual['asam_multas_generadas'] === 1) {
                 throw new ValidationException('La asamblea ya fue cerrada y multada; no se puede editar');
@@ -87,6 +119,7 @@ final class ConvocatoriaAsambleaService
             throw new ValidationException('ID requerido');
         }
 
+        $this->exigirFamilia($this->repository->obtener($id));
         $estado = $this->repository->alternarEstado($id);
 
         if ($estado === null) {
@@ -120,6 +153,8 @@ final class ConvocatoriaAsambleaService
             if ($actual === null) {
                 throw new ValidationException('La asamblea no existe');
             }
+
+            $this->exigirFamilia($actual);
 
             if ((int) $actual['asam_multas_generadas'] === 1) {
                 throw new ValidationException('No se puede eliminar: la asamblea tiene multas generadas');

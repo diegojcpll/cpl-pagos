@@ -19,14 +19,30 @@ final class AsistenciaAsambleaService
 {
     public function __construct(
         private readonly AsistenciaAsambleaRepository $repository = new AsistenciaAsambleaRepository(),
-        private readonly AsistenciaAsambleaValidator $validator = new AsistenciaAsambleaValidator()
+        private readonly AsistenciaAsambleaValidator $validator = new AsistenciaAsambleaValidator(),
+        /** «asamblea» (tipos O y E) o «ceremonia» (tipo C). */
+        private readonly string $familia = 'asamblea'
     ) {
+    }
+
+    /** @return array<int,string> */
+    private function tiposDeLaFamilia(): array
+    {
+        return $this->familia === 'ceremonia' ? ['C'] : ['O', 'E'];
+    }
+
+    /** @param array<string,mixed> $fila fila con asam_tipo (de la asamblea o del padrón) */
+    private function exigirFamilia(array $fila): void
+    {
+        if (isset($fila['asam_tipo']) && !in_array((string) $fila['asam_tipo'], $this->tiposDeLaFamilia(), true)) {
+            throw new ValidationException($this->familia === 'ceremonia' ? 'El registro no es una ceremonia' : 'El registro no es una asamblea');
+        }
     }
 
     /** @return array<int,array<string,mixed>> */
     public function asambleas(): array
     {
-        return $this->repository->asambleasParaSelector();
+        return $this->repository->asambleasParaSelector($this->tiposDeLaFamilia());
     }
 
     /**
@@ -83,8 +99,13 @@ final class AsistenciaAsambleaService
      * @param array<string,mixed> $resumen
      * @return array<string,mixed>
      */
-    private function quorum(array $asamblea, array $resumen): array
+    private function quorum(array $asamblea, array $resumen): ?array
     {
+        // Una ceremonia oficial no tiene quórum.
+        if ((string) ($asamblea['asam_tipo'] ?? '') === 'C') {
+            return null;
+        }
+
         $padron = (int) ($resumen['total'] ?? 0);
         $presentes = (int) ($resumen['asistieron'] ?? 0) + (int) ($resumen['tardanzas'] ?? 0) + (int) ($resumen['tardanzas_justificadas'] ?? 0);
         $citacion = max(1, min(3, (int) ($asamblea['asam_citacion_realizada'] ?? 1)));
@@ -126,7 +147,8 @@ final class AsistenciaAsambleaService
         // Reglamento Art. 65: solo es tardanza la llegada de hasta 30 minutos de iniciada la asamblea; pasado ese
         // tiempo corresponde la falta. Solo se puede comprobar cuando la asistencia se toma el día de la asamblea
         // (la hora de registro es la de llegada); con «forzar» el registrador confirma que es una tardanza igual.
-        if ($forzar || empty($fila['asam_hora_inicio'])) {
+        // La regla es de las asambleas (Art. 65); no aplica a las ceremonias oficiales.
+        if ($forzar || empty($fila['asam_hora_inicio']) || (string) ($fila['asam_tipo'] ?? '') === 'C') {
             return;
         }
 
@@ -152,6 +174,7 @@ final class AsistenciaAsambleaService
         $condicion = $this->validator->condicion($condicion);
 
         $fila = $this->filaEditable($asisId);
+        $this->exigirFamilia($fila);
 
         if ($condicion === 'T') {
             $this->exigirTardanzaEnPlazo($fila, $forzar);
@@ -249,6 +272,8 @@ final class AsistenciaAsambleaService
                 throw new ValidationException('La asamblea no existe');
             }
 
+            $this->exigirFamilia($asamblea);
+
             if ((int) $asamblea['asam_multas_generadas'] === 1) {
                 throw new ValidationException('La asamblea ya fue cerrada y multada');
             }
@@ -273,7 +298,8 @@ final class AsistenciaAsambleaService
                     continue;
                 }
 
-                $descripcion = ($esTardanza ? 'Multa por tardanza a asamblea: ' : 'Multa por inasistencia a asamblea: ')
+                $evento = $asamblea['asam_tipo'] === 'C' ? 'ceremonia' : 'asamblea';
+                $descripcion = ($esTardanza ? "Multa por tardanza a {$evento}: " : "Multa por inasistencia a {$evento}: ")
                     . mb_substr((string) $asamblea['asam_titulo'], 0, 200);
 
                 $deuId = $this->repository->crearDeuda(
@@ -333,6 +359,8 @@ final class AsistenciaAsambleaService
         if ($asamblea === null) {
             throw new ValidationException('La asamblea no existe');
         }
+
+        $this->exigirFamilia($asamblea);
 
         return $asamblea;
     }

@@ -15,38 +15,41 @@ use PortalIntranet\Support\Json;
 use PortalIntranet\Support\RespondeJson;
 use PortalIntranet\Support\View;
 
-final class AsistenciasAsambleaController
+class AsistenciasAsambleaController
 {
     use RespondeJson;
 
-    private const MODULO = 'asistencias_asamblea';
+    /** Módulo (permisos y ruta) y familia de la pantalla; la de ceremonias los redefine. */
+    protected const MODULO = 'asistencias_asamblea';
+    protected const FAMILIA = 'asamblea';
 
     private AsistenciaAsambleaService $service;
 
     public function __construct()
     {
-        $this->service = new AsistenciaAsambleaService();
+        $this->service = new AsistenciaAsambleaService(familia: static::FAMILIA);
     }
 
     /** GET /asistencias_asamblea -- pantalla (?asam_id=N preselecciona una asamblea). */
     public function index(): void
     {
-        Auth::pagina(self::MODULO, 'view');
+        Auth::pagina(static::MODULO, 'view');
 
-        $canGenerar = hasPermission(self::MODULO, 'generate');
-        $canMarcar = hasPermission(self::MODULO, 'mark');
-        $canEditAsis = hasPermission(self::MODULO, 'edit');
-        $canCerrar = hasPermission(self::MODULO, 'close');
-        $canDeleteAsis = hasPermission(self::MODULO, 'delete');
+        $canGenerar = hasPermission(static::MODULO, 'generate');
+        $canMarcar = hasPermission(static::MODULO, 'mark');
+        $canEditAsis = hasPermission(static::MODULO, 'edit');
+        $canCerrar = hasPermission(static::MODULO, 'close');
+        $canDeleteAsis = hasPermission(static::MODULO, 'delete');
 
         $preAsamId = max(0, (int) ($_GET['asam_id'] ?? 0));
 
-        $pageTitle = 'Asistencias de Asamblea';
+        $esCeremonia = static::FAMILIA === 'ceremonia';
+        $pageTitle = $esCeremonia ? 'Asistencias de Ceremonias' : 'Asistencias de Asamblea';
         $currentSection = 'eventos';
-        $currentSubsection = 'asistencias_asamblea';
+        $currentSubsection = static::MODULO;
 
         $asistenciaRutas = [
-            'base' => INTRANET_BASE . '/asistencias_asamblea',
+            'base' => INTRANET_BASE . '/' . static::MODULO,
         ];
 
         View::render(VIEWS_PATH . '/eventos/asamblea/asistencias_asamblea.php', get_defined_vars());
@@ -55,7 +58,7 @@ final class AsistenciasAsambleaController
     /** GET /asistencias_asamblea/asambleas -- opciones del selector. */
     public function asambleas(): void
     {
-        Auth::json(self::MODULO, 'view');
+        Auth::json(static::MODULO, 'view');
 
         $this->ejecutar(fn (): array => ['msg' => '', 'data' => $this->service->asambleas()]);
     }
@@ -63,7 +66,7 @@ final class AsistenciasAsambleaController
     /** GET /asistencias_asamblea/listar?asam_id=N */
     public function listar(): void
     {
-        Auth::json(self::MODULO, 'view');
+        Auth::json(static::MODULO, 'view');
 
         $condicion = strtoupper(trim((string) ($_GET['condicion'] ?? '')));
         $multa = $_GET['multa'] ?? '';
@@ -78,7 +81,7 @@ final class AsistenciasAsambleaController
     /** POST /asistencias_asamblea/generar */
     public function generar(): void
     {
-        Auth::json(self::MODULO, 'generate');
+        Auth::json(static::MODULO, 'generate');
 
         $this->ejecutar(fn (): array => [
             'msg' => $this->service->generar((int) (Json::cuerpo()['asam_id'] ?? 0)),
@@ -88,7 +91,7 @@ final class AsistenciasAsambleaController
     /** POST /asistencias_asamblea/marcar */
     public function marcar(): void
     {
-        Auth::json(self::MODULO, 'mark');
+        Auth::json(static::MODULO, 'mark');
 
         $this->ejecutar(function (): array {
             $datos = Json::cuerpo();
@@ -110,7 +113,7 @@ final class AsistenciasAsambleaController
     /** POST /asistencias_asamblea/marcar_todos */
     public function marcarTodos(): void
     {
-        Auth::json(self::MODULO, 'mark');
+        Auth::json(static::MODULO, 'mark');
 
         $this->ejecutar(function (): array {
             $datos = Json::cuerpo();
@@ -126,7 +129,7 @@ final class AsistenciasAsambleaController
     /** POST /asistencias_asamblea/reiniciar */
     public function reiniciar(): void
     {
-        Auth::json(self::MODULO, 'mark');
+        Auth::json(static::MODULO, 'mark');
 
         $this->ejecutar(function (): array {
             $datos = Json::cuerpo();
@@ -141,7 +144,7 @@ final class AsistenciasAsambleaController
     /** POST /asistencias_asamblea/guardar -- justificación / condición de una fila. */
     public function guardar(): void
     {
-        Auth::json(self::MODULO, 'edit');
+        Auth::json(static::MODULO, 'edit');
 
         $this->ejecutar(function (): array {
             $datos = Json::cuerpo();
@@ -158,7 +161,7 @@ final class AsistenciasAsambleaController
     /** POST /asistencias_asamblea/verificar_pago */
     public function verificarPago(): void
     {
-        Auth::json(self::MODULO, 'edit');
+        Auth::json(static::MODULO, 'edit');
 
         $this->ejecutar(function (): array {
             $datos = Json::cuerpo();
@@ -174,7 +177,7 @@ final class AsistenciasAsambleaController
     /** POST /asistencias_asamblea/cerrar -- cierra y genera las multas. */
     public function cerrar(): void
     {
-        Auth::json(self::MODULO, 'close');
+        Auth::json(static::MODULO, 'close');
 
         $this->ejecutar(fn (): array => $this->service->cerrar((int) (Json::cuerpo()['asam_id'] ?? 0)));
     }
@@ -182,7 +185,7 @@ final class AsistenciasAsambleaController
     /** POST /asistencias_asamblea/eliminar -- quita una fila del padrón. */
     public function eliminar(): void
     {
-        Auth::json(self::MODULO, 'delete');
+        Auth::json(static::MODULO, 'delete');
 
         $this->ejecutar(fn (): array => [
             'msg' => $this->service->eliminarFila((int) (Json::cuerpo()['asis_id'] ?? 0)),

@@ -1,6 +1,6 @@
 <?php
 // ==============================================================================
-// VISTA: Convocatoria de Asamblea General
+// VISTA: Convocatoria de Asamblea General (y de Ceremonias oficiales cuando $esCeremonia)
 // NOTA: Permisos ($can*), $conceptos, $conceptoMonto y $asambleaRutas los arma
 //       ConvocatoriaAsambleaController::index(). Sin lógica de negocio aquí.
 // ==============================================================================
@@ -22,23 +22,25 @@
                     <span class="admin-breadcrumb__separator">&gt;</span>
                     <span>Eventos</span>
                     <span class="admin-breadcrumb__separator">&gt;</span>
-                    <span>Asamblea General</span>
+                    <span><?= $esCeremonia ? 'Ceremonias oficiales' : 'Asamblea General'; ?></span>
                     <span class="admin-breadcrumb__separator">&gt;</span>
-                    <span class="admin-breadcrumb__current" aria-current="page">Convocatoria</span>
+                    <span class="admin-breadcrumb__current" aria-current="page"><?= $esCeremonia ? 'Convocatoria ceremonias' : 'Convocatoria asamblea'; ?></span>
                 </nav>
 
                 <!-- VISTA 1: LISTADO DE ASAMBLEAS -->
                 <div id="vistaListaAsambleas">
                     <div class="maintenance-header">
                         <div class="maintenance-header__content">
-                            <h1><i class="fa-solid <?= e($moduleIcon ?? 'fa-bullhorn'); ?>" aria-hidden="true"></i> Convocatoria</h1>
-                            <p>Convocatorias obligatorias para todos los colegiados (habilitados y no habilitados). La inasistencia injustificada genera multa (DEUDA).</p>
+                            <h1><i class="fa-solid <?= e($moduleIcon ?? 'fa-bullhorn'); ?>" aria-hidden="true"></i> <?= $esCeremonia ? 'Convocatoria ceremonias' : 'Convocatoria asamblea'; ?></h1>
+                            <p><?= $esCeremonia
+                                ? 'Ceremonias oficiales del Colegio (Reglamento Art. 22 y 23): la asistencia es obligatoria y la inasistencia injustificada genera multa (DEUDA).'
+                                : 'Convocatorias obligatorias para los miembros que conforman la asamblea (Art. 56.a). La inasistencia injustificada genera multa (DEUDA).'; ?></p>
                         </div>
 
                         <?php if ($canCreateAsamblea): ?>
                             <button type="button" class="maintenance-primary-button" id="btnNuevaAsamblea">
                                 <i class="fa-solid fa-plus" aria-hidden="true"></i>
-                                <span>Nueva asamblea</span>
+                                <span><?= $esCeremonia ? 'Nueva ceremonia' : 'Nueva asamblea'; ?></span>
                             </button>
                         <?php endif; ?>
                     </div>
@@ -61,7 +63,7 @@
                             </select>
                         </div>
 
-                        <div class="maintenance-filter">
+                        <div class="maintenance-filter"<?= $esCeremonia ? ' style="display:none"' : ''; ?>>
                             <label for="filtrarTipoAsamblea">Tipo</label>
                             <select id="filtrarTipoAsamblea" name="filtrarTipoAsamblea" data-cs-select>
                                 <option value="">Todos los tipos</option>
@@ -192,11 +194,12 @@
                                         <input type="text" id="asambleaNumero" name="asam_numero" placeholder="Automático" readonly>
                                     </div>
 
-                                    <div class="maintenance-form__group">
+                                    <div class="maintenance-form__group"<?= $esCeremonia ? ' style="display:none"' : ''; ?>>
                                         <label for="asambleaTipo">Tipo</label>
                                         <select id="asambleaTipo" name="asam_tipo" data-cs-select>
                                             <option value="O">Ordinaria</option>
                                             <option value="E">Extraordinaria</option>
+                                            <option value="C">Ceremonia</option>
                                         </select>
                                     </div>
 
@@ -270,7 +273,7 @@
                                 </div>
                             </div>
 
-                            <div class="maintenance-form-section">
+                            <div class="maintenance-form-section"<?= $esCeremonia ? ' style="display:none"' : ''; ?>>
                                 <h3 class="maintenance-form-section__title">Citaciones y quórum</h3>
 
                                 <div class="maintenance-form__grid maintenance-form__grid--3">
@@ -340,7 +343,7 @@
                                 </div>
                             </div>
 
-                            <div class="maintenance-form-section">
+                            <div class="maintenance-form-section"<?= $esCeremonia ? ' style="display:none"' : ''; ?>>
                                 <h3 class="maintenance-form-section__title">Acta de la asamblea</h3>
 
                                 <div class="maintenance-form__grid maintenance-form__grid--3">
@@ -499,6 +502,7 @@
             canChangeStatus: <?= json_encode($canChangeEstadoAsamblea ?? false); ?>,
             canDelete: <?= json_encode($canDeleteAsamblea ?? false); ?>
         };
+        window.familiaConvocatoria = <?= json_encode($esCeremonia ? 'ceremonia' : 'asamblea'); ?>;
         window.asambleaRutas = <?= json_encode($asambleaRutas ?? [], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
         window.asambleaConceptoMonto = <?= json_encode($conceptoMonto ?? new stdClass(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP); ?>;
     </script>

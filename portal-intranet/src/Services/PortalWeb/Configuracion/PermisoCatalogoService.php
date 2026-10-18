@@ -83,6 +83,16 @@ final class PermisoCatalogoService
         'sanciones' => ['view' => 'Ver', 'create' => 'Crear', 'change_status' => 'Cambiar estado', 'delete' => 'Eliminar'],
         'curso_evento' => ['view' => 'Ver', 'create' => 'Crear', 'edit' => 'Editar', 'delete' => 'Eliminar', 'change_status' => 'Cambiar estado'],
         'convocatoria_asamblea' => ['view' => 'Ver', 'create' => 'Crear', 'edit' => 'Editar', 'change_status' => 'Cambiar estado', 'delete' => 'Eliminar'],
+        'convocatoria_ceremonia' => ['view' => 'Ver', 'create' => 'Crear', 'edit' => 'Editar', 'change_status' => 'Cambiar estado', 'delete' => 'Eliminar'],
+        'asistencias_ceremonia' => [
+            'view' => 'Ver', 'generate' => 'Generar asistencia', 'mark' => 'Marcar asistencia',
+            'edit' => 'Editar / justificar', 'close' => 'Cerrar ceremonia y generar multas', 'delete' => 'Eliminar',
+        ],
+        // Colegiatura: módulos del flujo por estados (Estatuto/Reglamento). «edit» cubre cada paso del flujo.
+        'trazabilidad_expedientes' => ['view' => 'Ver', 'create' => 'Registrar etapa'],
+        'traslados_adscripcion' => ['view' => 'Ver', 'create' => 'Registrar traslado', 'edit' => 'Editar y gestionar (aprobar, rechazar, completar)', 'delete' => 'Eliminar'],
+        'exoneraciones_cuotas' => ['view' => 'Ver', 'create' => 'Registrar solicitud', 'edit' => 'Editar y gestionar (otorgar, rechazar, publicar, revocar)', 'delete' => 'Eliminar'],
+        'renuncias_orden' => ['view' => 'Ver', 'create' => 'Registrar solicitud', 'edit' => 'Editar y gestionar (aceptar, rechazar)', 'delete' => 'Eliminar'],
         'asistencias_asamblea' => [
             'view' => 'Ver', 'generate' => 'Generar asistencia', 'mark' => 'Marcar asistencia',
             'edit' => 'Editar / justificar', 'close' => 'Cerrar asamblea y generar multas', 'delete' => 'Eliminar',

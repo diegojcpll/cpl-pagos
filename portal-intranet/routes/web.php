@@ -250,6 +250,28 @@ $router->post('/convocatoria_asamblea/estado_multiple', 'PortalIntranet\Controll
 $router->post('/convocatoria_asamblea/eliminar', 'PortalIntranet\Controllers\Eventos\Asamblea\ConvocatoriaAsambleaController@eliminar');
 $router->post('/convocatoria_asamblea/eliminar_multiple', 'PortalIntranet\Controllers\Eventos\Asamblea\ConvocatoriaAsambleaController@eliminarMultiple');
 
+//Ceremonias oficiales (Reglamento Art. 22, 23 y 65): mismas pantallas, módulos propios
+$router->get('/asistencias_ceremonia', 'PortalIntranet\Controllers\Eventos\Asamblea\AsistenciasCeremoniaController@index');
+$router->get('/asistencias_ceremonia/asambleas', 'PortalIntranet\Controllers\Eventos\Asamblea\AsistenciasCeremoniaController@asambleas');
+$router->get('/asistencias_ceremonia/listar', 'PortalIntranet\Controllers\Eventos\Asamblea\AsistenciasCeremoniaController@listar');
+$router->post('/asistencias_ceremonia/generar', 'PortalIntranet\Controllers\Eventos\Asamblea\AsistenciasCeremoniaController@generar');
+$router->post('/asistencias_ceremonia/marcar', 'PortalIntranet\Controllers\Eventos\Asamblea\AsistenciasCeremoniaController@marcar');
+$router->post('/asistencias_ceremonia/marcar_todos', 'PortalIntranet\Controllers\Eventos\Asamblea\AsistenciasCeremoniaController@marcarTodos');
+$router->post('/asistencias_ceremonia/reiniciar', 'PortalIntranet\Controllers\Eventos\Asamblea\AsistenciasCeremoniaController@reiniciar');
+$router->post('/asistencias_ceremonia/guardar', 'PortalIntranet\Controllers\Eventos\Asamblea\AsistenciasCeremoniaController@guardar');
+$router->post('/asistencias_ceremonia/verificar_pago', 'PortalIntranet\Controllers\Eventos\Asamblea\AsistenciasCeremoniaController@verificarPago');
+$router->post('/asistencias_ceremonia/cerrar', 'PortalIntranet\Controllers\Eventos\Asamblea\AsistenciasCeremoniaController@cerrar');
+$router->post('/asistencias_ceremonia/eliminar', 'PortalIntranet\Controllers\Eventos\Asamblea\AsistenciasCeremoniaController@eliminar');
+
+$router->get('/convocatoria_ceremonia', 'PortalIntranet\Controllers\Eventos\Asamblea\ConvocatoriaCeremoniaController@index');
+$router->get('/convocatoria_ceremonia/listar', 'PortalIntranet\Controllers\Eventos\Asamblea\ConvocatoriaCeremoniaController@listar');
+$router->post('/convocatoria_ceremonia/crear', 'PortalIntranet\Controllers\Eventos\Asamblea\ConvocatoriaCeremoniaController@crear');
+$router->post('/convocatoria_ceremonia/editar', 'PortalIntranet\Controllers\Eventos\Asamblea\ConvocatoriaCeremoniaController@editar');
+$router->post('/convocatoria_ceremonia/estado', 'PortalIntranet\Controllers\Eventos\Asamblea\ConvocatoriaCeremoniaController@estado');
+$router->post('/convocatoria_ceremonia/estado_multiple', 'PortalIntranet\Controllers\Eventos\Asamblea\ConvocatoriaCeremoniaController@estadoMultiple');
+$router->post('/convocatoria_ceremonia/eliminar', 'PortalIntranet\Controllers\Eventos\Asamblea\ConvocatoriaCeremoniaController@eliminar');
+$router->post('/convocatoria_ceremonia/eliminar_multiple', 'PortalIntranet\Controllers\Eventos\Asamblea\ConvocatoriaCeremoniaController@eliminarMultiple');
+
 //Pagos
 //Administrar
 $router->get('/pagos/formas_pago.php', function () { header('Location: ' . INTRANET_BASE . '/formas_pago', true, 301); exit; });

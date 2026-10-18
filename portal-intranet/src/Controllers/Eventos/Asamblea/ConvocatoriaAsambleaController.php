@@ -15,39 +15,42 @@ use PortalIntranet\Support\Json;
 use PortalIntranet\Support\RespondeJson;
 use PortalIntranet\Support\View;
 
-final class ConvocatoriaAsambleaController
+class ConvocatoriaAsambleaController
 {
     use RespondeJson;
 
-    private const MODULO = 'convocatoria_asamblea';
+    /** Módulo (permisos y ruta) y familia de la pantalla; la de ceremonias los redefine. */
+    protected const MODULO = 'convocatoria_asamblea';
+    protected const FAMILIA = 'asamblea';
 
     private ConvocatoriaAsambleaService $service;
 
     public function __construct()
     {
-        $this->service = new ConvocatoriaAsambleaService();
+        $this->service = new ConvocatoriaAsambleaService(familia: static::FAMILIA);
     }
 
     /** GET /convocatoria_asamblea -- pantalla. */
     public function index(): void
     {
-        Auth::pagina(self::MODULO, 'view');
+        Auth::pagina(static::MODULO, 'view');
 
-        $canCreateAsamblea = hasPermission(self::MODULO, 'create');
-        $canEditAsamblea = hasPermission(self::MODULO, 'edit');
-        $canChangeEstadoAsamblea = hasPermission(self::MODULO, 'change_status');
-        $canDeleteAsamblea = hasPermission(self::MODULO, 'delete');
+        $canCreateAsamblea = hasPermission(static::MODULO, 'create');
+        $canEditAsamblea = hasPermission(static::MODULO, 'edit');
+        $canChangeEstadoAsamblea = hasPermission(static::MODULO, 'change_status');
+        $canDeleteAsamblea = hasPermission(static::MODULO, 'delete');
 
         ['conceptos' => $conceptos, 'conceptoMonto' => $conceptoMonto] = $this->service->datosFormulario();
 
-        $pageTitle = 'Asambleas';
+        $esCeremonia = static::FAMILIA === 'ceremonia';
+        $pageTitle = $esCeremonia ? 'Ceremonias' : 'Asambleas';
         $currentSection = 'eventos';
-        $currentSubsection = 'convocatoria_asamblea';
+        $currentSubsection = static::MODULO;
 
         // Endpoints que consume el JavaScript (todos pasan por el router)
         $asambleaRutas = [
-            'base' => INTRANET_BASE . '/convocatoria_asamblea',
-            'asistencias' => INTRANET_BASE . '/asistencias_asamblea',
+            'base' => INTRANET_BASE . '/' . static::MODULO,
+            'asistencias' => INTRANET_BASE . '/' . ($esCeremonia ? 'asistencias_ceremonia' : 'asistencias_asamblea'),
         ];
 
         View::render(VIEWS_PATH . '/eventos/asamblea/convocatoria_asamblea.php', get_defined_vars());
@@ -56,7 +59,7 @@ final class ConvocatoriaAsambleaController
     /** GET /convocatoria_asamblea/listar */
     public function listar(): void
     {
-        Auth::json(self::MODULO, 'view');
+        Auth::json(static::MODULO, 'view');
 
         $this->ejecutar(fn (): array => [
             'msg' => '',
@@ -65,7 +68,7 @@ final class ConvocatoriaAsambleaController
                 'estado' => $this->opcion($_GET['estado'] ?? null, ['0', '1']) === null
                     ? null
                     : (int) $_GET['estado'],
-                'tipo' => $this->opcion($_GET['tipo'] ?? null, ['O', 'E']),
+                'tipo' => $this->opcion($_GET['tipo'] ?? null, ['O', 'E', 'C']),
                 'registro' => $this->opcion($_GET['registro'] ?? null, ['C', 'E', 'R', 'A']),
             ]),
         ]);
@@ -74,7 +77,7 @@ final class ConvocatoriaAsambleaController
     /** POST /convocatoria_asamblea/crear */
     public function crear(): void
     {
-        Auth::json(self::MODULO, 'create');
+        Auth::json(static::MODULO, 'create');
 
         $this->ejecutar(fn (): array => [
             'msg' => 'Asamblea creada correctamente',
@@ -85,7 +88,7 @@ final class ConvocatoriaAsambleaController
     /** POST /convocatoria_asamblea/editar */
     public function editar(): void
     {
-        Auth::json(self::MODULO, 'edit');
+        Auth::json(static::MODULO, 'edit');
 
         $this->ejecutar(function (): array {
             $this->service->editar(Json::cuerpo());
@@ -97,7 +100,7 @@ final class ConvocatoriaAsambleaController
     /** POST /convocatoria_asamblea/estado -- activar / desactivar una. */
     public function estado(): void
     {
-        Auth::json(self::MODULO, 'change_status');
+        Auth::json(static::MODULO, 'change_status');
 
         $this->ejecutar(fn (): array => [
             'msg' => 'Estado actualizado',
@@ -108,7 +111,7 @@ final class ConvocatoriaAsambleaController
     /** POST /convocatoria_asamblea/estado_multiple */
     public function estadoMultiple(): void
     {
-        Auth::json(self::MODULO, 'change_status');
+        Auth::json(static::MODULO, 'change_status');
 
         $this->ejecutar(function (): array {
             $datos = Json::cuerpo();
@@ -121,7 +124,7 @@ final class ConvocatoriaAsambleaController
     /** POST /convocatoria_asamblea/eliminar */
     public function eliminar(): void
     {
-        Auth::json(self::MODULO, 'delete');
+        Auth::json(static::MODULO, 'delete');
 
         $this->ejecutar(function (): array {
             $this->service->eliminar((int) (Json::cuerpo()['asam_id'] ?? 0));
@@ -133,7 +136,7 @@ final class ConvocatoriaAsambleaController
     /** POST /convocatoria_asamblea/eliminar_multiple */
     public function eliminarMultiple(): void
     {
-        Auth::json(self::MODULO, 'delete');
+        Auth::json(static::MODULO, 'delete');
 
         $this->ejecutar(fn (): array => [
             'msg' => $this->service->eliminarVarias(Ids::desde(Json::cuerpo()['ids'] ?? null)),

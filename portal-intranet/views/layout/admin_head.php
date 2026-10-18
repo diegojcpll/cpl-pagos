@@ -206,6 +206,12 @@ $cssSectionMap = [
     'asistencias_asamblea' =>
     ['/assets/css/shared/mantenimientos.css', '/assets/css/eventos/asamblea/asamblea-comun.css', '/assets/css/eventos/asamblea/asistencias_asamblea.css'],
 
+    'convocatoria_ceremonia' =>
+    ['/assets/css/shared/mantenimientos.css', '/assets/css/eventos/asamblea/asamblea-comun.css', '/assets/css/eventos/asamblea/convocatoria_asamblea.css'],
+
+    'asistencias_ceremonia' =>
+    ['/assets/css/shared/mantenimientos.css', '/assets/css/eventos/asamblea/asamblea-comun.css', '/assets/css/eventos/asamblea/asistencias_asamblea.css'],
+
     'persona' =>
     ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/administrar/personas.css'],
 
@@ -446,6 +452,8 @@ $moduleIconMap = [
     'inscripcion'              => 'fa-user-plus',
     'convocatoria_asamblea'    => 'fa-bullhorn',
     'asistencias_asamblea'     => 'fa-clipboard-check',
+    'convocatoria_ceremonia'   => 'fa-award',
+    'asistencias_ceremonia'    => 'fa-clipboard-check',
     'regiones'                 => 'fa-map-location-dot',
     'persona'                  => 'fa-user',
     'cliente'                  => 'fa-user-tie',

@@ -410,9 +410,17 @@ $adminMenu = [
                     // TIPO_CURSO_EVENTO no tiene ningun tipo "Asamblea".
                     // Orden tal como lo lista el Word doc: Asistencias
                     // antes que Convocatoria.
-                    ['key' => 'asistencias_asamblea', 'label' => 'Asistencias', 'icon' => 'fa-solid fa-clipboard-check', 'url' => $basePath . '/asistencias_asamblea'],
-                    ['key' => 'convocatoria_asamblea', 'label' => 'Convocatoria', 'icon' => 'fa-solid fa-bullhorn', 'url' => $basePath . '/convocatoria_asamblea'],
+                    ['key' => 'asistencias_asamblea', 'label' => 'Asistencias asamblea', 'icon' => 'fa-solid fa-clipboard-check', 'url' => $basePath . '/asistencias_asamblea'],
+                    ['key' => 'convocatoria_asamblea', 'label' => 'Convocatoria asamblea', 'icon' => 'fa-solid fa-bullhorn', 'url' => $basePath . '/convocatoria_asamblea'],
                     ['key' => 'reportes_asamblea', 'label' => 'Reportes', 'icon' => 'fa-solid fa-chart-column', 'disabled' => true],
+                ],
+            ],
+            [
+                'label' => 'Ceremonias oficiales',
+                'items' => [
+                    // Reglamento Art. 22 y 23: ceremonias oficiales de asistencia obligatoria (misma tabla que la asamblea, tipo «C»).
+                    ['key' => 'asistencias_ceremonia', 'label' => 'Asistencias ceremonias', 'icon' => 'fa-solid fa-clipboard-check', 'url' => $basePath . '/asistencias_ceremonia'],
+                    ['key' => 'convocatoria_ceremonia', 'label' => 'Convocatoria ceremonias', 'icon' => 'fa-solid fa-award', 'url' => $basePath . '/convocatoria_ceremonia'],
                 ],
             ],
             [
