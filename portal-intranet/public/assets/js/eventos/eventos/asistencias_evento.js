@@ -10,6 +10,10 @@
 
 'use strict';
 
+// Envuelto en una función propia: el sistema navega sin recargar y vuelve a ejecutar el script de cada pantalla,
+// y las variables sueltas (const) darían «ya existe» en la segunda visita.
+(function () {
+
 const BASE = (window.asistenciaRutas && window.asistenciaRutas.base) || '';
 const PERMISOS = window.asistenciaEventoPermissions || {};
 
@@ -277,3 +281,5 @@ $('btnEmitirTodos')?.addEventListener('click', emitirTodos);
 
 pintar();
 cargarCursos();
+
+})();
