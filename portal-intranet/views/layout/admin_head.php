@@ -256,6 +256,9 @@ $cssSectionMap = [
     'concepto_cobro' =>
     ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/administrar/conceptos_cobro.css'],
 
+    'parametros_economicos' =>
+    ['/assets/css/shared/mantenimientos.css'],
+
     'forma_pago' =>
     ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/administrar/formas_pago.css'],
 
@@ -472,6 +475,7 @@ $moduleIconMap = [
     'cierre_caja'              => 'fa-vault',
     'gestionar_pagos_eventos'  => 'fa-calendar-days',
     'concepto_cobro'           => 'fa-file-invoice-dollar',
+    'parametros_economicos'    => 'fa-sliders',
     'forma_pago'               => 'fa-credit-card',
     'tipo_comprobante_pago'    => 'fa-receipt',
     'tipo_documento_identidad' => 'fa-id-badge',

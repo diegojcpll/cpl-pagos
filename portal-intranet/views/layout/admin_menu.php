@@ -471,6 +471,7 @@ $adminMenu = [
                 'label' => 'Administrar',
                 'items' => [
                     ['key' => 'concepto_cobro', 'label' => 'Concepto de cobro', 'icon' => 'fa-solid fa-file-invoice-dollar', 'url' => $basePath . '/conceptos_cobro'],
+                    ['key' => 'parametros_economicos', 'label' => 'Parámetros económicos', 'icon' => 'fa-solid fa-sliders', 'url' => $basePath . '/parametros_economicos'],
                     ['key' => 'persona', 'label' => 'Datos generales de personas', 'icon' => 'fa-solid fa-user', 'url' => $basePath . '/personas'],
                     ['key' => 'forma_pago', 'label' => 'Formas de pago', 'icon' => 'fa-solid fa-credit-card', 'url' => $basePath . '/formas_pago'],
                     ['key' => 'tipo_comprobante_pago', 'label' => 'Tipo de comprobante de pago', 'icon' => 'fa-solid fa-receipt', 'url' => $basePath . '/tipos_comprobante'],
