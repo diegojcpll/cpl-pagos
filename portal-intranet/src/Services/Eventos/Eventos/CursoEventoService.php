@@ -172,6 +172,7 @@ final class CursoEventoService
             'costoExterno' => $fila['ce_costo_externo'] !== null ? (float) $fila['ce_costo_externo'] : null,
             'horas' => $fila['ce_horas'] !== null ? (int) $fila['ce_horas'] : null,
             'creditos' => $fila['ce_creditos'] !== null ? (int) $fila['ce_creditos'] : null,
+            'inscritos' => (int) ($fila['inscritos'] ?? 0),
             'estado' => $estado,
             'estado_texto' => $estado === '1' ? 'Activo' : 'Inactivo',
         ];

@@ -104,13 +104,15 @@
                                         <th scope="col">Tipo</th>
                                         <th scope="col">Fecha inicio</th>
                                         <th scope="col">Fecha fin</th>
+                                        <th scope="col" title="Costo para colegiado / costo para externo">Costo col. / ext.</th>
+                                        <th scope="col">Inscritos</th>
                                         <th scope="col">Estado</th>
                                         <th scope="col" class="column-actions">Acciones</th>
                                     </tr>
                                 </thead>
                                 <tbody id="tablaCursosEventosBody">
                                     <tr>
-                                        <td colspan="7" class="maintenance-table-empty">
+                                        <td colspan="9" class="maintenance-table-empty">
                                             <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
                                             <span>Cargando registros...</span>
                                         </td>

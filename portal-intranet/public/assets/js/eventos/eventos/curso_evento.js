@@ -460,7 +460,7 @@ function renderizarCursosEventos(registros) {
     if (registros.length === 0) {
         tablaCursosEventosBody.innerHTML = `
             <tr>
-                <td colspan="7" class="maintenance-table-empty">
+                <td colspan="9" class="maintenance-table-empty">
                     <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
                     <span>No se encontraron cursos ni eventos.</span>
                 </td>
@@ -518,6 +518,13 @@ function formatearFechaParaInput(valor) {
 |--------------------------------------------------------------------------
 */
 
+/** Un costo en 0 o vacío se muestra como «Gratis»; si no, «S/ 40.00». */
+function textoCostoEvento(valor) {
+    const numero = Number(valor ?? 0);
+
+    return Number.isFinite(numero) && numero > 0 ? 'S/ ' + numero.toFixed(2) : 'Gratis';
+}
+
 function crearFilaCursoEvento(curso) {
     const estaActivo = String(curso.estado) === '1';
 
@@ -569,6 +576,8 @@ function crearFilaCursoEvento(curso) {
             <td>${tipoNombre !== '' ? tipoNombre : '-'}</td>
             <td>${formatearFecha(curso.fechaInicio)}</td>
             <td>${formatearFecha(curso.fechaFin)}</td>
+            <td>${textoCostoEvento(curso.costoColegiado) === 'Gratis' && textoCostoEvento(curso.costoExterno) === 'Gratis' ? 'Gratis' : `${textoCostoEvento(curso.costoColegiado)} / ${textoCostoEvento(curso.costoExterno)}`}</td>
+            <td>${Number(curso.inscritos ?? 0)}</td>
             <td><span class="status-badge ${claseEstado}">${escaparHtml(curso.estado_texto)}</span></td>
             <td class="column-actions">
                 <div class="row-actions row-actions--inline">
@@ -1309,7 +1318,7 @@ function mostrarEstadoCarga() {
     if (tablaCursosEventosBody) {
         tablaCursosEventosBody.innerHTML = `
             <tr>
-                <td colspan="7" class="maintenance-table-empty">
+                <td colspan="9" class="maintenance-table-empty">
                     <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
                     <span>Cargando registros...</span>
                 </td>
@@ -1325,7 +1334,7 @@ function mostrarEstadoError(mensaje) {
     if (tablaCursosEventosBody) {
         tablaCursosEventosBody.innerHTML = `
             <tr>
-                <td colspan="7" class="maintenance-table-empty">
+                <td colspan="9" class="maintenance-table-empty">
                     <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
                     <span>${escaparHtml(mensaje)}</span>
                 </td>

@@ -189,7 +189,7 @@ function pintarFilasEventos(registros) {
             <td class="category-name">${escaparHtml(e.nombre) || '-'}</td>
             <td>${escaparHtml(e.tipo) || '-'}</td>
             <td>${formatearFechaCorta(e.inicio) || '-'}</td>
-            <td>S/ ${formatearCosto(e.costoColegiado)} / S/ ${formatearCosto(e.costoExterno)}</td>
+            <td>${textoCostos(e.costoColegiado, e.costoExterno)}</td>
             <td>${escaparHtml(e.inscritos)}</td>
             <td><span class="status-badge ${e.activo ? 'status-badge--success' : 'status-badge--neutral'}">${e.activo ? 'Activo' : 'Inactivo'}</span></td>
             <td class="column-actions">
@@ -218,7 +218,7 @@ function abrirEvento(id) {
     document.getElementById('tituloInscritos').textContent = `Inscritos · ${evento.nombre}`;
     document.getElementById('detalleEventoInscripcion').textContent =
         `${evento.tipo || 'Curso o evento'}${evento.inicio ? ` · ${formatearFechaCorta(evento.inicio)}` : ''}`
-        + ` · Tarifa colegiado S/ ${formatearCosto(evento.costoColegiado)} · externo S/ ${formatearCosto(evento.costoExterno)}`
+        + ` · Tarifa colegiado: ${textoCosto(evento.costoColegiado)} · externo: ${textoCosto(evento.costoExterno)}`
         + (evento.activo ? '' : ' · INACTIVO: no admite nuevas inscripciones');
 
     if (btnNuevaInscripcion) btnNuevaInscripcion.disabled = !evento.activo;
@@ -648,6 +648,20 @@ function formatearFechaParaInput(valor) {
     return `${yyyy}-${mm}-${dd}T${hh}:${mi}`;
 }
 
+/** Un costo en 0 o vacío se muestra como «Gratis»; si no, «S/ 40.00». */
+function textoCosto(valor) {
+    const numero = Number(valor ?? 0);
+
+    return Number.isFinite(numero) && numero > 0 ? `S/ ${numero.toFixed(2)}` : 'Gratis';
+}
+
+/** «Gratis» si ambas tarifas son 0; si no, «colegiado / externo». */
+function textoCostos(colegiado, externo) {
+    return textoCosto(colegiado) === 'Gratis' && textoCosto(externo) === 'Gratis'
+        ? 'Gratis'
+        : `${textoCosto(colegiado)} / ${textoCosto(externo)}`;
+}
+
 function formatearCosto(valor) {
     const numero = Number(valor ?? 0);
 
@@ -696,7 +710,7 @@ function crearFilaInscripcion(inscripcion) {
             <td>${id}</td>
             <td class="category-name">${perNombre !== '' ? perNombre : '-'}</td>
             <td>${inscripcion.documento ? escaparHtml(inscripcion.documento) : '-'}</td>
-            <td class="column-money">S/ ${formatearCosto(inscripcion.costo)}</td>
+            <td class="column-money">${textoCosto(inscripcion.costo)}</td>
             <td>${formatearFecha(inscripcion.fecha)}</td>
             <td>${estado !== '' ? estado : '-'}</td>
             <td class="column-actions">

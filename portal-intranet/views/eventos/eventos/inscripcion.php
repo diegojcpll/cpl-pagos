@@ -96,7 +96,7 @@
                                         <th scope="col">Curso / Evento</th>
                                         <th scope="col">Tipo</th>
                                         <th scope="col">Inicio</th>
-                                        <th scope="col">Costo colegiado / externo</th>
+                                        <th scope="col" title="Costo para colegiado / costo para externo">Costo col. / ext.</th>
                                         <th scope="col">Inscritos</th>
                                         <th scope="col">Estado</th>
                                         <th scope="col" class="column-actions">Acciones</th>

@@ -406,3 +406,9 @@ Revisión cruzada con el Estatuto (Art. 43.a, 52-58) y el Reglamento (Art. 13-23
 - Orden mixto: primero lo próximo o en curso (el más cercano arriba) y después lo pasado, del último registrado al más antiguo. Antes Gestionar eventos salía por orden alfabético y Inscripción por fecha.
 - [ ] portal-intranet/src/Repositories/Eventos/Eventos/CursoEventoRepository.php
 - [ ] portal-intranet/src/Repositories/Eventos/Eventos/InscripcionRepository.php
+
+## 2026-10-18 · Gestionar eventos: columnas de costo e inscritos; «Gratis» en los costos en 0
+- Gestionar eventos: nuevas columnas «Costo col. / ext.» e «Inscritos». Si ambos costos son 0 se muestra «Gratis» (también en Inscripción y Asistencias eventos).
+- [ ] portal-intranet/src/Repositories/Eventos/Eventos/CursoEventoRepository.php · src/Services/Eventos/Eventos/CursoEventoService.php
+- [ ] portal-intranet/views/eventos/eventos/curso_evento.php · public/assets/js/eventos/eventos/curso_evento.js · public/assets/css/eventos/eventos/curso_evento.css
+- [ ] portal-intranet/views/eventos/eventos/inscripcion.php · public/assets/js/eventos/eventos/inscripcion.js · asistencias_evento.js

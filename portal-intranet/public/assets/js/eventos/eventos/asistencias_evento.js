@@ -197,7 +197,7 @@ function filaHtml(i) {
             <td>${i.id}</td>
             <td class="category-name">${texto(i.persona) || '-'}</td>
             <td>${texto(i.documento) || '-'}</td>
-            <td class="column-money">S/ ${formatearMonto(i.costo)}</td>
+            <td class="column-money">${Number(i.costo) > 0 ? `S/ ${formatearMonto(i.costo)}` : 'Gratis'}</td>
             <td><span class="status-badge ${clasePago}">${texto(i.pago)}</span></td>
             <td><span class="status-badge ${i.asistio ? 'status-badge--success' : 'status-badge--neutral'}">${i.asistio ? 'Sí' : 'No'}</span></td>
             <td>${i.certificado ? texto(i.certificado) : '-'}</td>
