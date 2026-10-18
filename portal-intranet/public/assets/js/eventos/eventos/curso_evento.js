@@ -496,6 +496,16 @@ function formatearFecha(valor) {
     return `${dd}/${mm}/${yyyy} ${hh}:${mi} ${ampm}`;
 }
 
+/** Fecha arriba y hora abajo (cada una en su línea, sin partirse): ocupa menos ancho que «fecha hora am/pm» en una sola. */
+function formatearFechaDosLineas(valor) {
+    const texto = formatearFecha(valor);
+    const corte = texto.indexOf(' ');
+
+    return corte === -1
+        ? texto
+        : `<span class="fecha-dia">${texto.slice(0, corte)}</span><span class="fecha-hora">${texto.slice(corte + 1)}</span>`;
+}
+
 function formatearFechaParaInput(valor) {
     if (!valor) return '';
 
@@ -574,8 +584,8 @@ function crearFilaCursoEvento(curso) {
             <td>${id}</td>
             <td class="category-name">${nombre}</td>
             <td>${tipoNombre !== '' ? tipoNombre : '-'}</td>
-            <td>${formatearFecha(curso.fechaInicio)}</td>
-            <td>${formatearFecha(curso.fechaFin)}</td>
+            <td>${formatearFechaDosLineas(curso.fechaInicio)}</td>
+            <td>${formatearFechaDosLineas(curso.fechaFin)}</td>
             <td>${textoCostoEvento(curso.costoColegiado) === 'Gratis' && textoCostoEvento(curso.costoExterno) === 'Gratis' ? 'Gratis' : `${textoCostoEvento(curso.costoColegiado)} / ${textoCostoEvento(curso.costoExterno)}`}</td>
             <td>${Number(curso.inscritos ?? 0)}</td>
             <td><span class="status-badge ${claseEstado}">${escaparHtml(curso.estado_texto)}</span></td>

@@ -412,3 +412,4 @@ Revisión cruzada con el Estatuto (Art. 43.a, 52-58) y el Reglamento (Art. 13-23
 - [ ] portal-intranet/src/Repositories/Eventos/Eventos/CursoEventoRepository.php · src/Services/Eventos/Eventos/CursoEventoService.php
 - [ ] portal-intranet/views/eventos/eventos/curso_evento.php · public/assets/js/eventos/eventos/curso_evento.js · public/assets/css/eventos/eventos/curso_evento.css
 - [ ] portal-intranet/views/eventos/eventos/inscripcion.php · public/assets/js/eventos/eventos/inscripcion.js · asistencias_evento.js
+- Gestionar eventos: fecha arriba y hora abajo en Fecha inicio/fin y columna Acciones con ancho para los 4 botones (sin barra de desplazamiento horizontal). Archivos ya listados: curso_evento.js y curso_evento.css.

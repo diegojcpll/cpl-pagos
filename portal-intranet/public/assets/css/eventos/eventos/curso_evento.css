@@ -12,18 +12,30 @@
    por eso se centran tanto el encabezado como el dato.
    ============================================================ */
 
-/* 9 columnas: ID, Nombre, Tipo, Fecha inicio, Fecha fin, Costo colegiado/externo, Inscritos, Estado, Acciones. */
+/* 9 columnas: ID, Nombre, Tipo, Fecha inicio, Fecha fin, Costo colegiado/externo, Inscritos, Estado, Acciones.
+   Las fechas van en dos líneas (fecha / hora) y Acciones reserva el ancho de los 4 botones: así la tabla cabe sin barra horizontal. */
 .maintenance-data-table--curso-evento th:nth-child(1), .maintenance-data-table--curso-evento td:nth-child(1) { width: 5%; text-align: center; }
-.maintenance-data-table--curso-evento th:nth-child(2) { width: 21%; text-align: center; }
-.maintenance-data-table--curso-evento td:nth-child(2) { width: 21%; }
+.maintenance-data-table--curso-evento th:nth-child(2) { width: 24%; text-align: center; }
+.maintenance-data-table--curso-evento td:nth-child(2) { width: 24%; }
 .maintenance-data-table--curso-evento th:nth-child(3), .maintenance-data-table--curso-evento td:nth-child(3) { width: 10%; text-align: center; }
-.maintenance-data-table--curso-evento th:nth-child(4), .maintenance-data-table--curso-evento td:nth-child(4) { width: 12%; text-align: center; }
-.maintenance-data-table--curso-evento th:nth-child(5), .maintenance-data-table--curso-evento td:nth-child(5) { width: 12%; text-align: center; }
-.maintenance-data-table--curso-evento th:nth-child(6), .maintenance-data-table--curso-evento td:nth-child(6) { width: 14%; text-align: center; white-space: nowrap; }
+.maintenance-data-table--curso-evento th:nth-child(4), .maintenance-data-table--curso-evento td:nth-child(4) { width: 9%; text-align: center; }
+.maintenance-data-table--curso-evento th:nth-child(5), .maintenance-data-table--curso-evento td:nth-child(5) { width: 9%; text-align: center; }
+.maintenance-data-table--curso-evento th:nth-child(6), .maintenance-data-table--curso-evento td:nth-child(6) { width: 11%; text-align: center; white-space: nowrap; }
 .maintenance-data-table--curso-evento th:nth-child(7), .maintenance-data-table--curso-evento td:nth-child(7) { width: 7%; text-align: center; }
 .maintenance-data-table--curso-evento th:nth-child(8), .maintenance-data-table--curso-evento td:nth-child(8) { width: 8%; text-align: center; }
 .maintenance-data-table--curso-evento th:nth-child(9), .maintenance-data-table--curso-evento td:nth-child(9) {
-    width: 11%;
-    min-width: 140px; /* caben todos los botones de acción */
+    width: 14%;
+    min-width: 184px; /* caben los 4 botones de acción: editar, duplicar, activar/desactivar y eliminar */
     text-align: center;
+}
+
+.maintenance-data-table--curso-evento .fecha-dia,
+.maintenance-data-table--curso-evento .fecha-hora {
+    display: block;
+    white-space: nowrap;
+}
+
+.maintenance-data-table--curso-evento .fecha-hora {
+    font-size: 0.9em;
+    opacity: 0.75;
 }
