@@ -255,3 +255,16 @@
 .field-hidden {
     display: none;
 }
+
+/* Cada adjunto: enlace para verlo + botón para descargarlo; con varios, «Descargar todo (ZIP)» debajo. */
+.tramite-document-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.tramite-document-zip {
+    margin-top: 4px;
+    text-decoration: none;
+}

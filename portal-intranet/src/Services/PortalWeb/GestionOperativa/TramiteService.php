@@ -172,6 +172,30 @@ final class TramiteService
         ];
     }
 
+    /**
+     * Archivos adjuntos de un trámite (los del trámite general y los del expediente de colegiatura), como rutas
+     * físicas dentro de las carpetas de subidas permitidas.
+     *
+     * @return array{id:int, titulo:string, archivos:array<int,string>}
+     */
+    public function archivosParaDescarga(int $id): array
+    {
+        $tramite = $this->repositorio->buscarPorId($id);
+
+        if ($tramite === null) {
+            throw new RegistroNoEncontradoException('Trámite no encontrado.');
+        }
+
+        $general = (string) ($tramite['tra_archivo_path'] ?? '');
+        $colegiatura = $this->repositorio->buscarColegiaturaPorTramite($id, $general);
+
+        return [
+            'id' => $id,
+            'titulo' => (string) ($tramite['tra_titulo'] ?? ''),
+            'archivos' => \PortalIntranet\Support\AdjuntosFisicos::resolver([(string) ($colegiatura['rutas_pdf'] ?? ''), $general]),
+        ];
+    }
+
     /** @return string nuevo estado */
     public function gestionar(int $id, string $accion, string $comentario): string
     {

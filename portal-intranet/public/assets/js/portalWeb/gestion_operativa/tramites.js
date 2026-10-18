@@ -548,16 +548,24 @@ async function abrirModalVerTramites(id) {
         const archivos = Array.from(rutasUnicas);
         if (documentoBox) {
             if (archivos.length > 0) {
+                const urlAdjuntos = `${window.basePath}/api/portalweb/gestionoperativa/tramites_adjuntos?id=${encodeURIComponent(tramite.id)}`;
                 documentoBox.innerHTML = archivos.map((ruta, indice) => {
                     const url = `${window.__MAIN_SITE_URL}/${window.cplRutaMedia(String(ruta)).replace(/^\/+/, '')}`;
                     const nombreArchivo = escaparHtml(String(ruta).split('/').pop());
                     return `
-                        <a href="${escaparHtml(url)}" target="_blank" rel="noopener" class="tramite-document-link">
-                            <i class="fa-regular fa-file-pdf tramite-document-link__icon" aria-hidden="true"></i>
-                            <span>Ver documento #${indice + 1} (${nombreArchivo})</span>
-                        </a>
+                        <div class="tramite-document-row">
+                            <a href="${escaparHtml(url)}" target="_blank" rel="noopener" class="tramite-document-link">
+                                <i class="fa-regular fa-file-pdf tramite-document-link__icon" aria-hidden="true"></i>
+                                <span>Ver documento #${indice + 1} (${nombreArchivo})</span>
+                            </a>
+                            <a href="${urlAdjuntos}&i=${indice + 1}" class="row-actions-button" title="Descargar" aria-label="Descargar documento ${indice + 1}">
+                                <i class="fa-solid fa-download" aria-hidden="true"></i>
+                            </a>
+                        </div>
                     `;
-                }).join('');
+                }).join('') + (archivos.length > 1
+                    ? `<a href="${urlAdjuntos}" class="maintenance-secondary-button tramite-document-zip"><i class="fa-solid fa-file-zipper" aria-hidden="true"></i><span>Descargar todo (ZIP)</span></a>`
+                    : '');
             } else {
                 documentoBox.textContent = 'Sin documento adjunto.';
             }

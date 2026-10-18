@@ -209,6 +209,7 @@ $router->post('/api/eventos/eventos/inscripcion', 'PortalIntranet\Controllers\Ev
  * Migrado desde api/tramites.php.
  */
 $router->get('/api/portalweb/gestionoperativa/tramites', 'PortalIntranet\Controllers\PortalWeb\GestionOperativa\TramiteController@api');
+$router->get('/api/portalweb/gestionoperativa/tramites_adjuntos', 'PortalIntranet\Controllers\PortalWeb\GestionOperativa\TramiteController@descargarAdjuntos');
 $router->post('/api/portalweb/gestionoperativa/tramites', 'PortalIntranet\Controllers\PortalWeb\GestionOperativa\TramiteController@api');
 
 /**

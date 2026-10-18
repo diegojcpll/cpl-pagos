@@ -68,3 +68,4 @@ tailwindcss-windows-x64.exe
 # Sesiones de respaldo creadas por config/basePath.php
 storage/sessions/
 storage/mail/*.eml.txt
+storage/login_intentos/

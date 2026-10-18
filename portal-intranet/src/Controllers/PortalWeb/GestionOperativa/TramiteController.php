@@ -130,4 +130,101 @@ class TramiteController
             echo json_encode(['ok' => false, 'msg' => 'Ocurrió un error al procesar la solicitud.']);
         }
     }
+
+    /**
+     * GET /api/portalweb/gestionoperativa/tramites_adjuntos?id=N[&i=K] --
+     * descarga el adjunto número K (1, 2...) del trámite o, sin «i», todos en un ZIP.
+     */
+    public function descargarAdjuntos(): void
+    {
+        require_once PROJECT_ROOT . '/portal-intranet/src/Support/auth.php';
+        require_once PROJECT_ROOT . '/core/db.php';
+
+        if (!isLoggedIn() || !hasPermission('tramites', 'view')) {
+            http_response_code(403);
+            echo 'No tienes permisos para descargar estos archivos.';
+            return;
+        }
+
+        $id = (int) ($_GET['id'] ?? 0);
+        $indice = (int) ($_GET['i'] ?? 0);
+
+        try {
+            $servicio = new TramiteService(new TramiteRepository(\DB::connect()));
+            $datos = $servicio->archivosParaDescarga($id);
+            $archivos = $datos['archivos'];
+
+            if ($archivos === []) {
+                http_response_code(404);
+                echo 'El trámite no tiene archivos adjuntos.';
+                return;
+            }
+
+            while (ob_get_level() > 0) {
+                ob_end_clean();
+            }
+
+            if ($indice > 0) {
+                $ruta = $archivos[$indice - 1] ?? null;
+
+                if ($ruta === null) {
+                    http_response_code(404);
+                    echo 'El archivo no existe.';
+                    return;
+                }
+
+                $nombre = preg_replace('/[^A-Za-z0-9._\- ]+/', '_', basename($ruta)) ?: 'adjunto';
+                header('Content-Type: ' . (mime_content_type($ruta) ?: 'application/octet-stream'));
+                header('Content-Disposition: attachment; filename="' . $nombre . '"');
+                header('Content-Length: ' . filesize($ruta));
+                header('Cache-Control: no-store');
+                header('X-Content-Type-Options: nosniff');
+                readfile($ruta);
+                return;
+            }
+
+            if (!class_exists('ZipArchive')) {
+                http_response_code(500);
+                echo 'La extensión ZIP no está disponible en el servidor.';
+                return;
+            }
+
+            $tmp = tempnam(sys_get_temp_dir(), 'tr_zip_');
+            $zip = new \ZipArchive();
+            if ($zip->open($tmp, \ZipArchive::OVERWRITE) !== true) {
+                http_response_code(500);
+                echo 'No se pudo crear el archivo ZIP.';
+                return;
+            }
+
+            $usados = [];
+            foreach ($archivos as $ruta) {
+                $base = basename($ruta);
+                $nombre = $base;
+                $n = 1;
+                while (isset($usados[strtolower($nombre)])) {
+                    $n++;
+                    $nombre = pathinfo($base, PATHINFO_FILENAME) . '_' . $n . '.' . pathinfo($base, PATHINFO_EXTENSION);
+                }
+                $usados[strtolower($nombre)] = true;
+                $zip->addFile($ruta, $nombre);
+            }
+            $zip->close();
+
+            $slug = trim((string) preg_replace('/[^A-Za-z0-9]+/', '_', $datos['titulo']), '_');
+            header('Content-Type: application/zip');
+            header('Content-Disposition: attachment; filename="Tramite_' . $datos['id'] . ($slug !== '' ? '_' . substr($slug, 0, 40) : '') . '.zip"');
+            header('Content-Length: ' . filesize($tmp));
+            header('Cache-Control: no-store');
+            readfile($tmp);
+            @unlink($tmp);
+        } catch (RegistroNoEncontradoException $error) {
+            http_response_code(404);
+            echo $error->getMessage();
+        } catch (\Throwable $error) {
+            http_response_code(500);
+            error_log('tramites_adjuntos [' . get_class($error) . ']: ' . $error->getMessage());
+            echo 'Ocurrió un error al preparar la descarga.';
+        }
+    }
 }

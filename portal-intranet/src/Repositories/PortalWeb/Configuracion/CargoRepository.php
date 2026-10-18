@@ -75,10 +75,17 @@ final class CargoRepository extends Repository
         $pdo->beginTransaction();
 
         try {
-            $this->ejecutar('DELETE FROM usuario_cargo WHERE usu_id = ?', [$usuId]);
+            // Se quitan solo los cargos desmarcados y se agregan los nuevos: así los que ya tenía conservan su
+            // disponibilidad («siempre» o por fechas) en vez de reiniciarse.
+            $cargos = array_values(array_unique(array_map('intval', $cargos)));
 
-            if ($cargos !== []) {
-                $stmt = $pdo->prepare('INSERT INTO usuario_cargo (usu_id, cargo_id) VALUES (?, ?)');
+            if ($cargos === []) {
+                $this->ejecutar('DELETE FROM usuario_cargo WHERE usu_id = ?', [$usuId]);
+            } else {
+                $marcas = implode(',', array_fill(0, count($cargos), '?'));
+                $this->ejecutar("DELETE FROM usuario_cargo WHERE usu_id = ? AND cargo_id NOT IN ($marcas)", array_merge([$usuId], $cargos));
+
+                $stmt = $pdo->prepare('INSERT IGNORE INTO usuario_cargo (usu_id, cargo_id) VALUES (?, ?)');
 
                 foreach ($cargos as $cargoId) {
                     $stmt->execute([$usuId, $cargoId]);

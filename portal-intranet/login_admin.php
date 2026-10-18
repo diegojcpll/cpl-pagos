@@ -75,10 +75,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $username = trim($_POST['username'] ?? '');
         $password = trim($_POST['password'] ?? '');
 
+        require_once __DIR__ . '/src/Support/LoginThrottle.php';
+        $espera = \PortalIntranet\Support\LoginThrottle::segundosDeEspera($username);
+
         if ($username === '' || $password === '') {
             $errorMessage = 'Debe ingresar usuario y contraseña.';
+        } elseif ($espera > 0) {
+            $minutos = (int) ceil($espera / 60);
+            $errorMessage = 'Demasiados intentos fallidos. Intenta de nuevo en ' . $minutos . ($minutos === 1 ? ' minuto.' : ' minutos.');
         } else {
             $res = authLogin($username, $password);
+            if ($res !== false) {
+                \PortalIntranet\Support\LoginThrottle::exito($username);
+            }
             if ($res === true || (is_array($res) && $res['status'] === 'success')) {
                 $targetRoute = getFirstAccessibleAdminRoute();
                 if ($targetRoute !== null) {
@@ -93,7 +102,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } elseif (is_array($res) && $res['status'] === 'error') {
                 $errorMessage = $res['message'] ?? 'Acceso denegado.';
             } else {
-                $errorMessage = 'Usuario o contraseña incorrecta, o su cuenta está inactiva.';
+                $restantes = \PortalIntranet\Support\LoginThrottle::fallo($username);
+                $errorMessage = 'Usuario o contraseña incorrectos.';
+                if ($restantes === 0) {
+                    $errorMessage .= ' Por seguridad, espera 5 minutos para volver a intentar.';
+                } elseif ($restantes <= 2) {
+                    $errorMessage .= ' Te ' . ($restantes === 1 ? 'queda 1 intento' : 'quedan ' . $restantes . ' intentos') . ' antes de un bloqueo temporal.';
+                }
             }
         }
     }

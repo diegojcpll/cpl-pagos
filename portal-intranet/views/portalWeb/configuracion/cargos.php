@@ -381,8 +381,9 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                 <tr class="user-row transition-all">
                     <td class="px-6 py-4">
                         <div class="flex items-center gap-3">
-                            <div class="w-9 h-9 rounded-lg bg-gray-100 flex items-center justify-center font-bold text-xs text-gray-400">
-                                ${u.per_nombres[0]}${u.per_ape_paterno[0]}
+                            <div class="relative w-9 h-9 rounded-lg bg-gray-100 flex items-center justify-center font-bold text-xs text-gray-400 overflow-hidden flex-shrink-0">
+                                ${(u.per_nombres || '?')[0]}${(u.per_ape_paterno || '')[0] || ''}
+                                ${u.per_foto ? `<img src="${window.__MAIN_SITE_URL.replace(/\/+$/, '')}/${String(u.per_foto).replace(/^\/+/, '')}" alt="" class="absolute inset-0 w-full h-full object-cover" loading="lazy" onerror="this.remove()">` : ''}
                             </div>
                             <div>
                                 <p class="font-semibold text-gray-900">${u.per_nombres} ${u.per_ape_paterno}</p>

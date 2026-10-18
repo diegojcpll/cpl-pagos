@@ -74,24 +74,20 @@ function authLogin(string $username, string $password): array|bool
         return false;
     }
 
-    // 2. Si el usuario no está activo (1) ni suspendido (2), bloqueamos el acceso (ej. inactivo 0 o eliminado -1)
+    // 2 y 3. Estado de la cuenta (activo 1, suspendido 2; inactivo 0 o eliminado -1 no entran). Aquí solo se calcula;
+    // el aviso se da después de comprobar la contraseña, para no revelar qué usuarios existen.
+    $mensajeCuenta = null;
+    $reactivar = false;
+
     if ($user['usu_estado'] != 1 && $user['usu_estado'] != 2) {
-        return false;
-    }
-
-    // 3. Lógica para usuarios SUSPENDIDOS (usu_estado = 2)
-    if ($user['usu_estado'] == 2) {
-        $fechaActual = date('Y-m-d'); // Fecha de hoy (solo fecha, sin hora)
-
-        // Si hay una fecha de fin de suspensión y ya pasó (o es hoy)
-        if (!empty($user['usu_suspension_fin']) && $fechaActual >= $user['usu_suspension_fin']) {
-            // Su suspensión ya terminó. Lo reactivamos en la BD.
-            $pdo->prepare('UPDATE usuario SET usu_estado = 1, usu_suspension_fin = NULL WHERE usu_id = ?')
-                ->execute([$user['usu_id']]);
-            $user['usu_estado'] = 1; // Lo actualizamos en la variable para que pase la validación
+        $mensajeCuenta = 'Tu cuenta está inactiva. Comunícate con el administrador del sistema.';
+    } elseif ($user['usu_estado'] == 2) {
+        if (!empty($user['usu_suspension_fin']) && date('Y-m-d') >= $user['usu_suspension_fin']) {
+            $reactivar = true; // su suspensión ya terminó
         } else {
-            // Aún sigue suspendido
-            return false;
+            $mensajeCuenta = 'Tu cuenta está suspendida'
+                . (!empty($user['usu_suspension_fin']) ? ' hasta el ' . date('d/m/Y', strtotime((string) $user['usu_suspension_fin'])) : '')
+                . '. Comunícate con el administrador del sistema.';
         }
     }
 
@@ -120,6 +116,16 @@ function authLogin(string $username, string $password): array|bool
         return false;
     }
 
+    // La contraseña es correcta: ahora sí se informa si la cuenta no puede ingresar.
+    if ($mensajeCuenta !== null) {
+        return ['status' => 'error', 'message' => $mensajeCuenta];
+    }
+
+    if ($reactivar) {
+        $pdo->prepare('UPDATE usuario SET usu_estado = 1, usu_suspension_fin = NULL WHERE usu_id = ?')
+            ->execute([$user['usu_id']]);
+    }
+
     // Una contraseña que estaba en texto plano o en SHA256 se guarda ahora con
     // el hash seguro de PHP (bcrypt), de modo que esas formas antiguas dejan
     // de existir en la base a medida que cada usuario ingresa.
@@ -138,7 +144,7 @@ function authLogin(string $username, string $password): array|bool
     $roles = authRolesVigentes($pdo, (int) $user['usu_id']);
 
     if (empty($roles)) {
-        return false;
+        return ['status' => 'error', 'message' => 'Tu usuario no tiene un cargo vigente asignado. Comunícate con el administrador del sistema.'];
     }
 
     // Preparamos los datos temporales del usuario

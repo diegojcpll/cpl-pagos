@@ -47,7 +47,7 @@ final class UsuarioRepository extends Repository
         $sql = '
             SELECT
                 u.usu_id, u.usu_nombre_usuario, u.usu_estado, u.usu_ultimo_acceso, u.usu_suspension_fin,
-                p.per_id, p.per_nombres, p.per_ape_paterno, p.per_ape_materno, p.per_email, p.per_celular, p.per_nro_dociden,
+                p.per_id, p.per_nombres, p.per_ape_paterno, p.per_ape_materno, p.per_email, p.per_celular, p.per_nro_dociden, p.per_foto,
                 GROUP_CONCAT(c.cargo_nombre SEPARATOR \', \') AS rol
             FROM usuario u
             JOIN PERSONA p ON p.per_id = u.per_id
