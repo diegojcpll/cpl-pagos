@@ -18,6 +18,10 @@ final class DeudaValidator
 
         if ($monto <= 0) {
             $errores['deu_monto_original'] = 'Ingresa un monto mayor a cero.';
+        } elseif ($monto > 1000000) {
+            $errores['deu_monto_original'] = 'El monto es demasiado alto: revisa el valor ingresado.';
+        } elseif (abs($monto * 100 - round($monto * 100)) > 0.0001) {
+            $errores['deu_monto_original'] = 'El monto admite como máximo 2 decimales.';
         }
 
         if (mb_strlen($descripcion, 'UTF-8') > 255) {

@@ -62,6 +62,14 @@ final class DeudaRepository extends Repository
         return (int) $this->pdo->lastInsertId();
     }
 
+    /** Saldo actual de la deuda bloqueando su fila (solo dentro de una transacción). */
+    public function saldoBloqueado(int $id): ?float
+    {
+        $fila = $this->consultarUna('SELECT deu_saldo FROM DEUDA WHERE deu_id = ? FOR UPDATE', [$id]);
+
+        return $fila === null ? null : (float) $fila['deu_saldo'];
+    }
+
     public function actualizarSaldo(int $id, float $nuevoSaldo): void
     {
         $this->ejecutar(

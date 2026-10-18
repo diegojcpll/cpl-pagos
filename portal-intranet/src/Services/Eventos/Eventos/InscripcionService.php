@@ -85,6 +85,16 @@ final class InscripcionService
 
         $id = $this->repositorio->crear($perId, $ceId, $costo, $fecha, $estado);
 
+        // Una inscripción vigente con costo genera su deuda sola (Pagos la cobra). Si algo falla, la inscripción queda
+        // y la deuda se puede generar con el botón de Pagos de eventos.
+        if ($costo > 0 && (int) $estadoNuevo['esi_vigente'] === 1) {
+            try {
+                $this->repositorio->generarDeudaDeInscripcion($id, $perId, $ceId, $costo);
+            } catch (\Throwable $e) {
+                error_log('[Inscripcion] No se pudo generar la deuda automática de la inscripción ' . $id . ': ' . $e->getMessage());
+            }
+        }
+
         return ['id' => $id];
     }
 

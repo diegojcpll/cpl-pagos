@@ -291,6 +291,36 @@ final class InscripcionRepository extends BaseRepository
         ) !== null;
     }
 
+    /**
+     * Genera la deuda de la inscripción con el concepto «Curso - Evento» y el costo de la inscripción, para que Pagos la
+     * cobre sin que la secretaria tenga que generarla a mano. No repite si la inscripción ya tiene una deuda.
+     *
+     * @return int|null id de la deuda creada; null si no correspondía crearla o falta el concepto
+     */
+    public function generarDeudaDeInscripcion(int $insId, int $perId, int $ceId, float $costo): ?int
+    {
+        if ($costo <= 0 || $this->consultarUna('SELECT deu_id FROM DEUDA WHERE ins_id = ? LIMIT 1', [$insId]) !== null) {
+            return null;
+        }
+
+        $concepto = $this->consultarUna("SELECT conc_id FROM CONCEPTO_COBRO WHERE conc_codigo = 'ING-CUR-EVEN' LIMIT 1");
+
+        if ($concepto === null) {
+            return null;
+        }
+
+        $curso = $this->consultarUna('SELECT ce_nombre FROM CURSO_EVENTO WHERE ce_id = ? LIMIT 1', [$ceId]);
+        $descripcion = trim((string) ($curso['ce_nombre'] ?? '')) ?: 'Inscripción a evento';
+
+        $this->ejecutar(
+            'INSERT INTO DEUDA (per_id, conc_id, ins_id, deu_descripcion, deu_monto_original, deu_saldo, deu_fecha_generacion, deu_fecha_vencimiento, deu_estado_deudor)
+             VALUES (?, ?, ?, ?, ?, ?, NOW(), NULL, 1)',
+            [$perId, (int) $concepto['conc_id'], $insId, $descripcion, $costo, $costo]
+        );
+
+        return (int) $this->getConnection()->lastInsertId();
+    }
+
     public function crear(int $perId, int $ceId, float $costo, string $fecha, string $estado): int
     {
         $this->ejecutar(

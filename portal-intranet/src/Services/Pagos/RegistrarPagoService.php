@@ -46,13 +46,21 @@ final class RegistrarPagoService
             throw new ValidationException(['aplicaciones' => 'Selecciona al menos una deuda a pagar.']);
         }
 
+        // Si una misma deuda llega más de una vez, se suman sus montos: así se valida contra su saldo real.
+        $porDeuda = [];
+        foreach ($aplicaciones as $aplicacion) {
+            $id = (int) ($aplicacion['deu_id'] ?? 0);
+            $porDeuda[$id] = ['deu_id' => $id, 'monto' => ($porDeuda[$id]['monto'] ?? 0.0) + (float) ($aplicacion['monto'] ?? 0)];
+        }
+        $aplicaciones = array_values($porDeuda);
+
         $perId = null;
         $validadas = [];
         $errores = [];
 
         foreach ($aplicaciones as $aplicacion) {
             $deuId = (int) ($aplicacion['deu_id'] ?? 0);
-            $monto = (float) ($aplicacion['monto'] ?? 0);
+            $monto = round((float) ($aplicacion['monto'] ?? 0), 2);
 
             $deuda = $deuId > 0 ? $this->deudas->buscarPorId($deuId) : null;
 
@@ -93,11 +101,22 @@ final class RegistrarPagoService
             $pagoId = $this->pagos->crear((int) $perId, $montoTotal, $fpCodigo, $traId, $referencia);
 
             foreach ($validadas as $aplicacion) {
+                // Saldo vigente con la fila bloqueada: si otro pago lo cambió mientras tanto, se rechaza este.
+                $saldoVigente = $this->deudas->saldoBloqueado($aplicacion['deu_id']);
+
+                if ($saldoVigente === null || $aplicacion['monto'] > $saldoVigente + 0.001) {
+                    throw new ValidationException(['deuda_' . $aplicacion['deu_id'] => 'El saldo de la deuda cambió (otro pago ya la afectó). Actualiza la pantalla e inténtalo de nuevo.']);
+                }
+
                 $this->pagos->crearDetalle($pagoId, $aplicacion['deu_id'], $aplicacion['monto']);
-                $this->deudas->actualizarSaldo($aplicacion['deu_id'], round($aplicacion['saldo'] - $aplicacion['monto'], 4));
+                $this->deudas->actualizarSaldo($aplicacion['deu_id'], round($saldoVigente - $aplicacion['monto'], 4));
             }
 
             $pdo->commit();
+        } catch (ValidationException $error) {
+            $pdo->rollBack();
+
+            throw $error;
         } catch (Throwable $error) {
             $pdo->rollBack();
 
