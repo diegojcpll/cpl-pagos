@@ -8,7 +8,7 @@ namespace PortalIntranet\Validators\Pagos\Administrar;
 final class TipoDocumentoValidator
 {
     /** @return array<string,string> errores por campo; vacío si es válido */
-    public static function validar(string $id, string $nombre, string $abreviatura, bool $esNuevo): array
+    public static function validar(string $id, string $nombre, string $abreviatura, bool $esNuevo, int $min = 1, int $max = 20): array
     {
         $errores = [];
 
@@ -30,6 +30,16 @@ final class TipoDocumentoValidator
 
         if ($abreviatura !== '' && mb_strlen($abreviatura, 'UTF-8') > 3) {
             $errores['tipo_dociden_abreviatura'] = 'La abreviatura admite como máximo 3 caracteres.';
+        }
+
+        if ($min < 1 || $min > 20) {
+            $errores['tipo_dociden_long_min'] = 'El largo mínimo debe estar entre 1 y 20.';
+        }
+
+        if ($max < 1 || $max > 20) {
+            $errores['tipo_dociden_long_max'] = 'El largo máximo debe estar entre 1 y 20.';
+        } elseif (!isset($errores['tipo_dociden_long_min']) && $min > $max) {
+            $errores['tipo_dociden_long_max'] = 'El largo máximo no puede ser menor que el mínimo.';
         }
 
         return $errores;

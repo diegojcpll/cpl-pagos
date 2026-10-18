@@ -1,0 +1,73 @@
+/* ============================================================
+   Disponibilidad de cada cargo (Agregar / Editar usuario)
+   ============================================================ */
+
+.vigencia-cargos {
+    margin: 4px 0 16px;
+    padding: 12px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #f8fafc;
+}
+
+.vigencia-cargos__titulo {
+    margin: 0 0 2px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.vigencia-cargos__ayuda {
+    margin: 0 0 10px;
+    font-size: 12px;
+    color: #64748b;
+}
+
+.vigencia-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 6px 0;
+    border-top: 1px solid #e2e8f0;
+}
+
+.vigencia-row:first-of-type {
+    border-top: 0;
+}
+
+.vigencia-row__rol {
+    flex: 1 1 200px;
+    min-width: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: #111827;
+}
+
+.vigencia-row select,
+.vigencia-row input[type="date"] {
+    padding: 6px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #ffffff;
+    font-size: 13px;
+    color: #374151;
+}
+
+.vigencia-row__fechas {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.vigencia-row__fechas label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #475569;
+}
+
+.vigencia-row__fechas[hidden] {
+    display: none;
+}

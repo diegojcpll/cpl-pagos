@@ -383,7 +383,7 @@ $cssSectionMap = [
     // esta página conserva sus tarjetas resumen (.usuarios-stats) y su
     // sistema de toasts, que no forman parte del patrón base.
     'gestion_usuarios' =>
-    ['/assets/css/administracion/usuarios.css', '/assets/css/shared/mantenimientos.css', '/assets/css/administracion/sistema_seguridad/usuarios_tabla.css'],
+    ['/assets/css/administracion/usuarios.css', '/assets/css/shared/mantenimientos.css', '/assets/css/administracion/sistema_seguridad/usuarios_tabla.css', '/assets/css/administracion/sistema_seguridad/usuario_vigencia.css'],
     // ^ Rutas relativas iguales a antes (portal-intranet/public/assets/...);
     // adminAsset() ya las resuelve ahí primero, no hace falta tocarlas.
 ];

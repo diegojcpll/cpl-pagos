@@ -21,6 +21,38 @@ if (session_status() === PHP_SESSION_NONE) {
 date_default_timezone_set('America/Lima');
 
 
+/**
+ * Cargos que el usuario puede usar HOY: activos y dentro de su vigencia (uc_vigente_desde / uc_vigente_hasta;
+ * NULL = siempre disponible). Cada fila trae cargo_id, cargo_nombre y vigente_hasta (fecha o NULL).
+ * Si la BD aún no tiene las columnas de vigencia (migración pendiente) se usa solo el cargo activo, como antes.
+ *
+ * @return array<int,array<string,mixed>>
+ */
+function authRolesVigentes(PDO $pdo, int $usuId): array
+{
+    try {
+        $stmt = $pdo->prepare(
+            "SELECT c.cargo_id, c.cargo_nombre, uc.uc_vigente_hasta AS vigente_hasta
+             FROM CARGO c
+             INNER JOIN usuario_cargo uc ON uc.cargo_id = c.cargo_id
+             WHERE uc.usu_id = ? AND c.cargo_estado = 1
+               AND (uc.uc_vigente_desde IS NULL OR uc.uc_vigente_desde <= CURDATE())
+               AND (uc.uc_vigente_hasta IS NULL OR uc.uc_vigente_hasta >= CURDATE())"
+        );
+        $stmt->execute([$usuId]);
+    } catch (PDOException $e) {
+        $stmt = $pdo->prepare(
+            "SELECT c.cargo_id, c.cargo_nombre, NULL AS vigente_hasta
+             FROM CARGO c
+             INNER JOIN usuario_cargo uc ON uc.cargo_id = c.cargo_id
+             WHERE uc.usu_id = ? AND c.cargo_estado = 1"
+        );
+        $stmt->execute([$usuId]);
+    }
+
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
 function authLogin(string $username, string $password): array|bool
 {
     $pdo = DB::connect();
@@ -103,15 +135,7 @@ function authLogin(string $username, string $password): array|bool
     $stmtUpdate = $pdo->prepare("UPDATE usuario SET usu_ultimo_acceso = ? WHERE usu_id = ?");
     $stmtUpdate->execute([$fechaHoraActual, $user['usu_id']]);
 
-    $roles = [];
-    $stmtRoles = $pdo->prepare(
-        "SELECT c.cargo_id, c.cargo_nombre
-         FROM CARGO c
-         INNER JOIN usuario_cargo uc ON uc.cargo_id = c.cargo_id
-         WHERE uc.usu_id = ? AND c.cargo_estado = 1"
-    );
-    $stmtRoles->execute([$user['usu_id']]);
-    $roles = $stmtRoles->fetchAll(PDO::FETCH_ASSOC);
+    $roles = authRolesVigentes($pdo, (int) $user['usu_id']);
 
     if (empty($roles)) {
         return false;
@@ -289,6 +313,13 @@ function isLoggedIn(): bool
     // ingresar): una revocación de acceso surte efecto en la siguiente petición.
     syncSessionPermissions();
 
+    // Un cargo con vigencia por fechas deja de servir el día siguiente a su fecha final, aunque la sesión siga abierta:
+    // se recargan los cargos y, si el activo ya no es vigente, se cierra la sesión.
+    $vigenteHasta = $_SESSION['user']['active_role']['vigente_hasta'] ?? null;
+    if (!empty($vigenteHasta) && $vigenteHasta < date('Y-m-d')) {
+        refreshUserRolesAndPermissions();
+    }
+
     return !empty($_SESSION['user']['id']) && !empty($_SESSION['user']['active_role']);
 }
 
@@ -448,14 +479,7 @@ function refreshUserRolesAndPermissions(): void
         return;
     }
 
-    $stmt = $pdo->prepare(
-        "SELECT c.cargo_id, c.cargo_nombre
-         FROM CARGO c
-         INNER JOIN usuario_cargo uc ON uc.cargo_id = c.cargo_id
-         WHERE uc.usu_id = ? AND c.cargo_estado = 1"
-    );
-    $stmt->execute([$userId]);
-    $roles = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    $roles = authRolesVigentes($pdo, (int) $userId);
 
     $_SESSION['user']['roles'] = $roles;
 

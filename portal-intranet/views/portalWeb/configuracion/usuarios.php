@@ -378,7 +378,7 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
 
                 <!-- CONTACTO Y CUENTA -->
                 <div class="maintenance-form-section">
-                    <h3 class="maintenance-form-section__title">Contacto y cuenta</h3>
+                    <h3 class="maintenance-form-section__title">Contacto</h3>
 
                     <div class="maintenance-form__grid maintenance-form__grid--3">
                         <div class="maintenance-form__group">
@@ -420,6 +420,11 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                             ]); ?>
                         </div>
                     </div>
+                </div>
+
+                <!-- CUENTA DE ACCESO -->
+                <div class="maintenance-form-section">
+                    <h3 class="maintenance-form-section__title">Cuenta de acceso</h3>
 
                     <div class="maintenance-form__group maintenance-form__group--roles">
                         <label for="btn-roles">Rol <span class="maintenance-form__required" aria-hidden="true">*</span></label>
@@ -429,6 +434,8 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                         </button>
                         <div id="roles-dropdown" class="maintenance-roles-dropdown" hidden></div>
                     </div>
+
+                    <div class="vigencia-cargos" id="vigencia-nuevo" hidden></div>
 
                     <div class="maintenance-form__grid maintenance-form__grid--3">
                         <div class="maintenance-form__group">
@@ -680,6 +687,8 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
                         </div>
                     </div>
 
+                    <div class="vigencia-cargos" id="vigencia-edit" hidden></div>
+
                     <div class="maintenance-form__group">
                         <label for="edit-correo">Email <span class="maintenance-form__required" aria-hidden="true">*</span></label>
                         <?php renderInputPrincipal([
@@ -832,6 +841,8 @@ require_once PROJECT_ROOT . '/includes/public/components/render-components.php';
         };
     </script>
     <script src="<?= asset('/assets/js/shared/admin-menu.js') ?>"></script>
+    <script src="<?= asset('/assets/js/shared/documento-identidad.js') ?>"></script>
+    <script src="<?= asset('/assets/js/administracion/sistema_seguridad/usuario_vigencia.js') ?>"></script>
     <script src="<?= asset('/assets/js/administracion/sistema_seguridad/usuarios.js') ?>"></script>
 </body>
 

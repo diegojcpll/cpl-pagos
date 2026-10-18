@@ -120,7 +120,7 @@ final class UsuarioRepository extends Repository
         }
 
         $cargosDetalles = $this->consultar('
-            SELECT c.cargo_id, c.cargo_nombre
+            SELECT c.cargo_id, c.cargo_nombre, uc.uc_vigente_desde AS vigente_desde, uc.uc_vigente_hasta AS vigente_hasta
             FROM usuario_cargo uc
             JOIN CARGO c ON c.cargo_id = uc.cargo_id
             WHERE uc.usu_id = ?
@@ -136,7 +136,7 @@ final class UsuarioRepository extends Repository
      * @param array<string,mixed> $persona
      * @param array<int,int|string> $cargos
      */
-    public function crear(array $persona, string $username, string $passwordHash, int $estado, array $cargos): int
+    public function crear(array $persona, string $username, string $passwordHash, int $estado, array $cargos, array $vigencias = []): int
     {
         $pdo = $this->conexion();
         $pdo->beginTransaction();
@@ -169,10 +169,11 @@ final class UsuarioRepository extends Repository
             $stmt->execute([$perId, $username, $passwordHash, $estado]);
             $usuId = (int) $pdo->lastInsertId();
 
-            $stmtUc = $pdo->prepare('INSERT INTO usuario_cargo (usu_id, cargo_id) VALUES (?, ?)');
+            $stmtUc = $pdo->prepare('INSERT INTO usuario_cargo (usu_id, cargo_id, uc_vigente_desde, uc_vigente_hasta) VALUES (?, ?, ?, ?)');
 
             foreach ($cargos as $cargoId) {
-                $stmtUc->execute([$usuId, $cargoId]);
+                $v = $vigencias[(int) $cargoId] ?? [];
+                $stmtUc->execute([$usuId, $cargoId, $v['desde'] ?? null, $v['hasta'] ?? null]);
             }
 
             $pdo->commit();
@@ -247,7 +248,7 @@ final class UsuarioRepository extends Repository
      * @param array<string,mixed> $persona
      * @param array<int,int|string> $cargos
      */
-    public function actualizar(int $usuId, array $persona, array $cargos, ?string $passwordHash): void
+    public function actualizar(int $usuId, array $persona, array $cargos, ?string $passwordHash, array $vigencias = []): void
     {
         $pdo = $this->conexion();
         $pdo->beginTransaction();
@@ -269,10 +270,11 @@ final class UsuarioRepository extends Repository
 
             $this->ejecutar('DELETE FROM usuario_cargo WHERE usu_id = ?', [$usuId]);
 
-            $stmtRol = $pdo->prepare('INSERT INTO usuario_cargo (usu_id, cargo_id) VALUES (?, ?)');
+            $stmtRol = $pdo->prepare('INSERT INTO usuario_cargo (usu_id, cargo_id, uc_vigente_desde, uc_vigente_hasta) VALUES (?, ?, ?, ?)');
 
             foreach ($cargos as $cargoId) {
-                $stmtRol->execute([$usuId, $cargoId]);
+                $v = $vigencias[(int) $cargoId] ?? [];
+                $stmtRol->execute([$usuId, $cargoId, $v['desde'] ?? null, $v['hasta'] ?? null]);
             }
 
             if ($passwordHash !== null) {

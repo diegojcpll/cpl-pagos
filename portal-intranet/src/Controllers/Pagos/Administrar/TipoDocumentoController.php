@@ -45,6 +45,29 @@ class TipoDocumentoController
     }
 
     /**
+     * GET /tipos_documento_identidad/reglas -- largo y «solo números» de cada tipo activo, para que los formularios
+     * validen el número de documento en pantalla (basta tener la sesión iniciada).
+     */
+    public function reglas(): void
+    {
+        require_once PROJECT_ROOT . '/portal-intranet/src/Support/auth.php';
+
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+
+        if (!isLoggedIn()) {
+            http_response_code(401);
+            echo json_encode(['ok' => false, 'msg' => 'Sesión no iniciada o expirada.']);
+
+            return;
+        }
+
+        require_once PROJECT_ROOT . '/core/lib/DocumentoIdentidad.php';
+
+        echo json_encode(['ok' => true, 'data' => array_values(\DocumentoIdentidad::reglas())], JSON_UNESCAPED_UNICODE);
+    }
+
+    /**
      * GET/POST /api/pagos/administrar/tipos_documento_identidad --
      * listar/crear/actualizar/cambiar_estado/eliminar.
      */
@@ -87,14 +110,14 @@ class TipoDocumentoController
 
                 case 'crear':
                     $input = $leerInput();
-                    $dto = $servicio->crear((string) ($input['tipo_dociden_id'] ?? ''), (string) ($input['tipo_dociden_nombre'] ?? ''), (string) ($input['tipo_dociden_abreviatura'] ?? ''));
+                    $dto = $servicio->crear((string) ($input['tipo_dociden_id'] ?? ''), (string) ($input['tipo_dociden_nombre'] ?? ''), (string) ($input['tipo_dociden_abreviatura'] ?? ''), (int) ($input['tipo_dociden_long_min'] ?? 1), (int) ($input['tipo_dociden_long_max'] ?? 20), filter_var($input['tipo_dociden_solo_numeros'] ?? false, FILTER_VALIDATE_BOOLEAN));
                     http_response_code(201);
                     echo json_encode(['ok' => true, 'msg' => 'Tipo de documento registrado correctamente.', 'data' => $dto->toArray()], JSON_UNESCAPED_UNICODE);
                     break;
 
                 case 'actualizar':
                     $input = $leerInput();
-                    $dto = $servicio->actualizar((string) ($input['tipo_dociden_id'] ?? ''), (string) ($input['tipo_dociden_nombre'] ?? ''), (string) ($input['tipo_dociden_abreviatura'] ?? ''));
+                    $dto = $servicio->actualizar((string) ($input['tipo_dociden_id'] ?? ''), (string) ($input['tipo_dociden_nombre'] ?? ''), (string) ($input['tipo_dociden_abreviatura'] ?? ''), (int) ($input['tipo_dociden_long_min'] ?? 1), (int) ($input['tipo_dociden_long_max'] ?? 20), filter_var($input['tipo_dociden_solo_numeros'] ?? false, FILTER_VALIDATE_BOOLEAN));
                     echo json_encode(['ok' => true, 'msg' => 'Tipo de documento actualizado correctamente.', 'data' => $dto->toArray()], JSON_UNESCAPED_UNICODE);
                     break;
 

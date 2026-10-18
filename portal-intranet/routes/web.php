@@ -314,6 +314,7 @@ $router->get('/tipos_comprobante', 'PortalIntranet\Controllers\Pagos\Administrar
 
 $router->get('/pagos/tipos_documento_identidad.php', function () { header('Location: ' . INTRANET_BASE . '/tipos_documento_identidad', true, 301); exit; });
 $router->get('/tipos_documento_identidad', 'PortalIntranet\Controllers\Pagos\Administrar\TipoDocumentoController@index');
+$router->get('/tipos_documento_identidad/reglas', 'PortalIntranet\Controllers\Pagos\Administrar\TipoDocumentoController@reglas');
 
 $router->get('/pagos/regiones.php', function () { header('Location: ' . INTRANET_BASE . '/regiones', true, 301); exit; });
 $router->get('/regiones', 'PortalIntranet\Controllers\Pagos\Administrar\RegionController@index');

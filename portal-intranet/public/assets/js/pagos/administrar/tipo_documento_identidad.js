@@ -34,6 +34,11 @@ const modoFormularioTipoDocumento = document.getElementById('modoFormularioTipoD
 const tipoDocumentoId = document.getElementById('tipoDocumentoId');
 const tipoDocumentoNombre = document.getElementById('tipoDocumentoNombre');
 const tipoDocumentoAbreviatura = document.getElementById('tipoDocumentoAbreviatura');
+const tipoDocumentoMin = document.getElementById('tipoDocumentoMin');
+const tipoDocumentoMax = document.getElementById('tipoDocumentoMax');
+const tipoDocumentoSoloNumeros = document.getElementById('tipoDocumentoSoloNumeros');
+const errorTipoDocumentoMin = document.getElementById('errorTipoDocumentoMin');
+const errorTipoDocumentoMax = document.getElementById('errorTipoDocumentoMax');
 const tituloModalTipoDocumento = document.getElementById('tituloModalTipoDocumento');
 const textoBtnGuardarTipoDocumento = document.getElementById('textoBtnGuardarTipoDocumento');
 const btnGuardarTipoDocumento = document.getElementById('btnGuardarTipoDocumento');
@@ -352,7 +357,7 @@ function mostrarEstadoCargaTiposDocumento() {
     if (tablaTiposDocumentoBody) {
         tablaTiposDocumentoBody.innerHTML = `
             <tr>
-                <td colspan="5" class="maintenance-table-empty">
+                <td colspan="7" class="maintenance-table-empty">
                     <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
                     <span>Cargando tipos de documento...</span>
                 </td>
@@ -367,7 +372,7 @@ function mostrarEstadoErrorTiposDocumento(mensaje) {
     if (tablaTiposDocumentoBody) {
         tablaTiposDocumentoBody.innerHTML = `
             <tr>
-                <td colspan="5" class="maintenance-table-empty">
+                <td colspan="7" class="maintenance-table-empty">
                     <i class="fa-regular fa-circle-xmark" aria-hidden="true"></i>
                     <span>${escaparHtml(mensaje)}</span>
                 </td>
@@ -384,7 +389,7 @@ function renderizarTiposDocumento(registros) {
     if (registros.length === 0) {
         tablaTiposDocumentoBody.innerHTML = `
             <tr>
-                <td colspan="5" class="maintenance-table-empty">
+                <td colspan="7" class="maintenance-table-empty">
                     <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
                     <span>No se encontraron tipos de documento.</span>
                 </td>
@@ -409,6 +414,8 @@ function crearFilaTipoDocumento(registro) {
             <td class="column-id"><strong>${id}</strong></td>
             <td class="category-name">${nombre}</td>
             <td>${escaparHtml(registro.tipo_dociden_abreviatura || '-')}</td>
+            <td>${Number(registro.tipo_dociden_long_min) === Number(registro.tipo_dociden_long_max) ? Number(registro.tipo_dociden_long_min) : `${Number(registro.tipo_dociden_long_min)} a ${Number(registro.tipo_dociden_long_max)}`}</td>
+            <td><span class="status-badge status-badge--neutral">${String(registro.tipo_dociden_solo_numeros) === '1' ? 'Solo números' : 'Letras y números'}</span></td>
             <td><span class="status-badge ${claseEstado}">${activo ? 'Activo' : 'Inactivo'}</span></td>
             <td class="column-actions">
                 <div class="row-actions row-actions--inline">
@@ -443,6 +450,9 @@ function abrirModalNuevoTipoDocumento() {
 
     modoFormularioTipoDocumento.value = 'crear';
     tipoDocumentoId.disabled = false;
+    tipoDocumentoMin.value = 1;
+    tipoDocumentoMax.value = 20;
+    tipoDocumentoSoloNumeros.checked = false;
     tituloModalTipoDocumento.textContent = 'Nuevo tipo de documento';
     cambiarEstadoBotonGuardarTipoDocumento(false);
 
@@ -463,6 +473,9 @@ function abrirModalEditarTipoDocumento(id) {
     tipoDocumentoId.disabled = true; // tipo_dociden_id es la PK: no se puede modificar al editar
     tipoDocumentoNombre.value = registro.tipo_dociden_nombre || '';
     tipoDocumentoAbreviatura.value = registro.tipo_dociden_abreviatura || '';
+    tipoDocumentoMin.value = registro.tipo_dociden_long_min ?? 1;
+    tipoDocumentoMax.value = registro.tipo_dociden_long_max ?? 20;
+    tipoDocumentoSoloNumeros.checked = String(registro.tipo_dociden_solo_numeros) === '1';
 
     tituloModalTipoDocumento.textContent = 'Editar tipo de documento';
     cambiarEstadoBotonGuardarTipoDocumento(false);
@@ -495,7 +508,10 @@ async function manejarSubmitTipoDocumento(evento) {
     const payload = {
         tipo_dociden_id: tipoDocumentoId.value.trim().toUpperCase(),
         tipo_dociden_nombre: tipoDocumentoNombre.value.replace(/\s+/g, ' ').trim(),
-        tipo_dociden_abreviatura: tipoDocumentoAbreviatura.value.trim().toUpperCase()
+        tipo_dociden_abreviatura: tipoDocumentoAbreviatura.value.trim().toUpperCase(),
+        tipo_dociden_long_min: Number(tipoDocumentoMin.value),
+        tipo_dociden_long_max: Number(tipoDocumentoMax.value),
+        tipo_dociden_solo_numeros: tipoDocumentoSoloNumeros.checked
     };
 
     let formularioValido = true;
@@ -547,6 +563,8 @@ function mostrarErroresApiTipoDocumento(errors) {
     if (errors.tipo_dociden_id) mostrarErrorCampoTipoDocumento(tipoDocumentoId, errorTipoDocumentoId, errors.tipo_dociden_id);
     if (errors.tipo_dociden_nombre) mostrarErrorCampoTipoDocumento(tipoDocumentoNombre, errorTipoDocumentoNombre, errors.tipo_dociden_nombre);
     if (errors.tipo_dociden_abreviatura) mostrarErrorCampoTipoDocumento(tipoDocumentoAbreviatura, errorTipoDocumentoAbreviatura, errors.tipo_dociden_abreviatura);
+    if (errors.tipo_dociden_long_min) mostrarErrorCampoTipoDocumento(tipoDocumentoMin, errorTipoDocumentoMin, errors.tipo_dociden_long_min);
+    if (errors.tipo_dociden_long_max) mostrarErrorCampoTipoDocumento(tipoDocumentoMax, errorTipoDocumentoMax, errors.tipo_dociden_long_max);
 }
 
 function mostrarErrorCampoTipoDocumento(input, contenedorError, mensaje) {
@@ -555,8 +573,8 @@ function mostrarErrorCampoTipoDocumento(input, contenedorError, mensaje) {
 }
 
 function limpiarErroresTipoDocumento() {
-    [tipoDocumentoId, tipoDocumentoNombre, tipoDocumentoAbreviatura].forEach((campo) => campo?.classList.remove('is-invalid'));
-    [errorTipoDocumentoId, errorTipoDocumentoNombre, errorTipoDocumentoAbreviatura].forEach((contenedor) => {
+    [tipoDocumentoId, tipoDocumentoNombre, tipoDocumentoAbreviatura, tipoDocumentoMin, tipoDocumentoMax].forEach((campo) => campo?.classList.remove('is-invalid'));
+    [errorTipoDocumentoId, errorTipoDocumentoNombre, errorTipoDocumentoAbreviatura, errorTipoDocumentoMin, errorTipoDocumentoMax].forEach((contenedor) => {
         if (contenedor) contenedor.textContent = '';
     });
 

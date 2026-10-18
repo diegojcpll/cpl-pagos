@@ -336,6 +336,7 @@ function abrirModalNuevoUsuario() {
     const checkboxesRoles = document.querySelectorAll('input[name="new-cargos"]');
     checkboxesRoles.forEach(cb => cb.checked = false);
     document.getElementById('roles-texto').textContent = 'Seleccionar...';
+    window.cplVigenciaCargos?.limpiar('new');
 
     mostrarVistaFormularioUsuario();
 }
@@ -413,6 +414,22 @@ function crearNuevoUsuario() {
         return;
     }
 
+    // El número de documento respeta el largo y los caracteres de su tipo.
+    const errorDocumento = window.cplDocumento
+        ? window.cplDocumento.validar(document.getElementById('new-tipo-doc').value, document.getElementById('new-num-doc').value)
+        : null;
+    if (errorDocumento) {
+        document.getElementById('new-num-doc').classList.add('!border-red-500', 'bg-red-50');
+        showCustomToast('warning', '¡Atención!', errorDocumento);
+        return;
+    }
+
+    const errorVigencia = window.cplVigenciaCargos ? window.cplVigenciaCargos.validar('new') : null;
+    if (errorVigencia) {
+        showCustomToast('warning', '¡Atención!', errorVigencia);
+        return;
+    }
+
     // SI TODO ESTÁ CORRECTO, PREPARAMOS LOS DATOS Y ENVIAMOS
     const nombresCompletos = document.getElementById('new-nombres-completos').value.trim();
     const partes = nombresCompletos.split(/\s+/);
@@ -451,6 +468,7 @@ function crearNuevoUsuario() {
             celular: document.getElementById('new-celular').value.trim(),
             email: document.getElementById('new-correo').value.trim(),
             cargos: cargosSeleccionados,
+            vigencias: window.cplVigenciaCargos ? window.cplVigenciaCargos.leer('new') : {},
             username: username,
             password: document.getElementById('new-contrasena').value,
             estado: estado
@@ -627,6 +645,7 @@ window.editarUsuario = async function editarUsuario(e, usu_id) {
         const checks = document.querySelectorAll('input[name="edit-cargos"]');
         checks.forEach(c => c.checked = user.cargos.includes(Number(c.value)) || user.cargos.includes(c.value));
         actualizarTextoRolesEdit();
+        window.cplVigenciaCargos?.pintar('edit', user.cargos_detalles || []);
 
         // 4. Lógica de Ubigeo
         const deptoSelect = document.getElementById('edit-departamento');
@@ -693,6 +712,12 @@ function guardarEdicionUsuario() {
         return; // Detiene el guardado
     }
 
+    const errorVigenciaEdit = window.cplVigenciaCargos ? window.cplVigenciaCargos.validar('edit') : null;
+    if (errorVigenciaEdit) {
+        showCustomToast('warning', '¡Atención!', errorVigenciaEdit);
+        return;
+    }
+
     let ubigeoId = null;
     if (departamento && provincia && distrito) { ubigeoId = distrito; }
 
@@ -707,6 +732,7 @@ function guardarEdicionUsuario() {
             celular: celular,
             email: correo,
             cargos: cargosSeleccionados,
+            vigencias: window.cplVigenciaCargos ? window.cplVigenciaCargos.leer('edit') : {},
             password: contrasena
         })
     })
@@ -1790,6 +1816,8 @@ function configurarValidacionesFormulario() {
         const soloNumEvent = (e) => { e.target.value = e.target.value.replace(/\D/g, ''); };
         const alfaNumEvent = (e) => { e.target.value = e.target.value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase(); };
 
+        window.cplDocumento.vincular(selectTipoDoc, inputNumDoc);
+
         selectTipoDoc.addEventListener('change', function () {
             const opt = this.options[this.selectedIndex];
             const nombreDoc = (opt.dataset.nombre || opt.textContent || '').toUpperCase();
@@ -1808,27 +1836,10 @@ function configurarValidacionesFormulario() {
             inputNumDoc.disabled = false;
             inputNumDoc.classList.remove('bg-gray-100', 'cursor-not-allowed');
 
-            if (nombreDoc.includes('DNI') || nombreDoc.includes('NACIONAL DE IDENTIDAD')) {
-                inputNumDoc.maxLength = 8;
-                inputNumDoc.placeholder = '8 dígitos numéricos';
-                inputNumDoc.addEventListener('input', soloNumEvent);
-            } else if (nombreDoc.includes('RUC') || nombreDoc.includes('CONTRIBUYENTES')) {
-                inputNumDoc.maxLength = 11;
-                inputNumDoc.placeholder = '11 dígitos numéricos';
-                inputNumDoc.addEventListener('input', soloNumEvent);
-            } else if (nombreDoc.includes('EXTRANJERÍA') || nombreDoc.includes('PASAPORTE') || nombreDoc.includes('PTP') || nombreDoc.includes('PERMANENCIA')) {
-                inputNumDoc.maxLength = 12;
-                inputNumDoc.placeholder = 'Máx. 12 caracteres';
-                inputNumDoc.addEventListener('input', alfaNumEvent);
-            } else if (nombreDoc.includes('TAM') || nombreDoc.includes('ANDINA')) {
-                inputNumDoc.removeAttribute('maxLength');
-                inputNumDoc.placeholder = 'caracteres alfanuméricos';
-                inputNumDoc.addEventListener('input', alfaNumEvent);
-            } else {
-                inputNumDoc.removeAttribute('maxLength');
-                inputNumDoc.placeholder = 'Ingrese número de documento';
-                inputNumDoc.addEventListener('input', alfaNumEvent);
-            }
+            // Largo y caracteres según la regla del tipo (mantenimiento «Tipo de documento de identidad»).
+            window.cplDocumento.reglas().then(() => {
+                inputNumDoc.placeholder = window.cplDocumento.ayuda(this.value) || 'Ingrese número de documento';
+            });
         });
     }
 }

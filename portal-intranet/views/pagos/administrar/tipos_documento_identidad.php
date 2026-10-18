@@ -105,13 +105,15 @@ if (!function_exists('e')) {
                                 <th scope="col" class="column-id">ID</th>
                                 <th scope="col">Nombre</th>
                                 <th scope="col">Abreviatura</th>
+                                <th scope="col">Largo</th>
+                                <th scope="col">Caracteres</th>
                                 <th scope="col">Estado</th>
                                 <th scope="col" class="column-actions">Acciones</th>
                             </tr>
                         </thead>
                         <tbody id="tablaTiposDocumentoBody">
                             <tr>
-                                <td colspan="5" class="maintenance-table-empty">
+                                <td colspan="7" class="maintenance-table-empty">
                                     <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
                                     <span>Cargando tipos de documento...</span>
                                 </td>
@@ -161,11 +163,19 @@ if (!function_exists('e')) {
                         <div class="maintenance-modal__body">
                             <div id="mensajeFormularioTipoDocumento" class="maintenance-form-message" role="alert" aria-live="assertive" hidden></div>
 
-                            <div class="maintenance-form__group">
-                                <label for="tipoDocumentoId">Código SUNAT <span class="maintenance-form__required" aria-hidden="true">*</span></label>
-                                <input type="text" id="tipoDocumentoId" name="tipo_dociden_id" maxlength="1" placeholder="Ej: 1" autocomplete="off" required>
-                                <small class="maintenance-form__help" id="ayudaTipoDocumentoId">Catálogo N.° 06 de SUNAT, 1 carácter. No se puede modificar después de creado.</small>
-                                <small class="maintenance-form__error" id="errorTipoDocumentoId" aria-live="polite"></small>
+                            <div class="maintenance-form__grid">
+                                <div class="maintenance-form__group">
+                                    <label for="tipoDocumentoId">Código SUNAT <span class="maintenance-form__required" aria-hidden="true">*</span></label>
+                                    <input type="text" id="tipoDocumentoId" name="tipo_dociden_id" maxlength="1" placeholder="Ej: 1" autocomplete="off" required>
+                                    <small class="maintenance-form__help" id="ayudaTipoDocumentoId">Catálogo N.° 06 de SUNAT. No se puede modificar.</small>
+                                    <small class="maintenance-form__error" id="errorTipoDocumentoId" aria-live="polite"></small>
+                                </div>
+
+                                <div class="maintenance-form__group">
+                                    <label for="tipoDocumentoAbreviatura">Abreviatura</label>
+                                    <input type="text" id="tipoDocumentoAbreviatura" name="tipo_dociden_abreviatura" maxlength="3" placeholder="Ej: DNI" autocomplete="off">
+                                    <small class="maintenance-form__error" id="errorTipoDocumentoAbreviatura" aria-live="polite"></small>
+                                </div>
                             </div>
 
                             <div class="maintenance-form__group">
@@ -174,10 +184,29 @@ if (!function_exists('e')) {
                                 <small class="maintenance-form__error" id="errorTipoDocumentoNombre" aria-live="polite"></small>
                             </div>
 
-                            <div class="maintenance-form__group">
-                                <label for="tipoDocumentoAbreviatura">Abreviatura</label>
-                                <input type="text" id="tipoDocumentoAbreviatura" name="tipo_dociden_abreviatura" maxlength="3" placeholder="Ej: DNI" autocomplete="off">
-                                <small class="maintenance-form__error" id="errorTipoDocumentoAbreviatura" aria-live="polite"></small>
+                            <div class="maintenance-form__grid">
+                                <div class="maintenance-form__group">
+                                    <label for="tipoDocumentoMin">Largo mínimo <span class="maintenance-form__required" aria-hidden="true">*</span></label>
+                                    <input type="number" id="tipoDocumentoMin" name="tipo_dociden_long_min" min="1" max="20" step="1" required>
+                                    <small class="maintenance-form__error" id="errorTipoDocumentoMin" aria-live="polite"></small>
+                                </div>
+
+                                <div class="maintenance-form__group">
+                                    <label for="tipoDocumentoMax">Largo máximo <span class="maintenance-form__required" aria-hidden="true">*</span></label>
+                                    <input type="number" id="tipoDocumentoMax" name="tipo_dociden_long_max" min="1" max="20" step="1" required>
+                                    <small class="maintenance-form__error" id="errorTipoDocumentoMax" aria-live="polite"></small>
+                                </div>
+                            </div>
+
+                            <div class="maintenance-form__group maintenance-form__group--switch">
+                                <label for="tipoDocumentoSoloNumeros">
+                                    Solo números
+                                    <small class="maintenance-form__help">Apagado: admite letras y números.</small>
+                                </label>
+                                <label class="maintenance-switch">
+                                    <input type="checkbox" id="tipoDocumentoSoloNumeros" name="tipo_dociden_solo_numeros">
+                                    <span class="maintenance-switch__track"><span class="maintenance-switch__thumb"></span></span>
+                                </label>
                             </div>
                         </div>
 

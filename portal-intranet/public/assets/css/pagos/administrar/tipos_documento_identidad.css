@@ -9,34 +9,22 @@
    ============================================================ */
 
 .maintenance-data-table--tipos-documento th:nth-child(1),
-.maintenance-data-table--tipos-documento td:nth-child(1) {
-    width: 10%;
-    text-align: center;
-}
+.maintenance-data-table--tipos-documento td:nth-child(1) { width: 7%; text-align: center; }
 
-.maintenance-data-table--tipos-documento th:nth-child(2) {
-    width: 36%;
-    text-align: center;
-}
-
-.maintenance-data-table--tipos-documento td:nth-child(2) {
-    width: 36%;
-}
+.maintenance-data-table--tipos-documento th:nth-child(2) { width: 30%; text-align: center; }
+.maintenance-data-table--tipos-documento td:nth-child(2) { width: 30%; }
 
 .maintenance-data-table--tipos-documento th:nth-child(3),
-.maintenance-data-table--tipos-documento td:nth-child(3) {
-    width: 16%;
-    text-align: center;
-}
+.maintenance-data-table--tipos-documento td:nth-child(3) { width: 12%; text-align: center; }
 
 .maintenance-data-table--tipos-documento th:nth-child(4),
-.maintenance-data-table--tipos-documento td:nth-child(4) {
-    width: 14%;
-    text-align: center;
-}
+.maintenance-data-table--tipos-documento td:nth-child(4) { width: 9%; text-align: center; }
 
 .maintenance-data-table--tipos-documento th:nth-child(5),
-.maintenance-data-table--tipos-documento td:nth-child(5) {
-    width: 24%;
-    text-align: center;
-}
+.maintenance-data-table--tipos-documento td:nth-child(5) { width: 16%; text-align: center; }
+
+.maintenance-data-table--tipos-documento th:nth-child(6),
+.maintenance-data-table--tipos-documento td:nth-child(6) { width: 11%; text-align: center; }
+
+.maintenance-data-table--tipos-documento th:nth-child(7),
+.maintenance-data-table--tipos-documento td:nth-child(7) { width: 15%; text-align: center; }

@@ -26,13 +26,13 @@ final class TipoDocumentoService
         );
     }
 
-    public function crear(string $id, string $nombre, string $abreviatura): TipoDocumentoDto
+    public function crear(string $id, string $nombre, string $abreviatura, int $min = 1, int $max = 20, bool $soloNumeros = false): TipoDocumentoDto
     {
         $id = strtoupper(trim($id));
         $nombre = preg_replace('/\s+/u', ' ', trim($nombre)) ?? trim($nombre);
         $abreviatura = strtoupper(trim($abreviatura));
 
-        $errores = TipoDocumentoValidator::validar($id, $nombre, $abreviatura, esNuevo: true);
+        $errores = TipoDocumentoValidator::validar($id, $nombre, $abreviatura, esNuevo: true, min: $min, max: $max);
 
         if (!isset($errores['tipo_dociden_id']) && $this->repositorio->buscarPorId($id) !== null) {
             $errores['tipo_dociden_id'] = 'Ya existe un tipo de documento con este código.';
@@ -42,15 +42,16 @@ final class TipoDocumentoService
             throw new ValidationException($errores);
         }
 
-        $this->repositorio->crear($id, $nombre, $abreviatura);
+        $this->repositorio->crear($id, $nombre, $abreviatura, $min, $max, $soloNumeros);
 
         return TipoDocumentoDto::desdeFila([
             'tipo_dociden_id' => $id, 'tipo_dociden_nombre' => $nombre,
             'tipo_dociden_abreviatura' => $abreviatura, 'tipo_dociden_estado' => '1',
+            'tipo_dociden_long_min' => $min, 'tipo_dociden_long_max' => $max, 'tipo_dociden_solo_numeros' => $soloNumeros ? '1' : '0',
         ]);
     }
 
-    public function actualizar(string $id, string $nombre, string $abreviatura): TipoDocumentoDto
+    public function actualizar(string $id, string $nombre, string $abreviatura, int $min = 1, int $max = 20, bool $soloNumeros = false): TipoDocumentoDto
     {
         $nombre = preg_replace('/\s+/u', ' ', trim($nombre)) ?? trim($nombre);
         $abreviatura = strtoupper(trim($abreviatura));
@@ -61,17 +62,18 @@ final class TipoDocumentoService
             throw new RegistroNoEncontradoException('El tipo de documento no fue encontrado.');
         }
 
-        $errores = TipoDocumentoValidator::validar($id, $nombre, $abreviatura, esNuevo: false);
+        $errores = TipoDocumentoValidator::validar($id, $nombre, $abreviatura, esNuevo: false, min: $min, max: $max);
 
         if ($errores !== []) {
             throw new ValidationException($errores);
         }
 
-        $this->repositorio->actualizar($id, $nombre, $abreviatura);
+        $this->repositorio->actualizar($id, $nombre, $abreviatura, $min, $max, $soloNumeros);
 
         return TipoDocumentoDto::desdeFila([
             'tipo_dociden_id' => $id, 'tipo_dociden_nombre' => $nombre,
             'tipo_dociden_abreviatura' => $abreviatura, 'tipo_dociden_estado' => $existente['tipo_dociden_estado'],
+            'tipo_dociden_long_min' => $min, 'tipo_dociden_long_max' => $max, 'tipo_dociden_solo_numeros' => $soloNumeros ? '1' : '0',
         ]);
     }
 

@@ -13,7 +13,8 @@ final class TipoDocumentoRepository extends Repository
     public function listar(): array
     {
         return $this->consultar(
-            'SELECT tipo_dociden_id, tipo_dociden_nombre, tipo_dociden_abreviatura, tipo_dociden_estado
+            'SELECT tipo_dociden_id, tipo_dociden_nombre, tipo_dociden_abreviatura, tipo_dociden_estado,
+                    tipo_dociden_long_min, tipo_dociden_long_max, tipo_dociden_solo_numeros
              FROM TIPO_DOC_IDENTIDAD ORDER BY tipo_dociden_estado DESC, tipo_dociden_nombre ASC'
         );
     }
@@ -22,25 +23,26 @@ final class TipoDocumentoRepository extends Repository
     public function buscarPorId(string $id): ?array
     {
         return $this->consultarUna(
-            'SELECT tipo_dociden_id, tipo_dociden_nombre, tipo_dociden_abreviatura, tipo_dociden_estado
+            'SELECT tipo_dociden_id, tipo_dociden_nombre, tipo_dociden_abreviatura, tipo_dociden_estado,
+                    tipo_dociden_long_min, tipo_dociden_long_max, tipo_dociden_solo_numeros
              FROM TIPO_DOC_IDENTIDAD WHERE tipo_dociden_id = ? LIMIT 1',
             [$id]
         );
     }
 
-    public function crear(string $id, string $nombre, string $abreviatura): void
+    public function crear(string $id, string $nombre, string $abreviatura, int $min = 1, int $max = 20, bool $soloNumeros = false): void
     {
         $this->ejecutar(
-            'INSERT INTO TIPO_DOC_IDENTIDAD (tipo_dociden_id, tipo_dociden_nombre, tipo_dociden_abreviatura, tipo_dociden_estado) VALUES (?, ?, ?, 1)',
-            [$id, $nombre, $abreviatura !== '' ? $abreviatura : null]
+            'INSERT INTO TIPO_DOC_IDENTIDAD (tipo_dociden_id, tipo_dociden_nombre, tipo_dociden_abreviatura, tipo_dociden_estado, tipo_dociden_long_min, tipo_dociden_long_max, tipo_dociden_solo_numeros) VALUES (?, ?, ?, 1, ?, ?, ?)',
+            [$id, $nombre, $abreviatura !== '' ? $abreviatura : null, $min, $max, $soloNumeros ? 1 : 0]
         );
     }
 
-    public function actualizar(string $id, string $nombre, string $abreviatura): void
+    public function actualizar(string $id, string $nombre, string $abreviatura, int $min = 1, int $max = 20, bool $soloNumeros = false): void
     {
         $this->ejecutar(
-            'UPDATE TIPO_DOC_IDENTIDAD SET tipo_dociden_nombre = ?, tipo_dociden_abreviatura = ? WHERE tipo_dociden_id = ?',
-            [$nombre, $abreviatura !== '' ? $abreviatura : null, $id]
+            'UPDATE TIPO_DOC_IDENTIDAD SET tipo_dociden_nombre = ?, tipo_dociden_abreviatura = ?, tipo_dociden_long_min = ?, tipo_dociden_long_max = ?, tipo_dociden_solo_numeros = ? WHERE tipo_dociden_id = ?',
+            [$nombre, $abreviatura !== '' ? $abreviatura : null, $min, $max, $soloNumeros ? 1 : 0, $id]
         );
     }
 
