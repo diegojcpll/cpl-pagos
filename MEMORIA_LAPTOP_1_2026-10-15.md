@@ -100,3 +100,4 @@ Cada uno sigue el mismo patrón (Controller/Service/Repository + vista + JS + CS
 - **Certificados de cursos (Art. 43.b):** asistencia + curso terminado + pagado → «Emitir certificado» con código CPL-CE-AAAA-NNNNN y PDF firmado por Decano y Director Secretario. **7.ª migración: `migracion_certificados_cursos.sql`** (va al final). Zip: ver libreta 4.
 - Pendiente/para el ingeniero: ceremonia de juramento (Art. 9 y 20), multa en ceremonias (Art. 65 no las nombra), asistencia obligatoria a cursos (el Estatuto no la exige).
 - **Módulo «Asistencias eventos»** (Eventos > Eventos): marcar asistencia de los inscritos (individual o a todos) y emitir certificados (individual o en bloque) + descargar PDF. Inscripción quedó solo para registrar. Sin migración extra (usa la 7.ª).
+- **Inscripción rediseñada** como maestro/detalle: lista de cursos y eventos -> «Ver inscritos» -> inscritos del evento (alta ligada al evento). Sin BD nueva.

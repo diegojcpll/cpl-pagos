@@ -11,6 +11,10 @@ let inscripciones = [];
 let personasDisponibles = [];
 let cursosDisponibles = [];
 
+// Vista maestra: cursos y eventos; el elegido (cursoActual) filtra las inscripciones.
+let eventos = [];
+let cursoActual = null;
+
 let inscripcionesFiltradasActuales = [];
 let paginaActualInscripciones = 1;
 let registrosPorPaginaInscripciones = 5;
@@ -91,7 +95,151 @@ iniciarInscripciones();
 
 async function iniciarInscripciones() {
     configurarEventos();
-    await Promise.all([cargarPersonas(), cargarCursos(), cargarInscripciones()]);
+    await Promise.all([cargarPersonas(), cargarCursos(), cargarEventos()]);
+
+    // ?ce_id=N abre directamente los inscritos de ese curso o evento.
+    const preseleccionado = Number(new URLSearchParams(window.location.search).get('ce_id') || 0);
+    if (preseleccionado > 0 && eventos.some((e) => Number(e.id) === preseleccionado)) {
+        abrirEvento(preseleccionado);
+    }
+}
+
+/*
+|--------------------------------------------------------------------------
+| Vista 1: cursos y eventos
+|--------------------------------------------------------------------------
+*/
+
+const paginacionEventos = window.MaintenancePagination.crear({
+    barraSuperiorId: 'paginacionEventosSuperior',
+    barraInferiorId: 'paginacionEventosInferior',
+    tamanoSuperiorId: 'registrosPorPaginaEventos',
+    tamanoInferiorId: 'registrosPorPaginaEventosInferior',
+    resumenId: 'resumenEventos',
+    totalId: 'totalEventos',
+    singular: 'curso o evento',
+    plural: 'cursos y eventos',
+    alRenderizar: pintarFilasEventos
+});
+
+async function cargarEventos() {
+    try {
+        const respuesta = await fetch(`${window.basePath}/api/eventos/eventos/inscripcion?action=eventos`, {
+            headers: { Accept: 'application/json' },
+            credentials: 'same-origin'
+        });
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok || !resultado.ok) throw new Error(resultado.msg || 'No se pudieron cargar los cursos y eventos.');
+
+        eventos = Array.isArray(resultado.data) ? resultado.data : [];
+
+        const tipos = [...new Set(eventos.map((e) => e.tipo).filter(Boolean))].sort();
+        const filtroTipo = document.getElementById('filtrarTipoEvento');
+        if (filtroTipo) {
+            const actual = filtroTipo.value;
+            filtroTipo.innerHTML = `<option value="">Todos los tipos</option>${tipos.map((t) => `<option value="${escaparHtml(t)}">${escaparHtml(t)}</option>`).join('')}`;
+            filtroTipo.value = tipos.includes(actual) ? actual : '';
+        }
+
+        aplicarFiltrosEventos(false);
+    } catch (error) {
+        console.error('Error al cargar los cursos y eventos:', error);
+        const cuerpo = document.getElementById('tablaEventosBody');
+        if (cuerpo) {
+            cuerpo.innerHTML = `<tr><td colspan="8" class="maintenance-table-empty"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>${escaparHtml(error.message)}</span></td></tr>`;
+        }
+    }
+}
+
+function aplicarFiltrosEventos(reiniciarPagina = true) {
+    const texto = normalizarTexto(document.getElementById('buscarEvento')?.value ?? '');
+    const tipo = document.getElementById('filtrarTipoEvento')?.value ?? '';
+    const estado = document.getElementById('filtrarEstadoEvento')?.value ?? '';
+
+    const filtrados = eventos.filter((e) => {
+        if (tipo !== '' && e.tipo !== tipo) return false;
+        if (estado !== '' && (e.activo ? '1' : '0') !== estado) return false;
+        if (texto === '') return true;
+
+        return normalizarTexto([e.nombre, e.tipo, formatearFechaCorta(e.inicio)].join(' ')).includes(texto);
+    });
+
+    paginacionEventos.mostrar(filtrados, eventos.length, reiniciarPagina);
+}
+
+function formatearFechaCorta(valor) {
+    const fecha = valor ? new Date(String(valor).replace(' ', 'T')) : null;
+
+    return fecha && !Number.isNaN(fecha.getTime()) ? fecha.toLocaleDateString('es-PE') : '';
+}
+
+function pintarFilasEventos(registros) {
+    const cuerpo = document.getElementById('tablaEventosBody');
+    if (!cuerpo) return;
+
+    if (registros.length === 0) {
+        cuerpo.innerHTML = '<tr><td colspan="8" class="maintenance-table-empty"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><span>No se encontraron cursos o eventos.</span></td></tr>';
+        return;
+    }
+
+    cuerpo.innerHTML = registros.map((e) => `
+        <tr>
+            <td>${escaparHtml(e.id)}</td>
+            <td class="category-name">${escaparHtml(e.nombre) || '-'}</td>
+            <td>${escaparHtml(e.tipo) || '-'}</td>
+            <td>${formatearFechaCorta(e.inicio) || '-'}</td>
+            <td>S/ ${formatearCosto(e.costoColegiado)} / S/ ${formatearCosto(e.costoExterno)}</td>
+            <td>${escaparHtml(e.inscritos)}</td>
+            <td><span class="status-badge ${e.activo ? 'status-badge--success' : 'status-badge--neutral'}">${e.activo ? 'Activo' : 'Inactivo'}</span></td>
+            <td class="column-actions">
+                <div class="row-actions row-actions--inline">
+                    <button type="button" class="row-actions-button" data-action="ver-inscritos" data-id="${escaparHtml(e.id)}" title="Ver inscritos" aria-label="Ver inscritos de ${escaparHtml(e.nombre)}">
+                        <i class="fa-solid fa-users" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </td>
+        </tr>
+    `).join('');
+}
+
+/*
+|--------------------------------------------------------------------------
+| Navegación entre la lista de eventos y los inscritos de uno
+|--------------------------------------------------------------------------
+*/
+
+function abrirEvento(id) {
+    const evento = eventos.find((e) => Number(e.id) === Number(id));
+    if (!evento) return;
+
+    cursoActual = evento;
+
+    document.getElementById('tituloInscritos').textContent = `Inscritos · ${evento.nombre}`;
+    document.getElementById('detalleEventoInscripcion').textContent =
+        `${evento.tipo || 'Curso o evento'}${evento.inicio ? ` · ${formatearFechaCorta(evento.inicio)}` : ''}`
+        + ` · Tarifa colegiado S/ ${formatearCosto(evento.costoColegiado)} · externo S/ ${formatearCosto(evento.costoExterno)}`
+        + (evento.activo ? '' : ' · INACTIVO: no admite nuevas inscripciones');
+
+    if (btnNuevaInscripcion) btnNuevaInscripcion.disabled = !evento.activo;
+    if (buscarInscripcionInput) buscarInscripcionInput.value = '';
+    paginaActualInscripciones = 1;
+
+    document.getElementById('vistaEventosInscripcion').style.display = 'none';
+    document.getElementById('vistaInscritosInscripcion').style.display = '';
+    window.scrollTo({ top: 0 });
+
+    cargarInscripciones();
+}
+
+function volverAEventos() {
+    cursoActual = null;
+    inscripciones = [];
+
+    document.getElementById('vistaInscritosInscripcion').style.display = 'none';
+    document.getElementById('vistaEventosInscripcion').style.display = '';
+
+    cargarEventos(); // los contadores de inscritos pueden haber cambiado
 }
 
 /*
@@ -115,6 +263,17 @@ function configurarEventos() {
 
     btnLimpiarFiltrosInscripcion?.addEventListener('click', limpiarFiltrosInscripcion);
 
+    document.getElementById('buscarEvento')?.addEventListener('input', () => aplicarFiltrosEventos());
+    ['filtrarTipoEvento', 'filtrarEstadoEvento'].forEach((id) => {
+        document.getElementById(id)?.addEventListener('change', () => aplicarFiltrosEventos());
+    });
+    document.getElementById('btnLimpiarFiltrosEvento')?.addEventListener('click', () => {
+        document.getElementById('buscarEvento').value = '';
+        document.getElementById('filtrarTipoEvento').value = '';
+        document.getElementById('filtrarEstadoEvento').value = '';
+        aplicarFiltrosEventos();
+    });
+    document.getElementById('btnVolverEventos')?.addEventListener('click', volverAEventos);
     registrosPorPaginaInscripcionesSelect?.addEventListener('change', controlarCambioRegistrosPorPagina);
     registrosPorPaginaInscripcionesInferiorSelect?.addEventListener('change', controlarCambioRegistrosPorPagina);
 
@@ -225,7 +384,7 @@ async function cargarInscripciones() {
     mostrarEstadoCarga();
 
     try {
-        const endpoint = `${window.basePath}/api/eventos/eventos/inscripcion?action=listar`;
+        const endpoint = `${window.basePath}/api/eventos/eventos/inscripcion?action=listar&ce_id=${Number(cursoActual?.id ?? 0)}`;
 
         const respuesta = await fetch(endpoint, {
             method: 'GET',
@@ -262,7 +421,7 @@ function aplicarFiltros() {
 
     const filtradas = inscripciones.filter((inscripcion) => {
         const persona = normalizarTexto(inscripcion.perNombre);
-        const curso = normalizarTexto(inscripcion.ceNombre);
+        const curso = normalizarTexto(inscripcion.documento ?? '');
 
         const coincideBusqueda =
             textoBusqueda === ''
@@ -536,12 +695,10 @@ function crearFilaInscripcion(inscripcion) {
         <tr>
             <td>${id}</td>
             <td class="category-name">${perNombre !== '' ? perNombre : '-'}</td>
-            <td>${ceNombre !== '' ? ceNombre : '-'}</td>
+            <td>${inscripcion.documento ? escaparHtml(inscripcion.documento) : '-'}</td>
             <td class="column-money">S/ ${formatearCosto(inscripcion.costo)}</td>
             <td>${formatearFecha(inscripcion.fecha)}</td>
             <td>${estado !== '' ? estado : '-'}</td>
-            <td>${inscripcion.asistio ? 'Sí' : 'No'}</td>
-            <td>${inscripcion.certificado ? escaparHtml(inscripcion.certificado) : '-'}</td>
             <td class="column-actions">
                 <div class="row-actions row-actions--inline">
                     ${botonEditar}
@@ -569,6 +726,11 @@ function controlarClickDocumento(evento) {
 
     const accion = elementoAccion.dataset.action;
     const id = Number(elementoAccion.dataset.id);
+
+    if (accion === 'ver-inscritos') {
+        abrirEvento(id);
+        return;
+    }
 
     if (accion === 'editar') {
         cerrarMenusAcciones();
@@ -651,8 +813,10 @@ function abrirModalNuevaInscripcion() {
     if (modoFormularioInscripcion) modoFormularioInscripcion.value = 'crear';
     if (inscripcionId) inscripcionId.value = '';
     if (inscripcionEstado) inscripcionEstado.value = 'I';
+    if (inscripcionCurso && cursoActual) inscripcionCurso.value = String(cursoActual.id);
+    fijarCursoEnModal();
     if (tituloModalInscripcion) tituloModalInscripcion.textContent = 'Nueva inscripción';
-    if (descripcionModalInscripcion) descripcionModalInscripcion.textContent = 'Registra la inscripción de una persona a un curso.';
+    if (descripcionModalInscripcion) descripcionModalInscripcion.textContent = `Registra la inscripción de una persona a «${cursoActual?.nombre ?? 'el curso o evento'}».`;
     cambiarEstadoBotonGuardar(false);
 
     mostrarModalInscripcion();
@@ -689,6 +853,12 @@ async function actualizarTarifa() {
     }
 }
 
+/** El modal siempre trabaja sobre el curso o evento elegido: se oculta el selector de curso. */
+function fijarCursoEnModal() {
+    const grupo = inscripcionCurso?.closest('.maintenance-form__group');
+    if (grupo) grupo.style.display = 'none';
+}
+
 function abrirModalEditarInscripcion(inscripcion) {
     if (!modalInscripcion || !formInscripcion) return;
 
@@ -702,6 +872,7 @@ function abrirModalEditarInscripcion(inscripcion) {
     if (inscripcionPersona) inscripcionPersona.value = inscripcion.perId != null ? String(inscripcion.perId) : '';
     if (inscripcionCurso) inscripcionCurso.value = inscripcion.ceId != null ? String(inscripcion.ceId) : '';
     if (inscripcionCosto) inscripcionCosto.value = inscripcion.costo != null ? Number(inscripcion.costo).toFixed(2) : '';
+    fijarCursoEnModal();
     if (inscripcionFecha) inscripcionFecha.value = formatearFechaParaInput(inscripcion.fecha);
     if (inscripcionEstado) inscripcionEstado.value = inscripcion.estado ?? '';
     if (tituloModalInscripcion) tituloModalInscripcion.textContent = 'Editar inscripción';

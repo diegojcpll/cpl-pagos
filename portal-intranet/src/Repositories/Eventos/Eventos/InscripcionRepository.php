@@ -12,7 +12,7 @@ final class InscripcionRepository extends BaseRepository
     private const SELECT = '
         SELECT
             ins.ins_id, ins.per_id, ins.ce_id, ins.ins_costo, ins.ins_fecha, ins.ins_estado, ins.ins_asistio,
-            p.per_nombres, p.per_ape_paterno, p.per_ape_materno,
+            p.per_nombres, p.per_ape_paterno, p.per_ape_materno, p.per_nro_dociden,
             COALESCE(ce.ce_nombre, \'\') AS ce_nombre,
             cer.cer_codigo
         FROM INSCRIPCION ins
@@ -22,9 +22,27 @@ final class InscripcionRepository extends BaseRepository
     ';
 
     /** @return array<int,array<string,mixed>> */
-    public function listar(): array
+    public function listar(int $ceId = 0): array
     {
+        if ($ceId > 0) {
+            return $this->consultar(self::SELECT . ' WHERE ins.ce_id = ? ORDER BY ins.ins_id DESC', [$ceId]);
+        }
+
         return $this->consultar(self::SELECT . ' ORDER BY ins.ins_id DESC');
+    }
+
+    /** @return array<int,array<string,mixed>> todos los cursos y eventos con su número de inscritos (vista maestra) */
+    public function eventosConInscritos(): array
+    {
+        return $this->consultar(
+            'SELECT ce.ce_id, ce.ce_nombre, ce.ce_fecha_inicio, ce.ce_fecha_fin, ce.ce_costo_colegiado, ce.ce_costo_externo,
+                    ce.ce_estado, COALESCE(tce.tce_nombre, \'\') AS tipo, COUNT(i.ins_id) AS inscritos
+               FROM CURSO_EVENTO ce
+               LEFT JOIN TIPO_CURSO_EVENTO tce ON tce.tce_id = ce.tce_id
+               LEFT JOIN INSCRIPCION i ON i.ce_id = ce.ce_id
+              GROUP BY ce.ce_id, ce.ce_nombre, ce.ce_fecha_inicio, ce.ce_fecha_fin, ce.ce_costo_colegiado, ce.ce_costo_externo, ce.ce_estado, tce.tce_nombre
+              ORDER BY ce.ce_estado DESC, ce.ce_fecha_inicio DESC, ce.ce_id DESC'
+        );
     }
 
     /** @return array<int,array<string,mixed>> Personas disponibles para el <select> del formulario. */

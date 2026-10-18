@@ -26,46 +26,154 @@
                     <span class="admin-breadcrumb__current" aria-current="page">Inscripción</span>
                 </nav>
 
-                <div class="maintenance-header">
-                    <div class="maintenance-header__content">
-                        <h1><i class="fa-solid <?= e($moduleIcon ?? 'fa-user-plus'); ?>" aria-hidden="true"></i> Inscripción</h1>
-                        <p>Gestiona las inscripciones de personas a cursos y eventos.</p>
-                    </div>
-
-                    <?php if ($canCreateInscripcion): ?>
-                        <button type="button" class="maintenance-primary-button" id="btnNuevaInscripcion">
-                            <i class="fa-solid fa-plus" aria-hidden="true"></i>
-                            <span>Nueva inscripción</span>
-                        </button>
-                    <?php endif; ?>
-                </div>
-
-                <section class="maintenance-filter-bar" aria-label="Búsqueda y filtros de inscripciones">
-                    <div class="maintenance-filter maintenance-filter--busqueda">
-                        <label for="buscarInscripcion">Búsqueda</label>
-                        <div class="maintenance-search">
-                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                            <input type="search" id="buscarInscripcion" name="buscarInscripcion" placeholder="Buscar por persona o curso..." autocomplete="off" aria-label="Buscar inscripciones">
+                <!-- VISTA 1: CURSOS Y EVENTOS -->
+                <div id="vistaEventosInscripcion">
+                    <div class="maintenance-header">
+                        <div class="maintenance-header__content">
+                            <h1><i class="fa-solid <?= e($moduleIcon ?? 'fa-user-plus'); ?>" aria-hidden="true"></i> Inscripción</h1>
+                            <p>Elige un curso o evento para ver y registrar a sus inscritos.</p>
                         </div>
                     </div>
 
-                    <div class="maintenance-filter">
-                        <label for="filtrarCursoInscripcion">Curso / Evento</label>
-                        <select id="filtrarCursoInscripcion" name="filtrarCursoInscripcion" data-cs-select>
-                            <option value="">Todos los cursos</option>
-                        </select>
+                    <section class="maintenance-filter-bar" aria-label="Búsqueda y filtros de cursos y eventos">
+                        <div class="maintenance-filter maintenance-filter--busqueda">
+                            <label for="buscarEvento">Búsqueda</label>
+                            <div class="maintenance-search">
+                                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                                <input type="search" id="buscarEvento" name="buscarEvento" placeholder="Buscar por nombre, tipo o fecha..." autocomplete="off" aria-label="Buscar cursos y eventos">
+                            </div>
+                        </div>
+
+                        <div class="maintenance-filter">
+                            <label for="filtrarTipoEvento">Tipo</label>
+                            <select id="filtrarTipoEvento" name="filtrarTipoEvento" data-cs-select>
+                                <option value="">Todos los tipos</option>
+                            </select>
+                        </div>
+
+                        <div class="maintenance-filter">
+                            <label for="filtrarEstadoEvento">Estado</label>
+                            <select id="filtrarEstadoEvento" name="filtrarEstadoEvento" data-cs-select>
+                                <option value="">Todos los estados</option>
+                                <option value="1">Activos</option>
+                                <option value="0">Inactivos</option>
+                            </select>
+                        </div>
+
+                        <button type="button" class="maintenance-secondary-button" id="btnLimpiarFiltrosEvento">
+                            <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                            <span>Limpiar</span>
+                        </button>
+                    </section>
+
+                    <section class="maintenance-list-card">
+                        <header class="maintenance-list-card__header">
+                            <div>
+                                <h2><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> Cursos y eventos</h2>
+                                <p id="totalEventos">Consultando cursos y eventos...</p>
+                            </div>
+
+                            <div class="maintenance-list-controls">
+                                <div class="maintenance-pagination" id="paginacionEventosSuperior" aria-label="Paginación superior de cursos y eventos"></div>
+
+                                <div class="maintenance-page-size">
+                                    <label for="registrosPorPaginaEventos">Mostrar</label>
+                                    <select id="registrosPorPaginaEventos" name="registrosPorPaginaEventos" data-cs-select>
+                                        <option value="5">5</option>
+                                        <option value="10">10</option>
+                                        <option value="15">15</option>
+                                    </select>
+                                    <span class="maintenance-page-size__suffix">por página</span>
+                                </div>
+                            </div>
+                        </header>
+
+                        <div class="maintenance-table-wrapper">
+                            <table class="maintenance-data-table maintenance-data-table--eventos-inscripcion">
+                                <thead>
+                                    <tr>
+                                        <th scope="col" class="column-id">ID</th>
+                                        <th scope="col">Curso / Evento</th>
+                                        <th scope="col">Tipo</th>
+                                        <th scope="col">Inicio</th>
+                                        <th scope="col">Costo colegiado / externo</th>
+                                        <th scope="col">Inscritos</th>
+                                        <th scope="col">Estado</th>
+                                        <th scope="col" class="column-actions">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tablaEventosBody">
+                                    <tr>
+                                        <td colspan="8" class="maintenance-table-empty">
+                                            <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+                                            <span>Cargando cursos y eventos...</span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <footer class="maintenance-list-card__footer">
+                            <span id="resumenEventos" class="maintenance-list-summary">Cargando registros...</span>
+
+                            <div class="maintenance-list-controls maintenance-list-controls--bottom">
+                                <div class="maintenance-page-size">
+                                    <label for="registrosPorPaginaEventosInferior">Mostrar</label>
+                                    <select id="registrosPorPaginaEventosInferior" name="registrosPorPaginaEventosInferior" data-cs-select>
+                                        <option value="5">5</option>
+                                        <option value="10">10</option>
+                                        <option value="15">15</option>
+                                    </select>
+                                    <span class="maintenance-page-size__suffix">por página</span>
+                                </div>
+
+                                <div class="maintenance-pagination" id="paginacionEventosInferior" aria-label="Paginación inferior de cursos y eventos"></div>
+                            </div>
+                        </footer>
+                    </section>
+                </div>
+
+                <!-- VISTA 2: INSCRITOS DEL CURSO O EVENTO ELEGIDO -->
+                <div id="vistaInscritosInscripcion" style="display:none">
+                    <div class="maintenance-header">
+                        <div class="maintenance-header__content">
+                            <h1><i class="fa-solid <?= e($moduleIcon ?? 'fa-user-plus'); ?>" aria-hidden="true"></i> <span id="tituloInscritos">Inscritos</span></h1>
+                            <p id="detalleEventoInscripcion"></p>
+                        </div>
+
+                        <div class="maintenance-header__actions">
+                            <button type="button" class="maintenance-secondary-button" id="btnVolverEventos">
+                                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                                <span>Volver a cursos y eventos</span>
+                            </button>
+
+                            <?php if ($canCreateInscripcion): ?>
+                                <button type="button" class="maintenance-primary-button" id="btnNuevaInscripcion">
+                                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                                    <span>Nueva inscripción</span>
+                                </button>
+                            <?php endif; ?>
+                        </div>
                     </div>
 
-                    <button type="button" class="maintenance-secondary-button" id="btnLimpiarFiltrosInscripcion">
-                        <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
-                        <span>Limpiar</span>
-                    </button>
-                </section>
+                    <section class="maintenance-filter-bar" aria-label="Búsqueda de inscritos">
+                        <div class="maintenance-filter maintenance-filter--busqueda">
+                            <label for="buscarInscripcion">Búsqueda</label>
+                            <div class="maintenance-search">
+                                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                                <input type="search" id="buscarInscripcion" name="buscarInscripcion" placeholder="Buscar por persona o documento..." autocomplete="off" aria-label="Buscar inscritos">
+                            </div>
+                        </div>
 
+                        <button type="button" class="maintenance-secondary-button" id="btnLimpiarFiltrosInscripcion">
+                            <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                            <span>Limpiar</span>
+                        </button>
+                    </section>
                 <section class="maintenance-list-card">
                     <header class="maintenance-list-card__header">
                         <div>
-                            <h2><i class="fa-solid <?= e($moduleIcon ?? 'fa-user-plus'); ?>" aria-hidden="true"></i> Inscripciones registradas</h2>
+                            <h2><i class="fa-solid <?= e($moduleIcon ?? 'fa-user-plus'); ?>" aria-hidden="true"></i> Inscritos</h2>
                             <p id="totalInscripciones">Consultando inscripciones...</p>
                         </div>
 
@@ -90,18 +198,16 @@
                                 <tr>
                                     <th scope="col" class="column-id">ID</th>
                                     <th scope="col">Persona</th>
-                                    <th scope="col">Curso / Evento</th>
+                                    <th scope="col">Documento</th>
                                     <th scope="col" class="column-money">Costo</th>
                                     <th scope="col">Fecha</th>
                                     <th scope="col">Estado</th>
-                                    <th scope="col">Asistió</th>
-                                    <th scope="col">Certificado</th>
                                     <th scope="col" class="column-actions">Acciones</th>
                                 </tr>
                             </thead>
                             <tbody id="tablaInscripcionesBody">
                                 <tr>
-                                    <td colspan="9" class="maintenance-table-empty">
+                                    <td colspan="7" class="maintenance-table-empty">
                                         <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
                                         <span>Cargando inscripciones...</span>
                                     </td>
@@ -128,6 +234,8 @@
                         </div>
                     </footer>
                 </section>
+
+                </div>
 
                 <!-- Modal Crear/Editar -->
                 <div class="maintenance-modal" id="modalInscripcion" role="dialog" aria-modal="true" aria-labelledby="tituloModalInscripcion" hidden>
@@ -255,6 +363,7 @@
         };
     </script>
     <script src="<?= asset('/assets/js/shared/admin-menu.js') ?>"></script>
+    <script src="<?= asset('/assets/js/shared/maintenance-pagination.js') ?>"></script>
     <script src="<?= asset('/assets/js/eventos/eventos/inscripcion.js') ?>"></script>
 </body>
 </html>

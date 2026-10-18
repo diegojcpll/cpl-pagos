@@ -28,9 +28,25 @@ final class InscripcionService
     }
 
     /** @return array<int,array<string,mixed>> */
-    public function listar(): array
+    public function listar(int $ceId = 0): array
     {
-        return array_map([$this, 'formatear'], $this->repositorio->listar());
+        return array_map([$this, 'formatear'], $this->repositorio->listar($ceId));
+    }
+
+    /** @return array<int,array<string,mixed>> cursos y eventos con su número de inscritos */
+    public function listarEventos(): array
+    {
+        return array_map(static fn (array $f): array => [
+            'id' => (int) $f['ce_id'],
+            'nombre' => trim((string) $f['ce_nombre']),
+            'tipo' => (string) $f['tipo'],
+            'inicio' => $f['ce_fecha_inicio'],
+            'fin' => $f['ce_fecha_fin'],
+            'costoColegiado' => $f['ce_costo_colegiado'] !== null ? (float) $f['ce_costo_colegiado'] : null,
+            'costoExterno' => $f['ce_costo_externo'] !== null ? (float) $f['ce_costo_externo'] : null,
+            'activo' => (string) $f['ce_estado'] === '1',
+            'inscritos' => (int) $f['inscritos'],
+        ], $this->repositorio->eventosConInscritos());
     }
 
     /** @return array<int,array<string,mixed>> */
@@ -293,6 +309,7 @@ final class InscripcionService
             'id' => (int) $fila['ins_id'],
             'perId' => $fila['per_id'] !== null ? (int) $fila['per_id'] : null,
             'perNombre' => $this->nombrePersona($fila),
+            'documento' => $fila['per_nro_dociden'] !== null ? (string) $fila['per_nro_dociden'] : null,
             'ceId' => $fila['ce_id'] !== null ? (int) $fila['ce_id'] : null,
             'ceNombre' => trim((string) ($fila['ce_nombre'] ?? '')),
             'costo' => $fila['ins_costo'] !== null ? (float) $fila['ins_costo'] : null,

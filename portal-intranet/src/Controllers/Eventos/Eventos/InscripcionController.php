@@ -68,7 +68,7 @@ class InscripcionController
         $action = trim((string) ($_REQUEST['action'] ?? ''));
 
         $accionesPorPermiso = [
-            'view' => ['listar', 'personas', 'cursos', 'tarifa'],
+            'view' => ['listar', 'eventos', 'personas', 'cursos', 'tarifa'],
             'create' => ['crear'],
             'edit' => ['actualizar'],
             'delete' => ['eliminar'],
@@ -104,8 +104,12 @@ class InscripcionController
 
             switch ($action) {
                 case 'listar':
-                    $data = $servicio->listar();
+                    $data = $servicio->listar((int) ($_GET['ce_id'] ?? 0));
                     echo json_encode(['ok' => true, 'msg' => 'Inscripciones obtenidas correctamente.', 'data' => $data, 'total' => count($data)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                    break;
+
+                case 'eventos':
+                    echo json_encode(['ok' => true, 'msg' => 'Cursos y eventos obtenidos correctamente.', 'data' => $servicio->listarEventos()], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
                     break;
 
                 case 'personas':

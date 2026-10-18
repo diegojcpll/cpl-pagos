@@ -395,3 +395,9 @@ Revisión cruzada con el Estatuto (Art. 43.a, 52-58) y el Reglamento (Art. 13-23
 - [ ] portal-intranet/src/Controllers/Eventos/Eventos/InscripcionController.php
 - [ ] portal-intranet/public/assets/js/eventos/eventos/inscripcion.js
 - [ ] portal-intranet/routes/web.php · views/layout/admin_menu.php · admin_sidebar.php · admin_head.php · src/Services/PortalWeb/Configuracion/PermisoCatalogoService.php
+
+## 2026-10-18 · Inscripción rediseñada en dos niveles (maestro/detalle por curso o evento)
+- **Vista 1:** lista de los cursos y eventos de Gestionar eventos (nombre, tipo, inicio, costo colegiado/externo, nº de inscritos, estado), con búsqueda, filtros por tipo y estado y paginación. Botón «Ver inscritos» por fila. Ya no hay «Nueva inscripción» en esta vista.
+- **Vista 2:** inscritos del evento elegido (persona, documento, costo, fecha, estado) con «Nueva inscripción» ya ligada al evento (el selector de curso se oculta), editar, duplicar y eliminar; «Volver a cursos y eventos». También abre directo con `?ce_id=N`.
+- Se quitaron de esta tabla las columnas Asistió/Certificado (viven en Asistencias eventos). Sin cambios de BD.
+- Archivos (ya listados salvo el CSS): inscripcion.php, inscripcion.js, inscripcion.css, InscripcionRepository/Service/Controller.
