@@ -113,7 +113,7 @@ final class InscripcionService
         $vigenteAhora = (int) $estadoNuevo['esi_vigente'] === 1;
 
         // Cancelar no devuelve lo pagado: el pago se conserva en Pagos. Solo se anula la deuda que nunca se pagó.
-        $deudasPorAnular = !$vigenteAhora && $vigenteAntes ? $this->validarPuedeCancelarse($id) : [];
+        $cancelacion = !$vigenteAhora && $vigenteAntes ? $this->validarPuedeCancelarse($id) : ['anular' => [], 'ajustar' => []];
 
         $cambio = (int) $actual['per_id'] !== $perId || (int) $actual['ce_id'] !== $ceId;
 
@@ -128,11 +128,15 @@ final class InscripcionService
 
         // Si no cambió ni la persona ni el curso se conserva el costo ya registrado; si cambió alguno se recalcula.
         $costo = $cambio ? $this->tarifa($perId, $ceId)['costo'] : (float) $actual['ins_costo'];
-        $this->repositorio->transaccion(function () use ($id, $perId, $ceId, $costo, $fecha, $estado, $deudasPorAnular): void {
+        $this->repositorio->transaccion(function () use ($id, $perId, $ceId, $costo, $fecha, $estado, $cancelacion): void {
             $this->repositorio->actualizar($id, $perId, $ceId, $costo, $fecha, $estado);
 
-            foreach ($deudasPorAnular as $deuId) {
+            foreach ($cancelacion['anular'] as $deuId) {
                 $this->repositorio->eliminarDeuda($deuId);
+            }
+
+            foreach ($cancelacion['ajustar'] as $deuId => $montoPagado) {
+                $this->repositorio->ajustarDeudaPorCancelacion($deuId, $montoPagado);
             }
         });
 
@@ -270,11 +274,13 @@ final class InscripcionService
     }
 
     /**
-     * Cancelar una inscripción NO devuelve lo pagado (el Colegio ya hizo el gasto del evento): una deuda pagada se conserva
-     * tal cual en Pagos. No se puede cancelar si ya tiene certificado ni si hay pagos parciales (hay que resolverlo en Pagos).
-     * Una deuda sin ningún pago se anula, porque la persona nunca pagó y ya no debe nada.
+     * Cancelar una inscripción NO devuelve lo pagado (el Colegio ya hizo el gasto del evento):
+     *   - deuda ya pagada: se conserva tal cual en Pagos;
+     *   - deuda sin ningún pago: se anula (la persona nunca pagó y ya no debe nada);
+     *   - deuda con pago parcial: se conserva lo pagado y se anula el saldo pendiente (la deuda queda por lo pagado).
+     * No se puede cancelar si ya tiene certificado emitido.
      *
-     * @return array<int,int> ids de las deudas sin pagos que se anularán
+     * @return array{anular:array<int,int>,ajustar:array<int,float>} deudas a anular y deudas a ajustar (id => monto pagado)
      */
     private function validarPuedeCancelarse(int $id): array
     {
@@ -282,20 +288,22 @@ final class InscripcionService
             throw new ValidationException('No se puede cancelar: la inscripción ya tiene un certificado emitido.', ['ins_estado' => 'Ya tiene certificado.']);
         }
 
-        $porAnular = [];
+        $plan = ['anular' => [], 'ajustar' => []];
         foreach ($this->repositorio->deudasDeInscripcion($id) as $deuda) {
-            if ((float) $deuda['deu_saldo'] <= 0) {
+            $saldo = (float) $deuda['deu_saldo'];
+
+            if ($saldo <= 0) {
                 continue; // pagada: se conserva (sin reembolso)
             }
 
             if ((int) $deuda['pagos'] > 0) {
-                throw new ValidationException('No se puede cancelar: tiene un pago parcial. Regulariza la deuda en Pagos de eventos primero.', ['ins_estado' => 'Tiene un pago parcial.']);
+                $plan['ajustar'][(int) $deuda['deu_id']] = max(0.0, (float) $deuda['deu_monto_original'] - $saldo);
+            } else {
+                $plan['anular'][] = (int) $deuda['deu_id'];
             }
-
-            $porAnular[] = (int) $deuda['deu_id'];
         }
 
-        return $porAnular;
+        return $plan;
     }
 
     /** La asistencia y los certificados son solo de los inscritos (no de la lista de espera ni de los cancelados). */

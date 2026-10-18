@@ -216,6 +216,21 @@ final class InscripcionRepository extends BaseRepository
         );
     }
 
+    /**
+     * Cancelación con pago parcial: se conserva lo pagado y se anula el saldo pendiente. La deuda queda por el monto
+     * efectivamente pagado (saldo 0) y con una nota, para que los pagos sigan cuadrando.
+     */
+    public function ajustarDeudaPorCancelacion(int $deuId, float $montoPagado): void
+    {
+        $this->ejecutar(
+            "UPDATE DEUDA
+                SET deu_monto_original = ?, deu_saldo = 0, deu_estado_deudor = 0,
+                    deu_descripcion = LEFT(CONCAT(COALESCE(deu_descripcion, ''), ' (saldo anulado por cancelación de la inscripción)'), 255)
+              WHERE deu_id = ?",
+            [$montoPagado, $deuId]
+        );
+    }
+
     public function eliminarDeuda(int $deuId): void
     {
         $this->ejecutar('DELETE FROM DEUDA WHERE deu_id = ?', [$deuId]);

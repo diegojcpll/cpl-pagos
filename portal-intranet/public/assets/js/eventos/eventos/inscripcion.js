@@ -1028,6 +1028,19 @@ async function controlarEnvioFormulario(evento) {
 
     if (modo === 'editar') {
         datosInscripcion.ins_id = Number(inscripcionId?.value ?? 0);
+
+        // Cancelar tiene consecuencias que no se deshacen: se confirman antes de guardar.
+        const anterior = inscripciones.find((i) => Number(i.id) === datosInscripcion.ins_id);
+        if (estado === 'C' && anterior && anterior.estado !== 'C') {
+            const mensaje = 'Cancelar NO devuelve lo pagado: si la persona ya pagó, el pago se conserva; si tiene un saldo pendiente, se anula. '
+                + 'La inscripción dejará de contar y no podrá recibir certificado. ¿Cancelar la inscripción?';
+            const ok = typeof window.cplConfirmar === 'function'
+                ? await window.cplConfirmar({ titulo: 'Cancelar inscripción', mensaje, textoAceptar: 'Cancelar inscripción', variante: 'peligro' })
+                : window.confirm(mensaje);
+
+            if (!ok) return;
+        }
+
         await actualizarInscripcion(datosInscripcion);
         return;
     }

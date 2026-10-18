@@ -237,7 +237,7 @@ async function marcarTodos(asistio) {
         mensaje: asistio
             ? 'Se marcará que asistieron todos los inscritos que aún no tienen certificado. ¿Continuar?'
             : 'Se quitará la asistencia a todos los inscritos que aún no tienen certificado. ¿Continuar?',
-        boton: 'Continuar'
+        textoAceptar: 'Continuar'
     });
 
     if (ok) await ejecutar('marcar_todos', {ce_id: cursoId, asistio}, true);
@@ -249,7 +249,7 @@ async function emitirTodos() {
     const ok = await confirmar({
         titulo: 'Emitir certificados',
         mensaje: 'Se emitirá el certificado de todos los inscritos con asistencia marcada que cumplan las reglas (curso terminado y pago al día). Un certificado emitido no se puede deshacer. ¿Continuar?',
-        boton: 'Emitir'
+        textoAceptar: 'Emitir'
     });
 
     if (ok) await ejecutar('emitir_todos', {ce_id: cursoId}, true);
