@@ -165,6 +165,14 @@ final class IncorporarColegiadoService
         $tipoDociden = (string) ($tc['tipo_dociden_id'] ?? '');
         $nroDociden = trim((string) ($tc['per_nro_dociden'] ?? ''));
 
+        if ($nroDociden !== '' && $tipoDociden !== '') {
+            require_once PROJECT_ROOT . '/core/lib/DocumentoIdentidad.php';
+            $errorDocumento = \DocumentoIdentidad::validar($tipoDociden, $nroDociden);
+            if ($errorDocumento !== null) {
+                $errores['general'] = $errorDocumento . ' Corrígelo en el expediente antes de incorporar.';
+            }
+        }
+
         if ($nroDociden !== '' && $this->repositorio->existePersonaConDocumento($tipoDociden, $nroDociden)) {
             $errores['general'] = 'Ya existe una persona registrada con ese mismo documento de identidad. Revisa manualmente antes de continuar.';
         }

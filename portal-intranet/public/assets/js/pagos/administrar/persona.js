@@ -120,6 +120,8 @@ function configurarEventosPersona() {
     personaDistrito?.addEventListener('change', actualizarUbigeoSeleccionadoPersona);
 
     formPersona?.addEventListener('submit', manejarSubmitPersona);
+    personaTipoPersona?.addEventListener('change', () => ajustarPorTipoPersona(true));
+    window.cplDocumento?.vincular(personaTipoDocumento, personaNroDocumento);
     Object.values(CAMPOS_CON_ERROR).forEach(([campo]) => {
         campo?.addEventListener('input', () => campo.classList.remove('is-invalid'));
         campo?.addEventListener('change', () => campo.classList.remove('is-invalid'));
@@ -639,6 +641,37 @@ function seleccionarUbigeoPersona(ubigeoId) {
 |--------------------------------------------------------------------------
 */
 
+/**
+ * Persona jurídica: se pide razón social y se oculta apellidos, nombres y género; su documento es el RUC.
+ * Persona natural o colegiado: se piden apellidos y nombres y no aparece la razón social; el documento no es RUC.
+ */
+function ajustarPorTipoPersona(autoseleccionarDocumento = false) {
+    const esJuridica = personaTipoPersona.value === 'E';
+    const grupo = (campo) => campo?.closest('.maintenance-form__group');
+
+    [personaApePaterno, personaApeMaterno, personaNombres, personaGenero].forEach((campo) => {
+        const g = grupo(campo);
+        if (g) g.hidden = esJuridica;
+    });
+
+    const grupoRazon = grupo(personaRazonSocial);
+    if (grupoRazon) grupoRazon.hidden = !esJuridica;
+
+    if (!autoseleccionarDocumento || !personaTipoDocumento) return;
+
+    const opciones = Array.from(personaTipoDocumento.options);
+    const esRuc = (o) => /ruc|contribuyente/i.test(o.textContent);
+    const ruc = opciones.find(esRuc);
+
+    if (esJuridica && ruc && personaTipoDocumento.value !== ruc.value) {
+        personaTipoDocumento.value = ruc.value;
+        personaTipoDocumento.dispatchEvent(new Event('change', {bubbles: true}));
+    } else if (!esJuridica && ruc && personaTipoDocumento.value === ruc.value) {
+        personaTipoDocumento.value = '';
+        personaTipoDocumento.dispatchEvent(new Event('change', {bubbles: true}));
+    }
+}
+
 async function abrirModalNuevaPersona() {
     if (!vistaFormularioPersona || !formPersona) return;
 
@@ -651,6 +684,7 @@ async function abrirModalNuevaPersona() {
 
     personaId.value = '';
     personaTipoPersona.value = 'N';
+    ajustarPorTipoPersona();
     seleccionarUbigeoPersona('');
     if (tituloVistaFormularioPersona) tituloVistaFormularioPersona.textContent = 'Nueva persona';
     cambiarEstadoBotonGuardarPersona(false);
@@ -679,6 +713,7 @@ async function abrirModalEditarPersona(id) {
     personaApeMaterno.value = registro.per_ape_materno || '';
     personaNombres.value = registro.per_nombres || '';
     personaRazonSocial.value = registro.per_razon_social || '';
+    ajustarPorTipoPersona();
     asegurarOpcionSeleccionadaPersona(personaNacionalidad, registro.nac_nombre);
     personaNacionalidad.value = registro.nac_nombre || '';
     seleccionarUbigeoPersona(registro.ubigeo_id);
@@ -758,6 +793,12 @@ async function manejarSubmitPersona(evento) {
     if (payload.nro_dociden === '') {
         mostrarErrorCampoPersona('per_nro_dociden', 'Ingresa el número de documento.');
         formularioValido = false;
+    } else if (payload.tipo_dociden_id !== '') {
+        const errorDocumento = window.cplDocumento ? window.cplDocumento.validar(payload.tipo_dociden_id, payload.nro_dociden) : null;
+        if (errorDocumento) {
+            mostrarErrorCampoPersona('per_nro_dociden', errorDocumento);
+            formularioValido = false;
+        }
     }
 
     if (payload.tipo_persona === 'E') {

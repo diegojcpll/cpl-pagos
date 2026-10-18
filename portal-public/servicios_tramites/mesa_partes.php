@@ -179,23 +179,25 @@ include dirname(__DIR__, 2) . '/includes/public/head.php';
                                 const inputDoc = document.getElementById('documento');
                                 const tipoDoc = document.getElementById('tipo_documento');
 
-                                const longitudes = {
-                                    'DNI': 8,
-                                    'CE': 9,
-                                    'RUC': 11,
-                                    'PAS': 9,
-                                    'PTP': 12
-                                };
+                                // Largo y caracteres por tipo: salen de la base de datos (mantenimiento «Tipo de documento de identidad»).
+                                <?php
+                                require_once dirname(__DIR__, 2) . '/core/lib/DocumentoIdentidad.php';
+                                $reglasDoc = [];
+                                foreach (DocumentoIdentidad::reglas() as $r) {
+                                    $reglasDoc[$r['abreviatura']] = ['min' => $r['min'], 'max' => $r['max'], 'soloNumeros' => $r['soloNumeros']];
+                                }
+                                ?>
+                                const reglasDoc = <?= json_encode($reglasDoc, JSON_UNESCAPED_UNICODE) ?>;
+                                const longitudes = Object.fromEntries(Object.entries(reglasDoc).map(([k, v]) => [k, v.max]));
 
                                 // 🔥 CONTROL ÚNICO
                                 inputDoc.addEventListener('input', function () {
 
                                     const tipo = tipoDoc.value;
 
-                                    // 👉 Si NO es tarjeta andina → solo números
-                                    if (tipo !== 'TAM') {
-                                        this.value = this.value.replace(/\D/g, '');
-                                    }
+                                    // 👉 Solo números o letras y números, según la regla del tipo
+                                    const soloNumeros = reglasDoc[tipo] ? reglasDoc[tipo].soloNumeros : tipo !== 'TAM';
+                                    this.value = soloNumeros ? this.value.replace(/\D/g, '') : this.value.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
 
                                     // 👉 Limitar longitud
                                     const maxLength = longitudes[tipo];

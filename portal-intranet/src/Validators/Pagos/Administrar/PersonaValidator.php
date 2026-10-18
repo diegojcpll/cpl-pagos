@@ -28,11 +28,32 @@ final class PersonaValidator
             $errores['tipo_dociden_id'] = 'Selecciona el tipo de documento.';
         }
 
-        $nroDociden = (string) ($datos['nro_dociden'] ?? '');
+        $nroDociden = trim((string) ($datos['nro_dociden'] ?? ''));
+        $tipoDocumento = (string) ($datos['tipo_dociden_id'] ?? '');
         if ($nroDociden === '') {
             $errores['per_nro_dociden'] = 'Ingresa el número de documento.';
+        } elseif ($tipoDocumento !== '') {
+            // Largo y caracteres según el tipo (mantenimiento «Tipo de documento de identidad»).
+            require_once PROJECT_ROOT . '/core/lib/DocumentoIdentidad.php';
+            $errorDocumento = \DocumentoIdentidad::validar($tipoDocumento, $nroDociden);
+            if ($errorDocumento !== null) {
+                $errores['per_nro_dociden'] = $errorDocumento;
+            }
         } elseif (mb_strlen($nroDociden, 'UTF-8') > 15) {
             $errores['per_nro_dociden'] = 'El número de documento admite como máximo 15 caracteres.';
+        }
+
+        // Persona jurídica: su documento es el RUC. Persona natural o colegiado: no usa RUC.
+        if ($tipoDocumento !== '' && in_array($tipoPersona, self::TIPOS_PERSONA, true)) {
+            require_once PROJECT_ROOT . '/core/lib/DocumentoIdentidad.php';
+            $regla = \DocumentoIdentidad::regla($tipoDocumento);
+            $esRuc = $regla !== null && strcasecmp((string) $regla['abreviatura'], 'RUC') === 0;
+
+            if ($tipoPersona === 'E' && !$esRuc) {
+                $errores['tipo_dociden_id'] = 'Una persona jurídica se identifica con RUC.';
+            } elseif ($tipoPersona !== 'E' && $esRuc) {
+                $errores['tipo_dociden_id'] = 'Una persona natural no usa RUC: elige DNI, carnet de extranjería u otro documento personal.';
+            }
         }
 
         // Persona jurídica (E): exige razón social. Natural/colegiado (N/C):

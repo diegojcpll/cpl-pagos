@@ -419,6 +419,7 @@ if (!function_exists('e')) {
 </script>
 
 <script src="<?= asset('/assets/js/shared/admin-menu.js') ?>"></script>
+<script src="<?= asset('/assets/js/shared/documento-identidad.js') ?>"></script>
 <script src="<?= asset('/assets/js/pagos/administrar/persona.js') ?>"></script>
 
 </body>

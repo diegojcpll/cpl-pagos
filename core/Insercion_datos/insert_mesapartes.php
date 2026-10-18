@@ -41,6 +41,21 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $asunto = trim($_POST['asunto'] ?? '');
     $mensaje = trim($_POST['mensaje'] ?? '');
 
+    // El número de documento respeta el largo y los caracteres de su tipo; una persona jurídica se identifica con RUC.
+    require_once dirname(__DIR__) . '/lib/DocumentoIdentidad.php';
+    $errorDocumento = DocumentoIdentidad::validar((string) $tipo_dociden_abreviatura, $num_doc);
+    if ($errorDocumento === null && $per_tipo_persona === 'juridica' && strcasecmp((string) $tipo_dociden_abreviatura, 'RUC') !== 0) {
+        $errorDocumento = 'Una persona jurídica se identifica con RUC.';
+    }
+    if ($errorDocumento === null && $correo !== '' && !filter_var($correo, FILTER_VALIDATE_EMAIL)) {
+        $errorDocumento = 'El correo electrónico no es válido.';
+    }
+    if ($errorDocumento !== null) {
+        if (ob_get_length()) ob_clean();
+        echo json_encode(["status" => "error", "message" => $errorDocumento]);
+        exit;
+    }
+
     // --------------------------------------------------------
     // 2. INICIAR PROCESO DE BASE DE DATOS
     // --------------------------------------------------------

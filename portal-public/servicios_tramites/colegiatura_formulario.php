@@ -8,6 +8,7 @@ ini_set('display_errors', 1);
 
 // Incluir configuración centralizada de rutas base
 require_once dirname(__DIR__, 2) . '/config/basePath.php'; 
+require_once dirname(__DIR__, 2) . '/core/lib/DocumentoIdentidad.php';
 require_once dirname(__DIR__, 2) . '/core/db.php';
 $pdo = DB::connect();
 $key_cat = 'servicios';             // Nivel 1
@@ -96,7 +97,16 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $aseg_id          = !empty($_POST['aseg_id']) ? $_POST['aseg_id'] : null;
     $sl_id            = !empty($_POST['sl_id']) ? $_POST['sl_id'] : null;
 
-    try {
+    // El número de documento respeta el largo y los caracteres de su tipo (mantenimiento «Tipo de documento de identidad»).
+    require_once dirname(__DIR__, 2) . '/core/lib/DocumentoIdentidad.php';
+    $errorDocumento = DocumentoIdentidad::validar((string) $tipo_doc, $num_doc);
+    if ($errorDocumento !== null) {
+        $mensajeError = $errorDocumento;
+    } elseif ($correo === '' || !filter_var($correo, FILTER_VALIDATE_EMAIL)) {
+        $mensajeError = 'El correo electrónico no es válido.';
+    }
+
+    if ($mensajeError === '') try {
         $pdo->beginTransaction();
 
         // --------------------------------------------------------
@@ -1535,35 +1545,14 @@ include dirname(__DIR__, 2) . '/includes/public/head.php';
                                 const selectDoc = document.getElementsByName('tipo_documento')[0];
                                 const tipoDoc = selectDoc ? selectDoc.value : null; // Asumimos: 1=DNI, 2=CE, 3=Pasaporte
                                 
-                                // Regla para DNI
-                                if (tipoDoc == "1") { 
-                                    const regexDNI = /^[0-9]{8}$/;
-                                    if (!regexDNI.test(valor)) {
-                                        errorDetectado = true;
-                                        mensaje = "El DNI debe tener exactamente 8 números";
-                                    }
-                                } 
-                                // Regla para Carné de Extranjería (CE)
-                                else if (tipoDoc == "2") { 
-                                    const regexCE = /^[0-9A-Za-z]{9}$/;
-                                    if (!regexCE.test(valor)) {
-                                        errorDetectado = true;
-                                        mensaje = "El CE debe tener exactamente 9 caracteres";
-                                    }
-                                } 
-                                // Regla para Pasaporte
-                                else if (tipoDoc == "3") { 
-                                    if (valor.length < 8 || valor.length > 12) {
-                                        errorDetectado = true;
-                                        mensaje = "El Pasaporte debe tener entre 8 y 12 caracteres";
-                                    }
-                                }
-                                // Regla general (por si hay otro tipo de documento o no seleccionó ninguno aún)
-                                else {
-                                    if (valor.length < 5) {
-                                        errorDetectado = true;
-                                        mensaje = "El documento ingresado es demasiado corto";
-                                    }
+                                // Largo y caracteres según el tipo (reglas de la base de datos)
+                                const errorDoc = window.cplDocumento ? window.cplDocumento.validar(tipoDoc, valor) : null;
+                                if (errorDoc) {
+                                    errorDetectado = true;
+                                    mensaje = errorDoc;
+                                } else if (!window.cplDocumento && valor.length < 5) {
+                                    errorDetectado = true;
+                                    mensaje = "El documento ingresado es demasiado corto";
                                 }
                             }
                             // 5. Validar Número de Hijos (No negativos)
@@ -1691,36 +1680,24 @@ include dirname(__DIR__, 2) . '/includes/public/head.php';
 
             if (selectTipoDoc && inputNumDoc) {
                 // Evento 1: Cuando el usuario cambia el tipo de documento en el desplegable
+                // El largo y los caracteres permitidos salen de las reglas de la base de datos (cplDocumento).
+                window.cplDocumento?.vincular(selectTipoDoc, inputNumDoc);
+
                 selectTipoDoc.addEventListener('change', function() {
                     inputNumDoc.value = ''; // Limpiamos el input por seguridad
-                    
-                    // Asumimos que ID 1 es DNI y 2 es Carné de Extranjería
-                    if (this.value == "1") { 
-                        inputNumDoc.setAttribute('maxlength', '8');
-                        inputNumDoc.setAttribute('placeholder', 'Ej: 76543210');
-                    } else if (this.value == "2") { 
-                        inputNumDoc.setAttribute('maxlength', '9');
-                        inputNumDoc.setAttribute('placeholder', 'Ej: 001234567');
-                    } else {
-                        inputNumDoc.setAttribute('maxlength', '12');
-                        inputNumDoc.setAttribute('placeholder', 'Ingrese su documento');
-                    }
-                    
+                    inputNumDoc.setAttribute('placeholder', (window.cplDocumento && window.cplDocumento.ayuda(this.value)) || 'Ingrese su documento');
+
                     // Apagamos cualquier error rojo previo al cambiar
                     inputNumDoc.dispatchEvent(new Event('input', { bubbles: true }));
-                });
-
-                // Evento 2: Restringir teclas MIENTRAS el usuario escribe
-                inputNumDoc.addEventListener('input', function() {
-                    // Bloqueamos absolutamente todo lo que no sea un número (0 al 9) 
-                    // sin importar el tipo de documento seleccionado
-                    this.value = this.value.replace(/[^0-9]/g, '');
                 });
             }
 
 
         });
     </script>
+
+    <script>window.CPL_REGLAS_DOCUMENTO = <?= json_encode(array_values(DocumentoIdentidad::reglas()), JSON_UNESCAPED_UNICODE) ?>;</script>
+    <script src="<?= $basePath ?>/assets/js/documento-identidad.js"></script>
 
     <?php if ($registroExitoso): ?>
     <script>
@@ -1750,7 +1727,7 @@ include dirname(__DIR__, 2) . '/includes/public/head.php';
     <?php if ($mensajeError !== ""): ?>
     <script>
         // Si quieres, un alert simple si la base de datos falla
-        alert("Ocurrió un error al guardar en la base de datos: <?= addslashes($mensajeError) ?>");
+        alert("No se pudo enviar la solicitud: <?= addslashes($mensajeError) ?>");
     </script>
     <?php endif; ?>
 

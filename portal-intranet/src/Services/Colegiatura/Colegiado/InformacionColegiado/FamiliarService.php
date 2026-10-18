@@ -168,6 +168,15 @@ final class FamiliarService
             $errores['vf_id'] = 'Selecciona un vínculo familiar válido.';
         }
 
+        // El número de documento respeta el largo y los caracteres de su tipo.
+        if ($tipoDociden !== '' && $nroDociden !== '') {
+            require_once PROJECT_ROOT . '/core/lib/DocumentoIdentidad.php';
+            $errorDocumento = \DocumentoIdentidad::validar($tipoDociden, $nroDociden);
+            if ($errorDocumento !== null) {
+                $errores['fam_nro_dociden'] = $errorDocumento;
+            }
+        }
+
         // Documento: se piden en pareja -- si se ingresa uno, el otro también
         // es obligatorio; si no se ingresa ninguno, es opcional.
         if ($tipoDociden !== '' && $nroDociden === '') {
