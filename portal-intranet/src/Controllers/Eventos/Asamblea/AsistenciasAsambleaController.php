@@ -99,7 +99,8 @@ final class AsistenciasAsambleaController
                     (int) ($datos['asis_id'] ?? 0),
                     $condicion,
                     $datos['justificacion'] ?? null,
-                    $this->trabajadorActual()
+                    $this->trabajadorActual(),
+                    filter_var($datos['forzar'] ?? false, FILTER_VALIDATE_BOOLEAN)
                 ),
                 'condicion' => strtoupper(trim($condicion)),
             ];

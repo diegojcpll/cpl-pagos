@@ -109,14 +109,55 @@ final class AsistenciaAsambleaRepository extends BaseRepository
         return $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
     }
 
-    /** Agrega a TODOS los colegiados como Falta (los que ya estaban se respetan). */
+    /**
+     * Quiénes conforman la asamblea departamental (Estatuto Art. 56.a): los directivos del Consejo Directivo y los
+     * miembros ordinarios hábiles. Se incluyen los vitalicios (habilitados, Art. 12) y se excluyen los honorarios
+     * (sin derecho a participar, Art. 15 y 54) y a quienes ya no figuran en el registro (trasladados, retirados,
+     * expulsados). Es la lista de col_id; el parámetro es el id de la asamblea (para saber qué directivos estaban
+     * vigentes en su fecha).
+     */
+    private const PADRON_ELEGIBLES = "
+        SELECT c.col_id
+          FROM COLEGIADO c
+          LEFT JOIN ESTADO_HABILITACION eh ON eh.esthab_id = c.esthab_id
+         WHERE COALESCE(c.cat_id, 0) <> 3
+           AND (eh.esthab_abreviatura IS NULL OR eh.esthab_abreviatura NOT IN ('TRL', 'RET', 'EXP'))
+           AND (
+                (COALESCE(c.cat_id, 0) IN (1, 4) AND eh.esthab_abreviatura = 'HAB')
+                OR EXISTS (
+                    SELECT 1
+                      FROM consejo_directivo cd
+                      INNER JOIN periodo pe ON pe.perio_id = cd.perio_id
+                     WHERE cd.col_id = c.col_id
+                       AND DATE((SELECT a.asam_fecha FROM asamblea a WHERE a.asam_id = ?))
+                           BETWEEN DATE(pe.perio_fecha_inicio) AND DATE(pe.perio_fecha_final)
+                )
+           )";
+
+    /** Agrega al padrón a los miembros que conforman la asamblea como Falta (los que ya estaban se respetan). */
     public function generarPadron(int $asamId): int
     {
         $stmt = $this->getConnection()->prepare(
             "INSERT IGNORE INTO asistencia_asamblea (asam_id, col_id, asis_condicion)
-             SELECT ?, c.col_id, 'F' FROM COLEGIADO c"
+             SELECT ?, e.col_id, 'F' FROM (" . self::PADRON_ELEGIBLES . ') e'
         );
-        $stmt->execute([$asamId]);
+        $stmt->execute([$asamId, $asamId]);
+
+        return $stmt->rowCount();
+    }
+
+    /**
+     * Quita del padrón a quienes no conforman la asamblea (por ejemplo, padrones generados antes de esta regla con
+     * todos los colegiados): solo si siguen en Falta, sin multa ni deuda.
+     */
+    public function depurarPadron(int $asamId): int
+    {
+        $stmt = $this->getConnection()->prepare(
+            "DELETE FROM asistencia_asamblea
+              WHERE asam_id = ? AND asis_condicion = 'F' AND asis_genera_multa = 0 AND deu_id IS NULL
+                AND col_id NOT IN (SELECT e.col_id FROM (" . self::PADRON_ELEGIBLES . ') e)'
+        );
+        $stmt->execute([$asamId, $asamId]);
 
         return $stmt->rowCount();
     }
@@ -130,7 +171,7 @@ final class AsistenciaAsambleaRepository extends BaseRepository
     {
         $stmt = $this->getConnection()->prepare(
             'SELECT aa.asis_id, aa.asam_id, aa.asis_condicion, aa.asis_genera_multa, aa.deu_id,
-                    a.asam_multas_generadas, a.asam_estado_registro,
+                    a.asam_multas_generadas, a.asam_estado_registro, a.asam_hora_inicio,
                     d.deu_estado_deudor
              FROM asistencia_asamblea aa
              INNER JOIN asamblea a ON a.asam_id = aa.asam_id

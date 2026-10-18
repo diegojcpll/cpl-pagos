@@ -94,6 +94,8 @@
                     </article>
                 </section>
 
+                <p class="maintenance-form-message asistencia-quorum" id="panelQuorum" role="status" aria-live="polite" hidden></p>
+
                 <section class="maintenance-filter-bar" aria-label="Asamblea, búsqueda y filtros de la asistencia">
                     <div class="maintenance-filter asistencia-selector">
                         <label for="selectAsambleaAsistencia">Asamblea</label>

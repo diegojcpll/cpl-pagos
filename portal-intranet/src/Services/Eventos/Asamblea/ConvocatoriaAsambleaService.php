@@ -162,6 +162,12 @@ final class ConvocatoriaAsambleaService
         );
 
         $this->validator->validar($dto, $permitidos);
+
+        $cercana = ($dto->tipo === 'E' && $dto->estadoRegistro !== 'A' && $dto->fecha !== null)
+            ? $this->repository->extraordinariaCercana($dto->fecha, $dto->id)
+            : null;
+
+        $this->validator->validarEstatuto($dto, $dto->id <= 0, $cercana);
     }
 
     private function validarNumeroLibre(AsambleaDto $dto): void

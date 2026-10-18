@@ -252,6 +252,7 @@ async function cargarPadron(reiniciarPagina = false) {
         cerrada = Boolean(resultado.cerrada);
 
         actualizarResumen(resultado.resumen || {});
+        actualizarQuorum(resultado.quorum || null);
         sincronizarBotones();
         actualizarEncabezados();
 
@@ -267,6 +268,27 @@ async function cargarPadron(reiniciarPagina = false) {
                 <span>${escaparHtml(error.message)}</span>
             </td></tr>`;
     }
+}
+
+/** Quórum de la asamblea según la citación y el tipo (Reglamento Art. 18); solo informa. */
+function actualizarQuorum(q) {
+    const caja = $('panelQuorum');
+    if (!caja) return;
+
+    if (!q || !q.padron) {
+        caja.hidden = true;
+        return;
+    }
+
+    const citacion = `${q.citacion}.ª citación`;
+    const estado = q.cumple === null
+        ? 'Sin quórum definido.'
+        : (q.cumple ? 'Hay quórum.' : 'Aún no hay quórum.');
+    const requerido = q.requerido === null ? '' : ` — se requieren ${q.requerido}`;
+
+    caja.hidden = false;
+    caja.className = `maintenance-form-message asistencia-quorum ${q.cumple === false ? '' : 'maintenance-form-message--success'}`.trim();
+    caja.textContent = `${estado} Presentes: ${q.presentes} de ${q.padron} miembros (${citacion})${requerido}. ${q.regla}.`;
 }
 
 function actualizarResumen(r) {
@@ -634,8 +656,36 @@ async function marcarCondicion(asisId, condicion) {
         return;
     }
 
+    // Reglamento Art. 65: solo es tardanza la llegada de hasta 30 minutos de iniciada la asamblea. Si la asistencia
+    // se toma el día de la asamblea y ya pasaron más, se pide confirmar antes de registrarla como tardanza.
+    let forzar = false;
+
+    if (condicion === 'T' && asambleaActual?.asam_hora_inicio) {
+        const inicio = new Date(String(asambleaActual.asam_hora_inicio).replace(' ', 'T'));
+        const ahora = new Date();
+        const minutos = Math.floor((ahora - inicio) / 60000);
+
+        if (!Number.isNaN(inicio.getTime()) && inicio.toDateString() === ahora.toDateString() && minutos > 30) {
+            const seguir = await window.cplConfirmar({
+                titulo: 'Tardanza fuera de plazo',
+                mensaje: `Han pasado ${minutos} minutos del inicio de la asamblea.`,
+                ayuda: 'El Reglamento (Art. 65) considera tardanza solo hasta 30 minutos; pasado ese tiempo corresponde la Falta. ¿Registrar como tardanza de todos modos?',
+                textoAceptar: 'Registrar tardanza',
+                icono: 'fa-clock',
+                variante: 'advertencia'
+            });
+
+            if (!seguir) {
+                await cargarPadron();
+                return;
+            }
+
+            forzar = true;
+        }
+    }
+
     try {
-        const resultado = await enviar('marcar', {asis_id: asisId, condicion});
+        const resultado = await enviar('marcar', {asis_id: asisId, condicion, forzar});
 
         if (!resultado.ok) throw new Error(resultado.msg);
     } catch (error) {

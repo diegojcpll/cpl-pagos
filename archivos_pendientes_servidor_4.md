@@ -299,3 +299,29 @@ Pantalla nueva en Colegiado → «Renuncias a la Orden» (`/renuncias_orden`): e
 - [ ] portal-intranet/views/colegiatura/colegiado/renuncias/renuncias_orden.php
 - [ ] portal-intranet/public/assets/js/colegiatura/colegiado/renuncias/renuncias_orden.js
 - [ ] portal-intranet/public/assets/css/colegiatura/colegiado/renuncias/renuncias_orden.css
+
+### Eventos → Asamblea General alineada al Estatuto y al Reglamento (2026-10-18)
+
+Revisión cruzada con el Estatuto (Art. 43.a, 52-58) y el Reglamento (Art. 13-23 y 65) usando el cuaderno de NotebookLM. **Requiere BD: ejecutar `migracion_asamblea_estatuto.sql` ANTES de subir los archivos** (agrega a `asamblea`: `asam_fecha_segunda`, `asam_fecha_tercera`, `asam_citacion_realizada`, `asam_acta_numero`, `asam_acta_enlace`). Cambios:
+
+- **Padrón (Art. 56.a, 15, 54):** «Generar padrón» ya no agrega a todos los colegiados: solo los directivos vigentes a la fecha de la asamblea y los ordinarios y vitalicios hábiles. Quedan fuera honorarios, trasladados, retirados y expulsados. Al volver a generar, se depuran los que no corresponden (solo si siguen en Falta, sin multa ni deuda), lo que corrige padrones generados antes con todos.
+- **Anticipación (Art. 54 y 58):** una asamblea «Convocada» exige 8 días entre la convocatoria y la asamblea (ordinaria) o 5 (extraordinaria); solo se permite el mismo día con un único punto de agenda. Si no se indica fecha de convocatoria, al crear se toma hoy.
+- **Margen entre extraordinarias (Reglamento Art. 18):** 30 días entre una y otra.
+- **Citaciones y quórum (Reglamento Art. 18):** segunda y tercera citación (validadas en orden) y «Citación en la que se realiza». La pantalla de Asistencias muestra el quórum: en la extraordinaria 2/3 de los hábiles (1.ª), 20 % (2.ª) o los presentes (3.ª); en la ordinaria usa el «Quórum mínimo» opcional (el Estatuto no fija uno departamental).
+- **Multa (Reglamento Art. 65):** S/ 10.00 por defecto en la inasistencia (sigue sugiriendo el último monto usado, reajustable).
+- **Tardanza (Reglamento Art. 65):** solo hasta 30 minutos de iniciada la asamblea; si se toma la asistencia el día de la asamblea y ya pasaron más, se pide confirmar (el servidor lo exige salvo con confirmación).
+- **Frecuencia (Art. 57.d, Reglamento 16):** aviso en Convocatoria con las ordinarias del año (mínimo 2).
+- **Acta (Art. 43.a):** N.° de acta y enlace opcional a la digitalizada.
+
+- [ ] migracion_asamblea_estatuto.sql
+- [ ] portal-intranet/src/Dto/Eventos/Asamblea/AsambleaDto.php
+- [ ] portal-intranet/src/Repositories/Eventos/Asamblea/AsambleaRepository.php
+- [ ] portal-intranet/src/Validators/Eventos/Asamblea/AsambleaValidator.php
+- [ ] portal-intranet/src/Services/Eventos/Asamblea/ConvocatoriaAsambleaService.php
+- [ ] portal-intranet/src/Repositories/Eventos/Asamblea/AsistenciaAsambleaRepository.php
+- [ ] portal-intranet/src/Services/Eventos/Asamblea/AsistenciaAsambleaService.php
+- [ ] portal-intranet/src/Controllers/Eventos/Asamblea/AsistenciasAsambleaController.php
+- [ ] portal-intranet/views/eventos/asamblea/convocatoria_asamblea.php
+- [ ] portal-intranet/views/eventos/asamblea/asistencias_asamblea.php
+- [ ] portal-intranet/public/assets/js/eventos/asamblea/convocatoria_asamblea.js
+- [ ] portal-intranet/public/assets/js/eventos/asamblea/asistencias_asamblea.js

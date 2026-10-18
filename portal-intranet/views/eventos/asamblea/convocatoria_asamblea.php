@@ -92,6 +92,7 @@
                             <div>
                                 <h2><i class="fa-solid <?= e($moduleIcon ?? 'fa-bullhorn'); ?>" aria-hidden="true"></i> Asambleas registradas</h2>
                                 <p id="totalAsambleas">Consultando asambleas...</p>
+                                <p id="resumenFrecuenciaAsambleas" class="maintenance-form__help" hidden></p>
                             </div>
 
                             <div class="maintenance-list-controls">
@@ -270,6 +271,46 @@
                             </div>
 
                             <div class="maintenance-form-section">
+                                <h3 class="maintenance-form-section__title">Citaciones y quórum</h3>
+
+                                <div class="maintenance-form__grid maintenance-form__grid--3">
+                                    <div class="maintenance-form__group">
+                                        <label for="asambleaSegundaD">Segunda citación (opcional)</label>
+                                        <div class="asamblea-fecha-hora">
+                                            <input type="date" id="asambleaSegundaD" aria-label="Fecha de la segunda citación">
+                                            <input type="time" id="asambleaSegundaT" aria-label="Hora de la segunda citación">
+                                        </div>
+                                        <small class="maintenance-form__help">Si en la primera no hay quórum (Reglamento Art. 18).</small>
+                                    </div>
+
+                                    <div class="maintenance-form__group">
+                                        <label for="asambleaTerceraD">Tercera citación (opcional)</label>
+                                        <div class="asamblea-fecha-hora">
+                                            <input type="date" id="asambleaTerceraD" aria-label="Fecha de la tercera citación">
+                                            <input type="time" id="asambleaTerceraT" aria-label="Hora de la tercera citación">
+                                        </div>
+                                        <small class="maintenance-form__help">Se sesiona con los presentes.</small>
+                                    </div>
+
+                                    <div class="maintenance-form__group">
+                                        <label for="asambleaCitacion">Citación en la que se realiza</label>
+                                        <select id="asambleaCitacion" name="asam_citacion_realizada" data-cs-select>
+                                            <option value="1">Primera citación</option>
+                                            <option value="2">Segunda citación</option>
+                                            <option value="3">Tercera citación</option>
+                                        </select>
+                                        <small class="maintenance-form__help">En la extraordinaria define el quórum: 2/3 de los hábiles, 20 % o los presentes.</small>
+                                    </div>
+
+                                    <div class="maintenance-form__group">
+                                        <label for="asambleaQuorum">Quórum mínimo (opcional)</label>
+                                        <input type="number" id="asambleaQuorum" name="asam_quorum_minimo" min="0" step="1" placeholder="Ej: 120" autocomplete="off">
+                                        <small class="maintenance-form__help">Solo para la ordinaria: el Estatuto no fija un quórum departamental.</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="maintenance-form-section">
                                 <h3 class="maintenance-form-section__title">Agenda</h3>
 
                                 <div class="asamblea-agenda">
@@ -300,6 +341,23 @@
                             </div>
 
                             <div class="maintenance-form-section">
+                                <h3 class="maintenance-form-section__title">Acta de la asamblea</h3>
+
+                                <div class="maintenance-form__grid maintenance-form__grid--3">
+                                    <div class="maintenance-form__group">
+                                        <label for="asambleaActaNumero">N° de acta</label>
+                                        <input type="text" id="asambleaActaNumero" name="asam_acta_numero" maxlength="50" placeholder="Ej: Acta N.° 012-2026" autocomplete="off">
+                                        <small class="maintenance-form__help">Número en el libro de actas (Estatuto Art. 43.a).</small>
+                                    </div>
+
+                                    <div class="maintenance-form__group asamblea-span-2">
+                                        <label for="asambleaActaEnlace">Enlace al acta digitalizada (opcional)</label>
+                                        <input type="url" id="asambleaActaEnlace" name="asam_acta_enlace" maxlength="255" placeholder="https://..." autocomplete="off">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="maintenance-form-section">
                                 <h3 class="maintenance-form-section__title">Multa por inasistencia</h3>
 
                                 <div class="maintenance-form__grid maintenance-form__grid--3">
@@ -315,7 +373,7 @@
                                     <div class="maintenance-form__group">
                                         <label for="asambleaMonto">Monto (S/)</label>
                                         <input type="number" id="asambleaMonto" name="asam_monto_multa" step="0.01" min="0" placeholder="Ej: 150.00" autocomplete="off">
-                                        <small class="maintenance-form__help">Se autocompleta según el concepto; puedes editarlo.</small>
+                                        <small class="maintenance-form__help">Reglamento Art. 65: S/ 10.00 por inasistencia injustificada (reajustable por el Consejo con aprobación de la asamblea); la tardanza de hasta 30 minutos paga la mitad.</small>
                                     </div>
 
                                     <div class="maintenance-form__group">

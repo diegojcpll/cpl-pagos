@@ -54,6 +54,7 @@ final class AsistenciaAsambleaService
             'generado' => ((int) ($resumen['total'] ?? 0)) > 0,
             'cerrada' => (int) $asamblea['asam_multas_generadas'] === 1,
             'resumen' => $resumen,
+            'quorum' => $this->quorum($asamblea, $resumen),
             'data' => $this->repository->padron($asamId, $filtros),
         ];
     }
@@ -63,19 +64,98 @@ final class AsistenciaAsambleaService
         $asamblea = $this->asambleaEditable($asamId);
         $this->exigirNoAnulada($asamblea);
 
+        $depurados = $this->repository->depurarPadron($asamId);
         $agregados = $this->repository->generarPadron($asamId);
 
+        $nota = $depurados > 0 ? " y {$depurados} retirado(s) por no conformar la asamblea (Estatuto Art. 56.a)" : '';
+
         return $agregados > 0
-            ? "Padrón generado: {$agregados} colegiado(s) agregado(s)"
-            : 'El padrón ya estaba completo';
+            ? "Padrón generado: {$agregados} miembro(s) agregado(s){$nota}. Lo conforman los directivos y los ordinarios y vitalicios hábiles."
+            : ($depurados > 0 ? "El padrón ya estaba completo; se depuraron {$depurados} que no conforman la asamblea (Estatuto Art. 56.a)" : 'El padrón ya estaba completo');
     }
 
-    public function marcar(int $asisId, string $condicion, mixed $justificacion, ?int $traId): string
+    /**
+     * Quórum de la asamblea según la citación en que se realiza. Asamblea extraordinaria departamental
+     * (Reglamento Art. 18): 2/3 de los miembros hábiles en primera citación, 20 % en segunda y los presentes en
+     * tercera. Para la ordinaria el Estatuto no fija quórum departamental: se usa el mínimo que se haya registrado.
+     *
+     * @param array<string,mixed> $asamblea
+     * @param array<string,mixed> $resumen
+     * @return array<string,mixed>
+     */
+    private function quorum(array $asamblea, array $resumen): array
+    {
+        $padron = (int) ($resumen['total'] ?? 0);
+        $presentes = (int) ($resumen['asistieron'] ?? 0) + (int) ($resumen['tardanzas'] ?? 0) + (int) ($resumen['tardanzas_justificadas'] ?? 0);
+        $citacion = max(1, min(3, (int) ($asamblea['asam_citacion_realizada'] ?? 1)));
+        $minimo = $asamblea['asam_quorum_minimo'] !== null ? (int) $asamblea['asam_quorum_minimo'] : null;
+
+        if ($asamblea['asam_tipo'] === 'E') {
+            $requerido = match ($citacion) {
+                1 => (int) ceil($padron * 2 / 3),
+                2 => (int) ceil($padron * 0.2),
+                default => 0,
+            };
+            $regla = match ($citacion) {
+                1 => 'Extraordinaria, 1.ª citación: dos tercios de los miembros hábiles (Reglamento Art. 18)',
+                2 => 'Extraordinaria, 2.ª citación: el 20 % de los miembros hábiles (Reglamento Art. 18)',
+                default => 'Extraordinaria, 3.ª citación: se sesiona con los presentes (Reglamento Art. 18)',
+            };
+        } else {
+            $requerido = $minimo;
+            $regla = $minimo !== null
+                ? 'Ordinaria: quórum mínimo registrado en la convocatoria'
+                : 'Ordinaria: el Estatuto no fija quórum para la asamblea departamental (se puede registrar uno en la convocatoria)';
+        }
+
+        return [
+            'citacion' => $citacion,
+            'padron' => $padron,
+            'presentes' => $presentes,
+            'requerido' => $requerido,
+            'cumple' => $requerido === null ? null : $presentes >= $requerido,
+            'regla' => $regla,
+        ];
+    }
+
+    /**
+     * @param array<string,mixed> $fila fila del padrón junto con su asamblea
+     */
+    private function exigirTardanzaEnPlazo(array $fila, bool $forzar): void
+    {
+        // Reglamento Art. 65: solo es tardanza la llegada de hasta 30 minutos de iniciada la asamblea; pasado ese
+        // tiempo corresponde la falta. Solo se puede comprobar cuando la asistencia se toma el día de la asamblea
+        // (la hora de registro es la de llegada); con «forzar» el registrador confirma que es una tardanza igual.
+        if ($forzar || empty($fila['asam_hora_inicio'])) {
+            return;
+        }
+
+        $inicio = strtotime((string) $fila['asam_hora_inicio']);
+
+        if ($inicio === false || date('Y-m-d', $inicio) !== date('Y-m-d') || time() <= $inicio) {
+            return;
+        }
+
+        $minutos = (int) floor((time() - $inicio) / 60);
+
+        if ($minutos > 30) {
+            throw new ValidationException(
+                "Han pasado {$minutos} minutos del inicio de la asamblea. El Reglamento (Art. 65) considera tardanza solo hasta 30 minutos: "
+                . 'pasado ese tiempo corresponde registrar Falta. Confirma el registro como tardanza si el colegiado llegó a tiempo.'
+            );
+        }
+    }
+
+    public function marcar(int $asisId, string $condicion, mixed $justificacion, ?int $traId, bool $forzar = false): string
     {
         $this->validator->id($asisId, 'ID requerido');
         $condicion = $this->validator->condicion($condicion);
 
         $fila = $this->filaEditable($asisId);
+
+        if ($condicion === 'T') {
+            $this->exigirTardanzaEnPlazo($fila, $forzar);
+        }
 
         $nota = in_array($condicion, AsistenciaAsambleaValidator::JUSTIFICADAS, true)
             ? $this->validator->justificacion($justificacion)

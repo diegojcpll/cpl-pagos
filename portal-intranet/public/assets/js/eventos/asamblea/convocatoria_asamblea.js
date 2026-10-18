@@ -160,6 +160,21 @@ function formatearHoraAgenda(hhmm) {
 |--------------------------------------------------------------------------
 */
 
+/** Estatuto Art. 57.d y Reglamento Art. 16: como mínimo dos asambleas ordinarias al año. */
+function actualizarFrecuencia() {
+    const caja = $('resumenFrecuenciaAsambleas');
+    if (!caja) return;
+
+    const anio = new Date().getFullYear();
+    const ordinarias = asambleas.filter((a) => a.asam_tipo === 'O' && a.asam_estado_registro !== 'A'
+        && String(a.asam_fecha || '').slice(0, 4) === String(anio)).length;
+
+    caja.hidden = false;
+    caja.textContent = ordinarias >= 2
+        ? `Asambleas ordinarias ${anio}: ${ordinarias} (cumple el mínimo de 2 al año, Art. 57.d).`
+        : `Asambleas ordinarias ${anio}: ${ordinarias} de 2 como mínimo al año (Estatuto Art. 57.d, Reglamento Art. 16): falta convocar ${2 - ordinarias}.`;
+}
+
 async function cargarAsambleas() {
     cuerpoTabla.innerHTML = `
         <tr><td colspan="8" class="maintenance-table-empty">
@@ -175,6 +190,7 @@ async function cargarAsambleas() {
         }
 
         asambleas = (resultado.data || []).sort((a, b) => Number(b.asam_id) - Number(a.asam_id));
+        actualizarFrecuencia();
         aplicarFiltros(false);
     } catch (error) {
         cuerpoTabla.innerHTML = `
@@ -333,7 +349,10 @@ function siguienteNumero() {
 /** Autocompleta el monto con el último importe usado para el concepto elegido. */
 function autocompletarMonto() {
     const monto = $('asambleaMonto');
-    const sugerido = (window.asambleaConceptoMonto || {})[$('asambleaConcepto').value];
+    let sugerido = (window.asambleaConceptoMonto || {})[$('asambleaConcepto').value];
+
+    // Reglamento Art. 65: la inasistencia injustificada se multa con S/ 10.00 (monto reajustable).
+    if (sugerido == null && $('asambleaConcepto').value === '14') sugerido = '10.00';
 
     if (sugerido != null && (monto.value === '' || monto.dataset.auto === '1')) {
         monto.value = sugerido;
@@ -449,6 +468,12 @@ function prepararFormulario(asamblea) {
     ponerFecha('asambleaFechaConvocatoria', asamblea?.asam_fecha_convocatoria);
     ponerFecha('asambleaInicio', asamblea?.asam_hora_inicio || asamblea?.asam_fecha);
     ponerFecha('asambleaFin', asamblea?.asam_hora_fin);
+    ponerFecha('asambleaSegunda', asamblea?.asam_fecha_segunda);
+    ponerFecha('asambleaTercera', asamblea?.asam_fecha_tercera);
+    establecerSelect('asambleaCitacion', asamblea?.asam_citacion_realizada || 1);
+    $('asambleaQuorum').value = asamblea?.asam_quorum_minimo ?? '';
+    $('asambleaActaNumero').value = asamblea?.asam_acta_numero || '';
+    $('asambleaActaEnlace').value = asamblea?.asam_acta_enlace || '';
 
     try {
         agenda = JSON.parse(asamblea?.asam_agenda || '[]') || [];
@@ -559,6 +584,12 @@ async function guardarAsamblea(evento) {
         asam_fecha_convocatoria: leerFecha('asambleaFechaConvocatoria'),
         asam_hora_inicio: inicio,
         asam_hora_fin: leerFecha('asambleaFin'),
+        asam_fecha_segunda: leerFecha('asambleaSegunda'),
+        asam_fecha_tercera: leerFecha('asambleaTercera'),
+        asam_citacion_realizada: $('asambleaCitacion').value || '1',
+        asam_quorum_minimo: $('asambleaQuorum').value.trim(),
+        asam_acta_numero: $('asambleaActaNumero').value.trim(),
+        asam_acta_enlace: $('asambleaActaEnlace').value.trim(),
         asam_lugar: $('asambleaLugar').value.trim(),
         asam_enlace: $('asambleaEnlace').value.trim(),
         conc_id: parseInt($('asambleaConcepto').value, 10) || 14,

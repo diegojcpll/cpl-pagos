@@ -24,6 +24,12 @@ final class AsambleaDto
         public readonly ?string $fecha,
         public readonly ?string $horaInicio,
         public readonly ?string $horaFin,
+        public readonly ?string $fechaSegunda,
+        public readonly ?string $fechaTercera,
+        public readonly int $citacionRealizada,
+        public readonly ?int $quorumMinimo,
+        public readonly ?string $actaNumero,
+        public readonly ?string $actaEnlace,
         public readonly string $modalidad,
         public readonly ?string $lugar,
         public readonly ?string $enlace,
@@ -50,6 +56,12 @@ final class AsambleaDto
             self::fechaHora($in['asam_fecha'] ?? null),
             self::fechaHora($in['asam_hora_inicio'] ?? null),
             self::fechaHora($in['asam_hora_fin'] ?? null),
+            self::fechaHora($in['asam_fecha_segunda'] ?? null),
+            self::fechaHora($in['asam_fecha_tercera'] ?? null),
+            self::entero($in['asam_citacion_realizada'] ?? 1, 1),
+            self::enteroONulo($in['asam_quorum_minimo'] ?? null),
+            self::textoONulo($in['asam_acta_numero'] ?? null),
+            self::textoONulo($in['asam_acta_enlace'] ?? null),
             strtoupper(self::texto($in['asam_modalidad'] ?? 'P')),
             self::textoONulo($in['asam_lugar'] ?? null),
             self::textoONulo($in['asam_enlace'] ?? null),
@@ -80,6 +92,13 @@ final class AsambleaDto
         $texto = self::texto($valor);
 
         return $texto === '' ? null : $texto;
+    }
+
+    private static function enteroONulo(mixed $valor): ?int
+    {
+        $texto = self::texto($valor);
+
+        return ($texto !== '' && is_numeric($texto)) ? (int) $texto : null;
     }
 
     private static function numero(mixed $valor): float

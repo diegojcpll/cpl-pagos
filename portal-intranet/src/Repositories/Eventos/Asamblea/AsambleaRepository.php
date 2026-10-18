@@ -148,8 +148,10 @@ final class AsambleaRepository extends BaseRepository
             'INSERT INTO asamblea
                 (asam_tipo, asam_numero, asam_titulo, asam_descripcion, asam_agenda, asam_fecha_convocatoria,
                  asam_fecha, asam_hora_inicio, asam_hora_fin, asam_modalidad, asam_lugar, asam_enlace,
-                 conc_id, asam_monto_multa, asam_dias_venc_multa, asam_estado_registro, asam_observacion, asam_estado)
-             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
+                 conc_id, asam_monto_multa, asam_dias_venc_multa, asam_estado_registro, asam_observacion, asam_estado,
+                 asam_fecha_segunda, asam_fecha_tercera, asam_citacion_realizada, asam_quorum_minimo,
+                 asam_acta_numero, asam_acta_enlace)
+             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)'
         )->execute($this->valores($dto));
 
         return (int) $pdo->lastInsertId();
@@ -162,9 +164,33 @@ final class AsambleaRepository extends BaseRepository
                 asam_tipo = ?, asam_numero = ?, asam_titulo = ?, asam_descripcion = ?, asam_agenda = ?,
                 asam_fecha_convocatoria = ?, asam_fecha = ?, asam_hora_inicio = ?, asam_hora_fin = ?,
                 asam_modalidad = ?, asam_lugar = ?, asam_enlace = ?, conc_id = ?, asam_monto_multa = ?,
-                asam_dias_venc_multa = ?, asam_estado_registro = ?, asam_observacion = ?, asam_estado = ?
+                asam_dias_venc_multa = ?, asam_estado_registro = ?, asam_observacion = ?, asam_estado = ?,
+                asam_fecha_segunda = ?, asam_fecha_tercera = ?, asam_citacion_realizada = ?, asam_quorum_minimo = ?,
+                asam_acta_numero = ?, asam_acta_enlace = ?
              WHERE asam_id = ?'
         )->execute([...$this->valores($dto), $dto->id]);
+    }
+
+    /**
+     * Otra asamblea extraordinaria (no anulada) a menos de 30 días de $fecha (Reglamento Art. 18: margen de 30
+     * días entre una y otra). Devuelve la más cercana o null.
+     *
+     * @return array<string,mixed>|null
+     */
+    public function extraordinariaCercana(string $fecha, int $excluirId): ?array
+    {
+        $stmt = $this->getConnection()->prepare(
+            "SELECT asam_id, asam_titulo, asam_fecha,
+                    ABS(DATEDIFF(DATE(asam_fecha), DATE(?))) AS dias
+             FROM asamblea
+             WHERE asam_tipo = 'E' AND asam_estado_registro <> 'A' AND asam_id <> ?
+               AND ABS(DATEDIFF(DATE(asam_fecha), DATE(?))) < 30
+             ORDER BY dias ASC LIMIT 1"
+        );
+        $stmt->execute([$fecha, $excluirId, $fecha]);
+        $fila = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $fila ?: null;
     }
 
     /** Baja lógica: invierte el estado y devuelve el nuevo (null si no existe). */
@@ -228,6 +254,8 @@ final class AsambleaRepository extends BaseRepository
             $dto->tipo, $dto->numero, $dto->titulo, $dto->descripcion, $dto->agendaJson(), $dto->fechaConvocatoria,
             $dto->fecha, $dto->horaInicio, $dto->horaFin, $dto->modalidad, $dto->lugar, $dto->enlace,
             $dto->concId, $dto->montoMulta, $dto->diasVencimiento, $dto->estadoRegistro, $dto->observacion, $dto->estado,
+            $dto->fechaSegunda, $dto->fechaTercera, $dto->citacionRealizada, $dto->quorumMinimo,
+            $dto->actaNumero, $dto->actaEnlace,
         ];
     }
 

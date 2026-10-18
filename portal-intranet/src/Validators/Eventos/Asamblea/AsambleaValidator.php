@@ -61,6 +61,83 @@ final class AsambleaValidator
         }
     }
 
+    /**
+     * Reglas del Estatuto (Art. 54 y 58) y del Reglamento (Art. 18) sobre la convocatoria.
+     *
+     * @param array<string,mixed>|null $extraordinariaCercana otra extraordinaria a menos de 30 días, si la hay
+     */
+    public function validarEstatuto(AsambleaDto $dto, bool $esNueva, ?array $extraordinariaCercana): void
+    {
+        if (!in_array($dto->citacionRealizada, [1, 2, 3], true)) {
+            throw new ValidationException('La citación en que se realiza debe ser la 1.ª, 2.ª o 3.ª');
+        }
+
+        if ($dto->quorumMinimo !== null && ($dto->quorumMinimo < 0 || $dto->quorumMinimo > 100000)) {
+            throw new ValidationException('El quórum mínimo no es válido');
+        }
+
+        foreach (['La segunda citación' => $dto->fechaSegunda, 'La tercera citación' => $dto->fechaTercera] as $nombre => $valor) {
+            if ($valor !== null && !$this->esFechaHora($valor)) {
+                throw new ValidationException($nombre . ' no es válida');
+            }
+        }
+
+        if ($dto->fechaSegunda !== null && $dto->fecha !== null && $dto->fechaSegunda <= $dto->fecha) {
+            throw new ValidationException('La segunda citación debe ser posterior a la primera (Reglamento Art. 18)');
+        }
+
+        if ($dto->fechaTercera !== null) {
+            if ($dto->fechaSegunda === null) {
+                throw new ValidationException('La tercera citación requiere una segunda citación');
+            }
+
+            if ($dto->fechaTercera <= $dto->fechaSegunda) {
+                throw new ValidationException('La tercera citación debe ser posterior a la segunda (Reglamento Art. 18)');
+            }
+        }
+
+        $this->maximo($dto->actaNumero, 50, 'El N° de acta');
+
+        if ($dto->actaEnlace !== null) {
+            $this->maximo($dto->actaEnlace, 255, 'El enlace del acta');
+            $esquema = strtolower((string) parse_url($dto->actaEnlace, PHP_URL_SCHEME));
+
+            if (!in_array($esquema, ['http', 'https'], true) || filter_var($dto->actaEnlace, FILTER_VALIDATE_URL) === false) {
+                throw new ValidationException('El enlace del acta debe ser una dirección http:// o https:// válida');
+            }
+        }
+
+        // Art. 54 y 58: la convocatoria se hace con no menos de 8 días (ordinaria) o 5 días (extraordinaria) de
+        // anticipación; solo en situaciones excepcionales puede ser el mismo día y con un único punto de agenda.
+        // Solo se exige mientras la asamblea está «Convocada»; al editar una antigua sin fecha de convocatoria no se
+        // inventa una.
+        if ($dto->estadoRegistro === 'C' && $dto->fecha !== null) {
+            $convocatoria = $dto->fechaConvocatoria ?? ($esNueva ? date('Y-m-d H:i:s') : null);
+
+            if ($convocatoria !== null) {
+                $dias = (int) (new DateTimeImmutable(substr($convocatoria, 0, 10)))->diff(new DateTimeImmutable(substr($dto->fecha, 0, 10)))->format('%r%a');
+                $minimo = $dto->tipo === 'O' ? 8 : 5;
+
+                if ($dias < $minimo && !($dias === 0 && count($dto->agenda) === 1)) {
+                    throw new ValidationException(
+                        'La convocatoria debe hacerse con no menos de ' . $minimo . ' días de anticipación (Estatuto Art. 58): '
+                        . 'entre la convocatoria y la asamblea hay ' . max($dias, 0) . '. Solo en situaciones excepcionales puede '
+                        . 'convocarse el mismo día y con un único punto de agenda.'
+                    );
+                }
+            }
+        }
+
+        // Reglamento Art. 18: entre una asamblea extraordinaria y otra, un margen de 30 días.
+        if ($extraordinariaCercana !== null) {
+            throw new ValidationException(
+                'Entre una asamblea extraordinaria y otra debe haber un margen de 30 días (Reglamento Art. 18): «'
+                . (string) $extraordinariaCercana['asam_titulo'] . '» es el ' . date('d/m/Y', strtotime((string) $extraordinariaCercana['asam_fecha']))
+                . ', a ' . (int) $extraordinariaCercana['dias'] . ' día(s).'
+            );
+        }
+    }
+
     /** @param array<int,int> $ids */
     public function validarIds(array $ids, string $mensajeVacio): void
     {
