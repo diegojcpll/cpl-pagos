@@ -157,29 +157,7 @@ class MesaPartesController
      */
     private function responderJsonYLiberar(array $data): void
     {
-        ignore_user_abort(true);
-
-        $json = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-
-        // Limpiar cualquier buffer previo para controlar el Content-Length exacto.
-        while (ob_get_level() > 0) {
-            ob_end_clean();
-        }
-
-        ob_start();
-        echo $json;
-        $longitud = ob_get_length();
-
-        header('Content-Type: application/json; charset=utf-8');
-        header('Content-Length: ' . $longitud);
-        header('Connection: close');
-
-        ob_end_flush();
-        flush();
-
-        if (function_exists('fastcgi_finish_request')) {
-            fastcgi_finish_request();
-        }
+        \PortalIntranet\Support\RespuestaTemprana::json($data);
     }
 
     /**

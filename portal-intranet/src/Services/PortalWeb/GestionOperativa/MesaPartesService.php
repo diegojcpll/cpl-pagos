@@ -164,7 +164,17 @@ final class MesaPartesService
             return null;
         }
 
-        return [
+        // Si no viene de Colegiatura, el correo habla de una «solicitud en Mesa de partes» con su N.° propio.
+        $texto = $tcId !== null ? [] : [
+            'objeto' => 'solicitud en Mesa de partes',
+            'prefijo' => 'Mesa de Partes CPL',
+            'etiquetaRef' => 'N.° de solicitud',
+        ];
+        if ($tcId === null) {
+            $expediente = 'MP-' . str_pad((string) ($fila['mesa_parte_id'] ?? 0), 5, '0', STR_PAD_LEFT);
+        }
+
+        return $texto + [
             'evento' => $evento,
             'para' => $correo,
             'nombre' => $nombre,

@@ -98,14 +98,16 @@ class TramiteController
 
                 case 'gestionar':
                     $input = json_decode(file_get_contents('php://input'), true) ?: $_POST;
-                    $nuevoEstado = $servicio->gestionar(
-                        (int) ($input['tra_id'] ?? 0),
-                        (string) ($input['accion'] ?? ''),
-                        trim((string) ($input['comentario'] ?? ''))
-                    );
+                    $traId = (int) ($input['tra_id'] ?? 0);
+                    $comentario = trim((string) ($input['comentario'] ?? ''));
+                    $nuevoEstado = $servicio->gestionar($traId, (string) ($input['accion'] ?? ''), $comentario);
 
-                    echo json_encode(['ok' => true, 'estado' => $nuevoEstado, 'msg' => 'Trámite actualizado correctamente.']);
-                    break;
+                    // Se responde YA y el aviso por correo al solicitante se envía después, en segundo plano.
+                    $notificador = new \PortalIntranet\Services\Correo\NotificadorEstadoService();
+                    $aviso = $notificador->prepararTramite($traId, $nuevoEstado, $comentario);
+                    \PortalIntranet\Support\RespuestaTemprana::json(['ok' => true, 'estado' => $nuevoEstado, 'msg' => 'Trámite actualizado correctamente.']);
+                    $notificador->enviar($aviso);
+                    return;
 
                 case 'eliminar':
                     $input = json_decode(file_get_contents('php://input'), true) ?: $_POST;

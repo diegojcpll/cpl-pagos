@@ -215,7 +215,11 @@ class TicketController
 
         $this->repository->actualizarEstado($id, $nuevoEstado, $obs, $areaDestino);
 
-        echo json_encode(['ok' => true, 'estado' => $nuevoEstado, 'msg' => 'Ticket actualizado correctamente.']);
+        // Se responde YA y el aviso por correo a quien abrió el ticket se envía después, en segundo plano.
+        $notificador = new \PortalIntranet\Services\Correo\NotificadorEstadoService();
+        $aviso = $notificador->prepararTicket($id, $nuevoEstado, $observacion);
+        \PortalIntranet\Support\RespuestaTemprana::json(['ok' => true, 'estado' => $nuevoEstado, 'msg' => 'Ticket actualizado correctamente.']);
+        $notificador->enviar($aviso);
     }
 
     private function apiEliminar(): void
