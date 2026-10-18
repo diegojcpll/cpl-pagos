@@ -827,6 +827,11 @@ function abrirModalNuevaInscripcion() {
     if (modoFormularioInscripcion) modoFormularioInscripcion.value = 'crear';
     if (inscripcionId) inscripcionId.value = '';
     if (inscripcionEstado) inscripcionEstado.value = 'I';
+    if (inscripcionFecha) {
+        const ahora = new Date();
+        ahora.setMinutes(ahora.getMinutes() - ahora.getTimezoneOffset());
+        inscripcionFecha.value = ahora.toISOString().slice(0, 16); // la fecha de inscripción es la del registro
+    }
     if (inscripcionCurso && cursoActual) inscripcionCurso.value = String(cursoActual.id);
     fijarCursoEnModal();
     if (tituloModalInscripcion) tituloModalInscripcion.textContent = 'Nueva inscripción';

@@ -66,7 +66,7 @@ final class InscripcionRepository extends BaseRepository
     /** @return array<string,mixed>|null */
     public function buscarPorId(int $id): ?array
     {
-        return $this->consultarUna('SELECT ins_id, per_id, ce_id, ins_costo FROM INSCRIPCION WHERE ins_id = ? LIMIT 1', [$id]);
+        return $this->consultarUna('SELECT ins_id, per_id, ce_id, ins_costo, ins_fecha FROM INSCRIPCION WHERE ins_id = ? LIMIT 1', [$id]);
     }
 
     /** @return array<string,mixed>|null estado y tarifas del curso o evento */

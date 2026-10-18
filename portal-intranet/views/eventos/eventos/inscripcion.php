@@ -282,8 +282,8 @@
                                     </div>
 
                                     <div class="maintenance-form__group">
-                                        <label for="inscripcionFecha">Fecha</label>
-                                        <input type="datetime-local" id="inscripcionFecha" name="ins_fecha">
+                                        <label for="inscripcionFecha">Fecha de inscripción</label>
+                                        <input type="datetime-local" id="inscripcionFecha" name="ins_fecha" readonly tabindex="-1">
                                     </div>
                                 </div>
 

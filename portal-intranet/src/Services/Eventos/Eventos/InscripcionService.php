@@ -67,10 +67,13 @@ final class InscripcionService
     /** @param array<string,mixed> $input @return array{id:int} */
     public function crear(array $input): array
     {
-        [$perId, $ceId, , $fecha, $estado] = $this->extraerCampos($input);
+        [$perId, $ceId, , , $estado] = $this->extraerCampos($input);
 
         $this->validarSelecciones($perId, $ceId);
         $this->validarInscribible($perId, $ceId, 0);
+
+        // La fecha de inscripción es la del registro: no la escribe el usuario.
+        $fecha = date('Y-m-d H:i:s');
 
         // El costo no se escribe: lo fija el curso (Reglamento Art. 40) según la condición de la persona.
         $costo = $this->tarifa($perId, $ceId)['costo'];
@@ -92,9 +95,12 @@ final class InscripcionService
             throw new RegistroNoEncontradoException('La inscripción no fue encontrada.');
         }
 
-        [$perId, $ceId, , $fecha, $estado] = $this->extraerCampos($input);
+        [$perId, $ceId, , , $estado] = $this->extraerCampos($input);
 
         $this->validarSelecciones($perId, $ceId);
+
+        // La fecha de inscripción no se modifica al editar.
+        $fecha = (string) ($actual['ins_fecha'] ?? date('Y-m-d H:i:s'));
 
         // Si no cambió ni la persona ni el curso se conserva el costo ya registrado; si cambió alguno se recalcula.
         if ((int) $actual['per_id'] === $perId && (int) $actual['ce_id'] === $ceId) {

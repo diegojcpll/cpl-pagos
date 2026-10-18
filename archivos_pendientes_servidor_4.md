@@ -413,3 +413,4 @@ Revisión cruzada con el Estatuto (Art. 43.a, 52-58) y el Reglamento (Art. 13-23
 - [ ] portal-intranet/views/eventos/eventos/curso_evento.php · public/assets/js/eventos/eventos/curso_evento.js · public/assets/css/eventos/eventos/curso_evento.css
 - [ ] portal-intranet/views/eventos/eventos/inscripcion.php · public/assets/js/eventos/eventos/inscripcion.js · asistencias_evento.js
 - Gestionar eventos: fecha arriba y hora abajo en Fecha inicio/fin y columna Acciones con ancho para los 4 botones (sin barra de desplazamiento horizontal). Archivos ya listados: curso_evento.js y curso_evento.css.
+- Inscripción: la fecha de inscripción se pone sola (la del registro), no se escribe ni se modifica al editar (campo de solo lectura en el modal). Archivos ya listados: InscripcionRepository/Service, inscripcion.php, inscripcion.js.
