@@ -185,7 +185,7 @@ async function cargarAsambleas() {
     cuerpoTabla.innerHTML = `
         <tr><td colspan="8" class="maintenance-table-empty">
             <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
-            <span>Cargando asambleas...</span>
+            <span>${t('Cargando asambleas...')}</span>
         </td></tr>`;
 
     try {
@@ -212,7 +212,7 @@ function pintarFilas(registros) {
         cuerpoTabla.innerHTML = `
             <tr><td colspan="8" class="maintenance-table-empty">
                 <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
-                <span>No se encontraron asambleas.</span>
+                <span>${t('No se encontraron asambleas.')}</span>
             </td></tr>`;
         return;
     }
