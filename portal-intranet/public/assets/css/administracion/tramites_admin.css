@@ -45,28 +45,27 @@
 /* ── Celda de asunto en la tabla (trunca con elipsis) ───────────── */
 .maintenance-data-table--tramites {
     table-layout: fixed;
-    min-width: 980px;
+    min-width: 1180px;
 }
 
 /* ID/Tipo de Trámite/Estado/Fecha límite/Acciones son valores cortos de
-   catalogo fijo -> centrados. Solicitante/Título/Asunto son texto libre
-   (pueden envolver varias lineas) -> se dejan a la izquierda. */
+   catalogo fijo -> centrados. Solicitante/Título son texto libre -> a la
+   izquierda. El asunto ya no es columna (repetía el tipo): se ve en el detalle.
+   Acciones lleva el ancho que necesitan sus botones para no quedar tapada. */
 .maintenance-data-table--tramites th:nth-child(1),
 .maintenance-data-table--tramites td:nth-child(1) { width: 5%; text-align: center; }
 .maintenance-data-table--tramites th:nth-child(2),
-.maintenance-data-table--tramites td:nth-child(2) { width: 16%; }
+.maintenance-data-table--tramites td:nth-child(2) { width: 17%; }
 .maintenance-data-table--tramites th:nth-child(3),
-.maintenance-data-table--tramites td:nth-child(3) { width: 14%; text-align: center; }
+.maintenance-data-table--tramites td:nth-child(3) { width: 15%; text-align: center; }
 .maintenance-data-table--tramites th:nth-child(4),
-.maintenance-data-table--tramites td:nth-child(4) { width: 16%; }
+.maintenance-data-table--tramites td:nth-child(4) { width: 18%; }
 .maintenance-data-table--tramites th:nth-child(5),
-.maintenance-data-table--tramites td:nth-child(5) { width: 18%; }
+.maintenance-data-table--tramites td:nth-child(5) { width: 12%; text-align: center; }
 .maintenance-data-table--tramites th:nth-child(6),
-.maintenance-data-table--tramites td:nth-child(6) { width: 11%; text-align: center; }
+.maintenance-data-table--tramites td:nth-child(6) { width: 10%; text-align: center; }
 .maintenance-data-table--tramites th:nth-child(7),
-.maintenance-data-table--tramites td:nth-child(7) { width: 10%; text-align: center; }
-.maintenance-data-table--tramites th:nth-child(8),
-.maintenance-data-table--tramites td:nth-child(8) { width: 10%; text-align: center; }
+.maintenance-data-table--tramites td:nth-child(7) { width: 23%; text-align: center; }
 
 /* Solicitante/Tipo/Título/Asunto pueden traer texto largo ("Certificado
    de habilidad", "Administrador Sistema Admin", etc.) — sin esto se

@@ -66,6 +66,11 @@ if (class_exists('DB')) {
 
             $displayName = 'Administrador';
             $initials = 'AD';
+            $activeRoleId = (int) ($loggedUser['active_role']['cargo_id'] ?? 0);
+            $activeRoleName = trim((string) ($loggedUser['active_role']['cargo_nombre'] ?? ''));
+            $userRoles = is_array($loggedUser['roles'] ?? null) ? $loggedUser['roles'] : [];
+            $userEmail = trim((string) ($loggedUser['email'] ?? ''));
+            $userPhoto = !empty($loggedUser['foto']) ? rtrim(MAIN_SITE_URL, '/') . '/' . ltrim((string) $loggedUser['foto'], '/') : '';
 
             if (!empty($loggedUser)) {
                 $displayName = trim(($loggedUser['nombres'] ?? '') . ' ' . ($loggedUser['apellido'] ?? '')) ?: ($loggedUser['username'] ?? 'Administrador');
@@ -77,12 +82,49 @@ if (class_exists('DB')) {
         ?>
 
         <div class="admin-topbar__user admin-topbar__user-dropdown">
-            <div class="admin-avatar admin-avatar--sm"><?php echo htmlspecialchars($initials); ?></div>
+            <div class="admin-avatar admin-avatar--sm">
+                <?php echo htmlspecialchars($initials); ?>
+                <?php if ($userPhoto !== ''): ?>
+                    <img src="<?php echo htmlspecialchars($userPhoto, ENT_QUOTES, 'UTF-8'); ?>" alt="" class="admin-avatar__img" onerror="this.remove()">
+                <?php endif; ?>
+            </div>
             <button type="button" class="admin-topbar__user-toggle" aria-haspopup="true" aria-expanded="false">
                 <span class="admin-topbar__user-name"><?php echo htmlspecialchars($displayName); ?></span>
                 <i class="fa-solid fa-chevron-down admin-topbar__user-chevron"></i>
             </button>
             <div class="admin-topbar__user-menu">
+                <div class="admin-user-card">
+                    <div class="admin-avatar admin-avatar--lg">
+                        <?php echo htmlspecialchars($initials); ?>
+                        <?php if ($userPhoto !== ''): ?>
+                            <img src="<?php echo htmlspecialchars($userPhoto, ENT_QUOTES, 'UTF-8'); ?>" alt="" class="admin-avatar__img" onerror="this.remove()">
+                        <?php endif; ?>
+                    </div>
+                    <div class="admin-user-card__info">
+                        <strong><?php echo htmlspecialchars($displayName); ?></strong>
+                        <?php if ($userEmail !== ''): ?><span class="admin-user-card__email"><?php echo htmlspecialchars($userEmail); ?></span><?php endif; ?>
+                        <?php if ($activeRoleName !== ''): ?>
+                            <span class="admin-user-card__role"><i class="fa-solid fa-user-shield" aria-hidden="true"></i> <?php echo htmlspecialchars($activeRoleName); ?></span>
+                        <?php endif; ?>
+                    </div>
+                </div>
+
+                <?php if (count($userRoles) > 1): ?>
+                    <p class="admin-user-menu__label">Cambiar de rol</p>
+                    <?php foreach ($userRoles as $rolItem): ?>
+                        <?php $esActivo = (int) $rolItem['cargo_id'] === $activeRoleId; ?>
+                        <button type="button" class="admin-user-menu__item<?php echo $esActivo ? ' is-active' : ''; ?>"
+                                data-cambiar-rol="<?php echo (int) $rolItem['cargo_id']; ?>"
+                                data-url="<?php echo INTRANET_BASE; ?>/cuenta/cambiar_rol"
+                                data-destino="<?php echo INTRANET_BASE; ?>/"
+                                aria-current="<?php echo $esActivo ? 'true' : 'false'; ?>">
+                            <i class="<?php echo $esActivo ? 'fa-solid fa-circle-check' : 'fa-regular fa-circle'; ?>" aria-hidden="true"></i>
+                            <span><?php echo htmlspecialchars((string) $rolItem['cargo_nombre']); ?></span>
+                        </button>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+
+                <div class="admin-user-menu__sep"></div>
                 <a href="<?php echo INTRANET_BASE; ?>/logout.php" class="admin-topbar__logout-menu-item" title="Cerrar sesión">
                     <i class="fa-solid fa-right-from-bracket"></i>
                     <span>Cerrar sesión</span>

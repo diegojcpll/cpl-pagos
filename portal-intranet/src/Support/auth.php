@@ -28,7 +28,7 @@ function authLogin(string $username, string $password): array|bool
     // Obtenemos los datos del usuario usando el nombre de usuario
     $stmt = $pdo->prepare(
         "SELECT u.usu_id, u.usu_nombre_usuario, u.usu_password, u.usu_estado, u.usu_suspension_fin,
-                p.per_nombres, p.per_ape_paterno, p.per_ape_materno, p.per_email
+                p.per_nombres, p.per_ape_paterno, p.per_ape_materno, p.per_email, p.per_foto
          FROM usuario u
          JOIN PERSONA p ON p.per_id = u.per_id
          WHERE u.usu_nombre_usuario = ?
@@ -124,6 +124,7 @@ function authLogin(string $username, string $password): array|bool
         'nombres' => $user['per_nombres'],
         'apellido' => trim($user['per_ape_paterno'] . ' ' . $user['per_ape_materno']),
         'email' => $user['per_email'],
+        'foto' => $user['per_foto'] ?? null,
         'roles' => $roles,
         'logged_at' => date('Y-m-d H:i:s'),
     ];
@@ -202,6 +203,7 @@ function authCompleteLogin(array $tempUserData, int $roleId): array
         'nombres' => $tempUserData['nombres'],
         'apellido' => $tempUserData['apellido'],
         'email' => $tempUserData['email'],
+        'foto' => $tempUserData['foto'] ?? null,
         'roles' => $tempUserData['roles'], // Conservamos todos los roles como referencia
         'active_role' => $chosenRole,       // Rol activo con el que ingresa
         'permisos' => $permissions,        // Permisos del rol activo
@@ -212,6 +214,37 @@ function authCompleteLogin(array $tempUserData, int $roleId): array
     unset($_SESSION['temp_login']);
 
     return ['status' => 'success'];
+}
+
+/**
+ * Cambia el rol activo de una sesión ya iniciada, sin pedir la contraseña otra vez.
+ * Solo permite roles que el usuario ya tiene (los de la sesión) y aplica las mismas reglas
+ * de authCompleteLogin: carga los permisos de ese rol y rechaza uno sin permisos.
+ *
+ * @return array{status:string, message?:string}
+ */
+function authSwitchRole(int $roleId): array
+{
+    $u = $_SESSION['user'] ?? null;
+
+    if (!$u || empty($u['roles'])) {
+        return ['status' => 'error', 'message' => 'No hay una sesión activa.'];
+    }
+
+    if ($roleId === (int) ($u['active_role']['cargo_id'] ?? 0)) {
+        return ['status' => 'success'];
+    }
+
+    return authCompleteLogin([
+        'id' => $u['id'],
+        'username' => $u['username'],
+        'nombres' => $u['nombres'],
+        'apellido' => $u['apellido'],
+        'email' => $u['email'],
+        'foto' => $u['foto'] ?? null,
+        'roles' => $u['roles'],
+        'logged_at' => $u['logged_at'],
+    ], $roleId);
 }
 
 function authLogout(): void

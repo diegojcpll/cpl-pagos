@@ -319,6 +319,9 @@ include dirname(__DIR__, 3) . '/includes/public/head.php';
                 </div>
 
                 <h2 class="opl-section-label" id="todas-ofertas">Todas las ofertas</h2>
+                <?php if ($totalOfertas === 0): ?>
+                    <p class="opl-empty">Por el momento no hay ofertas laborales.</p>
+                <?php endif; ?>
                 <?php if ($totalPaginas > 1): ?>
                     <?php include dirname(__DIR__, 3) . '/includes/public/pagination.php'; ?>
                 <?php endif; ?>

@@ -147,7 +147,6 @@
                                         <th scope="col">Solicitante</th>
                                         <th scope="col">Tipo de trámite</th>
                                         <th scope="col">Título</th>
-                                        <th scope="col">Asunto</th>
                                         <th scope="col">Estado</th>
                                         <th scope="col">Fecha límite</th>
                                         <th scope="col" class="column-actions">Acciones</th>
@@ -155,7 +154,7 @@
                                 </thead>
                                 <tbody id="tablaTramitesBody">
                                     <tr>
-                                        <td colspan="8" class="maintenance-table-empty">
+                                        <td colspan="7" class="maintenance-table-empty">
                                             <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
                                             <span>Cargando trámites...</span>
                                         </td>

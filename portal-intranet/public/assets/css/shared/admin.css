@@ -1840,3 +1840,124 @@ td.column-money {
     -webkit-backdrop-filter: blur(2px);
     backdrop-filter: blur(2px);
 }
+
+/* =========================
+   MENÚ DEL USUARIO (barra superior)
+========================= */
+.admin-topbar__user-menu {
+    min-width: 270px;
+    padding: 12px;
+}
+
+.admin-avatar {
+    position: relative;
+    overflow: hidden;
+}
+
+.admin-avatar__img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+}
+
+.admin-avatar--lg {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #c90000;
+    color: #ffffff;
+    font-size: 16px;
+}
+
+.admin-user-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 4px 12px;
+}
+
+.admin-user-card__info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.admin-user-card__info strong {
+    font-size: 14px;
+    color: #0f172a;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-user-card__email {
+    font-size: 12px;
+    color: #64748b;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-user-card__role {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+    padding: 2px 8px;
+    width: fit-content;
+    border-radius: 999px;
+    background: #fee2e2;
+    color: #991b1b;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.admin-user-menu__label {
+    margin: 4px 4px 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #94a3b8;
+}
+
+.admin-user-menu__item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: #111827;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.admin-user-menu__item:hover:not(:disabled) {
+    background: #f1f5f9;
+}
+
+.admin-user-menu__item:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.admin-user-menu__item.is-active {
+    color: #c90000;
+    cursor: default;
+}
+
+.admin-user-menu__sep {
+    height: 1px;
+    margin: 8px 0;
+    background: #e2e8f0;
+}

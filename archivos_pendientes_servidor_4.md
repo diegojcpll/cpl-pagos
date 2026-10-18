@@ -451,3 +451,17 @@ Revisión cruzada con el Estatuto (Art. 43.a, 52-58) y el Reglamento (Art. 13-23
 - **Renovar carné (Reglamento Art. 57):** ahora genera una deuda con el concepto «Renovación de carné» por la tarifa del año, que se carga en Parámetros económicos (columna nueva «Carné (S/)»: `pe_carne`, incluida en `migracion_pagos_estatuto.sql`). Sin tarifa cargada renueva igual y avisa que no se generó cobro. El reparto 60/40 sale en el Informe económico.
 - **Cuota de incorporación (Reglamento Art. 40):** en Tipos de trámite, el trámite «Colegiatura» no puede subir más que la inflación anual cargada en Parámetros económicos (sobre el monto vigente). Bajar siempre se permite; sin inflación cargada no se controla.
 - Archivos: ColegiadoRepository/Service, datos_generales.js, TipoTramiteRepository/Service, parámetros económicos (repositorio, servicio, vista, js, css) y la migración.
+
+## 2026-10-18 · Colegiatura → Mesa de partes con correos de estado (PHPMailer) y ZIP de adjuntos (10.ª migración)
+- Se incorporó el avance del compañero con correcciones: el formulario público de colegiatura ahora también registra la solicitud en Mesa de partes (enlazada por `tra_id`) y su primera etapa de seguimiento; al cambiar el estado en Mesa de partes (En revisión, Observado, Aceptado, Rechazado, Derivado) se envía un correo con el diseño del CPL y se anota la etapa. Estado nuevo «En revisión» con su permiso (`mesa_partes.review`, ya en Asignar permisos). Descarga de todos los adjuntos de una solicitud en un ZIP.
+- El envío usa **PHPMailer 6.9.3** (`vendor/phpmailer/phpmailer`), con verificación TLS activa y respaldo en `storage/mail/` si no hay SMTP o falla. Los datos van en el `.env` (MAIL_*, ver `CONFIGURACION_CORREO.md`); vacíos = modo prueba.
+- Correcciones sobre lo del compañero: nombres de tabla con el caso real de la BD (`MESA_PARTES`, `TRAMITE_COLEGIATURA`), la etapa respeta los ENUM de `tramite_colegiatura_etapa` (Completado / Observado / En trámite), permiso agregado al catálogo, nº de expediente en un solo lugar.
+- **Migración 10.ª:** `migracion_colegiatura_mesa_partes.sql` (repetible; va al final del orden). Necesita la extensión PHP `zip` en el hosting (el ZIP y las exportaciones a Excel).
+- [ ] migracion_colegiatura_mesa_partes.sql · core/lib/Mailer.php · core/lib/ColegiaturaMailer.php · storage/mail/.htaccess · vendor/phpmailer/phpmailer (carpeta nueva) · CONFIGURACION_CORREO.md · MesaPartesController/Service/Repository · mesa_partes.php/.js · PermisoCatalogoService · routes/api.php · colegiatura_formulario.php
+
+## 2026-10-18 · Login, menú del usuario, Trámites y ofertas laborales
+- **Login:** el CSS en línea pasó a `public/assets/css/login.css` y el script a `login.js`; el campo contraseña tiene el «ojito» para verla u ocultarla.
+- **Menú del usuario (barra superior):** ahora muestra foto o iniciales, nombre, correo y cargo activo, y —si el usuario tiene más de un cargo— «Cambiar de rol» sin cerrar sesión (ruta nueva `POST /cuenta/cambiar_rol`; solo permite roles ya asignados, aplica los permisos del rol elegido).
+- **Trámites:** se quitó la columna «Asunto» (repetía el tipo; sigue en el detalle y en la búsqueda) y la columna de Acciones ya no queda tapada.
+- **Oportunidades laborales (portal público):** sin ofertas muestra «Por el momento no hay ofertas laborales.».
+- [ ] login_admin.php · login.css (NUEVO) · login.js (NUEVO) · admin_topbar.php · admin.css · admin-menu.js · routes/web.php · auth.php · CuentaController.php (NUEVO) · tramites.php/.js · tramites_admin.css · OportunidadLaboral.php

@@ -356,3 +356,6 @@ $router->get('/reportes_pagos_eventos', 'PortalIntranet\Controllers\Pagos\Evento
 //cliente -- sin enlace en el sidebar, cascarón pendiente de implementación
 $router->get('/pagos/clientes.php', function () { header('Location: ' . INTRANET_BASE . '/clientes', true, 301); exit; });
 $router->get('/clientes', 'PortalIntranet\Controllers\Pagos\ClienteController@index');
+
+// Cuenta de quien tiene la sesión abierta (menú del usuario): cambiar de rol sin cerrar sesión
+$router->post('/cuenta/cambiar_rol', 'PortalIntranet\Controllers\CuentaController@cambiarRol');

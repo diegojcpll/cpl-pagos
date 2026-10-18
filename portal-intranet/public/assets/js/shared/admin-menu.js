@@ -166,3 +166,50 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 });
+
+/*
+|--------------------------------------------------------------------------
+| Menú del usuario: cambiar de rol
+|--------------------------------------------------------------------------
+| Quien tiene más de un cargo cambia el rol activo sin cerrar sesión. El servidor
+| recarga los permisos del nuevo rol y la página se vuelve a cargar con ellos.
+*/
+(function () {
+    document.addEventListener('click', async function (event) {
+        const opcion = event.target.closest('[data-cambiar-rol]');
+
+        if (!opcion || opcion.disabled) {
+            return;
+        }
+
+        if (opcion.getAttribute('aria-current') === 'true') {
+            return;
+        }
+
+        opcion.disabled = true;
+
+        try {
+            const respuesta = await fetch(opcion.dataset.url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify({ cargo_id: Number(opcion.dataset.cambiarRol) })
+            });
+            const resultado = await respuesta.json().catch(function () { return { ok: false, msg: 'La respuesta del servidor no es válida.' }; });
+
+            if (!respuesta.ok || !resultado.ok) {
+                throw new Error(resultado.msg || 'No se pudo cambiar de rol.');
+            }
+
+            window.location.href = opcion.dataset.destino;
+        } catch (error) {
+            opcion.disabled = false;
+
+            if (typeof window.cplAvisar === 'function') {
+                window.cplAvisar({ titulo: 'No se pudo cambiar de rol', mensaje: error.message });
+            } else {
+                window.alert(error.message);
+            }
+        }
+    });
+})();

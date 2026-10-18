@@ -109,93 +109,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <title>Iniciar sesión - CPL</title>
     <link rel="stylesheet" href="<?php echo INTRANET_BASE; ?>/public/assets/css/global.css">
     <link rel="stylesheet" href="<?php echo INTRANET_BASE; ?>/public/assets/css/shared/admin.css">
-    <style>
-        body {
-            background: #F3F4F6;
-            color: #111827;
-            font-family: 'Inter', sans-serif;
-        }
-
-        .login-page {
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 32px;
-        }
-
-        .login-card {
-            width: 100%;
-            max-width: 420px;
-            background: #FFFFFF;
-            border-radius: 24px;
-            box-shadow: 0 20px 60px rgba(15, 23, 42, 0.12);
-            border: 1px solid #E5E7EB;
-            padding: 32px;
-        }
-
-        .form-group {
-            margin-bottom: 18px;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 8px;
-            font-size: 14px;
-            font-weight: 600;
-            color: #334155;
-        }
-
-        .form-group input {
-            width: 100%;
-            padding: 12px 14px;
-            border: 1px solid #CBD5E1;
-            border-radius: 12px;
-            font-size: 15px;
-        }
-
-        .form-group input:focus {
-            outline: none;
-            border-color: #2563EB;
-            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
-        }
-
-        .btn-submit {
-            width: 100%;
-            padding: 14px;
-            background: #D60000;
-            border: 1px solid #D60000;
-            color: #FFFFFF;
-            border-radius: 12px;
-            font-size: 16px;
-            font-weight: 700;
-            cursor: pointer;
-            box-sizing: border-box;
-            margin-top: 10px;
-        }
-
-        .btn-submit:hover {
-            background: #FFFFFF;
-            color: #D60000;
-            border-color: #D60000;
-        }
-
-        .alert {
-            margin-bottom: 18px;
-            padding: 14px 16px;
-            border-radius: 12px;
-            background: #FEE2E2;
-            color: #991B1B;
-            border: 1px solid #FECACA;
-        }
-
-        .login-footer {
-            margin-top: 24px;
-            font-size: 13px;
-            color: #64748B;
-            text-align: center;
-        }
-    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="<?php echo INTRANET_BASE; ?>/public/assets/css/login.css">
 </head>
 
 <body>
@@ -235,24 +150,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <a href="<?php echo INTRANET_BASE; ?>/login_admin.php?cancel=1" style="display: block; text-align: center; margin-top: 20px; font-size: 13px; font-weight: 600; color: #64748B; text-decoration: none;">Cancelar e iniciar con otra cuenta</a>
                 </form>
 
-                <script>
-                    function highlightRoleOption(element) {
-                        document.querySelectorAll('.role-option').forEach(el => {
-                            el.style.borderColor = '#E5E7EB';
-                            el.style.background = '#FFFFFF';
-                        });
-                        element.style.borderColor = '#D60000';
-                        element.style.background = '#FFF5F5';
-                        const radio = element.querySelector('input[type="radio"]');
-                        if (radio) radio.checked = true;
-                    }
-                    document.addEventListener('DOMContentLoaded', () => {
-                        const checkedRadio = document.querySelector('input[name="selected_role_id"]:checked');
-                        if (checkedRadio) {
-                            highlightRoleOption(checkedRadio.closest('.role-option'));
-                        }
-                    });
-                </script>
 
             <?php else: ?>
                 <!-- Formulario de Credenciales Estándar -->
@@ -276,12 +173,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <form method="post" action="<?php echo INTRANET_BASE; ?>/login_admin.php">
                     <div class="form-group">
                         <label for="username">Usuario</label>
-                        <input id="username" name="username" type="text" placeholder="Ingrese su usuario" value="<?php echo htmlspecialchars($_POST['username'] ?? ''); ?>" autofocus>
+                        <input id="username" name="username" type="text" placeholder="Ingrese su usuario" autocomplete="username" value="<?php echo htmlspecialchars($_POST['username'] ?? ''); ?>" autofocus>
                     </div>
 
                     <div class="form-group">
                         <label for="password">Contraseña</label>
-                        <input id="password" name="password" type="password" placeholder="Ingrese su contraseña">
+                        <div class="password-field">
+                            <input id="password" name="password" type="password" placeholder="Ingrese su contraseña" autocomplete="current-password">
+                            <button type="button" class="password-toggle" data-toggle-password="password" aria-label="Mostrar contraseña" aria-pressed="false"><i class="fa-regular fa-eye" aria-hidden="true"></i></button>
+                        </div>
                     </div>
 
                     <button type="submit" class="btn-submit">Ingresar</button>
@@ -289,6 +189,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <?php endif; ?>
         </div>
     </div>
+    <script src="<?php echo INTRANET_BASE; ?>/public/assets/js/login.js"></script>
 </body>
 
 </html>

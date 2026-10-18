@@ -343,7 +343,7 @@ function renderizarTablaTramites(registros) {
     if (registros.length === 0) {
         tablaTramitesBody.innerHTML = `
             <tr>
-                <td colspan="8" class="maintenance-table-empty">
+                <td colspan="7" class="maintenance-table-empty">
                     <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
                     <span>Sin trámites que coincidan con los filtros.</span>
                 </td>
@@ -386,7 +386,6 @@ function crearFilaTramites(item) {
             <td class="tramite-truncate-cell"><span title="${escaparHtml(item.solicitante)}">${escaparHtml(item.solicitante) || '—'}</span></td>
             <td class="tramite-truncate-cell"><span class="status-badge status-badge--neutral" title="${escaparHtml(item.tipo_tramite)}"><span class="tramite-badge-text">${escaparHtml(item.tipo_tramite) || 'Sin tipo'}</span></span></td>
             <td class="tramite-truncate-cell"><span title="${escaparHtml(item.titulo)}">${escaparHtml(item.titulo) || '—'}</span></td>
-            <td class="tramite-truncate-cell"><span title="${escaparHtml(item.asunto)}">${escaparHtml(item.asunto) || '—'}</span></td>
             <td><span class="status-badge ${badge}">${escaparHtml(estado)}</span></td>
             <td>${fechaLimite}</td>
             <td>
@@ -813,7 +812,7 @@ function mostrarEstadoCargaTramites() {
     if (tablaTramitesBody) {
         tablaTramitesBody.innerHTML = `
             <tr>
-                <td colspan="8" class="maintenance-table-empty">
+                <td colspan="7" class="maintenance-table-empty">
                     <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
                     <span>Cargando trámites...</span>
                 </td>
@@ -828,7 +827,7 @@ function mostrarEstadoErrorTramites(mensaje) {
     if (tablaTramitesBody) {
         tablaTramitesBody.innerHTML = `
             <tr>
-                <td colspan="8" class="maintenance-table-empty">
+                <td colspan="7" class="maintenance-table-empty">
                     <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
                     <span>${escaparHtml(mensaje)}</span>
                 </td>
