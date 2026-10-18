@@ -352,3 +352,5 @@ Revisión cruzada con el Estatuto (Art. 43.a, 52-58) y el Reglamento (Art. 13-23
 - Ceremonias: el padrón incluye a **todos los colegiados hábiles** (Reglamento Art. 22 y 23); la asamblea sigue con directivos + ordinarios/vitalicios hábiles. Archivos ya listados arriba (AsistenciaAsambleaRepository.php y AsistenciaAsambleaService.php).
 - Ceremonias: textos de la pantalla de asistencias hablan de «ceremonia» (título, ayuda, selector, confirmaciones) y el aviso de «Generar asistencia» ya no dice «todos los colegiados» en asambleas. Archivos ya listados: asistencias_asamblea.php y asistencias_asamblea.js.
 - Ceremonias: la pantalla Convocatoria ceremonias también habla de «ceremonia» en todo el texto visible (listado, formulario, modales, placeholders). Archivos ya listados: convocatoria_asamblea.php y convocatoria_asamblea.js.
+- Ceremonias: los mensajes del servidor (avisos al crear/editar/eliminar/cerrar y errores) también hablan de «ceremonia».
+- [ ] portal-intranet/src/Support/RespondeJsonPorFamilia.php (NUEVO)

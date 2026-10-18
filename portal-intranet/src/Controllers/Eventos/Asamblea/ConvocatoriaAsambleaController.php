@@ -12,12 +12,12 @@ use PortalIntranet\Middlewares\Auth;
 use PortalIntranet\Services\Eventos\Asamblea\ConvocatoriaAsambleaService;
 use PortalIntranet\Support\Ids;
 use PortalIntranet\Support\Json;
-use PortalIntranet\Support\RespondeJson;
+use PortalIntranet\Support\RespondeJsonPorFamilia;
 use PortalIntranet\Support\View;
 
 class ConvocatoriaAsambleaController
 {
-    use RespondeJson;
+    use RespondeJsonPorFamilia;
 
     /** Módulo (permisos y ruta) y familia de la pantalla; la de ceremonias los redefine. */
     protected const MODULO = 'convocatoria_asamblea';
