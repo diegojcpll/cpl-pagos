@@ -368,3 +368,6 @@ $router->post('/api/pagos/colegiado/avanzado', 'PortalIntranet\Controllers\Pagos
  */
 $router->get('/api/pagos/eventos/gestionar_pagos_eventos', 'PortalIntranet\Controllers\Pagos\Eventos\GestionarPagosEventosController@api');
 $router->post('/api/pagos/eventos/gestionar_pagos_eventos', 'PortalIntranet\Controllers\Pagos\Eventos\GestionarPagosEventosController@api');
+
+// Reportes gráficos de Pagos (catalogos / datos)
+$router->get('/api/pagos/reportes_graficos', 'PortalIntranet\Controllers\Pagos\ReporteGraficoController@api');

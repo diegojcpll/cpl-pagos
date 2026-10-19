@@ -563,6 +563,67 @@ $adminMenu = [
                 ],
             ],
             [
+                'label' => 'Reportes gráficos',
+                'items' => [
+                    [
+                        'key' => 'reportes_graficos_1',
+                        'label' => 'Recaudación de caja',
+                        'icon' => 'fa-solid fa-cash-register',
+                        'url' => $basePath . '/reportes_graficos?r=1',
+                        'permission' => ['mod' => 'reportes_graficos_pagos', 'perm' => 'view'],
+                    ],
+                    [
+                        'key' => 'reportes_graficos_2',
+                        'label' => 'Ingresos por concepto',
+                        'icon' => 'fa-solid fa-chart-pie',
+                        'url' => $basePath . '/reportes_graficos?r=2',
+                        'permission' => ['mod' => 'reportes_graficos_pagos', 'perm' => 'view'],
+                    ],
+                    [
+                        'key' => 'reportes_graficos_3',
+                        'label' => 'Devengado vs cobro',
+                        'icon' => 'fa-solid fa-chart-column',
+                        'url' => $basePath . '/reportes_graficos?r=3',
+                        'permission' => ['mod' => 'reportes_graficos_pagos', 'perm' => 'view'],
+                    ],
+                    [
+                        'key' => 'reportes_graficos_4',
+                        'label' => 'Morosidad',
+                        'icon' => 'fa-solid fa-hourglass-half',
+                        'url' => $basePath . '/reportes_graficos?r=4',
+                        'permission' => ['mod' => 'reportes_graficos_pagos', 'perm' => 'view'],
+                    ],
+                    [
+                        'key' => 'reportes_graficos_5',
+                        'label' => 'Estado de habilitación',
+                        'icon' => 'fa-solid fa-user-shield',
+                        'url' => $basePath . '/reportes_graficos?r=5',
+                        'permission' => ['mod' => 'reportes_graficos_pagos', 'perm' => 'view'],
+                    ],
+                    [
+                        'key' => 'reportes_graficos_6',
+                        'label' => 'Comprobantes',
+                        'icon' => 'fa-solid fa-file-invoice',
+                        'url' => $basePath . '/reportes_graficos?r=6',
+                        'permission' => ['mod' => 'reportes_graficos_pagos', 'perm' => 'view'],
+                    ],
+                    [
+                        'key' => 'reportes_graficos_7',
+                        'label' => 'Cierres de caja',
+                        'icon' => 'fa-solid fa-scale-balanced',
+                        'url' => $basePath . '/reportes_graficos?r=7',
+                        'permission' => ['mod' => 'reportes_graficos_pagos', 'perm' => 'view'],
+                    ],
+                    [
+                        'key' => 'reportes_graficos_8',
+                        'label' => 'Pagos de eventos',
+                        'icon' => 'fa-solid fa-calendar-days',
+                        'url' => $basePath . '/reportes_graficos?r=8',
+                        'permission' => ['mod' => 'reportes_graficos_pagos', 'perm' => 'view'],
+                    ],
+                ],
+            ],
+            [
                 'label' => 'Eventos',
                 'items' => [
                     ['key' => 'gestionar_pagos_eventos', 'label' => 'Gestionar pagos de eventos', 'icon' => 'fa-solid fa-calendar-days', 'url' => $basePath . '/gestionar_pagos_eventos'],

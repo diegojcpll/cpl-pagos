@@ -253,6 +253,30 @@ $cssSectionMap = [
     'parametros_economicos' =>
     ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/administrar/parametros_economicos.css'],
 
+    'reportes_graficos_1' =>
+    ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/reportes_graficos.css'],
+
+    'reportes_graficos_2' =>
+    ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/reportes_graficos.css'],
+
+    'reportes_graficos_3' =>
+    ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/reportes_graficos.css'],
+
+    'reportes_graficos_4' =>
+    ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/reportes_graficos.css'],
+
+    'reportes_graficos_5' =>
+    ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/reportes_graficos.css'],
+
+    'reportes_graficos_6' =>
+    ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/reportes_graficos.css'],
+
+    'reportes_graficos_7' =>
+    ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/reportes_graficos.css'],
+
+    'reportes_graficos_8' =>
+    ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/reportes_graficos.css'],
+
     'cuotas_extraordinarias' =>
     ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/colegiado/cuotas_extraordinarias.css'],
 
@@ -474,6 +498,14 @@ $moduleIconMap = [
     'gestionar_pagos_eventos'  => 'fa-calendar-days',
     'concepto_cobro'           => 'fa-file-invoice-dollar',
     'parametros_economicos'    => 'fa-sliders',
+    'reportes_graficos_1'      => 'fa-cash-register',
+    'reportes_graficos_2'      => 'fa-chart-pie',
+    'reportes_graficos_3'      => 'fa-chart-column',
+    'reportes_graficos_4'      => 'fa-hourglass-half',
+    'reportes_graficos_5'      => 'fa-user-shield',
+    'reportes_graficos_6'      => 'fa-file-invoice',
+    'reportes_graficos_7'      => 'fa-scale-balanced',
+    'reportes_graficos_8'      => 'fa-calendar-days',
     'informe_economico'        => 'fa-scale-balanced',
     'cuotas_extraordinarias'   => 'fa-hand-holding-dollar',
     'forma_pago'               => 'fa-credit-card',

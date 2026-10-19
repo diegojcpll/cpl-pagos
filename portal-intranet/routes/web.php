@@ -356,3 +356,7 @@ $router->get('/clientes', 'PortalIntranet\Controllers\Pagos\ClienteController@in
 
 // Cuenta de quien tiene la sesión abierta (menú del usuario): cambiar de rol sin cerrar sesión
 $router->post('/cuenta/cambiar_rol', 'PortalIntranet\Controllers\CuentaController@cambiarRol');
+
+// Reportes gráficos de Pagos (8 reportes: gráfico + tabla; ?r=1..8)
+$router->get('/reportes_graficos', 'PortalIntranet\Controllers\Pagos\ReporteGraficoController@index');
+$router->post('/reportes_graficos/exportar', 'PortalIntranet\Controllers\Pagos\ReporteGraficoController@exportar');

@@ -44,7 +44,7 @@ final class PermisoCatalogoService
         // Solo lectura (cascarones o pantallas sin acciones de escritura)
         'dashboard' => 'ver', 'colegiatura_dashboard' => 'ver', 'eventos_dashboard' => 'ver', 'pagos_dashboard' => 'ver',
         'datos_generales_colegio' => 'ver', 'estado_civil' => 'ver', 'ver_requisitos' => 'ver', 'expediente' => 'ver',
-        'reportes_colegiado' => 'ver', 'reportes_colegiatura' => 'ver',
+        'reportes_colegiado' => 'ver', 'reportes_colegiatura' => 'ver', 'reportes_graficos_pagos' => 'ver',
         // Ver / Crear / Editar / Eliminar
         'agenda' => 'crud', 'tipos_contenido' => 'crud', 'etiquetas' => 'crud', 'comisiones' => 'crud',
         'accesos_rapidos' => 'crud', 'aseguradora' => 'crud', 'redes_sociales' => 'crud', 'grados_academicos' => 'crud',

@@ -480,3 +480,9 @@ Revisión cruzada con el Estatuto (Art. 43.a, 52-58) y el Reglamento (Art. 13-23
 - Pedido de Junior: eliminar «Reportes» del menú de Pagos. Se quitó del menú, de las rutas, del catálogo de permisos y se borraron sus archivos. Sin cambios de BD. (El zip `pagos_cpl.zip` del compañero es una copia aparte del módulo, más antigua que nuestro Pagos: no trajo cambios que adoptar; su «Reportes gráficos» no se incorporó.)
 - [ ] admin_menu.php · admin_head.php · admin_sidebar.php · routes/web.php · PermisoCatalogoService.php
 - [ ] BORRAR en el servidor: ReportesPagosColegiadoController.php · ReportesPagosEventosController.php · PagoReporteRepository.php · reportes_pagos_colegiado.php · reportes_pagos_eventos.php
+
+## 2026-10-19 · Pagos: «Reportes gráficos» (8 reportes) en lugar de «Reportes» (12.ª migración)
+- Junior pidió agregar el grupo «Reportes gráficos» (debajo de Colegiado) del zip del compañero y quitar los «Reportes» viejos. Portado a nuestra estructura: ReporteGraficoController/Service/Repository, una vista para los 8 reportes (`?r=1..8`), JS con Chart.js, CSS y API `/api/pagos/reportes_graficos`. **Cambio sobre lo del compañero:** «Exportar a Excel» ahora genera un .xlsx de verdad en el servidor (antes bajaba un CSV con nombre de Excel); montos como números.
+- **Migración 12.ª:** `migracion_reportes_graficos_pagos.sql` (permiso `reportes_graficos_pagos`; el SQL del compañero usaba `cargo` en minúscula y fallaría en Linux, se corrigió a `CARGO`).
+- [ ] migracion_reportes_graficos_pagos.sql · ReporteGraficoController/Service/Repository · reportes_graficos.php/.js/.css · admin_menu/head/sidebar · routes web y api · PermisoCatalogoService
+- [ ] BORRAR en el servidor: ReportesPagosColegiadoController · ReportesPagosEventosController · PagoReporteRepository · reportes_pagos_colegiado.php · reportes_pagos_eventos.php
