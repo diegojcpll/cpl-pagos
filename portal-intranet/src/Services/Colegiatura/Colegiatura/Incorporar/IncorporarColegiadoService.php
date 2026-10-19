@@ -173,8 +173,14 @@ final class IncorporarColegiadoService
             }
         }
 
-        if ($nroDociden !== '' && $this->repositorio->existePersonaConDocumento($tipoDociden, $nroDociden)) {
-            $errores['general'] = 'Ya existe una persona registrada con ese mismo documento de identidad. Revisa manualmente antes de continuar.';
+        // Si ya hay una persona con ese documento: si YA es colegiada se bloquea (no se incorpora dos veces); si solo está registrada
+        // como persona (por ejemplo desde Pagos, como deudor) se reutiliza en lugar de duplicarla.
+        $personaExistente = ($nroDociden !== '' && $tipoDociden !== '') ? $this->repositorio->personaPorDocumento($tipoDociden, $nroDociden) : null;
+
+        if ($personaExistente !== null && $personaExistente['col_id'] !== null) {
+            $errores['general'] = 'Esta persona ya es colegiada'
+                . ($personaExistente['col_nro_registro_cpp'] !== null ? ' (N.° ' . $personaExistente['col_nro_registro_cpp'] . ')' : '')
+                . ': no se puede incorporar dos veces. Si es otra persona, corrige el documento en el expediente.';
         }
 
         if ($crearUsuario) {
@@ -193,8 +199,8 @@ final class IncorporarColegiadoService
             throw new ValidationException('Revisa los campos señalados.', $errores);
         }
 
-        return $this->repositorio->transaccion(function () use ($tc, $tcId, $numColegiatura, $fechaIncorporacion, $catId, $crearUsuario, $usuNombre, $usuPassword) {
-            $perId = $this->repositorio->crearPersona([
+        return $this->repositorio->transaccion(function () use ($tc, $tcId, $numColegiatura, $fechaIncorporacion, $catId, $crearUsuario, $usuNombre, $usuPassword, $personaExistente) {
+            $perId = $personaExistente !== null ? $personaExistente['per_id'] : $this->repositorio->crearPersona([
                 'tipo_dociden_id' => $tc['tipo_dociden_id'] !== '' ? $tc['tipo_dociden_id'] : null,
                 'per_nro_dociden' => (string) ($tc['per_nro_dociden'] ?? '') !== '' ? $tc['per_nro_dociden'] : null,
                 'per_ape_paterno' => $tc['per_ape_paterno'],
@@ -234,7 +240,11 @@ final class IncorporarColegiadoService
 
             $usuarioCreado = null;
 
-            if ($crearUsuario) {
+            // Si la persona ya tenía usuario de acceso, no se crea otro (solo se le asigna el cargo de colegiado si faltaba).
+            if ($crearUsuario && $personaExistente !== null && $personaExistente['usu_id'] !== null) {
+                $this->repositorio->asignarCargo($personaExistente['usu_id'], IncorporarColegiadoRepository::CARGO_COLEGIADO_ID);
+                $usuarioCreado = ['usu_id' => $personaExistente['usu_id'], 'usu_nombre_usuario' => '(ya tenía usuario)'];
+            } elseif ($crearUsuario) {
                 $hash = password_hash($usuPassword, PASSWORD_DEFAULT);
                 $usuId = $this->repositorio->crearUsuario($perId, $usuNombre, $hash);
                 $this->repositorio->asignarCargo($usuId, IncorporarColegiadoRepository::CARGO_COLEGIADO_ID);

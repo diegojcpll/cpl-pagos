@@ -76,6 +76,33 @@ final class IncorporarColegiadoRepository extends BaseRepository
         return (int) ($this->consultarUna('SELECT COUNT(*) AS total FROM PERSONA WHERE tipo_dociden_id = ? AND per_nro_dociden = ?', [$tipoDociden, $nroDociden])['total'] ?? 0) > 0;
     }
 
+    /**
+     * Persona ya registrada con ese documento (por ejemplo, desde Pagos como deudor, o de un trámite anterior), con su condición:
+     * si ya es colegiada (col_id / N.° de registro) y si ya tiene usuario de acceso (usu_id).
+     *
+     * @return array{per_id:int,col_id:?int,col_nro_registro_cpp:?string,usu_id:?int}|null
+     */
+    public function personaPorDocumento(string $tipoDociden, string $nroDociden): ?array
+    {
+        $f = $this->consultarUna(
+            'SELECT p.per_id, c.col_id, c.col_nro_registro_cpp, u.usu_id
+               FROM PERSONA p
+               LEFT JOIN COLEGIADO c ON c.per_id = p.per_id
+               LEFT JOIN usuario u ON u.per_id = p.per_id
+              WHERE p.tipo_dociden_id = ? AND p.per_nro_dociden = ?
+              ORDER BY c.col_id IS NULL, p.per_id
+              LIMIT 1',
+            [$tipoDociden, $nroDociden]
+        );
+
+        return $f === null ? null : [
+            'per_id' => (int) $f['per_id'],
+            'col_id' => $f['col_id'] !== null ? (int) $f['col_id'] : null,
+            'col_nro_registro_cpp' => $f['col_nro_registro_cpp'] !== null ? (string) $f['col_nro_registro_cpp'] : null,
+            'usu_id' => $f['usu_id'] !== null ? (int) $f['usu_id'] : null,
+        ];
+    }
+
     public function existeCategoria(int $catId): bool
     {
         return $this->consultarUna('SELECT cat_id FROM CATEGORIA WHERE cat_id = ? LIMIT 1', [$catId]) !== null;
@@ -161,6 +188,6 @@ final class IncorporarColegiadoRepository extends BaseRepository
 
     public function asignarCargo(int $usuId, int $cargoId): void
     {
-        $this->ejecutar('INSERT INTO usuario_cargo (usu_id, cargo_id) VALUES (?, ?)', [$usuId, $cargoId]);
+        $this->ejecutar('INSERT IGNORE INTO usuario_cargo (usu_id, cargo_id) VALUES (?, ?)', [$usuId, $cargoId]);
     }
 }

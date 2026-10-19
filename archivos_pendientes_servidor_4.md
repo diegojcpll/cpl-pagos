@@ -501,3 +501,7 @@ Revisión cruzada con el Estatuto (Art. 43.a, 52-58) y el Reglamento (Art. 13-23
 - El `error_log` del servidor mostró `Call to undefined function mb_strtolower()` en `LoginThrottle.php`: el PHP del intranet no tiene `mbstring` y `login_admin.php` se abre directo (sin pasar por el router, que es quien carga el respaldo). `LoginThrottle` ya no usa `mb_*`; `login_admin.php` carga `mbstring_fallback.php`; las librerías `core/lib` nuevas (DocumentoIdentidad, CorreoCola, ColegiaturaMailer) lo cargan solas. Probado simulando PHP sin mbstring (`php -n`).
 - [ ] LoginThrottle.php · login_admin.php · core/lib/DocumentoIdentidad.php · CorreoCola.php · ColegiaturaMailer.php
 - Regla a recordar: en este hosting `mbstring` puede faltar según la versión de PHP; todo archivo que se abra directo (login, portal público, core/lib) debe cargar `mbstring_fallback.php` o evitar `mb_*`.
+
+## 2026-10-19 · Incorporar colegiado: reutiliza a la persona si ya existe sin ser colegiada
+- Junior vio «Ya existe una persona registrada con ese mismo documento… Revisa manualmente» al incorporar. Era la regla anti-duplicados (Art. 13), pero bloqueaba también a personas registradas solo como persona (p. ej. deudores creados desde Pagos). Ahora: si la persona existe y **no es colegiada**, se reutiliza (no se duplica ni se bloquea); si **ya es colegiada**, se bloquea con «Esta persona ya es colegiada (N.° …)». Si ya tenía usuario, no se crea otro (se le asegura el cargo de colegiado).
+- [ ] IncorporarColegiadoService.php · IncorporarColegiadoRepository.php
