@@ -121,3 +121,6 @@ Cada uno sigue el mismo patrón (Controller/Service/Repository + vista + JS + CS
 
 ## Actualización 2026-10-19: Pagos > «Reportes gráficos»
 - Se quitaron los «Reportes» de Pagos y se agregó el grupo «Reportes gráficos» (8 reportes con gráfico + tabla; Excel real) portado del zip del compañero. **12.ª migración** `migracion_reportes_graficos_pagos.sql` (permiso para Economía). Tras `git pull` en laptop 1: ejecutar esa migración. El resto del zip `pagos_cpl.zip` es una copia más antigua del Pagos: nada más que adoptar.
+
+## Actualización 2026-10-19: estados de inscripción = Inscrito / Retirado / Culminado
+- Reemplaza la decisión anterior (Inscrito y Cancelado). **13.ª migración** `migracion_estados_inscripcion_retirado_culminado.sql`: «C» ahora es Culminado (cuenta y certifica) y «R» Retirado (no cuenta); las canceladas pasan a Retirado. Tras `git pull` en laptop 1: ejecutarla. Del zip de Inscripciones del compañero no se tomó código: el nuestro es más completo.

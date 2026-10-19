@@ -372,9 +372,9 @@ function rellenarComboEstados(actual) {
     inscripcionEstado.value = actual;
 }
 
-/** Clase de color de la etiqueta de estado: Inscrito (verde), En lista de espera (ámbar), Cancelado (rojo). */
+/** Clase de color de la etiqueta de estado: Inscrito (azul), Culminado (verde), Retirado (rojo). */
 function claseEstadoInscripcion(codigo) {
-    return { I: 'status-badge--active', L: 'status-badge--info', C: 'status-badge--inactive' }[codigo] ?? 'status-badge--neutral';
+    return { I: 'status-badge--info', C: 'status-badge--active', R: 'status-badge--inactive' }[codigo] ?? 'status-badge--neutral';
 }
 
 async function cargarCursos() {
@@ -1029,13 +1029,13 @@ async function controlarEnvioFormulario(evento) {
     if (modo === 'editar') {
         datosInscripcion.ins_id = Number(inscripcionId?.value ?? 0);
 
-        // Cancelar tiene consecuencias que no se deshacen: se confirman antes de guardar.
+        // Retirar tiene consecuencias que no se deshacen: se confirman antes de guardar.
         const anterior = inscripciones.find((i) => Number(i.id) === datosInscripcion.ins_id);
-        if (estado === 'C' && anterior && anterior.estado !== 'C') {
-            const mensaje = 'Cancelar NO devuelve lo pagado: si la persona ya pagó, el pago se conserva; si tiene un saldo pendiente, se anula. '
-                + 'La inscripción dejará de contar y no podrá recibir certificado. ¿Cancelar la inscripción?';
+        if (estado === 'R' && anterior && anterior.estado !== 'R') {
+            const mensaje = 'Retirar NO devuelve lo pagado: si la persona ya pagó, el pago se conserva; si tiene un saldo pendiente, se anula. '
+                + 'La inscripción dejará de contar y no podrá recibir certificado. ¿Retirar la inscripción?';
             const ok = typeof window.cplConfirmar === 'function'
-                ? await window.cplConfirmar({ titulo: 'Cancelar inscripción', mensaje, textoAceptar: 'Cancelar inscripción', variante: 'peligro' })
+                ? await window.cplConfirmar({ titulo: 'Retirar inscripción', mensaje, textoAceptar: 'Retirar inscripción', variante: 'peligro' })
                 : window.confirm(mensaje);
 
             if (!ok) return;

@@ -72,7 +72,7 @@ final class InscripcionService
         $this->validarSelecciones($perId, $ceId);
         $estadoNuevo = $this->estadoValido($estado);
 
-        // Un registro cancelado no necesita las reglas de una inscripción vigente.
+        // Un registro retirado no necesita las reglas de una inscripción vigente.
         if ((int) $estadoNuevo['esi_vigente'] === 1) {
             $this->validarInscribible($perId, $ceId, 0);
         }
@@ -122,7 +122,7 @@ final class InscripcionService
         $vigenteAntes = (int) ($this->repositorio->estadoPorCodigo((string) ($actual['ins_estado'] ?? 'I'))['esi_vigente'] ?? 1) === 1;
         $vigenteAhora = (int) $estadoNuevo['esi_vigente'] === 1;
 
-        // Cancelar no devuelve lo pagado: el pago se conserva en Pagos. Solo se anula la deuda que nunca se pagó.
+        // Retirar no devuelve lo pagado: el pago se conserva en Pagos. Solo se anula la deuda que nunca se pagó.
         $cancelacion = !$vigenteAhora && $vigenteAntes ? $this->validarPuedeCancelarse($id) : ['anular' => [], 'ajustar' => []];
 
         $cambio = (int) $actual['per_id'] !== $perId || (int) $actual['ce_id'] !== $ceId;
@@ -284,18 +284,18 @@ final class InscripcionService
     }
 
     /**
-     * Cancelar una inscripción NO devuelve lo pagado (el Colegio ya hizo el gasto del evento):
+     * Retirar una inscripción NO devuelve lo pagado (el Colegio ya hizo el gasto del evento):
      *   - deuda ya pagada: se conserva tal cual en Pagos;
      *   - deuda sin ningún pago: se anula (la persona nunca pagó y ya no debe nada);
      *   - deuda con pago parcial: se conserva lo pagado y se anula el saldo pendiente (la deuda queda por lo pagado).
-     * No se puede cancelar si ya tiene certificado emitido.
+     * No se puede retirar si ya tiene certificado emitido.
      *
      * @return array{anular:array<int,int>,ajustar:array<int,float>} deudas a anular y deudas a ajustar (id => monto pagado)
      */
     private function validarPuedeCancelarse(int $id): array
     {
         if ($this->repositorio->certificadoDe($id) !== null) {
-            throw new ValidationException('No se puede cancelar: la inscripción ya tiene un certificado emitido.', ['ins_estado' => 'Ya tiene certificado.']);
+            throw new ValidationException('No se puede retirar: la inscripción ya tiene un certificado emitido.', ['ins_estado' => 'Ya tiene certificado.']);
         }
 
         $plan = ['anular' => [], 'ajustar' => []];
@@ -316,13 +316,13 @@ final class InscripcionService
         return $plan;
     }
 
-    /** La asistencia y los certificados son solo de los inscritos (no de la lista de espera ni de los cancelados). */
+    /** La asistencia y los certificados son solo de quienes cuentan como inscritos (Inscrito o Culminado), no de los retirados. */
     private function exigirQueCuente(int $id): void
     {
         $d = $this->repositorio->datosParaCertificado($id);
 
         if ($d !== null && (int) $d['esi_cuenta'] !== 1) {
-            throw new ValidationException('Solo los inscritos pueden tener asistencia: esta inscripción está en otro estado.');
+            throw new ValidationException('Solo quienes siguen inscritos pueden tener asistencia: esta inscripción está retirada.');
         }
     }
 

@@ -488,3 +488,9 @@ Revisión cruzada con el Estatuto (Art. 43.a, 52-58) y el Reglamento (Art. 13-23
 - [ ] BORRAR en el servidor: ReportesPagosColegiadoController · ReportesPagosEventosController · PagoReporteRepository · reportes_pagos_colegiado.php · reportes_pagos_eventos.php
 - Arreglo (2026-10-19): al navegar entre los 8 reportes con el menú (navegación AJAX) se marcaban los 8 ítems y el reporte no arrancaba (el JS esperaba `DOMContentLoaded`). `admin-ajax-nav.js` ahora distingue ítems que comparten ruta por su `?r=N` y `reportes_graficos.js` arranca de inmediato si la página ya cargó.
 - [ ] public/assets/js/shared/admin-ajax-nav.js · public/assets/js/pagos/reportes_graficos.js
+
+## 2026-10-19 · Inscripción: estados Inscrito, Retirado y Culminado (13.ª migración)
+- Pedido de Junior (el compañero también los usaba): los estados de la inscripción pasan de Inscrito/Cancelado a **Inscrito, Retirado y Culminado**. Inscrito (I) y Culminado (C) cuentan (cobro, asistencia, certificado); Retirado (R) no cuenta, libera el cupo, no devuelve lo pagado y anula la deuda sin pagar. **La letra «C» cambia de significado** (antes Cancelado): la migración convierte primero las canceladas en Retirado.
+- **Migración 13.ª:** `migracion_estados_inscripcion_retirado_culminado.sql` (repetible, va después de `migracion_estado_inscripcion.sql`). Textos «cancelar» → «retirar» en el servicio, el repositorio, la vista y el JS.
+- Del zip `CPL_INSCRIPCIONES_MODIFICADO` del compañero NO se tomó nada más: nuestro Inscripción ya tiene costo automático (Art. 40), deuda automática, certificados y detalle por evento.
+- [ ] migracion_estados_inscripcion_retirado_culminado.sql · InscripcionService.php · InscripcionRepository.php · inscripcion.php · inscripcion.js
