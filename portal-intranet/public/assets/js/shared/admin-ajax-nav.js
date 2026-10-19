@@ -246,7 +246,8 @@
     // así que esa carpeta dejaba de verse resaltada/abierta al llegar por
     // AJAX en vez de por una carga completa.
     function marcarLinkActivo(url) {
-        var ruta = new URL(url, window.location.origin).pathname;
+        var destino = new URL(url, window.location.origin);
+        var ruta = destino.pathname;
 
         document.querySelectorAll('.admin-sidebar__group.has-active').forEach(function (grupo) {
             grupo.classList.remove('has-active', 'is-open');
@@ -266,13 +267,15 @@
             if (link.matches('[data-toggle-menu]')) {
                 return;
             }
-            var linkRuta;
+            var linkUrl;
             try {
-                linkRuta = new URL(link.getAttribute('href'), window.location.origin).pathname;
+                linkUrl = new URL(link.getAttribute('href'), window.location.origin);
             } catch (e) {
                 return;
             }
-            var esActivo = linkRuta === ruta;
+            // Varios ítems pueden compartir la ruta y distinguirse solo por su consulta (Reportes gráficos: ?r=1 ... ?r=8):
+            // si el enlace trae consulta, también debe coincidir.
+            var esActivo = linkUrl.pathname === ruta && (linkUrl.search === '' || linkUrl.search === destino.search);
             link.classList.toggle('is-active', esActivo);
             if (esActivo) {
                 linkActivo = link;

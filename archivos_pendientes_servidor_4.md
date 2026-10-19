@@ -486,3 +486,5 @@ Revisión cruzada con el Estatuto (Art. 43.a, 52-58) y el Reglamento (Art. 13-23
 - **Migración 12.ª:** `migracion_reportes_graficos_pagos.sql` (permiso `reportes_graficos_pagos`; el SQL del compañero usaba `cargo` en minúscula y fallaría en Linux, se corrigió a `CARGO`).
 - [ ] migracion_reportes_graficos_pagos.sql · ReporteGraficoController/Service/Repository · reportes_graficos.php/.js/.css · admin_menu/head/sidebar · routes web y api · PermisoCatalogoService
 - [ ] BORRAR en el servidor: ReportesPagosColegiadoController · ReportesPagosEventosController · PagoReporteRepository · reportes_pagos_colegiado.php · reportes_pagos_eventos.php
+- Arreglo (2026-10-19): al navegar entre los 8 reportes con el menú (navegación AJAX) se marcaban los 8 ítems y el reporte no arrancaba (el JS esperaba `DOMContentLoaded`). `admin-ajax-nav.js` ahora distingue ítems que comparten ruta por su `?r=N` y `reportes_graficos.js` arranca de inmediato si la página ya cargó.
+- [ ] public/assets/js/shared/admin-ajax-nav.js · public/assets/js/pagos/reportes_graficos.js

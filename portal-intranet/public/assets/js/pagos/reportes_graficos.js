@@ -866,7 +866,7 @@
         render();
     };
 
-    document.addEventListener('DOMContentLoaded', function () {
+    var arrancar = function () {
         var tarjeta = document.querySelector('.rg-card');
         if (!tarjeta) return;
         var n = +tarjeta.id.replace('r', '');
@@ -883,5 +883,12 @@
             $('t' + n).textContent = '';
             mostrarFallo(n, e.message);
         });
-    });
+    };
+
+    // Con carga completa llega DOMContentLoaded; al navegar entre reportes por AJAX la página ya está cargada.
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', arrancar);
+    } else {
+        arrancar();
+    }
 })();
