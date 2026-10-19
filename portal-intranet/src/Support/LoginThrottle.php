@@ -69,7 +69,7 @@ final class LoginThrottle
 
     private static function claveUsuario(string $usuario): string
     {
-        return 'u_' . sha1(self::ip() . '|' . mb_strtolower(trim($usuario), 'UTF-8'));
+        return 'u_' . sha1(self::ip() . '|' . strtolower(trim($usuario)));
     }
 
     private static function claveIp(): string

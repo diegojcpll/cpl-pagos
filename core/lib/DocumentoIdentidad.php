@@ -6,6 +6,13 @@
 // cambiar una regla alli cambia TODOS los formularios, del intranet y del portal publico.
 // Si la BD aun no tiene las columnas (migracion pendiente) se usan los valores de fabrica de abajo.
 
+// Si el PHP del hosting no tiene mbstring, se usan los sustitutos del intranet (ver mbstring_fallback.php).
+$__mbFallback = dirname(__DIR__, 2) . '/portal-intranet/src/Support/mbstring_fallback.php';
+if (is_file($__mbFallback)) {
+    require_once $__mbFallback;
+}
+unset($__mbFallback);
+
 final class DocumentoIdentidad
 {
     /** Valores de respaldo por abreviatura: [minimo, maximo, solo numeros]. */

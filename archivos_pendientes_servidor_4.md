@@ -496,3 +496,8 @@ Revisión cruzada con el Estatuto (Art. 43.a, 52-58) y el Reglamento (Art. 13-23
 - [ ] migracion_estados_inscripcion_retirado_culminado.sql · InscripcionService.php · InscripcionRepository.php · inscripcion.php · inscripcion.js
 - Inscripción (2026-10-19, 2.ª parte): el estado se elige con **botones de opción** (al crear solo «Inscrito»; Retirado y Culminado se ven apagados y se eligen únicamente al editar) y la lista de inscritos de cada evento ganó la columna «Asistió», el botón de asistencia por fila y «Marcar a todos / Quitar a todos», con la **misma asistencia** de «Asistencias eventos» (mismos endpoints y permiso `asistencias_evento.mark`; ambas pantallas se mantienen al día). No aplica a retirados ni a quien ya tiene certificado.
 - [ ] InscripcionController.php · inscripcion.php · inscripcion.js · inscripcion.css (se suman a los de arriba)
+
+## 2026-10-19 · Arreglo: login en blanco por falta de `mbstring` en el servidor
+- El `error_log` del servidor mostró `Call to undefined function mb_strtolower()` en `LoginThrottle.php`: el PHP del intranet no tiene `mbstring` y `login_admin.php` se abre directo (sin pasar por el router, que es quien carga el respaldo). `LoginThrottle` ya no usa `mb_*`; `login_admin.php` carga `mbstring_fallback.php`; las librerías `core/lib` nuevas (DocumentoIdentidad, CorreoCola, ColegiaturaMailer) lo cargan solas. Probado simulando PHP sin mbstring (`php -n`).
+- [ ] LoginThrottle.php · login_admin.php · core/lib/DocumentoIdentidad.php · CorreoCola.php · ColegiaturaMailer.php
+- Regla a recordar: en este hosting `mbstring` puede faltar según la versión de PHP; todo archivo que se abra directo (login, portal público, core/lib) debe cargar `mbstring_fallback.php` o evitar `mb_*`.

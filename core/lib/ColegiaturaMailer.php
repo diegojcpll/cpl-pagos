@@ -7,6 +7,13 @@
 
 require_once __DIR__ . '/CorreoCola.php';
 
+// Si el PHP del hosting no tiene mbstring, se usan los sustitutos del intranet (ver mbstring_fallback.php).
+$__mbFallback = dirname(__DIR__, 2) . '/portal-intranet/src/Support/mbstring_fallback.php';
+if (is_file($__mbFallback)) {
+    require_once $__mbFallback;
+}
+unset($__mbFallback);
+
 final class ColegiaturaMailer
 {
     // evento => [participio o frase del titulo, color, texto explicativo]. {obj} = «solicitud de colegiatura»,

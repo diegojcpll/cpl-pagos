@@ -75,6 +75,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $username = trim($_POST['username'] ?? '');
         $password = trim($_POST['password'] ?? '');
 
+        require_once __DIR__ . '/src/Support/mbstring_fallback.php';
         require_once __DIR__ . '/src/Support/LoginThrottle.php';
         $espera = \PortalIntranet\Support\LoginThrottle::segundosDeEspera($username);
 
