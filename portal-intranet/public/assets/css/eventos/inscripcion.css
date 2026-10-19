@@ -35,3 +35,13 @@
 .maintenance-data-table--eventos-inscripcion th:nth-child(6), .maintenance-data-table--eventos-inscripcion td:nth-child(6) { width: 8%; }
 .maintenance-data-table--eventos-inscripcion th:nth-child(7), .maintenance-data-table--eventos-inscripcion td:nth-child(7) { width: 9%; }
 .maintenance-data-table--eventos-inscripcion th:nth-child(8), .maintenance-data-table--eventos-inscripcion td:nth-child(8) { width: 7%; min-width: 64px; }
+
+/* Estado de la inscripción: las opciones que solo se eligen al editar se ven apagadas pero no se pueden marcar. */
+.maintenance-form__radio:has(input:disabled) {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.maintenance-form__radio input:disabled {
+    cursor: not-allowed;
+}

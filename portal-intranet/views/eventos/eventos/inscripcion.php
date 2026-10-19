@@ -178,6 +178,18 @@
                         </div>
 
                         <div class="maintenance-list-controls">
+                            <?php if ($canMarcarAsistencia): ?>
+                                <button type="button" class="maintenance-primary-button" id="btnMarcarTodosInscritos" title="Marcar que asistieron todos los inscritos" disabled>
+                                    <i class="fa-solid fa-check" aria-hidden="true"></i>
+                                    <span>Marcar a todos</span>
+                                </button>
+
+                                <button type="button" class="maintenance-secondary-button" id="btnQuitarTodosInscritos" title="Quitar la asistencia a todos los inscritos sin certificado" disabled>
+                                    <i class="fa-solid fa-rotate" aria-hidden="true"></i>
+                                    <span>Quitar a todos</span>
+                                </button>
+                            <?php endif; ?>
+
                             <div class="maintenance-pagination" id="paginacionInscripcionesSuperior" aria-label="Paginación superior de inscripciones"></div>
 
                             <div class="maintenance-page-size">
@@ -202,12 +214,13 @@
                                     <th scope="col" class="column-money">Costo</th>
                                     <th scope="col">Fecha</th>
                                     <th scope="col">Estado</th>
+                                    <th scope="col">Asistió</th>
                                     <th scope="col" class="column-actions">Acciones</th>
                                 </tr>
                             </thead>
                             <tbody id="tablaInscripcionesBody">
                                 <tr>
-                                    <td colspan="7" class="maintenance-table-empty">
+                                    <td colspan="8" class="maintenance-table-empty">
                                         <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
                                         <span>Cargando inscripciones...</span>
                                     </td>
@@ -288,11 +301,13 @@
                                 </div>
 
                                 <div class="maintenance-form__group">
-                                    <label for="inscripcionEstado">Estado de la inscripción</label>
-                                    <select id="inscripcionEstado" name="ins_estado" data-cs-select>
-                                        <option value="I">Inscrito</option>
-                                    </select>
-                                    <small class="maintenance-form__help">Inscrito y Culminado cuentan y certifican. Retirar no devuelve lo pagado.</small>
+                                    <label id="etiquetaInscripcionEstado">Estado de la inscripción</label>
+                                    <div class="maintenance-form__radio-row" role="radiogroup" aria-labelledby="etiquetaInscripcionEstado">
+                                        <label class="maintenance-form__radio"><input type="radio" name="ins_estado" id="inscripcionEstadoInscrito" value="I" checked> Inscrito</label>
+                                        <label class="maintenance-form__radio"><input type="radio" name="ins_estado" id="inscripcionEstadoRetirado" value="R"> Retirado</label>
+                                        <label class="maintenance-form__radio"><input type="radio" name="ins_estado" id="inscripcionEstadoCulminado" value="C"> Culminado</label>
+                                    </div>
+                                    <small class="maintenance-form__help" id="ayudaInscripcionEstado">Al inscribir siempre empieza como Inscrito. Retirado y Culminado se eligen al editar.</small>
                                     <small class="maintenance-form__error" id="errorInscripcionEstado" aria-live="polite"></small>
                                 </div>
                             </div>
@@ -360,7 +375,8 @@
         window.inscripcionPermissions = {
             canCreate: <?= json_encode($canCreateInscripcion ?? false); ?>,
             canEdit: <?= json_encode($canEditInscripcion ?? false); ?>,
-            canDelete: <?= json_encode($canDeleteInscripcion ?? false); ?>
+            canDelete: <?= json_encode($canDeleteInscripcion ?? false); ?>,
+            canMark: <?= json_encode($canMarcarAsistencia ?? false); ?>
         };
     </script>
     <script src="<?= asset('/assets/js/shared/admin-menu.js') ?>"></script>

@@ -58,8 +58,17 @@ const inscripcionPersona = document.getElementById('inscripcionPersona');
 const inscripcionCurso = document.getElementById('inscripcionCurso');
 const inscripcionCosto = document.getElementById('inscripcionCosto');
 const inscripcionFecha = document.getElementById('inscripcionFecha');
-const inscripcionEstado = document.getElementById('inscripcionEstado');
-const textoBtnGuardarInscripcion = document.getElementById('textoBtnGuardarInscripcion');
+// Estado: tres botones de opción (Inscrito, Retirado, Culminado). Esta fachada deja leer y escribir «.value» como antes.
+const inscripcionEstadoRadios = Array.from(document.querySelectorAll('input[name="ins_estado"]'));
+const inscripcionEstado = {
+    get value() { return inscripcionEstadoRadios.find((r) => r.checked)?.value ?? 'I'; },
+    set value(codigo) { inscripcionEstadoRadios.forEach((r) => { r.checked = r.value === String(codigo); }); }
+};
+
+/** Al crear solo se permite «Inscrito»: Retirado y Culminado se ven pero no se eligen; únicamente al editar. */
+function permitirCambioDeEstado(permitir) {
+    inscripcionEstadoRadios.forEach((r) => { r.disabled = r.value !== 'I' && !permitir; });
+}const textoBtnGuardarInscripcion = document.getElementById('textoBtnGuardarInscripcion');
 const iconoBtnGuardarInscripcion = document.getElementById('iconoBtnGuardarInscripcion');
 const btnGuardarInscripcion = document.getElementById('btnGuardarInscripcion');
 const mensajeFormularioInscripcion = document.getElementById('mensajeFormularioInscripcion');
@@ -363,12 +372,6 @@ async function cargarEstados() {
 
 /** Combo de estado: solo los estados activos (Mantenimiento «Estados de inscripción») más el que ya tiene el registro. */
 function rellenarComboEstados(actual) {
-    if (!inscripcionEstado || estadosInscripcion.length === 0) return;
-
-    inscripcionEstado.innerHTML = estadosInscripcion
-        .filter((e) => e.activo || e.codigo === actual)
-        .map((e) => `<option value="${escaparHtml(e.codigo)}">${escaparHtml(e.nombre)}${e.activo ? '' : ' (inactivo)'}</option>`)
-        .join('');
     inscripcionEstado.value = actual;
 }
 
@@ -428,6 +431,7 @@ async function cargarInscripciones() {
 
         inscripciones = Array.isArray(resultado.data) ? resultado.data : [];
 
+        actualizarBotonesAsistenciaMasiva();
         aplicarFiltros();
     } catch (error) {
         console.error('Error al cargar las inscripciones:', error);
@@ -624,7 +628,7 @@ function renderizarInscripciones(registros) {
     if (registros.length === 0) {
         tablaInscripcionesBody.innerHTML = `
             <tr>
-                <td colspan="9" class="maintenance-table-empty">
+                <td colspan="8" class="maintenance-table-empty">
                     <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
                     <span>No se encontraron inscripciones.</span>
                 </td>
@@ -734,6 +738,20 @@ function crearFilaInscripcion(inscripcion) {
         `
         : '';
 
+    // Asistencia: la misma de «Asistencias eventos». No aplica a retirados ni a quien ya tiene certificado.
+    const cuentaAsistencia = inscripcion.estado !== 'R';
+    const botonAsistencia = permisos.canMark && cuentaAsistencia && !inscripcion.certificado
+        ? `
+            <button type="button" class="row-actions-button" data-action="marcar-asistencia" data-id="${id}" data-asistio="${inscripcion.asistio ? '0' : '1'}"
+                title="${inscripcion.asistio ? 'Quitar asistencia' : 'Marcar que asistió'}" aria-label="${inscripcion.asistio ? 'Quitar asistencia de' : 'Marcar asistencia de'} ${perNombre}">
+                <i class="fa-solid ${inscripcion.asistio ? 'fa-user-xmark' : 'fa-user-check'}" aria-hidden="true"></i>
+            </button>
+        `
+        : '';
+    const celdaAsistio = cuentaAsistencia
+        ? `<span class="status-badge ${inscripcion.asistio ? 'status-badge--active' : 'status-badge--neutral'}">${inscripcion.asistio ? 'Sí' : 'No'}</span>`
+        : '-';
+
     return `
         <tr>
             <td>${id}</td>
@@ -742,8 +760,10 @@ function crearFilaInscripcion(inscripcion) {
             <td class="column-money">${textoCosto(inscripcion.costo)}</td>
             <td>${formatearFecha(inscripcion.fecha)}</td>
             <td>${estado !== '' ? `<span class="status-badge ${claseEstadoInscripcion(inscripcion.estado)}">${estadoNombre}</span>` : '-'}</td>
+            <td>${celdaAsistio}</td>
             <td class="column-actions">
                 <div class="row-actions row-actions--inline">
+                    ${botonAsistencia}
                     ${botonEditar}
                     ${botonDuplicar}
                     ${botonEliminar}
@@ -759,6 +779,66 @@ function crearFilaInscripcion(inscripcion) {
 |--------------------------------------------------------------------------
 */
 
+/*
+|--------------------------------------------------------------------------
+| Asistencia (la misma de «Asistencias eventos»)
+|--------------------------------------------------------------------------
+*/
+
+async function pedirAsistencia(accion, cuerpo) {
+    const respuesta = await fetch(`${window.basePath}/asistencias_evento/${accion}`, {
+        method: 'POST',
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify(cuerpo)
+    });
+    const resultado = await respuesta.json().catch(() => ({ ok: false, msg: 'La respuesta del servidor no es válida.' }));
+
+    if (!respuesta.ok || !resultado.ok) throw new Error(resultado.msg || 'No se pudo registrar la asistencia.');
+
+    return resultado;
+}
+
+async function ejecutarAsistencia(accion, cuerpo) {
+    try {
+        await pedirAsistencia(accion, cuerpo);
+        await cargarInscripciones();
+    } catch (error) {
+        if (typeof window.cplAvisar === 'function') window.cplAvisar({ titulo: 'Asistencia', mensaje: error.message });
+        else window.alert(error.message);
+    }
+}
+
+function marcarAsistenciaInscripcion(id, asistio) {
+    return ejecutarAsistencia('marcar', { ins_id: id, asistio });
+}
+
+async function marcarAsistenciaATodos(asistio) {
+    if (!cursoActual) return;
+
+    const mensaje = asistio
+        ? 'Se marcará que asistieron todos los inscritos que aún no tienen certificado. ¿Continuar?'
+        : 'Se quitará la asistencia a todos los inscritos que aún no tienen certificado. ¿Continuar?';
+    const ok = typeof window.cplConfirmar === 'function'
+        ? await window.cplConfirmar({ titulo: asistio ? 'Marcar a todos' : 'Quitar a todos', mensaje, textoAceptar: 'Continuar' })
+        : window.confirm(mensaje);
+
+    if (ok) await ejecutarAsistencia('marcar_todos', { ce_id: cursoActual.id, asistio });
+}
+
+/** Habilita «Marcar a todos» / «Quitar a todos» según haya inscritos a quienes aplique (no retirados, sin certificado). */
+function actualizarBotonesAsistenciaMasiva() {
+    const aplicables = inscripciones.filter((i) => i.estado !== 'R' && !i.certificado);
+    const marcar = document.getElementById('btnMarcarTodosInscritos');
+    const quitar = document.getElementById('btnQuitarTodosInscritos');
+
+    if (marcar) marcar.disabled = aplicables.filter((i) => !i.asistio).length === 0;
+    if (quitar) quitar.disabled = aplicables.filter((i) => i.asistio).length === 0;
+}
+
+document.getElementById('btnMarcarTodosInscritos')?.addEventListener('click', () => marcarAsistenciaATodos(true));
+document.getElementById('btnQuitarTodosInscritos')?.addEventListener('click', () => marcarAsistenciaATodos(false));
+
 function controlarClickDocumento(evento) {
     const elementoAccion = evento.target.closest('[data-action]');
 
@@ -772,6 +852,11 @@ function controlarClickDocumento(evento) {
 
     if (accion === 'ver-inscritos') {
         abrirEvento(id);
+        return;
+    }
+
+    if (accion === 'marcar-asistencia') {
+        marcarAsistenciaInscripcion(id, elementoAccion.dataset.asistio === '1');
         return;
     }
 
@@ -856,6 +941,7 @@ function abrirModalNuevaInscripcion() {
     if (modoFormularioInscripcion) modoFormularioInscripcion.value = 'crear';
     if (inscripcionId) inscripcionId.value = '';
     if (inscripcionEstado) inscripcionEstado.value = 'I';
+    permitirCambioDeEstado(false);
     if (inscripcionFecha) {
         const ahora = new Date();
         ahora.setMinutes(ahora.getMinutes() - ahora.getTimezoneOffset());
@@ -923,6 +1009,7 @@ function abrirModalEditarInscripcion(inscripcion) {
     fijarCursoEnModal();
     if (inscripcionFecha) inscripcionFecha.value = formatearFechaParaInput(inscripcion.fecha);
     rellenarComboEstados(inscripcion.estado || 'I');
+    permitirCambioDeEstado(true);
     if (tituloModalInscripcion) tituloModalInscripcion.textContent = 'Editar inscripción';
     if (descripcionModalInscripcion) descripcionModalInscripcion.textContent = 'Actualiza los datos de la inscripción seleccionada.';
     cambiarEstadoBotonGuardar(false);
@@ -943,6 +1030,7 @@ function abrirModalDuplicarInscripcion(inscripcion) {
         inscripcionFecha.value = ahora.toISOString().slice(0, 16);
     }
     if (inscripcionEstado) inscripcionEstado.value = 'I';
+    permitirCambioDeEstado(false);
     if (tituloModalInscripcion) tituloModalInscripcion.textContent = 'Duplicar inscripción';
     actualizarTarifa();
     if (descripcionModalInscripcion) descripcionModalInscripcion.textContent = 'Se creará una inscripción nueva con estos datos. Cambia la persona o el curso si hace falta.';
@@ -1353,7 +1441,7 @@ function mostrarEstadoCarga() {
     if (tablaInscripcionesBody) {
         tablaInscripcionesBody.innerHTML = `
             <tr>
-                <td colspan="9" class="maintenance-table-empty">
+                <td colspan="8" class="maintenance-table-empty">
                     <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
                     <span>Cargando inscripciones...</span>
                 </td>
@@ -1369,7 +1457,7 @@ function mostrarEstadoError(mensaje) {
     if (tablaInscripcionesBody) {
         tablaInscripcionesBody.innerHTML = `
             <tr>
-                <td colspan="9" class="maintenance-table-empty">
+                <td colspan="8" class="maintenance-table-empty">
                     <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
                     <span>${escaparHtml(mensaje)}</span>
                 </td>

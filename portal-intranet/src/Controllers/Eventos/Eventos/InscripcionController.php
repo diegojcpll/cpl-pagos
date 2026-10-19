@@ -25,6 +25,8 @@ class InscripcionController
         $canCreateInscripcion = hasPermission('inscripcion', 'create');
         $canEditInscripcion = hasPermission('inscripcion', 'edit');
         $canDeleteInscripcion = hasPermission('inscripcion', 'delete');
+        // La asistencia es la misma de «Asistencias eventos» (mismo permiso y mismos endpoints): ambas pantallas se mantienen al día solas.
+        $canMarcarAsistencia = hasPermission('asistencias_evento', 'mark');
 
         // 3. Variables de Vista
         $pageTitle = 'Inscripción';
