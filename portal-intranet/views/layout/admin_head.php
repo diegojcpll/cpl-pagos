@@ -91,12 +91,6 @@ $cssSectionMap = [
     'reportes_colegiatura' =>
     '/assets/css/shared/mantenimientos.css',
 
-    'reportes_pagos_colegiado' =>
-    '/assets/css/shared/mantenimientos.css',
-
-    'reportes_pagos_eventos' =>
-    '/assets/css/shared/mantenimientos.css',
-
     'sanciones' =>
     ['/assets/css/shared/mantenimientos.css', '/assets/css/colegiatura/colegiado/sanciones/sanciones.css'],
 
@@ -430,8 +424,6 @@ $moduleIconMap = [
     'renuncias_orden'           => 'fa-person-walking-arrow-right',
     'reportes_colegiado'        => 'fa-chart-column',
     'reportes_colegiatura'      => 'fa-chart-column',
-    'reportes_pagos_colegiado'  => 'fa-chart-column',
-    'reportes_pagos_eventos'    => 'fa-chart-column',
     'sanciones'                 => 'fa-gavel',
     'config_constancias'        => 'fa-file-signature',
     'establecer_requisitos'     => 'fa-square-check',

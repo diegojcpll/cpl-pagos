@@ -81,8 +81,7 @@ if (!function_exists('esAjaxNavPiloto')) {
             'forma_pago', 'tipo_comprobante_pago', 'tipo_documento_identidad', 'regiones',
             'colegiado_pago', 'gestionar_pagos_eventos', 'dashboard', 'colegiatura_dashboard',
             'eventos_dashboard', 'pagos_dashboard', 'sanciones', 'miembros_vitalicios', 'exoneraciones_cuotas', 'renuncias_orden',
-            'reportes_colegiado', 'reportes_colegiatura', 'reportes_pagos_colegiado',
-            'reportes_pagos_eventos',
+            'reportes_colegiado', 'reportes_colegiatura',
         ];
 
         return in_array($key, $piloto, true) ? '1' : '0';

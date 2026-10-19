@@ -331,8 +331,6 @@ $router->get('/pagos_dashboard', 'PortalIntranet\Controllers\Pagos\DashboardCont
 $router->get('/pagos/colegiados.php', function () { header('Location: ' . INTRANET_BASE . '/colegiado_pago', true, 301); exit; });
 $router->get('/colegiado_pago', 'PortalIntranet\Controllers\Pagos\Colegiado\ColegiadoPagoController@index');
 
-$router->get('/pagos/reportes_pagos_colegiado.php', function () { header('Location: ' . INTRANET_BASE . '/reportes_pagos_colegiado', true, 301); exit; });
-$router->get('/reportes_pagos_colegiado', 'PortalIntranet\Controllers\Pagos\Colegiado\ReportesPagosColegiadoController@index');
 
 //colegiado -- transacciones (registrar deuda/pago, comprobantes, anulaciones, cuotas por año)
 $router->get('/cuotas_anio', 'PortalIntranet\Controllers\Pagos\Colegiado\CuotaAnualController@index');
@@ -351,8 +349,6 @@ $router->get('/recalcular_habilitacion/exportar', 'PortalIntranet\Controllers\Pa
 $router->get('/pagos/gestionar_pagos_eventos.php', function () { header('Location: ' . INTRANET_BASE . '/gestionar_pagos_eventos', true, 301); exit; });
 $router->get('/gestionar_pagos_eventos', 'PortalIntranet\Controllers\Pagos\Eventos\GestionarPagosEventosController@index');
 
-$router->get('/pagos/reportes_pagos_eventos.php', function () { header('Location: ' . INTRANET_BASE . '/reportes_pagos_eventos', true, 301); exit; });
-$router->get('/reportes_pagos_eventos', 'PortalIntranet\Controllers\Pagos\Eventos\ReportesPagosEventosController@index');
 
 //cliente -- sin enlace en el sidebar, cascarón pendiente de implementación
 $router->get('/pagos/clientes.php', function () { header('Location: ' . INTRANET_BASE . '/clientes', true, 301); exit; });

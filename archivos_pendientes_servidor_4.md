@@ -475,3 +475,8 @@ Revisión cruzada con el Estatuto (Art. 43.a, 52-58) y el Reglamento (Art. 13-23
 - **Trámites:** descarga de adjuntos uno por uno o todos en ZIP (`/api/portalweb/gestionoperativa/tramites_adjuntos`, valida permiso y carpetas).
 - **Pagos:** la inscripción a un evento con costo **genera su deuda sola** (queda el botón manual de respaldo); validaciones de pago: una deuda repetida en el mismo pago, saldo releído con la fila bloqueada (dos cajeros o doble clic no pagan dos veces), 2 decimales y tope en deudas.
 - [ ] migracion_mejoras_intranet.sql · core/lib/{ColegiaturaMailer,CorreoCola,DocumentoIdentidad}.php · core/procesar_correos.php · core/Insercion_datos/insert_mesapartes.php · assets/js/documento-identidad.js · portal-intranet/src (Correo, Support/LoginThrottle, AdjuntosFisicos, RespuestaTemprana, Tipo de documento, Usuarios, Cargos, Pagos, validadores) · views de usuarios, personas y tipos de documento · usuarios.js, usuario_vigencia.js/.css, persona.js, tipo_documento_identidad.js · portal-public (mesa_partes.php, colegiatura_formulario.php)
+
+## 2026-10-19 · Pagos: se quitan los «Reportes» (Colegiado y Eventos)
+- Pedido de Junior: eliminar «Reportes» del menú de Pagos. Se quitó del menú, de las rutas, del catálogo de permisos y se borraron sus archivos. Sin cambios de BD. (El zip `pagos_cpl.zip` del compañero es una copia aparte del módulo, más antigua que nuestro Pagos: no trajo cambios que adoptar; su «Reportes gráficos» no se incorporó.)
+- [ ] admin_menu.php · admin_head.php · admin_sidebar.php · routes/web.php · PermisoCatalogoService.php
+- [ ] BORRAR en el servidor: ReportesPagosColegiadoController.php · ReportesPagosEventosController.php · PagoReporteRepository.php · reportes_pagos_colegiado.php · reportes_pagos_eventos.php

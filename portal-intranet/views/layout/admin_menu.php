@@ -547,13 +547,6 @@ $adminMenu = [
                         'permission' => ['mod' => 'cierre_caja', 'perm' => 'view'],
                     ],
                     [
-                        'key' => 'reportes_pagos_colegiado',
-                        'label' => 'Reportes',
-                        'icon' => 'fa-solid fa-chart-column',
-                        'url' => $basePath . '/reportes_pagos_colegiado',
-                        'permission' => ['mod' => 'reportes_pagos_colegiado', 'perm' => 'view'],
-                    ],
-                    [
                         'key' => 'cuotas_extraordinarias',
                         'label' => 'Cuotas extraordinarias',
                         'icon' => 'fa-solid fa-hand-holding-dollar',
@@ -573,13 +566,6 @@ $adminMenu = [
                 'label' => 'Eventos',
                 'items' => [
                     ['key' => 'gestionar_pagos_eventos', 'label' => 'Gestionar pagos de eventos', 'icon' => 'fa-solid fa-calendar-days', 'url' => $basePath . '/gestionar_pagos_eventos'],
-                    [
-                        'key' => 'reportes_pagos_eventos',
-                        'label' => 'Reportes',
-                        'icon' => 'fa-solid fa-chart-column',
-                        'url' => $basePath . '/reportes_pagos_eventos',
-                        'permission' => ['mod' => 'reportes_pagos_eventos', 'perm' => 'view'],
-                    ],
                 ],
             ],
             [
