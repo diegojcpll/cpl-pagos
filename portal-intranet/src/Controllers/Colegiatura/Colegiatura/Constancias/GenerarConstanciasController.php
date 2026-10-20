@@ -116,6 +116,8 @@ class GenerarConstanciasController
 
         $emision = (string) ($row['tra_fecha_actualizacion'] ?: ($row['tra_fecha_creacion'] ?: date('Y-m-d H:i:s')));
 
+        constancia_pdf_actualizar_habilidad($pdo, $colId, (string) $row['tit_nombre'], $emision);
+
         constancia_pdf_emitir([
             'tit_nombre' => (string) $row['tit_nombre'],
             'per_nombres' => $row['per_nombres'],

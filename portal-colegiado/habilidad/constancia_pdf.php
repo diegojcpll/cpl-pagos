@@ -59,6 +59,7 @@ try {
                  p.per_ape_paterno,
                  p.per_ape_materno,
                  p.per_razon_social,
+                 c.col_id,
                  c.col_nro_registro_cpp,
                  c.col_fecha_vencimiento_habilidad
          FROM tramite t
@@ -109,6 +110,8 @@ try {
 } catch (Throwable $e) {
     // Si el conteo falla, no impedimos la descarga al colegiado.
 }
+
+constancia_pdf_actualizar_habilidad($pdo, (int) ($row['col_id'] ?? 0), (string) $row['tit_nombre'], $emision);
 
 constancia_pdf_emitir([
     'tit_nombre' => (string) $row['tit_nombre'],

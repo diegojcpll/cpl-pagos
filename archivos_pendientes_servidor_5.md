@@ -44,3 +44,10 @@ Recordatorios para armar el zip del profe:
 - [ ] portal-intranet/public/assets/css/colegiatura/colegiado/informacionColegiado/datos_generales.css
 - [ ] portal-intranet/src/Services/Colegiatura/Colegiado/InformacionColegiado/ColegiadoService.php
 - [ ] portal-intranet/views/colegiatura/colegiado/informacionColegiado/datos_generales.php
+
+### 2026-10-19 · Constancia de habilidad: renueva el vencimiento de la ficha
+- Al emitir una constancia de **habilidad** (Estatuto Art. 47: dura 3 meses desde su emisión) se guarda en la ficha del colegiado emisión + 3 meses (`col_fecha_vencimiento_habilidad`), solo hacia adelante. La de no adeudo no lo toca. Sin cambios de base de datos. Probado con un colegiado de prueba (restaurado).
+- [ ] core/constancia_pdf_render.php
+- [ ] portal-intranet/src/Controllers/Colegiatura/Colegiatura/Constancias/GenerarConstanciasController.php
+- [ ] portal-colegiado/habilidad/constancia_pdf.php
+

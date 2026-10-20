@@ -117,6 +117,26 @@ class ConstanciaPDF extends FPDF
 
 
 /**
+ * Estatuto Art. 47: la constancia de habilidad dura 3 meses desde su emisión. Al emitirla se deja ese vencimiento en la
+ * ficha del colegiado (nunca hacia atrás). No lanza: si falla, la constancia se entrega igual.
+ */
+function constancia_pdf_actualizar_habilidad(\PDO $pdo, int $colId, string $titNombre, string $emision): void
+{
+    if ($colId <= 0 || constancia_pdf_tipo($titNombre) !== 'habilidad' || ($ts = strtotime($emision)) === false) {
+        return;
+    }
+
+    try {
+        $pdo->prepare(
+            'UPDATE COLEGIADO SET col_fecha_vencimiento_habilidad = ?
+              WHERE col_id = ? AND (col_fecha_vencimiento_habilidad IS NULL OR col_fecha_vencimiento_habilidad < ?)'
+        )->execute([date('Y-m-d', strtotime('+3 months', $ts)), $colId, date('Y-m-d', strtotime('+3 months', $ts))]);
+    } catch (\Throwable $e) {
+        error_log('constancia habilidad: ' . $e->getMessage());
+    }
+}
+
+/**
  * Entrega el PDF como descarga y termina la ejecución.
  *
  * @param array{tit_nombre:string,per_nombres:?string,per_ape_paterno:?string,per_ape_materno:?string,
