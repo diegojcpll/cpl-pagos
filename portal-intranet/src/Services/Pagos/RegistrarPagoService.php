@@ -123,6 +123,9 @@ final class RegistrarPagoService
             throw new RuntimeException('No se pudo registrar el pago: ' . $error->getMessage(), previous: $error);
         }
 
+        // Estatuto Art. 69: al ponerse al día se rehabilita en el acto (y si aún debe 3 meses o más, sigue inhabilitado).
+        HabilitacionAutomatica::porPersona($pdo, (int) $perId);
+
         $filas = $this->pagos->listarPorPersona((int) $perId);
         $filasDeEstePago = array_values(array_filter($filas, static fn (array $f): bool => (int) $f['pago_id'] === $pagoId));
 

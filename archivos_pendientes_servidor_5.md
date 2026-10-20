@@ -51,3 +51,9 @@ Recordatorios para armar el zip del profe:
 - [ ] portal-intranet/src/Controllers/Colegiatura/Colegiatura/Constancias/GenerarConstanciasController.php
 - [ ] portal-colegiado/habilidad/constancia_pdf.php
 
+### 2026-10-19 · Habilitación automática por mora (Estatuto Art. 69)
+- La regla ya existía en «Moras y multas / Recalcular habilitación» (3 cuotas vencidas = Inhabilitado, 7 = Suspendido; Licencia, Expulsado y sancionados no se tocan), pero solo se aplicaba al pulsar el botón. Ahora corre sola: (1) justo después de registrar un pago (se rehabilita en el acto al ponerse al día) y (2) una vez al día, con la primera visita a una pantalla del panel (marca en `storage/habilitacion_ultima_corrida.txt`, después de enviar la página). Cada cambio queda en la bitácora. Sin cambios de BD. Probado con un colegiado de prueba (3 cuotas vencidas → Inhabilitado; pagadas → Habilitado; datos de prueba borrados).
+- [ ] portal-intranet/src/Services/Pagos/HabilitacionAutomatica.php (nuevo)
+- [ ] portal-intranet/src/Services/Pagos/RegistrarPagoService.php
+- [ ] portal-intranet/public/index.php
+

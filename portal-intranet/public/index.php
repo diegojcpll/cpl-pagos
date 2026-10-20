@@ -81,4 +81,16 @@ $router->setBasePath($prefijoRouter);
 require PORTAL_INTRANET_ROOT . '/routes/web.php';
 require PORTAL_INTRANET_ROOT . '/routes/api.php';
 
+// Estatuto Art. 69: una vez al día, con la primera visita a una pantalla del panel, se recalcula la habilitación por mora.
+// Se hace después de enviar la respuesta para no retrasar la página.
+if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && !empty($_SESSION['user']) && strpos($rutaPeticion, '/api/') === false) {
+    $usuIdMora = isset($_SESSION['user']['id']) ? (int) $_SESSION['user']['id'] : null;
+    register_shutdown_function(static function () use ($usuIdMora): void {
+        if (function_exists('fastcgi_finish_request')) {
+            fastcgi_finish_request();
+        }
+        \PortalIntranet\Services\Pagos\HabilitacionAutomatica::corridaDiaria($usuIdMora);
+    });
+}
+
 $router->run();
