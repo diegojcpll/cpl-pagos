@@ -26,6 +26,19 @@ final class NotificadorEstadoService
             return null;
         }
 
+        // Solicitud de colegiatura: el correo habla de «solicitud de colegiatura» y usa su N.° de expediente (CPL-AAAA-0001).
+        if ($destino['tc_id'] !== null) {
+            require_once PROJECT_ROOT . '/core/lib/ColegiaturaMailer.php';
+
+            return [
+                'evento' => $evento,
+                'para' => $destino['correo'],
+                'nombre' => $destino['nombre'],
+                'expediente' => \ColegiaturaMailer::numeroExpediente($destino['tc_id']),
+                'comentario' => $comentario,
+            ];
+        }
+
         return [
             'evento' => $evento,
             'para' => $destino['correo'],
@@ -38,6 +51,39 @@ final class NotificadorEstadoService
             'prefijo' => 'Trámites CPL',
             'etiquetaRef' => 'N.° de trámite',
         ];
+    }
+
+    /**
+     * Si el trámite es una solicitud de colegiatura, anota el cambio de estado en el seguimiento de su expediente
+     * (Trazabilidad de expedientes). Nunca lanza: el seguimiento no debe impedir cambiar el estado del trámite.
+     */
+    public function registrarSeguimiento(int $traId, string $estado, string $comentario): void
+    {
+        try {
+            $destino = $this->repositorio->destinatarioTramite($traId);
+            $tcId = $destino['tc_id'] ?? null;
+
+            if ($tcId === null) {
+                return;
+            }
+
+            $usuario = function_exists('currentUser') ? (currentUser() ?? []) : [];
+            $responsable = trim(((string) ($usuario['nombres'] ?? '')) . ' ' . ((string) ($usuario['apellido'] ?? '')));
+
+            $this->repositorio->registrarEtapa(
+                $tcId,
+                match ($estado) {
+                    'Observados' => 'Observado',
+                    'En revisión', 'Pendiente' => 'En trámite',
+                    default => 'Completado',
+                },
+                $responsable !== '' ? $responsable : 'Trámites',
+                $comentario !== '' ? $comentario : 'Estado del trámite: ' . $estado,
+                isset($usuario['id']) ? (int) $usuario['id'] : null
+            );
+        } catch (\Throwable $e) {
+            error_log('[Seguimiento] No se pudo registrar la etapa del trámite ' . $traId . ': ' . $e->getMessage());
+        }
     }
 
     /** Prepara el aviso de un ticket; null si ese estado no se notifica o no hay correo. @return array<string,mixed>|null */

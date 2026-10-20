@@ -104,6 +104,7 @@ class TramiteController
 
                     // Se responde YA y el aviso por correo al solicitante se envía después, en segundo plano.
                     $notificador = new \PortalIntranet\Services\Correo\NotificadorEstadoService();
+                    $notificador->registrarSeguimiento($traId, $nuevoEstado, $comentario);
                     $aviso = $notificador->prepararTramite($traId, $nuevoEstado, $comentario);
                     \PortalIntranet\Support\RespuestaTemprana::json(['ok' => true, 'estado' => $nuevoEstado, 'msg' => 'Trámite actualizado correctamente.']);
                     $notificador->enviar($aviso);

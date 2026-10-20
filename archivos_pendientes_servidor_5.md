@@ -18,3 +18,10 @@ Recordatorios para armar el zip del profe:
 ### 2026-10-19 · Trámites: «Tipo de trámite» centrado como «Estado»
 - El profe observó que la etiqueta del tipo de trámite (p. ej. «Colegiatura») se veía mal centrada. La regla genérica de la celda convertía la etiqueta en un bloque del ancho de la columna; ahora es una píldora que se ajusta a su texto, centrada en horizontal y vertical como la de «Estado» (el texto largo se sigue cortando con puntos suspensivos). Medido: misma altura (28 px) y centro igual al de la celda.
 - [ ] portal-intranet/public/assets/css/administracion/tramites_admin.css
+
+### 2026-10-19 · La solicitud de colegiatura va a Trámites, ya no a Mesa de partes
+- El docente indicó que la solicitud de colegiatura debe atenderse en **Trámites** (antes el formulario público la creaba también en Mesa de partes y quedaba duplicada). Ahora el formulario solo crea el trámite (con su expediente y su primera etapa de seguimiento) y manda el correo de confirmación. **Trámites** pasa a hacer lo que hacía Mesa de partes con estas solicitudes: al cambiar el estado registra la etapa en el seguimiento (Trazabilidad de expedientes) y envía el correo con el texto de «solicitud de colegiatura» y su N.° de expediente (CPL-AAAA-0001). Probado: sin filas nuevas en Mesa de partes, etapas registradas y 3 correos. Las solicitudes viejas que ya estaban en Mesa de partes se quedan ahí.
+- [ ] portal-public/servicios_tramites/colegiatura_formulario.php
+- [ ] portal-intranet/src/Repositories/Correo/NotificacionRepository.php
+- [ ] portal-intranet/src/Services/Correo/NotificadorEstadoService.php
+- [ ] portal-intranet/src/Controllers/PortalWeb/GestionOperativa/TramiteController.php
