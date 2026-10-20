@@ -66,6 +66,11 @@ final class ColegiadoService
             $campos['col_fecha_vigencia'] = date('Y-m-d', strtotime($campos['col_fecha_registro'] . ' +2 years'));
         }
 
+        // La habilidad dura 3 meses desde la primera constancia, que se emite al registrar (Art. 47).
+        if ($campos['col_fecha_vencimiento_habilidad'] === null) {
+            $campos['col_fecha_vencimiento_habilidad'] = date('Y-m-d', strtotime($campos['col_fecha_registro'] . ' +3 months'));
+        }
+
         $errores = $this->validar($perId, $campos, null);
 
         if ($errores !== []) {

@@ -191,6 +191,7 @@
                                         <div class="maintenance-form__group">
                                             <label for="colegiadoFechaVencimiento">Vencimiento de habilidad</label>
                                             <input type="date" id="colegiadoFechaVencimiento" name="col_fecha_vencimiento_habilidad">
+                                            <p class="maintenance-form__help">La constancia de habilidad dura 3 meses desde su emisión (Art. 47). Se calcula sola desde la fecha de registro.</p>
                                         </div>
 
                                         <div class="maintenance-form__group">

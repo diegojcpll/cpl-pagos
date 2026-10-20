@@ -39,7 +39,8 @@ Recordatorios para armar el zip del profe:
 ### 2026-10-19 · Datos generales del colegiado: fechas automáticas (registro y vigencia del carné)
 - **Fecha de registro:** en un colegiado nuevo viene con la fecha del sistema (editable, por si se carga un colegiado antiguo); el servidor la fija si llega vacía. En un colegiado existente no se cambia si ya tiene valor; si está vacía (datos antiguos) se puede completar.
 - **Vigencia del carné:** se calcula sola = registro + 2 años (Estatuto Art. 99.f; Reglamento Art. 57) y es de solo lectura (la renovación tiene su propia acción «Renovar carné»); el servidor también la calcula al crear.
-- **Pendiente:** «Vencimiento de habilidad» sigue manual; falta confirmar la regla con el docente / Estatuto (la sesión del cuaderno NotebookLM caducó: hace falta `nlm login`).
+- **Vencimiento de habilidad:** también automático y de solo lectura = registro + 3 meses (Art. 47: la constancia dura 3 meses desde su emisión; la primera se emite al registrar). La constancia en PDF ya calcula su propia vigencia desde la emisión.
 - [ ] portal-intranet/public/assets/js/colegiatura/colegiado/informacionColegiado/datos_generales.js
 - [ ] portal-intranet/public/assets/css/colegiatura/colegiado/informacionColegiado/datos_generales.css
 - [ ] portal-intranet/src/Services/Colegiatura/Colegiado/InformacionColegiado/ColegiadoService.php
+- [ ] portal-intranet/views/colegiatura/colegiado/informacionColegiado/datos_generales.php

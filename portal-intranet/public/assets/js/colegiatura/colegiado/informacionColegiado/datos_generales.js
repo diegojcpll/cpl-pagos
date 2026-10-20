@@ -103,6 +103,7 @@ function configurarEventos() {
     colegiadoCategoria?.addEventListener('change', aplicarReglasCategoria);
     // La vigencia del carné no se escribe: el carné dura 2 años desde el registro (Art. 99.f; la renovación tiene su propia acción).
     if (colegiadoFechaVigencia) colegiadoFechaVigencia.readOnly = true;
+    if (colegiadoFechaVencimiento) colegiadoFechaVencimiento.readOnly = true;
     colegiadoFechaRegistro?.addEventListener('change', () => {
         if (modoFormularioColegiado.value === 'crear' || colegiadoFechaVigencia.value === '') calcularVigenciaDelCarne();
     });
@@ -487,6 +488,7 @@ function calcularVigenciaDelCarne() {
 
     if (!colegiadoFechaRegistro.value) {
         colegiadoFechaVigencia.value = '';
+        if (colegiadoFechaVencimiento) colegiadoFechaVencimiento.value = '';
         return;
     }
 
@@ -494,9 +496,22 @@ function calcularVigenciaDelCarne() {
 
     if (Number.isNaN(base.getTime())) return;
 
+    const aISO = (f) => {
+        f.setMinutes(f.getMinutes() - f.getTimezoneOffset());
+        return f.toISOString().slice(0, 10);
+    };
+
+    // Habilidad: la constancia dura 3 meses desde su emisión (Art. 47); la primera se emite al registrar.
+    // Se fija el día al fin de mes si el mes de destino es más corto (30/11 + 3 meses = 28/02, no 02/03).
+    const habilidad = new Date(base);
+    const dia = habilidad.getDate();
+    habilidad.setDate(1);
+    habilidad.setMonth(habilidad.getMonth() + 3);
+    habilidad.setDate(Math.min(dia, new Date(habilidad.getFullYear(), habilidad.getMonth() + 1, 0).getDate()));
+    if (colegiadoFechaVencimiento) colegiadoFechaVencimiento.value = aISO(habilidad);
+
     base.setFullYear(base.getFullYear() + 2);
-    base.setMinutes(base.getMinutes() - base.getTimezoneOffset());
-    colegiadoFechaVigencia.value = base.toISOString().slice(0, 10);
+    colegiadoFechaVigencia.value = aISO(base);
 }
 
 async function abrirVistaNuevaColegiado() {
