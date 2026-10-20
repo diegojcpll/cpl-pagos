@@ -341,6 +341,18 @@ function mostrarEstadoError(mensaje) {
 |--------------------------------------------------------------------------
 */
 
+/** La categoría «Ordinario» viene elegida por defecto (la que corresponde a casi todos los postulantes); se puede cambiar. */
+function seleccionarCategoriaPorDefecto() {
+    if (!incorporarCategoria) return;
+
+    const ordinaria = categoriasDisponibles.find((c) => String(c.cat_nombre ?? '').trim().toLowerCase() === 'ordinario');
+
+    if (!ordinaria) return;
+
+    incorporarCategoria.value = String(ordinaria.cat_id);
+    incorporarCategoria.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
 async function asegurarCatalogosCargados() {
     if (catalogosCargados) {
         return;
@@ -364,6 +376,7 @@ async function asegurarCatalogosCargados() {
         if (incorporarCategoria) {
             incorporarCategoria.innerHTML = '<option value="">Selecciona la categoría</option>'
                 + categoriasDisponibles.map((c) => `<option value="${c.cat_id}">${escaparHtml(c.cat_nombre)}</option>`).join('');
+            seleccionarCategoriaPorDefecto();
         }
     } catch (error) {
         console.error('Error al cargar categorías:', error);
@@ -417,6 +430,7 @@ async function abrirVistaIncorporar(tcId) {
     await asegurarCatalogosCargados();
 
     formIncorporar.reset();
+    seleccionarCategoriaPorDefecto();
     limpiarErroresFormulario();
     incorporarCrearUsuario.checked = true;
     actualizarVisibilidadCredenciales();

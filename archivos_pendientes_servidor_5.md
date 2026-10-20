@@ -31,3 +31,7 @@ Recordatorios para armar el zip del profe:
 - [ ] portal-intranet/views/portalWeb/gestionOperativa/mesa_partes.php
 - [ ] portal-intranet/public/assets/js/portalWeb/gestion_operativa/mesa_partes.js
 - [ ] portal-intranet/public/assets/css/portalWeb/gestion_operativa/mesa_partes.css
+
+### 2026-10-19 · Incorporar colegiado: categoría «Ordinario» por defecto
+- El combo «Categoría» de «Datos de incorporación» ya viene elegido en **Ordinario** (se busca por nombre, no por número, y se vuelve a aplicar al abrir cada postulante); se puede cambiar. Probado con un postulante de prueba.
+- [ ] portal-intranet/public/assets/js/colegiatura/colegiatura/incorporacion/incorporar_colegiados.js
