@@ -124,3 +124,6 @@ Cada uno sigue el mismo patrón (Controller/Service/Repository + vista + JS + CS
 
 ## Actualización 2026-10-19: estados de inscripción = Inscrito / Retirado / Culminado
 - Reemplaza la decisión anterior (Inscrito y Cancelado). **13.ª migración** `migracion_estados_inscripcion_retirado_culminado.sql`: «C» ahora es Culminado (cuenta y certifica) y «R» Retirado (no cuenta); las canceladas pasan a Retirado. Tras `git pull` en laptop 1: ejecutarla. Del zip de Inscripciones del compañero no se tomó código: el nuestro es más completo.
+
+## Actualización 2026-10-19 (noche): libreta 4 cerrada, empieza la versión 3
+- La versión 2 del sistema ya está subida y funcionando en el servidor (libreta 4 cerrada). Las correcciones que pide el profe (versión 3) van en `archivos_pendientes_servidor_5.md`. Las 13 migraciones SQL ya están aplicadas en el servidor.
