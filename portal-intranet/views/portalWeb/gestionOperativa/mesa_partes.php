@@ -121,7 +121,6 @@
                                 <tr>
                                     <th scope="col">ID</th>
                                     <th scope="col">Solicitante</th>
-                                    <th scope="col">Tipo persona</th>
                                     <th scope="col">Asunto</th>
                                     <th scope="col">Estado</th>
                                     <th scope="col">Fecha límite</th>
@@ -130,7 +129,7 @@
                             </thead>
                             <tbody id="tablaMesaPartesBody">
                                 <tr>
-                                    <td colspan="7" class="maintenance-table-empty">
+                                    <td colspan="6" class="maintenance-table-empty">
                                         <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
                                         <span>Cargando solicitudes...</span>
                                     </td>

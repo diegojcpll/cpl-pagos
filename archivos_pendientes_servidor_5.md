@@ -25,3 +25,9 @@ Recordatorios para armar el zip del profe:
 - [ ] portal-intranet/src/Repositories/Correo/NotificacionRepository.php
 - [ ] portal-intranet/src/Services/Correo/NotificadorEstadoService.php
 - [ ] portal-intranet/src/Controllers/PortalWeb/GestionOperativa/TramiteController.php
+
+### 2026-10-19 · Mesa de partes: la tabla ya no hace scroll horizontal
+- La tabla hacía scroll porque reservaba un ancho mínimo grande y 8 botones de acciones en una sola línea. Se quitó la columna «Tipo persona» (sigue en el detalle y en el filtro «Tipo»), se ajustaron los anchos (mínimo 720 px) y los botones pasan a una segunda línea si la celda es angosta. Medido a 1600, 1366 y 1100 px: sin barra horizontal.
+- [ ] portal-intranet/views/portalWeb/gestionOperativa/mesa_partes.php
+- [ ] portal-intranet/public/assets/js/portalWeb/gestion_operativa/mesa_partes.js
+- [ ] portal-intranet/public/assets/css/portalWeb/gestion_operativa/mesa_partes.css

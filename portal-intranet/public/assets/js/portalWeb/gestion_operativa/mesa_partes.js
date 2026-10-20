@@ -331,7 +331,7 @@ function renderizarTablaMesa(registros) {
     if (registros.length === 0) {
         tablaMesaPartesBody.innerHTML = `
             <tr>
-                <td colspan="7" class="maintenance-table-empty">
+                <td colspan="6" class="maintenance-table-empty">
                     <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
                     <span>Sin solicitudes que coincidan con los filtros.</span>
                 </td>
@@ -381,7 +381,6 @@ function crearFilaMesa(item) {
                     <span>${escaparHtml(item.correo || 'Sin correo')}</span>
                 </div>
             </td>
-            <td><span class="status-badge status-badge--info">${escaparHtml(item.tipo_persona || 'No definido')}</span></td>
             <td>${escaparHtml(item.asunto) || '—'}</td>
             <td><span class="status-badge ${badge}">${escaparHtml(estado)}</span></td>
             <td>
@@ -722,7 +721,7 @@ function mostrarEstadoCargaMesa() {
     if (tablaMesaPartesBody) {
         tablaMesaPartesBody.innerHTML = `
             <tr>
-                <td colspan="7" class="maintenance-table-empty">
+                <td colspan="6" class="maintenance-table-empty">
                     <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
                     <span>Cargando solicitudes...</span>
                 </td>
@@ -737,7 +736,7 @@ function mostrarEstadoErrorMesa(mensaje) {
     if (tablaMesaPartesBody) {
         tablaMesaPartesBody.innerHTML = `
             <tr>
-                <td colspan="7" class="maintenance-table-empty">
+                <td colspan="6" class="maintenance-table-empty">
                     <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
                     <span>${escaparHtml(mensaje)}</span>
                 </td>
