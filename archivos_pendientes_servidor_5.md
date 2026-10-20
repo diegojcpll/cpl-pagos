@@ -35,3 +35,11 @@ Recordatorios para armar el zip del profe:
 ### 2026-10-19 · Incorporar colegiado: categoría «Ordinario» por defecto
 - El combo «Categoría» de «Datos de incorporación» ya viene elegido en **Ordinario** (se busca por nombre, no por número, y se vuelve a aplicar al abrir cada postulante); se puede cambiar. Probado con un postulante de prueba.
 - [ ] portal-intranet/public/assets/js/colegiatura/colegiatura/incorporacion/incorporar_colegiados.js
+
+### 2026-10-19 · Datos generales del colegiado: fechas automáticas (registro y vigencia del carné)
+- **Fecha de registro:** en un colegiado nuevo viene con la fecha del sistema (editable, por si se carga un colegiado antiguo); el servidor la fija si llega vacía. En un colegiado existente no se cambia si ya tiene valor; si está vacía (datos antiguos) se puede completar.
+- **Vigencia del carné:** se calcula sola = registro + 2 años (Estatuto Art. 99.f; Reglamento Art. 57) y es de solo lectura (la renovación tiene su propia acción «Renovar carné»); el servidor también la calcula al crear.
+- **Pendiente:** «Vencimiento de habilidad» sigue manual; falta confirmar la regla con el docente / Estatuto (la sesión del cuaderno NotebookLM caducó: hace falta `nlm login`).
+- [ ] portal-intranet/public/assets/js/colegiatura/colegiado/informacionColegiado/datos_generales.js
+- [ ] portal-intranet/public/assets/css/colegiatura/colegiado/informacionColegiado/datos_generales.css
+- [ ] portal-intranet/src/Services/Colegiatura/Colegiado/InformacionColegiado/ColegiadoService.php

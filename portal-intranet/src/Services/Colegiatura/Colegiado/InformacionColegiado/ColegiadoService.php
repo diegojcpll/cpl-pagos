@@ -58,6 +58,14 @@ final class ColegiadoService
         $perId = (int) ($input['per_id'] ?? 0);
         $campos = $this->extraerCampos($input);
 
+        // Fechas automáticas de un colegiado nuevo: el registro es la fecha del sistema y el carné vence a los 2 años (Art. 99.f).
+        if ($campos['col_fecha_registro'] === null) {
+            $campos['col_fecha_registro'] = date('Y-m-d');
+        }
+        if ($campos['col_fecha_vigencia'] === null && $campos['cat_id'] !== self::CATEGORIA_HONORARIO) {
+            $campos['col_fecha_vigencia'] = date('Y-m-d', strtotime($campos['col_fecha_registro'] . ' +2 years'));
+        }
+
         $errores = $this->validar($perId, $campos, null);
 
         if ($errores !== []) {

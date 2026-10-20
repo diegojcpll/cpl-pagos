@@ -101,16 +101,10 @@ function configurarEventos() {
 
     btnNuevoColegiado?.addEventListener('click', abrirVistaNuevaColegiado);
     colegiadoCategoria?.addEventListener('change', aplicarReglasCategoria);
-    // Sugerencia: el carné vence a los 2 años (Art. 99.f); solo si el campo está vacío y se puede cambiar.
+    // La vigencia del carné no se escribe: el carné dura 2 años desde el registro (Art. 99.f; la renovación tiene su propia acción).
+    if (colegiadoFechaVigencia) colegiadoFechaVigencia.readOnly = true;
     colegiadoFechaRegistro?.addEventListener('change', () => {
-        if (colegiadoFechaVigencia && colegiadoFechaVigencia.value === '' && colegiadoFechaRegistro.value) {
-            const base = new Date(`${colegiadoFechaRegistro.value.slice(0, 10)}T00:00:00`);
-
-            if (!Number.isNaN(base.getTime())) {
-                base.setFullYear(base.getFullYear() + 2);
-                colegiadoFechaVigencia.value = base.toISOString().slice(0, 10);
-            }
-        }
+        if (modoFormularioColegiado.value === 'crear' || colegiadoFechaVigencia.value === '') calcularVigenciaDelCarne();
     });
     btnVolverListaColegiado?.addEventListener('click', cerrarVistaFormularioColegiado);
     document.getElementById('btnCancelarColegiado')?.addEventListener('click', cerrarVistaFormularioColegiado);
@@ -479,6 +473,32 @@ function poblarSelectPersonas(personaActualId, personaActualLabel) {
 |--------------------------------------------------------------------------
 */
 
+/** Fecha de hoy (AAAA-MM-DD) con el reloj del equipo; el servidor vuelve a fijarla con su propia fecha si llega vacía. */
+function fechaDeHoy() {
+    const ahora = new Date();
+    ahora.setMinutes(ahora.getMinutes() - ahora.getTimezoneOffset());
+
+    return ahora.toISOString().slice(0, 10);
+}
+
+/** Vigencia del carné = fecha de registro + 2 años (Estatuto Art. 99.f; Reglamento Art. 57). */
+function calcularVigenciaDelCarne() {
+    if (!colegiadoFechaVigencia) return;
+
+    if (!colegiadoFechaRegistro.value) {
+        colegiadoFechaVigencia.value = '';
+        return;
+    }
+
+    const base = new Date(`${colegiadoFechaRegistro.value.slice(0, 10)}T00:00:00`);
+
+    if (Number.isNaN(base.getTime())) return;
+
+    base.setFullYear(base.getFullYear() + 2);
+    base.setMinutes(base.getMinutes() - base.getTimezoneOffset());
+    colegiadoFechaVigencia.value = base.toISOString().slice(0, 10);
+}
+
 async function abrirVistaNuevaColegiado() {
     await asegurarCatalogosCargados();
 
@@ -489,6 +509,9 @@ async function abrirVistaNuevaColegiado() {
     colegiadoId.value = '';
     colegiadoNroHijos.value = '0';
     poblarSelectPersonas(null, null);
+    colegiadoFechaRegistro.readOnly = false;
+    colegiadoFechaRegistro.value = fechaDeHoy();
+    calcularVigenciaDelCarne();
 
     if (tituloVistaFormularioColegiado) tituloVistaFormularioColegiado.textContent = 'Nuevo colegiado';
     descripcionModalColegiado.textContent = 'Completa los datos del colegiado.';
@@ -553,6 +576,8 @@ async function abrirVistaEditarColegiado(id) {
 
     colegiadoNroRegistro.value = registro.col_nro_registro_cpp ?? '';
     colegiadoFechaRegistro.value = registro.col_fecha_registro ?? '';
+    // Solo se bloquea si ya tiene fecha; los colegiados antiguos sin fecha de registro la pueden completar.
+    colegiadoFechaRegistro.readOnly = Boolean(registro.col_fecha_registro);
     colegiadoFechaVencimiento.value = registro.col_fecha_vencimiento_habilidad ?? '';
     colegiadoFechaVigencia.value = registro.col_fecha_vigencia ?? '';
     colegiadoCategoria.value = registro.cat_id ?? '';
