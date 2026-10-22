@@ -303,8 +303,12 @@ final class TrasladoAdscripcionService
             $errores['nro_registro'] = 'Ya existe un colegiado con ese número de registro.';
         }
 
-        if ($this->repositorio->existePersonaConDocumento((string) $fila['tas_tipo_dociden'], (string) $fila['tas_nro_dociden'])) {
-            $errores['general'] = 'Ya existe una persona registrada con ese mismo documento de identidad. Revisa manualmente antes de continuar.';
+        // Si la persona ya existe (p. ej. registrada en Pagos como deudor) se reutiliza en vez de duplicarla; solo se bloquea si YA es colegiada.
+        $personaExistente = $this->repositorio->personaPorDocumento((string) $fila['tas_tipo_dociden'], (string) $fila['tas_nro_dociden']);
+
+        if ($personaExistente !== null && $personaExistente['col_id'] !== null) {
+            $errores['general'] = 'Esta persona ya es colegiada' . ($personaExistente['col_nro_registro_cpp'] !== null ? ' (N.° ' . $personaExistente['col_nro_registro_cpp'] . ')' : '')
+                . ': no se puede recibir como traslado entrante. Revisa el documento de identidad.';
         }
 
         $habilitado = $this->repositorio->idEstadoHabilitacionPorAbreviatura('HAB');
@@ -317,8 +321,8 @@ final class TrasladoAdscripcionService
             throw new ValidationException('Revisa los campos señalados.', $errores);
         }
 
-        $this->repositorio->transaccion(function () use ($id, $fila, $nroRegistro, $habilitado, $hoy): void {
-            $perId = $this->repositorio->crearPersonaEntrante([
+        $this->repositorio->transaccion(function () use ($id, $fila, $nroRegistro, $habilitado, $hoy, $personaExistente): void {
+            $perId = $personaExistente !== null ? $personaExistente['per_id'] : $this->repositorio->crearPersonaEntrante([
                 'tipo' => $fila['tas_tipo_dociden'],
                 'nro' => $fila['tas_nro_dociden'],
                 'ape_paterno' => $fila['tas_ape_paterno'],

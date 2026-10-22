@@ -201,3 +201,17 @@ Recordatorios para armar el zip del profe:
 - [ ] portal-intranet/public/index.php (ya listado)
 - Prueba después de subir (con el SMTP configurado): registrar un pago a un colegiado con correo: le llega el aviso; cambiar el correo de un colegiado de prueba: llega el aviso al anterior.
 
+### 2026-10-21 · Una sola persona en todo el sistema (propuesta 10)
+- **Traslados de adscripción:** el traslado guardaba su propia copia del nombre, documento, correo y celular del colegiado, que quedaba desactualizada si luego cambiaban. Ahora, mientras el traslado esté enlazado a un colegiado, **lo que se muestra sale de PERSONA** (la copia solo se usa si la persona todavía no existe).
+- **Traslado entrante de alguien que ya está en el sistema** (por ejemplo registrado en Pagos como deudor o inscrito a un evento): antes se bloqueaba con «ya existe una persona con ese documento; revisa manualmente». Ahora **se reutiliza esa persona** (igual que en Incorporar colegiados) y se le crea su registro de colegiado; solo se rechaza si esa persona **ya es colegiada**.
+- **Mesa de Partes:** el detalle de cada solicitud tiene un campo nuevo **«Condición en el Colegio»**: si el documento de quien escribe coincide con un colegiado, muestra «Colegiado N.° … · Habilitado/Inhabilitado»; así no hay que buscarlo a mano.
+- **Exoneraciones:** no repetían datos del colegiado (solo guardan los del representante, que es otra persona); no necesitaron cambio.
+- Sin cambios de base de datos.
+- [ ] portal-intranet/src/Repositories/Colegiatura/Colegiatura/Traslados/TrasladoAdscripcionRepository.php (ya listado)
+- [ ] portal-intranet/src/Services/Colegiatura/Colegiatura/Traslados/TrasladoAdscripcionService.php (ya listado)
+- [ ] portal-intranet/src/Repositories/PortalWeb/GestionOperativa/MesaPartesRepository.php
+- [ ] portal-intranet/src/Services/PortalWeb/GestionOperativa/MesaPartesService.php
+- [ ] portal-intranet/views/portalWeb/gestionOperativa/mesa_partes.php
+- [ ] portal-intranet/public/assets/js/portalWeb/gestion_operativa/mesa_partes.js
+- Prueba después de subir (Ctrl+F5): abrir el detalle de una solicitud de Mesa de Partes de un colegiado: aparece «Colegiado N.° …»; completar un traslado entrante de una persona ya registrada en Pagos: ya no se bloquea.
+

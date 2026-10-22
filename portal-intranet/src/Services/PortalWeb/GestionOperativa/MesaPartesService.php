@@ -54,6 +54,10 @@ final class MesaPartesService
                 'fecha_registro' => $item['fecha_registro'] ?? '',
                 'fecha_limite' => $item['fecha_limite'] ?? '',
                 'observacion' => $item['observacion'] ?? '',
+                // Si el documento de quien escribe coincide con un colegiado, se indica (evita buscarlo a mano).
+                'colegiado' => !empty($item['colegiado_nro'])
+                    ? 'Colegiado N.° ' . $item['colegiado_nro'] . (!empty($item['colegiado_estado']) ? ' · ' . $item['colegiado_estado'] : '')
+                    : '',
                 'pdfs' => $this->normalizarRutasPdf($item['rutas_pdf'] ?? '', $basePath),
             ];
         }, $filas);

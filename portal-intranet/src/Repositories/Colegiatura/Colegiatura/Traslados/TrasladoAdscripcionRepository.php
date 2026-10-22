@@ -16,8 +16,11 @@ final class TrasladoAdscripcionRepository extends BaseRepository
     private const CONCEPTOS_CUOTA = ['COL-CUO-ORDI', 'COL-CUO-EXTR'];
 
     private const COLUMNAS = '
-        t.tas_id, t.tas_tipo, t.col_id, t.tas_tipo_dociden, t.tas_nro_dociden,
-        t.tas_ape_paterno, t.tas_ape_materno, t.tas_nombres, t.tas_email, t.tas_celular,
+        t.tas_id, t.tas_tipo, t.col_id,
+        COALESCE(p.tipo_dociden_id, t.tas_tipo_dociden) AS tas_tipo_dociden, COALESCE(p.per_nro_dociden, t.tas_nro_dociden) AS tas_nro_dociden,
+        COALESCE(p.per_ape_paterno, t.tas_ape_paterno) AS tas_ape_paterno, COALESCE(p.per_ape_materno, t.tas_ape_materno) AS tas_ape_materno,
+        COALESCE(p.per_nombres, t.tas_nombres) AS tas_nombres, COALESCE(p.per_email, t.tas_email) AS tas_email,
+        COALESCE(p.per_celular, t.tas_celular) AS tas_celular,
         t.tas_sede_origen, t.tas_sede_destino, t.tas_nro_registro_origen,
         t.tas_doc_expediente, t.tas_doc_constancia, t.tas_doc_diploma, t.tas_doc_dni,
         t.tas_doc_fotos, t.tas_doc_recibo, t.tas_doc_declaracion, t.tas_doc_ficha,
@@ -27,13 +30,21 @@ final class TrasladoAdscripcionRepository extends BaseRepository
         td.tipo_dociden_abreviatura
     ';
 
-    /** @return array<int,array<string,mixed>> */
+    /**
+     * Los datos de la persona (nombre, documento, correo, celular) se leen de PERSONA cuando el traslado ya está enlazado a un
+     * colegiado: así no quedan desactualizados si cambian. La copia guardada en el traslado solo se usa mientras la persona
+     * todavía no existe en el sistema (traslado entrante sin completar).
+     *
+     * @return array<int,array<string,mixed>>
+     */
     public function listar(): array
     {
         return $this->consultar('
             SELECT ' . self::COLUMNAS . '
             FROM traslado_adscripcion t
-            LEFT JOIN TIPO_DOC_IDENTIDAD td ON td.tipo_dociden_id = t.tas_tipo_dociden
+            LEFT JOIN COLEGIADO c ON c.col_id = t.col_id
+            LEFT JOIN PERSONA p ON p.per_id = c.per_id
+            LEFT JOIN TIPO_DOC_IDENTIDAD td ON td.tipo_dociden_id = COALESCE(p.tipo_dociden_id, t.tas_tipo_dociden)
             ORDER BY t.tas_id DESC
         ');
     }
@@ -44,7 +55,9 @@ final class TrasladoAdscripcionRepository extends BaseRepository
         return $this->consultarUna('
             SELECT ' . self::COLUMNAS . '
             FROM traslado_adscripcion t
-            LEFT JOIN TIPO_DOC_IDENTIDAD td ON td.tipo_dociden_id = t.tas_tipo_dociden
+            LEFT JOIN COLEGIADO c ON c.col_id = t.col_id
+            LEFT JOIN PERSONA p ON p.per_id = c.per_id
+            LEFT JOIN TIPO_DOC_IDENTIDAD td ON td.tipo_dociden_id = COALESCE(p.tipo_dociden_id, t.tas_tipo_dociden)
             WHERE t.tas_id = ?
             LIMIT 1
         ', [$id]);
@@ -264,6 +277,30 @@ final class TrasladoAdscripcionRepository extends BaseRepository
     public function existePersonaConDocumento(string $tipoDociden, string $nroDociden): bool
     {
         return $this->consultarUna('SELECT per_id FROM PERSONA WHERE tipo_dociden_id = ? AND per_nro_dociden = ? LIMIT 1', [$tipoDociden, $nroDociden]) !== null;
+    }
+
+    /**
+     * Persona ya registrada con ese documento (por ejemplo desde Pagos, como deudor), y si ya es colegiada.
+     *
+     * @return array{per_id:int,col_id:?int,col_nro_registro_cpp:?string}|null
+     */
+    public function personaPorDocumento(string $tipoDociden, string $nroDociden): ?array
+    {
+        $f = $this->consultarUna(
+            'SELECT p.per_id, c.col_id, c.col_nro_registro_cpp
+               FROM PERSONA p
+               LEFT JOIN COLEGIADO c ON c.per_id = p.per_id
+              WHERE p.tipo_dociden_id = ? AND p.per_nro_dociden = ?
+              ORDER BY c.col_id IS NULL, p.per_id
+              LIMIT 1',
+            [$tipoDociden, $nroDociden]
+        );
+
+        return $f === null ? null : [
+            'per_id' => (int) $f['per_id'],
+            'col_id' => $f['col_id'] !== null ? (int) $f['col_id'] : null,
+            'col_nro_registro_cpp' => $f['col_nro_registro_cpp'] !== null ? (string) $f['col_nro_registro_cpp'] : null,
+        ];
     }
 
     public function existeNumeroRegistro(string $numero): bool

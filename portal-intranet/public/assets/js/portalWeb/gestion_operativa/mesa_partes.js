@@ -459,6 +459,7 @@ function abrirModalVerMesa(id) {
     set('verMesaSolicitante', item.solicitante);
     const documento = [item.tipo_documento, item.numero_documento].filter(Boolean).join(' - ');
     set('verMesaDocumento', documento);
+    set('verMesaColegiado', item.colegiado || 'No figura como colegiado');
     set('verMesaCorreo', item.correo);
     set('verMesaTelefono', item.telefono);
     set('verMesaDireccion', item.direccion);

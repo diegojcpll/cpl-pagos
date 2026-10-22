@@ -42,8 +42,18 @@ final class MesaPartesRepository extends BaseRepository
                 mp.per_nombres, mp.per_razon_social, mp.per_direccion,
                 mp.per_telefono, mp.per_email, mp.asunto, mp.mensaje,
                 mp.rutas_pdf, mp.fecha_registro, mp.fecha_limite,
-                mp.estado, mp.observacion
+                mp.estado, mp.observacion,
+                cm.col_nro_registro_cpp AS colegiado_nro, eh.esthab_nombre AS colegiado_estado
             FROM MESA_PARTES mp
+            LEFT JOIN (
+                SELECT p.per_nro_dociden, td.tipo_dociden_abreviatura AS abrev, MIN(c.col_id) AS col_id
+                  FROM PERSONA p
+                  INNER JOIN TIPO_DOC_IDENTIDAD td ON td.tipo_dociden_id = p.tipo_dociden_id
+                  INNER JOIN COLEGIADO c ON c.per_id = p.per_id
+                 GROUP BY p.per_nro_dociden, td.tipo_dociden_abreviatura
+            ) m ON m.per_nro_dociden = mp.per_nro_dociden AND m.abrev = mp.tipo_dociden_abreviatura
+            LEFT JOIN COLEGIADO cm ON cm.col_id = m.col_id
+            LEFT JOIN ESTADO_HABILITACION eh ON eh.esthab_id = cm.esthab_id
             ORDER BY mp.mesa_parte_id DESC
         ');
     }

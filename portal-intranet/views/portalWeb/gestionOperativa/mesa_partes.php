@@ -179,6 +179,7 @@
                     <div class="maintenance-detail-field"><p>Tipo persona</p><p id="verMesaTipoPersona">-</p></div>
                     <div class="maintenance-detail-field"><p>Solicitante</p><p id="verMesaSolicitante">-</p></div>
                     <div class="maintenance-detail-field"><p>Doc. identidad</p><p id="verMesaDocumento">-</p></div>
+                    <div class="maintenance-detail-field"><p>Condición en el Colegio</p><p id="verMesaColegiado">-</p></div>
                     <div class="maintenance-detail-field"><p>Correo</p><p id="verMesaCorreo">-</p></div>
                     <div class="maintenance-detail-field"><p>Teléfono</p><p id="verMesaTelefono">-</p></div>
                     <div class="maintenance-detail-field"><p>Dirección</p><p id="verMesaDireccion">-</p></div>
