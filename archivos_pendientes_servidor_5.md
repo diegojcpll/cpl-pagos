@@ -167,3 +167,18 @@ Recordatorios para armar el zip del profe:
 - [ ] portal-intranet/public/index.php
 - Prueba después de subir: en un curso terminado, marcar asistencia a alguien con el pago al día: el certificado aparece con el código; y si falta el pago, aparece al registrarlo.
 
+### 2026-10-21 · Datos personales: validación y constancia de quién cambió qué (propuesta 8)
+- **Portal del colegiado > Perfil:** el servidor ahora valida lo que se guarda (correo con formato válido, celular y teléfono solo números de 6 a 20 caracteres, longitudes, estado civil permitido) y responde con un mensaje claro en vez de guardar cualquier cosa. La **foto** se verifica por su contenido (un archivo falso con extensión .jpg se rechaza), se reduce a 800 px, se guarda como JPG sin metadatos (EXIF) y la foto anterior se borra para no acumular archivos.
+- **Constancia de cambios:** cada dato personal que cambia (correo, celular, teléfono, dirección, estado civil, contacto de emergencia, foto, y nombres/documento cuando los edita el personal) queda en la bitácora con el valor anterior y el nuevo, quién lo hizo y desde dónde: *Portal del colegiado*, *Pagos > Personas* o *Usuarios*. Guardar sin cambiar nada no anota nada.
+- **Dónde se ve:** en el intranet, **Colegiado > Expediente del colegiado**, nueva pestaña **«Cambios de datos»**.
+- Los datos personales viven en una sola tabla (PERSONA) que escriben varias pantallas, así que no hay «datos distintos en dos sitios»; lo que faltaba era saber quién los cambió. No se pide aprobación: lo editable por el colegiado es dato de contacto, no identidad (el nombre y el DNI no se pueden cambiar desde su portal). Sin cambios de base de datos (usa la bitácora de Pagos).
+- [ ] core/lib/CambiosPersona.php (NUEVO)
+- [ ] portal-colegiado/perfil/procesar_perfil.php
+- [ ] portal-intranet/src/Repositories/Pagos/Administrar/PersonaRepository.php
+- [ ] portal-intranet/src/Repositories/PortalWeb/Configuracion/UsuarioRepository.php
+- [ ] portal-intranet/src/Repositories/Colegiatura/Colegiatura/ExpedienteColegiado/ExpedienteRepository.php
+- [ ] portal-intranet/src/Services/Colegiatura/Colegiatura/ExpedienteColegiado/ExpedienteService.php
+- [ ] portal-intranet/views/colegiatura/colegiatura/expedienteColegiado/expediente.php
+- [ ] portal-intranet/public/assets/js/colegiatura/colegiatura/expedienteColegiado/expediente.js
+- Prueba después de subir (Ctrl+F5): un colegiado cambia su correo en su perfil (uno inválido es rechazado); en el intranet, Expediente del colegiado > «Cambios de datos» muestra el antes y el después.
+

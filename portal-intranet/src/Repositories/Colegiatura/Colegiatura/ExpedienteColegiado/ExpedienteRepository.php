@@ -30,7 +30,7 @@ final class ExpedienteRepository extends BaseRepository
     {
         return $this->consultarUna('
             SELECT
-                c.col_id, c.col_nro_registro_cpp, c.col_fecha_registro, c.col_fecha_vigencia,
+                c.col_id, c.per_id, c.col_nro_registro_cpp, c.col_fecha_registro, c.col_fecha_vigencia,
                 c.col_fecha_vencimiento_habilidad,
                 cat.cat_nombre, eh.esthab_nombre,
                 p.per_nombres, p.per_ape_paterno, p.per_ape_materno, p.per_razon_social,
@@ -46,6 +46,14 @@ final class ExpedienteRepository extends BaseRepository
             WHERE c.col_id = ?
             LIMIT 1
         ', [$colId]);
+    }
+
+    /** Cambios de datos personales (correo, celular, dirección, foto...) y quién los hizo. @return array<int,array<string,string>> */
+    public function listarCambiosDatos(int $perId): array
+    {
+        require_once PROJECT_ROOT . '/core/lib/CambiosPersona.php';
+
+        return \CambiosPersona::historial($this->getConnection(), $perId);
     }
 
     /** @return array<int,array<string,mixed>> */

@@ -208,6 +208,10 @@
                             <i class="fa-solid fa-gavel" aria-hidden="true"></i>
                             <span>Sanciones</span>
                         </button>
+                        <button type="button" class="expediente-tabs__button" role="tab" aria-selected="false" aria-controls="panelCambios" data-tab-target="cambios">
+                            <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
+                            <span>Cambios de datos</span>
+                        </button>
                         <button type="button" class="expediente-tabs__button" role="tab" aria-selected="false" aria-controls="panelRequisitos" data-tab-target="requisitos">
                             <i class="fa-solid fa-clipboard-check" aria-hidden="true"></i>
                             <span>Requisitos</span>
@@ -309,6 +313,31 @@
                                         </tr>
                                     </thead>
                                     <tbody id="tablaSancionesBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="expediente-tab-panel" id="panelCambios" data-tab-panel="cambios" role="tabpanel" hidden>
+                        <div class="maintenance-list-card">
+                            <header class="maintenance-list-card__header">
+                                <div>
+                                    <h2><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Cambios de datos personales</h2>
+                                    <p>Quién cambió el correo, el celular, la dirección u otros datos, y desde dónde (portal del colegiado, Pagos o Usuarios).</p>
+                                </div>
+                            </header>
+                            <div class="maintenance-table-wrapper">
+                                <table class="maintenance-data-table maintenance-data-table--expediente-cambios">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Fecha</th>
+                                            <th scope="col">Dato</th>
+                                            <th scope="col">Antes</th>
+                                            <th scope="col">Después</th>
+                                            <th scope="col">Hecho por</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tablaCambiosBody"></tbody>
                                 </table>
                             </div>
                         </div>

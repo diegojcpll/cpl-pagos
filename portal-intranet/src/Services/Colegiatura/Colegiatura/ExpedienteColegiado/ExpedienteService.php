@@ -98,6 +98,18 @@ final class ExpedienteService
             ];
         }
 
+        $cambiosDatos = [];
+        foreach ($this->repositorio->listarCambiosDatos((int) $cabecera['per_id']) as $c) {
+            $cambiosDatos[] = [
+                'fecha' => $this->formatearFechaHora($c['fecha']),
+                'usuario' => $c['usuario'] !== '' ? $c['usuario'] : '-',
+                'origen' => $c['origen'],
+                'campo' => ucfirst($c['campo']),
+                'antes' => $c['antes'] !== '' ? $c['antes'] : '-',
+                'despues' => $c['despues'] !== '' ? $c['despues'] : '-',
+            ];
+        }
+
         $requisitos = [];
         $cumplidos = 0;
         foreach ($this->repositorio->listarRequisitos($colId) as $r) {
@@ -132,10 +144,18 @@ final class ExpedienteService
             'experiencia_laboral' => $experienciaLaboral,
             'familiares' => $familiares,
             'sanciones' => $sanciones,
+            'cambios_datos' => $cambiosDatos,
             'requisitos' => $requisitos,
             'requisitos_cumplidos' => $cumplidos,
             'requisitos_total' => count($requisitos),
         ];
+    }
+
+    private function formatearFechaHora(string $fecha): string
+    {
+        $t = strtotime($fecha);
+
+        return $t === false ? $fecha : date('d/m/Y H:i', $t);
     }
 
     private function formatearFecha(?string $fecha): string

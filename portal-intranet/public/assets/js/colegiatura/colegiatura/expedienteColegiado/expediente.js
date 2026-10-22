@@ -66,6 +66,7 @@ const tablaFormacionBody = document.getElementById('tablaFormacionBody');
 const tablaLaboralBody = document.getElementById('tablaLaboralBody');
 const tablaFamiliaresBody = document.getElementById('tablaFamiliaresBody');
 const tablaSancionesBody = document.getElementById('tablaSancionesBody');
+const tablaCambiosBody = document.getElementById('tablaCambiosBody');
 const tablaRequisitosBody = document.getElementById('tablaRequisitosBody');
 const totalRequisitosExpediente = document.getElementById('totalRequisitosExpediente');
 
@@ -695,6 +696,23 @@ function renderizarExpediente(data) {
                     <td>${escaparHtml(s.fecha_inicio)}</td>
                     <td>${escaparHtml(s.fecha_fin)}</td>
                     <td class="column-actions"><span class="status-badge ${s.vigente ? 'status-badge--active' : 'status-badge--inactive'}">${s.vigente ? 'Vigente' : 'Revocada'}</span></td>
+                </tr>
+            `).join('');
+    }
+
+    // --- Cambios de datos personales ---
+    const cambiosDatos = Array.isArray(data.cambios_datos) ? data.cambios_datos : [];
+
+    if (tablaCambiosBody) {
+        tablaCambiosBody.innerHTML = cambiosDatos.length === 0
+            ? filaVacia(5, 'Sin cambios de datos registrados.')
+            : cambiosDatos.map((c) => `
+                <tr>
+                    <td>${escaparHtml(c.fecha)}</td>
+                    <td class="category-name">${escaparHtml(c.campo)}</td>
+                    <td>${escaparHtml(c.antes)}</td>
+                    <td>${escaparHtml(c.despues)}</td>
+                    <td>${escaparHtml(c.usuario)} <small>(${escaparHtml(c.origen)})</small></td>
                 </tr>
             `).join('');
     }

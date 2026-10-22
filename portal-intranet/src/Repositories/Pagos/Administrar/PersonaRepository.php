@@ -86,6 +86,8 @@ final class PersonaRepository extends Repository
 
     public function actualizar(int $id, array $datos): void
     {
+        $antes = $this->consultarUna('SELECT * FROM PERSONA WHERE per_id = ?', [$id]) ?? [];
+
         $this->ejecutar(
             'UPDATE PERSONA SET
                 per_tipo_persona = ?, tipo_dociden_id = ?, per_nro_dociden = ?,
@@ -102,6 +104,17 @@ final class PersonaRepository extends Repository
                 $id,
             ]
         );
+
+        $this->anotarCambios($id, $antes, 'Pagos > Personas');
+    }
+
+    /** Deja constancia en la bitácora de los datos personales que cambiaron (ver core/lib/CambiosPersona.php). */
+    private function anotarCambios(int $id, array $antes, string $origen): void
+    {
+        require_once PROJECT_ROOT . '/core/lib/CambiosPersona.php';
+
+        $despues = $this->consultarUna('SELECT * FROM PERSONA WHERE per_id = ?', [$id]) ?? [];
+        \CambiosPersona::registrar($this->pdo, \PortalIntranet\Services\Colegiatura\HabilitacionColegiado::usuarioActual(), $id, $antes, $despues, $origen);
     }
 
     public function cambiarEstado(int $id, string $estado): void

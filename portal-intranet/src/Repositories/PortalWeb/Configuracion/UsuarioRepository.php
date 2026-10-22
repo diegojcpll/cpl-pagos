@@ -251,6 +251,7 @@ final class UsuarioRepository extends Repository
     public function actualizar(int $usuId, array $persona, array $cargos, ?string $passwordHash, array $vigencias = []): void
     {
         $pdo = $this->conexion();
+        $antesPersona = $this->consultarUna('SELECT p.* FROM PERSONA p INNER JOIN usuario u ON u.per_id = p.per_id WHERE u.usu_id = ?', [$usuId]) ?? [];
         $pdo->beginTransaction();
 
         try {
@@ -285,6 +286,13 @@ final class UsuarioRepository extends Repository
         } catch (Throwable $error) {
             $pdo->rollBack();
             throw $error;
+        }
+
+        // Constancia de los datos personales que cambiaron (ver core/lib/CambiosPersona.php).
+        if ($antesPersona !== []) {
+            require_once PROJECT_ROOT . '/core/lib/CambiosPersona.php';
+            $despuesPersona = $this->consultarUna('SELECT * FROM PERSONA WHERE per_id = ?', [(int) $antesPersona['per_id']]) ?? [];
+            \CambiosPersona::registrar($pdo, \PortalIntranet\Services\Colegiatura\HabilitacionColegiado::usuarioActual(), (int) $antesPersona['per_id'], $antesPersona, $despuesPersona, 'Usuarios');
         }
     }
 
