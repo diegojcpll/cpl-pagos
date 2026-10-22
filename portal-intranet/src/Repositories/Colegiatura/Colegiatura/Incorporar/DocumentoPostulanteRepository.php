@@ -67,7 +67,7 @@ final class DocumentoPostulanteRepository extends BaseRepository
     public function buscarDocumento(int $tcdId): ?array
     {
         return $this->consultarUna(
-            'SELECT tcd_id, tc_id, req_id, tcd_ruta, tcd_mime, tcd_estado, tcd_fisico, tcd_vigente
+            'SELECT tcd_id, tc_id, req_id, tcd_ruta, tcd_nombre_original, tcd_mime, tcd_estado, tcd_fisico, tcd_vigente
                FROM tramite_colegiatura_documento WHERE tcd_id = ? LIMIT 1',
             [$tcdId]
         );

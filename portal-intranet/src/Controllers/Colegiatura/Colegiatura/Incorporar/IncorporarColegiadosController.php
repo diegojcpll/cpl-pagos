@@ -53,6 +53,55 @@ class IncorporarColegiadosController
      * listar/catalogos/obtener/incorporar. Migrado desde
      * api/gestion_colegiado/incorporar_colegiados.php.
      */
+    /**
+     * GET /api/colegiatura/colegiatura/incorporar/documento_postulante?tc_id=N&tcd_id=K[&descargar=1]
+     * (o &ruta=... para las solicitudes antiguas): entrega un documento del postulante para verlo dentro de la pantalla
+     * o descargarlo. Solo lectura: basta el permiso de ver Incorporar colegiados.
+     */
+    public function archivo(): void
+    {
+        require_once PROJECT_ROOT . '/portal-intranet/src/Support/auth.php';
+        require_once PROJECT_ROOT . '/core/db.php';
+
+        if (!isLoggedIn() || !hasPermission('incorporar_colegiados', 'view')) {
+            http_response_code(403);
+            echo 'No tienes permisos para ver este documento.';
+            return;
+        }
+
+        try {
+            $servicio = new DocumentoPostulanteService(new DocumentoPostulanteRepository());
+            $archivo = $servicio->archivo(
+                (int) ($_GET['tc_id'] ?? 0),
+                (int) ($_GET['tcd_id'] ?? 0),
+                trim((string) ($_GET['ruta'] ?? ''))
+            );
+        } catch (ValidationException | RegistroNoEncontradoException $error) {
+            http_response_code(404);
+            echo $error->getMessage();
+            return;
+        } catch (\Throwable $error) {
+            error_log('documento_postulante: ' . $error->getMessage());
+            http_response_code(500);
+            echo 'No se pudo abrir el documento.';
+            return;
+        }
+
+        while (ob_get_level() > 0) {
+            ob_end_clean();
+        }
+
+        $nombre = preg_replace('/[^A-Za-z0-9._\- ]+/', '_', $archivo['nombre']) ?: 'documento';
+        $descargar = ($_GET['descargar'] ?? '') === '1';
+
+        header('Content-Type: ' . $archivo['mime']);
+        header('Content-Disposition: ' . ($descargar ? 'attachment' : 'inline') . '; filename="' . $nombre . '"; filename*=UTF-8\'\'' . rawurlencode($archivo['nombre']));
+        header('Content-Length: ' . filesize($archivo['ruta']));
+        header('X-Content-Type-Options: nosniff');
+        header('Cache-Control: private, max-age=300');
+        readfile($archivo['ruta']);
+    }
+
     public function api(): void
     {
         require_once PROJECT_ROOT . '/portal-intranet/src/Support/auth.php';

@@ -34,6 +34,56 @@ final class DocumentoPostulanteService
      *
      * @return array<string,mixed>
      */
+    /**
+     * Archivo de un documento del postulante para verlo o descargarlo desde el intranet (sin depender de que la carpeta
+     * de subidas sea pública). Solo sirve archivos de ESTE expediente, dentro de las carpetas de subidas permitidas.
+     * $tcdId es el documento registrado; para las solicitudes antiguas (sin clasificar) se indica su $rutaLegada.
+     *
+     * @return array{ruta:string,nombre:string,mime:string}
+     */
+    public function archivo(int $tcId, int $tcdId, string $rutaLegada): array
+    {
+        if ($tcId <= 0) {
+            throw new ValidationException('Identificador no válido.');
+        }
+
+        if ($tcdId > 0) {
+            $doc = $this->repositorio->buscarDocumento($tcdId);
+
+            if ($doc === null || (int) $doc['tc_id'] !== $tcId || (string) ($doc['tcd_ruta'] ?? '') === '') {
+                throw new RegistroNoEncontradoException('El documento no existe.');
+            }
+
+            $ruta = (string) $doc['tcd_ruta'];
+            $nombre = (string) ($doc['tcd_nombre_original'] ?: basename($ruta));
+        } else {
+            $tc = $this->repositorio->expediente($tcId);
+            $rutas = $tc === null ? [] : array_map('trim', explode(',', (string) ($tc['rutas_pdf'] ?? '')));
+
+            if ($rutaLegada === '' || !in_array($rutaLegada, $rutas, true)) {
+                throw new RegistroNoEncontradoException('El documento no existe.');
+            }
+
+            $ruta = $rutaLegada;
+            $nombre = basename($ruta);
+        }
+
+        $fisicas = \PortalIntranet\Support\AdjuntosFisicos::resolver([$ruta]);
+
+        if ($fisicas === []) {
+            throw new RegistroNoEncontradoException('El archivo ya no está en el servidor.');
+        }
+
+        $mime = match (strtolower(pathinfo($fisicas[0], PATHINFO_EXTENSION))) {
+            'pdf' => 'application/pdf',
+            'jpg', 'jpeg' => 'image/jpeg',
+            'png' => 'image/png',
+            default => 'application/octet-stream',
+        };
+
+        return ['ruta' => $fisicas[0], 'nombre' => $nombre, 'mime' => $mime];
+    }
+
     public function panel(int $tcId, string $sitioPrincipal): array
     {
         $tc = $this->expedientePendiente($tcId);
@@ -97,7 +147,7 @@ final class DocumentoPostulanteService
         $registradas = $this->repositorio->todasLasRutas($tcId);
         foreach (array_filter(array_map('trim', explode(',', (string) ($tc['rutas_pdf'] ?? '')))) as $ruta) {
             if (!in_array($ruta, $registradas, true)) {
-                $sinClasificar[] = ['nombre' => basename($ruta), 'url' => $this->url($sitioPrincipal, $ruta)];
+                $sinClasificar[] = ['nombre' => basename($ruta), 'ruta' => $ruta, 'url' => $this->url($sitioPrincipal, $ruta)];
             }
         }
 

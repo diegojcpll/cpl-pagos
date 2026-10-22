@@ -278,6 +278,7 @@ $router->post('/api/colegiatura/colegiado/sanciones/sanciones', 'PortalIntranet\
 /**
  * Migrado desde api/gestion_colegiado/incorporar_colegiados.php.
  */
+$router->get('/api/colegiatura/colegiatura/incorporar/documento_postulante', 'PortalIntranet\Controllers\Colegiatura\Colegiatura\Incorporar\IncorporarColegiadosController@archivo');
 $router->get('/api/colegiatura/colegiatura/incorporar/incorporar_colegiados', 'PortalIntranet\Controllers\Colegiatura\Colegiatura\Incorporar\IncorporarColegiadosController@api');
 $router->post('/api/colegiatura/colegiatura/incorporar/incorporar_colegiados', 'PortalIntranet\Controllers\Colegiatura\Colegiatura\Incorporar\IncorporarColegiadosController@api');
 

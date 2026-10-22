@@ -130,6 +130,7 @@ function configurarEventos() {
     // Pestaña Documentos: las acciones de cada requisito (aprobar, observar, adjuntar...) se delegan aquí.
     listaDocumentosPostulante?.addEventListener('click', manejarClicDocumentos);
     listaDocumentosPostulante?.addEventListener('change', manejarCambioDocumentos);
+    listaDocumentosPostulante?.addEventListener('keydown', manejarTeclaDocumentos);
     incorporarCategoria?.addEventListener('change', actualizarAvisoDocumentos);
     document.getElementById('btnIrADocumentos')?.addEventListener('click', () => activarTabPostulante('documentos'));
 
@@ -457,6 +458,8 @@ async function abrirVistaIncorporar(tcId) {
         avatarPostulante.style.backgroundImage = '';
     }
     panelDocumentos = null;
+    docTabActual = null;
+    docArchivoPorTab = {};
     if (nombrePostulanteSeleccionado) nombrePostulanteSeleccionado.textContent = 'Cargando postulante…';
     if (documentoPostulanteSeleccionado) documentoPostulanteSeleccionado.textContent = 'Documento: -';
 
@@ -539,7 +542,7 @@ async function abrirVistaIncorporar(tcId) {
             ].join('');
         }
 
-        // Documentos del postulante: una tarjeta por requisito, con su estado y sus acciones.
+        // Documentos del postulante: una pestaña por requisito, con su visor, su estado y sus acciones.
         iniciales = obtenerIniciales(data.nombre_completo);
         panelDocumentos = data.documentos || null;
         pintarDocumentos();
@@ -836,6 +839,59 @@ function puedeRevisarDocumentos() {
     return Boolean(window.incorporarPermissions?.canCreate);
 }
 
+const ICONOS_ESTADO_DOCUMENTO = {
+    A: 'fa-solid fa-circle-check',
+    P: 'fa-solid fa-hourglass-half',
+    O: 'fa-solid fa-triangle-exclamation',
+    S: 'fa-regular fa-circle',
+    L: 'fa-solid fa-folder-open'
+};
+
+const URL_ARCHIVO_DOCUMENTO = `${window.basePath}/api/colegiatura/colegiatura/incorporar/documento_postulante`;
+
+/** Pestaña de requisito abierta y archivo que se está viendo en cada una (se conservan al repintar). */
+let docTabActual = null;
+let docArchivoPorTab = {};
+
+/** Dirección del visor del intranet para un archivo del postulante (ver dentro de la pantalla o descargar). */
+function urlArchivoDocumento(archivo, descargar = false) {
+    const tcId = Number(incorporarTcId?.value || 0);
+    const base = archivo.tcd_id
+        ? `${URL_ARCHIVO_DOCUMENTO}?tc_id=${tcId}&tcd_id=${archivo.tcd_id}`
+        : `${URL_ARCHIVO_DOCUMENTO}?tc_id=${tcId}&ruta=${encodeURIComponent(archivo.ruta || '')}`;
+
+    return descargar ? `${base}&descargar=1` : base;
+}
+
+/** Las solicitudes antiguas (sin requisito asignado) se muestran como una pestaña más, solo para consultar. */
+function requisitoSinClasificar(panel) {
+    if (!panel.sin_clasificar || panel.sin_clasificar.length === 0) {
+        return null;
+    }
+
+    return {
+        req_id: 'legado',
+        legado: true,
+        nombre: 'Archivos sin clasificar',
+        ayuda: '',
+        max: 0,
+        solo_imagen: false,
+        estado: 'L',
+        observacion: '',
+        restantes: 0,
+        recibido_ventanilla: false,
+        archivos: panel.sin_clasificar.map((d, i) => ({
+            clave: `l${i}`,
+            tcd_id: 0,
+            ruta: d.ruta,
+            nombre: d.nombre,
+            es_imagen: /\.(jpe?g|png)$/i.test(d.nombre),
+            fisico: false,
+            es_perfil: false
+        }))
+    };
+}
+
 function pintarDocumentos() {
     if (!listaDocumentosPostulante) {
         return;
@@ -852,6 +908,13 @@ function pintarDocumentos() {
     const puede = puedeRevisarDocumentos();
     const porcentaje = panel.total > 0 ? Math.round((panel.aprobados / panel.total) * 100) : 100;
     const hayPorEnviar = panel.requisitos.some((r) => r.estado === 'S');
+    const legado = requisitoSinClasificar(panel);
+    const pestanas = legado ? [...panel.requisitos, legado] : panel.requisitos;
+
+    if (!pestanas.some((r) => String(r.req_id) === String(docTabActual))) {
+        const primeroPorRevisar = panel.requisitos.find((r) => r.estado === 'P');
+        docTabActual = String((primeroPorRevisar || pestanas[0])?.req_id ?? '');
+    }
 
     const resumen = `
         <div class="doc-resumen">
@@ -870,60 +933,105 @@ function pintarDocumentos() {
         </div>
     `;
 
-    const tarjetas = panel.requisitos.map((r) => htmlRequisitoDocumento(r, puede)).join('');
+    const botonesPestanas = pestanas.map((r) => {
+        const estado = ESTADOS_DOCUMENTO[r.estado];
+        const activa = String(r.req_id) === String(docTabActual);
 
-    const sinClasificar = panel.sin_clasificar.length === 0 ? '' : `
-        <section class="doc-sin-clasificar">
-            <h4>Archivos sin clasificar</h4>
-            <p>Esta solicitud se hizo antes de que el formulario separara los documentos por requisito. Ábrelos para revisarlos y luego
-               marca cada requisito como recibido en ventanilla o adjunta el archivo aquí.</p>
-            <div class="incorporar-documents-grid">${panel.sin_clasificar.map((d) => `
-                <a class="incorporar-document-chip" href="${escaparHtml(d.url)}" target="_blank" rel="noopener noreferrer">
-                    <i class="fa-regular fa-file-lines" aria-hidden="true"></i>
-                    <span>${escaparHtml(d.nombre)}</span>
-                    <i class="fa-solid fa-arrow-up-right-from-square incorporar-document-chip__open" aria-hidden="true"></i>
-                </a>`).join('')}
-            </div>
-        </section>
+        return `
+            <button type="button" class="doc-tab doc-tab--${r.estado.toLowerCase()} ${activa ? 'is-active' : ''}" role="tab"
+                    aria-selected="${activa ? 'true' : 'false'}" tabindex="${activa ? '0' : '-1'}" data-doc-tab="${r.req_id}">
+                <i class="doc-tab__icono ${ICONOS_ESTADO_DOCUMENTO[r.estado] || ICONOS_ESTADO_DOCUMENTO.S}" aria-hidden="true"></i>
+                <span class="doc-tab__nombre">${escaparHtml(r.nombre)}</span>
+                <small>${r.legado ? `${r.archivos.length} archivo${r.archivos.length === 1 ? '' : 's'}` : (estado?.texto || '')}</small>
+            </button>`;
+    }).join('');
+
+    const actual = pestanas.find((r) => String(r.req_id) === String(docTabActual));
+
+    listaDocumentosPostulante.innerHTML = `
+        ${resumen}
+        <div class="doc-visor-layout">
+            <div class="doc-tabs" role="tablist" aria-label="Requisitos del postulante" aria-orientation="vertical">${botonesPestanas}</div>
+            ${actual ? htmlRequisitoDocumento(actual, puede) : ''}
+        </div>
     `;
-
-    listaDocumentosPostulante.innerHTML = resumen + `<div class="doc-lista-requisitos">${tarjetas}</div>` + sinClasificar;
 
     actualizarAvatarPostulante();
     actualizarAvisoDocumentos();
 }
 
-function htmlRequisitoDocumento(r, puede) {
-    const estado = ESTADOS_DOCUMENTO[r.estado] || ESTADOS_DOCUMENTO.S;
+/** Archivo que se muestra en el visor de un requisito: el elegido por el personal o, por defecto, el primero con archivo. */
+function archivoEnVisor(r) {
+    const conArchivo = r.archivos.filter((a) => !a.fisico);
+    const clave = docArchivoPorTab[String(r.req_id)];
 
-    const archivos = r.archivos.map((a) => {
-        if (a.fisico) {
-            return `<span class="doc-archivo doc-archivo--fisico"><i class="fa-solid fa-box-archive" aria-hidden="true"></i> Recibido en ventanilla</span>`;
-        }
+    return conArchivo.find((a) => claveArchivoDocumento(a) === clave) || conArchivo[0] || null;
+}
 
-        if (a.es_imagen) {
-            const elegir = r.solo_imagen && r.estado === 'A' && puede
-                ? `<button type="button" class="doc-foto__elegir ${a.es_perfil ? 'is-activa' : ''}" data-doc="foto" data-tcd="${a.tcd_id}">${a.es_perfil
-                    ? '<i class="fa-solid fa-circle-check" aria-hidden="true"></i> Es su foto de perfil'
-                    : 'Usar como foto de perfil'}</button>`
-                : (a.es_perfil ? '<span class="doc-foto__etiqueta">Foto de perfil</span>' : '');
+function claveArchivoDocumento(a) {
+    return a.clave || `t${a.tcd_id}`;
+}
 
-            return `
-                <div class="doc-foto ${a.es_perfil ? 'is-perfil' : ''}">
-                    <a href="${escaparHtml(a.url)}" target="_blank" rel="noopener noreferrer" title="${escaparHtml(a.nombre)}">
-                        <img src="${escaparHtml(a.url)}" alt="${escaparHtml(a.nombre)}" loading="lazy">
-                    </a>
-                    ${elegir}
-                </div>`;
-        }
+function htmlVisorDocumento(r, visto) {
+    if (!visto) {
+        const recibido = r.recibido_ventanilla;
 
         return `
-            <a class="incorporar-document-chip" href="${escaparHtml(a.url)}" target="_blank" rel="noopener noreferrer">
-                <i class="fa-regular fa-file-lines" aria-hidden="true"></i>
-                <span>${escaparHtml(a.nombre)}</span>
-                <i class="fa-solid fa-arrow-up-right-from-square incorporar-document-chip__open" aria-hidden="true"></i>
+            <div class="doc-visor__vacio">
+                <i class="fa-solid ${recibido ? 'fa-box-archive' : 'fa-file-circle-question'}" aria-hidden="true"></i>
+                <strong>${recibido ? 'Recibido en ventanilla' : 'Todavía sin archivo'}</strong>
+                <span>${recibido
+                    ? 'El postulante entregó este documento en papel; no hay archivo digital que mostrar.'
+                    : 'El postulante aún no envía este documento. Puedes adjuntarlo tú mismo o marcarlo como recibido en ventanilla.'}</span>
+            </div>`;
+    }
+
+    const url = escaparHtml(urlArchivoDocumento(visto));
+
+    if (visto.es_imagen) {
+        return `
+            <a class="doc-visor__enlace" href="${url}" target="_blank" rel="noopener noreferrer" title="Abrir la imagen en una pestaña nueva">
+                <img class="doc-visor__imagen" src="${url}" alt="${escaparHtml(visto.nombre)}">
             </a>`;
+    }
+
+    return `<iframe class="doc-visor__marco" src="${url}#view=FitH" title="${escaparHtml(visto.nombre)}"></iframe>`;
+}
+
+function htmlRequisitoDocumento(r, puede) {
+    const estado = ESTADOS_DOCUMENTO[r.estado];
+    const visto = archivoEnVisor(r);
+    const claveVista = visto ? claveArchivoDocumento(visto) : '';
+
+    const filas = r.archivos.map((a) => {
+        if (a.fisico) {
+            return `<div class="doc-archivo doc-archivo--fisico"><span class="doc-archivo__ver"><i class="fa-solid fa-box-archive" aria-hidden="true"></i><span>Recibido en ventanilla</span></span></div>`;
+        }
+
+        const activo = claveArchivoDocumento(a) === claveVista;
+        const etiquetaPerfil = a.es_perfil ? '<small class="doc-archivo__perfil"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Foto de perfil</small>' : '';
+
+        return `
+            <div class="doc-archivo ${activo ? 'is-activo' : ''}">
+                <button type="button" class="doc-archivo__ver" data-doc-archivo="${claveArchivoDocumento(a)}" title="Ver este archivo">
+                    <i class="${a.es_imagen ? 'fa-regular fa-image' : 'fa-regular fa-file-pdf'}" aria-hidden="true"></i>
+                    <span>${escaparHtml(a.nombre)}${etiquetaPerfil}</span>
+                </button>
+                <a class="doc-archivo__accion" href="${escaparHtml(urlArchivoDocumento(a, true))}" title="Descargar" aria-label="Descargar ${escaparHtml(a.nombre)}">
+                    <i class="fa-solid fa-download" aria-hidden="true"></i>
+                </a>
+                <a class="doc-archivo__accion" href="${escaparHtml(urlArchivoDocumento(a))}" target="_blank" rel="noopener noreferrer" title="Abrir en una pestaña nueva" aria-label="Abrir ${escaparHtml(a.nombre)} en una pestaña nueva">
+                    <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                </a>
+            </div>`;
     }).join('');
+
+    // La foto de perfil se elige entre las imágenes ya aprobadas de un requisito de fotografías.
+    const elegirPerfil = visto && visto.es_imagen && r.solo_imagen && r.estado === 'A' && puede
+        ? `<button type="button" class="doc-foto__elegir ${visto.es_perfil ? 'is-activa' : ''}" data-doc="foto" data-tcd="${visto.tcd_id}">${visto.es_perfil
+            ? '<i class="fa-solid fa-circle-check" aria-hidden="true"></i> Es su foto de perfil'
+            : '<i class="fa-regular fa-id-badge" aria-hidden="true"></i> Usar esta imagen como foto de perfil'}</button>`
+        : '';
 
     const observacion = r.estado === 'O' && r.observacion
         ? `<div class="doc-observacion"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
@@ -931,9 +1039,13 @@ function htmlRequisitoDocumento(r, puede) {
                <small>Espera que vuelva a subirlo con el enlace del correo, o adjúntalo tú mismo.</small></div></div>`
         : '';
 
+    const notaLegado = r.legado
+        ? `<p class="doc-nota">Esta solicitud se hizo antes de que el formulario separara los documentos por requisito. Revísalos aquí y luego marca cada requisito como recibido en ventanilla o adjunta el archivo en su pestaña.</p>`
+        : '';
+
     let acciones = '';
 
-    if (puede) {
+    if (puede && !r.legado) {
         const botones = [];
 
         if (r.estado === 'P' || r.estado === 'O') {
@@ -961,21 +1073,32 @@ function htmlRequisitoDocumento(r, puede) {
             botones.push(`<button type="button" class="maintenance-secondary-button" data-doc="deshacer"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i><span>${r.recibido_ventanilla ? 'Quitar recepción' : 'Volver a revisar'}</span></button>`);
         }
 
-        acciones = `<footer class="doc-req__acciones">${botones.join('')}</footer>`;
+        acciones = `<div class="doc-acciones">${botones.join('')}</div>`;
     }
 
+    const subtitulo = r.legado
+        ? ''
+        : `${r.max > 1 ? `Hasta ${r.max} archivos` : 'Un archivo'}${r.solo_imagen ? ' · solo imagen' : ''}`;
+
     return `
-        <article class="doc-req doc-req--${r.estado.toLowerCase()}" data-req-id="${r.req_id}">
-            <header class="doc-req__cabecera">
-                <div class="doc-req__titulo">
-                    <strong>${escaparHtml(r.nombre)}</strong>
-                    <small>${r.max > 1 ? `Hasta ${r.max} archivos` : 'Un archivo'}${r.solo_imagen ? ' · solo imagen' : ''}</small>
+        <article class="doc-panel" role="tabpanel" data-req-id="${r.legado ? '' : r.req_id}">
+            <header class="doc-panel__cabecera">
+                <div class="doc-panel__titulo">
+                    <h4>${escaparHtml(r.nombre)}</h4>
+                    ${subtitulo ? `<small>${subtitulo}</small>` : ''}
                 </div>
-                <span class="status-badge ${estado.clase}">${estado.texto}</span>
+                ${estado && !r.legado ? `<span class="status-badge ${estado.clase}">${estado.texto}</span>` : ''}
             </header>
-            ${archivos ? `<div class="doc-req__archivos">${archivos}</div>` : ''}
-            ${observacion}
-            ${acciones}
+            <div class="doc-panel__cuerpo">
+                <div class="doc-visor">${htmlVisorDocumento(r, visto)}</div>
+                <aside class="doc-lateral">
+                    ${notaLegado}
+                    ${filas ? `<div class="doc-archivos">${filas}</div>` : ''}
+                    ${elegirPerfil}
+                    ${observacion}
+                    ${acciones}
+                </aside>
+            </div>
         </article>`;
 }
 
@@ -1026,6 +1149,22 @@ function actualizarAvisoDocumentos() {
 }
 
 async function manejarClicDocumentos(evento) {
+    const pestana = evento.target.closest('[data-doc-tab]');
+
+    if (pestana) {
+        docTabActual = String(pestana.dataset.docTab);
+        pintarDocumentos();
+        return;
+    }
+
+    const archivoVisto = evento.target.closest('[data-doc-archivo]');
+
+    if (archivoVisto) {
+        docArchivoPorTab[String(docTabActual)] = archivoVisto.dataset.docArchivo;
+        pintarDocumentos();
+        return;
+    }
+
     const boton = evento.target.closest('[data-doc]');
 
     if (!boton || boton.disabled || !puedeRevisarDocumentos()) {
@@ -1160,6 +1299,29 @@ async function avisarErrorDocumento(mensaje) {
     } else {
         mostrarMensajeFormulario(mensaje);
     }
+}
+
+/** Flechas arriba/abajo (o izquierda/derecha) para pasar de un requisito a otro, como en cualquier lista de pestañas. */
+function manejarTeclaDocumentos(evento) {
+    const pestana = evento.target.closest('[data-doc-tab]');
+
+    if (!pestana || !['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(evento.key)) {
+        return;
+    }
+
+    const pestanas = Array.from(listaDocumentosPostulante.querySelectorAll('[data-doc-tab]'));
+    const indice = pestanas.indexOf(pestana);
+    let destino = indice;
+
+    if (evento.key === 'Home') destino = 0;
+    else if (evento.key === 'End') destino = pestanas.length - 1;
+    else if (evento.key === 'ArrowDown' || evento.key === 'ArrowRight') destino = Math.min(indice + 1, pestanas.length - 1);
+    else destino = Math.max(indice - 1, 0);
+
+    evento.preventDefault();
+    docTabActual = String(pestanas[destino].dataset.docTab);
+    pintarDocumentos();
+    listaDocumentosPostulante.querySelector('.doc-tab.is-active')?.focus({ preventScroll: true });
 }
 
 /** El personal adjunta uno o más archivos a un requisito. */
