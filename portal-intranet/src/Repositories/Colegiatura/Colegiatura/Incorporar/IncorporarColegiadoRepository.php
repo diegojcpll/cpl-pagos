@@ -25,7 +25,7 @@ final class IncorporarColegiadoRepository extends BaseRepository
                 tc.per_ape_paterno, tc.per_ape_materno, tc.per_nombres,
                 tc.per_email, tc.per_celular,
                 td.tipo_dociden_nombre, td.tipo_dociden_abreviatura,
-                t.tra_estado, t.tra_fecha_creacion
+                t.tra_estado, t.tra_fecha_creacion, t.tra_costo
             FROM TRAMITE_COLEGIATURA tc
             LEFT JOIN tramite t ON t.tra_id = tc.tra_id
             LEFT JOIN TIPO_DOC_IDENTIDAD td ON td.tipo_dociden_id = tc.tipo_dociden_id
@@ -59,6 +59,14 @@ final class IncorporarColegiadoRepository extends BaseRepository
             WHERE tc.tc_id = ?
             LIMIT 1
         ', [$tcId]);
+    }
+
+    /** Monto vigente del derecho de colegiatura según el tipo de trámite «Colegiatura» (0 si no está configurado). */
+    public function montoDerechoColegiatura(): float
+    {
+        $fila = $this->consultarUna("SELECT tit_monto FROM tipo_tramite WHERE LOWER(tit_nombre) LIKE '%colegiatura%' AND tit_monto > 0 ORDER BY tit_id ASC LIMIT 1");
+
+        return $fila !== null ? (float) $fila['tit_monto'] : 0.0;
     }
 
     public function existeNombreUsuario(string $nombre): bool

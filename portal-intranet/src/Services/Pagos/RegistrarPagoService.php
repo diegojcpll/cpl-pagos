@@ -95,7 +95,12 @@ final class RegistrarPagoService
         $montoTotal = array_sum(array_column($validadas, 'monto'));
 
         $pdo = $this->deudas->conexion();
-        $pdo->beginTransaction();
+        // Si quien llama ya abrió una transacción (p. ej. Incorporar colegiados), el pago entra en ella: todo o nada.
+        $propia = !$pdo->inTransaction();
+
+        if ($propia) {
+            $pdo->beginTransaction();
+        }
 
         try {
             $pagoId = $this->pagos->crear((int) $perId, $montoTotal, $fpCodigo, $traId, $referencia);
@@ -112,13 +117,19 @@ final class RegistrarPagoService
                 $this->deudas->actualizarSaldo($aplicacion['deu_id'], round($saldoVigente - $aplicacion['monto'], 4));
             }
 
-            $pdo->commit();
+            if ($propia) {
+                $pdo->commit();
+            }
         } catch (ValidationException $error) {
-            $pdo->rollBack();
+            if ($propia) {
+                $pdo->rollBack();
+            }
 
             throw $error;
         } catch (Throwable $error) {
-            $pdo->rollBack();
+            if ($propia) {
+                $pdo->rollBack();
+            }
 
             throw new RuntimeException('No se pudo registrar el pago: ' . $error->getMessage(), previous: $error);
         }

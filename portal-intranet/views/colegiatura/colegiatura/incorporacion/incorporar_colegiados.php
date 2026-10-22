@@ -202,6 +202,32 @@
                                             <small class="maintenance-form__error" id="errorIncorporarCategoria" aria-live="polite"></small>
                                         </div>
 
+                                        <div class="maintenance-form__checkbox maintenance-form__group--full" id="filaCobrarDerecho">
+                                            <input type="checkbox" id="incorporarCobrarDerecho" checked>
+                                            <label for="incorporarCobrarDerecho">Registrar ahora el cobro del derecho de incorporación (queda anotado en Pagos)</label>
+                                        </div>
+
+                                        <div class="incorporar-credenciales incorporar-cobro maintenance-form__group--full" id="grupoCobroDerecho">
+                                            <div class="maintenance-form__group">
+                                                <label for="incorporarMontoDerecho">Monto del derecho (S/) <span class="maintenance-form__required" aria-hidden="true">*</span></label>
+                                                <input type="number" id="incorporarMontoDerecho" name="monto_derecho" min="0" step="0.01" inputmode="decimal" autocomplete="off">
+                                                <small class="maintenance-form__error" id="errorIncorporarMontoDerecho" aria-live="polite"></small>
+                                            </div>
+
+                                            <div class="maintenance-form__group">
+                                                <label for="incorporarFormaPago">Forma de pago <span class="maintenance-form__required" aria-hidden="true">*</span></label>
+                                                <select id="incorporarFormaPago" name="fp_codigo" data-cs-select>
+                                                    <option value="">Selecciona...</option>
+                                                </select>
+                                                <small class="maintenance-form__error" id="errorIncorporarFormaPago" aria-live="polite"></small>
+                                            </div>
+
+                                            <div class="maintenance-form__group maintenance-form__group--full">
+                                                <label for="incorporarReferencia">N.º de operación / voucher (opcional)</label>
+                                                <input type="text" id="incorporarReferencia" name="referencia" maxlength="60" autocomplete="off" placeholder="Ej: 004812">
+                                            </div>
+                                        </div>
+
                                         <div class="maintenance-form__checkbox maintenance-form__group--full">
                                             <input type="checkbox" id="incorporarCrearUsuario" checked>
                                             <label for="incorporarCrearUsuario">Crear también su cuenta de acceso al portal del colegiado</label>

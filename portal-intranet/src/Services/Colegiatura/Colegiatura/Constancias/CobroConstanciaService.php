@@ -61,11 +61,26 @@ final class CobroConstanciaService
             throw new ValidationException(['fp_codigo' => $errorForma]);
         }
 
-        $codigo = self::codigoConcepto($titNombre);
-        $concId = $codigo !== null ? $this->catalogos->idConceptoPorCodigo($codigo) : null;
+        return $this->cobrarConcepto($perId, (string) self::codigoConcepto($titNombre), $monto, $fpCodigo, $referencia, $descripcion, $titNombre, 'tit_id');
+    }
+
+    /**
+     * Cobro en el acto de cualquier concepto de cobro (por su código, p. ej. COL-DER-INSC para el derecho de incorporación).
+     *
+     * @return array{deu_id:int,pago_id:int}
+     */
+    public function cobrarConcepto(int $perId, string $codigoConcepto, float $monto, string $fpCodigo, string $referencia, string $descripcion, string $nombreParaError = 'este cobro', string $claveError = 'general'): array
+    {
+        $errorForma = PagoValidator::validarFormaPago(trim($fpCodigo));
+
+        if ($errorForma !== null) {
+            throw new ValidationException(['fp_codigo' => $errorForma]);
+        }
+
+        $concId = $codigoConcepto !== '' ? $this->catalogos->idConceptoPorCodigo($codigoConcepto) : null;
 
         if ($concId === null) {
-            throw new ValidationException(['tit_id' => 'No hay un concepto de cobro configurado para «' . $titNombre . '». Revísalo en Pagos > Administrar > Conceptos de cobro.']);
+            throw new ValidationException([$claveError => 'No hay un concepto de cobro configurado para «' . $nombreParaError . '». Revísalo en Pagos > Administrar > Conceptos de cobro.']);
         }
 
         $monto = round($monto, 2);

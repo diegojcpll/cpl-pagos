@@ -60,6 +60,15 @@ const incorporarNumColegiatura = document.getElementById('incorporarNumColegiatu
 const incorporarFecha = document.getElementById('incorporarFecha');
 const incorporarCategoria = document.getElementById('incorporarCategoria');
 const incorporarCrearUsuario = document.getElementById('incorporarCrearUsuario');
+const incorporarCobrarDerecho = document.getElementById('incorporarCobrarDerecho');
+const filaCobrarDerecho = document.getElementById('filaCobrarDerecho');
+const grupoCobroDerecho = document.getElementById('grupoCobroDerecho');
+const incorporarMontoDerecho = document.getElementById('incorporarMontoDerecho');
+const incorporarFormaPago = document.getElementById('incorporarFormaPago');
+const incorporarReferencia = document.getElementById('incorporarReferencia');
+const errorIncorporarMontoDerecho = document.getElementById('errorIncorporarMontoDerecho');
+const errorIncorporarFormaPago = document.getElementById('errorIncorporarFormaPago');
+let montoDerechoSugerido = 0;
 const grupoCredencialesUsuario = document.getElementById('grupoCredencialesUsuario');
 const incorporarUsuario = document.getElementById('incorporarUsuario');
 const incorporarPassword = document.getElementById('incorporarPassword');
@@ -119,6 +128,8 @@ function configurarEventos() {
     });
 
     incorporarCrearUsuario?.addEventListener('change', actualizarVisibilidadCredenciales);
+    incorporarCobrarDerecho?.addEventListener('change', actualizarVisibilidadCobro);
+    incorporarCategoria?.addEventListener('change', actualizarVisibilidadCobro);
 
     [incorporarNumColegiatura, incorporarFecha, incorporarCategoria, incorporarUsuario, incorporarPassword].forEach((campo) => {
         campo?.addEventListener('input', () => campo.classList.remove('is-invalid'));
@@ -384,6 +395,12 @@ async function asegurarCatalogosCargados() {
         }
 
         categoriasDisponibles = Array.isArray(resultado.data?.categorias) ? resultado.data.categorias : [];
+
+        if (incorporarFormaPago) {
+            const formas = Array.isArray(resultado.data?.formas_pago) ? resultado.data.formas_pago : [];
+            incorporarFormaPago.innerHTML = '<option value="">Selecciona...</option>'
+                + formas.map((f) => `<option value="${escaparHtml(f.fp_codigo)}">${escaparHtml(f.fp_nombre)}</option>`).join('');
+        }
         catalogosCargados = true;
 
         if (incorporarCategoria) {
@@ -447,6 +464,9 @@ async function abrirVistaIncorporar(tcId) {
     limpiarErroresFormulario();
     incorporarCrearUsuario.checked = true;
     actualizarVisibilidadCredenciales();
+    if (incorporarCobrarDerecho) incorporarCobrarDerecho.checked = true;
+    montoDerechoSugerido = 0;
+    actualizarVisibilidadCobro();
 
     if (gridIdentificacionPostulante) gridIdentificacionPostulante.innerHTML = '';
     if (gridPerfilPostulante) gridPerfilPostulante.innerHTML = '';
@@ -547,6 +567,10 @@ async function abrirVistaIncorporar(tcId) {
         panelDocumentos = data.documentos || null;
         pintarDocumentos();
 
+        montoDerechoSugerido = Number(data.monto_derecho_sugerido) || 0;
+        if (incorporarMontoDerecho) incorporarMontoDerecho.value = montoDerechoSugerido > 0 ? montoDerechoSugerido.toFixed(2) : '';
+        actualizarVisibilidadCobro();
+
         incorporarUsuario.value = data.sugerencia_usuario || '';
         incorporarPassword.value = data.sugerencia_contrasena || '';
         incorporarFecha.value = new Date().toISOString().slice(0, 10);
@@ -558,6 +582,15 @@ async function abrirVistaIncorporar(tcId) {
         console.error('Error al obtener el expediente:', error);
         mostrarMensajeFormulario(error.message || 'No se pudo obtener el expediente.');
     }
+}
+
+/** Un honorario no paga derechos (Art. 15): se oculta el cobro. Para los demás, los campos solo aparecen si se va a cobrar. */
+function actualizarVisibilidadCobro() {
+    const categoria = categoriasDisponibles.find((c) => String(c.cat_id) === String(incorporarCategoria?.value));
+    const esHonorario = normalizarTexto(categoria?.cat_nombre) === 'honorario';
+
+    if (filaCobrarDerecho) filaCobrarDerecho.hidden = esHonorario;
+    if (grupoCobroDerecho) grupoCobroDerecho.hidden = esHonorario || !incorporarCobrarDerecho?.checked;
 }
 
 function actualizarVisibilidadCredenciales() {
@@ -607,6 +640,10 @@ async function incorporarColegiado(evento) {
         crear_usuario: crearUsuario,
         usu_nombre_usuario: crearUsuario ? incorporarUsuario.value.trim() : '',
         usu_password: crearUsuario ? incorporarPassword.value : '',
+        cobrar_derecho: !!incorporarCobrarDerecho?.checked && !filaCobrarDerecho?.hidden,
+        monto_derecho: Number(incorporarMontoDerecho?.value || 0),
+        fp_codigo: incorporarFormaPago?.value || '',
+        referencia: incorporarReferencia?.value.trim() || '',
     };
 
     let formularioValido = true;
@@ -624,6 +661,18 @@ async function incorporarColegiado(evento) {
     if (payload.cat_id <= 0) {
         mostrarErrorCampo(incorporarCategoria, errorIncorporarCategoria, 'Selecciona la categoría.');
         formularioValido = false;
+    }
+
+    if (payload.cobrar_derecho) {
+        if (payload.monto_derecho <= 0) {
+            mostrarErrorCampo(incorporarMontoDerecho, errorIncorporarMontoDerecho, 'Ingresa el monto del derecho.');
+            formularioValido = false;
+        }
+
+        if (payload.fp_codigo === '') {
+            mostrarErrorCampo(incorporarFormaPago, errorIncorporarFormaPago, 'Elige la forma de pago.');
+            formularioValido = false;
+        }
     }
 
     if (crearUsuario) {
@@ -729,9 +778,11 @@ function mostrarConfirmacionExitosa(data) {
             ? `Cuenta creada -- usuario: ${data.usuario.usu_nombre_usuario}. Comunica la contraseña temporal al colegiado por un canal seguro; no vuelve a mostrarse.`
             : 'No se creó cuenta de acceso al portal para este colegiado.';
 
-        credencialesIncorporacionExitosa.textContent = data.foto_perfil
+        const cobro = data.cobrado > 0 ? ` El cobro del derecho (S/ ${Number(data.cobrado).toFixed(2)}) quedó registrado en Pagos.` : '';
+
+        credencialesIncorporacionExitosa.textContent = (data.foto_perfil
             ? `${cuenta} Su foto de perfil ya quedó asignada.`
-            : cuenta;
+            : cuenta) + cobro;
     }
 
     modalIncorporacionExitosa.hidden = false;
@@ -755,6 +806,14 @@ function mostrarErroresApi(errors) {
 
     if (errors.cat_id) {
         mostrarErrorCampo(incorporarCategoria, errorIncorporarCategoria, errors.cat_id);
+    }
+
+    if (errors.monto_derecho) {
+        mostrarErrorCampo(incorporarMontoDerecho, errorIncorporarMontoDerecho, errors.monto_derecho);
+    }
+
+    if (errors.fp_codigo) {
+        mostrarErrorCampo(incorporarFormaPago, errorIncorporarFormaPago, errors.fp_codigo);
     }
 
     if (errors.usu_nombre_usuario) {

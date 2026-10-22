@@ -175,7 +175,18 @@ class IncorporarColegiadosController
 
         try {
             $documentos = new DocumentoPostulanteService(new DocumentoPostulanteRepository());
-            $servicio = new IncorporarColegiadoService(new IncorporarColegiadoRepository(), $documentos);
+            $pdo = \DB::connect();
+            $deudaRepo = new \PortalIntranet\Repositories\Pagos\DeudaRepository($pdo);
+            $catalogoPagos = new \PortalIntranet\Repositories\Pagos\CatalogoRepository($pdo);
+            $servicio = new IncorporarColegiadoService(
+                new IncorporarColegiadoRepository(),
+                $documentos,
+                new \PortalIntranet\Services\Colegiatura\Colegiatura\Constancias\CobroConstanciaService(
+                    $deudaRepo,
+                    $catalogoPagos,
+                    new \PortalIntranet\Services\Pagos\RegistrarPagoService($deudaRepo, new \PortalIntranet\Repositories\Pagos\PagoRepository($pdo))
+                )
+            );
 
             switch ($action) {
                 case 'listar':
@@ -185,7 +196,7 @@ class IncorporarColegiadosController
                     break;
 
                 case 'catalogos':
-                    echo json_encode(['ok' => true, 'data' => $servicio->catalogos()], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                    echo json_encode(['ok' => true, 'data' => $servicio->catalogos() + ['formas_pago' => $catalogoPagos->formasPagoActivas()]], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
                     break;
 
                 case 'obtener':
@@ -208,7 +219,7 @@ class IncorporarColegiadosController
 
                     $resultado = $servicio->incorporar($input);
 
-                    echo json_encode(['ok' => true, 'msg' => 'colegiado incorporado correctamente.', 'data' => $resultado], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                    echo json_encode(['ok' => true, 'msg' => 'colegiado incorporado correctamente.' . ($resultado['cobrado'] > 0 ? ' El cobro del derecho (S/ ' . number_format($resultado['cobrado'], 2) . ') quedó registrado en Pagos.' : ''), 'data' => $resultado], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
                     break;
 
                 case 'descartar':

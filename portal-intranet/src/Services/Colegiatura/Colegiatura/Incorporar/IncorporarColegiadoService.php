@@ -6,6 +6,7 @@ namespace PortalIntranet\Services\Colegiatura\Colegiatura\Incorporar;
 
 use PortalIntranet\Repositories\Colegiatura\Colegiatura\Incorporar\DocumentoPostulanteRepository;
 use PortalIntranet\Repositories\Colegiatura\Colegiatura\Incorporar\IncorporarColegiadoRepository;
+use PortalIntranet\Services\Colegiatura\Colegiatura\Constancias\CobroConstanciaService;
 use PortalIntranet\Validators\RegistroEnUsoException;
 use PortalIntranet\Validators\RegistroNoEncontradoException;
 use PortalIntranet\Validators\ValidationException;
@@ -15,8 +16,11 @@ final class IncorporarColegiadoService
 {
     private readonly DocumentoPostulanteService $documentos;
 
-    public function __construct(private readonly IncorporarColegiadoRepository $repositorio, ?DocumentoPostulanteService $documentos = null)
-    {
+    public function __construct(
+        private readonly IncorporarColegiadoRepository $repositorio,
+        ?DocumentoPostulanteService $documentos = null,
+        private readonly ?CobroConstanciaService $cobro = null,
+    ) {
         $this->documentos = $documentos ?? new DocumentoPostulanteService(new DocumentoPostulanteRepository());
     }
 
@@ -106,6 +110,8 @@ final class IncorporarColegiadoService
             'situacion_laboral' => trim((string) ($tc['sl_nombre'] ?? '')) ?: '-',
             'estado_tramite' => trim((string) ($tc['tra_estado'] ?? '')) ?: null,
             'documentos' => $documentos,
+            // Derecho de incorporación: lo que costó el trámite (o el monto del tipo «Colegiatura»); se puede editar al cobrar.
+            'monto_derecho_sugerido' => (float) ($tc['tra_costo'] ?? 0) > 0 ? round((float) $tc['tra_costo'], 2) : round($this->repositorio->montoDerechoColegiatura(), 2),
             // Sugerencias para el formulario de incorporación (el admin las
             // puede editar antes de guardar).
             'sugerencia_usuario' => $this->generarNombreUsuario($nombres, $apePaterno),
@@ -115,7 +121,7 @@ final class IncorporarColegiadoService
 
     /**
      * @param array<string,mixed> $input
-     * @return array{col_id:int,per_id:int,num_colegiatura:string,usuario:array{usu_id:int,usu_nombre_usuario:string}|null}
+     * @return array{col_id:int,per_id:int,num_colegiatura:string,usuario:array{usu_id:int,usu_nombre_usuario:string}|null,cobrado:float}
      */
     public function incorporar(array $input): array
     {
@@ -126,6 +132,10 @@ final class IncorporarColegiadoService
         $crearUsuario = (bool) ($input['crear_usuario'] ?? false);
         $usuNombre = trim((string) ($input['usu_nombre_usuario'] ?? ''));
         $usuPassword = (string) ($input['usu_password'] ?? '');
+        $cobrarDerecho = (bool) ($input['cobrar_derecho'] ?? false) && $this->cobro !== null && $catId !== 3; // 3 = Honorario: sin derechos (Art. 15)
+        $montoDerecho = round((float) ($input['monto_derecho'] ?? 0), 2);
+        $fpCodigo = trim((string) ($input['fp_codigo'] ?? ''));
+        $referencia = trim((string) ($input['referencia'] ?? ''));
 
         $tc = $this->repositorio->buscarPostulantePorId($tcId);
 
@@ -203,11 +213,27 @@ final class IncorporarColegiadoService
             }
         }
 
+        // El derecho de incorporación se cobra en este mismo paso y queda registrado en Pagos (caja, reportes, comprobante).
+        if ($cobrarDerecho) {
+            if ($montoDerecho <= 0) {
+                $errores['monto_derecho'] = 'Ingresa el monto del derecho de incorporación.';
+            }
+
+            if ($fpCodigo === '') {
+                $errores['fp_codigo'] = 'Elige la forma de pago con la que se cobró.';
+            }
+
+            if (!hasPermission('colegiado_pago', 'register_payment')) {
+                $mensaje = 'Cobrar el derecho registra un pago: necesitas también el permiso «Registrar pago» de Pagos. Desmarca el cobro si ya se registró allí.';
+                $errores['general'] = isset($errores['general']) ? $errores['general'] . ' ' . $mensaje : $mensaje;
+            }
+        }
+
         if ($errores !== []) {
             throw new ValidationException('Revisa los campos señalados.', $errores);
         }
 
-        return $this->repositorio->transaccion(function () use ($tc, $tcId, $numColegiatura, $fechaIncorporacion, $catId, $crearUsuario, $usuNombre, $usuPassword, $personaExistente) {
+        return $this->repositorio->transaccion(function () use ($tc, $tcId, $numColegiatura, $fechaIncorporacion, $catId, $crearUsuario, $usuNombre, $usuPassword, $personaExistente, $cobrarDerecho, $montoDerecho, $fpCodigo, $referencia) {
             $perId = $personaExistente !== null ? $personaExistente['per_id'] : $this->repositorio->crearPersona([
                 'tipo_dociden_id' => $tc['tipo_dociden_id'] !== '' ? $tc['tipo_dociden_id'] : null,
                 'per_nro_dociden' => (string) ($tc['per_nro_dociden'] ?? '') !== '' ? $tc['per_nro_dociden'] : null,
@@ -249,6 +275,27 @@ final class IncorporarColegiadoService
             // El checklist del colegiado queda cumplido con lo aprobado y se le pone la foto de perfil elegida.
             $resultadoDocumentos = $this->documentos->aplicarAlIncorporar($tcId, $colId, $perId, $catId);
 
+            // Todo o nada: si el cobro falla, el colegiado tampoco queda incorporado (comparten transacción).
+            $cobrado = 0.0;
+
+            if ($cobrarDerecho) {
+                try {
+                    $this->cobro->cobrarConcepto(
+                        (int) $perId,
+                        'COL-DER-INSC',
+                        $montoDerecho,
+                        $fpCodigo,
+                        $referencia !== '' ? $referencia : 'INC-' . $numColegiatura,
+                        'Derecho de incorporación - N.° ' . $numColegiatura,
+                        'Derecho de incorporación'
+                    );
+                } catch (\PortalIntranet\Shared\ValidationException $error) {
+                    throw new ValidationException('Revisa los campos señalados.', $error->errores);
+                }
+
+                $cobrado = $montoDerecho;
+            }
+
             $usuarioCreado = null;
 
             // Si la persona ya tenía usuario de acceso, no se crea otro (solo se le asigna el cargo de colegiado si faltaba).
@@ -269,6 +316,7 @@ final class IncorporarColegiadoService
                 'num_colegiatura' => $numColegiatura,
                 'usuario' => $usuarioCreado,
                 'foto_perfil' => $resultadoDocumentos['foto'],
+                'cobrado' => $cobrado,
             ];
         });
     }

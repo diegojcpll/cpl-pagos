@@ -121,3 +121,18 @@ Recordatorios para armar el zip del profe:
 - Prueba después de subir (Ctrl+F5): abrir un postulante > Documentos: cambiar de requisito en la lista de la izquierda, ver el PDF o la foto, descargar un archivo suelto, aprobar y volver a revisar.
 
 - Se agregó el botón **«Descargar documentos»** (arriba de las pestañas, junto al avance): baja un ZIP con todos los archivos del postulante, una carpeta por requisito (mismos archivos de esta sección, sin archivos nuevos; en el servidor requiere la extensión ZIP de PHP, igual que Trámites).
+### 2026-10-21 · Incorporar colegiados cobra el derecho de incorporación en Pagos (propuesta 3)
+- Antes, al incorporar a un colegiado no se registraba ninguna deuda ni pago: el derecho se cobraba aparte. Ahora el formulario «Datos de incorporación» trae el bloque **«Registrar ahora el cobro del derecho de incorporación»** (marcado por defecto): **monto** (se sugiere lo que costó el trámite de colegiatura, hoy S/ 1000; editable), **forma de pago** y **N.º de operación** (opcional). Al aceptar se crea la deuda «Derecho de incorporación» (concepto COL-DER-INSC) y se paga en el acto: queda en Pagos del colegiado, en caja y en los reportes. El comprobante (boleta/factura) se sigue emitiendo desde Pagos.
+- **Todo o nada:** el colegiado y su cobro se guardan en una sola transacción; si falla el cobro, tampoco queda incorporado. Para eso `RegistrarPagoService` ahora se une a una transacción ya abierta en vez de abrir otra.
+- **Honorarios** (categoría 3): no pagan derechos (Art. 15), el bloque se oculta y nunca se cobra. Si ya se cobró antes o hay exoneración, se desmarca «Registrar ahora el cobro».
+- Exige además el permiso **Pagos > Registrar pago** (`colegiado_pago:register_payment`), como el resto de cobros en el acto. Sin cambios de base de datos.
+- **Pregunta abierta para el profe/secretaría:** el monto del derecho (S/ 1000) sale del tipo de trámite «Colegiatura»; el Estatuto no fija la cifra. Si cambia, se corrige en Tipo de trámites (monto de «Colegiatura») o se edita en el formulario al incorporar.
+- [ ] portal-intranet/src/Services/Pagos/RegistrarPagoService.php
+- [ ] portal-intranet/src/Services/Colegiatura/Colegiatura/Constancias/CobroConstanciaService.php (ya listado arriba; ahora admite cualquier concepto)
+- [ ] portal-intranet/src/Services/Colegiatura/Colegiatura/Incorporar/IncorporarColegiadoService.php (ya listado)
+- [ ] portal-intranet/src/Repositories/Colegiatura/Colegiatura/Incorporar/IncorporarColegiadoRepository.php (ya listado)
+- [ ] portal-intranet/src/Controllers/Colegiatura/Colegiatura/Incorporar/IncorporarColegiadosController.php (ya listado)
+- [ ] portal-intranet/views/colegiatura/colegiatura/incorporacion/incorporar_colegiados.php (ya listado)
+- [ ] portal-intranet/public/assets/js/colegiatura/colegiatura/incorporacion/incorporar_colegiados.js (ya listado)
+- Prueba después de subir (Ctrl+F5): incorporar a un postulante con todos los documentos aprobados: el bloque de cobro aparece con S/ 1000 y las formas de pago; sin forma de pago avisa; con forma de pago, el colegiado queda incorporado y su pago aparece en Pagos > Gestionar pagos del colegiado.
+
