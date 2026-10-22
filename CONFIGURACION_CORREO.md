@@ -148,3 +148,19 @@ Para que los recordatorios y los reintentos no dependan de que alguien abra el p
 ```bash
 php /ruta/al/proyecto/core/procesar_correos.php
 ```r
+
+### Cómo programar el cron en cPanel (paso a paso)
+
+1. En el cPanel del hosting entra a **Trabajos de Cron** (*Cron Jobs*).
+2. En **Configuración común** elige **Cada 15 minutos**.
+3. En **Comando** pega esta línea (ajusta la ruta de la carpeta donde está el proyecto, la que contiene `core/` y `portal-intranet/`; en este hosting suele empezar por `/home2/rguetvhl/`):
+
+   ```bash
+   /usr/local/bin/php /home2/rguetvhl/public_html/core/procesar_correos.php >/dev/null 2>&1
+   ```
+
+   - Si `/usr/local/bin/php` no existe, usa la ruta del PHP 8.2 que muestra cPanel en **MultiPHP Manager** (por ejemplo `/opt/cpanel/ea-php82/root/usr/bin/php`).
+   - `>/dev/null 2>&1` evita que cPanel envíe un correo con cada ejecución.
+4. Pulsa **Añadir nuevo trabajo de Cron**.
+
+**Cómo comprobar que funciona:** en el cPanel ejecuta el mismo comando una vez desde **Terminal** (sin el `>/dev/null 2>&1`); debe imprimir dos líneas: «correos reenviados: N» y «recordatorios de pago enviados: N». Sin SMTP configurado (`MAIL_*` vacío en el `.env`) los correos solo se guardan en `storage/mail/` y no salen.
