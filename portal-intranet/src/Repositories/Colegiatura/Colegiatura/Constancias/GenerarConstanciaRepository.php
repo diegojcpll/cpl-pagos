@@ -48,7 +48,7 @@ final class GenerarConstanciaRepository extends BaseRepository
     public function buscarColegiadoParaGenerar(int $colId): ?array
     {
         return $this->consultarUna('
-            SELECT c.col_id, c.esthab_id, eh.esthab_abreviatura, u.usu_id,
+            SELECT c.col_id, c.per_id, c.esthab_id, eh.esthab_abreviatura, u.usu_id,
                    p.per_nombres, p.per_ape_paterno, p.per_ape_materno
             FROM COLEGIADO c
             INNER JOIN PERSONA p ON c.per_id = p.per_id
@@ -97,6 +97,21 @@ final class GenerarConstanciaRepository extends BaseRepository
             'SELECT 1 FROM tramite WHERE tra_comentarios LIKE ? LIMIT 1',
             ['%[ART48 col=' . $colId . ' anio=' . $anio . ']%']
         ) !== null;
+    }
+
+    /** Anota en el trámite el cobro hecho en Pagos (deuda, forma de pago y monto). */
+    public function vincularCobro(int $traId, int $deuId, string $fpCodigo, float $monto, string $nota): void
+    {
+        $this->ejecutar(
+            'UPDATE tramite SET deu_id = ?, fp_codigo = ?, tra_costo = ?, tra_comentarios = CONCAT(COALESCE(tra_comentarios, \'\'), ?) WHERE tra_id = ?',
+            [$deuId, $fpCodigo, $monto, ' ' . $nota, $traId]
+        );
+    }
+
+    /** Deshace un trámite recién creado cuando no se pudo registrar su cobro. */
+    public function eliminarTramite(int $traId): void
+    {
+        $this->ejecutar('DELETE FROM tramite WHERE tra_id = ?', [$traId]);
     }
 
     /** @return array<string,mixed>|null */

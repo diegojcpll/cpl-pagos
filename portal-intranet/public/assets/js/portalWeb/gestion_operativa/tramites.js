@@ -8,6 +8,7 @@
 */
 
 let listadoTramites = [];
+let formasPagoTramites = [];
 let filtradosTramites = [];
 let paginaActualTramites = 1;
 let registrosPorPaginaTramites = 5;
@@ -177,6 +178,7 @@ async function cargarTramites() {
         }
 
         listadoTramites = Array.isArray(resultado.data) ? resultado.data : [];
+        formasPagoTramites = Array.isArray(resultado.formas_pago) ? resultado.formas_pago : [];
 
         const stats = resultado.stats || {};
         if (statTotalTramites) statTotalTramites.textContent = stats.total ?? listadoTramites.length;
@@ -353,6 +355,10 @@ function renderizarTablaTramites(registros) {
     }
 
     tablaTramitesBody.innerHTML = registros.map((item) => crearFilaTramites(item)).join('');
+}
+
+function escaparHtmlTramites(valor) {
+    return String(valor ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
 function crearFilaTramites(item) {
@@ -628,7 +634,38 @@ function abrirModalGestionarTramites(accion, id) {
 
     idAGestionarTramites = { accion, id };
 
-    const textos = TRAMITE_ACCION_TEXTOS[accion] || { titulo: 'Gestionar trámite', descripcion: '', boton: 'Confirmar' };
+    const textos = { ...(TRAMITE_ACCION_TEXTOS[accion] || { titulo: 'Gestionar trámite', descripcion: '', boton: 'Confirmar' }) };
+
+    // Un reporte de pago del colegiado, al aceptarse, se registra solo en su deuda (no hay que anotarlo otra vez en Pagos).
+    const reporte = accion === 'aceptar' ? listadoTramites.find((t) => Number(t.id) === Number(id)) : null;
+
+    // Una constancia pedida desde el portal se cobra al aceptarla: se elige la forma de pago del voucher.
+    const cobro = document.getElementById('gestionarTramiteCobro');
+    const montoCobro = reporte ? Number(reporte.monto_cobro) || 0 : 0;
+    if (cobro) {
+        cobro.hidden = !(montoCobro > 0);
+        const selectForma = document.getElementById('gestionarTramiteFormaPago');
+        if (selectForma) {
+            selectForma.innerHTML = '<option value="">Selecciona...</option>'
+                + formasPagoTramites.map((f) => `<option value="${escaparHtmlTramites(f.fp_codigo)}">${escaparHtmlTramites(f.fp_nombre)}</option>`).join('');
+        }
+        const campoReferencia = document.getElementById('gestionarTramiteReferencia');
+        if (campoReferencia) campoReferencia.value = '';
+    }
+    if (montoCobro > 0) {
+        textos.titulo = 'Aceptar y registrar el cobro';
+        textos.descripcion = `Se registrará el cobro de S/ ${montoCobro.toFixed(2)} en Pagos (${reporte.tipo_tramite}) con la forma de pago que elijas, y el trámite pasará a Aprobados. Ya no hace falta anotarlo en Pagos.`;
+        textos.boton = 'Aceptar y registrar cobro';
+    }
+    if (reporte && reporte.es_reporte_pago) {
+        const saldo = Number(reporte.deuda_saldo);
+        const monto = Math.min(Number(reporte.costo) || saldo, saldo);
+        textos.titulo = 'Aceptar reporte de pago';
+        textos.descripcion = monto > 0
+            ? `Se registrará un pago de S/ ${monto.toFixed(2)}${reporte.forma_pago ? ' (' + reporte.forma_pago + ')' : ''} en la deuda «${reporte.deuda_descripcion || 'Deuda'}», se descontará su saldo y se actualizará la habilitación del colegiado. Ya no hace falta registrarlo en Pagos.`
+            : 'La deuda de este reporte ya está cancelada: el trámite solo pasará a Aprobados, sin registrar otro pago.';
+        textos.boton = 'Aceptar y registrar pago';
+    }
 
     document.getElementById('tituloModalGestionarTramite').textContent = textos.titulo;
     document.getElementById('descripcionModalGestionarTramite').textContent = textos.descripcion;
@@ -665,6 +702,9 @@ async function ejecutarGestionTramites() {
     if (!idAGestionarTramites) return;
 
     const comentario = document.getElementById('gestionarTramiteComentario')?.value.trim() ?? '';
+    const cobroVisible = document.getElementById('gestionarTramiteCobro') && !document.getElementById('gestionarTramiteCobro').hidden;
+    const fpCodigo = cobroVisible ? (document.getElementById('gestionarTramiteFormaPago')?.value ?? '') : '';
+    const referencia = cobroVisible ? (document.getElementById('gestionarTramiteReferencia')?.value.trim() ?? '') : '';
 
     limpiarMensajeGestionarTramites();
     cambiarEstadoBotonGestionarTramites(true);
@@ -678,6 +718,8 @@ async function ejecutarGestionTramites() {
                 tra_id: idAGestionarTramites.id,
                 accion: idAGestionarTramites.accion,
                 comentario,
+                fp_codigo: fpCodigo,
+                referencia,
             })
         });
         const resultado = await respuesta.json();

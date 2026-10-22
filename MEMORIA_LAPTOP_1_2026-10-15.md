@@ -134,3 +134,11 @@ Cada uno sigue el mismo patrón (Controller/Service/Repository + vista + JS + CS
 - **Hallazgo de seguridad corregido:** el formulario público guardaba cualquier archivo con su extensión en `uploads/tramites/` y esa carpeta ejecutaba scripts. Ahora el tipo se decide por contenido, el nombre es aleatorio y `SubidaSegura::prepararCarpeta()` crea un `.htaccess` que impide ejecutar scripts (también en `uploads/`).
 - Datos de ejemplo en la BD local de la laptop 1: el expediente del postulante extranjero `70000012` (tc 149) con documentos en distintos estados. Para quitarlo: «Descartar» en Incorporar colegiados.
 - Pendiente (decisión de Junior): carpeta privada para DNI y títulos (hoy se abren por su dirección en `uploads/tramites/`).
+
+## Actualización 2026-10-21 (laptop 1, tarde): registro único (propuestas 1, 4 y 5)
+- **Sin migración nueva.** Tras `git pull` basta con refrescar (Ctrl+F5). Detalle y lista de archivos: libreta 5 (sección «Que un dato se registre una sola vez»).
+- Aceptar en Trámites un «Reporte de pago» (tipo_tramite «Reporte de pago», `tramite.deu_id` y `fp_codigo`) registra el pago con `RegistrarPagoService` desde `TramiteService::aplicarReportePago`; marca `[PAGO #n]` en `tra_comentarios` impide repetirlo. Las constancias (oficina y portal) se cobran con `CobroConstanciaService` (concepto por nombre del tipo: «adeudo» → COL-CER-NOAD, «habilidad» → COL-CON-HAPR) y exigen el permiso `colegiado_pago:register_payment`.
+- `PAGO.tra_id` es el trabajador (cajero), no el trámite; estos cobros se registran con tra_id NULL y referencia `TRM-00150`.
+- Toda escritura de `COLEGIADO.esthab_id` pasa por `Services\Colegiatura\HabilitacionColegiado::cambiar()` (bitácora módulo `habilitacion`, acción `cambio_estado`); `MoraService::historialHabilitacion` junta ambas bitácoras. Levantar una sanción llama a `HabilitacionAutomatica::porColegiado`. `BaseRepository` ahora tiene `conexion()` público.
+- Trampa: una deuda con vencimiento pasado cuenta como «cuota vencida» para la mora aunque sea una multa o una constancia; por eso las constancias nunca quedan como deuda pendiente (se crean y se pagan en el acto).
+- No se tocó la propuesta 2 (bandeja única de Solicitudes): Junior quiere ver primero una demostración. Pendientes del análisis: 3 (incorporación → cobro del derecho), 6, 7, 8, 9, 10.

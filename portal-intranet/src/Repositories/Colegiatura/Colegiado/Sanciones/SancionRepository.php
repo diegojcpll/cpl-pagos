@@ -125,6 +125,6 @@ final class SancionRepository extends BaseRepository
 
     public function actualizarEsthab(int $colId, ?int $esthabId): void
     {
-        $this->ejecutar('UPDATE COLEGIADO SET esthab_id = ? WHERE col_id = ?', [$esthabId, $colId]);
+        \PortalIntranet\Services\Colegiatura\HabilitacionColegiado::cambiar($this->getConnection(), $colId, $esthabId, 'Sanciones', 'por la situación de sus sanciones');
     }
 }

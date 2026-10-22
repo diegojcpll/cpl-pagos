@@ -25,6 +25,12 @@ abstract class BaseRepository
         return \DB::connect();
     }
 
+    /** La misma conexión que usan los repositorios, para quien debe escribir sobre ella dentro de su transacción. */
+    public function conexion(): PDO
+    {
+        return $this->getConnection();
+    }
+
     /**
      * Ejecuta $operacion dentro de UNA transacción: si algo falla se revierte
      * todo (nada queda a medias). Todos los repositorios comparten la misma

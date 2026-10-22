@@ -109,7 +109,8 @@ final class ColegiadoPagoRepository extends Repository
 
     public function actualizarHabilitacion(int $colId, int $esthabId): void
     {
-        $this->ejecutar('UPDATE COLEGIADO SET esthab_id = ? WHERE col_id = ?', [$esthabId, $colId]);
+        // La mora deja su propio registro en la bitácora (MoraService), por eso aquí no se duplica.
+        \PortalIntranet\Services\Colegiatura\HabilitacionColegiado::cambiar($this->pdo, $colId, $esthabId, 'Mora', '', false);
     }
 
     /** Cuántas multas por mora (CONCEPTO_COBRO.conc_codigo = 'MULTA-MORA') ya tiene generadas este colegiado. */

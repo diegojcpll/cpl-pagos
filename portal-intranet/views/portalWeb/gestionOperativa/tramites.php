@@ -332,6 +332,17 @@
             <div class="maintenance-modal__body">
                 <p class="maintenance-confirmation-message" id="descripcionModalGestionarTramite">Confirma la acción seleccionada.</p>
 
+                <div id="gestionarTramiteCobro" hidden>
+                    <div class="maintenance-form__group">
+                        <label for="gestionarTramiteFormaPago">Forma de pago del voucher <span class="maintenance-form__required" aria-hidden="true">*</span></label>
+                        <select id="gestionarTramiteFormaPago"></select>
+                    </div>
+                    <div class="maintenance-form__group">
+                        <label for="gestionarTramiteReferencia">N.º de operación (opcional)</label>
+                        <input type="text" id="gestionarTramiteReferencia" maxlength="60" autocomplete="off" placeholder="Ej: 004812">
+                    </div>
+                </div>
+
                 <div class="maintenance-form__group">
                     <label for="gestionarTramiteComentario">Comentario / Observación</label>
                     <textarea id="gestionarTramiteComentario" rows="4" placeholder="Escribe un comentario para el trámite..."></textarea>

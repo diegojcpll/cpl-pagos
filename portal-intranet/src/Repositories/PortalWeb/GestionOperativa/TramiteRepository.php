@@ -30,7 +30,8 @@ final class TramiteRepository extends BaseRepository
                 t.tra_id, t.tra_usuario_id, t.tra_tipo_tramite_id, t.tra_titulo,
                 t.tra_descripcion AS asunto, t.tra_estado, t.tra_costo,
                 t.tra_archivo_path, t.tra_comentarios, t.tra_fecha_creacion,
-                t.tra_fecha_actualizacion,
+                t.tra_fecha_actualizacion, t.deu_id,
+                dd.deu_descripcion AS deuda_descripcion, dd.deu_saldo AS deuda_saldo, fpg.fp_nombre AS forma_pago,
                 DATE_ADD(t.tra_fecha_creacion, INTERVAL 7 DAY) AS fecha_limite,
                 COALESCE(
                     NULLIF(TRIM(CONCAT(COALESCE(tc.per_nombres,''), ' ', COALESCE(tc.per_ape_paterno,''), ' ', COALESCE(tc.per_ape_materno,''))), ''),
@@ -49,6 +50,8 @@ final class TramiteRepository extends BaseRepository
             LEFT JOIN CLIENTE c ON c.cli_id = t.tra_usuario_id
             LEFT JOIN TRAMITE_COLEGIATURA tc ON tc.tra_id = t.tra_id
             LEFT JOIN tipo_tramite tt ON tt.tit_id = t.tra_tipo_tramite_id
+            LEFT JOIN DEUDA dd ON dd.deu_id = t.deu_id
+            LEFT JOIN FORMA_DE_PAGO fpg ON fpg.fp_codigo = t.fp_codigo
             ORDER BY t.tra_fecha_creacion DESC
         ");
     }
@@ -61,7 +64,7 @@ final class TramiteRepository extends BaseRepository
                 t.tra_id, t.tra_usuario_id, t.tra_tipo_tramite_id, t.tra_titulo,
                 t.tra_descripcion AS asunto, t.tra_estado, t.tra_costo,
                 t.tra_archivo_path, t.tra_comentarios, t.tra_fecha_creacion,
-                t.tra_fecha_actualizacion,
+                t.tra_fecha_actualizacion, t.deu_id, t.fp_codigo,
                 DATE_ADD(t.tra_fecha_creacion, INTERVAL 7 DAY) AS fecha_limite,
                 COALESCE(tt.tit_nombre, CONCAT('Tipo #', t.tra_tipo_tramite_id)) AS tipo_tramite,
                 tt.tit_grupo, tt.tit_monto
@@ -126,6 +129,31 @@ final class TramiteRepository extends BaseRepository
             WHERE c.cli_id = ?
             LIMIT 1
         ", [$clienteId]);
+    }
+
+    /** Persona (per_id) dueña de una cuenta de usuario, o null si la cuenta no existe. */
+    public function perIdDeUsuario(int $usuarioId): ?int
+    {
+        $fila = $this->consultarUna('SELECT per_id FROM usuario WHERE usu_id = ? LIMIT 1', [$usuarioId]);
+
+        return $fila !== null && $fila['per_id'] !== null ? (int) $fila['per_id'] : null;
+    }
+
+    /** Monto vigente de un tipo de constancia buscado por palabra clave («habilidad», «adeudo»), para tipos creados sin monto. */
+    public function montoDeReferencia(string $clave): float
+    {
+        $fila = $this->consultarUna(
+            'SELECT tit_monto FROM tipo_tramite WHERE LOWER(tit_nombre) LIKE ? AND tit_monto > 0 ORDER BY tit_id ASC LIMIT 1',
+            ['%' . mb_strtolower($clave, 'UTF-8') . '%']
+        );
+
+        return $fila !== null ? (float) $fila['tit_monto'] : 0.0;
+    }
+
+    /** Enlaza el trámite con el cobro registrado en Pagos (deuda, forma de pago y monto cobrado). */
+    public function vincularCobro(int $id, int $deuId, string $fpCodigo, float $monto): void
+    {
+        $this->ejecutar('UPDATE tramite SET deu_id = ?, fp_codigo = ?, tra_costo = ? WHERE tra_id = ?', [$deuId, $fpCodigo, $monto, $id]);
     }
 
     public function actualizarEstado(int $id, string $estado, string $comentario): void

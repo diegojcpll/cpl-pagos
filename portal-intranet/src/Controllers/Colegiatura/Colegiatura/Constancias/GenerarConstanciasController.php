@@ -148,7 +148,17 @@ class GenerarConstanciasController
         $action = trim((string) ($_REQUEST['action'] ?? ''));
 
         try {
-            $servicio = new GenerarConstanciaService(new GenerarConstanciaRepository());
+            $pdo = \DB::connect();
+            $deudaRepo = new \PortalIntranet\Repositories\Pagos\DeudaRepository($pdo);
+            $catalogoPagos = new \PortalIntranet\Repositories\Pagos\CatalogoRepository($pdo);
+            $servicio = new GenerarConstanciaService(
+                new GenerarConstanciaRepository(),
+                new \PortalIntranet\Services\Colegiatura\Colegiatura\Constancias\CobroConstanciaService(
+                    $deudaRepo,
+                    $catalogoPagos,
+                    new \PortalIntranet\Services\Pagos\RegistrarPagoService($deudaRepo, new \PortalIntranet\Repositories\Pagos\PagoRepository($pdo))
+                )
+            );
 
             switch ($action) {
                 case 'listar_colegiados':
@@ -160,7 +170,7 @@ class GenerarConstanciasController
                 case 'catalogos':
                     $tipos = $servicio->listarTiposConstancia();
 
-                    echo json_encode(['ok' => true, 'data' => ['tipos' => $tipos]], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                    echo json_encode(['ok' => true, 'data' => ['tipos' => $tipos, 'formas_pago' => $catalogoPagos->formasPagoActivas()]], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
                     break;
 
                 case 'generar':
@@ -178,7 +188,7 @@ class GenerarConstanciasController
                     $resultado = $servicio->generar($input);
 
                     echo json_encode(
-                        ['ok' => true, 'msg' => 'Constancia generada y aprobada. El colegiado ya puede descargarla desde su portal.' . ($resultado['gratis'] ? ' Sin costo: el colegiado pagó el año completo por adelantado (Reglamento Art. 48).' : ''), 'data' => $resultado],
+                        ['ok' => true, 'msg' => 'Constancia generada y aprobada. El colegiado ya puede descargarla desde su portal.' . ($resultado['gratis'] ? ' Sin costo: el colegiado pagó el año completo por adelantado (Reglamento Art. 48).' : '') . ($resultado['cobrado'] > 0 ? ' El cobro de S/ ' . number_format($resultado['cobrado'], 2) . ' quedó registrado en Pagos.' : ''), 'data' => $resultado],
                         JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
                     );
                     break;

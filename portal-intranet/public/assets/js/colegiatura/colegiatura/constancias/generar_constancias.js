@@ -39,6 +39,9 @@ const generarColId = document.getElementById('generarColId');
 const subtituloModalGenerarConstancia = document.getElementById('subtituloModalGenerarConstancia');
 const generarTipo = document.getElementById('generarTipo');
 const generarObservacion = document.getElementById('generarObservacion');
+const generarFormaPago = document.getElementById('generarFormaPago');
+const generarReferencia = document.getElementById('generarReferencia');
+const errorGenerarFormaPago = document.getElementById('errorGenerarFormaPago');
 const btnGuardarGenerarConstancia = document.getElementById('btnGuardarGenerarConstancia');
 const textoBtnGuardarGenerarConstancia = document.getElementById('textoBtnGuardarGenerarConstancia');
 const mensajeFormularioGenerarConstancia = document.getElementById('mensajeFormularioGenerarConstancia');
@@ -480,6 +483,12 @@ async function asegurarCatalogosCargados() {
         if (generarTipo) {
             generarTipo.innerHTML = tiposDisponibles.map((t) => `<option value="${t.tit_id}">${escaparHtml(t.tit_nombre)} (S/ ${escaparHtml(t.tit_monto)})</option>`).join('');
         }
+
+        const formasPago = Array.isArray(resultado.data?.formas_pago) ? resultado.data.formas_pago : [];
+        if (generarFormaPago) {
+            generarFormaPago.innerHTML = '<option value="">Selecciona...</option>'
+                + formasPago.map((f) => `<option value="${escaparHtml(f.fp_codigo)}">${escaparHtml(f.fp_nombre)}</option>`).join('');
+        }
     } catch (error) {
         console.error('Error al cargar tipos de constancia:', error);
         mostrarMensajeFormulario('No se pudieron cargar los tipos de constancia. Intenta nuevamente.');
@@ -560,6 +569,8 @@ async function generarConstancia(evento) {
         col_id: Number(generarColId.value || 0),
         tit_id: Number(generarTipo.value || 0),
         observacion: generarObservacion.value.trim(),
+        fp_codigo: generarFormaPago?.value || '',
+        referencia: generarReferencia?.value.trim() || '',
     };
 
     if (payload.tit_id <= 0) {
@@ -583,6 +594,10 @@ async function generarConstancia(evento) {
         if (!respuesta.ok || !resultado.ok) {
             if (resultado.errors?.tit_id) {
                 mostrarErrorCampo(generarTipo, errorGenerarTipo, resultado.errors.tit_id);
+            }
+
+            if (resultado.errors?.fp_codigo) {
+                mostrarErrorCampo(generarFormaPago, errorGenerarFormaPago, resultado.errors.fp_codigo);
             }
 
             if (resultado.errors?.col_id) {
@@ -716,6 +731,8 @@ function mostrarErrorCampo(input, contenedorError, mensaje) {
 
 function limpiarErroresFormulario() {
     generarTipo?.classList.remove('is-invalid');
+    generarFormaPago?.classList.remove('is-invalid');
+    if (errorGenerarFormaPago) errorGenerarFormaPago.textContent = '';
 
     if (errorGenerarTipo) {
         errorGenerarTipo.textContent = '';

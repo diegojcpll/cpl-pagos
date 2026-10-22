@@ -134,7 +134,7 @@ final class RenunciaOrdenRepository extends BaseRepository
 
     public function actualizarEstadoColegiado(int $colId, int $esthabId): void
     {
-        $this->ejecutar('UPDATE COLEGIADO SET esthab_id = ? WHERE col_id = ?', [$esthabId, $colId]);
+        \PortalIntranet\Services\Colegiatura\HabilitacionColegiado::cambiar($this->getConnection(), $colId, $esthabId, 'Renuncia aceptada');
     }
 
     // ------------------------------------------------------------------ información previa a aceptar

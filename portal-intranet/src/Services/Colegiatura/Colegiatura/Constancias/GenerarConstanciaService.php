@@ -15,8 +15,10 @@ use PortalIntranet\Validators\ValidationException;
  */
 final class GenerarConstanciaService
 {
-    public function __construct(private readonly GenerarConstanciaRepository $repositorio)
-    {
+    public function __construct(
+        private readonly GenerarConstanciaRepository $repositorio,
+        private readonly ?CobroConstanciaService $cobro = null,
+    ) {
     }
 
     /** @return array<int,array<string,mixed>> */
@@ -52,13 +54,15 @@ final class GenerarConstanciaService
 
     /**
      * @param array<string,mixed> $input
-     * @return array{tra_id:int,tipo:string,gratis:bool}
+     * @return array{tra_id:int,tipo:string,gratis:bool,cobrado:float,pago_id:int}
      */
     public function generar(array $input): array
     {
         $colId = (int) ($input['col_id'] ?? 0);
         $titId = (int) ($input['tit_id'] ?? 0);
         $observacion = trim((string) ($input['observacion'] ?? ''));
+        $fpCodigo = trim((string) ($input['fp_codigo'] ?? ''));
+        $referencia = trim((string) ($input['referencia'] ?? ''));
 
         $errores = [];
 
@@ -122,6 +126,17 @@ final class GenerarConstanciaService
             $comentario .= ' Observación: ' . $observacion;
         }
 
+        // El derecho se cobra en el mismo paso: queda registrado en Pagos (caja, reportes, habilitación) sin anotarlo dos veces.
+        $cobrar = (float) $monto > 0 && $this->cobro !== null;
+
+        if ($cobrar) {
+            CobroConstanciaService::exigirPermisoDeCobro();
+
+            if ($fpCodigo === '') {
+                throw new ValidationException('Revisa los campos señalados.', ['fp_codigo' => 'Elige la forma de pago con la que se cobró (S/ ' . number_format((float) $monto, 2) . ').']);
+            }
+        }
+
         $traId = $this->repositorio->crearTramiteAprobado([
             'usu_id' => $colegiado['usu_id'],
             'tit_id' => $titId,
@@ -131,6 +146,34 @@ final class GenerarConstanciaService
             'comentario' => $comentario,
         ]);
 
-        return ['tra_id' => $traId, 'tipo' => $tipo['tit_nombre'], 'gratis' => $gratis];
+        $cobrado = 0.0;
+        $pagoId = 0;
+
+        if ($cobrar) {
+            try {
+                $res = $this->cobro->cobrar(
+                    (int) $colegiado['per_id'],
+                    (string) $tipo['tit_nombre'],
+                    (float) $monto,
+                    $fpCodigo,
+                    $referencia !== '' ? $referencia : 'TRM-' . str_pad((string) $traId, 5, '0', STR_PAD_LEFT),
+                    $tipo['tit_nombre'] . ' - emitida en oficina'
+                );
+            } catch (\PortalIntranet\Shared\ValidationException $error) {
+                $this->repositorio->eliminarTramite($traId);
+
+                throw new ValidationException('Revisa los campos señalados.', $error->errores);
+            } catch (\Throwable $error) {
+                $this->repositorio->eliminarTramite($traId);
+
+                throw $error;
+            }
+
+            $cobrado = (float) $monto;
+            $pagoId = $res['pago_id'];
+            $this->repositorio->vincularCobro($traId, $res['deu_id'], $fpCodigo, $cobrado, '[PAGO #' . $pagoId . '] Cobro de S/ ' . number_format($cobrado, 2) . ' registrado en Pagos.');
+        }
+
+        return ['tra_id' => $traId, 'tipo' => $tipo['tit_nombre'], 'gratis' => $gratis, 'cobrado' => $cobrado, 'pago_id' => $pagoId];
     }
 }

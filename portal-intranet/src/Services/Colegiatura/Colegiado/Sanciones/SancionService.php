@@ -330,8 +330,20 @@ final class SancionService
             return;
         }
 
+        // Al levantar una sanción no se vuelve a «Habilitado» a ciegas: si debe cuotas, la mora decide el estado que le corresponde.
+        if ($nuevoEsthab !== null && $nuevoEsthab === $idHab && $esthabActual === $idSus) {
+            \PortalIntranet\Services\Pagos\HabilitacionAutomatica::porColegiado($this->repositorio->conexion(), $colId);
+
+            return;
+        }
+
         if ($nuevoEsthab !== $esthabActual) {
             $this->repositorio->actualizarEsthab($colId, $nuevoEsthab);
+
+            // Expulsado no lo toca la mora: tras levantar la expulsión se pasa por «Habilitado» y de ahí se alinea con sus pagos.
+            if ($nuevoEsthab !== null && $nuevoEsthab === $idHab) {
+                \PortalIntranet\Services\Pagos\HabilitacionAutomatica::porColegiado($this->repositorio->conexion(), $colId);
+            }
         }
     }
 

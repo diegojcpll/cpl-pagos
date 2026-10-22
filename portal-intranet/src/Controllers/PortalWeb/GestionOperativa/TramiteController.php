@@ -83,12 +83,22 @@ class TramiteController
         }
 
         try {
-            $servicio = new TramiteService(new TramiteRepository(\DB::connect()));
+            $pdo = \DB::connect();
+            $deudaRepo = new \PortalIntranet\Repositories\Pagos\DeudaRepository($pdo);
+            $catalogoPagos = new \PortalIntranet\Repositories\Pagos\CatalogoRepository($pdo);
+            $registrador = new \PortalIntranet\Services\Pagos\RegistrarPagoService($deudaRepo, new \PortalIntranet\Repositories\Pagos\PagoRepository($pdo));
+            $servicio = new TramiteService(
+                new TramiteRepository($pdo),
+                $registrador,
+                $deudaRepo,
+                new \PortalIntranet\Services\Colegiatura\Colegiatura\Constancias\CobroConstanciaService($deudaRepo, $catalogoPagos, $registrador),
+                $catalogoPagos
+            );
 
             switch ($action) {
                 case 'listar':
                     $resultado = $servicio->listar();
-                    echo json_encode(['ok' => true, 'data' => $resultado['data'], 'stats' => $resultado['stats']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                    echo json_encode(['ok' => true, 'data' => $resultado['data'], 'stats' => $resultado['stats'], 'formas_pago' => $resultado['formas_pago']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
                     break;
 
                 case 'detalle':
@@ -100,7 +110,7 @@ class TramiteController
                     $input = json_decode(file_get_contents('php://input'), true) ?: $_POST;
                     $traId = (int) ($input['tra_id'] ?? 0);
                     $comentario = trim((string) ($input['comentario'] ?? ''));
-                    $nuevoEstado = $servicio->gestionar($traId, (string) ($input['accion'] ?? ''), $comentario);
+                    $nuevoEstado = $servicio->gestionar($traId, (string) ($input['accion'] ?? ''), $comentario, (string) ($input['fp_codigo'] ?? ''), (string) ($input['referencia'] ?? ''));
 
                     // Se responde YA y el aviso por correo al solicitante se envía después, en segundo plano.
                     $notificador = new \PortalIntranet\Services\Correo\NotificadorEstadoService();

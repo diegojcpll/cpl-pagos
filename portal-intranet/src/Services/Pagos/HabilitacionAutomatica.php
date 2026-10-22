@@ -34,6 +34,19 @@ final class HabilitacionAutomatica
         }
     }
 
+    /**
+     * Alinea la habilitación de un colegiado con sus pagos. Se llama cuando otro módulo (p. ej. Sanciones al levantar
+     * una) lo deja «Habilitado» sin mirar si debe cuotas: aquí vuelve a Inhabilitado o Suspendido si corresponde.
+     */
+    public static function porColegiado(\PDO $pdo, int $colId, ?int $usuId = null): void
+    {
+        try {
+            self::servicio($pdo)->recalcularHabilitacion($colId, $usuId ?? \PortalIntranet\Services\Colegiatura\HabilitacionColegiado::usuarioActual());
+        } catch (\Throwable $e) {
+            error_log('[Habilitación automática] ' . $e->getMessage());
+        }
+    }
+
     /** Recalcula a todos los colegiados como máximo una vez por día. Devuelve cuántos cambiaron de estado. */
     public static function corridaDiaria(?int $usuId = null): int
     {

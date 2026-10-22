@@ -4,18 +4,68 @@ declare(strict_types=1);
 
 namespace PortalIntranet\Services\PortalWeb\GestionOperativa;
 
+use PortalIntranet\Repositories\Pagos\CatalogoRepository;
+use PortalIntranet\Repositories\Pagos\DeudaRepository;
 use PortalIntranet\Repositories\PortalWeb\GestionOperativa\TramiteRepository;
+use PortalIntranet\Services\Colegiatura\Colegiatura\Constancias\CobroConstanciaService;
+use PortalIntranet\Services\Pagos\RegistrarPagoService;
+use PortalIntranet\Shared\ValidationException as PagoValidationException;
 use PortalIntranet\Validators\RegistroNoEncontradoException;
 use PortalIntranet\Validators\ValidationException;
 
-/** Orquesta tramite + TRAMITE_COLEGIATURA. Migrado desde api/tramites.php. */
+/**
+ * Orquesta tramite + TRAMITE_COLEGIATURA. Migrado desde api/tramites.php.
+ *
+ * Un "Reporte de pago" (voucher que sube el colegiado desde su portal, con la deuda enlazada en deu_id) al aceptarse
+ * registra el pago en la deuda con el mismo RegistrarPagoService que usa Pagos: así no se anota dos veces.
+ */
 final class TramiteService
 {
-    public function __construct(private readonly TramiteRepository $repositorio)
-    {
+    /** Marca que queda en el comentario del trámite cuando su pago ya se aplicó: [PAGO #12]. */
+    private const MARCA_PAGO = '[PAGO #';
+
+    public function __construct(
+        private readonly TramiteRepository $repositorio,
+        private readonly ?RegistrarPagoService $pagos = null,
+        private readonly ?DeudaRepository $deudas = null,
+        private readonly ?CobroConstanciaService $cobro = null,
+        private readonly ?CatalogoRepository $catalogos = null,
+    ) {
     }
 
-    /** @return array{data:array<int,array<string,mixed>>,stats:array<string,int>} */
+    /** @var array<string,float> */
+    private array $montosDeReferencia = [];
+
+    /**
+     * Monto a cobrar por una constancia pedida desde el portal (el colegiado solo adjunta el voucher, el trámite nace con costo 0).
+     * 0 cuando no es una constancia que se cobre.
+     *
+     * @param array<string,mixed> $item
+     */
+    private function montoDeCobro(array $item): float
+    {
+        $codigo = CobroConstanciaService::codigoConcepto((string) ($item['tipo_tramite'] ?? ''));
+
+        if ($codigo === null || (int) ($item['deu_id'] ?? 0) > 0 || (int) ($item['tra_usuario_id'] ?? 0) <= 0) {
+            return 0.0;
+        }
+
+        $monto = (float) ($item['tra_costo'] ?? 0);
+
+        if ($monto <= 0) {
+            $monto = (float) ($item['tit_monto'] ?? 0);
+        }
+
+        if ($monto <= 0) {
+            $clave = $codigo === 'COL-CER-NOAD' ? 'adeudo' : 'habilidad';
+            $this->montosDeReferencia[$clave] ??= $this->repositorio->montoDeReferencia($clave);
+            $monto = $this->montosDeReferencia[$clave];
+        }
+
+        return round($monto, 2);
+    }
+
+    /** @return array{data:array<int,array<string,mixed>>,stats:array<string,int>,formas_pago:array<int,array<string,string>>} */
     public function listar(): array
     {
         $this->repositorio->autoObservarVencidos();
@@ -54,11 +104,19 @@ final class TramiteService
                 'fecha_creacion' => $item['tra_fecha_creacion'] ?? '',
                 'fecha_actualizacion' => $item['tra_fecha_actualizacion'] ?? '',
                 'fecha_limite' => $item['fecha_limite'] ?? '',
+                'es_reporte_pago' => (int) ($item['deu_id'] ?? 0) > 0,
+                'deuda_descripcion' => $item['deuda_descripcion'] ?? '',
+                'deuda_saldo' => isset($item['deuda_saldo']) ? number_format((float) $item['deuda_saldo'], 2, '.', '') : '',
+                'forma_pago' => $item['forma_pago'] ?? '',
+                'pago_aplicado' => str_contains((string) ($item['tra_comentarios'] ?? ''), self::MARCA_PAGO),
+                // Constancia pedida por el portal y aún sin cobrar: al aceptarla se registra el cobro en Pagos.
+                'monto_cobro' => in_array($estado, ['Aprobados', 'Rechazados'], true) ? 0.0 : $this->montoDeCobro($item),
             ];
         }, $filas);
 
         return [
             'data' => $data,
+            'formas_pago' => $this->catalogos !== null ? $this->catalogos->formasPagoActivas() : [],
             'stats' => [
                 'total' => count($filas),
                 'pendientes' => $stats['Pendiente'],
@@ -197,7 +255,7 @@ final class TramiteService
     }
 
     /** @return string nuevo estado */
-    public function gestionar(int $id, string $accion, string $comentario): string
+    public function gestionar(int $id, string $accion, string $comentario, string $fpCodigo = '', string $referencia = ''): string
     {
         $permisoPorAccion = [
             'en_revision' => 'review',
@@ -228,9 +286,115 @@ final class TramiteService
         $nuevoEstado = $estadosPorAccion[$accion]['estado'];
         $obs = $comentario !== '' ? $comentario : $estadosPorAccion[$accion]['obsPorDefecto'];
 
+        $tramite = $this->repositorio->buscarPorId($id);
+        $esReportePago = (int) ($tramite['deu_id'] ?? 0) > 0;
+
+        if ($esReportePago && str_contains((string) ($tramite['tra_comentarios'] ?? ''), self::MARCA_PAGO)) {
+            throw new ValidationException('El pago de este reporte ya se registró en la deuda. Si fue un error, extórnalo desde Pagos.');
+        }
+
+        if ($accion === 'aceptar' && $esReportePago) {
+            $obs = trim($obs . ' ' . $this->aplicarReportePago($tramite ?? []));
+        } elseif ($accion === 'aceptar') {
+            $obs = trim($obs . ' ' . $this->cobrarConstancia($tramite ?? [], trim($fpCodigo), trim($referencia)));
+        }
+
         $this->repositorio->actualizarEstado($id, $nuevoEstado, $obs);
 
         return $nuevoEstado;
+    }
+
+    /**
+     * Constancia o certificado pedido desde el portal: al aceptarlo se cobra en Pagos (deuda por el derecho + pago con la
+     * forma elegida), en vez de anotar el pago a mano aparte. Si no es una constancia que se cobre, no hace nada.
+     *
+     * @param array<string,mixed> $tramite
+     * @return string nota para el comentario del trámite ('' si no hubo cobro)
+     */
+    private function cobrarConstancia(array $tramite, string $fpCodigo, string $referencia): string
+    {
+        $monto = $this->montoDeCobro($tramite);
+
+        if ($this->cobro === null || $monto <= 0) {
+            return '';
+        }
+
+        $perId = $this->repositorio->perIdDeUsuario((int) $tramite['tra_usuario_id']);
+
+        if ($perId === null) {
+            return '';
+        }
+
+        CobroConstanciaService::exigirPermisoDeCobro();
+
+        if ($fpCodigo === '') {
+            throw new ValidationException('Elige la forma de pago del voucher: al aceptar se registra el cobro de S/ ' . number_format($monto, 2) . ' en Pagos.');
+        }
+
+        $tipo = (string) ($tramite['tipo_tramite'] ?? 'Constancia');
+
+        try {
+            $res = $this->cobro->cobrar(
+                $perId,
+                $tipo,
+                $monto,
+                $fpCodigo,
+                $referencia !== '' ? $referencia : 'TRM-' . str_pad((string) $tramite['tra_id'], 5, '0', STR_PAD_LEFT),
+                $tipo . ' - solicitada por el portal'
+            );
+        } catch (PagoValidationException $error) {
+            throw new ValidationException(trim(implode(' ', $error->errores)) ?: $error->getMessage());
+        }
+
+        $this->repositorio->vincularCobro((int) $tramite['tra_id'], $res['deu_id'], $fpCodigo, $monto);
+
+        return self::MARCA_PAGO . $res['pago_id'] . '] Cobro de S/ ' . number_format($monto, 2) . ' registrado en Pagos.';
+    }
+
+    /**
+     * Registra en la deuda el pago que el colegiado reportó (monto = lo reportado, sin pasar del saldo actual).
+     *
+     * @param array<string,mixed> $tramite
+     * @return string nota para el comentario del trámite
+     */
+    private function aplicarReportePago(array $tramite): string
+    {
+        if ($this->pagos === null || $this->deudas === null) {
+            throw new ValidationException('El registro de pagos no está disponible; el reporte no se puede aceptar.');
+        }
+
+        if (!hasPermission('colegiado_pago', 'register_payment')) {
+            throw new ValidationException('Aceptar un reporte de pago registra el pago en la deuda: necesitas también el permiso «Registrar pago» de Pagos.');
+        }
+
+        $deuda = $this->deudas->buscarPorId((int) $tramite['deu_id']);
+
+        if ($deuda === null) {
+            throw new ValidationException('La deuda de este reporte ya no existe; recházalo u obsérvalo.');
+        }
+
+        $saldo = (float) $deuda['deu_saldo'];
+        $reportado = (float) ($tramite['tra_costo'] ?? 0);
+        $monto = round($reportado > 0 ? min($reportado, $saldo) : $saldo, 2);
+
+        if ($monto <= 0.001) {
+            return '[Sin pago nuevo: la deuda ya estaba cancelada]';
+        }
+
+        try {
+            $filas = $this->pagos->registrar(
+                [['deu_id' => (int) $tramite['deu_id'], 'monto' => $monto]],
+                (string) ($tramite['fp_codigo'] ?? ''),
+                0,
+                'TRM-' . str_pad((string) $tramite['tra_id'], 5, '0', STR_PAD_LEFT)
+            );
+        } catch (PagoValidationException $error) {
+            throw new ValidationException(trim(implode(' ', $error->errores)) ?: $error->getMessage());
+        }
+
+        $pagoId = $filas[0]->id ?? 0;
+
+        return self::MARCA_PAGO . $pagoId . '] Pago de S/ ' . number_format($monto, 2) . ' aplicado a la deuda.';
     }
 
     public function eliminar(int $id, string $projectRoot): void

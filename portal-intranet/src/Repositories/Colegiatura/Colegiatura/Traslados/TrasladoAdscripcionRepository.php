@@ -258,7 +258,7 @@ final class TrasladoAdscripcionRepository extends BaseRepository
 
     public function actualizarEstadoColegiado(int $colId, int $esthabId): void
     {
-        $this->ejecutar('UPDATE COLEGIADO SET esthab_id = ? WHERE col_id = ?', [$esthabId, $colId]);
+        \PortalIntranet\Services\Colegiatura\HabilitacionColegiado::cambiar($this->getConnection(), $colId, $esthabId, 'Traslado completado');
     }
 
     public function existePersonaConDocumento(string $tipoDociden, string $nroDociden): bool

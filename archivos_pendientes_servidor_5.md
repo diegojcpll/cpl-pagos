@@ -84,3 +84,32 @@ Recordatorios para armar el zip del profe:
 - [ ] portal-intranet/public/assets/css/colegiatura/colegiatura/incorporar/incorporar_colegiados.css
 - Prueba después de subir: (1) enviar el formulario público sin un documento: avisa cuál falta y no pierde los datos; (2) con todo: queda en Incorporar colegiados > Documentos con 11 tarjetas «por revisar»; (3) Observar uno: llega el correo con el botón y el enlace permite volver a subirlo una sola vez; (4) aprobar todo, elegir la foto en las fotos aprobadas e incorporar: el colegiado entra al portal y su foto aparece en el perfil; (5) intentar subir un `.php` en el formulario: lo rechaza.
 
+### 2026-10-21 · Que un dato se registre una sola vez: cobro de reportes y constancias en Pagos, y un solo lugar que cambia la habilitación
+- Pedido: que la secretaria no anote dos veces lo mismo. **Sin cambios de base de datos** (no hay migración nueva).
+- **1) Reporte de pago del colegiado → Pagos.** Cuando el colegiado sube su voucher en «Mis pagos», se crea un trámite «Reporte de pago» enlazado a su deuda. Antes, al aceptarlo en **Trámites** solo cambiaba el estado y había que registrar el pago aparte en Pagos. Ahora **aceptar el reporte registra el pago en la deuda** (mismo registrador de Pagos: pago + detalle + saldo + habilitación automática). Se aplica lo reportado sin pasar del saldo actual; si la deuda ya se había cancelado en caja, el trámite se aprueba sin pagar otra vez; un reporte ya aplicado no se puede aceptar, observar ni rechazar de nuevo (si fue un error, se extorna en Pagos). El modal avisa de qué pago se va a registrar. Referencia del pago: `TRM-00150` (el N.º del trámite).
+- **4) Constancias y certificados con su cobro.** Antes se emitían o aceptaban sin tocar Pagos (el trámite nacía con costo 0 o sin deuda), así que el cobro no salía en caja ni en los reportes. Ahora: (a) **Generar constancias** (oficina) pide la **forma de pago** y el N.º de operación (opcional) y registra el cobro en el mismo paso, con el concepto «Constancia de habilitación profesional» o «Certificado de no adeudo» según el tipo; si el colegiado pagó el año completo (Art. 48) es gratuita y no se cobra; si falla el cobro no queda ninguna constancia a medias. (b) Las que el colegiado **pide desde el portal con voucher**: al **aceptarlas en Trámites** aparece «Forma de pago del voucher» y el cobro se registra solo. El tipo «Constancia de adeudo» que crea el portal sin monto toma el monto del «Certificado de no adeudo». El comprobante (boleta/factura) se sigue emitiendo desde Pagos.
+- **Permiso:** aceptar un reporte o cobrar una constancia registra un pago, así que se exige además el permiso **Pagos > Registrar pago** (`colegiado_pago:register_payment`). Quien tenga solo «Aprobar» en Trámites verá el aviso y no podrá hacerlo.
+- **5) Un solo lugar que cambia la habilitación.** Sanciones, Renuncias, Traslados y la mora escribían `COLEGIADO.esthab_id` cada uno por su lado y solo la mora dejaba rastro. Ahora todos pasan por `HabilitacionColegiado::cambiar()`, que además anota cada cambio en la bitácora; el **Historial de habilitación** (Pagos > Recalcular habilitación) ya muestra también esos cambios, con una columna «Origen». Corrección real: **al levantar una sanción el colegiado ya no quedaba «Habilitado» aunque debiera cuotas**; ahora la mora decide (queda Inhabilitado o Suspendido si corresponde). Comprobado con 4 cuotas vencidas: suspensión → Suspendido → se levanta → Inhabilitado; expulsión → Expulsado → se levanta → Inhabilitado.
+- [ ] portal-intranet/src/Services/Colegiatura/HabilitacionColegiado.php (NUEVO)
+- [ ] portal-intranet/src/Services/Colegiatura/Colegiatura/Constancias/CobroConstanciaService.php (NUEVO)
+- [ ] portal-intranet/src/Services/Colegiatura/Colegiatura/Constancias/GenerarConstanciaService.php
+- [ ] portal-intranet/src/Services/Colegiatura/Colegiado/Sanciones/SancionService.php
+- [ ] portal-intranet/src/Services/Pagos/HabilitacionAutomatica.php
+- [ ] portal-intranet/src/Services/Pagos/MoraService.php
+- [ ] portal-intranet/src/Services/PortalWeb/GestionOperativa/TramiteService.php
+- [ ] portal-intranet/src/Repositories/BaseRepository.php
+- [ ] portal-intranet/src/Repositories/Colegiatura/Colegiado/Renuncias/RenunciaOrdenRepository.php
+- [ ] portal-intranet/src/Repositories/Colegiatura/Colegiado/Sanciones/SancionRepository.php
+- [ ] portal-intranet/src/Repositories/Colegiatura/Colegiatura/Constancias/GenerarConstanciaRepository.php
+- [ ] portal-intranet/src/Repositories/Colegiatura/Colegiatura/Traslados/TrasladoAdscripcionRepository.php
+- [ ] portal-intranet/src/Repositories/Pagos/Colegiado/ColegiadoPagoRepository.php
+- [ ] portal-intranet/src/Repositories/PortalWeb/GestionOperativa/TramiteRepository.php
+- [ ] portal-intranet/src/Controllers/Colegiatura/Colegiatura/Constancias/GenerarConstanciasController.php
+- [ ] portal-intranet/src/Controllers/PortalWeb/GestionOperativa/TramiteController.php
+- [ ] portal-intranet/views/colegiatura/colegiatura/constancias/generar_constancias.php
+- [ ] portal-intranet/views/portalWeb/gestionOperativa/tramites.php
+- [ ] portal-intranet/public/assets/js/colegiatura/colegiatura/constancias/generar_constancias.js
+- [ ] portal-intranet/public/assets/js/portalWeb/gestion_operativa/tramites.js
+- [ ] portal-intranet/public/assets/js/pagos/colegiado/recalcular_habilitacion.js
+- Prueba después de subir (Ctrl+F5): (1) un colegiado reporta un pago con voucher; en Trámites, «Aceptar» dice qué pago se registra; al aceptar, la deuda queda pagada y el pago aparece en Pagos del colegiado; (2) Generar constancias sin forma de pago avisa y no crea nada; con forma de pago, el cobro aparece en Pagos; (3) una solicitud de certificado del portal: «Aceptar» pide la forma de pago del voucher; (4) registrar y levantar una sanción a un colegiado con cuotas vencidas: queda Inhabilitado, y su historial muestra cada paso.
+

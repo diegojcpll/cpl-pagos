@@ -337,26 +337,27 @@
     }
 
     async function verHistorial(f) {
-        abrirDetalle(`Historial de habilitación · ${f.nombre}`, 'Cambios de estado hechos por el recálculo (según la bitácora).', null);
+        abrirDetalle(`Historial de habilitación · ${f.nombre}`, 'Cambios de estado: por pagos, sanciones, renuncias y traslados (según la bitácora).', null);
 
         try {
             const { data } = await api('historial_habilitacion', null, { col_id: f.col_id });
             const historial = Array.isArray(data) ? data : [];
 
             $('cuerpoDetalleHabilitacion').innerHTML = tablaDetalle(
-                ['Fecha', 'Cambio', 'Cuotas vencidas', 'Usuario'],
-                ['col-center', '', 'col-center', ''],
+                ['Fecha', 'Cambio', 'Origen', 'Cuotas vencidas', 'Usuario'],
+                ['col-center', '', '', 'col-center', ''],
                 historial.map((h) => [
                     fechaHora(h.fecha),
                     h.antes
                         ? `${escaparHtml(h.antes)} <i class="fa-solid fa-arrow-right habilitacion-hint" aria-hidden="true"></i> ${escaparHtml(h.despues)}`
                         : `Pasó a ${escaparHtml(h.despues)}`,
+                    escaparHtml(h.origen || '—'),
                     h.cuotas_vencidas ?? '—',
                     escaparHtml(h.usuario || 'Sistema'),
                 ]),
                 'Todavía no tiene cambios de habilitación registrados.'
             );
-            $('pieDetalleHabilitacion').innerHTML = `<p class="habilitacion-hint habilitacion-nota">Estado actual: ${escaparHtml(f.esthab_nombre || '—')}. Los cambios hechos por otras vías (por ejemplo, sanciones) no aparecen aquí.</p>`;
+            $('pieDetalleHabilitacion').innerHTML = `<p class="habilitacion-hint habilitacion-nota">Estado actual: ${escaparHtml(f.esthab_nombre || '—')}.</p>`;
         } catch (error) {
             $('cuerpoDetalleHabilitacion').innerHTML = `<div class="maintenance-form-message">${escaparHtml(error.message)}</div>`;
         }

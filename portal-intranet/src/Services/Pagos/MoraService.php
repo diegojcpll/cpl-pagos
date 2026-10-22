@@ -184,21 +184,51 @@ final class MoraService
     public function historialHabilitacion(int $colId): array
     {
         $nombres = $this->colegiados->nombresEstadoHabilitacion();
-        $filas = $this->bitacora->listarPorPrefijo('pagos_avanzado', 'recalcular_habilitacion', 'Colegiado col_id=' . $colId . ' ');
+        $prefijo = 'Colegiado col_id=' . $colId . ' ';
+        $nombreDe = static fn (?int $id): ?string => $id === null ? null : ($id === 0 ? 'Sin estado' : ($nombres[$id] ?? 'Estado #' . $id));
 
-        return array_map(static function (array $f) use ($nombres): array {
+        // Recálculo por pagos (mora) + cambios hechos por otras vías (sanciones, renuncias, traslados).
+        $historial = [];
+
+        foreach ($this->bitacora->listarPorPrefijo('pagos_avanzado', 'recalcular_habilitacion', $prefijo) as $f) {
             preg_match('/esthab_id=(\d+) \((\d+) cuotas vencidas\)(?: \[antes esthab_id=(\d+)\])?/', (string) $f['bit_descripcion'], $m);
             $nuevo = isset($m[1]) ? (int) $m[1] : null;
             $antes = isset($m[3]) && $m[3] !== '' ? (int) $m[3] : null;
 
-            return [
+            $historial[] = [
+                'bit_id' => (int) $f['bit_id'],
                 'fecha' => (string) $f['bit_fecha'],
-                'antes' => $antes !== null ? ($nombres[$antes] ?? 'Estado #' . $antes) : null,
-                'despues' => $nuevo !== null ? ($nombres[$nuevo] ?? 'Estado #' . $nuevo) : (string) $f['bit_descripcion'],
+                'antes' => $nombreDe($antes),
+                'despues' => $nuevo !== null ? $nombreDe($nuevo) : (string) $f['bit_descripcion'],
                 'cuotas_vencidas' => isset($m[2]) ? (int) $m[2] : null,
+                'origen' => 'Recálculo por pagos',
                 'usuario' => (string) ($f['usu_nombre_usuario'] ?? ''),
             ];
-        }, $filas);
+        }
+
+        foreach ($this->bitacora->listarPorPrefijo('habilitacion', 'cambio_estado', $prefijo) as $f) {
+            preg_match('/esthab_id=(\d+) \((.*)\) \[antes esthab_id=(\d+)\]$/', (string) $f['bit_descripcion'], $m);
+            $nuevo = isset($m[1]) ? (int) $m[1] : null;
+            $antes = isset($m[3]) && $m[3] !== '' ? (int) $m[3] : null;
+
+            $historial[] = [
+                'bit_id' => (int) $f['bit_id'],
+                'fecha' => (string) $f['bit_fecha'],
+                'antes' => $nombreDe($antes),
+                'despues' => $nuevo !== null ? $nombreDe($nuevo) : (string) $f['bit_descripcion'],
+                'cuotas_vencidas' => null,
+                'origen' => trim((string) ($m[2] ?? '')) !== '' ? trim((string) $m[2]) : 'Otro módulo',
+                'usuario' => (string) ($f['usu_nombre_usuario'] ?? ''),
+            ];
+        }
+
+        usort($historial, static fn (array $a, array $b): int => [$b['fecha'], $b['bit_id']] <=> [$a['fecha'], $a['bit_id']]);
+
+        return array_map(static function (array $f): array {
+            unset($f['bit_id']);
+
+            return $f;
+        }, $historial);
     }
 
     private function nivelDe(int $cuotasVencidas): string

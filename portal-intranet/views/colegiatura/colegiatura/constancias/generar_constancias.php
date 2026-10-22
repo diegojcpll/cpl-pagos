@@ -142,6 +142,19 @@
                     </div>
 
                     <div class="maintenance-form__group">
+                        <label for="generarFormaPago">Forma de pago <span class="maintenance-form__required" aria-hidden="true">*</span></label>
+                        <select id="generarFormaPago" name="fp_codigo" data-cs-select>
+                        </select>
+                        <small class="maintenance-form__hint">El cobro queda registrado en Pagos (caja y reportes). Si el colegiado pagó el año completo, la constancia es gratuita y no se cobra.</small>
+                        <small class="maintenance-form__error" id="errorGenerarFormaPago" aria-live="polite"></small>
+                    </div>
+
+                    <div class="maintenance-form__group">
+                        <label for="generarReferencia">N.º de operación / voucher (opcional)</label>
+                        <input type="text" id="generarReferencia" name="referencia" maxlength="60" autocomplete="off" placeholder="Ej: 004812">
+                    </div>
+
+                    <div class="maintenance-form__group">
                         <label for="generarObservacion">Observación (opcional)</label>
                         <textarea id="generarObservacion" name="observacion" rows="2" maxlength="500" placeholder="Ej: entregado en ventanilla el ..."></textarea>
                     </div>
