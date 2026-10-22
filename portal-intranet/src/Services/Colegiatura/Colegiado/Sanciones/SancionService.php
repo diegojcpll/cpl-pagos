@@ -340,6 +340,11 @@ final class SancionService
         if ($nuevoEsthab !== $esthabActual) {
             $this->repositorio->actualizarEsthab($colId, $nuevoEsthab);
 
+            // Expulsado ya no cotiza: las cuotas sin pagos de los meses siguientes no son deuda.
+            if ($idExp !== null && $nuevoEsthab === $idExp) {
+                \PortalIntranet\Services\Pagos\LiberarCuotas::desdeColegiado($this->repositorio->conexion(), $colId, date('Y-m-d'), 'expulsión');
+            }
+
             // Expulsado no lo toca la mora: tras levantar la expulsión se pasa por «Habilitado» y de ahí se alinea con sus pagos.
             if ($nuevoEsthab !== null && $nuevoEsthab === $idHab) {
                 \PortalIntranet\Services\Pagos\HabilitacionAutomatica::porColegiado($this->repositorio->conexion(), $colId);

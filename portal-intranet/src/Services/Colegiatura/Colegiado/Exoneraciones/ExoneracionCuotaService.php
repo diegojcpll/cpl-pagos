@@ -197,6 +197,9 @@ final class ExoneracionCuotaService
 
         $this->repositorio->otorgar($id, date('Y-m-d'));
 
+        // Desde que rige la exoneración no cotiza: las cuotas sin pagos de esos meses (ya generadas) no son deuda.
+        \PortalIntranet\Services\Pagos\LiberarCuotas::desdeColegiado($this->repositorio->conexion(), (int) $fila['col_id'], substr((string) $fila['exo_fecha_inicio'], 0, 10), 'exoneración otorgada');
+
         return $this->obtener($id);
     }
 

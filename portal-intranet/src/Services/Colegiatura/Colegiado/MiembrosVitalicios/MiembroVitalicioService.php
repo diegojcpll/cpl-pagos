@@ -213,6 +213,11 @@ final class MiembroVitalicioService
                 'fecha_resolucion' => $fechaResolucionSql,
             ], $catVitalicioId);
 
+            // Los vitalicios están exonerados de la cuota mensual (Art. 17): las ya generadas sin pagos de meses siguientes se quitan.
+            if ($decision === 'aprobado') {
+                \PortalIntranet\Services\Pagos\LiberarCuotas::desdePersona($this->repositorio->conexion(), (int) $colegiado['per_id'], $fechaResolucionSql, 'miembro vitalicio');
+            }
+
             return null;
         });
 

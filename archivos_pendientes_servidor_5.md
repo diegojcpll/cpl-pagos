@@ -136,3 +136,18 @@ Recordatorios para armar el zip del profe:
 - [ ] portal-intranet/public/assets/js/colegiatura/colegiatura/incorporacion/incorporar_colegiados.js (ya listado)
 - Prueba después de subir (Ctrl+F5): incorporar a un postulante con todos los documentos aprobados: el bloque de cobro aparece con S/ 1000 y las formas de pago; sin forma de pago avisa; con forma de pago, el colegiado queda incorporado y su pago aparece en Pagos > Gestionar pagos del colegiado.
 
+### 2026-10-21 · Las cuotas respetan a quien deja de cotizar (propuesta 6)
+- **Quién recibe la cuota de un mes** (generación de cuotas mensuales y cuotas extraordinarias, que comparten la regla): no la reciben honorarios, vitalicios, trasladados, retirados ni, **desde ahora, expulsados**. Una **exoneración otorgada** cuenta desde el primer día del mes en que rige (antes se comparaba con la fecha de hoy, no con el mes de la cuota).
+- **Cuotas ya generadas:** cuando alguien deja de cotizar —**renuncia aceptada, traslado completado, expulsión, exoneración otorgada o pase a Miembro Vitalicio**— sus cuotas **ordinarias sin ningún pago ni comprobante** de los meses siguientes se quitan solas (si el hecho es del 15 de junio, junio sigue siendo suyo y julio ya no). Así no quedan como deuda en «Por cobrar», ni cuentan como mora, ni estorban a futuras constancias. Nunca se toca lo ya pagado, lo pagado en parte ni las cuotas extraordinarias. Cada limpieza queda en la bitácora (`liberar_cuotas`).
+- Si una exoneración se revoca o se anula una renuncia, las cuotas faltantes se vuelven a generar desde «Generación de cuotas» (que no duplica).
+- **Para decidir con el profe:** el criterio de la exoneración «No tener deudas pendientes» cuenta **cualquier** deuda con saldo, incluso la cuota del mes corriente que aún no vence. Dejé la regla como estaba; si debe contar solo las vencidas, es un cambio de una línea.
+- [ ] portal-intranet/src/Services/Pagos/LiberarCuotas.php (NUEVO)
+- [ ] portal-intranet/src/Repositories/Pagos/CuotaAnualRepository.php
+- [ ] portal-intranet/src/Services/Pagos/CuotaAnualService.php
+- [ ] portal-intranet/src/Services/Colegiatura/Colegiado/Renuncias/RenunciaOrdenService.php
+- [ ] portal-intranet/src/Services/Colegiatura/Colegiatura/Traslados/TrasladoAdscripcionService.php
+- [ ] portal-intranet/src/Services/Colegiatura/Colegiado/Sanciones/SancionService.php (ya listado)
+- [ ] portal-intranet/src/Services/Colegiatura/Colegiado/Exoneraciones/ExoneracionCuotaService.php
+- [ ] portal-intranet/src/Services/Colegiatura/Colegiado/MiembrosVitalicios/MiembroVitalicioService.php
+- Sin cambios de base de datos. Prueba: aceptar una renuncia a alguien con cuotas de meses futuros: esas cuotas desaparecen de su deuda; en Generación de cuotas, un expulsado ya no entra en «faltan».
+

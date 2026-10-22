@@ -49,9 +49,10 @@ final class CuotaAnualService
         $meses = [];
         foreach ($this->periodosDelAnio($anio) as $periodo) {
             $cuotas = $porMes[$periodo] ?? [];
+            $cotizanEnElMes = $this->cuotas->personasQueCotizan($periodo);
             $yaTienen = $this->personasConCuota($cuotas, $concepto['conc_id']);
             $faltan = 0;
-            foreach ($cotizan as $perId) {
+            foreach ($cotizanEnElMes as $perId) {
                 if (!isset($yaTienen[$perId])) {
                     $faltan++;
                 }
@@ -208,10 +209,10 @@ final class CuotaAnualService
             $creadas = 0;
             $omitidas = 0;
             if ($generar) {
-                $cotizan = $this->cuotas->personasQueCotizan();
                 $colegiatura = $this->cuotas->cuotasColegiatura($anio);
 
                 foreach ($generar as $periodo) {
+                    $cotizan = $this->cuotas->personasQueCotizan($periodo);
                     $yaTienen = $this->personasConCuota($porMes[$periodo] ?? [], $concepto['conc_id']);
                     $nuevas = [];
                     foreach ($cotizan as $perId) {

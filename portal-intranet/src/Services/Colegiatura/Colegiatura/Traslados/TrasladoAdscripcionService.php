@@ -287,6 +287,8 @@ final class TrasladoAdscripcionService
             $this->repositorio->transaccion(function () use ($id, $fila, $trasladado, $hoy): void {
                 $this->repositorio->actualizarEstadoColegiado((int) $fila['col_id'], $trasladado);
                 $this->repositorio->completar($id, $hoy, null);
+                // Ya no cotiza en este Consejo: las cuotas sin pagos de los meses siguientes no son deuda.
+                \PortalIntranet\Services\Pagos\LiberarCuotas::desdeColegiado($this->repositorio->conexion(), (int) $fila['col_id'], $hoy, 'traslado completado');
             });
 
             return $this->obtener($id);

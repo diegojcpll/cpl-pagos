@@ -168,6 +168,8 @@ final class RenunciaOrdenService
         $this->repositorio->transaccion(function () use ($id, $colegiado, $retirado): void {
             $this->repositorio->aceptar($id, date('Y-m-d'), $colegiado['esthab_id'] !== null ? (int) $colegiado['esthab_id'] : null);
             $this->repositorio->actualizarEstadoColegiado((int) $colegiado['col_id'], $retirado);
+            // Dejó de cotizar: las cuotas sin pagos de los meses siguientes no son deuda.
+            \PortalIntranet\Services\Pagos\LiberarCuotas::desdeColegiado($this->repositorio->conexion(), (int) $colegiado['col_id'], date('Y-m-d'), 'renuncia aceptada');
         });
 
         return $this->obtener($id);
