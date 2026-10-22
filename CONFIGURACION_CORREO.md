@@ -133,3 +133,18 @@ normal**: hay que generar una "contraseña de aplicación".
 - Para que los correos no caigan en spam en producción, lo ideal es usar el correo
   del **dominio del colegio** (Opción A) y tener configurados SPF/DKIM en el DNS
   del dominio (eso lo ve el proveedor del hosting).
+
+---
+
+## Otros avisos automáticos (además de los de trámites)
+
+- **Pago registrado:** comprobante simple por correo al colegiado cuando se registra un pago.
+- **Constancia lista:** cuando se emite una constancia en oficina.
+- **Pagos por vencer:** recordatorio una sola vez por deuda, 3 días antes (se envía a diario con la primera visita al panel, o con cron).
+- **Cambio de correo (seguridad):** aviso al correo anterior cuando cambia el correo de una cuenta.
+
+Para que los recordatorios y los reintentos no dependan de que alguien abra el panel, programa en el hosting (cron) cada 15 minutos o a diario:
+
+```bash
+php /ruta/al/proyecto/core/procesar_correos.php
+```r

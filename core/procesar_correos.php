@@ -16,3 +16,10 @@ require_once __DIR__ . '/lib/CorreoCola.php';
 
 $enviados = CorreoCola::reintentar(50);
 echo date('Y-m-d H:i:s') . ' - correos reenviados: ' . $enviados . PHP_EOL;
+
+// Recordatorio de pagos por vencer (una vez al día; con cron no depende de que alguien abra el panel).
+require_once __DIR__ . '/lib/AvisosCorreo.php';
+if (!defined('PROJECT_ROOT')) {
+    define('PROJECT_ROOT', dirname(__DIR__));
+}
+echo date('Y-m-d H:i:s') . ' - recordatorios de pago enviados: ' . AvisosCorreo::corridaDiaria() . PHP_EOL;

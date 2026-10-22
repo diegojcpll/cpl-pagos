@@ -92,6 +92,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && !empty($_SESSION['user']) &&
         \PortalIntranet\Services\Pagos\HabilitacionAutomatica::corridaDiaria($usuIdMora);
         // Cursos que terminaron: certifica a quienes ya asistieron y tienen el pago al día.
         \PortalIntranet\Services\Eventos\Eventos\CertificadoAutomatico::corridaDiaria();
+        // Recordatorio por correo de los pagos que vencen en los próximos días (una sola vez por deuda).
+        require_once PROJECT_ROOT . '/core/lib/AvisosCorreo.php';
+        \AvisosCorreo::corridaDiaria();
     });
 }
 

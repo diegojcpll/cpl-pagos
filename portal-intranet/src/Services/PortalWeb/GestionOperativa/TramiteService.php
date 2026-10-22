@@ -386,7 +386,8 @@ final class TramiteService
                 [['deu_id' => (int) $tramite['deu_id'], 'monto' => $monto]],
                 (string) ($tramite['fp_codigo'] ?? ''),
                 0,
-                'TRM-' . str_pad((string) $tramite['tra_id'], 5, '0', STR_PAD_LEFT)
+                'TRM-' . str_pad((string) $tramite['tra_id'], 5, '0', STR_PAD_LEFT),
+                false // el colegiado ya recibe el correo de «trámite aceptado»
             );
         } catch (PagoValidationException $error) {
             throw new ValidationException(trim(implode(' ', $error->errores)) ?: $error->getMessage());

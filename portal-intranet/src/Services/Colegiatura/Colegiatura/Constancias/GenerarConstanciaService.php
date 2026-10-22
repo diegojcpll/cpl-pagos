@@ -174,6 +174,10 @@ final class GenerarConstanciaService
             $this->repositorio->vincularCobro($traId, $res['deu_id'], $fpCodigo, $cobrado, '[PAGO #' . $pagoId . '] Cobro de S/ ' . number_format($cobrado, 2) . ' registrado en Pagos.');
         }
 
+        // El colegiado se entera por correo de que su constancia ya está lista.
+        require_once PROJECT_ROOT . '/core/lib/AvisosCorreo.php';
+        \AvisosCorreo::constanciaLista($this->repositorio->conexion(), (int) $colegiado['per_id'], (string) $tipo['tit_nombre'], $cobrado, $colegiado['usu_id'] !== null);
+
         return ['tra_id' => $traId, 'tipo' => $tipo['tit_nombre'], 'gratis' => $gratis, 'cobrado' => $cobrado, 'pago_id' => $pagoId];
     }
 }

@@ -53,7 +53,7 @@ final class CobroConstanciaService
      * @return array{deu_id:int,pago_id:int}
      * @throws ValidationException si falta la forma de pago o el tipo no tiene concepto de cobro; nada queda a medias
      */
-    public function cobrar(int $perId, string $titNombre, float $monto, string $fpCodigo, string $referencia, string $descripcion): array
+    public function cobrar(int $perId, string $titNombre, float $monto, string $fpCodigo, string $referencia, string $descripcion, bool $avisar = false): array
     {
         $errorForma = PagoValidator::validarFormaPago(trim($fpCodigo));
 
@@ -61,7 +61,7 @@ final class CobroConstanciaService
             throw new ValidationException(['fp_codigo' => $errorForma]);
         }
 
-        return $this->cobrarConcepto($perId, (string) self::codigoConcepto($titNombre), $monto, $fpCodigo, $referencia, $descripcion, $titNombre, 'tit_id');
+        return $this->cobrarConcepto($perId, (string) self::codigoConcepto($titNombre), $monto, $fpCodigo, $referencia, $descripcion, $titNombre, 'tit_id', $avisar);
     }
 
     /**
@@ -69,7 +69,7 @@ final class CobroConstanciaService
      *
      * @return array{deu_id:int,pago_id:int}
      */
-    public function cobrarConcepto(int $perId, string $codigoConcepto, float $monto, string $fpCodigo, string $referencia, string $descripcion, string $nombreParaError = 'este cobro', string $claveError = 'general'): array
+    public function cobrarConcepto(int $perId, string $codigoConcepto, float $monto, string $fpCodigo, string $referencia, string $descripcion, string $nombreParaError = 'este cobro', string $claveError = 'general', bool $avisar = true): array
     {
         $errorForma = PagoValidator::validarFormaPago(trim($fpCodigo));
 
@@ -91,7 +91,8 @@ final class CobroConstanciaService
                 [['deu_id' => $deuId, 'monto' => $monto]],
                 trim($fpCodigo),
                 0,
-                $referencia !== '' ? mb_substr($referencia, 0, 60) : null
+                $referencia !== '' ? mb_substr($referencia, 0, 60) : null,
+                $avisar
             );
         } catch (\Throwable $error) {
             // Sin pago no debe quedar una deuda suelta que luego cuente como mora.

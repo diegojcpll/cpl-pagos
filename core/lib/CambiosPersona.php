@@ -7,6 +7,8 @@
 // Un registro en BITACORA por cada campo que cambió: «per_id=12 · correo: «a@x.pe» → «b@x.pe» [Portal del colegiado]».
 // Nunca lanza: anotar el cambio no debe impedirlo.
 
+require_once __DIR__ . '/AvisosCorreo.php';
+
 final class CambiosPersona
 {
     public const MODULO = 'datos_persona';
@@ -59,6 +61,17 @@ final class CambiosPersona
 
                 $stmt->execute([$usuId, self::MODULO, 'actualizar', mb_substr('per_id=' . $perId . ' · ' . $etiqueta . ': ' . $detalle . ' [' . $origen . ']', 0, 255)]);
                 $registrados++;
+
+                // Cambió el correo: se avisa al ANTERIOR (alerta de seguridad por si el cambio no lo hizo la persona).
+                if ($clave === 'per_email' && $a !== '') {
+                    $nombre = trim((string) ($despues['per_nombres'] ?? $antes['per_nombres'] ?? ''));
+                    if ($nombre === '') {
+                        $q = $pdo->prepare('SELECT per_nombres FROM PERSONA WHERE per_id = ?');
+                        $q->execute([$perId]);
+                        $nombre = trim((string) $q->fetchColumn());
+                    }
+                    AvisosCorreo::correoCambiado($a, $d, $nombre, $origen);
+                }
             }
         } catch (Throwable $e) {
             error_log('[Cambios de persona] ' . $e->getMessage());

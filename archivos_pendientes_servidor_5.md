@@ -182,3 +182,22 @@ Recordatorios para armar el zip del profe:
 - [ ] portal-intranet/public/assets/js/colegiatura/colegiatura/expedienteColegiado/expediente.js
 - Prueba después de subir (Ctrl+F5): un colegiado cambia su correo en su perfil (uno inválido es rechazado); en el intranet, Expediente del colegiado > «Cambios de datos» muestra el antes y el después.
 
+### 2026-10-21 · Avisos por correo en todos los módulos y aviso de seguridad al cambiar el correo (propuesta 9)
+- Ya existían los correos por cambio de estado de **trámites, tickets, Mesa de Partes y colegiatura**. Ahora, con el mismo diseño y la misma cola de correo, el Colegio también avisa:
+  - **Pago registrado:** al registrar un pago (en Pagos, en caja o al incorporar), el colegiado recibe un comprobante simple por correo (monto, deudas cubiertas, lo que queda pendiente, forma de pago y referencia). No reemplaza al comprobante SUNAT. Solo se envía si el pago sigue vigente (no si se extornó o se revirtió). Al aceptar un voucher o una constancia del portal **no se duplica**: ya recibe el correo de «trámite aceptado».
+  - **Constancia lista:** al emitirla en oficina («Documento listo: …»).
+  - **Pagos por vencer:** una vez al día se avisa a cada colegiado con pagos que vencen en los próximos 3 días, **una sola vez por deuda** (no a honorarios, retirados, trasladados ni expulsados). Corre con la primera visita al panel de cada día y, si el hosting tiene cron, también con `core/procesar_correos.php`.
+  - **Cambio de correo (seguridad):** al cambiar el correo de una persona —desde su portal, Pagos > Personas o Usuarios— se avisa al correo **anterior**, con el nuevo enmascarado (`o******@example.com`), para que reaccione si no fue ella. Si el correo anterior estaba vacío o no cambió, no se envía nada.
+- Los envíos salen al terminar la petición, para no hacer esperar a quien usa la pantalla. Si el SMTP no está configurado, quedan en `storage/mail/` como siempre (modo prueba). Sin cambios de base de datos; se crea `storage/recordatorios_ultima_corrida.txt` (no subir).
+- **Cron recomendado en el hosting** (cada 15 minutos o a diario): `php /ruta/al/proyecto/core/procesar_correos.php` (reintenta fallidos y envía los recordatorios del día).
+- [ ] core/lib/AvisosCorreo.php (NUEVO)
+- [ ] core/lib/ColegiaturaMailer.php (nuevo método `aviso`)
+- [ ] core/lib/CambiosPersona.php (ya listado; ahora avisa del cambio de correo)
+- [ ] core/procesar_correos.php
+- [ ] portal-intranet/src/Services/Pagos/RegistrarPagoService.php (ya listado)
+- [ ] portal-intranet/src/Services/Colegiatura/Colegiatura/Constancias/CobroConstanciaService.php (ya listado)
+- [ ] portal-intranet/src/Services/PortalWeb/GestionOperativa/TramiteService.php (ya listado)
+- [ ] portal-intranet/src/Services/Colegiatura/Colegiatura/Constancias/GenerarConstanciaService.php (ya listado)
+- [ ] portal-intranet/public/index.php (ya listado)
+- Prueba después de subir (con el SMTP configurado): registrar un pago a un colegiado con correo: le llega el aviso; cambiar el correo de un colegiado de prueba: llega el aviso al anterior.
+

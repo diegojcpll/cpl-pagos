@@ -38,7 +38,7 @@ final class RegistrarPagoService
      * @param array<int,array{deu_id:int,monto:float}> $aplicaciones
      * @return PagoDto[] una fila por cada deuda que cubrió este pago
      */
-    public function registrar(array $aplicaciones, string $fpCodigo, int $traId, ?string $referencia = null): array
+    public function registrar(array $aplicaciones, string $fpCodigo, int $traId, ?string $referencia = null, bool $avisar = true): array
     {
         $errorFormaPago = PagoValidator::validarFormaPago($fpCodigo);
 
@@ -81,7 +81,10 @@ final class RegistrarPagoService
                 $errores['deuda_' . $deuId] = implode(' ', $erroresDeuda);
             }
 
-            $validadas[] = ['deu_id' => $deuId, 'monto' => $monto, 'saldo' => $saldoActual, 'ins_id' => (int) ($deuda['ins_id'] ?? 0)];
+            $validadas[] = [
+                'deu_id' => $deuId, 'monto' => $monto, 'saldo' => $saldoActual, 'ins_id' => (int) ($deuda['ins_id'] ?? 0),
+                'descripcion' => trim((string) (($deuda['deu_descripcion'] ?? '') !== '' ? $deuda['deu_descripcion'] : ($deuda['conc_nombre'] ?? 'Deuda'))),
+            ];
         }
 
         if ($errorFormaPago !== null) {
@@ -139,6 +142,20 @@ final class RegistrarPagoService
 
         // Si el pago deja al día la inscripción a un curso o evento y ya asistió (y terminó), su certificado se emite solo.
         \PortalIntranet\Services\Eventos\Eventos\CertificadoAutomatico::porInscripciones($pdo, array_column($validadas, 'ins_id'));
+
+        // Comprobante simple por correo al colegiado (se envía al terminar la petición y solo si el pago sigue vigente).
+        if ($avisar) {
+            require_once PROJECT_ROOT . '/core/lib/AvisosCorreo.php';
+            \AvisosCorreo::pagoRegistrado(
+                $pdo,
+                $pagoId,
+                (int) $perId,
+                $montoTotal,
+                $fpCodigo,
+                $referencia,
+                array_map(static fn (array $v): array => ['descripcion' => $v['descripcion'], 'monto' => $v['monto'], 'saldo' => round($v['saldo'] - $v['monto'], 2)], $validadas)
+            );
+        }
 
         $filas = $this->pagos->listarPorPersona((int) $perId);
         $filasDeEstePago = array_values(array_filter($filas, static fn (array $f): bool => (int) $f['pago_id'] === $pagoId));

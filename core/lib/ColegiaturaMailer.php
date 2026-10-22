@@ -105,6 +105,47 @@ final class ColegiaturaMailer
         return CorreoCola::enviar((string) ($datos['para'] ?? ''), $asunto, $html, $adjuntos, $imagenesInline, $prefijo . ' ' . $expediente);
     }
 
+    /**
+     * Aviso que no es un cambio de estado de trámite (pago registrado, recordatorio, aviso de seguridad...), con el mismo diseño.
+     *
+     * @param array{
+     *   para:string, titulo:string, texto:string, color?:string, nombre?:string, referencia?:string, etiqueta_ref?:string,
+     *   detalle?:string, etiqueta_detalle?:string, prefijo?:string, enlace_url?:string, enlace_texto?:string, referencia_cola?:string
+     * } $d
+     * @return array{ok:bool, modo:string, error:string}
+     */
+    public static function aviso(array $d): array
+    {
+        $titulo = trim((string) ($d['titulo'] ?? 'Aviso'));
+        $prefijo = trim((string) ($d['prefijo'] ?? 'CPL'));
+        $referencia = trim((string) ($d['referencia'] ?? ''));
+        $enlaceUrl = trim((string) ($d['enlace_url'] ?? ''));
+        $logo = self::logoPath();
+
+        $html = self::plantilla(
+            $titulo,
+            (string) ($d['color'] ?? '#2563EB'),
+            trim((string) ($d['texto'] ?? '')),
+            trim((string) ($d['nombre'] ?? '')),
+            $referencia,
+            trim((string) ($d['detalle'] ?? '')),
+            $logo !== null,
+            trim((string) ($d['etiqueta_ref'] ?? 'Referencia')),
+            preg_match('#^https?://#i', $enlaceUrl) ? $enlaceUrl : '',
+            trim((string) ($d['enlace_texto'] ?? '')),
+            trim((string) ($d['etiqueta_detalle'] ?? 'Detalle'))
+        );
+
+        return CorreoCola::enviar(
+            (string) ($d['para'] ?? ''),
+            $prefijo . ' - ' . $titulo . ($referencia !== '' ? ' (' . $referencia . ')' : ''),
+            $html,
+            [],
+            $logo !== null ? [['cid' => 'cpllogo', 'path' => $logo]] : [],
+            (string) ($d['referencia_cola'] ?? ($prefijo . ' ' . $referencia))
+        );
+    }
+
     /** Ruta fisica del logo del CPL, o null si no existe. */
     private static function logoPath(): ?string
     {
@@ -124,7 +165,7 @@ final class ColegiaturaMailer
     private const CPL_EMAIL = 'colegioperiodistaslambayeque@gmail.com';
     private const CPL_HORARIO = 'Lunes a viernes, 9:00 a.m. a 6:00 p.m.';
 
-    private static function plantilla(string $titulo, string $color, string $explicacion, string $nombre, string $expediente, string $comentario, bool $tieneLogo, string $etiquetaRef, string $enlaceUrl = '', string $enlaceTexto = ''): string
+    private static function plantilla(string $titulo, string $color, string $explicacion, string $nombre, string $expediente, string $comentario, bool $tieneLogo, string $etiquetaRef, string $enlaceUrl = '', string $enlaceTexto = '', string $etiquetaDetalle = 'Observación / comentario'): string
     {
         $e = static fn(string $t): string => htmlspecialchars($t, ENT_QUOTES, 'UTF-8');
         $saludo = $nombre !== '' ? 'Hola ' . $e($nombre) . ',' : 'Hola,';
@@ -147,7 +188,7 @@ final class ColegiaturaMailer
 
         $bloqueComentario = $comentario !== ''
             ? '<div style="margin:18px 0;padding:14px 16px;background:#FFFBEB;border-left:4px solid ' . self::CPL_ORO . ';border-radius:6px;">'
-              . '<p style="margin:0 0 4px;font-size:12px;font-weight:700;color:#92400E;text-transform:uppercase;letter-spacing:.5px;">Observación / comentario</p>'
+              . '<p style="margin:0 0 4px;font-size:12px;font-weight:700;color:#92400E;text-transform:uppercase;letter-spacing:.5px;">' . $e($etiquetaDetalle) . '</p>'
               . '<p style="margin:0;font-size:14px;color:#334155;line-height:1.5;">' . nl2br($e($comentario)) . '</p>'
               . '</div>'
             : '';
