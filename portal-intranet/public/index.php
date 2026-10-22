@@ -90,6 +90,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && !empty($_SESSION['user']) &&
             fastcgi_finish_request();
         }
         \PortalIntranet\Services\Pagos\HabilitacionAutomatica::corridaDiaria($usuIdMora);
+        // Cursos que terminaron: certifica a quienes ya asistieron y tienen el pago al día.
+        \PortalIntranet\Services\Eventos\Eventos\CertificadoAutomatico::corridaDiaria();
     });
 }
 

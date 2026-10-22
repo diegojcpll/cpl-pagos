@@ -80,6 +80,10 @@ final class AsistenciaEventoService
     {
         $this->convertir(fn () => $this->inscripciones->marcarAsistencia($insId, $asistio));
 
+        if ($asistio && CertificadoAutomatico::porInscripcion($this->repositorio->conexion(), $insId)) {
+            return 'Asistencia registrada. El certificado se emitió automáticamente (curso terminado y pago al día).';
+        }
+
         return $asistio ? 'Asistencia registrada.' : 'Asistencia quitada.';
     }
 
@@ -93,9 +97,18 @@ final class AsistenciaEventoService
         $this->cursoExistente($ceId);
         $n = $this->repositorio->marcarAsistenciaCurso($ceId, $asistio, $ids);
 
-        return $n === 0
-            ? 'Sin cambios: los inscritos ya estaban así (los que tienen certificado no se modifican).'
-            : ($asistio ? "Asistencia registrada a {$n} inscrito(s)." : "Asistencia quitada a {$n} inscrito(s).");
+        if ($n === 0) {
+            return 'Sin cambios: los inscritos ya estaban así (los que tienen certificado no se modifican).';
+        }
+
+        if (!$asistio) {
+            return "Asistencia quitada a {$n} inscrito(s).";
+        }
+
+        // Los que ya cumplen (curso terminado y pago al día) reciben su certificado en el acto.
+        $emitidos = CertificadoAutomatico::pendientes($this->repositorio->conexion(), $ceId);
+
+        return "Asistencia registrada a {$n} inscrito(s)." . ($emitidos > 0 ? " Certificados emitidos automáticamente: {$emitidos}." : '');
     }
 
     /** @return array{codigo:string,nuevo:bool} */

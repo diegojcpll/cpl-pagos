@@ -154,3 +154,16 @@ Recordatorios para armar el zip del profe:
 - **Exoneración, criterio «no adeudo» (Art. 78.b):** ahora cuenta solo deudas **vencidas** o sin fecha de vencimiento; la cuota del mes que aún no vence ya no bloquea la exoneración (decisión recomendada; confirmar con el profe el texto del Art. 78.b). Archivos: `portal-intranet/src/Repositories/Colegiatura/Colegiado/Exoneraciones/ExoneracionCuotaRepository.php`, `portal-intranet/public/assets/js/colegiatura/colegiado/exoneraciones/exoneraciones_cuotas.js` (el servicio ya figura arriba).
 - [ ] portal-intranet/src/Repositories/Colegiatura/Colegiado/Exoneraciones/ExoneracionCuotaRepository.php
 - [ ] portal-intranet/public/assets/js/colegiatura/colegiado/exoneraciones/exoneraciones_cuotas.js
+### 2026-10-21 · Certificados de cursos y eventos automáticos (propuesta 7)
+- Antes había que marcar la asistencia, registrar el pago y luego pulsar «Emitir» (o «Emitir todos») por cada curso. Ahora **el certificado se emite solo** cuando se cumple lo que ya exigía el sistema: **asistió, el curso ya terminó y la inscripción está pagada** (gratis también cuenta). Las reglas son las mismas de antes; solo se vuelven a intentar en los momentos en que algo cambia:
+  - **Al marcar la asistencia** (una o «marcar a todos»): el mensaje avisa cuántos certificados se emitieron.
+  - **Al registrar un pago** (en Pagos del colegiado o de eventos) que deja pagada la inscripción de alguien que ya asistió.
+  - **Una vez al día**, con la primera visita al panel: certifica a quienes ya cumplían y solo esperaban a que el curso terminara (sin esto, un curso que termina mañana no certificaría a nadie).
+- Los emitidos por el sistema figuran con «emitido por: Automático». Los botones «Emitir» y «Emitir todos» siguen disponibles. Sin cambios de base de datos.
+- Se crea un archivo de control `storage/certificados_ultima_corrida.txt` (como el de la habilitación); no hay que subirlo.
+- [ ] portal-intranet/src/Services/Eventos/Eventos/CertificadoAutomatico.php (NUEVO)
+- [ ] portal-intranet/src/Services/Eventos/Eventos/AsistenciaEventoService.php
+- [ ] portal-intranet/src/Services/Pagos/RegistrarPagoService.php (ya listado)
+- [ ] portal-intranet/public/index.php
+- Prueba después de subir: en un curso terminado, marcar asistencia a alguien con el pago al día: el certificado aparece con el código; y si falta el pago, aparece al registrarlo.
+

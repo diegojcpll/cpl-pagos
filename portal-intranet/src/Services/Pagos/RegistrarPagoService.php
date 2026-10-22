@@ -81,7 +81,7 @@ final class RegistrarPagoService
                 $errores['deuda_' . $deuId] = implode(' ', $erroresDeuda);
             }
 
-            $validadas[] = ['deu_id' => $deuId, 'monto' => $monto, 'saldo' => $saldoActual];
+            $validadas[] = ['deu_id' => $deuId, 'monto' => $monto, 'saldo' => $saldoActual, 'ins_id' => (int) ($deuda['ins_id'] ?? 0)];
         }
 
         if ($errorFormaPago !== null) {
@@ -136,6 +136,9 @@ final class RegistrarPagoService
 
         // Estatuto Art. 69: al ponerse al día se rehabilita en el acto (y si aún debe 3 meses o más, sigue inhabilitado).
         HabilitacionAutomatica::porPersona($pdo, (int) $perId);
+
+        // Si el pago deja al día la inscripción a un curso o evento y ya asistió (y terminó), su certificado se emite solo.
+        \PortalIntranet\Services\Eventos\Eventos\CertificadoAutomatico::porInscripciones($pdo, array_column($validadas, 'ins_id'));
 
         $filas = $this->pagos->listarPorPersona((int) $perId);
         $filasDeEstePago = array_values(array_filter($filas, static fn (array $f): bool => (int) $f['pago_id'] === $pagoId));
