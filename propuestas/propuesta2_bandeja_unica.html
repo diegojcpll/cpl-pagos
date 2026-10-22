@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Propuesta 2 · Bandeja única de Solicitudes</title>
+<style>
+:root{
+  --rojo:#B80201; --rojo-2:#ED1925; --oro:#FFBB00; --tinta:#111827; --gris:#6b7280; --borde:#e5e7eb; --fondo:#f3f4f6; --blanco:#fff;
+  --mp:#2563EB; --tr:#7C3AED; --pg:#16A34A; --co:#D97706; --tk:#0F766E;
+  --sombra:0 1px 3px rgba(0,0,0,.08), 0 6px 18px rgba(15,23,42,.06);
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Inter","Segoe UI",system-ui,-apple-system,Arial,sans-serif;background:var(--fondo);color:var(--tinta);font-size:14px}
+button{font:inherit;cursor:pointer}
+.topbar{background:#0b0b0c;color:#fff;display:flex;align-items:center;gap:14px;padding:12px 22px}
+.topbar .logo{width:38px;height:38px;border-radius:50%;background:#fff;display:grid;place-items:center;color:var(--rojo);font-weight:800;font-size:12px}
+.topbar b{display:block;font-size:13px;letter-spacing:.4px;text-transform:uppercase}
+.topbar span{font-size:12px;opacity:.75}
+.topbar .user{margin-left:auto;background:var(--rojo);padding:8px 14px;border-radius:999px;font-weight:700;font-size:13px}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:calc(100vh - 62px)}
+.side{background:#0b0b0c;color:#e5e7eb;padding:16px 12px}
+.side h5{margin:14px 10px 6px;font-size:11px;letter-spacing:.8px;color:#9ca3af;text-transform:uppercase;font-weight:700}
+.side a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;color:#e5e7eb;text-decoration:none;font-weight:600;font-size:13px}
+.side a.sub{padding-left:34px;font-weight:500;color:#cbd5e1}
+.side a.on{background:var(--rojo-2);color:#fff}
+.side a.old{opacity:.55}
+.side .nuevo{margin-left:auto;background:var(--oro);color:#111;border-radius:999px;font-size:10px;font-weight:800;padding:2px 7px}
+main{padding:22px 26px;min-width:0}
+.cabecera{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.cabecera h1{margin:0;font-size:26px;letter-spacing:-.3px}
+.cabecera p{margin:4px 0 0;color:var(--gris)}
+.cabecera .acciones{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--borde);background:#fff;border-radius:10px;padding:9px 14px;font-weight:700;color:#374151;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{border-color:#cbd5e1;background:#f9fafb}
+.btn.rojo{background:var(--rojo-2);border-color:var(--rojo-2);color:#fff}
+.btn.rojo:hover{background:var(--rojo)}
+.btn.verde{background:#16a34a;border-color:#16a34a;color:#fff}
+.btn svg{width:16px;height:16px}
+.hoy{margin:16px 0 0;background:#fff;border:1px solid var(--borde);border-radius:14px;box-shadow:var(--sombra);overflow:hidden}
+.hoy summary{cursor:pointer;padding:12px 16px;font-weight:800;list-style:none;display:flex;align-items:center;gap:10px}
+.hoy summary::-webkit-details-marker{display:none}
+.hoy summary:after{content:"▾";margin-left:auto;color:var(--gris)}
+.hoy[open] summary:after{content:"▴"}
+.comparar{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid var(--borde)}
+.comparar>div{padding:16px}
+.comparar>div:first-child{border-right:1px solid var(--borde);background:#fafafa}
+.comparar h4{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.5px}
+.comparar ul{margin:0;padding-left:18px;color:#374151;line-height:1.7}
+.pantallas{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.pantallas span{background:#fff;border:1px dashed #cbd5e1;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;color:#475569}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.kpi{background:#fff;border:1px solid var(--borde);border-radius:14px;padding:14px 16px;box-shadow:var(--sombra);cursor:pointer;text-align:left}
+.kpi small{display:block;color:var(--gris);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.kpi strong{font-size:28px;display:block;margin-top:2px}
+.kpi.act{outline:2px solid var(--rojo-2)}
+.kpi.alerta strong{color:var(--rojo-2)}
+.panel{background:#fff;border:1px solid var(--borde);border-radius:14px;box-shadow:var(--sombra)}
+.filtros{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:14px 16px;border-bottom:1px solid var(--borde)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--borde);background:#fff;border-radius:999px;padding:7px 12px;font-weight:700;font-size:12.5px;color:#374151;display:inline-flex;align-items:center;gap:7px}
+.chip i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.chip.on{background:var(--tinta);border-color:var(--tinta);color:#fff}
+.chip .n{background:#f3f4f6;color:#374151;border-radius:999px;padding:1px 7px;font-size:11px}
+.chip.on .n{background:rgba(255,255,255,.2);color:#fff}
+.filtros input,.filtros select{border:1px solid var(--borde);border-radius:10px;padding:8px 12px;font:inherit;background:#fff}
+.filtros input{min-width:220px}
+.filtros .sp{margin-left:auto;display:flex;gap:8px;align-items:center}
+.tabla{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:900px}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--gris);text-align:left;padding:10px 14px;background:#fafafa;border-bottom:1px solid var(--borde)}
+td{padding:12px 14px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+tr.fila{cursor:pointer}
+tr.fila:hover td{background:#fafafa}
+tr.fila.sel td{background:#fff5f5}
+.tipo{display:inline-flex;align-items:center;gap:7px;font-weight:800;font-size:12px;border-radius:8px;padding:5px 9px;color:#fff;white-space:nowrap}
+.tipo svg{width:14px;height:14px}
+.num{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:#475569;font-weight:700}
+.quien b{display:block}
+.quien small{color:var(--gris)}
+.col{display:inline-flex;align-items:center;gap:5px;margin-top:3px;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;background:#ecfdf5;color:#047857}
+.col.inh{background:#fef2f2;color:#b91c1c}
+.col.no{background:#f3f4f6;color:#6b7280}
+.asunto{max-width:340px}
+.asunto small{color:var(--gris);display:block}
+.plazo{white-space:nowrap;font-weight:700}
+.plazo.rojo{color:var(--rojo-2)}
+.estado{display:inline-block;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:800}
+.e-Pendiente{background:#f3f4f6;color:#374151}
+.e-En-revisión{background:#e0f2fe;color:#0369a1}
+.e-Observado{background:#fef3c7;color:#92400e}
+.e-Derivado{background:#ede9fe;color:#5b21b6}
+.e-Aprobado{background:#dcfce7;color:#166534}
+.e-Rechazado{background:#fee2e2;color:#991b1b}
+.acc{display:flex;gap:4px}
+.ib{width:32px;height:32px;border-radius:9px;border:1px solid var(--borde);background:#fff;display:grid;place-items:center;color:#475569}
+.ib:hover{background:#f3f4f6}
+.ib.ok{color:#16a34a}.ib.no{color:#dc2626}
+.ib svg{width:16px;height:16px}
+.pie{padding:12px 16px;color:var(--gris);font-size:12.5px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.vacio{padding:40px;text-align:center;color:var(--gris)}
+/* cajón de detalle */
+.vel{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;z-index:20}
+.vel.on{display:block}
+.cajon{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:#fff;z-index:30;box-shadow:-12px 0 40px rgba(0,0,0,.2);transform:translateX(105%);transition:transform .22s ease;display:flex;flex-direction:column}
+.cajon.on{transform:none}
+.cajon header{padding:18px 20px;border-bottom:1px solid var(--borde);display:flex;gap:12px;align-items:flex-start}
+.cajon header h2{margin:0;font-size:18px}
+.cajon header .x{margin-left:auto}
+.cuerpo{padding:18px 20px;overflow:auto;flex:1;display:grid;gap:16px;align-content:start}
+.caja{border:1px solid var(--borde);border-radius:12px;padding:14px}
+.caja h4{margin:0 0 8px;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--gris)}
+.dl{display:grid;grid-template-columns:130px 1fr;gap:6px 12px}
+.dl dt{color:var(--gris)}.dl dd{margin:0;font-weight:600}
+.voucher{height:120px;border-radius:10px;background:repeating-linear-gradient(45deg,#f1f5f9,#f1f5f9 10px,#e2e8f0 10px,#e2e8f0 20px);display:grid;place-items:center;color:#475569;font-weight:700}
+.sera{background:#f0fdf4;border-color:#bbf7d0}
+.sera h4{color:#166534}
+.sera li{margin:4px 0}
+.linea{position:relative;padding-left:18px;display:grid;gap:12px}
+.linea:before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:#e5e7eb}
+.linea div{position:relative}
+.linea div:before{content:"";position:absolute;left:-18px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--rojo-2);border:2px solid #fff}
+.linea small{color:var(--gris);display:block}
+.cajon footer{border-top:1px solid var(--borde);padding:14px 20px;display:grid;gap:10px;background:#fafafa}
+.cajon footer .fila-b{display:flex;gap:8px;flex-wrap:wrap}
+.cajon textarea,.cajon select{width:100%;border:1px solid var(--borde);border-radius:10px;padding:9px 12px;font:inherit;background:#fff}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(30px);background:#111827;color:#fff;padding:13px 18px;border-radius:12px;max-width:min(560px,92vw);opacity:0;transition:.25s;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.35);line-height:1.45}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.toast b{color:var(--oro)}
+.nota{margin:18px 0 0;color:var(--gris);font-size:12.5px}
+@media (max-width:900px){.shell{grid-template-columns:1fr}.side{display:none}.comparar{grid-template-columns:1fr}.comparar>div:first-child{border-right:0;border-bottom:1px solid var(--borde)}main{padding:16px}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">CPL</div>
+  <div><b>Colegio de Periodistas del Perú</b><span>Consejo Departamental de Lambayeque</span></div>
+  <div class="user">Roxana · Secretaría</div>
+</div>
+
+<div class="shell">
+  <aside class="side">
+    <a href="#">Dashboard</a>
+    <a href="#">Colegiado</a>
+    <a href="#">Colegiatura</a>
+    <a href="#">Pagos</a>
+    <h5>Portal web</h5>
+    <a href="#">Contenido</a>
+    <a href="#" class="on">Gestión operativa</a>
+    <a href="#" class="on" style="background:#8f0f17">Solicitudes <span class="nuevo">NUEVO</span></a>
+    <a href="#" class="sub old">Mesa de partes</a>
+    <a href="#" class="sub old">Trámites</a>
+    <a href="#" class="sub old">Tickets de soporte</a>
+    <a href="#" class="sub">Tipo de trámites</a>
+  </aside>
+
+  <main>
+    <div class="cabecera">
+      <div>
+        <h1>Solicitudes</h1>
+        <p>Todo lo que llega al Colegio —Mesa de Partes, trámites de colegiados, pagos reportados, constancias y tickets— en una sola bandeja.</p>
+      </div>
+      <div class="acciones">
+        <button class="btn" id="btnMias"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Solo mis asignadas</button>
+        <button class="btn rojo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>Registrar solicitud</button>
+      </div>
+    </div>
+
+    <details class="hoy" open>
+      <summary>¿Qué cambia con esta propuesta?</summary>
+      <div class="comparar">
+        <div>
+          <h4>Hoy</h4>
+          <div class="pantallas"><span>Mesa de partes</span><span>Trámites</span><span>Tickets</span></div>
+          <ul>
+            <li>3 pantallas, 3 contadores y 3 formas de filtrar.</li>
+            <li>Para saber “qué tengo pendiente” hay que abrir las tres.</li>
+            <li>El mismo flujo (aceptar, observar, derivar, rechazar) repetido tres veces.</li>
+            <li>No se ve si el solicitante ya es colegiado ni cómo está.</li>
+          </ul>
+        </div>
+        <div>
+          <h4>Propuesta</h4>
+          <div class="pantallas"><span style="border-style:solid;border-color:var(--rojo-2);color:var(--rojo)">Solicitudes</span></div>
+          <ul>
+            <li><b>Una sola bandeja</b>, una sola cuenta de pendientes y de plazos por vencer.</li>
+            <li>Filtros por tipo, estado y “mis asignadas”; las pantallas actuales siguen existiendo como filtros.</li>
+            <li><b>Mismas acciones</b> para todo; cada tipo hace lo suyo al aceptar (registrar el pago, cobrar la constancia, derivar…).</li>
+            <li>Se ve si es colegiado y su estado, sin buscarlo a mano.</li>
+          </ul>
+        </div>
+      </div>
+    </details>
+
+    <div class="kpis" id="kpis"></div>
+
+    <div class="panel">
+      <div class="filtros">
+        <div class="chips" id="chips"></div>
+        <div class="sp">
+          <select id="selEstado"><option value="">Todos los estados</option><option>Pendiente</option><option>En revisión</option><option>Observado</option><option>Derivado</option><option>Aprobado</option><option>Rechazado</option></select>
+          <input id="buscar" type="search" placeholder="Buscar por nombre, N.° o asunto…">
+        </div>
+      </div>
+      <div class="tabla">
+        <table>
+          <thead><tr><th>Tipo</th><th>N.°</th><th>Solicitante</th><th>Asunto</th><th>Plazo</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <tbody id="filas"></tbody>
+        </table>
+      </div>
+      <div class="vacio" id="vacio" hidden>No hay solicitudes con esos filtros.</div>
+      <div class="pie"><span id="contador"></span><span>Clic en una fila para ver el detalle y resolverla sin cambiar de pantalla.</span></div>
+    </div>
+
+    <p class="nota">Maqueta con datos de ejemplo para la presentación: no es el sistema real ni toca la base de datos. Las acciones (aceptar, observar, derivar, rechazar) funcionan a modo de demostración.</p>
+  </main>
+</div>
+
+<div class="vel" id="vel"></div>
+<aside class="cajon" id="cajon" aria-hidden="true"></aside>
+<div class="toast" id="toast"></div>
+
+<script>
+const ICO = {
+  inbox:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 13l2-8h12l2 8v6H4z"/><path d="M4 13h5l1 2h4l1-2h5"/></svg>',
+  mp:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
+  tr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3h8l4 4v14H7z"/><path d="M14 3v5h5"/></svg>',
+  pg:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>',
+  co:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="6"/><path d="M8 14l-2 7 6-3 6 3-2-7"/></svg>',
+  tk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M5.6 5.6l3.9 3.9M14.5 14.5l3.9 3.9M18.4 5.6l-3.9 3.9M9.5 14.5l-3.9 3.9"/></svg>',
+  ver:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12l5 5 9-10"/></svg>',
+  no:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  obs:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 01-12 7l-5 1 1-5a8 8 0 1116-3z"/></svg>',
+  env:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg>'
+};
+const TIPOS = {
+  MP:{n:'Mesa de partes',c:'var(--mp)',i:'mp'}, TR:{n:'Trámite',c:'var(--tr)',i:'tr'},
+  PG:{n:'Pago reportado',c:'var(--pg)',i:'pg'}, CO:{n:'Constancia',c:'var(--co)',i:'co'}, TK:{n:'Ticket',c:'var(--tk)',i:'tk'}
+};
+let D = [
+ {id:'TRM-00150',t:'PG',q:'Carlos Pérez Ramos',col:{n:'014-243',e:'Habilitado'},asu:'Reporte de pago · Cuota ordinaria 2026-10',det:'Voucher Yape por S/ 20.00 enviado desde “Mis pagos”.',pl:1,est:'Pendiente',as:'Roxana',monto:20,forma:'Yape',deuda:'Cuota ordinaria 2026-10'},
+ {id:'TRM-00151',t:'CO',q:'Lucía Fernández Cruz',col:{n:'021-118',e:'Habilitada'},asu:'Certificado de habilidad',det:'Solicitado desde el portal del colegiado con voucher.',pl:3,est:'Pendiente',as:'Roxana',monto:20},
+ {id:'MP-0112',t:'MP',q:'Gobierno Regional de Lambayeque',col:null,asu:'Constancia de ejercicio profesional para una licitación',det:'La entidad solicita ratificar la condición de periodistas de 3 profesionales.',pl:3,est:'Pendiente',as:'—'},
+ {id:'MP-0113',t:'MP',q:'Jorge Medina Alarcón',col:{n:'009-512',e:'Inhabilitado',inh:true},asu:'Reclamo por cobro de cuota',det:'Indica que pagó la cuota de agosto y aún aparece como deuda.',pl:0,est:'En revisión',as:'Roxana'},
+ {id:'TRM-00147',t:'TR',q:'Wilmer Gonzales Campos',col:null,asu:'Solicitud de colegiatura',det:'Postulante con 2 de 12 requisitos aprobados.',pl:6,est:'Observado',as:'Comisión',colegiatura:true},
+ {id:'TIC-00031',t:'TK',q:'Marta Quispe León',col:{n:'033-077',e:'Habilitada'},asu:'No puedo ingresar al portal del colegiado',det:'Dice que “usuario o contraseña incorrectos” aunque la cambió ayer.',pl:2,est:'Pendiente',as:'Soporte'},
+ {id:'TRM-00152',t:'PG',q:'Rosa Delgado Vera',col:{n:'018-330',e:'Habilitada'},asu:'Reporte de pago · Curso de periodismo de datos',det:'Voucher por S/ 50.00 con la imagen borrosa.',pl:2,est:'Observado',as:'Roxana',monto:50,forma:'Depósito',deuda:'Curso de periodismo de datos'},
+ {id:'MP-0110',t:'MP',q:'Universidad Santo Toribio',col:null,asu:'Invitación a conversatorio sobre ética periodística',det:'Piden confirmar la participación del Decano.',pl:5,est:'Derivado',as:'Decanato'},
+ {id:'TRM-00149',t:'CO',q:'Luis Arana Torres',col:{n:'027-094',e:'Habilitado'},asu:'Certificado de no adeudo',det:'Emitido y cobrado en ventanilla.',pl:9,est:'Aprobado',as:'Roxana',monto:20},
+ {id:'TIC-00029',t:'TK',q:'Pedro Silva Núñez',col:{n:'012-200',e:'Habilitado'},asu:'Actualizar mi celular en el sistema',det:'Resuelto desde Usuarios.',pl:8,est:'Aprobado',as:'Soporte'}
+];
+D.forEach((x,i)=>{x.hist=[{c:'Solicitud registrada',f:'hace '+(x.pl+1)+' días'}]; if(x.est!=='Pendiente') x.hist.push({c:'Pasó a «'+x.est+'»',f:'ayer'});});
+let filtro={tipo:'',estado:'',q:'',mias:false,vencen:false}, abierta=null;
+const $=s=>document.querySelector(s);
+const hoy=new Date(2026,9,22);
+const fmtPlazo=n=>{const d=new Date(hoy);d.setDate(d.getDate()+n);return d.toLocaleDateString('es-PE',{day:'2-digit',month:'2-digit'})};
+const cerrada=x=>['Aprobado','Rechazado'].includes(x.est);
+function visibles(){return D.filter(x=>(!filtro.tipo||x.t===filtro.tipo)&&(!filtro.estado||x.est===filtro.estado)&&(!filtro.mias||x.as==='Roxana')&&(!filtro.vencen||(!cerrada(x)&&x.pl<=1))&&(!filtro.q||(x.id+x.q+x.asu).toLowerCase().includes(filtro.q.toLowerCase())))}
+function pintaKpis(){
+  const ab=D.filter(x=>!cerrada(x));
+  const k=[['Pendientes de atender',ab.filter(x=>x.est==='Pendiente').length,'estado','Pendiente'],['En revisión u observadas',ab.filter(x=>['En revisión','Observado'].includes(x.est)).length,'',''],['Plazo por vencer (≤1 día)',ab.filter(x=>x.pl<=1).length,'vencen','',1],['Resueltas hoy',D.filter(x=>cerrada(x)).length,'estado','Aprobado']];
+  $('#kpis').innerHTML=k.map(([t,n,tipo,val,al])=>`<button class="kpi ${al&&n?'alerta':''} ${(tipo==='estado'&&filtro.estado===val&&val)||(tipo==='vencen'&&filtro.vencen)?'act':''}" data-k="${tipo}" data-v="${val}"><small>${t}</small><strong>${n}</strong></button>`).join('');
+  $('#kpis').querySelectorAll('.kpi').forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=b.dataset.v;if(k==='vencen'){filtro.vencen=!filtro.vencen}else if(k==='estado'){filtro.estado=filtro.estado===v?'':v;$('#selEstado').value=filtro.estado}render()});
+}
+function pintaChips(){
+  const cuenta=t=>D.filter(x=>(!t||x.t===t)&&!cerrada(x)).length;
+  const items=[['','Todas']].concat(Object.entries(TIPOS).map(([k,v])=>[k,v.n]));
+  $('#chips').innerHTML=items.map(([k,n])=>`<button class="chip ${filtro.tipo===k?'on':''}" data-t="${k}">${k?`<i style="background:${TIPOS[k].c}"></i>`:''}${n}<span class="n">${cuenta(k)}</span></button>`).join('');
+  $('#chips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{filtro.tipo=b.dataset.t;render()});
+}
+function colBadge(x){return x.col?`<span class="col ${x.col.inh?'inh':''}">Colegiado N.° ${x.col.n} · ${x.col.e}</span>`:`<span class="col no">${x.colegiatura?'Postulante':'No figura como colegiado'}</span>`}
+function plazoTxt(x){if(cerrada(x))return '<span class="plazo" style="color:var(--gris)">—</span>';return `<span class="plazo ${x.pl<=1?'rojo':''}">${x.pl===0?'Vence hoy':x.pl===1?'Vence mañana':fmtPlazo(x.pl)}</span>`}
+function pintaFilas(){
+  const v=visibles();
+  $('#filas').innerHTML=v.map(x=>`<tr class="fila ${abierta===x.id?'sel':''}" data-id="${x.id}">
+   <td><span class="tipo" style="background:${TIPOS[x.t].c}">${ICO[TIPOS[x.t].i]}${TIPOS[x.t].n}</span></td>
+   <td class="num">${x.id}</td>
+   <td class="quien"><b>${x.q}</b>${colBadge(x)}</td>
+   <td class="asunto"><b>${x.asu}</b><small>${x.det}</small></td>
+   <td>${plazoTxt(x)}</td>
+   <td><span class="estado e-${x.est.replace(' ','-')}">${x.est}</span></td>
+   <td><div class="acc" onclick="event.stopPropagation()">
+     <button class="ib" title="Ver detalle" data-a="ver" data-id="${x.id}">${ICO.ver}</button>
+     ${cerrada(x)?'':`<button class="ib ok" title="Aceptar" data-a="ok" data-id="${x.id}">${ICO.ok}</button><button class="ib" title="Observar" data-a="obs" data-id="${x.id}">${ICO.obs}</button><button class="ib no" title="Rechazar" data-a="no" data-id="${x.id}">${ICO.no}</button>`}
+   </div></td></tr>`).join('');
+  $('#vacio').hidden=v.length>0; $('#contador').textContent=v.length+' de '+D.length+' solicitudes';
+  document.querySelectorAll('tr.fila').forEach(r=>r.onclick=()=>abre(r.dataset.id));
+  document.querySelectorAll('.ib').forEach(b=>b.onclick=()=>{const a=b.dataset.a;abre(b.dataset.id,a==='ver'?'':a)});
+}
+function render(){pintaKpis();pintaChips();pintaFilas()}
+function toast(h){const t=$('#toast');t.innerHTML=h;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),4200)}
+function queSera(x){
+  if(x.t==='PG')return `<li>Se registra el pago de <b>S/ ${x.monto.toFixed(2)}</b> (${x.forma}) en la deuda «${x.deuda}».</li><li>Se descuenta el saldo y se <b>actualiza la habilitación</b> del colegiado.</li><li>El colegiado recibe el aviso de pago por correo.</li>`;
+  if(x.t==='CO')return `<li>Eliges la <b>forma de pago del voucher</b> y se cobra <b>S/ ${x.monto.toFixed(2)}</b> en Pagos (caja y reportes).</li><li>La constancia queda disponible en el portal del colegiado.</li><li>Recibe el aviso por correo.</li>`;
+  if(x.t==='MP')return `<li>Puedes <b>aceptar</b> o <b>derivar</b> al área correspondiente (Decanato, Tesorería, Comisión…).</li><li>El solicitante recibe el aviso del cambio de estado.</li>`;
+  if(x.t==='TR')return `<li>Es una solicitud de colegiatura: se resuelve en <b>Incorporar colegiados</b>, documento por documento.</li><li>Desde aquí solo ves su estado y la observas o descartas.</li>`;
+  return `<li>Se asigna a quien dé soporte y el colegiado recibe el aviso.</li>`;
+}
+function abre(id,accion){
+  const x=D.find(v=>v.id===id);abierta=id;pintaFilas();
+  const T=TIPOS[x.t];
+  let ctrl='';
+  if(!cerrada(x)){
+    ctrl=`${x.t==='CO'?`<select id="fp"><option value="">Forma de pago del voucher…</option><option>Yape</option><option>Depósito en cuenta</option><option>Efectivo</option></select>`:''}
+    ${x.t==='MP'?`<select id="area"><option value="">Derivar a…</option><option>Decanato</option><option>Tesorería</option><option>Comisión de Ética</option></select>`:''}
+    <textarea id="coment" rows="2" placeholder="Comentario para el solicitante (obligatorio al observar o rechazar)"></textarea>
+    <div class="fila-b">
+      <button class="btn verde" id="bOk">${ICO.ok}${x.t==='PG'?'Aceptar y registrar pago':x.t==='CO'?'Aceptar y cobrar':'Aceptar'}</button>
+      ${x.t==='MP'?`<button class="btn" id="bDer">${ICO.env}Derivar</button>`:''}
+      <button class="btn" id="bObs">${ICO.obs}Observar</button>
+      <button class="btn" id="bNo" style="color:#b91c1c">${ICO.no}Rechazar</button>
+    </div>`;
+  }
+  $('#cajon').innerHTML=`<header>
+    <span class="tipo" style="background:${T.c}">${ICO[T.i]}${T.n}</span>
+    <div><h2>${x.id}</h2><span class="estado e-${x.est.replace(' ','-')}" id="estDet">${x.est}</span></div>
+    <button class="ib x" onclick="cierra()" aria-label="Cerrar">${ICO.no}</button></header>
+    <div class="cuerpo">
+      <div class="caja"><h4>Solicitante</h4><dl class="dl"><dt>Nombre</dt><dd>${x.q}</dd><dt>Condición</dt><dd>${colBadge(x)}</dd><dt>Asignada a</dt><dd>${x.as}</dd><dt>Plazo</dt><dd>${cerrada(x)?'Resuelta':x.pl===0?'Vence hoy':x.pl===1?'Vence mañana':fmtPlazo(x.pl)}</dd></dl></div>
+      <div class="caja"><h4>Solicitud</h4><b>${x.asu}</b><p style="margin:6px 0 10px;color:#374151">${x.det}</p>${['PG','CO'].includes(x.t)?`<div class="voucher">Vista previa del voucher adjunto</div>`:`<div class="voucher" style="height:70px">Archivos adjuntos (PDF / imagen)</div>`}</div>
+      ${cerrada(x)?'':`<div class="caja sera"><h4>Qué pasará al aceptar</h4><ul style="margin:0;padding-left:18px">${queSera(x)}</ul></div>`}
+      <div class="caja"><h4>Seguimiento</h4><div class="linea" id="hist">${x.hist.map(h=>`<div><b>${h.c}</b><small>${h.f}</small></div>`).join('')}</div></div>
+    </div><footer>${ctrl||'<span style="color:var(--gris)">Esta solicitud ya fue resuelta.</span>'}</footer>`;
+  $('#cajon').classList.add('on');$('#vel').classList.add('on');
+  if(!cerrada(x)){
+    $('#bOk').onclick=()=>resuelve(x,'Aprobado');
+    $('#bObs').onclick=()=>resuelve(x,'Observado');
+    $('#bNo').onclick=()=>resuelve(x,'Rechazado');
+    if($('#bDer'))$('#bDer').onclick=()=>resuelve(x,'Derivado');
+    if(accion==='ok')$('#bOk').focus(); if(accion==='obs'||accion==='no')$('#coment').focus();
+  }
+}
+function cierra(){$('#cajon').classList.remove('on');$('#vel').classList.remove('on');abierta=null;pintaFilas()}
+function resuelve(x,est){
+  const com=($('#coment')||{}).value||'';
+  if((est==='Observado'||est==='Rechazado')&&com.trim().length<5){toast('Escribe el motivo (mínimo 5 letras): el solicitante lo recibirá por correo.');$('#coment').focus();return}
+  if(x.t==='CO'&&est==='Aprobado'&&!$('#fp').value){toast('Elige la <b>forma de pago del voucher</b>: al aceptar se registra el cobro en Pagos.');$('#fp').focus();return}
+  if(x.t==='MP'&&est==='Derivado'&&!$('#area').value){toast('Elige el <b>área</b> a la que se deriva.');$('#area').focus();return}
+  let msg='';
+  if(est==='Aprobado')msg=x.t==='PG'?`Pago de <b>S/ ${x.monto.toFixed(2)}</b> registrado en la deuda «${x.deuda}». Habilitación actualizada y aviso enviado a ${x.q.split(' ')[0]}.`:x.t==='CO'?`Cobro de <b>S/ ${x.monto.toFixed(2)}</b> registrado en Pagos (${$('#fp').value}). La constancia ya está en el portal del colegiado.`:`${x.id} aprobada. El solicitante recibió el aviso por correo.`;
+  if(est==='Observado')msg=`${x.id} observada. Se envió el motivo por correo a ${x.q}.`;
+  if(est==='Rechazado')msg=`${x.id} rechazada. Se informó al solicitante.`;
+  if(est==='Derivado')msg=`${x.id} derivada a <b>${$('#area').value}</b>. El solicitante fue avisado.`;
+  x.est=est;x.hist.push({c:'Pasó a «'+est+'»'+(com?': '+com:''),f:'ahora'});if(est==='Derivado')x.as=$('#area').value;
+  cierra();render();toast(msg);
+}
+$('#vel').onclick=cierra;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')cierra()});
+$('#selEstado').onchange=e=>{filtro.estado=e.target.value;render()};
+$('#buscar').oninput=e=>{filtro.q=e.target.value;render()};
+$('#btnMias').onclick=e=>{filtro.mias=!filtro.mias;e.currentTarget.classList.toggle('rojo',filtro.mias);render()};
+render();
+</script>
+</body>
+</html>

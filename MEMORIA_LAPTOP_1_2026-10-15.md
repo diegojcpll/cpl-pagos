@@ -1,5 +1,8 @@
 # Dónde vamos — 2026-10-15 (memoria para la laptop 1)
 
+>> **Lo más reciente (2026-10-21): ver `MEMORIA_LAPTOP_1_2026-10-21.md`** (sesión completa, pasos para la laptop 2 y pendientes).
+
+
 Este documento resume la **Libreta 4** (`archivos_pendientes_servidor_4.md`) para que la laptop 1 se ponga al día. Continúa a `MEMORIA_LAPTOP_2_2026-10-10.md` (que a su vez continúa a la del 04-oct). Todo lo de abajo ya está en GitHub, rama `main`.
 
 ## TAREA INICIAL (antes de tocar nada)
