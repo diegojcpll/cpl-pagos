@@ -150,14 +150,18 @@ final class ExoneracionCuotaRepository extends BaseRepository
         ) !== null;
     }
 
-    /** Deudas con saldo pendiente, de cualquier concepto y fecha (Art. 78.b: constancia de no adeudos). */
+    /**
+     * Deudas exigibles con saldo pendiente (Art. 78.b: constancia de no adeudos): de cualquier concepto, ya vencidas o sin fecha
+     * de vencimiento. La cuota del mes corriente que aún no vence, o una ya generada para un mes futuro, no es un adeudo.
+     */
     public function contarDeudasPendientes(int $colId): int
     {
         $fila = $this->consultarUna(
             'SELECT COUNT(*) AS total
                FROM DEUDA d
                INNER JOIN COLEGIADO c ON c.per_id = d.per_id
-              WHERE c.col_id = ? AND d.deu_saldo > 0',
+              WHERE c.col_id = ? AND d.deu_saldo > 0
+                AND (d.deu_fecha_vencimiento IS NULL OR d.deu_fecha_vencimiento < CURDATE())',
             [$colId]
         );
 

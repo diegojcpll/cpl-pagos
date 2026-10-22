@@ -112,9 +112,9 @@ final class ExoneracionCuotaService
         $pendientes = $this->repositorio->contarDeudasPendientes($colId);
 
         $criterios = [[
-            'clave' => 'no_adeudo', 'inciso' => 'b', 'titulo' => 'No tener deudas pendientes con el Colegio',
+            'clave' => 'no_adeudo', 'inciso' => 'b', 'titulo' => 'No tener deudas vencidas con el Colegio',
             'cumple' => $pendientes === 0,
-            'detalle' => $pendientes === 0 ? 'Sin deudas pendientes (cuotas, multas ni otros conceptos).' : $pendientes . ' deuda(s) con saldo pendiente.',
+            'detalle' => $pendientes === 0 ? 'Sin deudas vencidas (cuotas, multas ni otros conceptos); la cuota del mes que aún no vence no cuenta.' : $pendientes . ' deuda(s) vencida(s) con saldo pendiente.',
         ]];
 
         return ['criterios' => $criterios, 'cumple_todo' => $pendientes === 0];

@@ -151,3 +151,6 @@ Recordatorios para armar el zip del profe:
 - [ ] portal-intranet/src/Services/Colegiatura/Colegiado/MiembrosVitalicios/MiembroVitalicioService.php
 - Sin cambios de base de datos. Prueba: aceptar una renuncia a alguien con cuotas de meses futuros: esas cuotas desaparecen de su deuda; en Generación de cuotas, un expulsado ya no entra en «faltan».
 
+- **Exoneración, criterio «no adeudo» (Art. 78.b):** ahora cuenta solo deudas **vencidas** o sin fecha de vencimiento; la cuota del mes que aún no vence ya no bloquea la exoneración (decisión recomendada; confirmar con el profe el texto del Art. 78.b). Archivos: `portal-intranet/src/Repositories/Colegiatura/Colegiado/Exoneraciones/ExoneracionCuotaRepository.php`, `portal-intranet/public/assets/js/colegiatura/colegiado/exoneraciones/exoneraciones_cuotas.js` (el servicio ya figura arriba).
+- [ ] portal-intranet/src/Repositories/Colegiatura/Colegiado/Exoneraciones/ExoneracionCuotaRepository.php
+- [ ] portal-intranet/public/assets/js/colegiatura/colegiado/exoneraciones/exoneraciones_cuotas.js

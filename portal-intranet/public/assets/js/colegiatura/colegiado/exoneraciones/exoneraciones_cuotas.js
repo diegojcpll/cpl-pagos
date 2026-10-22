@@ -363,7 +363,7 @@ function pintarVerificacion(v) {
             <span><strong>Art. 78.${esc(c.inciso)}</strong> — ${esc(c.titulo)}<br><small>${esc(c.detalle)}</small></span>
         </li>`).join('') + `
         <li class="traslado-verificacion__resumen traslado-verificacion__resumen--${v.cumple_todo ? 'ok' : 'falla'}">
-            ${v.cumple_todo ? 'El colegiado no tiene deudas: cumple la constancia de no adeudos.' : 'El colegiado tiene deudas pendientes: no se podrá otorgar hasta regularizarlas.'}
+            ${v.cumple_todo ? 'El colegiado no tiene deudas vencidas: cumple la constancia de no adeudos.' : 'El colegiado tiene deudas vencidas: no se podrá otorgar hasta regularizarlas.'}
         </li>`;
     panel.hidden = false;
 }
