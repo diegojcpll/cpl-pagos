@@ -908,6 +908,7 @@ function pintarDocumentos() {
     const puede = puedeRevisarDocumentos();
     const porcentaje = panel.total > 0 ? Math.round((panel.aprobados / panel.total) * 100) : 100;
     const hayPorEnviar = panel.requisitos.some((r) => r.estado === 'S');
+    const hayArchivos = panel.requisitos.some((r) => r.archivos.some((a) => !a.fisico)) || (panel.sin_clasificar || []).length > 0;
     const legado = requisitoSinClasificar(panel);
     const pestanas = legado ? [...panel.requisitos, legado] : panel.requisitos;
 
@@ -925,11 +926,18 @@ function pintarDocumentos() {
                     : 'Cada requisito debe quedar aprobado para poder incorporar al colegiado.'}</span>
             </div>
             <div class="doc-resumen__barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${porcentaje}"><i style="width:${porcentaje}%"></i></div>
-            ${puede && hayPorEnviar ? `
-                <button type="button" class="maintenance-secondary-button" data-doc="recibir-todos">
-                    <i class="fa-solid fa-box-archive" aria-hidden="true"></i>
-                    <span>Marcar los que faltan como recibidos en ventanilla</span>
-                </button>` : ''}
+            <div class="doc-resumen__acciones">
+                ${hayArchivos ? `
+                    <a class="maintenance-primary-button" href="${escaparHtml(`${URL_ARCHIVO_DOCUMENTO}?tc_id=${Number(incorporarTcId?.value || 0)}&todos=1`)}" title="Descarga todos los archivos del postulante en un ZIP, una carpeta por requisito">
+                        <i class="fa-solid fa-file-zipper" aria-hidden="true"></i>
+                        <span>Descargar documentos</span>
+                    </a>` : ''}
+                ${puede && hayPorEnviar ? `
+                    <button type="button" class="maintenance-secondary-button" data-doc="recibir-todos">
+                        <i class="fa-solid fa-box-archive" aria-hidden="true"></i>
+                        <span>Marcar los que faltan como recibidos en ventanilla</span>
+                    </button>` : ''}
+            </div>
         </div>
     `;
 

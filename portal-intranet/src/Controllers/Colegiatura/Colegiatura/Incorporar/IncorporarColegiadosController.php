@@ -69,6 +69,11 @@ class IncorporarColegiadosController
             return;
         }
 
+        if (($_GET['todos'] ?? '') === '1') {
+            $this->descargarTodos((int) ($_GET['tc_id'] ?? 0));
+            return;
+        }
+
         try {
             $servicio = new DocumentoPostulanteService(new DocumentoPostulanteRepository());
             $archivo = $servicio->archivo(
@@ -100,6 +105,61 @@ class IncorporarColegiadosController
         header('X-Content-Type-Options: nosniff');
         header('Cache-Control: private, max-age=300');
         readfile($archivo['ruta']);
+    }
+
+    /** Todos los documentos digitales del postulante en un ZIP (una carpeta por requisito). */
+    private function descargarTodos(int $tcId): void
+    {
+        if (!class_exists('ZipArchive')) {
+            http_response_code(500);
+            echo 'La extensión ZIP no está disponible en el servidor.';
+            return;
+        }
+
+        try {
+            $datos = (new DocumentoPostulanteService(new DocumentoPostulanteRepository()))->paraZip($tcId);
+        } catch (ValidationException | RegistroNoEncontradoException $error) {
+            http_response_code(404);
+            echo $error->getMessage();
+            return;
+        } catch (\Throwable $error) {
+            error_log('documento_postulante (zip): ' . $error->getMessage());
+            http_response_code(500);
+            echo 'No se pudo preparar la descarga.';
+            return;
+        }
+
+        if ($datos['archivos'] === []) {
+            http_response_code(404);
+            echo 'El postulante no tiene archivos digitales para descargar.';
+            return;
+        }
+
+        $tmp = tempnam(sys_get_temp_dir(), 'doc_zip_');
+        $zip = new \ZipArchive();
+
+        if ($zip->open($tmp, \ZipArchive::OVERWRITE) !== true) {
+            http_response_code(500);
+            echo 'No se pudo crear el archivo ZIP.';
+            return;
+        }
+
+        foreach ($datos['archivos'] as $a) {
+            $zip->addFile($a['ruta'], $a['destino']);
+        }
+
+        $zip->close();
+
+        while (ob_get_level() > 0) {
+            ob_end_clean();
+        }
+
+        header('Content-Type: application/zip');
+        header('Content-Disposition: attachment; filename="' . $datos['nombre'] . '.zip"');
+        header('Content-Length: ' . filesize($tmp));
+        header('Cache-Control: no-store');
+        readfile($tmp);
+        @unlink($tmp);
     }
 
     public function api(): void

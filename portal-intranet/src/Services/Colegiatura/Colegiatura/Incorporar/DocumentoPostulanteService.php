@@ -84,6 +84,66 @@ final class DocumentoPostulanteService
         return ['ruta' => $fisicas[0], 'nombre' => $nombre, 'mime' => $mime];
     }
 
+    /**
+     * Todos los archivos digitales del postulante para bajarlos juntos en un ZIP, en una carpeta por requisito
+     * («Título Profesional/documento.pdf»). Las recepciones en ventanilla no tienen archivo y no entran.
+     *
+     * @return array{nombre:string,archivos:array<int,array{ruta:string,destino:string}>}
+     */
+    public function paraZip(int $tcId): array
+    {
+        $tc = $tcId > 0 ? $this->repositorio->expediente($tcId) : null;
+
+        if ($tc === null) {
+            throw new RegistroNoEncontradoException('El postulante no fue encontrado.');
+        }
+
+        $extranjero = $this->repositorio->esExtranjero($tc['nac_nombre'] ?? null);
+        $nombresRequisito = [];
+        foreach ($this->repositorio->requisitosPara($extranjero ? 2 : 1, $extranjero) as $r) {
+            $nombresRequisito[(int) $r['req_id']] = (string) $r['nombre'];
+        }
+
+        $limpio = static function (string $texto): string {
+            $texto = strtr($texto, ['á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'ü' => 'u', 'ñ' => 'n',
+                'Á' => 'A', 'É' => 'E', 'Í' => 'I', 'Ó' => 'O', 'Ú' => 'U', 'Ü' => 'U', 'Ñ' => 'N']);
+
+            return trim((string) preg_replace('/ {2,}/', ' ', (string) preg_replace('/[^A-Za-z0-9._ -]+/', ' ', $texto)), ' ._') ?: 'documento';
+        };
+
+        $archivos = [];
+        $usados = [];
+        $orden = 0;
+
+        foreach ($this->repositorio->documentosVigentes($tcId) as $d) {
+            if ((int) $d['tcd_fisico'] === 1 || (string) ($d['tcd_ruta'] ?? '') === '') {
+                continue;
+            }
+
+            $fisicas = \PortalIntranet\Support\AdjuntosFisicos::resolver([(string) $d['tcd_ruta']]);
+
+            if ($fisicas === []) {
+                continue;
+            }
+
+            $carpeta = sprintf('%02d - %s', array_search((int) $d['req_id'], array_keys($nombresRequisito), true) + 1, $limpio($nombresRequisito[(int) $d['req_id']] ?? 'Otros documentos'));
+            $base = $limpio((string) ($d['tcd_nombre_original'] ?: basename($fisicas[0])));
+            $destino = $carpeta . '/' . $base;
+
+            while (isset($usados[strtolower($destino)])) {
+                $orden++;
+                $destino = $carpeta . '/' . pathinfo($base, PATHINFO_FILENAME) . '_' . $orden . '.' . pathinfo($base, PATHINFO_EXTENSION);
+            }
+
+            $usados[strtolower($destino)] = true;
+            $archivos[] = ['ruta' => $fisicas[0], 'destino' => $destino];
+        }
+
+        $nombre = $limpio(trim(($tc['per_nombres'] ?? '') . ' ' . ($tc['per_ape_paterno'] ?? '')));
+
+        return ['nombre' => 'Documentos - ' . $nombre, 'archivos' => $archivos];
+    }
+
     public function panel(int $tcId, string $sitioPrincipal): array
     {
         $tc = $this->expedientePendiente($tcId);

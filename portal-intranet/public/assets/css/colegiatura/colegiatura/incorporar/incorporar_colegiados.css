@@ -446,9 +446,18 @@
     transition: width 0.2s ease;
 }
 
-.doc-resumen .maintenance-secondary-button {
+.doc-resumen__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.doc-resumen .maintenance-secondary-button,
+.doc-resumen .maintenance-primary-button {
     padding: 7px 12px;
     font-size: 12.5px;
+    text-decoration: none;
 }
 
 /* ---- Pestañas por requisito + visor (mismo planteamiento que Identidad visual) ---- */

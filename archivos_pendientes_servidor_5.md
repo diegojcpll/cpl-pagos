@@ -120,3 +120,4 @@ Recordatorios para armar el zip del profe:
 - [ ] portal-intranet/routes/api.php
 - Prueba después de subir (Ctrl+F5): abrir un postulante > Documentos: cambiar de requisito en la lista de la izquierda, ver el PDF o la foto, descargar un archivo suelto, aprobar y volver a revisar.
 
+- Se agregó el botón **«Descargar documentos»** (arriba de las pestañas, junto al avance): baja un ZIP con todos los archivos del postulante, una carpeta por requisito (mismos archivos de esta sección, sin archivos nuevos; en el servidor requiere la extensión ZIP de PHP, igual que Trámites).
