@@ -172,6 +172,15 @@
                                         </div>
                                     </header>
 
+                                    <div class="doc-aviso" id="avisoDocumentosIncorporar" role="status" hidden>
+                                        <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                                        <p data-aviso-texto></p>
+                                        <button type="button" class="maintenance-secondary-button" id="btnIrADocumentos">
+                                            <i class="fa-solid fa-paperclip" aria-hidden="true"></i>
+                                            <span>Ir a Documentos</span>
+                                        </button>
+                                    </div>
+
                                     <div class="incorporar-card__body maintenance-form__grid">
                                         <div class="maintenance-form__group">
                                             <label for="incorporarNumColegiatura">Número de colegiatura (padrón nacional) <span class="maintenance-form__required" aria-hidden="true">*</span></label>

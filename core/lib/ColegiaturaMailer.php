@@ -93,7 +93,14 @@ final class ColegiaturaMailer
         $tieneLogo = $logo !== null;
         $imagenesInline = $tieneLogo ? [['cid' => 'cpllogo', 'path' => $logo]] : [];
 
-        $html = self::plantilla($titulo, $color, $explicacion, $nombre, $expediente, $comentario, $tieneLogo, $etiquetaRef);
+        // Boton opcional (por ejemplo «Volver a subir el documento»). Solo se acepta un enlace http(s).
+        $enlaceUrl = trim((string) ($datos['enlace_url'] ?? ''));
+        $enlaceTexto = trim((string) ($datos['enlace_texto'] ?? ''));
+        if (!preg_match('#^https?://#i', $enlaceUrl)) {
+            $enlaceUrl = '';
+        }
+
+        $html = self::plantilla($titulo, $color, $explicacion, $nombre, $expediente, $comentario, $tieneLogo, $etiquetaRef, $enlaceUrl, $enlaceTexto);
 
         return CorreoCola::enviar((string) ($datos['para'] ?? ''), $asunto, $html, $adjuntos, $imagenesInline, $prefijo . ' ' . $expediente);
     }
@@ -117,7 +124,7 @@ final class ColegiaturaMailer
     private const CPL_EMAIL = 'colegioperiodistaslambayeque@gmail.com';
     private const CPL_HORARIO = 'Lunes a viernes, 9:00 a.m. a 6:00 p.m.';
 
-    private static function plantilla(string $titulo, string $color, string $explicacion, string $nombre, string $expediente, string $comentario, bool $tieneLogo, string $etiquetaRef): string
+    private static function plantilla(string $titulo, string $color, string $explicacion, string $nombre, string $expediente, string $comentario, bool $tieneLogo, string $etiquetaRef, string $enlaceUrl = '', string $enlaceTexto = ''): string
     {
         $e = static fn(string $t): string => htmlspecialchars($t, ENT_QUOTES, 'UTF-8');
         $saludo = $nombre !== '' ? 'Hola ' . $e($nombre) . ',' : 'Hola,';
@@ -145,6 +152,13 @@ final class ColegiaturaMailer
               . '</div>'
             : '';
 
+        $bloqueEnlace = $enlaceUrl !== ''
+            ? '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:6px 0 18px;"><tr><td style="background:' . self::CPL_ROJO . ';border-radius:8px;">'
+              . '<a href="' . $e($enlaceUrl) . '" style="display:inline-block;padding:12px 22px;color:#FFFFFF;font-size:14px;font-weight:700;text-decoration:none;">' . $e($enlaceTexto !== '' ? $enlaceTexto : 'Abrir') . '</a>'
+              . '</td></tr></table>'
+              . '<p style="margin:0 0 18px;font-size:12px;color:#64748B;line-height:1.5;">Si el botón no funciona, copia y pega este enlace en tu navegador:<br><span style="word-break:break-all;">' . $e($enlaceUrl) . '</span></p>'
+            : '';
+
         return '<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>'
             . '<body style="margin:0;padding:0;background:#EEF1F4;">'
             . '<div style="max-width:600px;margin:0 auto;padding:24px 16px;font-family:Arial,Helvetica,sans-serif;">'
@@ -170,6 +184,7 @@ final class ColegiaturaMailer
             . '<p style="margin:0 0 18px;font-size:14px;color:#334155;line-height:1.6;">' . $e($explicacion) . '</p>'
             . $bloqueExpediente
             . $bloqueComentario
+            . $bloqueEnlace
             . '<p style="margin:18px 0 0;font-size:13px;color:#64748B;line-height:1.6;">Puedes hacer seguimiento con este correo. Si tienes alguna duda, escribe a <a href="mailto:' . self::CPL_EMAIL . '" style="color:' . self::CPL_ROJO . ';text-decoration:none;font-weight:600;">' . self::CPL_EMAIL . '</a>.</p>'
             . '</td></tr>'
             // Pie gris institucional

@@ -403,3 +403,247 @@
     font-size: 13px;
     color: #9ca3af;
 }
+
+/* ============================================================
+   Revisión de documentos por requisito (pestaña «Documentos»)
+   ============================================================ */
+
+.doc-resumen {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.doc-resumen__texto {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.doc-resumen__texto strong {
+    font-size: 14px;
+    color: #1f2937;
+}
+
+.doc-resumen__texto span {
+    font-size: 12.5px;
+    color: #6b7280;
+}
+
+.doc-resumen__barra {
+    height: 8px;
+    border-radius: 999px;
+    background: #e5e7eb;
+    overflow: hidden;
+}
+
+.doc-resumen__barra i {
+    display: block;
+    height: 100%;
+    background: #16a34a;
+    transition: width 0.2s ease;
+}
+
+.doc-resumen .maintenance-secondary-button {
+    justify-self: start;
+}
+
+.doc-lista-requisitos {
+    display: grid;
+    gap: 12px;
+}
+
+.doc-req {
+    display: grid;
+    gap: 10px;
+    padding: 14px 16px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.doc-req--a {
+    border-color: #bbf7d0;
+    background: #f7fdf9;
+}
+
+.doc-req--o {
+    border-color: #fde68a;
+    background: #fffdf5;
+}
+
+.doc-req__cabecera {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.doc-req__titulo {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.doc-req__titulo strong {
+    font-size: 13.5px;
+    color: #1f2937;
+}
+
+.doc-req__titulo small {
+    font-size: 11.5px;
+    color: #9ca3af;
+}
+
+.doc-req__archivos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: flex-start;
+}
+
+.doc-archivo--fisico {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: #f3f4f6;
+    font-size: 13px;
+    font-weight: 600;
+    color: #4b5563;
+}
+
+.doc-foto {
+    display: grid;
+    gap: 6px;
+    width: 112px;
+}
+
+.doc-foto img {
+    display: block;
+    width: 112px;
+    height: 140px;
+    object-fit: cover;
+    border: 2px solid #e5e7eb;
+    border-radius: 10px;
+    background: #f3f4f6;
+}
+
+.doc-foto.is-perfil img {
+    border-color: #16a34a;
+}
+
+.doc-foto__elegir {
+    padding: 5px 6px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background: #fff;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #374151;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.doc-foto__elegir:hover {
+    border-color: #c90000;
+    color: #c90000;
+}
+
+.doc-foto__elegir.is-activa {
+    border-color: #16a34a;
+    background: #dcfce7;
+    color: #166534;
+}
+
+.doc-foto__etiqueta {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #166534;
+    text-align: center;
+}
+
+.doc-observacion {
+    display: flex;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #fef3c7;
+    color: #92400e;
+    font-size: 13px;
+}
+
+.doc-observacion i {
+    margin-top: 2px;
+}
+
+.doc-observacion p {
+    margin: 2px 0 4px;
+    white-space: pre-line;
+}
+
+.doc-observacion small {
+    color: #a16207;
+}
+
+.doc-req__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.doc-req__acciones .maintenance-primary-button,
+.doc-req__acciones .maintenance-secondary-button {
+    padding: 7px 12px;
+    font-size: 12.5px;
+}
+
+.doc-adjuntar {
+    cursor: pointer;
+}
+
+.doc-adjuntar.is-cargando {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.doc-sin-clasificar {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px dashed #d1d5db;
+}
+
+.doc-sin-clasificar h4 {
+    margin: 0 0 4px;
+    font-size: 13px;
+    color: #374151;
+}
+
+.doc-sin-clasificar p {
+    margin: 0 0 10px;
+    font-size: 12.5px;
+    color: #6b7280;
+}
+
+.doc-aviso {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 16px 18px 0;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #fef3c7;
+    color: #92400e;
+    font-size: 13px;
+}
+
+.doc-aviso[hidden] {
+    display: none;
+}
+
+.doc-aviso p {
+    flex: 1;
+    margin: 0;
+}

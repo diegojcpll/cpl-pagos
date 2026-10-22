@@ -2,13 +2,17 @@
 
 // /portal-public/servicios_tramites/colegiatura_formulario.php 
 
-// 1. FORZAR A PHP A MOSTRAR CUALQUIER ERROR OCULTO
+// 1. LOS ERRORES SE REGISTRAN EN EL SERVIDOR (no se muestran en pantalla)
 error_reporting(E_ALL);
-ini_set('display_errors', 1);
+ini_set('display_errors', '0'); // los detalles técnicos van al registro del servidor, no al visitante
+ini_set('log_errors', '1');
 
 // Incluir configuración centralizada de rutas base
 require_once dirname(__DIR__, 2) . '/config/basePath.php'; 
 require_once dirname(__DIR__, 2) . '/core/lib/DocumentoIdentidad.php';
+require_once dirname(__DIR__, 2) . '/core/lib/SubidaSegura.php';
+require_once dirname(__DIR__, 2) . '/core/lib/RequisitosPostulante.php';
+require_once dirname(__DIR__, 2) . '/core/lib/ColegiaturaMailer.php';
 require_once dirname(__DIR__, 2) . '/core/db.php';
 $pdo = DB::connect();
 $key_cat = 'servicios';             // Nivel 1
@@ -21,9 +25,9 @@ $key_page = 'colegiatura';          // Nivel 3
 // FORZAR A LA BASE DE DATOS A GRITAR SI HAY ERROR
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-// Configuración del tamaño límite de subida de archivos (en Megabytes)
-$maxMBSubidaColegiatura = 1024; // Cambiar este valor para aumentar/disminuir el límite cuando quieras
-$maxBytesSubidaColegiatura = $maxMBSubidaColegiatura * 1024 * 1024;
+// Límite de peso POR ARCHIVO (cada requisito lleva su propio archivo).
+$maxBytesPorArchivo = SubidaSegura::MAX_BYTES_POR_DEFECTO;
+$maxMBPorArchivo = (int) round($maxBytesPorArchivo / 1048576);
 
 if (!function_exists('renderInputPrincipal')) {
     function renderInputPrincipal(array $config): void
@@ -61,18 +65,33 @@ $registroExitoso = false;
 $mensajeError = "";
 
 // ================================================================
-// LÓGICA DE INSERCIÓN 
+// LÓGICA DE INSERCIÓN
 // ================================================================
+// El formulario se envía por fetch (cabecera X-Requested-With: fetch): así, si falta un documento o un archivo
+// no sirve, el usuario ve el aviso sin perder lo que ya llenó. Sin JavaScript sigue funcionando el envío normal.
+$esAjax = (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'fetch');
+$archivosMovidos = [];
+
+if (!function_exists('cplRespuestaJson')) {
+    function cplRespuestaJson(array $datos, int $codigo = 200): void
+    {
+        http_response_code($codigo);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode($datos, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+        exit;
+    }
+}
+
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
-    // LA TRAMPA: Si $_POST está vacío, el archivo era muy pesado
+    // Si $_POST llega vacío, lo que se intentó subir superó post_max_size.
     if (empty($_POST)) {
-        die("<div style='background: #333; color: #fff; padding: 30px; font-family: sans-serif;'>
-                <h2 style='color: #ff4444;'>🚨 ERROR SILENCIOSO DETECTADO</h2>
-                <p>El formulario se envió, pero los datos llegaron vacíos al servidor.</p>
-                <p><strong>Causa probable:</strong> Los archivos que intentaste subir pesan más de lo que permite tu archivo <code>php.ini</code>.</p>
-                </div>");
-    }
+        $mensajeError = 'Los datos llegaron vacíos: lo que intentas subir pesa más de lo que permite el servidor ('
+            . ini_get('post_max_size') . ' en total). Reduce el tamaño de los archivos e inténtalo de nuevo.';
+        if ($esAjax) {
+            cplRespuestaJson(['ok' => false, 'error' => $mensajeError], 413);
+        }
+    } else {
 
     // --- 1. Recibir y limpiar datos ---
     $tipo_doc         = !empty($_POST['tipo_documento']) ? $_POST['tipo_documento'] : null;
@@ -80,19 +99,19 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $ap_paterno       = trim($_POST['apellido_paterno'] ?? '');
     $ap_materno       = trim($_POST['apellido_materno'] ?? '');
     $nombres          = trim($_POST['nombres'] ?? '');
-    $nacionalidad     = !empty($_POST['nacionalidad']) ? trim($_POST['nacionalidad']) : null; 
+    $nacionalidad     = !empty($_POST['nacionalidad']) ? trim($_POST['nacionalidad']) : null;
     $correo           = trim($_POST['correo'] ?? '');
     $direccion        = trim($_POST['direccion'] ?? '');
-    $ubigeo           = !empty($_POST['distrito']) ? trim($_POST['distrito']) : null; 
+    $ubigeo           = !empty($_POST['distrito']) ? trim($_POST['distrito']) : null;
     $genero           = !empty($_POST['genero']) ? $_POST['genero'] : null;
     $telefono         = trim($_POST['telefono'] ?? '');
     $celular          = trim($_POST['celular'] ?? '');
     $fecha_nacimiento = !empty($_POST['fecha_nacimiento']) ? $_POST['fecha_nacimiento'] : null;
     $estado_civil     = !empty($_POST['col_estciv']) ? $_POST['col_estciv'] : null;
-    $num_hijos = (isset($_POST['col_nro_hijos']) && $_POST['col_nro_hijos'] !== '') 
-                ? intval($_POST['col_nro_hijos']) 
+    $num_hijos = (isset($_POST['col_nro_hijos']) && $_POST['col_nro_hijos'] !== '')
+                ? intval($_POST['col_nro_hijos'])
                 : 0;
-    
+
     $ga_id            = !empty($_POST['ga_id']) ? $_POST['ga_id'] : null;
     $aseg_id          = !empty($_POST['aseg_id']) ? $_POST['aseg_id'] : null;
     $sl_id            = !empty($_POST['sl_id']) ? $_POST['sl_id'] : null;
@@ -106,51 +125,72 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $mensajeError = 'El correo electrónico no es válido.';
     }
 
+    // --- 2. Documentos: un archivo por requisito (todos obligatorios) ---
+    // Se revisa TODO antes de guardar nada. El servidor decide qué se pide según la nacionalidad declarada
+    // (un extranjero presenta pasaporte o carné de extranjería en vez de DNI y Certificado Único Laboral).
+    $documentosAGuardar = [];
+
+    if ($mensajeError === '') {
+        try {
+            $extranjero = RequisitosPostulante::esExtranjero($pdo, $nacionalidad);
+            $requisitosPedidos = RequisitosPostulante::paraPostulante($pdo, $extranjero);
+        } catch (Throwable $eReq) {
+            error_log('[Colegiatura] No se pudo leer el catálogo de requisitos (¿falta la migración?): ' . $eReq->getMessage());
+            $requisitosPedidos = [];
+            $mensajeError = 'El formulario se está actualizando. Inténtalo de nuevo en unos minutos.';
+        }
+    }
+
+    if ($mensajeError === '') {
+        $faltan = [];
+        $problemas = [];
+
+        foreach ($requisitosPedidos as $req) {
+            $archivos = SubidaSegura::listaDeArchivos('doc_' . $req['req_id']);
+
+            if (!$archivos) {
+                $faltan[] = $req['nombre'];
+                continue;
+            }
+            if (count($archivos) > $req['max']) {
+                $problemas[] = $req['nombre'] . ': adjunta como máximo ' . $req['max'] . ' archivo(s).';
+                continue;
+            }
+
+            foreach ($archivos as $a) {
+                $etiqueta = $req['nombre'] . ' (' . SubidaSegura::nombreOriginalLimpio($a['name'], 60) . ')';
+
+                if ($a['error'] !== UPLOAD_ERR_OK) {
+                    $problemas[] = $etiqueta . ': ' . SubidaSegura::mensajeError($a['error']);
+                    continue;
+                }
+
+                $r = SubidaSegura::inspeccionar($a['tmp_name'], $req['solo_imagen'], $maxBytesPorArchivo, $req['foto_perfil'] ? 300 : 0);
+                if (!$r['ok']) {
+                    $problemas[] = $etiqueta . ': ' . $r['error'];
+                    continue;
+                }
+
+                $documentosAGuardar[$req['req_id']][] = ['tmp' => $a['tmp_name'], 'nombre' => $a['name']] + $r;
+            }
+        }
+
+        if ($faltan) {
+            $mensajeError = 'Falta adjuntar: ' . implode(', ', $faltan) . '.';
+        } elseif ($problemas) {
+            $mensajeError = implode("\n", $problemas);
+        }
+    }
+
+    if ($mensajeError !== '' && $esAjax) {
+        cplRespuestaJson(['ok' => false, 'error' => $mensajeError], 422);
+    }
+
     if ($mensajeError === '') try {
         $pdo->beginTransaction();
 
         // --------------------------------------------------------
-        // PASO A: PROCESAR ARCHIVOS SUBIDOS (DropZone)
-        // --------------------------------------------------------
-        $rutasGuardadas = [];
-        $prefijoUnico = time() . '_' . rand(100, 999);
-
-        if (isset($_FILES['archivo_colegiatura']) && !empty($_FILES['archivo_colegiatura']['name'][0])) {
-            $directorioDestino = dirname(__DIR__, 2) . '/uploads/tramites/';
-            
-            if (!is_dir($directorioDestino)) {
-                mkdir($directorioDestino, 0755, true);
-            }
-
-            $cantidadArchivos = count($_FILES['archivo_colegiatura']['name']);
-            
-            for ($i = 0; $i < $cantidadArchivos; $i++) {
-                $nombreOriginal = $_FILES['archivo_colegiatura']['name'][$i];
-                $tmpName = $_FILES['archivo_colegiatura']['tmp_name'][$i];
-                $error = $_FILES['archivo_colegiatura']['error'][$i];
-
-                if ($error === UPLOAD_ERR_OK) {
-                    if ($_FILES['archivo_colegiatura']['size'][$i] > $maxBytesSubidaColegiatura) {
-                        continue;
-                    }
-
-                    $nombreLimpio = str_replace(' ', '_', basename($nombreOriginal));
-                    $nuevoNombre = $prefijoUnico . "_" . $nombreLimpio;
-                    
-                    $rutaFisica = $directorioDestino . $nuevoNombre;
-                    $rutaParaBD = 'uploads/tramites/' . $nuevoNombre;
-
-                    if (move_uploaded_file($tmpName, $rutaFisica)) {
-                        $rutasGuardadas[] = $rutaParaBD;
-                    }
-                }
-            }
-        }
-
-        $rutasText = !empty($rutasGuardadas) ? implode(',', $rutasGuardadas) : null;
-
-        // --------------------------------------------------------
-        // PASO B: INSERTAR EN LA TABLA GENERAL `tramite`
+        // PASO A: INSERTAR EN LA TABLA GENERAL `tramite`
         // --------------------------------------------------------
         // Obtener ID del tipo de trámite Colegiatura
         $tipoTramiteId = 1;
@@ -172,6 +212,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $tituloGeneral = 'Solicitud de Colegiatura - ' . trim($nombres . ' ' . $ap_paterno);
         $descripcionGeneral = '[Colegiatura]';
 
+        // Las rutas de los archivos se completan más abajo, cuando ya se conoce el id del expediente.
         $sqlTramiteGen = "INSERT INTO tramite (
             tra_usuario_id,
             tra_tipo_tramite_id,
@@ -181,7 +222,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             tra_estado,
             tra_archivo_path,
             tra_fecha_creacion
-        ) VALUES (?, ?, ?, ?, ?, 'Pendiente', ?, NOW())";
+        ) VALUES (?, ?, ?, ?, ?, 'Pendiente', NULL, NOW())";
 
         $stmtGen = $pdo->prepare($sqlTramiteGen);
         $stmtGen->execute([
@@ -189,14 +230,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $tipoTramiteId,
             $tituloGeneral,
             $descripcionGeneral,
-            $costoColegiatura,
-            $rutasText
+            $costoColegiatura
         ]);
 
         $traIdGeneral = (int)$pdo->lastInsertId();
 
         // --------------------------------------------------------
-        // PASO C: INSERTAR EN `TRAMITE_COLEGIATURA`
+        // PASO B: INSERTAR EN `TRAMITE_COLEGIATURA`
         // --------------------------------------------------------
         // Verificar si la columna tra_id existe en TRAMITE_COLEGIATURA
         $hasTraIdCol = false;
@@ -209,34 +249,79 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
         if ($hasTraIdCol) {
             $sqlTramiteColegiatura = "INSERT INTO TRAMITE_COLEGIATURA (
-                tra_id, tipo_dociden_id, per_nro_dociden, ga_id, aseg_id, 
-                sl_id, nac_nombre, per_ape_paterno, per_ape_materno, per_nombres, per_email, per_direccion, 
+                tra_id, tipo_dociden_id, per_nro_dociden, ga_id, aseg_id,
+                sl_id, nac_nombre, per_ape_paterno, per_ape_materno, per_nombres, per_email, per_direccion,
                 per_ubigeo, per_genero, per_estciv, per_num_hijos, per_telefono, per_celular, per_fecnac, rutas_pdf
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-            
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)";
+
             $stmtTramiteColegiatura = $pdo->prepare($sqlTramiteColegiatura);
             $stmtTramiteColegiatura->execute([
-                $traIdGeneral, $tipo_doc, $num_doc, $ga_id, $aseg_id, $sl_id, $nacionalidad, 
-                $ap_paterno, $ap_materno, $nombres, $correo, $direccion, $ubigeo, 
-                $genero, $estado_civil, $num_hijos, $telefono, $celular, $fecha_nacimiento, $rutasText
+                $traIdGeneral, $tipo_doc, $num_doc, $ga_id, $aseg_id, $sl_id, $nacionalidad,
+                $ap_paterno, $ap_materno, $nombres, $correo, $direccion, $ubigeo,
+                $genero, $estado_civil, $num_hijos, $telefono, $celular, $fecha_nacimiento
             ]);
         } else {
             $sqlTramiteColegiatura = "INSERT INTO TRAMITE_COLEGIATURA (
-                tipo_dociden_id, per_nro_dociden, ga_id, aseg_id, 
-                sl_id, nac_nombre, per_ape_paterno, per_ape_materno, per_nombres, per_email, per_direccion, 
+                tipo_dociden_id, per_nro_dociden, ga_id, aseg_id,
+                sl_id, nac_nombre, per_ape_paterno, per_ape_materno, per_nombres, per_email, per_direccion,
                 per_ubigeo, per_genero, per_estciv, per_num_hijos, per_telefono, per_celular, per_fecnac, rutas_pdf
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-            
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)";
+
             $stmtTramiteColegiatura = $pdo->prepare($sqlTramiteColegiatura);
             $stmtTramiteColegiatura->execute([
-                $tipo_doc, $num_doc, $ga_id, $aseg_id, $sl_id, $nacionalidad, 
-                $ap_paterno, $ap_materno, $nombres, $correo, $direccion, $ubigeo, 
-                $genero, $estado_civil, $num_hijos, $telefono, $celular, $fecha_nacimiento, $rutasText
+                $tipo_doc, $num_doc, $ga_id, $aseg_id, $sl_id, $nacionalidad,
+                $ap_paterno, $ap_materno, $nombres, $correo, $direccion, $ubigeo,
+                $genero, $estado_civil, $num_hijos, $telefono, $celular, $fecha_nacimiento
             ]);
         }
 
         // ID del expediente de colegiatura recien creado (ultimo INSERT).
         $tcId = (int) $pdo->lastInsertId();
+
+        // --------------------------------------------------------
+        // PASO C: GUARDAR LOS ARCHIVOS (uno por requisito) Y REGISTRARLOS
+        // --------------------------------------------------------
+        $carpetaDocs = dirname(__DIR__, 2) . '/uploads/tramites';
+        if (!SubidaSegura::prepararCarpeta($carpetaDocs)) {
+            throw new RuntimeException('No se pudo preparar la carpeta de documentos.');
+        }
+
+        $stmtDoc = $pdo->prepare("INSERT INTO tramite_colegiatura_documento
+            (tc_id, req_id, tcd_ruta, tcd_nombre_original, tcd_mime, tcd_tamano, tcd_estado, tcd_origen)
+            VALUES (?, ?, ?, ?, ?, ?, 'P', 'W')");
+
+        $rutasGuardadas = [];
+        foreach ($documentosAGuardar as $reqId => $lista) {
+            foreach ($lista as $n => $doc) {
+                $nombreArchivo = SubidaSegura::nombreSeguro($tcId . '_' . $reqId . '_' . ($n + 1), $doc['ext']);
+                $destino = $carpetaDocs . '/' . $nombreArchivo;
+
+                if (!SubidaSegura::guardar($doc['tmp'], $destino)) {
+                    throw new RuntimeException('No se pudo guardar uno de los archivos.');
+                }
+                $archivosMovidos[] = $destino;
+
+                $rutaBd = 'uploads/tramites/' . $nombreArchivo;
+                $rutasGuardadas[] = $rutaBd;
+                $stmtDoc->execute([$tcId, (int) $reqId, $rutaBd, SubidaSegura::nombreOriginalLimpio($doc['nombre']), $doc['mime'], $doc['tamano']]);
+            }
+        }
+
+        // Compatibilidad: rutas_pdf (texto) y tra_archivo_path (500 caracteres) siguen llevando las rutas, porque
+        // Trámites y su descarga de adjuntos las leen de ahí. En tra_archivo_path caben solo las que no pasen de 500.
+        $pdo->prepare("UPDATE TRAMITE_COLEGIATURA SET rutas_pdf = ? WHERE tc_id = ?")
+            ->execute([implode(',', $rutasGuardadas), $tcId]);
+
+        $rutasCortas = '';
+        foreach ($rutasGuardadas as $rutaRel) {
+            $candidato = $rutasCortas === '' ? $rutaRel : $rutasCortas . ',' . $rutaRel;
+            if (strlen($candidato) > 500) {
+                break;
+            }
+            $rutasCortas = $candidato;
+        }
+        $pdo->prepare("UPDATE tramite SET tra_archivo_path = ? WHERE tra_id = ?")
+            ->execute([$rutasCortas !== '' ? $rutasCortas : null, $traIdGeneral]);
 
         // La solicitud de colegiatura se atiende en TRAMITES (no en Mesa de partes): ya quedo registrada arriba como tramite.
 
@@ -249,15 +334,18 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $pdo->commit();
         $registroExitoso = true;
 
-        // PASO F: correo de confirmacion al postulante, ya fuera de la transaccion.
+        // PASO D: correo de confirmacion al postulante, ya fuera de la transaccion.
         // Si el correo falla no se pierde la solicitud (Mailer registra el error).
         try {
             require_once dirname(__DIR__, 2) . '/core/lib/ColegiaturaMailer.php';
             $adjuntosCorreo = [];
+            $pesoAdjuntos = 0;
             foreach ($rutasGuardadas as $rutaRel) {
                 $abs = dirname(__DIR__, 2) . '/' . ltrim($rutaRel, '/');
-                if (is_file($abs)) {
+                // Con tantos documentos el correo podría pasar el límite del servidor de correo: se adjuntan hasta 8 MB.
+                if (is_file($abs) && $pesoAdjuntos + filesize($abs) <= 8 * 1024 * 1024) {
                     $adjuntosCorreo[] = $abs;
+                    $pesoAdjuntos += filesize($abs);
                 }
             }
             ColegiaturaMailer::notificar([
@@ -271,17 +359,40 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             error_log('[Colegiatura] No se pudo enviar el correo de confirmacion: ' . $eMail->getMessage());
         }
 
-    } catch (Exception $e) {
-        $pdo->rollBack();
-        
-        // 🔴 EL CHIVATO: Esto detendrá la página y te mostrará el error en la cara si algo falla en SQL
-        die("<div style='background: #ffe6e6; padding: 20px; border: 2px solid red; font-family: sans-serif; border-radius: 8px;'>
-                <h3>🚨 ERROR FATAL DE BASE DE DATOS:</h3>
-                <p><strong>El error exacto:</strong> " . $e->getMessage() . "</p>
-                <hr>
-                <p><strong>¿Dónde falló?:</strong> Línea " . $e->getLine() . " en el archivo " . basename($e->getFile()) . "</p>
-             </div>");
+        if ($esAjax) {
+            cplRespuestaJson(['ok' => true, 'expediente' => ColegiaturaMailer::numeroExpediente($tcId)]);
+        }
+
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        // Si algo falló a medias, no queda ningún archivo huérfano.
+        foreach ($archivosMovidos as $huerfano) {
+            @unlink($huerfano);
+        }
+
+        // El detalle técnico va al registro del servidor; al visitante no se le muestra.
+        error_log('[Colegiatura] No se pudo registrar la solicitud: ' . $e->getMessage() . ' en ' . basename($e->getFile()) . ':' . $e->getLine());
+        $mensajeError = 'No se pudo registrar la solicitud por un problema del servidor. Inténtalo de nuevo en unos minutos; si continúa, escribe al Colegio.';
+
+        if ($esAjax) {
+            cplRespuestaJson(['ok' => false, 'error' => $mensajeError], 500);
+        }
     }
+
+    } // fin de: si el envío trae datos
+}
+
+// Requisitos que se dibujan en el formulario (todos los activos; el navegador oculta los que no aplican
+// según la nacionalidad que se elija).
+try {
+    $requisitosForm = RequisitosPostulante::catalogo($pdo);
+    $nombrePeru = RequisitosPostulante::nombrePeru($pdo);
+} catch (Throwable $eCat) {
+    error_log('[Colegiatura] No se pudo leer el catálogo de requisitos (¿falta la migración?): ' . $eCat->getMessage());
+    $requisitosForm = [];
+    $nombrePeru = 'Perú';
 }
 
 // ------------------------------------------------
@@ -794,68 +905,56 @@ include dirname(__DIR__, 2) . '/includes/public/head.php';
 
                         </div>
 
-                        <div id="dropZone" class="relative mt-8 border-[1.5px] border-dashed border-[#2196F3] bg-white transition-colors rounded-[16px] p-6 flex flex-col justify-center min-h-[200px]">
-                            
-                            <div id="uploadState" class="flex flex-col items-center justify-center cursor-pointer w-full h-full" onclick="document.getElementById('fileUpload').click()">
-                                <div class="flex items-center gap-1 mb-3 pointer-events-none">
-                                    <span aria-hidden="true" class="block w-8 h-8 bg-[#2196F3]"
-                                                            style="mask: url('<?= $basePath; ?>/assets/img/arrow.forward.folder.svg') no-repeat center;
-                                                                   -webkit-mask: url('<?= $basePath; ?>/assets/img/arrow.forward.folder.svg') no-repeat center;
-                                                                   mask-size: 88% 88%;
-                                                                   -webkit-mask-size: 88% 88%;"></span>
-                                    <span aria-hidden="true" class="block w-8 h-8 bg-[#2196F3]"
-                                                            style="mask: url('<?= $basePath; ?>/assets/img/pointer.arrow.rays.svg') no-repeat center;
-                                                                   -webkit-mask: url('<?= $basePath; ?>/assets/img/pointer.arrow.rays.svg') no-repeat center;
-                                                                   mask-size: 88% 88%;
-                                                                   -webkit-mask-size: 88% 88%;"></span>
-                                                                   
-                                                                   </div>
-                                <p class="text-[#2196F3] font-medium text-[13px] leading-tight decoration-[#2196F3] underline-offset-2 pointer-events-none"><span class="underline">Selecciona</span> o arrastra<br>tu archivo</p>
-                                <p class="text-[11px] text-gray-800 mt-3 font-medium pointer-events-none">PDF, JPG o PNG </p>
-                            </div>
-
-                            
-                            <?php renderBotonPrincipal([
-                                'id' => 'btnAgregarArchivo',
-                                'tag' => 'button',
-                                'type' => 'button',
-                                'onclick' => "document.getElementById('fileUpload').click()",
-                                'slot' => '+',
-                                'bgColor' => '#B90000',
-                                'textColor' => '#FFFFFF',
-                                'borderColor' => '#B90000',
-                                'hoverBgColor' => '#FFFFFF',
-                                'hoverTextColor' => '#B90000',
-                                'extraClass' => 'hidden absolute top-4 right-4 w-11 h-10 justify-center p-0 text-[26px] font-light shadow-sm z-20 cursor-pointer',
-                            ]); ?>
-
-                            <?php renderBotonPrincipal([
-                                'id' => 'btnEliminarSeleccion',
-                                'tag' => 'button',
-                                'type' => 'button',
-                                'onclick' => 'eliminarSeleccionados()',
-                                'slot' => '×',
-                                'bgColor' => '#B90000',
-                                'textColor' => '#FFFFFF',
-                                'borderColor' => '#B90000',
-                                'hoverBgColor' => '#FFFFFF',
-                                'hoverTextColor' => '#B90000',
-                                'extraClass' => 'hidden absolute top-4 right-4 w-11 h-10 justify-center p-0 text-[26px] font-light shadow-sm z-20 cursor-pointer',
-                            ]); ?>
-                            
-                            <div id="fileListState" class="hidden flex-wrap items-start gap-4 w-full pt">
-                                <div id="cardsContainer" class="flex flex-wrap gap-4"></div>
-                            </div>
-
-                            <?php renderInputPrincipal([
-                                'type' => 'file',
-                                'name' => 'archivo_colegiatura[]',
-                                'id' => 'fileUpload',
-                                'accept' => '.pdf, .jpg, .jpeg, .png',
-                                'multiple' => true,
-                                'extraClass' => 'hidden',
-                            ]); ?>
+                        <?php if (empty($requisitosForm)): ?>
+                        <div class="mt-8 rounded-[12px] border border-amber-300 bg-amber-50 p-4 text-[13px] text-amber-800">
+                            La sección de documentos se está actualizando. Inténtalo de nuevo en unos minutos.
                         </div>
+                        <?php else: ?>
+                        <section id="documentosRequeridos" class="mt-10" aria-labelledby="tituloDocumentosRequeridos">
+                            <div class="flex items-center gap-2 mb-2">
+                                <svg class="w-5 h-5 text-black" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path>
+                                </svg>
+                                <h2 id="tituloDocumentosRequeridos" class="text-[16px] font-bold text-black uppercase tracking-wide">DOCUMENTOS REQUERIDOS:</h2>
+                            </div>
+                            <hr class="border-t-[1.5px] border-dotted border-red-500 mb-4">
+                            <p class="text-[13px] text-gray-600 mb-6">Adjunta un archivo por cada requisito (PDF, JPG o PNG, de hasta <?= (int) $maxMBPorArchivo ?> MB cada uno). Todos son obligatorios para que tu solicitud pueda revisarse.</p>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                <?php foreach ($requisitosForm as $req):
+                                    $reqId = (int) $req['req_id'];
+                                    $aceptar = $req['solo_imagen'] ? '.jpg,.jpeg,.png' : '.pdf,.jpg,.jpeg,.png';
+                                    $tiposTexto = $req['solo_imagen'] ? 'Solo imagen JPG o PNG' : 'PDF, JPG o PNG';
+                                ?>
+                                <div class="doc-slot bg-white border border-gray-300 rounded-[14px] p-4 transition-colors"
+                                     data-req="<?= $reqId ?>"
+                                     data-nombre="<?= htmlspecialchars($req['nombre'], ENT_QUOTES, 'UTF-8') ?>"
+                                     data-max="<?= (int) $req['max'] ?>"
+                                     data-solo-imagen="<?= $req['solo_imagen'] ? '1' : '0' ?>"
+                                     data-solo-peruanos="<?= $req['solo_peruanos'] ? '1' : '0' ?>"
+                                     data-transitorio="<?= $req['cat_id'] === 2 ? '1' : '0' ?>"
+                                     data-foto-perfil="<?= $req['foto_perfil'] ? '1' : '0' ?>">
+                                    <div class="flex items-start justify-between gap-3">
+                                        <div class="min-w-0">
+                                            <p class="text-[13px] font-bold text-black leading-snug"><?= htmlspecialchars($req['nombre'], ENT_QUOTES, 'UTF-8') ?> <span class="text-red-600">*</span></p>
+                                            <?php if ($req['ayuda'] !== '' && $req['ayuda'] !== $req['nombre']): ?>
+                                            <p class="text-[12px] text-gray-500 mt-1 leading-snug"><?= htmlspecialchars($req['ayuda'], ENT_QUOTES, 'UTF-8') ?></p>
+                                            <?php endif; ?>
+                                            <p class="text-[11px] text-gray-400 mt-1"><?= $tiposTexto ?><?= $req['max'] > 1 ? ' · hasta ' . (int) $req['max'] . ' archivos' : '' ?></p>
+                                        </div>
+                                        <button type="button" class="doc-pick shrink-0 inline-flex items-center gap-1.5 rounded-[8px] border border-[#B90000] px-3 py-1.5 text-[12px] font-semibold text-[#B90000] hover:bg-[#B90000] hover:text-white transition-colors cursor-pointer">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                                            <span class="doc-pick-texto"><?= $req['max'] > 1 ? 'Agregar' : 'Seleccionar' ?></span>
+                                        </button>
+                                    </div>
+                                    <input type="file" name="doc_<?= $reqId ?>[]" class="doc-input hidden" accept="<?= $aceptar ?>"<?= $req['max'] > 1 ? ' multiple' : '' ?>>
+                                    <ul class="doc-lista mt-3 space-y-2"></ul>
+                                    <p class="doc-error hidden mt-2 text-[12px] font-medium text-red-600" role="alert"></p>
+                                </div>
+                                <?php endforeach; ?>
+                            </div>
+                        </section>
+                        <?php endif; ?>
 
                         <?php renderBotonPrincipal([
                             'icon' => $basePath . '/assets/img/paperplane.svg',
@@ -875,58 +974,6 @@ include dirname(__DIR__, 2) . '/includes/public/head.php';
 
                 </div>
 
-            </div>
-
-            <div id="modalRenombrar" class="hidden fixed inset-0 bg-black/40 z-[100] flex items-center justify-center backdrop-blur-[2px]">
-                <div class="bg-white rounded-[16px] p-6 w-[90%] max-w-[400px] shadow-2xl">
-                    <h3 class="text-[16px] font-bold text-black mb-4">Cambiar nombre del archivo</h3>
-                    
-                    <div class="mb-5">
-                        <?php renderInputPrincipal([
-                            'tag' => 'input',
-                            'type' => 'text',
-                            'name' => 'nuevo_nombre_archivo',
-                            'id' => 'inputNuevoNombre',
-                            'extraClass' => 'text-[14px] text-black bg-white border border-gray-300 rounded-[8px]',
-                            'bgColor' => '#FFFFFF',
-                            'textColor' => '#111111',
-                            'borderColor' => '#D1D5DB',
-                            'focusBorderColor' => '#D35454',
-                        ]); ?>
-                        <?php renderInputPrincipal([
-                            'type' => 'hidden',
-                            'name' => 'indice_renombrar',
-                            'id' => 'indiceRenombrar',
-                        ]); ?>
-                    </div>
-
-                    <div class="flex justify-end gap-3">
-                        <?php renderBotonPrincipal([
-                            'tag' => 'button',
-                            'type' => 'button',
-                            'onclick' => 'cerrarModal()',
-                            'slot' => 'Cancelar',
-                            'bgColor' => '#FFFFFF',
-                            'textColor' => '#4B5563',
-                            'borderColor' => '#FFFFFF',
-                            'hoverBgColor' => '#F3F4F6',
-                            'hoverTextColor' => '#4B5563',
-                            'extraClass' => 'h-[38px] px-5 py-0 text-[13px] font-medium',
-                        ]); ?>
-                        <?php renderBotonPrincipal([
-                            'tag' => 'button',
-                            'type' => 'button',
-                            'onclick' => 'guardarNombre()',
-                            'slot' => 'Guardar',
-                            'bgColor' => '#D35454',
-                            'textColor' => '#FFFFFF',
-                            'borderColor' => '#D35454',
-                            'hoverBgColor' => '#FFFFFF',
-                            'hoverTextColor' => '#D35454',
-                            'extraClass' => 'h-[38px] px-5 py-0 text-[13px] font-medium shadow-sm',
-                        ]); ?>
-                    </div>
-                </div>
             </div>
 
             <div id="modalLimiteTamano" class="hidden fixed inset-0 bg-black/40 z-[100] flex items-center justify-center backdrop-blur-[2px]">
@@ -1009,234 +1056,6 @@ include dirname(__DIR__, 2) . '/includes/public/head.php';
     <script>
         document.addEventListener("DOMContentLoaded", () => {
             
-            /* =================================================================
-            1. LÓGICA DEL DROPZONE DE ARCHIVOS
-            ================================================================= */
-            
-            const zonaSoltar = document.getElementById('dropZone');
-            const entradaArchivo = document.getElementById('fileUpload');
-            const estadoSubida = document.getElementById('uploadState');
-            const estadoListaArchivos = document.getElementById('fileListState');
-            const contenedorTarjetas = document.getElementById('cardsContainer');
-            let archivosSeleccionados = [];
-
-            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(nombreEvento => {
-                if(zonaSoltar) zonaSoltar.addEventListener(nombreEvento, prevenirPorDefecto, false);
-            });
-
-            function prevenirPorDefecto(e) {
-                e.preventDefault();
-                e.stopPropagation();
-            }
-
-            ['dragenter', 'dragover'].forEach(nombreEvento => {
-                if(zonaSoltar) zonaSoltar.addEventListener(nombreEvento, () => zonaSoltar.classList.add('bg-blue-50'));
-            });
-            ['dragleave', 'drop'].forEach(nombreEvento => {
-                if(zonaSoltar) zonaSoltar.addEventListener(nombreEvento, () => zonaSoltar.classList.remove('bg-blue-50'));
-            });
-
-            if(zonaSoltar) zonaSoltar.addEventListener('drop', (e) => manejarArchivos(e.dataTransfer.files));
-            if(entradaArchivo) entradaArchivo.addEventListener('change', function() { manejarArchivos(this.files); });
-
-            const MAX_MB_LIMIT = <?php echo (int) $maxMBSubidaColegiatura; ?>;
-
-            function manejarArchivos(archivos) {
-                if (archivos.length === 0) return;
-
-                const MAX_TOTAL_BYTES = MAX_MB_LIMIT * 1024 * 1024;
-                let pesoTotalActual = archivosSeleccionados.reduce((acumulador, archivo) => acumulador + archivo.size, 0);
-                let archivosRechazados = [];
-
-                Array.from(archivos).forEach(archivo => {
-                    if (pesoTotalActual + archivo.size > MAX_TOTAL_BYTES) {
-                        archivosRechazados.push(archivo.name);
-                    } else {
-                        if (!archivosSeleccionados.find(a => a.name === archivo.name)) {
-                            archivosSeleccionados.push(archivo);
-                            pesoTotalActual += archivo.size; 
-                        }
-                    }
-                });
-
-                if (archivosRechazados.length > 0) {
-                    abrirModalLimite(archivosRechazados);
-                }
-
-                // Quitar el color rojo de error si ya hay archivos válidos
-                const dropZone = document.getElementById('dropZone');
-                if (dropZone && archivosSeleccionados.length > 0) {
-                    dropZone.classList.remove('border-red-500', 'bg-red-50/30');
-                    dropZone.classList.add('border-[#2196F3]');
-                }
-
-                actualizarTransferenciaDatos();
-                dibujarTarjetas();
-            }
-
-            window.abrirModalLimite = function(archivosRechazados) {
-                const titulo = document.getElementById('tituloModalLimite');
-                const texto = document.getElementById('textoModalLimite');
-                titulo.textContent = "¡Cuidado!";
-
-                if (archivosRechazados.length === 1) {
-                    texto.innerHTML = `El archivo <span class="font-bold">"${archivosRechazados[0]}"</span> no se puede agregar porque superaría el límite total de ${MAX_MB_LIMIT} MB.`;
-                } else {
-                    texto.innerHTML = `No se pudieron agregar <span class="font-bold">${archivosRechazados.length} archivos</span> porque superarían el límite total de ${MAX_MB_LIMIT} MB.`;
-                }
-                document.getElementById('modalLimiteTamano').classList.remove('hidden');
-            };
-
-            window.cerrarModalLimite = function() {
-                document.getElementById('modalLimiteTamano').classList.add('hidden');
-            };
-
-            function actualizarTransferenciaDatos() {
-                const transferencia = new DataTransfer();
-                archivosSeleccionados.forEach(archivo => transferencia.items.add(archivo));
-                entradaArchivo.files = transferencia.files;
-            }
-
-            function dibujarTarjetas() {
-                const botonMas = document.getElementById('btnAgregarArchivo');
-
-                if (archivosSeleccionados.length === 0) {
-                    estadoSubida.classList.remove('hidden');
-                    estadoListaArchivos.classList.add('hidden');
-                    estadoListaArchivos.classList.remove('flex');
-                    contenedorTarjetas.innerHTML = '';
-                    if (botonMas) botonMas.classList.add('hidden');
-                    return;
-                }
-
-                estadoSubida.classList.add('hidden');
-                estadoListaArchivos.classList.remove('hidden');
-                estadoListaArchivos.classList.add('flex', 'items-start'); 
-                if (botonMas) botonMas.classList.remove('hidden');
-                contenedorTarjetas.innerHTML = ''; 
-
-                archivosSeleccionados.forEach((archivo, indice) => {
-                    let peso = (archivo.size / 1024).toFixed(0) + ' KB';
-                    if (archivo.size > 1024 * 1024) {
-                        peso = (archivo.size / (1024 * 1024)).toFixed(1) + ' MB';
-                    }
-
-                    let ext = archivo.name.split('.').pop().toUpperCase();
-                    if (ext.length > 4) ext = 'FILE';
-
-                    const tarjetaHTML = `
-                        <div class="w-[160px] bg-white border border-gray-200 rounded-[12px] p-3 flex flex-col items-center relative shadow-sm transition-all hover:border-gray-300">
-                            <div class="relative flex justify-between items-start w-full mb-3">
-                                <button type="button" onclick="toggleMenu(event, ${indice})" class="text-black font-bold text-xl leading-none -mt-3 tracking-widest cursor-pointer hover:text-gray-500 px-1 pb-2">...</button>
-                                <div id="menu-${indice}" class="hidden absolute top-4 left-0 w-[130px] bg-white border border-gray-200 rounded-[8px] shadow-lg z-30 overflow-hidden text-left">
-                                    <button type="button" onclick="renombrarArchivo(${indice})" class="w-full text-left whitespace-nowrap px-4 py-2 text-[12px] font-medium text-gray-700 hover:bg-gray-100 transition-colors">Cambiar Nombre</button>
-                                    <div class="w-full h-[1px] bg-gray-200"></div>
-                                    <button type="button" onclick="eliminarArchivo(${indice})" class="w-full text-left px-4 py-2 text-[12px] font-medium text-red-600 hover:bg-red-50 transition-colors">Eliminar</button>
-                                </div>
-                                <input type="checkbox" onchange="evaluarSeleccion()" onclick="event.stopPropagation()" class="file-checkbox accent-[#D35454] cursor-pointer w-4 h-4" />
-                            </div>
-                            <svg class="w-12 h-12 text-black mb-3" viewBox="0 0 24 24" fill="currentColor">
-                                <path d="M19 3H5C3.89543 3 3 3.89543 3 5V19C3 20.1046 3.89543 21 5 21H19C20.1046 21 21 20.1046 21 19V5C21 3.89543 20.1046 3 19 3ZM5 19V17.5858L8.29289 14.2929C8.68342 13.9024 9.31658 13.9024 9.70711 14.2929L13.4142 18H5ZM19 19H16.2426L11.1213 13.8787C10.7308 13.4882 10.0976 13.4882 9.70711 13.8787L7.41421 16.1716V5H19V19ZM14 9C14 10.1046 13.1046 11 12 11C10.8954 11 10 10.1046 10 9C10 7.89543 10.8954 7 12 7C13.1046 7 14 7.89543 14 9Z"></path>
-                            </svg>
-                            <div class="w-full h-[1px] bg-gray-200 mb-3"></div>
-                            <p class="text-[12px] font-medium text-black truncate w-full text-left mb-3" title="${archivo.name}">${archivo.name}</p>
-                            <div class="flex justify-between items-center w-full mt-auto">
-                                <span class="text-[11px] font-medium text-black">${peso}</span>
-                                <span class="text-[10px] bg-[#DCE36F] text-black px-3 py-1 rounded-[6px] font-bold tracking-wide">${ext}</span>
-                            </div>
-                        </div>
-                    `;
-                    contenedorTarjetas.insertAdjacentHTML('beforeend', tarjetaHTML);
-                });
-            }
-
-            window.eliminarArchivo = function(indice) {
-                archivosSeleccionados.splice(indice, 1);
-                actualizarTransferenciaDatos();
-                dibujarTarjetas();
-            };
-
-            window.toggleMenu = function(evento, indice) {
-                evento.stopPropagation();
-                document.querySelectorAll('[id^="menu-"]').forEach(menu => {
-                    if (menu.id !== `menu-${indice}`) menu.classList.add('hidden');
-                });
-                const menuActual = document.getElementById(`menu-${indice}`);
-                if (menuActual) menuActual.classList.toggle('hidden');
-            };
-
-            document.addEventListener('click', () => {
-                document.querySelectorAll('[id^="menu-"]').forEach(menu => {
-                    menu.classList.add('hidden');
-                });
-            });
-
-            window.evaluarSeleccion = function() {
-                const checkboxes = document.querySelectorAll('.file-checkbox');
-                const btnAgregar = document.getElementById('btnAgregarArchivo');
-                const btnEliminar = document.getElementById('btnEliminarSeleccion');
-                
-                let haySeleccionados = false;
-                checkboxes.forEach(cb => { if(cb.checked) haySeleccionados = true; });
-
-                if(haySeleccionados) {
-                    btnAgregar.classList.add('hidden');
-                    btnEliminar.classList.remove('hidden');
-                } else {
-                    btnEliminar.classList.add('hidden');
-                    btnAgregar.classList.remove('hidden');
-                }
-            };
-
-            window.eliminarSeleccionados = function() {
-                const checkboxes = document.querySelectorAll('.file-checkbox');
-                for (let i = checkboxes.length - 1; i >= 0; i--) {
-                    if (checkboxes[i].checked) {
-                        archivosSeleccionados.splice(i, 1);
-                    }
-                }
-                actualizarTransferenciaDatos();
-                dibujarTarjetas();
-                evaluarSeleccion();
-            };
-
-            window.renombrarArchivo = function(indice) {
-                const archivoOriginal = archivosSeleccionados[indice];
-                const ultimoPunto = archivoOriginal.name.lastIndexOf('.');
-                const nombreActualSinExt = ultimoPunto !== -1 ? archivoOriginal.name.substring(0, ultimoPunto) : archivoOriginal.name;
-                
-                document.getElementById(`menu-${indice}`).classList.add('hidden');
-                document.getElementById('inputNuevoNombre').value = nombreActualSinExt;
-                document.getElementById('indiceRenombrar').value = indice;
-                document.getElementById('modalRenombrar').classList.remove('hidden');
-                document.getElementById('inputNuevoNombre').focus();
-            };
-
-            window.cerrarModal = function() {
-                document.getElementById('modalRenombrar').classList.add('hidden');
-            };
-
-            window.guardarNombre = function() {
-                const indice = document.getElementById('indiceRenombrar').value;
-                const nuevoNombreInput = document.getElementById('inputNuevoNombre').value.trim();
-                
-                if (nuevoNombreInput !== "") {
-                    const archivoOriginal = archivosSeleccionados[indice];
-                    const ultimoPunto = archivoOriginal.name.lastIndexOf('.');
-                    const extension = ultimoPunto !== -1 ? archivoOriginal.name.substring(ultimoPunto) : '';
-                    
-                    const nuevoArchivo = new File([archivoOriginal], nuevoNombreInput + extension, {
-                        type: archivoOriginal.type,
-                        lastModified: archivoOriginal.lastModified
-                    });
-                    
-                    archivosSeleccionados[indice] = nuevoArchivo;
-                    actualizarTransferenciaDatos();
-                    dibujarTarjetas();
-                }
-                cerrarModal();
-            };
-
             /* =================================================================
             2. LÓGICA DEL CALENDARIO PERSONALIZADO (DATEPICKER)
             ================================================================= */
@@ -1553,23 +1372,20 @@ include dirname(__DIR__, 2) . '/includes/public/head.php';
                         }
                     });
 
-                    // Validar DropZone
-                    const dropZone = document.getElementById('dropZone');
-                    if (typeof archivosSeleccionados !== 'undefined' && archivosSeleccionados.length === 0) {
-                        if (dropZone) {
-                            dropZone.classList.remove('border-[#2196F3]');
-                            dropZone.classList.add('border-red-500', 'bg-red-50/30');
-                        }
+                    // Validar que cada requisito tenga su archivo
+                    if (window.cplDocumentos && !window.cplDocumentos.validar()) {
                         formValido = false;
                     }
 
                     if (formValido) {
-                        // Mostramos el modal de carga (spinner) antes de que la página se vaya al servidor
-                        const loadingModal = document.getElementById('loading-modal');
-                        if (loadingModal) loadingModal.classList.remove('hidden');
-                        
-                        // Enviamos el formulario
-                        formulario.submit();
+                        // El envío va por fetch: si el servidor rechaza algo, el usuario conserva lo que ya llenó.
+                        if (window.cplDocumentos) {
+                            window.cplDocumentos.enviar(formulario);
+                        } else {
+                            const loadingModal = document.getElementById('loading-modal');
+                            if (loadingModal) loadingModal.classList.remove('hidden');
+                            formulario.submit();
+                        }
                     } else {
                         const primerError = document.querySelector('.border-red-500');
                         if (primerError) primerError.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1671,6 +1487,8 @@ include dirname(__DIR__, 2) . '/includes/public/head.php';
         });
     </script>
 
+    <script>window.CPL_NAC_PERU = <?= json_encode($nombrePeru, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
+    <script src="<?= $basePath ?>/assets/js/colegiatura-documentos.js?v=<?= (int) @filemtime(dirname(__DIR__, 2) . '/assets/js/colegiatura-documentos.js') ?>"></script>
     <script>window.CPL_REGLAS_DOCUMENTO = <?= json_encode(array_values(DocumentoIdentidad::reglas()), JSON_UNESCAPED_UNICODE) ?>;</script>
     <script src="<?= $basePath ?>/assets/js/documento-identidad.js"></script>
 
@@ -1702,7 +1520,7 @@ include dirname(__DIR__, 2) . '/includes/public/head.php';
     <?php if ($mensajeError !== ""): ?>
     <script>
         // Si quieres, un alert simple si la base de datos falla
-        alert("No se pudo enviar la solicitud: <?= addslashes($mensajeError) ?>");
+        alert(<?= json_encode('No se pudo enviar la solicitud: ' . $mensajeError, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>);
     </script>
     <?php endif; ?>
 

@@ -170,6 +170,9 @@ final class IncorporarColegiadoRepository extends BaseRepository
             }
 
             $this->ejecutar('DELETE FROM tramite_colegiatura_etapa WHERE tc_id = ?', [$tcId]);
+            // Los registros de documentos y enlaces de reenvío del expediente (los archivos quedan en disco como respaldo).
+            $this->ejecutar('DELETE FROM tramite_colegiatura_documento WHERE tc_id = ?', [$tcId]);
+            $this->ejecutar('DELETE FROM tramite_colegiatura_resubida WHERE tc_id = ?', [$tcId]);
             $this->ejecutar('DELETE FROM TRAMITE_COLEGIATURA WHERE tc_id = ? AND col_id IS NULL', [$tcId]);
         });
     }

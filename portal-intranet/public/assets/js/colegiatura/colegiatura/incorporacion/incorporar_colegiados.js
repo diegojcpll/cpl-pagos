@@ -41,6 +41,12 @@ const gridIdentificacionPostulante = document.getElementById('gridIdentificacion
 const gridPerfilPostulante = document.getElementById('gridPerfilPostulante');
 const gridContactoPostulante = document.getElementById('gridContactoPostulante');
 const listaDocumentosPostulante = document.getElementById('listaDocumentosPostulante');
+const avisoDocumentosIncorporar = document.getElementById('avisoDocumentosIncorporar');
+const textoTabDocumentos = document.querySelector('#vistaIncorporarColegiado [data-tab-target="documentos"] span');
+
+/* Estado de la pestaña Documentos (la respuesta de la acción «documentos» del servidor). */
+let panelDocumentos = null;
+let iniciales = '--';
 
 const botonesTabPostulante = document.querySelectorAll('#vistaIncorporarColegiado .expediente-tabs__button');
 const panelesTabPostulante = document.querySelectorAll('#vistaIncorporarColegiado .expediente-tab-panel');
@@ -120,6 +126,12 @@ function configurarEventos() {
     });
 
     formIncorporar?.addEventListener('submit', incorporarColegiado);
+
+    // Pestaña Documentos: las acciones de cada requisito (aprobar, observar, adjuntar...) se delegan aquí.
+    listaDocumentosPostulante?.addEventListener('click', manejarClicDocumentos);
+    listaDocumentosPostulante?.addEventListener('change', manejarCambioDocumentos);
+    incorporarCategoria?.addEventListener('change', actualizarAvisoDocumentos);
+    document.getElementById('btnIrADocumentos')?.addEventListener('click', () => activarTabPostulante('documentos'));
 
     document.getElementById('btnCerrarIncorporacionExitosa')?.addEventListener('click', () => {
         modalIncorporacionExitosa.hidden = true;
@@ -440,7 +452,11 @@ async function abrirVistaIncorporar(tcId) {
     if (gridContactoPostulante) gridContactoPostulante.innerHTML = '';
     if (listaDocumentosPostulante) listaDocumentosPostulante.innerHTML = '';
 
-    if (avatarPostulante) avatarPostulante.textContent = '--';
+    if (avatarPostulante) {
+        avatarPostulante.textContent = '--';
+        avatarPostulante.style.backgroundImage = '';
+    }
+    panelDocumentos = null;
     if (nombrePostulanteSeleccionado) nombrePostulanteSeleccionado.textContent = 'Cargando postulante…';
     if (documentoPostulanteSeleccionado) documentoPostulanteSeleccionado.textContent = 'Documento: -';
 
@@ -523,24 +539,10 @@ async function abrirVistaIncorporar(tcId) {
             ].join('');
         }
 
-        if (listaDocumentosPostulante) {
-            const documentos = Array.isArray(data.documentos) ? data.documentos : [];
-
-            listaDocumentosPostulante.innerHTML = documentos.length === 0
-                ? `
-                    <p class="incorporar-documents-empty">
-                        <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
-                        <span>El postulante no adjuntó documentos.</span>
-                    </p>
-                `
-                : `<div class="incorporar-documents-grid">${documentos.map((d) => `
-                    <a class="incorporar-document-chip" href="${escaparHtml(d.ruta)}" target="_blank" rel="noopener noreferrer">
-                        <i class="fa-regular fa-file-lines" aria-hidden="true"></i>
-                        <span>${escaparHtml(d.nombre)}</span>
-                        <i class="fa-solid fa-arrow-up-right-from-square incorporar-document-chip__open" aria-hidden="true"></i>
-                    </a>
-                `).join('')}</div>`;
-        }
+        // Documentos del postulante: una tarjeta por requisito, con su estado y sus acciones.
+        iniciales = obtenerIniciales(data.nombre_completo);
+        panelDocumentos = data.documentos || null;
+        pintarDocumentos();
 
         incorporarUsuario.value = data.sugerencia_usuario || '';
         incorporarPassword.value = data.sugerencia_contrasena || '';
@@ -720,9 +722,13 @@ function mostrarConfirmacionExitosa(data) {
     }
 
     if (credencialesIncorporacionExitosa) {
-        credencialesIncorporacionExitosa.textContent = data.usuario
+        const cuenta = data.usuario
             ? `Cuenta creada -- usuario: ${data.usuario.usu_nombre_usuario}. Comunica la contraseña temporal al colegiado por un canal seguro; no vuelve a mostrarse.`
             : 'No se creó cuenta de acceso al portal para este colegiado.';
+
+        credencialesIncorporacionExitosa.textContent = data.foto_perfil
+            ? `${cuenta} Su foto de perfil ya quedó asignada.`
+            : cuenta;
     }
 
     modalIncorporacionExitosa.hidden = false;
@@ -807,6 +813,386 @@ function cambiarEstadoBotonGuardar(guardando) {
 
     if (iconoBtnGuardarIncorporar) {
         iconoBtnGuardarIncorporar.className = guardando ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-check';
+    }
+}
+
+/*
+|--------------------------------------------------------------------------
+| Pestaña «Documentos»: revisión requisito por requisito
+|--------------------------------------------------------------------------
+| Cada requisito pasa por: sin enviar -> por revisar -> aprobado / observado. Todos deben quedar
+| aprobados (o recibidos en ventanilla) para poder incorporar; el servidor también lo exige.
+| La imagen aprobada de las fotos puede elegirse como foto de perfil del colegiado.
+*/
+
+const ESTADOS_DOCUMENTO = {
+    A: { texto: 'Aprobado', clase: 'status-badge--active' },
+    P: { texto: 'Por revisar', clase: 'status-badge--neutral' },
+    O: { texto: 'Observado', clase: 'status-badge--info' },
+    S: { texto: 'Sin enviar', clase: 'status-badge--inactive' }
+};
+
+function puedeRevisarDocumentos() {
+    return Boolean(window.incorporarPermissions?.canCreate);
+}
+
+function pintarDocumentos() {
+    if (!listaDocumentosPostulante) {
+        return;
+    }
+
+    const panel = panelDocumentos;
+
+    if (!panel) {
+        listaDocumentosPostulante.innerHTML = '';
+        actualizarAvisoDocumentos();
+        return;
+    }
+
+    const puede = puedeRevisarDocumentos();
+    const porcentaje = panel.total > 0 ? Math.round((panel.aprobados / panel.total) * 100) : 100;
+    const hayPorEnviar = panel.requisitos.some((r) => r.estado === 'S');
+
+    const resumen = `
+        <div class="doc-resumen">
+            <div class="doc-resumen__texto">
+                <strong>${panel.aprobados} de ${panel.total} requisitos aprobados</strong>
+                <span>${panel.extranjero
+                    ? 'Postulante extranjero: en lugar del DNI y el Certificado Único Laboral se piden los documentos de transitorios.'
+                    : 'Cada requisito debe quedar aprobado para poder incorporar al colegiado.'}</span>
+            </div>
+            <div class="doc-resumen__barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${porcentaje}"><i style="width:${porcentaje}%"></i></div>
+            ${puede && hayPorEnviar ? `
+                <button type="button" class="maintenance-secondary-button" data-doc="recibir-todos">
+                    <i class="fa-solid fa-box-archive" aria-hidden="true"></i>
+                    <span>Marcar los que faltan como recibidos en ventanilla</span>
+                </button>` : ''}
+        </div>
+    `;
+
+    const tarjetas = panel.requisitos.map((r) => htmlRequisitoDocumento(r, puede)).join('');
+
+    const sinClasificar = panel.sin_clasificar.length === 0 ? '' : `
+        <section class="doc-sin-clasificar">
+            <h4>Archivos sin clasificar</h4>
+            <p>Esta solicitud se hizo antes de que el formulario separara los documentos por requisito. Ábrelos para revisarlos y luego
+               marca cada requisito como recibido en ventanilla o adjunta el archivo aquí.</p>
+            <div class="incorporar-documents-grid">${panel.sin_clasificar.map((d) => `
+                <a class="incorporar-document-chip" href="${escaparHtml(d.url)}" target="_blank" rel="noopener noreferrer">
+                    <i class="fa-regular fa-file-lines" aria-hidden="true"></i>
+                    <span>${escaparHtml(d.nombre)}</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square incorporar-document-chip__open" aria-hidden="true"></i>
+                </a>`).join('')}
+            </div>
+        </section>
+    `;
+
+    listaDocumentosPostulante.innerHTML = resumen + `<div class="doc-lista-requisitos">${tarjetas}</div>` + sinClasificar;
+
+    actualizarAvatarPostulante();
+    actualizarAvisoDocumentos();
+}
+
+function htmlRequisitoDocumento(r, puede) {
+    const estado = ESTADOS_DOCUMENTO[r.estado] || ESTADOS_DOCUMENTO.S;
+
+    const archivos = r.archivos.map((a) => {
+        if (a.fisico) {
+            return `<span class="doc-archivo doc-archivo--fisico"><i class="fa-solid fa-box-archive" aria-hidden="true"></i> Recibido en ventanilla</span>`;
+        }
+
+        if (a.es_imagen) {
+            const elegir = r.solo_imagen && r.estado === 'A' && puede
+                ? `<button type="button" class="doc-foto__elegir ${a.es_perfil ? 'is-activa' : ''}" data-doc="foto" data-tcd="${a.tcd_id}">${a.es_perfil
+                    ? '<i class="fa-solid fa-circle-check" aria-hidden="true"></i> Es su foto de perfil'
+                    : 'Usar como foto de perfil'}</button>`
+                : (a.es_perfil ? '<span class="doc-foto__etiqueta">Foto de perfil</span>' : '');
+
+            return `
+                <div class="doc-foto ${a.es_perfil ? 'is-perfil' : ''}">
+                    <a href="${escaparHtml(a.url)}" target="_blank" rel="noopener noreferrer" title="${escaparHtml(a.nombre)}">
+                        <img src="${escaparHtml(a.url)}" alt="${escaparHtml(a.nombre)}" loading="lazy">
+                    </a>
+                    ${elegir}
+                </div>`;
+        }
+
+        return `
+            <a class="incorporar-document-chip" href="${escaparHtml(a.url)}" target="_blank" rel="noopener noreferrer">
+                <i class="fa-regular fa-file-lines" aria-hidden="true"></i>
+                <span>${escaparHtml(a.nombre)}</span>
+                <i class="fa-solid fa-arrow-up-right-from-square incorporar-document-chip__open" aria-hidden="true"></i>
+            </a>`;
+    }).join('');
+
+    const observacion = r.estado === 'O' && r.observacion
+        ? `<div class="doc-observacion"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+               <div><strong>Observación enviada al postulante</strong><p>${escaparHtml(r.observacion)}</p>
+               <small>Espera que vuelva a subirlo con el enlace del correo, o adjúntalo tú mismo.</small></div></div>`
+        : '';
+
+    let acciones = '';
+
+    if (puede) {
+        const botones = [];
+
+        if (r.estado === 'P' || r.estado === 'O') {
+            botones.push(`<button type="button" class="maintenance-primary-button" data-doc="aprobar"><i class="fa-solid fa-check" aria-hidden="true"></i><span>Aprobar</span></button>`);
+        }
+
+        if (r.estado === 'P') {
+            botones.push(`<button type="button" class="maintenance-secondary-button" data-doc="observar"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>Observar</span></button>`);
+        }
+
+        if (r.restantes > 0) {
+            botones.push(`
+                <label class="maintenance-secondary-button doc-adjuntar">
+                    <i class="fa-solid fa-paperclip" aria-hidden="true"></i>
+                    <span>${r.archivos.some((a) => !a.fisico) ? 'Agregar archivo' : 'Adjuntar archivo'}</span>
+                    <input type="file" hidden data-doc-input ${r.max > 1 ? 'multiple' : ''} accept="${r.solo_imagen ? '.jpg,.jpeg,.png' : '.pdf,.jpg,.jpeg,.png'}">
+                </label>`);
+        }
+
+        if (r.estado === 'S') {
+            botones.push(`<button type="button" class="maintenance-secondary-button" data-doc="recibir"><i class="fa-solid fa-box-archive" aria-hidden="true"></i><span>Recibido en ventanilla</span></button>`);
+        }
+
+        if (r.estado === 'A' || r.estado === 'O') {
+            botones.push(`<button type="button" class="maintenance-secondary-button" data-doc="deshacer"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i><span>${r.recibido_ventanilla ? 'Quitar recepción' : 'Volver a revisar'}</span></button>`);
+        }
+
+        acciones = `<footer class="doc-req__acciones">${botones.join('')}</footer>`;
+    }
+
+    return `
+        <article class="doc-req doc-req--${r.estado.toLowerCase()}" data-req-id="${r.req_id}">
+            <header class="doc-req__cabecera">
+                <div class="doc-req__titulo">
+                    <strong>${escaparHtml(r.nombre)}</strong>
+                    <small>${r.max > 1 ? `Hasta ${r.max} archivos` : 'Un archivo'}${r.solo_imagen ? ' · solo imagen' : ''}</small>
+                </div>
+                <span class="status-badge ${estado.clase}">${estado.texto}</span>
+            </header>
+            ${archivos ? `<div class="doc-req__archivos">${archivos}</div>` : ''}
+            ${observacion}
+            ${acciones}
+        </article>`;
+}
+
+/** Si hay una foto de perfil elegida, el círculo del encabezado la muestra en lugar de las iniciales. */
+function actualizarAvatarPostulante() {
+    if (!avatarPostulante) {
+        return;
+    }
+
+    const elegida = (panelDocumentos?.requisitos || []).flatMap((r) => r.archivos).find((a) => a.es_perfil && a.url);
+
+    if (elegida) {
+        avatarPostulante.textContent = '';
+        avatarPostulante.style.backgroundImage = `url("${elegida.url}")`;
+        avatarPostulante.style.backgroundSize = 'cover';
+        avatarPostulante.style.backgroundPosition = 'center';
+    } else {
+        avatarPostulante.style.backgroundImage = '';
+        avatarPostulante.textContent = iniciales;
+    }
+}
+
+/** Aviso en «Datos de incorporación» y contador en la pestaña, según los requisitos que falten. */
+function actualizarAvisoDocumentos() {
+    const panel = panelDocumentos;
+
+    if (textoTabDocumentos) {
+        textoTabDocumentos.textContent = panel ? `Documentos (${panel.aprobados}/${panel.total})` : 'Documentos';
+    }
+
+    if (!avisoDocumentosIncorporar) {
+        return;
+    }
+
+    const categoria = categoriasDisponibles.find((c) => String(c.cat_id) === String(incorporarCategoria?.value));
+    const esHonorario = normalizarTexto(categoria?.cat_nombre) === 'honorario';
+    const faltan = panel ? panel.total - panel.aprobados : 0;
+
+    const mostrar = Boolean(panel) && faltan > 0 && !esHonorario;
+    avisoDocumentosIncorporar.hidden = !mostrar;
+
+    const texto = avisoDocumentosIncorporar.querySelector('[data-aviso-texto]');
+    if (texto) {
+        texto.textContent = faltan === 1
+            ? 'Falta 1 documento por aprobar. Para incorporar al colegiado todos los requisitos deben estar aprobados.'
+            : `Faltan ${faltan} documentos por aprobar. Para incorporar al colegiado todos los requisitos deben estar aprobados.`;
+    }
+}
+
+async function manejarClicDocumentos(evento) {
+    const boton = evento.target.closest('[data-doc]');
+
+    if (!boton || boton.disabled || !puedeRevisarDocumentos()) {
+        return;
+    }
+
+    const tcId = Number(incorporarTcId?.value || 0);
+    const reqId = Number(boton.closest('[data-req-id]')?.dataset.reqId || 0);
+
+    switch (boton.dataset.doc) {
+        case 'aprobar':
+            await enviarAccionDocumento('revisar_documento', { tc_id: tcId, req_id: reqId, decision: 'A' }, boton);
+            break;
+
+        case 'deshacer':
+            await enviarAccionDocumento('revisar_documento', { tc_id: tcId, req_id: reqId, decision: 'P' }, boton);
+            break;
+
+        case 'observar': {
+            const motivo = await pedirMotivoObservacion();
+
+            if (motivo !== null) {
+                await enviarAccionDocumento('revisar_documento', { tc_id: tcId, req_id: reqId, decision: 'O', observacion: motivo }, boton);
+            }
+            break;
+        }
+
+        case 'recibir':
+            await enviarAccionDocumento('marcar_recibido', { tc_id: tcId, req_id: reqId }, boton);
+            break;
+
+        case 'recibir-todos': {
+            const confirmado = typeof window.cplConfirmar === 'function'
+                ? await window.cplConfirmar({
+                    titulo: 'Marcar como recibidos',
+                    mensaje: 'Todos los requisitos que aún no tienen archivo quedarán aprobados como «recibido en ventanilla».',
+                    ayuda: 'Úsalo cuando el postulante entregó los documentos en papel. Puedes deshacerlo requisito por requisito.',
+                    textoAceptar: 'Marcar como recibidos'
+                })
+                : false;
+
+            if (confirmado) {
+                await enviarAccionDocumento('marcar_recibido', { tc_id: tcId, req_id: 0 }, boton);
+            }
+            break;
+        }
+
+        case 'foto':
+            await enviarAccionDocumento('elegir_foto', { tc_id: tcId, tcd_id: Number(boton.dataset.tcd) }, boton);
+            break;
+
+        default:
+            break;
+    }
+}
+
+async function pedirMotivoObservacion() {
+    if (typeof window.cplPedirTexto !== 'function') {
+        return null;
+    }
+
+    const motivo = await window.cplPedirTexto({
+        titulo: 'Observar documento',
+        mensaje: 'Escribe qué debe corregir el postulante. Le llegará por correo, con un enlace para volver a subir solo este documento.',
+        etiqueta: 'Motivo de la observación',
+        placeholder: 'Ej.: el sello de legalización no se lee'
+    });
+
+    if (motivo === null) {
+        return null;
+    }
+
+    if (motivo.trim().length < 5) {
+        await window.cplAvisar({ titulo: 'Falta el motivo', mensaje: 'Escribe el motivo de la observación (mínimo 5 caracteres).', icono: 'fa-circle-exclamation', variante: 'peligro' });
+        return null;
+    }
+
+    return motivo.trim();
+}
+
+/** POST de una acción de la pestaña Documentos; al terminar repinta con el panel que devuelve el servidor. */
+async function enviarAccionDocumento(accion, cuerpo, boton) {
+    if (boton) {
+        boton.disabled = true;
+    }
+
+    try {
+        const respuesta = await fetch(`${API_URL}?action=${accion}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify(cuerpo)
+        });
+
+        await procesarRespuestaDocumento(respuesta, accion);
+    } catch (error) {
+        console.error('Error en la acción de documentos:', error);
+        await avisarErrorDocumento(error.message || 'No se pudo completar la acción.');
+    } finally {
+        if (boton && boton.isConnected) {
+            boton.disabled = false;
+        }
+    }
+}
+
+async function procesarRespuestaDocumento(respuesta, accion) {
+    const resultado = await respuesta.json();
+
+    if (!respuesta.ok || !resultado.ok) {
+        throw new Error(resultado.errors?.general || resultado.msg || 'No se pudo completar la acción.');
+    }
+
+    panelDocumentos = resultado.data?.panel || panelDocumentos;
+    pintarDocumentos();
+
+    let mensaje = resultado.msg || 'Listo.';
+
+    if (accion === 'revisar_documento' && resultado.data && 'correo' in resultado.data && resultado.data.correo !== null) {
+        mensaje = resultado.data.correo
+            ? 'Documento observado. Se avisó al postulante por correo.'
+            : 'Documento observado, pero no se pudo enviar el correo al postulante.';
+    }
+
+    if (typeof window.cplToast === 'function') {
+        window.cplToast(mensaje);
+    }
+}
+
+async function avisarErrorDocumento(mensaje) {
+    if (typeof window.cplAvisar === 'function') {
+        await window.cplAvisar({ titulo: 'No se pudo completar', mensaje, icono: 'fa-circle-exclamation', variante: 'peligro' });
+    } else {
+        mostrarMensajeFormulario(mensaje);
+    }
+}
+
+/** El personal adjunta uno o más archivos a un requisito. */
+async function manejarCambioDocumentos(evento) {
+    const input = evento.target.closest('[data-doc-input]');
+
+    if (!input || !input.files || input.files.length === 0 || !puedeRevisarDocumentos()) {
+        return;
+    }
+
+    const reqId = Number(input.closest('[data-req-id]')?.dataset.reqId || 0);
+    const datos = new FormData();
+    datos.append('tc_id', String(Number(incorporarTcId?.value || 0)));
+    datos.append('req_id', String(reqId));
+    Array.from(input.files).forEach((archivo) => datos.append('archivo[]', archivo));
+
+    input.closest('label')?.classList.add('is-cargando');
+
+    try {
+        const respuesta = await fetch(`${API_URL}?action=adjuntar_documento`, {
+            method: 'POST',
+            headers: { Accept: 'application/json' },
+            credentials: 'same-origin',
+            body: datos
+        });
+
+        await procesarRespuestaDocumento(respuesta, 'adjuntar_documento');
+    } catch (error) {
+        console.error('Error al adjuntar el documento:', error);
+        await avisarErrorDocumento(error.message || 'No se pudo adjuntar el archivo.');
+    } finally {
+        input.value = '';
+        input.closest('label')?.classList.remove('is-cargando');
     }
 }
 

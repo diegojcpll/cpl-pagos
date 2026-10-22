@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PortalIntranet\Services\Colegiatura\Colegiatura\Incorporar;
 
+use PortalIntranet\Repositories\Colegiatura\Colegiatura\Incorporar\DocumentoPostulanteRepository;
 use PortalIntranet\Repositories\Colegiatura\Colegiatura\Incorporar\IncorporarColegiadoRepository;
 use PortalIntranet\Validators\RegistroEnUsoException;
 use PortalIntranet\Validators\RegistroNoEncontradoException;
@@ -12,8 +13,11 @@ use PortalIntranet\Validators\ValidationException;
 /** Migrado desde api/gestion_colegiado/incorporar_colegiados.php. */
 final class IncorporarColegiadoService
 {
-    public function __construct(private readonly IncorporarColegiadoRepository $repositorio)
+    private readonly DocumentoPostulanteService $documentos;
+
+    public function __construct(private readonly IncorporarColegiadoRepository $repositorio, ?DocumentoPostulanteService $documentos = null)
     {
+        $this->documentos = $documentos ?? new DocumentoPostulanteService(new DocumentoPostulanteRepository());
     }
 
     /** @return array<int,array<string,mixed>> */
@@ -76,14 +80,8 @@ final class IncorporarColegiadoService
         $estcivMap = ['S' => 'Soltero(a)', 'C' => 'Casado(a)', 'D' => 'Divorciado(a)', 'V' => 'Viudo(a)'];
         $estcivTexto = $estcivMap[(string) ($tc['per_estciv'] ?? '')] ?? '-';
 
-        $rutas = array_filter(array_map('trim', explode(',', (string) ($tc['rutas_pdf'] ?? ''))));
-        $documentos = [];
-
-        foreach ($rutas as $ruta) {
-            // $basePath es la base del dominio principal (MAIN_SITE_URL): los PDF viven en su raíz.
-            $rutaCodificada = implode('/', array_map('rawurlencode', explode('/', ltrim($ruta, '/'))));
-            $documentos[] = ['ruta' => $basePath . '/' . $rutaCodificada, 'nombre' => basename($ruta)];
-        }
+        // $basePath es la base del dominio principal (MAIN_SITE_URL): los archivos viven en su raíz.
+        $documentos = $this->documentos->panel($tcId, $basePath);
 
         $nombres = trim((string) ($tc['per_nombres'] ?? ''));
         $apePaterno = trim((string) ($tc['per_ape_paterno'] ?? ''));
@@ -195,6 +193,16 @@ final class IncorporarColegiadoService
             }
         }
 
+        // Para colegiarse hay que entregar todos los documentos: cada requisito debe estar aprobado (o recibido en
+        // ventanilla) en la pestaña Documentos. Los honorarios (Art. 15) no presentan documentos.
+        if (!isset($errores['cat_id'])) {
+            $pendientes = $this->documentos->pendientesParaIncorporar($tcId, $catId);
+            if ($pendientes !== []) {
+                $mensaje = 'Faltan documentos por aprobar: ' . implode(', ', $pendientes) . '. Revísalos en la pestaña Documentos.';
+                $errores['general'] = isset($errores['general']) ? $errores['general'] . ' ' . $mensaje : $mensaje;
+            }
+        }
+
         if ($errores !== []) {
             throw new ValidationException('Revisa los campos señalados.', $errores);
         }
@@ -238,6 +246,9 @@ final class IncorporarColegiadoService
 
             $this->repositorio->vincularTramiteAColegiado($tcId, $colId);
 
+            // El checklist del colegiado queda cumplido con lo aprobado y se le pone la foto de perfil elegida.
+            $resultadoDocumentos = $this->documentos->aplicarAlIncorporar($tcId, $colId, $perId, $catId);
+
             $usuarioCreado = null;
 
             // Si la persona ya tenía usuario de acceso, no se crea otro (solo se le asigna el cargo de colegiado si faltaba).
@@ -257,6 +268,7 @@ final class IncorporarColegiadoService
                 'per_id' => $perId,
                 'num_colegiatura' => $numColegiatura,
                 'usuario' => $usuarioCreado,
+                'foto_perfil' => $resultadoDocumentos['foto'],
             ];
         });
     }

@@ -1,7 +1,9 @@
 <?php
 namespace PortalIntranet\Controllers\Colegiatura\Colegiatura\Incorporar;
 
+use PortalIntranet\Repositories\Colegiatura\Colegiatura\Incorporar\DocumentoPostulanteRepository;
 use PortalIntranet\Repositories\Colegiatura\Colegiatura\Incorporar\IncorporarColegiadoRepository;
+use PortalIntranet\Services\Colegiatura\Colegiatura\Incorporar\DocumentoPostulanteService;
 use PortalIntranet\Services\Colegiatura\Colegiatura\Incorporar\IncorporarColegiadoService;
 use PortalIntranet\Support\View;
 use PortalIntranet\Validators\RegistroEnUsoException;
@@ -63,7 +65,8 @@ class IncorporarColegiadosController
         $action = trim((string) ($_REQUEST['action'] ?? ''));
 
         try {
-            $servicio = new IncorporarColegiadoService(new IncorporarColegiadoRepository());
+            $documentos = new DocumentoPostulanteService(new DocumentoPostulanteRepository());
+            $servicio = new IncorporarColegiadoService(new IncorporarColegiadoRepository(), $documentos);
 
             switch ($action) {
                 case 'listar':
@@ -115,6 +118,48 @@ class IncorporarColegiadosController
                     $servicio->descartar((int) ($input['tc_id'] ?? 0));
 
                     echo json_encode(['ok' => true, 'msg' => 'Solicitud descartada.', 'data' => []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                    break;
+
+                // ---- Pestaña «Documentos»: revisión de cada requisito del postulante ----
+                case 'documentos':
+                    echo json_encode(['ok' => true, 'data' => $documentos->panel((int) ($_REQUEST['tc_id'] ?? 0), MAIN_SITE_URL)], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                    break;
+
+                case 'revisar_documento':
+                case 'marcar_recibido':
+                case 'adjuntar_documento':
+                case 'elegir_foto':
+                    if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'POST') {
+                        http_response_code(405);
+                        echo json_encode(['ok' => false, 'msg' => 'Método no permitido.', 'data' => []], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                        break;
+                    }
+
+                    // Mismo permiso que incorporar: quien puede incorporar puede revisar sus documentos.
+                    requireApiPermission([['mod' => 'incorporar_colegiados', 'perm' => 'create']]);
+
+                    $inputJson = json_decode(file_get_contents('php://input'), true);
+                    $input = is_array($inputJson) ? $inputJson : $_POST;
+                    $tcId = (int) ($input['tc_id'] ?? 0);
+                    $usuId = (int) ($_SESSION['user']['id'] ?? 0);
+                    $extra = [];
+
+                    if ($action === 'revisar_documento') {
+                        $extra = $documentos->revisar($tcId, (int) ($input['req_id'] ?? 0), (string) ($input['decision'] ?? ''), (string) ($input['observacion'] ?? ''), $usuId);
+                        $mensaje = 'Documento actualizado.';
+                    } elseif ($action === 'marcar_recibido') {
+                        $total = $documentos->marcarRecibidoVentanilla($tcId, (int) ($input['req_id'] ?? 0), $usuId);
+                        $mensaje = $total === 1 ? 'Requisito registrado como recibido en ventanilla.' : $total . ' requisitos registrados como recibidos en ventanilla.';
+                    } elseif ($action === 'adjuntar_documento') {
+                        require_once PROJECT_ROOT . '/core/lib/SubidaSegura.php';
+                        $documentos->adjuntar($tcId, (int) ($input['req_id'] ?? 0), \SubidaSegura::listaDeArchivos('archivo'), $usuId);
+                        $mensaje = 'Archivo adjuntado.';
+                    } else {
+                        $documentos->elegirFoto($tcId, (int) ($input['tcd_id'] ?? 0));
+                        $mensaje = 'Foto de perfil elegida.';
+                    }
+
+                    echo json_encode(['ok' => true, 'msg' => $mensaje, 'data' => $extra + ['panel' => $documentos->panel($tcId, MAIN_SITE_URL)]], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
                     break;
 
                 default:
