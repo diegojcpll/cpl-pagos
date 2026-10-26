@@ -566,9 +566,7 @@ async function guardarDeuda(evento) {
         const resultado = await api('crear_deuda', payload);
         cerrarModalDeuda();
         await cargarDeudores();
-        if (resultado.data && resultado.data.pendiente) {
-            window.cplAvisar({titulo: 'Solicitud enviada', mensaje: resultado.msg, variante: 'ok', icono: 'fa-hourglass-half'});
-        } else if (payload.periodo !== '') {
+        if (payload.periodo !== '') {
             window.cplAvisar({titulo: 'Cuotas generadas', mensaje: resultado.msg || 'Cuotas generadas correctamente.', variante: 'ok', icono: 'fa-circle-check'});
         }
     } catch (error) {

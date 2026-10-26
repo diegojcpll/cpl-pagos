@@ -214,11 +214,11 @@ if (!function_exists('e')) {
                     <small class="maintenance-form__error" id="errorDeudaDescripcion" aria-live="polite"></small>
                 </div>
 
-                <!-- Solo para externos: la deuda queda pendiente hasta que otro usuario la apruebe -->
+                <!-- Solo para externos: por qué se le cobra (se guarda junto con la descripción) -->
                 <div class="maintenance-form__group" id="grupoDeudaSustento" hidden>
                     <label for="deudaSustento">Sustento <span class="maintenance-form__required">*</span></label>
                     <textarea id="deudaSustento" rows="3" maxlength="500" placeholder="Ej: Alquiler del auditorio el 15/11, solicitud N.° 23 firmada por el interesado"></textarea>
-                    <small class="maintenance-form__help">Esta persona no es colegiada: la deuda quedará pendiente hasta que otro usuario la apruebe en «Aprobación de deudas».</small>
+                    <small class="maintenance-form__help">Esta persona no es colegiada: indica por qué se le cobra. Queda guardado en la deuda junto con quién la registró.</small>
                     <small class="maintenance-form__error" id="errorDeudaSustento" aria-live="polite"></small>
                 </div>
             </div>

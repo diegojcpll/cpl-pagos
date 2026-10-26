@@ -226,9 +226,6 @@ $cssSectionMap = [
     'registrar_pago' =>
     ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/colegiado/colegiado_pago.css', '/assets/css/pagos/colegiado/pagos_deudores.css'],
 
-    'aprobacion_deudas' =>
-    ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/colegiado/colegiado_pago.css', '/assets/css/pagos/colegiado/pagos_deudores.css'],
-
     'comprobante_pago' =>
     ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/colegiado/colegiado_pago.css', '/assets/css/pagos/colegiado/pagos_deudores.css'],
 
@@ -494,7 +491,6 @@ $moduleIconMap = [
     'cliente'                  => 'fa-user-tie',
     'colegiado_pago'           => 'fa-address-card',
     'registrar_deuda'          => 'fa-file-circle-plus',
-    'aprobacion_deudas'        => 'fa-file-circle-check',
     'registrar_pago'           => 'fa-cash-register',
     'comprobante_pago'         => 'fa-file-invoice',
     'anulaciones_pagos'        => 'fa-rotate-left',

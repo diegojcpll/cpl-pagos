@@ -507,14 +507,6 @@ $adminMenu = [
                         'permission' => ['mod' => 'colegiado_pago', 'perm' => 'create'],
                     ],
                     [
-                        // Deudas a externos pendientes de aprobación (sustento + segundo usuario)
-                        'key' => 'aprobacion_deudas',
-                        'label' => 'Aprobación de deudas',
-                        'icon' => 'fa-solid fa-file-circle-check',
-                        'url' => $basePath . '/aprobacion_deudas',
-                        'permission' => ['mod' => 'colegiado_pago', 'perm' => 'view'],
-                    ],
-                    [
                         'key' => 'registrar_pago',
                         'label' => 'Registrar pago',
                         'icon' => 'fa-solid fa-cash-register',

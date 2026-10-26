@@ -335,7 +335,6 @@ $router->get('/colegiado_pago', 'PortalIntranet\Controllers\Pagos\Colegiado\Cole
 //colegiado -- transacciones (registrar deuda/pago, comprobantes, anulaciones, cuotas por año)
 $router->get('/cuotas_anio', 'PortalIntranet\Controllers\Pagos\Colegiado\CuotaAnualController@index');
 $router->get('/registrar_deuda', 'PortalIntranet\Controllers\Pagos\Colegiado\RegistrarDeudaController@index');
-$router->get('/aprobacion_deudas', 'PortalIntranet\Controllers\Pagos\Colegiado\AprobacionDeudaController@index');
 $router->get('/registrar_pago', 'PortalIntranet\Controllers\Pagos\Colegiado\RegistrarPagoController@index');
 $router->get('/comprobantes_pago', 'PortalIntranet\Controllers\Pagos\Colegiado\ComprobantePagoController@index');
 $router->get('/anulaciones_pagos', 'PortalIntranet\Controllers\Pagos\Colegiado\AnulacionController@index');

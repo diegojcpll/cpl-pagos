@@ -8,8 +8,6 @@ use PortalIntranet\Repositories\Pagos\CatalogoRepository;
 use PortalIntranet\Repositories\Pagos\Colegiado\ColegiadoPagoRepository;
 use PortalIntranet\Repositories\Pagos\ComprobanteRepository;
 use PortalIntranet\Repositories\Pagos\DeudaRepository;
-use PortalIntranet\Repositories\Pagos\DeudaSolicitudRepository;
-use PortalIntranet\Services\Pagos\Colegiado\DeudaSolicitudService;
 use PortalIntranet\Repositories\Pagos\DeudorRepository;
 use PortalIntranet\Repositories\Pagos\PagoRepository;
 use PortalIntranet\Services\Pagos\Administrar\PersonaService;
@@ -96,15 +94,11 @@ class ColegiadoPagoController
             'emitir_comprobante' => 'comprobante_emit',
             'anular_comprobante' => 'comprobante_void',
             'extornar_pago' => 'extorno',
-            // Deudas a externos: se solicitan con sustento y las resuelve otro usuario
-            'listar_solicitudes' => 'view',
-            'aprobar_solicitud' => 'deuda_aprobar',
-            'rechazar_solicitud' => 'deuda_aprobar',
         ];
 
         requireApiPermission(
             isset($permisosPorAccion[$action]) ? [['mod' => 'colegiado_pago', 'perm' => $permisosPorAccion[$action]]] : [],
-            in_array($action, ['crear_deuda', 'crear_externo', 'eliminar_deuda', 'registrar_pago', 'emitir_comprobante', 'anular_comprobante', 'extornar_pago', 'aprobar_solicitud', 'rechazar_solicitud'], true)
+            in_array($action, ['crear_deuda', 'crear_externo', 'eliminar_deuda', 'registrar_pago', 'emitir_comprobante', 'anular_comprobante', 'extornar_pago'], true)
         );
 
         $leerInput = static function (): array {
@@ -142,7 +136,6 @@ class ColegiadoPagoController
                 CuotasAutomaticas::servicio($pdo)
             );
             $comprobantes = new ComprobanteService($comprobanteRepo, $pagoRepo);
-            $solicitudes = new DeudaSolicitudService(new DeudaSolicitudRepository($pdo), $servicio);
 
             switch ($action) {
                 case 'listar_colegiados':
@@ -194,29 +187,13 @@ class ColegiadoPagoController
                         break;
                     }
 
-                    // Externo (no colegiado): no se crea la deuda, se registra la solicitud con su sustento
-                    if ($solicitudes->requiereAprobacion((int) ($input['per_id'] ?? 0))) {
-                        $solicitud = $solicitudes->solicitar(
-                            (int) ($input['per_id'] ?? 0),
-                            (int) ($input['conc_id'] ?? 0),
-                            (string) ($input['deu_descripcion'] ?? ''),
-                            (float) ($input['deu_monto_original'] ?? 0),
-                            (string) ($input['deu_fecha_vencimiento'] ?? ''),
-                            (string) ($input['ds_sustento'] ?? ''),
-                            $usuId
-                        );
-                        $bitacora->registrar($usuId, 'colegiado_pago', 'solicitar_deuda', 'Solicitud #' . $solicitud['ds_id'] . ' (per_id=' . (int) ($input['per_id'] ?? 0) . ', ' . number_format((float) ($input['deu_monto_original'] ?? 0), 2) . ')');
-                        http_response_code(201);
-                        echo json_encode(['ok' => true, 'msg' => 'Solicitud registrada: la deuda se creará cuando otro usuario la apruebe en «Aprobación de deudas».', 'data' => ['pendiente' => true, 'ds_id' => $solicitud['ds_id']]], JSON_UNESCAPED_UNICODE);
-                        break;
-                    }
-
                     $dto = $servicio->crearDeuda(
                         (int) ($input['per_id'] ?? 0),
                         (int) ($input['conc_id'] ?? 0),
                         (string) ($input['deu_descripcion'] ?? ''),
                         (float) ($input['deu_monto_original'] ?? 0),
-                        (string) ($input['deu_fecha_vencimiento'] ?? '')
+                        (string) ($input['deu_fecha_vencimiento'] ?? ''),
+                        (string) ($input['ds_sustento'] ?? '')
                     );
                     $bitacora->registrar($usuId, 'colegiado_pago', 'crear_deuda', 'Deuda #' . $dto->id . ' (per_id=' . $dto->perId . ', ' . number_format($dto->montoOriginal, 2) . ')');
                     http_response_code(201);
@@ -329,27 +306,6 @@ class ColegiadoPagoController
                     $comprobantes->anular($cpIdAnular, (string) ($input['observacion'] ?? ''));
                     $bitacora->registrar($usuId, 'colegiado_pago', 'anular_comprobante', 'Comprobante #' . $cpIdAnular . ': ' . (string) ($input['observacion'] ?? ''));
                     echo json_encode(['ok' => true, 'msg' => 'Comprobante anulado correctamente.', 'data' => []], JSON_UNESCAPED_UNICODE);
-                    break;
-
-                case 'listar_solicitudes':
-                    $data = $solicitudes->listar(strtoupper(trim((string) ($_GET['estado'] ?? 'P'))), $usuId);
-                    echo json_encode(['ok' => true, 'msg' => 'Solicitudes listadas.', 'data' => $data, 'puede_resolver' => hasPermission('colegiado_pago', 'deuda_aprobar')], JSON_UNESCAPED_UNICODE);
-                    break;
-
-                case 'aprobar_solicitud':
-                    $input = $leerInput();
-                    $dsId = (int) ($input['ds_id'] ?? 0);
-                    $deuId = $solicitudes->aprobar($dsId, (int) $usuId);
-                    $bitacora->registrar($usuId, 'colegiado_pago', 'aprobar_deuda', 'Solicitud #' . $dsId . ' aprobada: deuda #' . $deuId);
-                    echo json_encode(['ok' => true, 'msg' => 'Solicitud aprobada: la deuda ya está registrada.', 'data' => ['deu_id' => $deuId]], JSON_UNESCAPED_UNICODE);
-                    break;
-
-                case 'rechazar_solicitud':
-                    $input = $leerInput();
-                    $dsId = (int) ($input['ds_id'] ?? 0);
-                    $solicitudes->rechazar($dsId, (int) $usuId, (string) ($input['motivo'] ?? ''));
-                    $bitacora->registrar($usuId, 'colegiado_pago', 'rechazar_deuda', 'Solicitud #' . $dsId . ' rechazada: ' . (string) ($input['motivo'] ?? ''));
-                    echo json_encode(['ok' => true, 'msg' => 'Solicitud rechazada.', 'data' => []], JSON_UNESCAPED_UNICODE);
                     break;
 
                 default:

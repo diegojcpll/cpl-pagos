@@ -128,26 +128,30 @@ final class GestionPagosColegiadoService
         return array_map(fn (int $id): DeudaDto => DeudaDto::desdeFila($this->deudas->buscarPorId($id) ?? []), $ids);
     }
 
-    public function crearDeuda(int $perId, int $concId, string $descripcion, float $monto, string $fechaVencimiento): DeudaDto
+    public function crearDeuda(int $perId, int $concId, string $descripcion, float $monto, string $fechaVencimiento, string $sustento = ''): DeudaDto
     {
         $descripcion = preg_replace('/\s+/u', ' ', trim($descripcion)) ?? trim($descripcion);
+        $sustento = preg_replace('/\s+/u', ' ', trim($sustento)) ?? trim($sustento);
+
         $fechaVencimiento = trim($fechaVencimiento);
-
-        $this->validarDeudaManual($perId, $concId, $descripcion, $monto, $fechaVencimiento);
-
-        $id = $this->deudas->crear($perId, $concId, $descripcion, $monto, $fechaVencimiento);
-        $fila = $this->deudas->buscarPorId($id);
-
-        return DeudaDto::desdeFila($fila ?? []);
-    }
-
-    /**
-     * Reglas de una deuda manual (también las usa la solicitud de deuda a un externo,
-     * para que se valide igual al pedirla que al aprobarla). Lanza ValidationException.
-     */
-    public function validarDeudaManual(int $perId, int $concId, string $descripcion, float $monto, string $fechaVencimiento): void
-    {
         $errores = DeudaValidator::validar($concId, $monto, $descripcion, $fechaVencimiento);
+
+        // A una persona que no es colegiada no se le cobra «porque sí»: el sustento es obligatorio
+        // y se guarda junto con la descripción (DEUDA.deu_descripcion, sin columnas nuevas).
+        if ($perId > 0 && !$this->catalogos->esColegiado($perId)) {
+            $sufijo = ' — Sustento: ';
+            $maximo = 255 - mb_strlen($descripcion, 'UTF-8') - mb_strlen($sufijo, 'UTF-8');
+
+            if ($sustento === '') {
+                $errores['ds_sustento'] = 'Escribe el sustento: por qué se le cobra a esta persona (servicio, solicitud o documento de respaldo).';
+            } elseif (mb_strlen($sustento, 'UTF-8') < 15) {
+                $errores['ds_sustento'] = 'El sustento es muy corto: detalla el motivo (mínimo 15 caracteres).';
+            } elseif (mb_strlen($sustento, 'UTF-8') > $maximo) {
+                $errores['ds_sustento'] = 'Descripción y sustento juntos admiten como máximo 255 caracteres: acorta uno de los dos.';
+            } else {
+                $descripcion = ($descripcion !== '' ? $descripcion . $sufijo : 'Sustento: ') . $sustento;
+            }
+        }
 
         // Persona y concepto deben existir (antes un id inexistente rompía el INSERT con un error 500)
         if ($perId <= 0 || !$this->catalogos->personaActiva($perId)) {
@@ -175,6 +179,11 @@ final class GestionPagosColegiadoService
         if ($errores !== []) {
             throw new ValidationException($errores);
         }
+
+        $id = $this->deudas->crear($perId, $concId, $descripcion, $monto, $fechaVencimiento);
+        $fila = $this->deudas->buscarPorId($id);
+
+        return DeudaDto::desdeFila($fila ?? []);
     }
 
     public function eliminarDeuda(int $deuId): void

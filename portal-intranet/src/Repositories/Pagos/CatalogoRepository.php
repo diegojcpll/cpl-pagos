@@ -87,6 +87,11 @@ final class CatalogoRepository extends Repository
         return $this->consultarUna('SELECT 1 FROM PERSONA WHERE per_id = ? AND per_estado = 1 LIMIT 1', [$perId]) !== null;
     }
 
+    public function esColegiado(int $perId): bool
+    {
+        return $this->consultarUna('SELECT 1 FROM COLEGIADO WHERE per_id = ? LIMIT 1', [$perId]) !== null;
+    }
+
     public function conceptoActivo(int $concId): bool
     {
         return $this->consultarUna('SELECT 1 FROM CONCEPTO_COBRO WHERE conc_id = ? AND conc_estado = 1 LIMIT 1', [$concId]) !== null;
