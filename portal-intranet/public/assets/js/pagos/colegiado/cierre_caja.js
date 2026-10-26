@@ -52,6 +52,10 @@
         return resultado;
     }
 
+    // Importe sin el símbolo: la unidad (S/) va en el encabezado de la columna
+
+    const importe = (valor) => (Number(valor) || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
     const formatearMoneda = (valor) => 'S/ ' + (Number(valor) || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
     // Fecha local de hoy (toISOString devolvería la de UTC y en la noche saldría mañana)
@@ -110,9 +114,9 @@
                         <td class="column-id">${escaparHtml(c.cc_id)}</td>
                         <td class="category-name">${escaparHtml(c.trabajador || 'Sin especificar')}</td>
                         <td class="col-center">${escaparHtml(c.fecha)}</td>
-                        <td class="column-money">${formatearMoneda(c.total_sistema)}</td>
-                        <td class="column-money">${formatearMoneda(c.total_declarado)}</td>
-                        <td class="column-money">${formatearMoneda(c.diferencia)}</td>
+                        <td class="column-money">${importe(c.total_sistema)}</td>
+                        <td class="column-money">${importe(c.total_declarado)}</td>
+                        <td class="column-money">${importe(c.diferencia)}</td>
                         <td class="col-center">${estado}</td>
                     </tr>`;
             }).join('');
@@ -182,9 +186,9 @@
         return `
             <tr data-fp-codigo="${escaparHtml(f.fp_codigo)}" data-sistema="${sistema}">
                 <td class="category-name">${escaparHtml(f.fp_nombre)}</td>
-                <td class="column-money">${formatearMoneda(sistema)}</td>
+                <td class="column-money">${importe(sistema)}</td>
                 <td class="column-money"><input type="number" class="input-declarado" min="0" step="0.01" inputmode="decimal" value="${sistema.toFixed(2)}" aria-label="Declarado en ${escaparHtml(f.fp_nombre)}"></td>
-                <td class="column-money" data-diferencia>${formatearMoneda(0)}</td>
+                <td class="column-money" data-diferencia>${importe(0)}</td>
             </tr>`;
     }
 
@@ -197,7 +201,7 @@
             const declarado = Number(fila.querySelector('.input-declarado').value) || 0;
             totalSistema += sistema;
             totalDeclarado += declarado;
-            fila.querySelector('[data-diferencia]').textContent = formatearMoneda(declarado - sistema);
+            fila.querySelector('[data-diferencia]').textContent = importe(declarado - sistema);
         });
 
         const diferencia = Math.round((totalDeclarado - totalSistema) * 100) / 100;
@@ -281,6 +285,11 @@
 
         if (!fecha) {
             $('errorCierreFecha').textContent = 'Selecciona la fecha a cerrar.';
+            return;
+        }
+        const hoyLocal = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+        if (fecha > hoyLocal) {
+            $('errorCierreFecha').textContent = 'No se puede cerrar la caja de una fecha futura.';
             return;
         }
 

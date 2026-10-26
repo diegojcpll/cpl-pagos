@@ -410,13 +410,13 @@
     var cache = {}, pendiente = {};
     var claveDatos = function (n) {
         if (n === 4) return '4|' + ($('f4Corte').value || HOY);
-        if (n === 5) return '5';
+        if (n === 5 || n === 9) return String(n);
         return n + '|' + sel[n].anio();
     };
     var urlDatos = function (n) {
         var url = API + '?action=datos&reporte=' + n;
         if (n === 4) return url + '&corte=' + encodeURIComponent($('f4Corte').value || HOY);
-        if (n === 5) return url;
+        if (n === 5 || n === 9) return url;
         return url + '&anio=' + sel[n].anio();
     };
     var pedirJson = function (url) {
@@ -460,7 +460,7 @@
        ===================================================================== */
     var render1 = function () {
         var r = sel[1].leer(), formas = CAT.formas;
-        var cab = [r.valido ? r.unidad.columna : 'Periodo'].concat(formas.map(function (f) { return 'S/ ' + escapar(f.nombre); }), ['Pagos', 'S/ Total']);
+        var cab = [r.valido ? r.unidad.columna : 'Periodo'].concat(formas.map(function (f) { return escapar(f.nombre) + ' (S/)'; }), ['Pagos', 'Total (S/)']);
         var der = cab.map(function (_, i) { return i; }).slice(1);
         if (!r.valido) { borrarGrafico('c1'); tabla('tb1', cab, [], null, null, der); setTotal(1, soles(0)); limitarFilas(1, 0, ''); return; }
         var g = generales(1), grupos = {};
@@ -503,7 +503,7 @@
             return [titulo].concat(formas.map(function (f) { return num(x.forma[f.id] || 0); }), [entero(x.n),
                 '<div class="rg-barra"><span style="width:' + (maximo ? Math.round(x.total / maximo * 100) : 0) + '%"></span></div><strong>' + num(x.total) + '</strong>']);
         });
-        tabla('tb1', cab, filas, ['<strong>Total</strong><small class="rg-sub">Promedio por ' + r.unidad.singular + ': S/ ' + num(tot.total / r.periodos.length) + '</small>']
+        tabla('tb1', cab, filas, ['<strong>Total</strong><small class="rg-sub">Promedio por ' + r.unidad.singular + ': ' + num(tot.total / r.periodos.length) + '</small>']
             .concat(formas.map(function (f) { return num(tot.forma[f.id] || 0); }), [entero(tot.n), '<strong>' + num(tot.total) + '</strong>']), null, der);
         setTotal(1, soles(tot.total));
         limitarFilas(1, r.periodos.length, r.unidad.plural);
@@ -514,7 +514,7 @@
        ===================================================================== */
     var render2 = function () {
         var r = sel[2].leer();
-        var cab = ['Concepto', 'N.° pagos', 'S/ Monto recaudado', '%'], der = [1, 2, 3];
+        var cab = ['Concepto', 'N.° pagos', 'Monto recaudado (S/)', '%'], der = [1, 2, 3];
         if (!r.valido) { borrarGrafico('c2'); tabla('tb2', cab, [], null, null, der); setTotal(2, soles(0)); limitarFilas(2, 0, ''); return; }
         var g = generales(2), por = {};
         datosDe(2).forEach(function (l) {
@@ -556,7 +556,7 @@
        ===================================================================== */
     var render3 = function () {
         var r = sel[3].leer();
-        var cab = [r.valido ? r.unidad.columna : 'Periodo', 'S/ Generado', 'S/ Cobrado', 'S/ Saldo', '% cobrado'], der = [1, 2, 3, 4];
+        var cab = [r.valido ? r.unidad.columna : 'Periodo', 'Generado (S/)', 'Cobrado (S/)', 'Saldo (S/)', '% cobrado'], der = [1, 2, 3, 4];
         if (!r.valido) { borrarGrafico('c3'); tabla('tb3', cab, [], null, null, der); setTotal(3, '0 % cobrado'); limitarFilas(3, 0, ''); return; }
         var grupos = {};
         r.periodos.forEach(function (p) { grupos[p.clave] = { gen: 0, cob: 0 }; });
@@ -621,7 +621,7 @@
         });
         var tipo = { 'Suspensión': 'inactive', 'Inhabilitación': 'info', 'Leve': 'neutral' };
         var total = lista.reduce(function (a, x) { return a + x.m.saldo; }, 0);
-        tabla('tb4', ['N.° coleg.', 'Colegiado', 'Cuotas venc.', 'Días de atraso', 'S/ Saldo vencido', 'Nivel'],
+        tabla('tb4', ['N.° coleg.', 'Colegiado', 'Cuotas venc.', 'Días de atraso', 'Saldo vencido (S/)', 'Nivel'],
             lista.map(function (x) {
                 var sub = [x.m.categoria, 'debe desde ' + ddmmaaaa(desdeIso(x.m.desde))].filter(Boolean).join(' · ');
                 return [escapar(x.m.num), escapar(x.m.nombre) + '<small class="rg-sub">' + escapar(sub) + '</small>', x.m.cuotas, x.dias, num(x.m.saldo), badge(x.m.nivel, tipo[x.m.nivel])];
@@ -676,7 +676,7 @@
        ===================================================================== */
     var render6 = function () {
         var r = sel[6].leer(), tipos = CAT.tipos_comprobante;
-        var cab = [r.valido ? r.unidad.columna : 'Periodo'].concat(tipos.map(function (t) { return escapar(t.nombre); }), ['Anulados', 'S/ IGV', 'S/ Total vendido']);
+        var cab = [r.valido ? r.unidad.columna : 'Periodo'].concat(tipos.map(function (t) { return escapar(t.nombre); }), ['Anulados', 'IGV (S/)', 'Total vendido (S/)']);
         var der = cab.map(function (_, i) { return i; }).slice(1);
         if (!r.valido) { borrarGrafico('c6'); tabla('tb6', cab, [], null, null, der); setTotal(6, '0 comprobantes'); limitarFilas(6, 0, ''); return; }
         var g = generales(6), tipoF = $('f6Tipo').value, estadoF = $('f6Estado').value, grupos = {};
@@ -731,7 +731,7 @@
        ===================================================================== */
     var render7 = function () {
         var r = sel[7].leer();
-        var cab = ['Fecha', 'Cajero', 'S/ Sistema', 'S/ Declarado', 'S/ Diferencia', 'Estado'], der = [2, 3, 4];
+        var cab = ['Fecha', 'Cajero', 'Sistema (S/)', 'Declarado (S/)', 'Diferencia (S/)', 'Estado'], der = [2, 3, 4];
         if (!r.valido) { borrarGrafico('c7'); tabla('tb7', cab, [], null, null, der); setTotal(7, 'Faltante: ' + soles(0)); limitarFilas(7, 0, ''); return; }
         var g = generales(7), estadoF = $('f7Estado').value;
         var datos = [];
@@ -777,7 +777,7 @@
        ===================================================================== */
     var render8 = function () {
         var r = sel[8].leer();
-        var cab = ['Evento', 'Fecha', 'Inscritos', 'Pagados', 'S/ Recaudado', 'S/ Saldo'], der = [2, 3, 4, 5];
+        var cab = ['Evento', 'Fecha', 'Inscritos', 'Pagados', 'Recaudado (S/)', 'Saldo (S/)'], der = [2, 3, 4, 5];
         if (!r.valido) { borrarGrafico('c8'); tabla('tb8', cab, [], null, null, der); setTotal(8, soles(0) + ' recaudado'); limitarFilas(8, 0, ''); return; }
         var situacion = $('f8Situacion').value, q = normalizar($('f8Buscar').value.trim());
         var lista = datosDe(8).map(function (e) {
@@ -810,6 +810,40 @@
     };
 
     /* =====================================================================
+       9. Moras y multas (solo lectura: la multa por mora no se genera a mano aquí)
+       Filas: {num, nombre, cuotas, saldo, nivel OK|INH|SUS, estado, multa_pendiente, multa_monto, multas_generadas}
+       ===================================================================== */
+    var NIVELES_MORA = { OK: ['Leve', 'neutral'], INH: ['Inhabilitación', 'info'], SUS: ['Suspensión', 'inactive'] };
+    var render9 = function () {
+        var nivel = $('f9Nivel').value, soloMulta = $('f9Multa').checked, q = normalizar($('f9Buscar').value.trim());
+        var lista = datosDe(9).filter(function (x) {
+            return (!nivel || x.nivel === nivel) && (!soloMulta || x.multa_pendiente) && (!q || normalizar(x.num + ' ' + x.nombre).indexOf(q) >= 0);
+        });
+        lista.sort(function (a, b) { return (b.cuotas - a.cuotas) || (b.saldo - a.saldo); });
+        var claves = ['OK', 'INH', 'SUS'];
+        var conteo = claves.map(function (k) { return lista.filter(function (x) { return x.nivel === k; }).length; });
+        if (!lista.length || $('graf9').hidden) borrarGrafico('c9');
+        else dibujar('c9', {
+            type: 'doughnut',
+            data: { labels: claves.map(function (k) { return NIVELES_MORA[k][0]; }), datasets: [{ data: conteo, backgroundColor: [GRIS_CLARO, AMARILLO, ROJO], borderWidth: 2, borderColor: '#fff' }] },
+            options: { cutout: '58%', plugins: { legend: { position: 'bottom' } } }
+        });
+        var saldo = 0, multas = 0;
+        tabla('tb9', ['N.° coleg.', 'Colegiado', 'Cuotas venc.', 'Saldo vencido (S/)', 'Nivel', 'Estado actual', 'Multa por mora (S/)'],
+            lista.map(function (x) {
+                saldo += x.saldo;
+                if (x.multa_pendiente) multas += x.multa_monto;
+                var multa = x.multa_pendiente ? '<span class="rg-alerta">Pendiente · ' + num(x.multa_monto) + '</span>'
+                    : (x.multas_generadas ? vacio('Sin pendientes (' + x.multas_generadas + ' anteriores)') : vacio('—'));
+                return [escapar(x.num), escapar(x.nombre), x.cuotas, num(x.saldo), badge(NIVELES_MORA[x.nivel][0], NIVELES_MORA[x.nivel][1]), escapar(x.estado || '—'), multa];
+            }),
+            ['', '<strong>Total</strong>', lista.reduce(function (a, x) { return a + x.cuotas; }, 0), '<strong>' + num(saldo) + '</strong>', '', '', multas ? '<strong>S/ ' + num(multas) + '</strong>' : ''],
+            'Ningún colegiado está en mora con los filtros elegidos.', [2, 3]);
+        setTotal(9, soles(saldo) + ' vencido');
+        limitarFilas(9, lista.length, 'colegiados');
+    };
+
+    /* =====================================================================
        Inicio: la pantalla arranca solo el reporte que contiene
        ===================================================================== */
     var CONFIG = {
@@ -820,7 +854,8 @@
         5: { pintar: render5, filtros: ['f5Estado', 'f5Buscar', 'f5Desact'] },
         6: { pintar: render6, periodo: { tipos: ['semana', 'mes'], tipo: 'mes' }, filtros: ['f6Cajero', 'f6Forma', 'f6Tipo', 'f6Estado'] },
         7: { pintar: render7, periodo: { tipos: ['dia'], tipo: 'dia' }, filtros: ['f7Cajero', 'f7Forma', 'f7Estado'] },
-        8: { pintar: render8, periodo: { tipos: ['mes'], tipo: 'mes', eventos: true }, filtros: ['f8Situacion', 'f8Buscar'] }
+        8: { pintar: render8, periodo: { tipos: ['mes'], tipo: 'mes', eventos: true }, filtros: ['f8Situacion', 'f8Buscar'] },
+        9: { pintar: render9, filtros: ['f9Nivel', 'f9Buscar', 'f9Multa'] }
     };
 
     var llenarCombos = function () {

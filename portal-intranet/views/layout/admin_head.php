@@ -226,6 +226,9 @@ $cssSectionMap = [
     'registrar_pago' =>
     ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/colegiado/colegiado_pago.css', '/assets/css/pagos/colegiado/pagos_deudores.css'],
 
+    'aprobacion_deudas' =>
+    ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/colegiado/colegiado_pago.css', '/assets/css/pagos/colegiado/pagos_deudores.css'],
+
     'comprobante_pago' =>
     ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/colegiado/colegiado_pago.css', '/assets/css/pagos/colegiado/pagos_deudores.css'],
 
@@ -275,6 +278,9 @@ $cssSectionMap = [
     ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/reportes_graficos.css'],
 
     'reportes_graficos_8' =>
+    ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/reportes_graficos.css'],
+
+    'reportes_graficos_9' =>
     ['/assets/css/shared/mantenimientos.css', '/assets/css/pagos/reportes_graficos.css'],
 
     'cuotas_extraordinarias' =>
@@ -488,6 +494,7 @@ $moduleIconMap = [
     'cliente'                  => 'fa-user-tie',
     'colegiado_pago'           => 'fa-address-card',
     'registrar_deuda'          => 'fa-file-circle-plus',
+    'aprobacion_deudas'        => 'fa-file-circle-check',
     'registrar_pago'           => 'fa-cash-register',
     'comprobante_pago'         => 'fa-file-invoice',
     'anulaciones_pagos'        => 'fa-rotate-left',
@@ -506,6 +513,7 @@ $moduleIconMap = [
     'reportes_graficos_6'      => 'fa-file-invoice',
     'reportes_graficos_7'      => 'fa-scale-balanced',
     'reportes_graficos_8'      => 'fa-calendar-days',
+    'reportes_graficos_9'      => 'fa-gavel',
     'informe_economico'        => 'fa-scale-balanced',
     'cuotas_extraordinarias'   => 'fa-hand-holding-dollar',
     'forma_pago'               => 'fa-credit-card',

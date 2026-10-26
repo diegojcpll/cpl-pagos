@@ -159,7 +159,7 @@ if (!function_exists('e')) {
                                 <th scope="col" class="column-id">Nº colegiatura</th>
                                 <th scope="col">Nombre</th>
                                 <th scope="col" class="col-center">Cuotas vencidas</th>
-                                <th scope="col" class="column-money">Saldo vencido</th>
+                                <th scope="col" class="column-money">Saldo vencido (S/)</th>
                                 <th scope="col" class="col-center">Nivel</th>
                                 <th scope="col" class="col-center">Estado actual</th>
                                 <th scope="col" class="column-actions">Acciones</th>

@@ -30,9 +30,9 @@ final class ReporteGraficoController
         Auth::pagina(self::MODULO, 'view');
 
         $n = (int) ($_GET['r'] ?? 1);
-        $n = ($n >= 1 && $n <= 8) ? $n : 1;
+        $n = ($n >= 1 && $n <= 9) ? $n : 1;
 
-        $pageTitle = 'Reportes gráficos';
+        $pageTitle = 'Reportes';
         $currentSection = 'Pagos';
         $currentSubsection = 'reportes_graficos_' . $n;
 
@@ -123,7 +123,7 @@ final class ReporteGraficoController
 
         $titulo = mb_substr(trim((string) ($in['titulo'] ?? 'Reporte')), 0, 120) ?: 'Reporte';
         $filtros = mb_substr(trim((string) ($in['filtros'] ?? '')), 0, 300);
-        $reporte = max(1, min(8, (int) ($in['reporte'] ?? 1)));
+        $reporte = max(1, min(9, (int) ($in['reporte'] ?? 1)));
 
         ExcelExport::descargar('reporte_' . $reporte . '_pagos_cpl', [[
             'nombre' => mb_substr($titulo, 0, 31),

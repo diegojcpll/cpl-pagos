@@ -142,6 +142,11 @@ function normalizarTexto(valor) {
     return String(valor ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
 }
 
+function importe(valor) {
+    // Importe sin el símbolo: la unidad (S/) va en el encabezado de la columna
+    return (Number(valor) || 0).toLocaleString('es-PE', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+}
+
 function formatearMonto(valor) {
     return 'S/ ' + Number(valor ?? 0).toFixed(2);
 }
@@ -385,14 +390,14 @@ function renderizarInscripciones(registros) {
             ? `<label class="id-select">${i.pendiente ? `<input type="checkbox" data-deuda-checkbox="${i.deu_id}" aria-label="Seleccionar deuda de ${escaparHtml(i.persona)}" ${deudasSeleccionadas.has(Number(i.deu_id)) ? 'checked' : ''}>` : '<span class="id-select__hueco"></span>'}<span>${i.ins_id}</span></label>`
             : i.ins_id;
 
-        const saldoTexto = i.tiene_deuda ? formatearMonto(i.deu_saldo) : '-';
+        const saldoTexto = i.tiene_deuda ? importe(i.deu_saldo) : '-';
 
         return `
             <tr>
                 <td class="column-id">${celdaId}</td>
                 <td class="category-name">${escaparHtml(i.persona)}</td>
                 <td>${escaparHtml(i.ins_fecha || '-')}</td>
-                <td class="column-money">${formatearMonto(i.ins_costo)}</td>
+                <td class="column-money">${importe(i.ins_costo)}</td>
                 <td class="column-money">${saldoTexto}</td>
                 <td><span class="status-badge ${!i.tiene_deuda ? 'status-badge--inactive' : (i.pendiente ? 'status-badge--inactive' : 'status-badge--active')}">${escaparHtml(i.estado_texto)}</span></td>
                 <td class="column-actions">${boton}</td>
@@ -421,7 +426,7 @@ function renderizarPagosEvento(pagos) {
             <td class="column-id">${p.pago_id}</td>
             <td class="category-name">${escaparHtml(p.persona)}</td>
             <td>${escaparHtml(p.fecha || '-')}</td>
-            <td class="column-money">${formatearMonto(p.monto)}</td>
+            <td class="column-money">${importe(p.monto)}</td>
             <td>${escaparHtml(p.forma_pago || '-')}</td>
             <td>${escaparHtml(p.trabajador || '-')}</td>
         </tr>

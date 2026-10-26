@@ -252,6 +252,276 @@ final class CuotaAnualService
     }
 
     /**
+     * Genera, para todos los que cotizan, la cuota de cada mes desde $desde hasta el mes vigente. Quien ya tiene la cuota
+     * de un mes (pagada por adelantado, por ejemplo) se omite: nunca se duplica. Sin $desde solo se genera el mes vigente
+     * (es lo que hace la corrida automática del día 1 de cada mes). Sin $monto se usa la tarifa de CUOTA_COLEGIATURA.
+     *
+     * @return array{creadas:int,omitidas:int,meses:int,monto:float}
+     */
+    public function generarDesde(?string $desde, ?float $monto, ?int $usuId): array
+    {
+        $vigente = date('Y-m');
+        $desde = $desde === null || $desde === '' ? $vigente : $desde;
+        $this->validarPeriodo($desde);
+
+        if ($desde > $vigente) {
+            throw new ValidationException(['desde' => 'Solo se generan cuotas hasta el mes vigente; los meses siguientes se pagan por adelantado al registrar el pago.']);
+        }
+        $this->validarAnio((int) substr($desde, 0, 4));
+
+        if ($monto !== null) {
+            $monto = round($monto, 2);
+            if ($monto <= 0 || $monto > 100000) {
+                throw new ValidationException(['monto' => 'Indica un valor de cuota mayor que cero.']);
+            }
+        }
+
+        $concepto = $this->concepto();
+        $pdo = $this->cuotas->conexion();
+
+        // Evita que dos personas (o la corrida automática) generen a la vez y dupliquen cuotas
+        $lock = $pdo->query("SELECT GET_LOCK('cpl_generacion_cuotas', 15)")->fetchColumn();
+        if ((string) $lock !== '1') {
+            throw new ValidationException(['desde' => 'Otra persona está generando cuotas en este momento. Intenta de nuevo en unos segundos.']);
+        }
+
+        $creadas = 0;
+        $omitidas = 0;
+        $meses = 0;
+        $total = 0.0;
+
+        try {
+            $pdo->beginTransaction();
+            $porAnio = [];
+
+            for ($mes = new \DateTimeImmutable($desde . '-01'); $mes->format('Y-m') <= $vigente; $mes = $mes->modify('+1 month')) {
+                $periodo = $mes->format('Y-m');
+                $anio = (int) $mes->format('Y');
+                $porAnio[$anio] ??= ['cuotas' => $this->cuotasPorMes($anio), 'tarifa' => $this->cuotas->cuotasColegiatura($anio)];
+
+                $montoMes = $monto ?? $this->montoSugerido($anio, $porAnio[$anio]['tarifa']);
+                if ($monto !== null) {
+                    $regla = $this->reglaDeLaCuota($anio, $concepto);
+                    if ($regla['tope'] !== null && $montoMes > $regla['tope'] + 0.004) {
+                        throw new ValidationException(['monto' => 'La cuota no puede exceder el tope de S/ ' . number_format($regla['tope'], 2) . ' para ' . $anio . ' (Reglamento Art. 40).']);
+                    }
+                }
+
+                $yaTienen = $this->personasConCuota($porAnio[$anio]['cuotas'][$periodo] ?? [], $concepto['conc_id']);
+                $nuevas = [];
+                foreach ($this->cuotas->personasQueCotizan($periodo) as $perId) {
+                    if (isset($yaTienen[$perId])) {
+                        $omitidas++;
+                    } else {
+                        $nuevas[] = $perId;
+                    }
+                }
+                if (!$nuevas) {
+                    continue;
+                }
+
+                $creadas += $this->cuotas->crearCuotas(
+                    $nuevas,
+                    $concepto['conc_id'],
+                    $concepto['conc_nombre'] . ' ' . $periodo,
+                    $montoMes,
+                    $periodo . '-01 00:00:00',
+                    $this->vencimiento($periodo, $porAnio[$anio]['tarifa']) . ' 00:00:00'
+                );
+                $meses++;
+                $total += count($nuevas) * $montoMes;
+                $this->bitacora->registrar($usuId, 'colegiado_pago', 'generar_cuotas', 'Generación ' . $this->nombreMes($periodo) . ': ' . count($nuevas) . ' cuotas de S/ ' . number_format($montoMes, 2));
+            }
+
+            $pdo->commit();
+        } catch (Throwable $error) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $error;
+        } finally {
+            $pdo->query("SELECT RELEASE_LOCK('cpl_generacion_cuotas')");
+        }
+
+        return ['creadas' => $creadas, 'omitidas' => $omitidas, 'meses' => $meses, 'monto' => round($total, 2)];
+    }
+
+    /**
+     * Cuota del mes vigente para UNA persona (al incorporar un colegiado). Va dentro de la transacción de quien la llama:
+     * no abre otra. No hace nada si la persona no cotiza (honorario, vitalicio, exonerado...) o ya tiene la cuota del mes.
+     */
+    public function generarMesVigenteParaPersona(int $perId): int
+    {
+        $periodo = date('Y-m');
+        if (!in_array($perId, $this->cuotas->personasQueCotizan($periodo), true)) {
+            return 0;
+        }
+
+        $concepto = $this->concepto();
+        $anio = (int) date('Y');
+        $tarifa = $this->cuotas->cuotasColegiatura($anio);
+
+        if (isset($this->personasConCuota($this->cuotasPorMes($anio)[$periodo] ?? [], $concepto['conc_id'])[$perId])) {
+            return 0;
+        }
+
+        return $this->cuotas->crearCuotas(
+            [$perId],
+            $concepto['conc_id'],
+            $concepto['conc_nombre'] . ' ' . $periodo,
+            $this->montoSugerido($anio, $tarifa),
+            $periodo . '-01 00:00:00',
+            $this->vencimiento($periodo, $tarifa) . ' 00:00:00'
+        );
+    }
+
+    /** @return string[] meses ('AAAA-MM') en los que la persona ya tiene su cuota ordinaria (pagada o no) */
+    public function periodosDePersona(int $perId): array
+    {
+        $periodos = [];
+        foreach ($this->cuotas->cuotasOrdinariasDePersona($perId) as $c) {
+            $periodo = self::periodoDe((string) ($c['deu_descripcion'] ?? ''), (string) ($c['deu_fecha_generacion'] ?? ''));
+            if ($periodo !== null) {
+                $periodos[$periodo] = true;
+            }
+        }
+        $periodos = array_keys($periodos);
+        sort($periodos);
+
+        return $periodos;
+    }
+
+    /**
+     * Genera a mano varias cuotas ordinarias seguidas (el colegiado quiere adelantar cuotas): $cantidad meses a partir de
+     * $desde, saltando los que ya tiene generados. Todo o nada. Cada cuota vence el último día de su mes y, mientras sea de
+     * un mes futuro, no aparece como deuda hasta que llegue (se paga con «Pagar por adelantado»).
+     *
+     * @return int[] deu_id de las cuotas creadas, en orden de mes
+     */
+    public function crearCuotasDesde(int $perId, string $desde, int $cantidad, float $monto): array
+    {
+        $this->validarPeriodo($desde);
+
+        if ($cantidad < 1 || $cantidad > 24) {
+            throw new ValidationException(['cantidad' => 'Indica entre 1 y 24 cuotas.']);
+        }
+
+        $monto = round($monto, 2);
+        if ($monto <= 0 || $monto > 100000) {
+            throw new ValidationException(['deu_monto_original' => 'Indica un monto mayor a cero.']);
+        }
+
+        $concepto = $this->concepto();
+        $existentes = array_flip($this->periodosDePersona($perId));
+        $pdo = $this->cuotas->conexion();
+        $propia = !$pdo->inTransaction();
+        $ids = [];
+
+        if ($propia) {
+            $pdo->beginTransaction();
+        }
+
+        try {
+            $mes = new \DateTimeImmutable($desde . '-01');
+
+            for ($vueltas = 0; count($ids) < $cantidad && $vueltas < 60; $vueltas++, $mes = $mes->modify('+1 month')) {
+                $periodo = $mes->format('Y-m');
+                if (isset($existentes[$periodo])) {
+                    continue;
+                }
+
+                $this->validarAnio((int) $mes->format('Y'));
+
+                if (!in_array($perId, $this->cuotas->personasQueCotizan($periodo), true)) {
+                    throw new ValidationException(['periodo' => 'Esta persona no paga cuota ordinaria en ' . $this->nombreMes($periodo) . ' (honorario, vitalicio, exonerado, trasladado o retirado).']);
+                }
+
+                $this->cuotas->crearCuotas(
+                    [$perId],
+                    $concepto['conc_id'],
+                    $concepto['conc_nombre'] . ' ' . $periodo,
+                    $monto,
+                    $periodo . '-01 00:00:00',
+                    date('Y-m-t', strtotime($periodo . '-01')) . ' 00:00:00'
+                );
+                $ids[] = (int) $pdo->lastInsertId();
+            }
+
+            if ($propia) {
+                $pdo->commit();
+            }
+        } catch (Throwable $error) {
+            if ($propia && $pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $error;
+        }
+
+        return $ids;
+    }
+
+    /** Valor de la cuota mensual del año en curso (tarifa de CUOTA_COLEGIATURA), para mostrar el total de un pago adelantado. */
+    public function montoCuotaVigente(): float
+    {
+        $anio = (int) date('Y');
+
+        return $this->montoSugerido($anio, $this->cuotas->cuotasColegiatura($anio));
+    }
+
+    /**
+     * Cuotas de los próximos $meses meses posteriores al vigente para pagarlas por adelantado. Las que la persona ya tiene
+     * y están pagadas no cuentan (se sigue con el mes siguiente); las que tiene sin pagar se incluyen; las que no existen
+     * se crean. Va dentro de la transacción de quien la llama.
+     *
+     * @return array<int,array{deu_id:int,monto:float}> aplicaciones listas para RegistrarPagoService
+     */
+    public function cuotasAdelantadas(int $perId, int $meses): array
+    {
+        if ($meses < 1 || $meses > 24) {
+            throw new ValidationException(['adelanto' => 'Indica entre 1 y 24 meses por adelantado.']);
+        }
+
+        $hasta = (new \DateTimeImmutable(date('Y-m') . '-01'))->modify('+1 month');
+        if (!in_array($perId, $this->cuotas->personasQueCotizan($hasta->format('Y-m')), true)) {
+            throw new ValidationException(['adelanto' => 'Esta persona no paga cuota ordinaria: no se pueden registrar cuotas por adelantado.']);
+        }
+
+        $concepto = $this->concepto();
+        $existentes = [];
+        foreach ($this->cuotas->cuotasOrdinariasDePersona($perId) as $c) {
+            $periodo = self::periodoDe((string) ($c['deu_descripcion'] ?? ''), (string) ($c['deu_fecha_generacion'] ?? ''));
+            if ($periodo !== null) {
+                $existentes[$periodo][] = $c;
+            }
+        }
+
+        $aplicaciones = [];
+        $contadas = 0;
+        for ($mes = $hasta; $contadas < $meses; $mes = $mes->modify('+1 month')) {
+            $periodo = $mes->format('Y-m');
+            $anio = (int) $mes->format('Y');
+            $this->validarAnio($anio);
+
+            $sinPagar = array_values(array_filter($existentes[$periodo] ?? [], static fn (array $c): bool => (float) $c['deu_saldo'] > 0.004));
+            if (isset($existentes[$periodo]) && !$sinPagar) {
+                continue; // ya está pagado: se sigue con el mes siguiente
+            }
+
+            if ($sinPagar) {
+                $aplicaciones[] = ['deu_id' => (int) $sinPagar[0]['deu_id'], 'monto' => round((float) $sinPagar[0]['deu_saldo'], 2)];
+            } else {
+                $tarifa = $this->cuotas->cuotasColegiatura($anio);
+                $monto = $this->montoSugerido($anio, $tarifa);
+                $this->cuotas->crearCuotas([$perId], $concepto['conc_id'], $concepto['conc_nombre'] . ' ' . $periodo, $monto, $periodo . '-01 00:00:00', $this->vencimiento($periodo, $tarifa) . ' 00:00:00');
+                $aplicaciones[] = ['deu_id' => (int) $this->cuotas->conexion()->lastInsertId(), 'monto' => $monto];
+            }
+            $contadas++;
+        }
+
+        return $aplicaciones;
+    }
+
+    /**
      * Lo que el Estatuto exige de la cuota mensual del año (Reglamento Art. 40): no exceder la inflación anual sobre la del año
      * anterior y ser ratificada por la Asamblea. Los valores salen de «Parámetros económicos».
      *
@@ -411,12 +681,13 @@ final class CuotaAnualService
         return $concepto;
     }
 
-    /** Vencimiento del mes: el de CUOTA_COLEGIATURA o, si no hay, el último día del mes. */
+    /**
+     * Vencimiento de la cuota: siempre el último día de su mes. El día 1 del mes siguiente la cuota ya cuenta como vencida
+     * (así la mora se calcula sola). Se ignora la fecha de CUOTA_COLEGIATURA, que solo aporta el monto.
+     */
     private function vencimiento(string $periodo, array $colegiatura): string
     {
-        $venc = $colegiatura[$periodo]['vencimiento'] ?? '';
-
-        return $venc !== '' ? $venc : date('Y-m-t', strtotime($periodo . '-01'));
+        return date('Y-m-t', strtotime($periodo . '-01'));
     }
 
     private function montoSugerido(int $anio, array $colegiatura): float

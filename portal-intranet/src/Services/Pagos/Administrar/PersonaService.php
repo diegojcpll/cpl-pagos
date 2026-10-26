@@ -63,9 +63,14 @@ final class PersonaService
             'ape_paterno' => preg_replace('/\s+/u', ' ', trim((string) ($datos['ape_paterno'] ?? ''))) ?? '',
             'ape_materno' => preg_replace('/\s+/u', ' ', trim((string) ($datos['ape_materno'] ?? ''))) ?? '',
             'nombres' => preg_replace('/\s+/u', ' ', trim((string) ($datos['nombres'] ?? ''))) ?? '',
-            'razon_social' => preg_replace('/\s+/u', ' ', trim((string) ($datos['razon_social'] ?? ''))) ?? '',
+            // Solo la persona jurídica tiene razón social: con DNI (natural/colegiado) se descarta
+            'razon_social' => strtoupper(trim((string) ($datos['tipo_persona'] ?? ''))) === 'E'
+                ? (preg_replace('/\s+/u', ' ', trim((string) ($datos['razon_social'] ?? ''))) ?? '')
+                : '',
             'nacionalidad' => trim((string) ($datos['nacionalidad'] ?? '')),
             'genero' => strtoupper(trim((string) ($datos['genero'] ?? ''))),
+            // La persona jurídica no tiene fecha de nacimiento
+            'fecha_nacimiento' => strtoupper(trim((string) ($datos['tipo_persona'] ?? ''))) === 'E' ? '' : trim((string) ($datos['fecha_nacimiento'] ?? '')),
             'direccion' => trim((string) ($datos['direccion'] ?? '')),
             'ubigeo_id' => trim((string) ($datos['ubigeo_id'] ?? '')),
             'telefono' => trim((string) ($datos['telefono'] ?? '')),
@@ -115,7 +120,7 @@ final class PersonaService
         $datos = $this->normalizar($datos);
         $errores = PersonaValidator::validar($datos) + $this->validarCatalogos($datos);
 
-        if (!isset($errores['per_nro_dociden'], $errores['tipo_dociden_id'])
+        if (!isset($errores['per_nro_dociden']) && !isset($errores['tipo_dociden_id'])
             && $datos['tipo_dociden_id'] !== '' && $datos['nro_dociden'] !== ''
             && $this->repositorio->buscarPorDocumento($datos['tipo_dociden_id'], $datos['nro_dociden']) !== null
         ) {
@@ -143,7 +148,7 @@ final class PersonaService
         $datos = $this->normalizar($datos);
         $errores = PersonaValidator::validar($datos) + $this->validarCatalogos($datos, trim((string) ($existente['tipo_dociden_id'] ?? '')));
 
-        if (!isset($errores['per_nro_dociden'], $errores['tipo_dociden_id'])
+        if (!isset($errores['per_nro_dociden']) && !isset($errores['tipo_dociden_id'])
             && $datos['tipo_dociden_id'] !== '' && $datos['nro_dociden'] !== ''
             && $this->repositorio->buscarPorDocumento($datos['tipo_dociden_id'], $datos['nro_dociden'], excluirId: $id) !== null
         ) {

@@ -69,3 +69,11 @@ tailwindcss-windows-x64.exe
 storage/sessions/
 storage/mail/*.eml.txt
 storage/login_intentos/
+
+# ==================== DATOS SUBIDOS Y DE EJECUCIÓN ====================
+# Fotos de perfil, archivos subidos por usuarios y marcas de las tareas diarias:
+# son datos de cada instalación, no código (pueden tener datos personales).
+assets/img/perfiles/*
+uploads/*
+!uploads/.htaccess
+storage/*_ultima_corrida.txt

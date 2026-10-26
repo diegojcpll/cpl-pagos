@@ -99,9 +99,9 @@ if (!function_exists('e')) {
                                     <th scope="col" class="column-id">ID</th>
                                     <th scope="col">Cajero</th>
                                     <th scope="col" class="col-center">Fecha</th>
-                                    <th scope="col" class="column-money">Total sistema</th>
-                                    <th scope="col" class="column-money">Total declarado</th>
-                                    <th scope="col" class="column-money">Diferencia</th>
+                                    <th scope="col" class="column-money">Total sistema (S/)</th>
+                                    <th scope="col" class="column-money">Total declarado (S/)</th>
+                                    <th scope="col" class="column-money">Diferencia (S/)</th>
                                     <th scope="col" class="col-center">Estado</th>
                                 </tr>
                             </thead>
@@ -168,9 +168,9 @@ if (!function_exists('e')) {
                                     <thead>
                                         <tr>
                                             <th scope="col">Forma de pago</th>
-                                            <th scope="col" class="column-money">Sistema</th>
-                                            <th scope="col" class="column-money">Declarado</th>
-                                            <th scope="col" class="column-money">Diferencia</th>
+                                            <th scope="col" class="column-money">Sistema (S/)</th>
+                                            <th scope="col" class="column-money">Declarado (S/)</th>
+                                            <th scope="col" class="column-money">Diferencia (S/)</th>
                                         </tr>
                                     </thead>
                                     <tbody id="tablaCierreDetalleBody">

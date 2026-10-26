@@ -56,7 +56,9 @@ final class CuotaAnualRepository extends Repository
               WHERE p.per_estado = 1
                 AND c.cat_id NOT IN (3, 4)
                 AND COALESCE(c.esthab_id, 0) NOT IN (SELECT esthab_id FROM ESTADO_HABILITACION WHERE esthab_abreviatura IN (\'TRL\', \'RET\', \'EXP\'))
-                AND c.col_id = (SELECT MIN(c2.col_id) FROM COLEGIADO c2 WHERE c2.per_id = c.per_id)';
+                AND c.col_id = (SELECT MIN(c2.col_id) FROM COLEGIADO c2 WHERE c2.per_id = c.per_id)
+                AND (c.col_fecha_registro IS NULL OR c.col_fecha_registro < DATE_ADD(LAST_DAY(?), INTERVAL 1 DAY))';
+        // La última condición: nadie cotiza un mes anterior al de su incorporación («Generar desde» un mes pasado)
 
         try {
             // Reglamento Art. 76 a 79: quien tiene una exoneración otorgada y ya iniciada (sin revocar) no cotiza.
@@ -64,11 +66,11 @@ final class CuotaAnualRepository extends Repository
                 $base . " AND NOT EXISTS (
                     SELECT 1 FROM exoneracion_cuota e
                      WHERE e.col_id = c.col_id AND e.exo_estado = 'Otorgada' AND e.exo_fecha_inicio <= ?)",
-                [$desde]
+                [$desde, $desde]
             );
         } catch (\Throwable $error) {
             // Si la tabla de exoneraciones aún no existe (migración sin ejecutar), se genera como siempre.
-            $filas = $this->consultar($base);
+            $filas = $this->consultar($base, [$desde]);
         }
 
         return array_map(static fn (array $f): int => (int) $f['per_id'], $filas);
@@ -87,6 +89,22 @@ final class CuotaAnualRepository extends Repository
               WHERE d.per_id = ? AND cc.conc_codigo = 'COL-CUO-ORDI' AND d.deu_saldo = d.deu_monto_original
                 AND NOT EXISTS (SELECT 1 FROM DETALLE_PAGO dp WHERE dp.deu_id = d.deu_id)
                 AND NOT EXISTS (SELECT 1 FROM DETALLE_COMPROBANTE_DE_PAGO dc WHERE dc.deu_id = d.deu_id)",
+            [$perId]
+        );
+    }
+
+    /**
+     * Todas las cuotas ordinarias de una persona (con o sin pagos), para saber qué meses ya tiene
+     * (pagados por adelantado, por ejemplo) antes de crear otra.
+     *
+     * @return array<int,array<string,mixed>>
+     */
+    public function cuotasOrdinariasDePersona(int $perId): array
+    {
+        return $this->consultar(
+            "SELECT d.deu_id, d.deu_descripcion, d.deu_fecha_generacion, d.deu_monto_original, d.deu_saldo
+               FROM DEUDA d INNER JOIN CONCEPTO_COBRO cc ON cc.conc_id = d.conc_id
+              WHERE d.per_id = ? AND " . self::FILTRO_CUOTA,
             [$perId]
         );
     }

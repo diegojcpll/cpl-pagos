@@ -308,6 +308,17 @@ final class MoraService
             'Colegiado col_id=' . $colId . ' -> esthab_id=' . $nuevoEsthabId . ' (' . (int) $fila['cuotas_vencidas'] . ' cuotas vencidas) [antes esthab_id=' . (int) $fila['esthab_id'] . ']'
         );
 
+        // Multa automática, una sola vez por caída en mora: solo cuando el colegiado pasa de Habilitado a Inhabilitado o Suspendido.
+        // Seguir en mora, pasar de Inhabilitado a Suspendido o tener ya una multa por pagar no genera otra; para recibir una nueva
+        // tiene que volver a estar al día (Habilitado) y caer otra vez. Quien ya estaba en mora al activarse esto no recibe multa.
+        if ($nivel !== 'OK' && (int) $fila['esthab_id'] === self::ESTHAB_POR_NIVEL['OK']) {
+            try {
+                $this->generarMulta((int) $fila['per_id'], $usuId);
+            } catch (\Throwable $error) {
+                error_log('[Mora] No se generó la multa automática (per_id=' . (int) $fila['per_id'] . '): ' . $error->getMessage());
+            }
+        }
+
         return ['col_id' => $colId, 'esthab_id' => $nuevoEsthabId, 'cambio' => true];
     }
 

@@ -272,6 +272,9 @@ final class IncorporarColegiadoService
 
             $this->repositorio->vincularTramiteAColegiado($tcId, $colId);
 
+            // Su cuota del mes vigente nace con la incorporación; la del mes siguiente la genera sola la corrida del día 1.
+            \PortalIntranet\Services\Pagos\CuotasAutomaticas::alIncorporar($this->repositorio->conexion(), (int) $perId);
+
             // El checklist del colegiado queda cumplido con lo aprobado y se le pone la foto de perfil elegida.
             $resultadoDocumentos = $this->documentos->aplicarAlIncorporar($tcId, $colId, $perId, $catId);
 

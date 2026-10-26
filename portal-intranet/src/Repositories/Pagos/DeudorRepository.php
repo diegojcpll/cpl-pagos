@@ -35,7 +35,8 @@ final class DeudorRepository extends Repository
             )
             LEFT JOIN CATEGORIA cat ON cat.cat_id = c.cat_id
             LEFT JOIN TIPO_DOC_IDENTIDAD td ON td.tipo_dociden_id = p.tipo_dociden_id
-            LEFT JOIN DEUDA d ON d.per_id = p.per_id
+            -- Una cuota de un mes futuro (pagada o por pagar por adelantado) no es deuda todavía: la deuda llega hasta el mes vigente
+            LEFT JOIN DEUDA d ON d.per_id = p.per_id AND (d.deu_fecha_generacion IS NULL OR d.deu_fecha_generacion <= NOW())
             WHERE p.per_estado = 1
               AND (
                     c.col_id IS NOT NULL

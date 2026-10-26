@@ -20,9 +20,11 @@ final class PagoRepository extends Repository
      */
     public function listarPorPersona(int $perId): array
     {
+        $voucher = $this->tieneColumnaVoucher() ? 'pg.pago_voucher' : 'NULL AS pago_voucher';
+
         return $this->consultar('
             SELECT
-                pg.pago_id, pg.per_id, pg.pago_fecha, pg.pago_total_pagado, pg.fp_codigo, pg.tra_id,
+                pg.pago_id, pg.per_id, pg.pago_fecha, pg.pago_total_pagado, pg.fp_codigo, pg.tra_id, ' . $voucher . ',
                 fp.fp_nombre, tr.tra_apellidos_nombres,
                 dp.dp_monto_pagado, cc.conc_nombre AS deuda_cubierta
             FROM PAGO pg
@@ -42,14 +44,47 @@ final class PagoRepository extends Repository
      * crearse) un trabajador con id 0 -- insertar 0 ahí viola la FK
      * (SQLSTATE 23000), aunque la columna lo permita como DEFAULT.
      */
-    public function crear(int $perId, float $monto, string $fpCodigo, ?int $traId, ?string $referencia = null): int
+    public function crear(int $perId, float $monto, string $fpCodigo, ?int $traId, ?string $referencia = null, ?string $voucher = null): int
     {
-        $this->ejecutar(
-            'INSERT INTO PAGO (pago_fecha, per_id, pago_total_pagado, fp_codigo, tra_id, pago_referencia) VALUES (NOW(), ?, ?, ?, ?, ?)',
-            [$perId, $monto, $fpCodigo, $traId !== null && $traId > 0 ? $traId : null, $referencia !== '' ? $referencia : null]
-        );
+        $tra = $traId !== null && $traId > 0 ? $traId : null;
+        $ref = $referencia !== '' ? $referencia : null;
+
+        // El comprobante adjunto (opcional) necesita la columna pago_voucher (migracion_pagos_voucher.sql)
+        if ($voucher !== null && $voucher !== '') {
+            $this->ejecutar(
+                'INSERT INTO PAGO (pago_fecha, per_id, pago_total_pagado, fp_codigo, tra_id, pago_referencia, pago_voucher) VALUES (NOW(), ?, ?, ?, ?, ?, ?)',
+                [$perId, $monto, $fpCodigo, $tra, $ref, $voucher]
+            );
+        } else {
+            $this->ejecutar(
+                'INSERT INTO PAGO (pago_fecha, per_id, pago_total_pagado, fp_codigo, tra_id, pago_referencia) VALUES (NOW(), ?, ?, ?, ?, ?)',
+                [$perId, $monto, $fpCodigo, $tra, $ref]
+            );
+        }
 
         return (int) $this->pdo->lastInsertId();
+    }
+
+    /** Ruta (relativa a la raíz del proyecto) del comprobante adjunto de un pago, si lo tiene. */
+    public function rutaVoucher(int $pagoId): ?string
+    {
+        if (!$this->tieneColumnaVoucher()) {
+            return null;
+        }
+        $fila = $this->consultarUna('SELECT pago_voucher FROM PAGO WHERE pago_id = ?', [$pagoId]);
+        $ruta = $fila === null ? '' : trim((string) $fila['pago_voucher']);
+
+        return $ruta !== '' ? $ruta : null;
+    }
+
+    private function tieneColumnaVoucher(): bool
+    {
+        static $existe = null;
+        if ($existe === null) {
+            $existe = $this->consultarUna("SHOW COLUMNS FROM PAGO LIKE 'pago_voucher'") !== null;
+        }
+
+        return $existe;
     }
 
     public function crearDetalle(int $pagoId, int $deuId, float $monto): void

@@ -22,6 +22,7 @@ final class PagoDto
         public readonly string $formaPago,
         public readonly string $trabajador,
         public readonly string $deudaCubierta,
+        public readonly bool $tieneVoucher = false,
     ) {
     }
 
@@ -47,6 +48,7 @@ final class PagoDto
             formaPago: trim((string) ($fila['fp_nombre'] ?? $fila['fp_codigo'] ?? '')),
             trabajador: trim((string) ($fila['tra_apellidos_nombres'] ?? '')),
             deudaCubierta: trim((string) ($fila['deuda_cubierta'] ?? '')),
+            tieneVoucher: trim((string) ($fila['pago_voucher'] ?? '')) !== '',
         );
     }
 
@@ -62,6 +64,7 @@ final class PagoDto
             'forma_pago' => $this->formaPago,
             'trabajador' => $this->trabajador !== '' ? $this->trabajador : '-',
             'deuda_cubierta' => $this->deudaCubierta !== '' ? $this->deudaCubierta : '-',
+            'tiene_voucher' => $this->tieneVoucher,
         ];
     }
 }

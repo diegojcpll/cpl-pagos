@@ -41,6 +41,7 @@ final class GestionPagosColegiadoService
         private readonly RegistrarPagoService $registrador,
         private readonly DeudorRepository $deudores,
         private readonly PersonaService $personas,
+        private readonly ?\PortalIntranet\Services\Pagos\CuotaAnualService $cuotasAnuales = null,
     ) {
     }
 
@@ -97,14 +98,67 @@ final class GestionPagosColegiadoService
             'trabajadores' => $this->catalogos->trabajadoresActivos(),
             'tipos_comprobante' => $this->catalogos->tiposComprobanteActivos(),
             'tipos_documento' => $this->catalogos->tiposDocumentoActivos(),
+            // Para mostrar el total de un pago por adelantado (meses x cuota vigente)
+            'cuota_mensual' => $this->cuotasAnuales?->montoCuotaVigente(),
         ];
+    }
+
+    /** @return array{periodos:string[],cuota_mensual:?float} meses con cuota ya generada para esa persona */
+    public function periodosDeCuota(int $perId): array
+    {
+        return [
+            'periodos' => $this->cuotasAnuales?->periodosDePersona($perId) ?? [],
+            'cuota_mensual' => $this->cuotasAnuales?->montoCuotaVigente(),
+        ];
+    }
+
+    /**
+     * Cuotas ordinarias de varios meses seguidos en una sola operación (adelantar cuotas): $cantidad meses desde $periodo.
+     *
+     * @return DeudaDto[]
+     */
+    public function crearCuotasDeMeses(int $perId, int $concId, string $periodo, int $cantidad, float $monto): array
+    {
+        if ($this->cuotasAnuales === null || $concId <= 0 || $concId !== $this->catalogos->idConceptoPorCodigo('COL-CUO-ORDI')) {
+            throw new ValidationException(['conc_id' => 'Solo la cuota ordinaria se puede generar por meses.']);
+        }
+
+        $ids = $this->cuotasAnuales->crearCuotasDesde($perId, $periodo, $cantidad, $monto);
+
+        return array_map(fn (int $id): DeudaDto => DeudaDto::desdeFila($this->deudas->buscarPorId($id) ?? []), $ids);
     }
 
     public function crearDeuda(int $perId, int $concId, string $descripcion, float $monto, string $fechaVencimiento): DeudaDto
     {
         $descripcion = preg_replace('/\s+/u', ' ', trim($descripcion)) ?? trim($descripcion);
+        $fechaVencimiento = trim($fechaVencimiento);
 
-        $errores = DeudaValidator::validar($concId, $monto, $descripcion);
+        $this->validarDeudaManual($perId, $concId, $descripcion, $monto, $fechaVencimiento);
+
+        $id = $this->deudas->crear($perId, $concId, $descripcion, $monto, $fechaVencimiento);
+        $fila = $this->deudas->buscarPorId($id);
+
+        return DeudaDto::desdeFila($fila ?? []);
+    }
+
+    /**
+     * Reglas de una deuda manual (también las usa la solicitud de deuda a un externo,
+     * para que se valide igual al pedirla que al aprobarla). Lanza ValidationException.
+     */
+    public function validarDeudaManual(int $perId, int $concId, string $descripcion, float $monto, string $fechaVencimiento): void
+    {
+        $errores = DeudaValidator::validar($concId, $monto, $descripcion, $fechaVencimiento);
+
+        // Persona y concepto deben existir (antes un id inexistente rompía el INSERT con un error 500)
+        if ($perId <= 0 || !$this->catalogos->personaActiva($perId)) {
+            $errores['per_id'] = 'La persona seleccionada no existe o está inactiva.';
+        }
+        if ($concId > 0 && !$this->catalogos->conceptoActivo($concId)) {
+            $errores['conc_id'] = 'El concepto de cobro no existe o está desactivado.';
+        } elseif ($concId > 0 && $concId === $this->catalogos->idConceptoPorCodigo('COL-CUO-ORDI')) {
+            // La cuota ordinaria se genera por mes (sin duplicar meses), no como deuda libre
+            $errores['conc_id'] = 'La cuota ordinaria se registra eligiendo el mes de la cuota (solo para colegiados), no como deuda libre.';
+        }
 
         // Si el Estatuto fija el monto como % de la UIT (apelación 10 %, reincorporación 1.5 %), no se escribe a mano.
         $pct = $concId > 0 ? $this->catalogos->porcentajeUitDelConcepto($concId) : null;
@@ -121,12 +175,6 @@ final class GestionPagosColegiadoService
         if ($errores !== []) {
             throw new ValidationException($errores);
         }
-
-        $fechaVencimientoSql = $fechaVencimiento !== '' ? $fechaVencimiento : null;
-        $id = $this->deudas->crear($perId, $concId, $descripcion, $monto, $fechaVencimientoSql);
-        $fila = $this->deudas->buscarPorId($id);
-
-        return DeudaDto::desdeFila($fila ?? []);
     }
 
     public function eliminarDeuda(int $deuId): void
@@ -171,9 +219,52 @@ final class GestionPagosColegiadoService
      * @param array<int,array{deu_id:int,monto:float}> $aplicaciones
      * @return PagoDto[]
      */
-    public function registrarPagoConReferencia(array $aplicaciones, string $fpCodigo, int $traId, string $referencia): array
-    {
-        return $this->registrador->registrar($aplicaciones, $fpCodigo, $traId, $referencia !== '' ? $referencia : null);
+    public function registrarPagoConReferencia(
+        array $aplicaciones,
+        string $fpCodigo,
+        int $traId,
+        string $referencia,
+        ?string $voucher = null,
+        int $adelantoMeses = 0,
+        int $perId = 0
+    ): array {
+        $referencia = $referencia !== '' ? $referencia : null;
+
+        // Las deudas marcadas deben ser de la persona elegida en pantalla (no de otra)
+        if ($perId > 0) {
+            foreach ($aplicaciones as $aplicacion) {
+                $deuda = $this->deudas->buscarPorId((int) ($aplicacion['deu_id'] ?? 0));
+                if ($deuda !== null && (int) $deuda['per_id'] !== $perId) {
+                    throw new ValidationException(['aplicaciones' => 'Una de las deudas seleccionadas no pertenece a la persona elegida.']);
+                }
+            }
+        }
+
+        if ($adelantoMeses <= 0) {
+            return $this->registrador->registrar($aplicaciones, $fpCodigo, $traId, $referencia, true, $voucher);
+        }
+
+        if ($this->cuotasAnuales === null || $perId <= 0) {
+            throw new ValidationException(['adelanto' => 'No se pudo identificar a la persona para registrar cuotas por adelantado.']);
+        }
+
+        // Las cuotas de los meses siguientes se crean (o se toman si ya existían) y se pagan en la misma transacción que el resto.
+        $pdo = $this->deudas->conexion();
+        $pdo->beginTransaction();
+
+        try {
+            $adelantadas = $this->cuotasAnuales->cuotasAdelantadas($perId, $adelantoMeses);
+            $dtos = $this->registrador->registrar(array_merge($aplicaciones, $adelantadas), $fpCodigo, $traId, $referencia, true, $voucher);
+            $pdo->commit();
+
+            return $dtos;
+        } catch (\Throwable $error) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+
+            throw $error;
+        }
     }
 
     /** Colegiados + personas externas con resumen de deuda, para "Registrar deuda" y "Registrar pago". */
@@ -193,7 +284,11 @@ final class GestionPagosColegiadoService
             SELECT COALESCE(SUM(pago_total_pagado), 0) FROM PAGO
              WHERE pago_estado = 'A' AND DATE_FORMAT(pago_fecha, '%Y-%m') = DATE_FORMAT(CURDATE(), '%Y-%m')
         ")->fetchColumn();
-        $habilitados = (int) $pdo->query('SELECT COUNT(*) FROM COLEGIADO WHERE esthab_id = 1')->fetchColumn();
+        // Personas (no filas de COLEGIADO: hay colegiados con más de un registro) activas y habilitadas
+        $habilitados = (int) $pdo->query(
+            'SELECT COUNT(DISTINCT c.per_id) FROM COLEGIADO c JOIN PERSONA p ON p.per_id = c.per_id
+              WHERE c.esthab_id = 1 AND p.per_estado = 1'
+        )->fetchColumn();
         $conDeuda = (int) $pdo->query('SELECT COUNT(DISTINCT per_id) FROM DEUDA WHERE deu_saldo > 0')->fetchColumn();
 
         $porTipo = $pdo->query("
@@ -288,5 +383,9 @@ final class GestionPagosColegiadoService
 
             throw new \RuntimeException('No se pudo extornar el pago: ' . $error->getMessage(), previous: $error);
         }
+
+        // Estatuto Art. 69: igual que al pagar, pero al revés. Si el extorno le devuelve las cuotas
+        // vencidas, deja de estar habilitado en el acto (antes esperaba a la revisión del día siguiente).
+        \PortalIntranet\Services\Pagos\HabilitacionAutomatica::porPersona($pdo, (int) $pago['per_id']);
     }
 }

@@ -89,6 +89,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && !empty($_SESSION['user']) &&
         if (function_exists('fastcgi_finish_request')) {
             fastcgi_finish_request();
         }
+        // Primero las cuotas del mes vigente (el día 1 nace la del mes nuevo) y después la habilitación por mora.
+        \PortalIntranet\Services\Pagos\CuotasAutomaticas::corridaDiaria($usuIdMora);
         \PortalIntranet\Services\Pagos\HabilitacionAutomatica::corridaDiaria($usuIdMora);
         // Cursos que terminaron: certifica a quienes ya asistieron y tienen el pago al día.
         \PortalIntranet\Services\Eventos\Eventos\CertificadoAutomatico::corridaDiaria();

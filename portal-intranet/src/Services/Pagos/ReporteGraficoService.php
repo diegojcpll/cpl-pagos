@@ -15,7 +15,7 @@ use PortalIntranet\Shared\ValidationException;
  */
 final class ReporteGraficoService
 {
-    public const REPORTES = [1, 2, 3, 4, 5, 6, 7, 8];
+    public const REPORTES = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
     public function __construct(
         private readonly ReporteGraficoRepository $reportes,
@@ -65,6 +65,7 @@ final class ReporteGraficoService
             6 => $this->comprobantes($anio),
             7 => $this->cierres($anio),
             8 => $this->eventos($anio),
+            9 => $this->morasMultas(),
         };
     }
 
@@ -138,6 +139,33 @@ final class ReporteGraficoService
                 'desactualizado' => $f['desactualizado'],
             ];
         }, $this->mora->listarMorosidad());
+    }
+
+    /**
+     * Moras y multas: la lista de MoraService::listarMorosidad() que mostraba la pantalla «Moras y multas»,
+     * solo con quienes tienen cuotas vencidas o una multa por mora pendiente.
+     *
+     * @return array<int,array<string,mixed>>
+     */
+    private function morasMultas(): array
+    {
+        $monto = (float) $this->mora->config()['monto_multa'];
+        $filas = array_filter(
+            $this->mora->listarMorosidad(),
+            static fn (array $f): bool => $f['cuotas_vencidas'] > 0 || $f['multa_pendiente']
+        );
+
+        return array_values(array_map(static fn (array $f): array => [
+            'num' => $f['num_colegiatura'],
+            'nombre' => $f['nombre'],
+            'cuotas' => $f['cuotas_vencidas'],
+            'saldo' => round((float) $f['saldo_vencido'], 2),
+            'nivel' => $f['nivel'],
+            'estado' => $f['esthab_nombre'],
+            'multa_pendiente' => $f['multa_pendiente'],
+            'multa_monto' => $monto,
+            'multas_generadas' => (int) $f['multas_generadas'],
+        ], $filas));
     }
 
     /** @return array<int,array<int,mixed>> [fecha, tcp_id, tra_id, fp_codigo, igv, total, anulado] */

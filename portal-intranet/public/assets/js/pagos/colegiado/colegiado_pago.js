@@ -182,6 +182,11 @@ function normalizarTexto(valor) {
     return String(valor ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
 }
 
+function importe(valor) {
+    // Importe sin el símbolo: la unidad (S/) va en el encabezado de la columna
+    return (Number(valor) || 0).toLocaleString('es-PE', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+}
+
 function formatearMonto(valor) {
     return 'S/ ' + Number(valor ?? 0).toFixed(2);
 }
@@ -451,8 +456,8 @@ function renderizarDeudas(deudas) {
                 <td class="column-id">${celdaId}</td>
                 <td class="category-name">${escaparHtml(d.concepto || '-')}</td>
                 <td>${escaparHtml(d.deu_descripcion || '-')}</td>
-                <td class="column-money">${formatearMonto(d.deu_monto_original)}</td>
-                <td class="column-money">${formatearMonto(d.deu_saldo)}</td>
+                <td class="column-money">${importe(d.deu_monto_original)}</td>
+                <td class="column-money">${importe(d.deu_saldo)}</td>
                 <td>${escaparHtml(d.fecha_vencimiento || '-')}</td>
                 <td><span class="status-badge ${d.pendiente ? 'status-badge--inactive' : 'status-badge--active'}">${escaparHtml(d.estado_texto)}</span></td>
                 <td class="column-actions"><div class="row-actions row-actions--inline">${acciones.join('') || '-'}</div></td>
@@ -515,7 +520,7 @@ function renderizarPagos(pagos) {
             <td class="column-id">${p.pago_id}</td>
             <td class="category-name">${escaparHtml(p.deuda_cubierta)}</td>
             <td>${escaparHtml(p.fecha || '-')}</td>
-            <td class="column-money">${formatearMonto(p.monto)}</td>
+            <td class="column-money">${importe(p.monto)}</td>
             <td>${escaparHtml(p.forma_pago || '-')}</td>
             <td>${escaparHtml(p.trabajador)}</td>
         </tr>

@@ -14,7 +14,12 @@ use PortalIntranet\Validators\ValidationException;
 
 final class InformeEconomicoService
 {
-    private const PERIODOS = ['anio' => 'Año completo', 's1' => '1.er semestre', 's2' => '2.º semestre'];
+    private const PERIODOS = [
+        'anio' => 'Año completo', 's1' => '1.er semestre', 's2' => '2.º semestre',
+        // Un mes (m01 a m12): la cabecera del archivo promete año, semestre o mes
+        'm01' => 'Enero', 'm02' => 'Febrero', 'm03' => 'Marzo', 'm04' => 'Abril', 'm05' => 'Mayo', 'm06' => 'Junio',
+        'm07' => 'Julio', 'm08' => 'Agosto', 'm09' => 'Setiembre', 'm10' => 'Octubre', 'm11' => 'Noviembre', 'm12' => 'Diciembre',
+    ];
 
     public function __construct(private readonly InformeEconomicoRepository $repositorio)
     {
@@ -112,6 +117,12 @@ final class InformeEconomicoService
     /** @return array{0:string,1:string,2:string} desde (incluido), hasta (excluido) y etiqueta */
     private function rango(int $anio, string $periodo): array
     {
+        if (preg_match('/^m(0[1-9]|1[0-2])$/', $periodo, $m)) {
+            $inicio = new \DateTimeImmutable("{$anio}-{$m[1]}-01");
+
+            return [$inicio->format('Y-m-d 00:00:00'), $inicio->modify('+1 month')->format('Y-m-d 00:00:00'), self::PERIODOS[$periodo] . " {$anio}"];
+        }
+
         return match ($periodo) {
             's1' => ["{$anio}-01-01 00:00:00", "{$anio}-07-01 00:00:00", "1.er semestre {$anio}"],
             's2' => ["{$anio}-07-01 00:00:00", ($anio + 1) . '-01-01 00:00:00', "2.º semestre {$anio}"],

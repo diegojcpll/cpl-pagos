@@ -70,6 +70,11 @@ async function api(action, datos) {
     return resultado;
 }
 
+function importe(valor) {
+    // Importe sin el símbolo: la unidad (S/) va en el encabezado de la columna
+    return (Number(valor) || 0).toLocaleString('es-PE', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+}
+
 function formatearMonto(valor) {
     return 'S/ ' + (Number(valor) || 0).toLocaleString('es-PE', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 }
@@ -230,7 +235,7 @@ async function cargarPendientes() {
                     <td class="column-id">${Number(p.pago_id)}</td>
                     <td class="category-name">${escaparHtml(nombrePersona(p))}</td>
                     <td>${escaparHtml(formatearFecha(p.pago_fecha))}</td>
-                    <td class="column-money">${formatearMonto(p.pago_total_pagado)}</td>
+                    <td class="column-money">${importe(p.pago_total_pagado)}</td>
                     <td class="column-actions"><div class="row-actions row-actions--inline">${botones.join('') || '-'}</div></td>
                 </tr>
             `;
@@ -280,7 +285,7 @@ async function cargarComprobantes() {
                     <td>${escaparHtml(c.receptor || '-')}</td>
                     <td>${escaparHtml(c.tipo_nombre || '-')}</td>
                     <td>${escaparHtml(formatearFecha(c.fecha_emision))}</td>
-                    <td class="column-money">${formatearMonto(c.total)}</td>
+                    <td class="column-money">${importe(c.total)}</td>
                     <td>${estado}</td>
                     <td class="column-actions"><div class="row-actions row-actions--inline">${anular || '-'}</div></td>
                 </tr>

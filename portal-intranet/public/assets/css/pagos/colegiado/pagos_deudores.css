@@ -103,6 +103,16 @@
     gap: 12px;
 }
 
+.pago-campos-fila--dos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 12px;
+}
+
+#pagoRegistradoPor {
+    background: #f4f4f4;
+    cursor: default;
+}
+
 @media (max-width: 720px) {
     .pago-campos-fila {
         grid-template-columns: 1fr;

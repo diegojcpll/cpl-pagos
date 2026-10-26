@@ -215,3 +215,71 @@ Recordatorios para armar el zip del profe:
 - [ ] portal-intranet/public/assets/js/portalWeb/gestion_operativa/mesa_partes.js
 - Prueba después de subir (Ctrl+F5): abrir el detalle de una solicitud de Mesa de Partes de un colegiado: aparece «Colegiado N.° …»; completar un traslado entrante de una persona ya registrada en Pagos: ya no se bloquea.
 
+### 2026-10-23 · Pagos: cambios del docente (cuotas automáticas, pago adelantado, voucher, menú)
+- **BD primero:** respaldo + ejecutar `migracion_pagos_voucher.sql` en phpMyAdmin (agrega `PAGO.pago_voucher`, repetible). Sin ella todo funciona salvo adjuntar el voucher.
+- **Cuotas automáticas:** la cuota ordinaria del mes vigente se genera sola para todos los que cotizan (primera visita del día al panel; el día 1 nace la del mes nuevo) y al incorporar un colegiado (en su transacción). «Generación de cuotas por año» se rehízo como «Generación de cuotas»: estado de cada mes y un botón «Generar cuotas faltantes de todos» (ya no se genera mes por mes ni uno por uno). Quien ya tiene la cuota (p. ej. pagada por adelantado) no se duplica.
+- **Pago adelantado:** en Registrar pago, para colegiados, «Pagar por adelantado» (1 a 12 meses): crea y paga las cuotas de los meses siguientes al vigente. Las cuotas de meses futuros sin pagar no se muestran como deuda (Registrar deuda / Registrar pago).
+- **Registrar pago:** «Registrado por» es siempre el usuario con la sesión abierta (se enlaza al trabajador por documento o por nombre; si no existe, se crea); voucher opcional (PDF/JPG/PNG, 5 MB) guardado en `uploads/vouchers/` y visible desde el estado de cuenta. Filtro «Tipo» (Todos / Colegiados / Externos) en Registrar deuda y Registrar pago.
+- **Menú Pagos:** se ocultó «Gestionar pagos del colegiado» (código intacto), además de «Comprobantes» y «Moras y multas». «Reportes gráficos» pasa a llamarse «Reportes» y «Moras y multas» es ahora el reporte 9.
+- [ ] migracion_pagos_voucher.sql (NUEVO; se ejecuta en phpMyAdmin, no se sube)
+- [ ] portal-intranet/src/Services/Pagos/CuotasAutomaticas.php (NUEVO)
+- [ ] portal-intranet/src/Services/Pagos/TrabajadorActual.php (NUEVO)
+- [ ] portal-intranet/src/Services/Pagos/CuotaAnualService.php
+- [ ] portal-intranet/src/Services/Pagos/RegistrarPagoService.php (ya listado)
+- [ ] portal-intranet/src/Services/Pagos/ReporteGraficoService.php
+- [ ] portal-intranet/src/Services/Pagos/Colegiado/GestionPagosColegiadoService.php
+- [ ] portal-intranet/src/Services/Colegiatura/Colegiatura/Incorporar/IncorporarColegiadoService.php (ya listado)
+- [ ] portal-intranet/src/Repositories/Pagos/CuotaAnualRepository.php
+- [ ] portal-intranet/src/Repositories/Pagos/DeudaRepository.php
+- [ ] portal-intranet/src/Repositories/Pagos/DeudorRepository.php
+- [ ] portal-intranet/src/Repositories/Pagos/PagoRepository.php
+- [ ] portal-intranet/src/Dto/Pagos/PagoDto.php
+- [ ] portal-intranet/src/Controllers/Pagos/Colegiado/ColegiadoPagoController.php
+- [ ] portal-intranet/src/Controllers/Pagos/Colegiado/CuotaAnualController.php
+- [ ] portal-intranet/src/Controllers/Pagos/ReporteGraficoController.php
+- [ ] portal-intranet/public/index.php (ya listado)
+- [ ] portal-intranet/views/layout/admin_menu.php
+- [ ] portal-intranet/views/layout/admin_head.php
+- [ ] portal-intranet/views/layout/admin_sidebar.php
+- [ ] portal-intranet/views/pagos/colegiado/cuotas_anio.php
+- [ ] portal-intranet/views/pagos/colegiado/registrar_deuda.php
+- [ ] portal-intranet/views/pagos/colegiado/registrar_pago.php
+- [ ] portal-intranet/views/pagos/reportes_graficos.php
+- [ ] portal-intranet/public/assets/js/pagos/colegiado/cuotas_anio.js
+- [ ] portal-intranet/public/assets/js/pagos/colegiado/registrar_deuda.js
+- [ ] portal-intranet/public/assets/js/pagos/colegiado/registrar_pago.js
+- [ ] portal-intranet/public/assets/js/pagos/reportes_graficos.js
+- [ ] portal-intranet/public/assets/css/pagos/colegiado/pagos_deudores.css
+- Prueba después de subir (Ctrl+F5): entrar al panel (genera la cuota del mes), abrir Generación de cuotas; Registrar pago a un colegiado con «1 mes» por adelantado y un voucher; ver el voucher en el estado de cuenta.
+- **Vencimiento y mora automáticos:** toda cuota nueva vence el último día de su mes; el cron diario (`core/procesar_correos.php`, ya programado en cPanel) crea la cuota del mes el día 1 y recalcula la habilitación por mora. Además, la multa por mora se genera sola **una vez por caída en mora** (solo al pasar de Habilitado a Inhabilitado/Suspendido; no se repite mientras siga en mora).
+- [ ] core/procesar_correos.php (ya listado)
+- [ ] portal-intranet/src/Services/Pagos/MoraService.php
+- [ ] CONFIGURACION_CORREO.md (solo documentación)
+- **Fecha de nacimiento obligatoria** al agregar una persona (Pagos > Personas y «Nuevo deudor externo» de Registrar deuda); no se pide a las personas jurídicas. Usa la columna que ya existe (`PERSONA.per_fecha_nacimiento`): **sin cambios de base de datos**.
+- [ ] portal-intranet/src/Validators/Pagos/Administrar/PersonaValidator.php
+- [ ] portal-intranet/src/Services/Pagos/Administrar/PersonaService.php
+- [ ] portal-intranet/src/Repositories/Pagos/Administrar/PersonaRepository.php
+- [ ] portal-intranet/src/Dto/Pagos/Administrar/PersonaDto.php
+- [ ] portal-intranet/views/pagos/administrar/personas.php
+- [ ] portal-intranet/public/assets/js/pagos/administrar/persona.js
+- [ ] portal-intranet/views/pagos/colegiado/registrar_deuda.php (ya listado)
+- [ ] portal-intranet/public/assets/js/pagos/colegiado/registrar_deuda.js (ya listado)
+- **Registrar deuda > Nueva deuda:** el modal es más ancho y, al elegir «Cuota ordinaria» para un colegiado, aparece «Cuota del mes» (mes vigente + 24 meses; los ya generados salen deshabilitados) para generar a mano la cuota de ese mes (adelantar cuotas). Vence el último día de ese mes. Sin cambios de BD.
+- [ ] portal-intranet/src/Repositories/Pagos/CatalogoRepository.php
+- [ ] portal-intranet/src/Services/Pagos/CuotaAnualService.php (ya listado)
+- [ ] portal-intranet/src/Services/Pagos/Colegiado/GestionPagosColegiadoService.php (ya listado)
+- [ ] portal-intranet/src/Controllers/Pagos/Colegiado/ColegiadoPagoController.php (ya listado)
+- [ ] portal-intranet/views/pagos/colegiado/registrar_deuda.php (ya listado)
+- [ ] portal-intranet/public/assets/js/pagos/colegiado/registrar_deuda.js (ya listado)
+- **Tablas de Pagos sin «S/» en las cifras:** el símbolo pasó al encabezado de la columna («Saldo pendiente (S/)»). Registrar deuda, Registrar pago (y su estado de cuenta), Gestionar pagos de eventos, Cierre de caja, Comprobantes, Moras y multas, Gestionar pagos del colegiado y los Reportes.
+- [ ] portal-intranet/public/assets/js/pagos/colegiado/colegiado_pago.js
+- [ ] portal-intranet/public/assets/js/pagos/colegiado/comprobante_pago.js
+- [ ] portal-intranet/public/assets/js/pagos/colegiado/cierre_caja.js
+- [ ] portal-intranet/public/assets/js/pagos/colegiado/moras_multas.js
+- [ ] portal-intranet/public/assets/js/pagos/eventos/gestionar_pagos_eventos.js
+- [ ] portal-intranet/views/pagos/colegiado/colegiados.php
+- [ ] portal-intranet/views/pagos/colegiado/comprobantes.php
+- [ ] portal-intranet/views/pagos/colegiado/cierre_caja.php
+- [ ] portal-intranet/views/pagos/colegiado/moras_multas.php
+- [ ] portal-intranet/views/pagos/eventos/gestionar_pagos_eventos.php
+- (registrar_deuda/registrar_pago .php/.js y reportes_graficos.js ya figuran arriba)

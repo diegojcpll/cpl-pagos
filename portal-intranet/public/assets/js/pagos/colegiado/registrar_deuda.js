@@ -25,6 +25,7 @@ const totalDeudores = document.getElementById('totalDeudores');
 const resumenDeudores = document.getElementById('resumenDeudores');
 const buscarInput = document.getElementById('buscarDeudor');
 const filtroSituacion = document.getElementById('filtroSituacionDeuda');
+const filtroTipo = document.getElementById('filtroTipoDeuda');
 const selectPorPagina = document.getElementById('registrosPorPaginaDeuda');
 
 const modalDeuda = document.getElementById('modalDeuda');
@@ -33,7 +34,16 @@ const deudaConcepto = document.getElementById('deudaConcepto');
 const deudaMonto = document.getElementById('deudaMonto');
 const deudaVencimiento = document.getElementById('deudaVencimiento');
 const deudaDescripcion = document.getElementById('deudaDescripcion');
+const deudaPeriodo = document.getElementById('deudaPeriodo');
+const deudaCantidad = document.getElementById('deudaCantidad');
+const resumenCuotasDeuda = document.getElementById('resumenCuotasDeuda');
+let periodosExistentes = [];
+const grupoDeudaPeriodo = document.getElementById('grupoDeudaPeriodo');
+const grupoDeudaDescripcion = document.getElementById('grupoDeudaDescripcion');
 const mensajeFormularioDeuda = document.getElementById('mensajeFormularioDeuda');
+const grupoDeudaSustento = document.getElementById('grupoDeudaSustento');
+const deudaSustento = document.getElementById('deudaSustento');
+let deudaEsExterno = false;
 const subtituloModalDeuda = document.getElementById('subtituloModalDeuda');
 const btnGuardarDeuda = document.getElementById('btnGuardarDeuda');
 const textoBtnGuardarDeuda = document.getElementById('textoBtnGuardarDeuda');
@@ -52,6 +62,8 @@ const grupoRazonSocial = document.getElementById('grupoRazonSocial');
 const grupoApePaterno = document.getElementById('grupoApePaterno');
 const grupoApeMaterno = document.getElementById('grupoApeMaterno');
 const grupoNombres = document.getElementById('grupoNombres');
+const grupoFechaNac = document.getElementById('grupoFechaNac');
+const deudorFechaNac = document.getElementById('deudorFechaNac');
 const mensajeFormularioDeudor = document.getElementById('mensajeFormularioDeudor');
 const btnGuardarDeudor = document.getElementById('btnGuardarDeudor');
 const textoBtnGuardarDeudor = document.getElementById('textoBtnGuardarDeudor');
@@ -104,6 +116,11 @@ async function api(action, datos) {
 
 function normalizarTexto(valor) {
     return String(valor ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+}
+
+function importe(valor) {
+    // Importe sin el símbolo: la unidad (S/) va en el encabezado de la columna
+    return (Number(valor) || 0).toLocaleString('es-PE', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 }
 
 function formatearMonto(valor) {
@@ -190,8 +207,10 @@ async function cargarDeudores() {
 function filtrar(reiniciarPagina = true) {
     const texto = normalizarTexto(buscarInput?.value ?? '');
     const situacion = filtroSituacion?.value ?? '';
+    const tipo = filtroTipo?.value ?? '';
 
     filtrados = listado.filter((fila) => {
+        if (tipo && fila.tipo !== tipo) return false;
         if (situacion && situacionDe(fila) !== situacion) return false;
         if (texto === '') return true;
         const ident = identificador(fila);
@@ -251,7 +270,7 @@ function renderizarTabla(pagina) {
                 <td class="category-name">${nombre}</td>
                 <td>${escaparHtml(ident.valor)}<span class="deudor-hint">${escaparHtml(ident.hint)}</span></td>
                 <td><span class="status-badge status-badge--neutral">${tipo}</span></td>
-                <td class="column-money">${formatearMonto(fila.saldo_pendiente)}</td>
+                <td class="column-money">${importe(fila.saldo_pendiente)}</td>
                 <td>${chipSituacion(situacionDe(fila))}</td>
                 <td class="column-actions">
                     <div class="row-actions row-actions--inline">
@@ -315,7 +334,13 @@ async function cargarCatalogos() {
                 + (catalogos.tipos_documento || []).map((t) => `<option value="${escaparHtml(t.tipo_dociden_id)}">${escaparHtml(t.tipo_dociden_nombre)}</option>`).join('');
         }
 
-        deudaConcepto?.addEventListener('change', aplicarReglaDeMonto);
+        deudaConcepto?.addEventListener('change', () => {
+            aplicarReglaDeMonto();
+            alternarCuotaPorMes();
+        });
+        deudaPeriodo?.addEventListener('change', actualizarResumenCuotas);
+        deudaCantidad?.addEventListener('change', actualizarResumenCuotas);
+        deudaMonto?.addEventListener('input', actualizarResumenCuotas);
 
         window.CustomSelect?.refrescar();
     } catch (error) {
@@ -345,18 +370,125 @@ function aplicarReglaDeMonto() {
     }
 }
 
+const MESES_NOMBRE = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Setiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+
+// Cuota ordinaria de un colegiado: se elige el mes de la cuota (adelantar cuotas) en vez de escribir descripción y vencimiento.
+function esCuotaOrdinariaDeColegiado() {
+    const concepto = (catalogos.conceptos_cobro || []).find((c) => Number(c.conc_id) === Number(deudaConcepto?.value));
+    const fila = listado.find((f) => Number(f.per_id) === perIdDeuda);
+
+    return !!concepto && concepto.conc_codigo === 'COL-CUO-ORDI' && !!fila && fila.tipo === 'COL';
+}
+
+// Meses que se van a generar: desde el elegido, saltando los que ya tiene, tantos como la cantidad indicada.
+function mesesAGenerar() {
+    const desde = deudaPeriodo?.value || '';
+    const cantidad = Number(deudaCantidad?.value) || 0;
+    if (!/^\d{4}-\d{2}$/.test(desde) || cantidad < 1) return [];
+
+    const [anio, mes] = desde.split('-').map(Number);
+    const lista = [];
+    for (let i = 0; lista.length < cantidad && i < 60; i++) {
+        const f = new Date(anio, mes - 1 + i, 1);
+        const periodo = `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, '0')}`;
+        if (!periodosExistentes.includes(periodo)) lista.push(f);
+    }
+
+    return lista;
+}
+
+function actualizarResumenCuotas() {
+    if (!resumenCuotasDeuda || !grupoDeudaPeriodo || grupoDeudaPeriodo.hidden) return;
+
+    const meses = mesesAGenerar();
+    if (meses.length === 0) {
+        resumenCuotasDeuda.textContent = '';
+        return;
+    }
+
+    const nombre = (f) => `${MESES_NOMBRE[f.getMonth()]} ${f.getFullYear()}`;
+    const monto = Number(deudaMonto.value) || 0;
+    const rango = meses.length === 1 ? nombre(meses[0]) : `${nombre(meses[0])} a ${nombre(meses[meses.length - 1])}`;
+    resumenCuotasDeuda.textContent = `Se generarán ${meses.length} ${meses.length === 1 ? 'cuota' : 'cuotas'}: ${rango}`
+        + (monto > 0 ? ` · ${formatearMonto(monto * meses.length)} en total.` : '.')
+        + ' Cada una vence el último día de su mes.';
+}
+
+function restablecerCuotaPorMes() {
+    if (grupoDeudaPeriodo) grupoDeudaPeriodo.hidden = true;
+    if (grupoDeudaDescripcion) grupoDeudaDescripcion.hidden = false;
+    deudaVencimiento.closest('.maintenance-form__group').hidden = false;
+    if (deudaPeriodo) deudaPeriodo.innerHTML = '';
+    if (deudaCantidad) deudaCantidad.innerHTML = '';
+    if (resumenCuotasDeuda) resumenCuotasDeuda.textContent = '';
+    periodosExistentes = [];
+    const etiqueta = document.getElementById('etiquetaDeudaMonto');
+    if (etiqueta) etiqueta.innerHTML = 'Monto <span class="maintenance-form__required">*</span>';
+}
+async function alternarCuotaPorMes() {
+    if (!esCuotaOrdinariaDeColegiado()) {
+        restablecerCuotaPorMes();
+        return;
+    }
+
+    let existentes = [];
+    try {
+        const resultado = await api('periodos_cuota', undefined, `&per_id=${encodeURIComponent(perIdDeuda)}`);
+        existentes = Array.isArray(resultado.data?.periodos) ? resultado.data.periodos : [];
+        if (resultado.data?.cuota_mensual) deudaMonto.value = Number(resultado.data.cuota_mensual).toFixed(2);
+    } catch (error) {
+        mostrarMensaje(mensajeFormularioDeuda, error.message || 'No se pudo consultar las cuotas del colegiado.');
+        restablecerCuotaPorMes();
+        return;
+    }
+
+    // Del mes vigente hasta 24 meses más; los que ya tienen cuota quedan marcados y no se pueden elegir.
+    const hoy = new Date();
+    const opciones = [];
+    for (let i = 0; i <= 24; i++) {
+        const f = new Date(hoy.getFullYear(), hoy.getMonth() + i, 1);
+        const periodo = `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, '0')}`;
+        const ya = existentes.includes(periodo);
+        opciones.push(`<option value="${periodo}" ${ya ? 'disabled' : ''}>${MESES_NOMBRE[f.getMonth()]} ${f.getFullYear()}${ya ? ' (ya generada)' : ''}${i === 0 ? ' · mes vigente' : ''}</option>`);
+    }
+
+    periodosExistentes = existentes;
+    deudaPeriodo.innerHTML = opciones.join('');
+    const libre = Array.from(deudaPeriodo.options).find((o) => !o.disabled);
+    deudaPeriodo.value = libre ? libre.value : '';
+    deudaCantidad.innerHTML = Array.from({length: 12}, (_, i) => `<option value="${i + 1}">${i + 1} ${i === 0 ? 'cuota' : 'cuotas'}</option>`).join('');
+    deudaCantidad.value = '1';
+
+    grupoDeudaPeriodo.hidden = false;
+    grupoDeudaDescripcion.hidden = true;
+    // El vencimiento lo fija el sistema (último día de cada mes): no se pide
+    deudaVencimiento.closest('.maintenance-form__group').hidden = true;
+    const etiqueta = document.getElementById('etiquetaDeudaMonto');
+    if (etiqueta) etiqueta.innerHTML = 'Monto por cuota <span class="maintenance-form__required">*</span>';
+    actualizarResumenCuotas();
+    window.CustomSelect?.refrescar();
+}
+
 function abrirModalDeuda(perId, nombreConocido = '') {
     const fila = listado.find((f) => Number(f.per_id) === perId);
     const nombre = fila ? nombreDeudor(fila) : nombreConocido;
 
     perIdDeuda = perId;
     focoAntesModal = document.activeElement;
+    // Externo (o recién creado, que aún no figura en el listado): pide sustento y queda por aprobar
+    deudaEsExterno = !fila || fila.tipo !== 'COL';
 
     formDeuda.reset();
+    restablecerCuotaPorMes();
+    // Vencimiento obligatorio: por defecto a 30 días y nunca antes de hoy
+    const hoyLocal = new Date(Date.now() - new Date().getTimezoneOffset() * 60000);
+    deudaVencimiento.min = hoyLocal.toISOString().slice(0, 10);
+    deudaVencimiento.value = new Date(hoyLocal.getTime() + 30 * 86400000).toISOString().slice(0, 10);
+    if (grupoDeudaSustento) grupoDeudaSustento.hidden = !deudaEsExterno;
     deudaMonto.readOnly = false;
     deudaMonto.title = '';
-    limpiarErrores([deudaConcepto, deudaMonto, deudaDescripcion],
-        ['errorDeudaConcepto', 'errorDeudaMonto', 'errorDeudaDescripcion'], mensajeFormularioDeuda);
+    limpiarErrores([deudaConcepto, deudaMonto, deudaDescripcion, deudaVencimiento, deudaSustento],
+        ['errorDeudaConcepto', 'errorDeudaMonto', 'errorDeudaDescripcion', 'errorDeudaPeriodo', 'errorDeudaVencimiento', 'errorDeudaSustento'], mensajeFormularioDeuda);
 
     if (subtituloModalDeuda) {
         subtituloModalDeuda.textContent = nombre ? `Deuda para ${nombre}.` : 'Registra un concepto pendiente de cobro.';
@@ -385,15 +517,18 @@ function estadoBotonGuardar(boton, texto, icono, guardando) {
 
 async function guardarDeuda(evento) {
     evento.preventDefault();
-    limpiarErrores([deudaConcepto, deudaMonto, deudaDescripcion],
-        ['errorDeudaConcepto', 'errorDeudaMonto', 'errorDeudaDescripcion'], mensajeFormularioDeuda);
+    limpiarErrores([deudaConcepto, deudaMonto, deudaDescripcion, deudaVencimiento, deudaSustento],
+        ['errorDeudaConcepto', 'errorDeudaMonto', 'errorDeudaDescripcion', 'errorDeudaPeriodo', 'errorDeudaVencimiento', 'errorDeudaSustento'], mensajeFormularioDeuda);
 
     const payload = {
+        ds_sustento: deudaEsExterno && deudaSustento ? deudaSustento.value.trim() : '',
         per_id: perIdDeuda,
         conc_id: Number(deudaConcepto.value || 0),
         deu_monto_original: Number(deudaMonto.value || 0),
         deu_fecha_vencimiento: deudaVencimiento.value || '',
-        deu_descripcion: deudaDescripcion.value.trim()
+        deu_descripcion: deudaDescripcion.value.trim(),
+        periodo: grupoDeudaPeriodo && !grupoDeudaPeriodo.hidden ? deudaPeriodo.value : '',
+        cantidad: grupoDeudaPeriodo && !grupoDeudaPeriodo.hidden ? Number(deudaCantidad.value || 1) : 1
     };
 
     let valido = true;
@@ -405,6 +540,21 @@ async function guardarDeuda(evento) {
         marcarError(deudaMonto, 'errorDeudaMonto', 'Ingresa un monto mayor a cero.');
         valido = false;
     }
+    if (payload.periodo === '' && (payload.deu_fecha_vencimiento === '' || payload.deu_fecha_vencimiento < deudaVencimiento.min)) {
+        marcarError(deudaVencimiento, 'errorDeudaVencimiento', payload.deu_fecha_vencimiento === ''
+            ? 'Ingresa la fecha de vencimiento.' : 'La fecha de vencimiento no puede ser anterior a hoy.');
+        valido = false;
+    }
+    if (deudaEsExterno && payload.ds_sustento.length < 15) {
+        marcarError(deudaSustento, 'errorDeudaSustento', payload.ds_sustento === ''
+            ? 'Escribe el sustento: por qué se le cobra a esta persona.'
+            : 'El sustento es muy corto: detalla el motivo (mínimo 15 caracteres).');
+        valido = false;
+    }
+    if (grupoDeudaPeriodo && !grupoDeudaPeriodo.hidden && payload.periodo === '') {
+        marcarError(deudaPeriodo, 'errorDeudaPeriodo', 'No quedan meses disponibles: ya tiene generadas todas las cuotas.');
+        valido = false;
+    }
     if (!valido) {
         mostrarMensaje(mensajeFormularioDeuda, 'Revisa los campos señalados.');
         return;
@@ -413,15 +563,23 @@ async function guardarDeuda(evento) {
     estadoBotonGuardar(btnGuardarDeuda, textoBtnGuardarDeuda, iconoBtnGuardarDeuda, true);
 
     try {
-        await api('crear_deuda', payload);
+        const resultado = await api('crear_deuda', payload);
         cerrarModalDeuda();
         await cargarDeudores();
+        if (resultado.data && resultado.data.pendiente) {
+            window.cplAvisar({titulo: 'Solicitud enviada', mensaje: resultado.msg, variante: 'ok', icono: 'fa-hourglass-half'});
+        } else if (payload.periodo !== '') {
+            window.cplAvisar({titulo: 'Cuotas generadas', mensaje: resultado.msg || 'Cuotas generadas correctamente.', variante: 'ok', icono: 'fa-circle-check'});
+        }
     } catch (error) {
         console.error('Error al registrar la deuda:', error);
         const d = error.detalle || {};
         if (d.conc_id) marcarError(deudaConcepto, 'errorDeudaConcepto', d.conc_id);
+        if (d.periodo) marcarError(deudaPeriodo, 'errorDeudaPeriodo', d.periodo);
         if (d.deu_monto_original) marcarError(deudaMonto, 'errorDeudaMonto', d.deu_monto_original);
         if (d.deu_descripcion) marcarError(deudaDescripcion, 'errorDeudaDescripcion', d.deu_descripcion);
+        if (d.deu_fecha_vencimiento) marcarError(deudaVencimiento, 'errorDeudaVencimiento', d.deu_fecha_vencimiento);
+        if (d.ds_sustento) marcarError(deudaSustento, 'errorDeudaSustento', d.ds_sustento);
         mostrarMensaje(mensajeFormularioDeuda, error.message || 'No se pudo registrar la deuda.');
     } finally {
         estadoBotonGuardar(btnGuardarDeuda, textoBtnGuardarDeuda, iconoBtnGuardarDeuda, false);
@@ -434,8 +592,8 @@ async function guardarDeuda(evento) {
 |--------------------------------------------------------------------------
 */
 
-const CAMPOS_DEUDOR = () => [deudorTipoDoc, deudorNroDoc, deudorRazonSocial, deudorApePaterno];
-const ERRORES_DEUDOR = ['errorDeudorTipoDoc', 'errorDeudorNroDoc', 'errorDeudorRazonSocial', 'errorDeudorApePaterno'];
+const CAMPOS_DEUDOR = () => [deudorTipoDoc, deudorNroDoc, deudorRazonSocial, deudorApePaterno, deudorApeMaterno, deudorNombres, deudorFechaNac];
+const ERRORES_DEUDOR = ['errorDeudorTipoDoc', 'errorDeudorNroDoc', 'errorDeudorRazonSocial', 'errorDeudorApePaterno', 'errorDeudorApeMaterno', 'errorDeudorNombres', 'errorDeudorFechaNac'];
 
 function esTipoRuc() {
     const tipo = (catalogos.tipos_documento || []).find((t) => String(t.tipo_dociden_id) === String(deudorTipoDoc?.value));
@@ -446,7 +604,7 @@ function esTipoRuc() {
 function alternarCamposPorTipo() {
     const ruc = esTipoRuc();
     if (grupoRazonSocial) grupoRazonSocial.hidden = !ruc;
-    [grupoApePaterno, grupoApeMaterno, grupoNombres].forEach((g) => {
+    [grupoApePaterno, grupoApeMaterno, grupoNombres, grupoFechaNac].forEach((g) => {
         if (g) g.hidden = ruc;
     });
 }
@@ -482,6 +640,7 @@ async function guardarDeudor(evento) {
         ape_paterno: ruc ? '' : deudorApePaterno.value.trim(),
         ape_materno: ruc ? '' : deudorApeMaterno.value.trim(),
         nombres: ruc ? '' : deudorNombres.value.trim(),
+        fecha_nacimiento: ruc ? '' : deudorFechaNac.value,
         direccion: deudorDireccion.value.trim()
     };
 
@@ -498,8 +657,26 @@ async function guardarDeudor(evento) {
         marcarError(deudorRazonSocial, 'errorDeudorRazonSocial', 'Ingresa la razón social.');
         valido = false;
     }
-    if (!ruc && (payload.ape_paterno === '' || payload.nombres === '')) {
-        marcarError(deudorApePaterno, 'errorDeudorApePaterno', 'Ingresa al menos el apellido paterno y los nombres.');
+    if (!ruc) {
+        // Las mismas reglas que «Datos generales de personas» (PersonaValidator)
+        const soloLetras = /^\p{L}[\p{L}\p{M}\s'.\-]*$/u;
+        [[deudorApePaterno, 'errorDeudorApePaterno', payload.ape_paterno, 'el apellido paterno'],
+         [deudorApeMaterno, 'errorDeudorApeMaterno', payload.ape_materno, 'el apellido materno'],
+         [deudorNombres, 'errorDeudorNombres', payload.nombres, 'los nombres']].forEach(([campo, idError, valor, etiqueta]) => {
+            if (valor === '') {
+                marcarError(campo, idError, `Ingresa ${etiqueta}.`);
+                valido = false;
+            } else if (valor.length < 2 || !soloLetras.test(valor)) {
+                marcarError(campo, idError, 'Solo se permiten letras, espacios, apóstrofo, guion y punto (mínimo 2).');
+                valido = false;
+            }
+        });
+    }
+    if (!ruc && payload.fecha_nacimiento === '') {
+        marcarError(deudorFechaNac, 'errorDeudorFechaNac', 'Ingresa la fecha de nacimiento.');
+        valido = false;
+    } else if (!ruc && payload.fecha_nacimiento > new Date().toISOString().slice(0, 10)) {
+        marcarError(deudorFechaNac, 'errorDeudorFechaNac', 'La fecha de nacimiento no puede ser futura.');
         valido = false;
     }
     if (!valido) {
@@ -527,6 +704,9 @@ async function guardarDeudor(evento) {
         if (d.per_nro_dociden) marcarError(deudorNroDoc, 'errorDeudorNroDoc', d.per_nro_dociden);
         if (d.per_razon_social) marcarError(deudorRazonSocial, 'errorDeudorRazonSocial', d.per_razon_social);
         if (d.per_ape_paterno) marcarError(deudorApePaterno, 'errorDeudorApePaterno', d.per_ape_paterno);
+        if (d.per_ape_materno) marcarError(deudorApeMaterno, 'errorDeudorApeMaterno', d.per_ape_materno);
+        if (d.per_nombres) marcarError(deudorNombres, 'errorDeudorNombres', d.per_nombres);
+        if (d.per_fecha_nacimiento) marcarError(deudorFechaNac, 'errorDeudorFechaNac', d.per_fecha_nacimiento);
         mostrarMensaje(mensajeFormularioDeudor, error.message || 'No se pudo registrar al deudor.');
     } finally {
         estadoBotonGuardar(btnGuardarDeudor, textoBtnGuardarDeudor, iconoBtnGuardarDeudor, false);
@@ -542,10 +722,13 @@ async function guardarDeudor(evento) {
 function configurarEventos() {
     buscarInput?.addEventListener('input', () => filtrar());
     filtroSituacion?.addEventListener('change', () => filtrar());
+    filtroTipo?.addEventListener('change', () => filtrar());
 
     document.getElementById('btnLimpiarFiltrosDeudor')?.addEventListener('click', () => {
         if (buscarInput) buscarInput.value = '';
         if (filtroSituacion) filtroSituacion.value = '';
+        if (filtroTipo) filtroTipo.value = '';
+        window.CustomSelect?.refrescar();
         filtrar();
     });
 

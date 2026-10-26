@@ -28,7 +28,7 @@ class CuotaAnualController
         requireLogin('/login_admin.php');
         requirePermission('colegiado_pago', 'view');
 
-        $pageTitle = 'Generación de cuotas por año';
+        $pageTitle = 'Generación de cuotas';
         $currentSection = 'Pagos';
         $currentSubsection = 'cuotas_anio';
 
@@ -50,7 +50,7 @@ class CuotaAnualController
     }
 
     /**
-     * GET/POST /api/pagos/colegiado/cuotas_anio -- resumen/detalle/guardar.
+     * GET/POST /api/pagos/colegiado/cuotas_anio -- resumen/detalle/guardar/generar_faltantes.
      */
     public function api(): void
     {
@@ -61,11 +61,11 @@ class CuotaAnualController
 
         $action = trim((string) ($_REQUEST['action'] ?? ''));
 
-        $permisosPorAccion = ['resumen' => 'view', 'detalle' => 'view', 'guardar' => 'create'];
+        $permisosPorAccion = ['resumen' => 'view', 'detalle' => 'view', 'guardar' => 'create', 'generar_faltantes' => 'create'];
 
         requireApiPermission(
             isset($permisosPorAccion[$action]) ? [['mod' => 'colegiado_pago', 'perm' => $permisosPorAccion[$action]]] : [],
-            $action === 'guardar'
+            in_array($action, ['guardar', 'generar_faltantes'], true)
         );
 
         try {
@@ -92,6 +92,18 @@ class CuotaAnualController
                         isset($_SESSION['user']['id']) ? (int) $_SESSION['user']['id'] : null
                     );
                     echo json_encode(['ok' => true, 'msg' => 'Cambios guardados.', 'data' => $resultado], JSON_UNESCAPED_UNICODE);
+                    break;
+
+                case 'generar_faltantes':
+                    $input = json_decode(file_get_contents('php://input'), true);
+                    $input = is_array($input) ? $input : $_POST;
+                    $monto = isset($input['monto']) && $input['monto'] !== '' ? (float) $input['monto'] : null;
+                    $resultado = $servicio->generarDesde(
+                        isset($input['desde']) ? (string) $input['desde'] : null,
+                        $monto,
+                        isset($_SESSION['user']['id']) ? (int) $_SESSION['user']['id'] : null
+                    );
+                    echo json_encode(['ok' => true, 'msg' => 'Cuotas generadas.', 'data' => $resultado], JSON_UNESCAPED_UNICODE);
                     break;
 
                 default:

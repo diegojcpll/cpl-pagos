@@ -41,6 +41,7 @@ const personaTipoPersona = document.getElementById('personaTipoPersona');
 const personaTipoDocumento = document.getElementById('personaTipoDocumento');
 const personaNroDocumento = document.getElementById('personaNroDocumento');
 const personaGenero = document.getElementById('personaGenero');
+const personaFechaNacimiento = document.getElementById('personaFechaNacimiento');
 const personaApePaterno = document.getElementById('personaApePaterno');
 const personaApeMaterno = document.getElementById('personaApeMaterno');
 const personaNombres = document.getElementById('personaNombres');
@@ -64,11 +65,14 @@ const CAMPOS_CON_ERROR = {
     tipo_dociden_id: [personaTipoDocumento, document.getElementById('errorPersonaTipoDocumento')],
     per_nro_dociden: [personaNroDocumento, document.getElementById('errorPersonaNroDocumento')],
     per_genero: [personaGenero, document.getElementById('errorPersonaGenero')],
+    per_fecha_nacimiento: [personaFechaNacimiento, document.getElementById('errorPersonaFechaNacimiento')],
     per_ape_paterno: [personaApePaterno, document.getElementById('errorPersonaApePaterno')],
     per_ape_materno: [personaApeMaterno, document.getElementById('errorPersonaApeMaterno')],
     per_nombres: [personaNombres, document.getElementById('errorPersonaNombres')],
     per_razon_social: [personaRazonSocial, document.getElementById('errorPersonaRazonSocial')],
     per_email: [personaEmail, document.getElementById('errorPersonaEmail')],
+    per_telefono: [document.getElementById('personaTelefono'), document.getElementById('errorPersonaTelefono')],
+    per_celular: [document.getElementById('personaCelular'), document.getElementById('errorPersonaCelular')],
 };
 
 const modalEstadoPersona = document.getElementById('modalEstadoPersona');
@@ -649,7 +653,7 @@ function ajustarPorTipoPersona(autoseleccionarDocumento = false) {
     const esJuridica = personaTipoPersona.value === 'E';
     const grupo = (campo) => campo?.closest('.maintenance-form__group');
 
-    [personaApePaterno, personaApeMaterno, personaNombres, personaGenero].forEach((campo) => {
+    [personaApePaterno, personaApeMaterno, personaNombres, personaGenero, personaFechaNacimiento].forEach((campo) => {
         const g = grupo(campo);
         if (g) g.hidden = esJuridica;
     });
@@ -709,6 +713,7 @@ async function abrirModalEditarPersona(id) {
     personaTipoDocumento.value = registro.tipo_dociden_id || '';
     personaNroDocumento.value = registro.per_nro_dociden || '';
     personaGenero.value = registro.per_genero || '';
+    personaFechaNacimiento.value = registro.per_fecha_nacimiento || '';
     personaApePaterno.value = registro.per_ape_paterno || '';
     personaApeMaterno.value = registro.per_ape_materno || '';
     personaNombres.value = registro.per_nombres || '';
@@ -771,6 +776,7 @@ async function manejarSubmitPersona(evento) {
         tipo_dociden_id: personaTipoDocumento.value,
         nro_dociden: personaNroDocumento.value.trim(),
         genero: personaGenero.value,
+        fecha_nacimiento: personaFechaNacimiento.value,
         ape_paterno: personaApePaterno.value.replace(/\s+/g, ' ').trim(),
         ape_materno: personaApeMaterno.value.replace(/\s+/g, ' ').trim(),
         nombres: personaNombres.value.replace(/\s+/g, ' ').trim(),
@@ -806,9 +812,43 @@ async function manejarSubmitPersona(evento) {
             mostrarErrorCampoPersona('per_razon_social', 'Ingresa la razón social.');
             formularioValido = false;
         }
-    } else if (payload.ape_paterno === '' || payload.nombres === '') {
-        mostrarErrorCampoPersona('per_ape_paterno', 'Ingresa al menos el apellido paterno y los nombres.');
+    } else {
+        // Nombres y ambos apellidos obligatorios, solo letras (las mismas reglas que PersonaValidator)
+        const soloLetras = /^\p{L}[\p{L}\p{M}\s'.\-]*$/u;
+        [['per_ape_paterno', payload.ape_paterno, 'el apellido paterno'],
+         ['per_ape_materno', payload.ape_materno, 'el apellido materno'],
+         ['per_nombres', payload.nombres, 'los nombres']].forEach(([clave, valor, etiqueta]) => {
+            if (valor === '') {
+                mostrarErrorCampoPersona(clave, `Ingresa ${etiqueta}.`);
+                formularioValido = false;
+            } else if (valor.length < 2 || !soloLetras.test(valor)) {
+                mostrarErrorCampoPersona(clave, 'Solo se permiten letras, espacios, apóstrofo, guion y punto (mínimo 2).');
+                formularioValido = false;
+            }
+        });
+    }
+
+    if (payload.telefono !== '') {
+        const digitos = payload.telefono.replace(/\D/g, '');
+        if (!/^[0-9+()\s\-]+$/.test(payload.telefono) || digitos.length < 6 || digitos.length > 15) {
+            mostrarErrorCampoPersona('per_telefono', 'Ingresa un teléfono válido (de 6 a 15 dígitos).');
+            formularioValido = false;
+        }
+    }
+    if (payload.celular !== '' && !/^(\+?51)?9\d{8}$/.test(payload.celular.replace(/[\s\-]/g, ''))) {
+        mostrarErrorCampoPersona('per_celular', 'Ingresa un celular válido: 9 dígitos que empiecen con 9.');
         formularioValido = false;
+    }
+
+    if (payload.tipo_persona !== 'E') {
+        const hoy = new Date().toISOString().slice(0, 10);
+        if (payload.fecha_nacimiento === '') {
+            mostrarErrorCampoPersona('per_fecha_nacimiento', 'Ingresa la fecha de nacimiento.');
+            formularioValido = false;
+        } else if (payload.fecha_nacimiento > hoy) {
+            mostrarErrorCampoPersona('per_fecha_nacimiento', 'La fecha de nacimiento no puede ser futura.');
+            formularioValido = false;
+        }
     }
 
     if (payload.email !== '' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) {

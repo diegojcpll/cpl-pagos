@@ -238,6 +238,12 @@ if (!function_exists('e')) {
                                 </div>
 
                                 <div class="maintenance-form__group">
+                                    <label for="personaFechaNacimiento">Fecha de nacimiento <span class="maintenance-form__required" aria-hidden="true">*</span></label>
+                                    <input type="date" id="personaFechaNacimiento" min="1900-01-01">
+                                    <small class="maintenance-form__error" id="errorPersonaFechaNacimiento" aria-live="polite"></small>
+                                </div>
+
+                                <div class="maintenance-form__group">
                                     <label for="personaNacionalidad">Nacionalidad</label>
                                     <select id="personaNacionalidad" data-cs-select>
                                         <option value="">Sin especificar</option>
@@ -246,12 +252,14 @@ if (!function_exists('e')) {
 
                                 <div class="maintenance-form__group">
                                     <label for="personaTelefono">Teléfono</label>
-                                    <input type="text" id="personaTelefono" maxlength="255" placeholder="Ej: 074 205544" autocomplete="off">
+                                    <input type="text" id="personaTelefono" maxlength="20" placeholder="Ej: 074 205544" autocomplete="off">
+                                    <small class="maintenance-form__error" id="errorPersonaTelefono" aria-live="polite"></small>
                                 </div>
 
                                 <div class="maintenance-form__group">
                                     <label for="personaCelular">Celular</label>
-                                    <input type="text" id="personaCelular" maxlength="255" placeholder="Ej: 979 000 000" autocomplete="off">
+                                    <input type="text" id="personaCelular" maxlength="15" placeholder="Ej: 979 000 000" autocomplete="off">
+                                    <small class="maintenance-form__error" id="errorPersonaCelular" aria-live="polite"></small>
                                 </div>
 
                             </div>

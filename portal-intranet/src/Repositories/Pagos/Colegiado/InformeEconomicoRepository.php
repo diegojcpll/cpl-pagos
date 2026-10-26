@@ -57,8 +57,10 @@ final class InformeEconomicoRepository extends BaseRepository
     public function colegiadosPorEstado(): array
     {
         return $this->consultar(
-            'SELECT COALESCE(eh.esthab_nombre, \'Sin estado\') AS estado, COUNT(*) AS total
+            // Se cuentan personas activas, no filas: un colegiado con dos registros contaba doble
+            'SELECT COALESCE(eh.esthab_nombre, \'Sin estado\') AS estado, COUNT(DISTINCT c.per_id) AS total
                FROM COLEGIADO c
+               JOIN PERSONA p ON p.per_id = c.per_id AND p.per_estado = 1
                LEFT JOIN ESTADO_HABILITACION eh ON eh.esthab_id = c.esthab_id
               GROUP BY estado
               ORDER BY total DESC'

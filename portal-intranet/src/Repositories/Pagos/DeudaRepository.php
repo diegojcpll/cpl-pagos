@@ -21,7 +21,9 @@ final class DeudaRepository extends Repository
     {
         return $this->consultar(
             'SELECT ' . self::SELECT_BASE . ' ' . self::FROM_BASE
-            . ' WHERE d.per_id = ? ORDER BY d.deu_saldo > 0 DESC, d.deu_fecha_generacion DESC',
+            // Las cuotas de meses futuros sin pagar no se muestran: la deuda del colegiado llega hasta el mes vigente
+            . ' WHERE d.per_id = ? AND (d.deu_saldo <= 0 OR d.deu_fecha_generacion IS NULL OR d.deu_fecha_generacion <= NOW())'
+            . ' ORDER BY d.deu_saldo > 0 DESC, d.deu_fecha_generacion DESC',
             [$perId]
         );
     }

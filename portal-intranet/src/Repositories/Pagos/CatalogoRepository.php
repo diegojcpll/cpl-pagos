@@ -45,7 +45,7 @@ final class CatalogoRepository extends Repository
     public function conceptosCobroActivos(): array
     {
         return $this->consultar(
-            'SELECT c.conc_id, c.conc_nombre, r.rg_pct_uit
+            'SELECT c.conc_id, c.conc_codigo, c.conc_nombre, r.rg_pct_uit
                FROM CONCEPTO_COBRO c
                LEFT JOIN concepto_regla r ON r.conc_id = c.conc_id
               WHERE c.conc_estado = 1
@@ -80,6 +80,16 @@ final class CatalogoRepository extends Repository
         $fila = $this->consultarUna('SELECT conc_id FROM CONCEPTO_COBRO WHERE conc_codigo = ? LIMIT 1', [$codigo]);
 
         return $fila !== null ? (int) $fila['conc_id'] : null;
+    }
+
+    public function personaActiva(int $perId): bool
+    {
+        return $this->consultarUna('SELECT 1 FROM PERSONA WHERE per_id = ? AND per_estado = 1 LIMIT 1', [$perId]) !== null;
+    }
+
+    public function conceptoActivo(int $concId): bool
+    {
+        return $this->consultarUna('SELECT 1 FROM CONCEPTO_COBRO WHERE conc_id = ? AND conc_estado = 1 LIMIT 1', [$concId]) !== null;
     }
 
     /** @return array<int,array{fp_codigo:string,fp_nombre:string}> */

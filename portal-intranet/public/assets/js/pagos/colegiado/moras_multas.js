@@ -55,6 +55,10 @@
         return String(valor ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
     }
 
+    // Importe sin el símbolo: la unidad (S/) va en el encabezado de la columna
+
+    const importe = (valor) => (Number(valor) || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
     const formatearMoneda = (valor) => 'S/ ' + (Number(valor) || 0).toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
     function avisarError(titulo, error) {
@@ -183,7 +187,7 @@
                 <td class="column-id">${escaparHtml(f.num_colegiatura)}</td>
                 <td class="col-nombre category-name">${escaparHtml(f.nombre)}${f.multa_pendiente ? '<br><small>Multa por mora pendiente</small>' : ''}</td>
                 <td class="col-center">${Number(f.cuotas_vencidas) || 0}</td>
-                <td class="column-money">${formatearMoneda(f.saldo_vencido)}</td>
+                <td class="column-money">${importe(f.saldo_vencido)}</td>
                 <td class="col-center">${badgeNivel(f)}</td>
                 <td class="col-center">${escaparHtml(f.esthab_nombre || '—')}</td>
                 <td class="column-actions"><div class="row-actions row-actions--inline">${botonMulta(f)}</div></td>

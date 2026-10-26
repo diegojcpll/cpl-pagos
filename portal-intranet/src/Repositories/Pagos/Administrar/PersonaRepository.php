@@ -19,7 +19,7 @@ final class PersonaRepository extends Repository
     private const SELECT_BASE = '
         p.per_id, p.per_tipo_persona, p.tipo_dociden_id, p.per_nro_dociden,
         p.per_ape_paterno, p.per_ape_materno, p.per_nombres, p.per_razon_social,
-        p.nac_nombre, p.per_genero, p.per_direccion, p.ubigeo_id,
+        p.nac_nombre, p.per_genero, p.per_fecha_nacimiento, p.per_direccion, p.ubigeo_id,
         p.per_telefono, p.per_celular, p.per_email, p.per_estado,
         td.tipo_dociden_abreviatura, u.ubigeo_dis, u.ubigeo_prov
     ';
@@ -69,13 +69,14 @@ final class PersonaRepository extends Repository
         $this->ejecutar(
             'INSERT INTO PERSONA (
                 per_tipo_persona, tipo_dociden_id, per_nro_dociden, per_ape_paterno, per_ape_materno,
-                per_nombres, per_razon_social, nac_nombre, per_genero, per_direccion, ubigeo_id,
+                per_nombres, per_razon_social, nac_nombre, per_genero, per_fecha_nacimiento, per_direccion, ubigeo_id,
                 per_telefono, per_celular, per_email, per_estado
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)',
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)',
             [
                 $datos['tipo_persona'], $datos['tipo_dociden_id'], $datos['nro_dociden'],
                 $datos['ape_paterno'] ?: null, $datos['ape_materno'] ?: null, $datos['nombres'] ?: null,
                 $datos['razon_social'] ?: null, $datos['nacionalidad'] ?: null, $datos['genero'] ?: null,
+                $datos['fecha_nacimiento'] ?: null,
                 $datos['direccion'] ?: null, $datos['ubigeo_id'] ?: null,
                 $datos['telefono'] ?: null, $datos['celular'] ?: null, $datos['email'] ?: null,
             ]
@@ -92,13 +93,14 @@ final class PersonaRepository extends Repository
             'UPDATE PERSONA SET
                 per_tipo_persona = ?, tipo_dociden_id = ?, per_nro_dociden = ?,
                 per_ape_paterno = ?, per_ape_materno = ?, per_nombres = ?, per_razon_social = ?,
-                nac_nombre = ?, per_genero = ?, per_direccion = ?, ubigeo_id = ?,
+                nac_nombre = ?, per_genero = ?, per_fecha_nacimiento = ?, per_direccion = ?, ubigeo_id = ?,
                 per_telefono = ?, per_celular = ?, per_email = ?
              WHERE per_id = ?',
             [
                 $datos['tipo_persona'], $datos['tipo_dociden_id'], $datos['nro_dociden'],
                 $datos['ape_paterno'] ?: null, $datos['ape_materno'] ?: null, $datos['nombres'] ?: null,
                 $datos['razon_social'] ?: null, $datos['nacionalidad'] ?: null, $datos['genero'] ?: null,
+                $datos['fecha_nacimiento'] ?: null,
                 $datos['direccion'] ?: null, $datos['ubigeo_id'] ?: null,
                 $datos['telefono'] ?: null, $datos['celular'] ?: null, $datos['email'] ?: null,
                 $id,

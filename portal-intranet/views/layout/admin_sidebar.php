@@ -82,7 +82,7 @@ if (!function_exists('esAjaxNavPiloto')) {
             'colegiado_pago', 'gestionar_pagos_eventos', 'dashboard', 'colegiatura_dashboard',
             'eventos_dashboard', 'pagos_dashboard', 'sanciones', 'miembros_vitalicios', 'exoneraciones_cuotas', 'renuncias_orden',
             'reportes_colegiado', 'reportes_colegiatura',
-            'reportes_graficos_1', 'reportes_graficos_2', 'reportes_graficos_3', 'reportes_graficos_4', 'reportes_graficos_5', 'reportes_graficos_6', 'reportes_graficos_7', 'reportes_graficos_8',
+            'reportes_graficos_1', 'reportes_graficos_2', 'reportes_graficos_3', 'reportes_graficos_4', 'reportes_graficos_5', 'reportes_graficos_6', 'reportes_graficos_7', 'reportes_graficos_8', 'reportes_graficos_9',
         ];
 
         return in_array($key, $piloto, true) ? '1' : '0';

@@ -38,7 +38,7 @@ final class RegistrarPagoService
      * @param array<int,array{deu_id:int,monto:float}> $aplicaciones
      * @return PagoDto[] una fila por cada deuda que cubrió este pago
      */
-    public function registrar(array $aplicaciones, string $fpCodigo, int $traId, ?string $referencia = null, bool $avisar = true): array
+    public function registrar(array $aplicaciones, string $fpCodigo, int $traId, ?string $referencia = null, bool $avisar = true, ?string $voucher = null): array
     {
         $errorFormaPago = PagoValidator::validarFormaPago($fpCodigo);
 
@@ -87,6 +87,15 @@ final class RegistrarPagoService
             ];
         }
 
+        if ($errorFormaPago === null) {
+            // Una forma de pago desactivada en su mantenimiento ya no se puede usar para cobrar
+            $consulta = $this->deudas->conexion()->prepare('SELECT 1 FROM FORMA_DE_PAGO WHERE fp_codigo = ? AND fp_estado = 1 LIMIT 1');
+            $consulta->execute([$fpCodigo]);
+            if ($consulta->fetchColumn() === false) {
+                $errorFormaPago = 'La forma de pago no existe o está desactivada.';
+            }
+        }
+
         if ($errorFormaPago !== null) {
             $errores['fp_codigo'] = $errorFormaPago;
         }
@@ -106,7 +115,7 @@ final class RegistrarPagoService
         }
 
         try {
-            $pagoId = $this->pagos->crear((int) $perId, $montoTotal, $fpCodigo, $traId, $referencia);
+            $pagoId = $this->pagos->crear((int) $perId, $montoTotal, $fpCodigo, $traId, $referencia, $voucher);
 
             foreach ($validadas as $aplicacion) {
                 // Saldo vigente con la fila bloqueada: si otro pago lo cambió mientras tanto, se rechaza este.

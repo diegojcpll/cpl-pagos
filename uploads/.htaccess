@@ -1,0 +1,4 @@
+# Archivos subidos por usuarios: nunca se ejecutan como script.
+<FilesMatch "(?i)\.(php[0-9]*|phtml|phar|pl|py|cgi|sh|asp|aspx|jsp)$">
+    Require all denied
+</FilesMatch>

@@ -486,13 +486,15 @@ $adminMenu = [
             [
                 'label' => 'Colegiado',
                 'items' => [
-                    ['key' => 'colegiado_pago', 'label' => 'Gestionar pagos del colegiado', 'icon' => 'fa-solid fa-address-card', 'url' => $basePath . '/colegiado_pago'],
+                    // OCULTO del sidebar (a pedido del docente): todo se hace desde Registrar deuda y Registrar pago.
+                    // La ruta y el código siguen; para volver a mostrarlo, descomentar.
+                    // ['key' => 'colegiado_pago', 'label' => 'Gestionar pagos del colegiado', 'icon' => 'fa-solid fa-address-card', 'url' => $basePath . '/colegiado_pago'],
                     // Las pantallas siguientes comparten los permisos de 'colegiado_pago' (ver, registrar
                     // deuda, registrar pago, emitir/anular comprobante, extornar), salvo Moras y multas,
                     // Recalcular habilitación y Cierre de caja, que tienen su propio módulo de permisos.
                     [
                         'key' => 'cuotas_anio',
-                        'label' => 'Generación de cuotas por año',
+                        'label' => 'Generación de cuotas',
                         'icon' => 'fa-solid fa-layer-group',
                         'url' => $basePath . '/cuotas_anio',
                         'permission' => ['mod' => 'colegiado_pago', 'perm' => 'view'],
@@ -505,12 +507,22 @@ $adminMenu = [
                         'permission' => ['mod' => 'colegiado_pago', 'perm' => 'create'],
                     ],
                     [
+                        // Deudas a externos pendientes de aprobación (sustento + segundo usuario)
+                        'key' => 'aprobacion_deudas',
+                        'label' => 'Aprobación de deudas',
+                        'icon' => 'fa-solid fa-file-circle-check',
+                        'url' => $basePath . '/aprobacion_deudas',
+                        'permission' => ['mod' => 'colegiado_pago', 'perm' => 'view'],
+                    ],
+                    [
                         'key' => 'registrar_pago',
                         'label' => 'Registrar pago',
                         'icon' => 'fa-solid fa-cash-register',
                         'url' => $basePath . '/registrar_pago',
                         'permission' => ['mod' => 'colegiado_pago', 'perm' => 'register_payment'],
                     ],
+                    // OCULTO del sidebar (a pedido); la ruta y el código siguen. Para volver a mostrarlo, descomentar.
+                    /*
                     [
                         'key' => 'comprobante_pago',
                         'label' => 'Comprobantes',
@@ -518,6 +530,9 @@ $adminMenu = [
                         'url' => $basePath . '/comprobantes_pago',
                         'permission' => ['mod' => 'colegiado_pago', 'perm' => 'view'],
                     ],
+                    */
+                    // OCULTO del sidebar (a pedido); la ruta y el código siguen. Para volver a mostrarlo, descomentar.
+                    /*
                     [
                         'key' => 'anulaciones_pagos',
                         'label' => 'Anulaciones y extornos',
@@ -525,6 +540,9 @@ $adminMenu = [
                         'url' => $basePath . '/anulaciones_pagos',
                         'permission' => ['mod' => 'colegiado_pago', 'perm' => 'view'],
                     ],
+                    */
+                    // OCULTO del sidebar (a pedido); la ruta y el código siguen. Para volver a mostrarlo, descomentar.
+                    /*
                     [
                         'key' => 'moras_multas',
                         'label' => 'Moras y multas',
@@ -532,6 +550,7 @@ $adminMenu = [
                         'url' => $basePath . '/moras_multas',
                         'permission' => ['mod' => 'moras_multas', 'perm' => 'view'],
                     ],
+                    */
                     [
                         'key' => 'recalcular_habilitacion',
                         'label' => 'Recalcular habilitación',
@@ -563,7 +582,7 @@ $adminMenu = [
                 ],
             ],
             [
-                'label' => 'Reportes gráficos',
+                'label' => 'Reportes',
                 'items' => [
                     [
                         'key' => 'reportes_graficos_1',
@@ -591,6 +610,13 @@ $adminMenu = [
                         'label' => 'Morosidad',
                         'icon' => 'fa-solid fa-hourglass-half',
                         'url' => $basePath . '/reportes_graficos?r=4',
+                        'permission' => ['mod' => 'reportes_graficos_pagos', 'perm' => 'view'],
+                    ],
+                    [
+                        'key' => 'reportes_graficos_9',
+                        'label' => 'Moras y multas',
+                        'icon' => 'fa-solid fa-gavel',
+                        'url' => $basePath . '/reportes_graficos?r=9',
                         'permission' => ['mod' => 'reportes_graficos_pagos', 'perm' => 'view'],
                     ],
                     [

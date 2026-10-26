@@ -42,6 +42,14 @@ final class CierreCajaService
         $totalesSistema = $this->cierres->totalesSistemaPorFecha($fecha);
         $formas = $this->catalogos->formasPagoActivas();
 
+        // Una forma de pago desactivada después de cobrar con ella también aparece: si no, la caja no cuadra con lo cobrado
+        $listadas = array_column($formas, 'fp_codigo');
+        foreach (array_keys($totalesSistema) as $codigo) {
+            if (!in_array((string) $codigo, $listadas, true)) {
+                $formas[] = ['fp_codigo' => (string) $codigo, 'fp_nombre' => $codigo . ' (desactivada)'];
+            }
+        }
+
         return array_map(static fn (array $f): array => [
             'fp_codigo' => $f['fp_codigo'],
             'fp_nombre' => $f['fp_nombre'],
@@ -56,6 +64,29 @@ final class CierreCajaService
     {
         if ($fecha === '') {
             throw new ValidationException(['cc_fecha' => 'Selecciona la fecha a cerrar.']);
+        }
+
+        // Fecha real (antes 2026-02-31 se guardaba como 0000-00-00) y nunca futura:
+        // no se puede cerrar una caja que todavía no ha cobrado
+        $fechaValida = \DateTimeImmutable::createFromFormat('!Y-m-d', $fecha);
+        if ($fechaValida === false || $fechaValida->format('Y-m-d') !== $fecha) {
+            throw new ValidationException(['cc_fecha' => 'Ingresa una fecha válida.']);
+        }
+        if ($fechaValida > new \DateTimeImmutable('today')) {
+            throw new ValidationException(['cc_fecha' => 'No se puede cerrar la caja de una fecha futura.']);
+        }
+
+        // Lo declarado es dinero contado: no puede ser negativo
+        $formasValidas = array_map('strval', array_column($this->totalesParaFecha($fecha), 'fp_codigo'));
+        foreach ($detalle as $d) {
+            $declarado = $d['declarado'] ?? 0;
+            $fpCodigo = (string) ($d['fp_codigo'] ?? '');
+            if (!is_numeric($declarado) || (float) $declarado < 0 || (float) $declarado > 1000000) {
+                throw new ValidationException(['declarado' => 'El monto declarado de ' . ($fpCodigo !== '' ? $fpCodigo : 'una forma de pago') . ' debe ser un número entre 0 y 1 000 000.']);
+            }
+            if ($fpCodigo !== '' && !in_array($fpCodigo, $formasValidas, true)) {
+                throw new ValidationException(['declarado' => 'La forma de pago ' . $fpCodigo . ' no existe o está desactivada.']);
+            }
         }
 
         if ($this->cierres->buscarPorFecha($fecha) !== null) {

@@ -21,6 +21,13 @@ if (!function_exists('e')) {
 <body>
 
 <!-- CSS propio de esta pantalla (el mapa de admin_head.php solo carga colegiado_pago.css). -->
+<style>
+    /* «Nueva deuda»: un poco más ancha que el modal estándar (420 px), con los campos bien espaciados. */
+    .maintenance-modal__dialog--medio { width: min(94vw, 640px); }
+    #modalDeuda .maintenance-modal__body { display: flex; flex-direction: column; gap: 18px; }
+    #modalDeuda .maintenance-form__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    @media (max-width: 560px) { #modalDeuda .maintenance-form__grid { grid-template-columns: 1fr; } }
+</style>
 
 <?php require_once VIEWS_PATH . '/layout/admin_topbar.php'; ?>
 
@@ -61,6 +68,14 @@ if (!function_exists('e')) {
                         <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
                         <input type="search" id="buscarDeudor" placeholder="Buscar por apellidos, nombres, registro CPP, RUC o documento..." autocomplete="off">
                     </div>
+                </div>
+                <div class="maintenance-filter">
+                    <label for="filtroTipoDeuda">Tipo</label>
+                    <select id="filtroTipoDeuda" name="filtroTipoDeuda" data-cs-select>
+                        <option value="" selected>Todos</option>
+                        <option value="COL">Colegiados</option>
+                        <option value="EXT">Externos</option>
+                    </select>
                 </div>
                 <div class="maintenance-filter">
                     <label for="filtroSituacionDeuda">Situación</label>
@@ -107,7 +122,7 @@ if (!function_exists('e')) {
                                 <th scope="col">Razón social / Apellidos y nombres</th>
                                 <th scope="col">Identificador</th>
                                 <th scope="col">Tipo</th>
-                                <th scope="col" class="column-money">Saldo pendiente</th>
+                                <th scope="col" class="column-money">Saldo pendiente (S/)</th>
                                 <th scope="col">Situación</th>
                                 <th scope="col" class="column-actions">Acciones</th>
                             </tr>
@@ -139,7 +154,7 @@ if (!function_exists('e')) {
 <!-- Modal Nueva deuda -->
 <div class="maintenance-modal" id="modalDeuda" role="dialog" aria-modal="true" aria-labelledby="tituloModalDeuda" hidden>
     <div class="maintenance-modal__backdrop" data-close-modal="deuda"></div>
-    <div class="maintenance-modal__dialog">
+    <div class="maintenance-modal__dialog maintenance-modal__dialog--medio">
         <header class="maintenance-modal__header">
             <div>
                 <h2 id="tituloModalDeuda">Nueva deuda</h2>
@@ -162,23 +177,49 @@ if (!function_exists('e')) {
                     <small class="maintenance-form__error" id="errorDeudaConcepto" aria-live="polite"></small>
                 </div>
 
+                <div id="grupoDeudaPeriodo" hidden>
+                    <div class="maintenance-form__grid">
+                        <div class="maintenance-form__group">
+                            <label for="deudaPeriodo">Generar desde el mes <span class="maintenance-form__required">*</span></label>
+                            <select id="deudaPeriodo" data-cs-select></select>
+                            <small class="maintenance-form__error" id="errorDeudaPeriodo" aria-live="polite"></small>
+                        </div>
+
+                        <div class="maintenance-form__group">
+                            <label for="deudaCantidad">Cantidad de cuotas <span class="maintenance-form__required">*</span></label>
+                            <select id="deudaCantidad" data-cs-select></select>
+                            <small class="maintenance-form__error" id="errorDeudaCantidad" aria-live="polite"></small>
+                        </div>
+                    </div>
+                    <p class="maintenance-form__help" id="resumenCuotasDeuda" style="margin-top:8px"></p>
+                </div>
+
                 <div class="maintenance-form__grid">
                     <div class="maintenance-form__group">
-                        <label for="deudaMonto">Monto <span class="maintenance-form__required">*</span></label>
+                        <label for="deudaMonto" id="etiquetaDeudaMonto">Monto <span class="maintenance-form__required">*</span></label>
                         <input type="number" id="deudaMonto" min="0.01" step="0.01" placeholder="Ej: 50.00" required>
                         <small class="maintenance-form__error" id="errorDeudaMonto" aria-live="polite"></small>
                     </div>
 
                     <div class="maintenance-form__group">
-                        <label for="deudaVencimiento">Fecha de vencimiento</label>
+                        <label for="deudaVencimiento">Fecha de vencimiento <span class="maintenance-form__required">*</span></label>
                         <input type="date" id="deudaVencimiento">
+                        <small class="maintenance-form__error" id="errorDeudaVencimiento" aria-live="polite"></small>
                     </div>
                 </div>
 
-                <div class="maintenance-form__group">
+                <div class="maintenance-form__group" id="grupoDeudaDescripcion">
                     <label for="deudaDescripcion">Descripción</label>
                     <input type="text" id="deudaDescripcion" maxlength="255" placeholder="Ej: Cuota ordinaria - setiembre 2026" autocomplete="off">
                     <small class="maintenance-form__error" id="errorDeudaDescripcion" aria-live="polite"></small>
+                </div>
+
+                <!-- Solo para externos: la deuda queda pendiente hasta que otro usuario la apruebe -->
+                <div class="maintenance-form__group" id="grupoDeudaSustento" hidden>
+                    <label for="deudaSustento">Sustento <span class="maintenance-form__required">*</span></label>
+                    <textarea id="deudaSustento" rows="3" maxlength="500" placeholder="Ej: Alquiler del auditorio el 15/11, solicitud N.° 23 firmada por el interesado"></textarea>
+                    <small class="maintenance-form__help">Esta persona no es colegiada: la deuda quedará pendiente hasta que otro usuario la apruebe en «Aprobación de deudas».</small>
+                    <small class="maintenance-form__error" id="errorDeudaSustento" aria-live="polite"></small>
                 </div>
             </div>
 
@@ -242,13 +283,21 @@ if (!function_exists('e')) {
                     </div>
 
                     <div class="maintenance-form__group" id="grupoApeMaterno">
-                        <label for="deudorApeMaterno">Apellido materno</label>
+                        <label for="deudorApeMaterno">Apellido materno <span class="maintenance-form__required">*</span></label>
                         <input type="text" id="deudorApeMaterno" maxlength="255" autocomplete="off">
+                        <small class="maintenance-form__error" id="errorDeudorApeMaterno" aria-live="polite"></small>
                     </div>
 
                     <div class="maintenance-form__group" id="grupoNombres">
                         <label for="deudorNombres">Nombres <span class="maintenance-form__required">*</span></label>
                         <input type="text" id="deudorNombres" maxlength="255" autocomplete="off">
+                        <small class="maintenance-form__error" id="errorDeudorNombres" aria-live="polite"></small>
+                    </div>
+
+                    <div class="maintenance-form__group" id="grupoFechaNac">
+                        <label for="deudorFechaNac">Fecha de nacimiento <span class="maintenance-form__required">*</span></label>
+                        <input type="date" id="deudorFechaNac" min="1900-01-01">
+                        <small class="maintenance-form__error" id="errorDeudorFechaNac" aria-live="polite"></small>
                     </div>
 
                     <div class="maintenance-form__group">

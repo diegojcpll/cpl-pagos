@@ -1,7 +1,7 @@
 <?php
 // ==============================================================================
-// VISTA: Reportes gráficos de Pagos (gráfico + tabla). Una sola vista para los 8 reportes: el grupo
-// «Reportes gráficos» del menú abre cada uno con ?r=N. De solo lectura.
+// VISTA: Reportes de Pagos (gráfico + tabla). Una sola vista para los 9 reportes: el grupo
+// «Reportes» del menú abre cada uno con ?r=N. De solo lectura.
 // NOTA: ReporteGraficoController::index() pasa $n (el número de reporte). Los datos llegan de
 // /api/pagos/reportes_graficos y los dibuja public/assets/js/pagos/reportes_graficos.js (Chart.js).
 // ==============================================================================
@@ -16,6 +16,7 @@ $reportes = [
     6 => ['Comprobantes', 'fa-file-invoice', 'Comprobantes emitidos (registro de ventas)', 'Comprobantes por periodo con el IGV generado. Fuente: Comprobantes y Anulaciones y extornos.', true, false],
     7 => ['Cierres de caja', 'fa-scale-balanced', 'Cierres de caja y diferencias', 'Diferencia diaria entre lo declarado por el cajero y lo registrado por el sistema. Fuente: Cierre de caja.', true, false],
     8 => ['Pagos de eventos', 'fa-calendar-days', 'Pagos de cursos y eventos', 'Lo pagado y pendiente por evento según su fecha de realización. Fuente: Gestionar pagos de eventos.', true, false],
+    9 => ['Moras y multas', 'fa-gavel', 'Moras y multas de los colegiados', 'Colegiados con cuotas vencidas, su nivel de mora (según la configuración vigente) y si tienen una multa por mora pendiente de pago. Fuente: Registrar pago y Recalcular habilitación.', false, true],
 ];
 
 $n = isset($reportes[(int) ($n ?? 1)]) ? (int) $n : 1;
@@ -108,6 +109,21 @@ $filtros = [
                             <label for="f8Buscar">Buscar evento</label>
                             <input type="search" id="f8Buscar" placeholder="Nombre del curso o evento" autocomplete="off">
                         </div>',
+    9 => '
+                        <div class="maintenance-filter">
+                            <label for="f9Nivel">Nivel de mora</label>
+                            <select id="f9Nivel">
+                                <option value="">Todos los niveles</option>
+                                <option value="OK">Leve (con cuotas vencidas)</option>
+                                <option value="INH">Inhabilitación</option>
+                                <option value="SUS">Suspensión</option>
+                            </select>
+                        </div>
+                        <div class="maintenance-filter rg-buscar">
+                            <label for="f9Buscar">Buscar colegiado</label>
+                            <input type="search" id="f9Buscar" placeholder="Nombre o N.° de colegiatura" autocomplete="off">
+                        </div>
+                        <label class="rg-check"><input type="checkbox" id="f9Multa"> Solo con multa pendiente</label>',
 ];
 ?>
 <!DOCTYPE html>
@@ -129,7 +145,7 @@ $filtros = [
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span>Pagos</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
-                <span>Reportes gráficos</span>
+                <span>Reportes</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span class="admin-breadcrumb__current" aria-current="page"><?= e($etiqueta); ?></span>
             </nav>

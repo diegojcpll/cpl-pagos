@@ -7,10 +7,27 @@ namespace PortalIntranet\Validators\Pagos\Colegiado;
 /** Reglas de validación para registrar una deuda manual (DEUDA). */
 final class DeudaValidator
 {
-    /** @return array<string,string> errores por campo; vacío si es válido */
-    public static function validar(int $concId, float $monto, string $descripcion): array
+    /**
+     * @param string|null $fechaVencimiento null = no se valida (cuotas por mes: el vencimiento lo fija la tarifa)
+     * @return array<string,string> errores por campo; vacío si es válido
+     */
+    public static function validar(int $concId, float $monto, string $descripcion, ?string $fechaVencimiento = null): array
     {
         $errores = [];
+
+        // Sin vencimiento la deuda nunca entra en mora ni en los reportes de morosidad
+        if ($fechaVencimiento !== null) {
+            $fecha = \DateTimeImmutable::createFromFormat('!Y-m-d', $fechaVencimiento);
+            if ($fechaVencimiento === '') {
+                $errores['deu_fecha_vencimiento'] = 'Ingresa la fecha de vencimiento.';
+            } elseif ($fecha === false || $fecha->format('Y-m-d') !== $fechaVencimiento) {
+                $errores['deu_fecha_vencimiento'] = 'Ingresa una fecha de vencimiento válida.';
+            } elseif ($fecha < new \DateTimeImmutable('today')) {
+                $errores['deu_fecha_vencimiento'] = 'La fecha de vencimiento no puede ser anterior a hoy.';
+            } elseif ($fecha > new \DateTimeImmutable('today +5 years')) {
+                $errores['deu_fecha_vencimiento'] = 'La fecha de vencimiento es demasiado lejana: revisa el año.';
+            }
+        }
 
         if ($concId <= 0) {
             $errores['conc_id'] = 'Selecciona el concepto de cobro.';

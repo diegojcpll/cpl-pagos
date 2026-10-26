@@ -141,6 +141,7 @@ normal**: hay que generar una "contraseña de aplicación".
 - **Pago registrado:** comprobante simple por correo al colegiado cuando se registra un pago.
 - **Constancia lista:** cuando se emite una constancia en oficina.
 - **Pagos por vencer:** recordatorio una sola vez por deuda, 3 días antes (se envía a diario con la primera visita al panel, o con cron).
+- **Cuotas y mora (Pagos):** el mismo cron genera el día 1 de cada mes la cuota del mes para todos los colegiados (vence el último día del mes) y recalcula la habilitación por mora. Sin cron se hace con la primera visita al panel de cada día.
 - **Cambio de correo (seguridad):** aviso al correo anterior cuando cambia el correo de una cuenta.
 
 Para que los recordatorios y los reintentos no dependan de que alguien abra el panel, programa en el hosting (cron) cada 15 minutos o a diario:

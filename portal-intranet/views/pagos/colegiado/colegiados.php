@@ -92,7 +92,7 @@ if (!function_exists('e')) {
                                     <th scope="col" class="column-id">ID</th>
                                     <th scope="col">Nombres y apellidos</th>
                                     <th scope="col">Nº de colegiatura</th>
-                                    <th scope="col" class="column-money">Saldo pendiente</th>
+                                    <th scope="col" class="column-money">Saldo pendiente (S/)</th>
                                     <th scope="col" class="column-actions">Acciones</th>
                                 </tr>
                             </thead>
@@ -181,8 +181,8 @@ if (!function_exists('e')) {
                                     </th>
                                     <th scope="col">Concepto</th>
                                     <th scope="col">Descripción</th>
-                                    <th scope="col" class="column-money">Monto original</th>
-                                    <th scope="col" class="column-money">Saldo</th>
+                                    <th scope="col" class="column-money">Monto original (S/)</th>
+                                    <th scope="col" class="column-money">Saldo (S/)</th>
                                     <th scope="col">Vencimiento</th>
                                     <th scope="col">Estado</th>
                                     <th scope="col" class="column-actions">Acciones</th>
@@ -215,7 +215,7 @@ if (!function_exists('e')) {
                                     <th scope="col" class="column-id">ID</th>
                                     <th scope="col">Deuda cubierta</th>
                                     <th scope="col">Fecha</th>
-                                    <th scope="col" class="column-money">Monto</th>
+                                    <th scope="col" class="column-money">Monto (S/)</th>
                                     <th scope="col">Forma de pago</th>
                                     <th scope="col">Registrado por</th>
                                 </tr>

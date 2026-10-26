@@ -56,19 +56,70 @@ final class PersonaValidator
             }
         }
 
-        // Persona jurídica (E): exige razón social. Natural/colegiado (N/C):
-        // exige al menos apellido paterno + nombres.
+        // RUC: además del largo, el dígito verificador (módulo 11 de SUNAT)
+        if (!isset($errores['per_nro_dociden']) && $tipoDocumento !== '' && $nroDociden !== '') {
+            require_once PROJECT_ROOT . '/core/lib/DocumentoIdentidad.php';
+            $reglaDoc = \DocumentoIdentidad::regla($tipoDocumento);
+            if ($reglaDoc !== null && strcasecmp((string) $reglaDoc['abreviatura'], 'RUC') === 0 && !self::rucValido($nroDociden)) {
+                $errores['per_nro_dociden'] = 'El RUC no es válido: el dígito verificador no coincide.';
+            }
+        }
+
+        // Persona jurídica (E): exige razón social. Natural/colegiado (N/C): nombres, apellido
+        // paterno y apellido materno son obligatorios (cada uno con su propio mensaje) y solo
+        // admiten letras. La razón social de una persona natural se descarta en PersonaService.
         $razonSocial = trim((string) ($datos['razon_social'] ?? ''));
-        $apePaterno = trim((string) ($datos['ape_paterno'] ?? ''));
-        $nombres = trim((string) ($datos['nombres'] ?? ''));
 
         if ($tipoPersona === 'E') {
             if ($razonSocial === '') {
                 $errores['per_razon_social'] = 'Ingresa la razón social.';
+            } elseif (mb_strlen($razonSocial, 'UTF-8') < 3) {
+                $errores['per_razon_social'] = 'La razón social debe tener al menos 3 caracteres.';
             }
         } elseif ($tipoPersona !== '') {
-            if ($apePaterno === '' || $nombres === '') {
-                $errores['per_ape_paterno'] = 'Ingresa al menos el apellido paterno y los nombres.';
+            $campos = [
+                'per_ape_paterno' => ['ape_paterno', 'el apellido paterno'],
+                'per_ape_materno' => ['ape_materno', 'el apellido materno'],
+                'per_nombres' => ['nombres', 'los nombres'],
+            ];
+            foreach ($campos as $clave => [$campo, $etiqueta]) {
+                $valor = trim((string) ($datos[$campo] ?? ''));
+                if ($valor === '') {
+                    $errores[$clave] = 'Ingresa ' . $etiqueta . '.';
+                } elseif (mb_strlen($valor, 'UTF-8') < 2 || mb_strlen($valor, 'UTF-8') > 100) {
+                    $errores[$clave] = 'Debe tener entre 2 y 100 caracteres.';
+                } elseif (!preg_match('/^\p{L}[\p{L}\p{M}\s\'.\-]*$/u', $valor)) {
+                    $errores[$clave] = 'Solo se permiten letras, espacios, apóstrofo, guion y punto.';
+                }
+            }
+        }
+
+        $telefono = trim((string) ($datos['telefono'] ?? ''));
+        if ($telefono !== '') {
+            $digitos = preg_replace('/\D/', '', $telefono) ?? '';
+            if (!preg_match('/^[0-9+()\s\-]+$/', $telefono) || strlen($digitos) < 6 || strlen($digitos) > 15) {
+                $errores['per_telefono'] = 'Ingresa un teléfono válido (de 6 a 15 dígitos).';
+            }
+        }
+
+        $celular = trim((string) ($datos['celular'] ?? ''));
+        if ($celular !== '' && !preg_match('/^(\+?51)?9\d{8}$/', preg_replace('/[\s\-]/', '', $celular) ?? '')) {
+            $errores['per_celular'] = 'Ingresa un celular válido: 9 dígitos que empiecen con 9.';
+        }
+
+        // Fecha de nacimiento: obligatoria para personas naturales y colegiados (la jurídica no tiene).
+        if ($tipoPersona !== 'E' && $tipoPersona !== '') {
+            $nacimiento = trim((string) ($datos['fecha_nacimiento'] ?? ''));
+            $fecha = $nacimiento !== '' ? \DateTimeImmutable::createFromFormat('!Y-m-d', $nacimiento) : false;
+
+            if ($nacimiento === '') {
+                $errores['per_fecha_nacimiento'] = 'Ingresa la fecha de nacimiento.';
+            } elseif ($fecha === false || $fecha->format('Y-m-d') !== $nacimiento) {
+                $errores['per_fecha_nacimiento'] = 'Ingresa una fecha de nacimiento válida.';
+            } elseif ($fecha > new \DateTimeImmutable('today')) {
+                $errores['per_fecha_nacimiento'] = 'La fecha de nacimiento no puede ser futura.';
+            } elseif ($fecha < new \DateTimeImmutable('-120 years')) {
+                $errores['per_fecha_nacimiento'] = 'Revisa la fecha de nacimiento: es de hace más de 120 años.';
             }
         }
 
@@ -83,5 +134,21 @@ final class PersonaValidator
         }
 
         return $errores;
+    }
+
+    /** Dígito verificador del RUC (módulo 11 de SUNAT). */
+    public static function rucValido(string $ruc): bool
+    {
+        if (!preg_match('/^\d{11}$/', $ruc)) {
+            return false;
+        }
+        $suma = 0;
+        foreach ([5, 4, 3, 2, 7, 6, 5, 4, 3, 2] as $i => $peso) {
+            $suma += (int) $ruc[$i] * $peso;
+        }
+        $digito = 11 - ($suma % 11);
+        $digito = $digito === 10 ? 0 : ($digito === 11 ? 1 : $digito);
+
+        return $digito === (int) $ruc[10];
     }
 }

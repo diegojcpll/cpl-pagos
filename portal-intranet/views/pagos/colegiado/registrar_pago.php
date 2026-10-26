@@ -57,6 +57,14 @@ if (!function_exists('e')) {
                     </div>
                 </div>
                 <div class="maintenance-filter">
+                    <label for="filtroTipoPago">Tipo</label>
+                    <select id="filtroTipoPago" name="filtroTipoPago" data-cs-select>
+                        <option value="" selected>Todos</option>
+                        <option value="COL">Colegiados</option>
+                        <option value="EXT">Externos</option>
+                    </select>
+                </div>
+                <div class="maintenance-filter">
                     <label for="filtroSituacionPago">Situación</label>
                     <select id="filtroSituacionPago" name="filtroSituacionPago" data-cs-select>
                         <option value="">Todas las situaciones</option>
@@ -101,7 +109,7 @@ if (!function_exists('e')) {
                                 <th scope="col">Razón social / Apellidos y nombres</th>
                                 <th scope="col">Identificador</th>
                                 <th scope="col">Tipo</th>
-                                <th scope="col" class="column-money">Saldo pendiente</th>
+                                <th scope="col" class="column-money">Saldo pendiente (S/)</th>
                                 <th scope="col">Situación</th>
                                 <th scope="col" class="column-actions">Acciones</th>
                             </tr>
@@ -152,8 +160,8 @@ if (!function_exists('e')) {
                         <tr>
                             <th scope="col">Concepto</th>
                             <th scope="col">Vencimiento</th>
-                            <th scope="col" class="column-money">Monto original</th>
-                            <th scope="col" class="column-money">Saldo</th>
+                            <th scope="col" class="column-money">Monto original (S/)</th>
+                            <th scope="col" class="column-money">Saldo (S/)</th>
                         </tr>
                     </thead>
                     <tbody id="tablaEstadoCuentaDeudasBody"></tbody>
@@ -167,7 +175,8 @@ if (!function_exists('e')) {
                         <tr>
                             <th scope="col">Fecha</th>
                             <th scope="col">Forma de pago</th>
-                            <th scope="col" class="column-money">Monto</th>
+                            <th scope="col" class="column-money">Monto (S/)</th>
+                            <th scope="col">Comprobante</th>
                         </tr>
                     </thead>
                     <tbody id="tablaEstadoCuentaPagosBody"></tbody>
@@ -224,15 +233,31 @@ if (!function_exists('e')) {
                     </div>
 
                     <div class="maintenance-form__group">
-                        <label for="pagoTrabajador">Registrado por</label>
-                        <select id="pagoTrabajador" data-cs-select>
-                            <option value="">Sin especificar</option>
-                        </select>
+                        <label for="pagoRegistradoPor">Registrado por</label>
+                        <input type="text" id="pagoRegistradoPor" readonly tabindex="-1" title="Es el usuario con la sesión abierta" autocomplete="off">
                     </div>
 
                     <div class="maintenance-form__group">
                         <label for="pagoReferencia">N.° de operación / referencia</label>
                         <input type="text" id="pagoReferencia" maxlength="60" placeholder="Opcional" autocomplete="off">
+                    </div>
+                </div>
+
+                <div class="pago-campos-fila pago-campos-fila--dos">
+                    <div class="maintenance-form__group">
+                        <label for="pagoVoucher">Comprobante del pago (voucher)</label>
+                        <input type="file" id="pagoVoucher" accept="image/png,image/jpeg,application/pdf,.pdf,.png,.jpg,.jpeg">
+                        <small class="maintenance-form__help">Opcional. Foto o PDF, hasta 5 MB.</small>
+                        <small class="maintenance-form__error" id="errorPagoVoucher" aria-live="polite"></small>
+                    </div>
+
+                    <div class="maintenance-form__group" id="grupoPagoAdelanto" hidden>
+                        <label for="pagoAdelanto">Pagar por adelantado</label>
+                        <select id="pagoAdelanto">
+                            <option value="0">Ningún mes</option>
+                        </select>
+                        <small class="maintenance-form__help">Cuotas de los meses siguientes al vigente. Al colegiado solo se le muestra deuda hasta el mes vigente.</small>
+                        <small class="maintenance-form__error" id="errorPagoAdelanto" aria-live="polite"></small>
                     </div>
                 </div>
             </div>

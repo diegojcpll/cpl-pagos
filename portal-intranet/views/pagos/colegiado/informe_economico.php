@@ -52,6 +52,11 @@
                             <option value="anio">Año completo (balance general, Art. 105)</option>
                             <option value="s1">1.er semestre (Art. 44.d)</option>
                             <option value="s2">2.º semestre (Art. 44.d)</option>
+                            <optgroup label="Un mes">
+                                <?php foreach (['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Setiembre', 'Octubre', 'Noviembre', 'Diciembre'] as $i => $nombreMes): ?>
+                                    <option value="m<?= sprintf('%02d', $i + 1) ?>"><?= $nombreMes ?></option>
+                                <?php endforeach; ?>
+                            </optgroup>
                         </select>
                     </div>
                 </section>
