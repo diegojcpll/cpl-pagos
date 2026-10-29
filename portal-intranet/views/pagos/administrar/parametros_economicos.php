@@ -9,6 +9,17 @@
 <?php require VIEWS_PATH . '/layout/admin_head.php'; ?>
 
 <body>
+    <style>
+        /* «Nuevo año»: más grande que el modal estándar, con los campos en 2 columnas y bien espaciados */
+        #modalParametro .maintenance-modal__dialog { width: min(94vw, 820px); max-height: 92vh; overflow-y: auto; }
+        #modalParametro .maintenance-modal__body { display: flex; flex-direction: column; gap: 22px; padding: 26px 32px; }
+        #modalParametro .maintenance-form__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 32px; }
+        #modalParametro input, #modalParametro textarea { min-height: 48px; }
+        #modalParametro textarea { min-height: 120px; resize: vertical; }
+        #modalParametro input[readonly] { opacity: .8; cursor: default; }
+        @media (max-width: 620px) { #modalParametro .maintenance-form__grid { grid-template-columns: 1fr; } #modalParametro .maintenance-modal__body { padding: 20px 16px; } }
+    </style>
+
     <?php require VIEWS_PATH . '/layout/admin_topbar.php'; ?>
 
     <div class="admin-layout" id="adminLayout">
@@ -29,7 +40,7 @@
                 <div class="maintenance-header">
                     <div class="maintenance-header__content">
                         <h1><i class="fa-solid <?= e($moduleIcon ?? 'fa-sliders'); ?>" aria-hidden="true"></i> Parámetros económicos</h1>
-                        <p>Valores por año que el Estatuto deja variables: la UIT (multa de 1.5 % y derecho de apelación de 10 %), la inflación anual que topa la cuota mensual y la ratificación de esa cuota por la Asamblea (Reglamento Art. 40, 70 y 75).</p>
+                        <p>Valores económicos que cambian cada año: la UIT, el porcentaje y el derecho de reincorporación (Reglamento Art. 70), las multas por no votar y por inasistencia a asamblea, el costo del carné y el valor de la cuota.</p>
                     </div>
 
                     <?php if ($canCreate): ?>
@@ -54,17 +65,18 @@
                                 <tr>
                                     <th scope="col">Año</th>
                                     <th scope="col">UIT (S/)</th>
-                                    <th scope="col" title="1.5 % de la UIT (Reglamento Art. 70)">Multa por mora (S/)</th>
-                                    <th scope="col" title="10 % de la UIT (Reglamento Art. 75)">Apelación (S/)</th>
-                                    <th scope="col" title="Derecho de renovación del carné, fijado por la Asamblea (Reglamento Art. 57)">Carné (S/)</th>
-                                    <th scope="col" title="Tope del aumento de la cuota mensual (Reglamento Art. 40)">Inflación anual</th>
-                                    <th scope="col">Cuota ratificada por la Asamblea</th>
+                                    <th scope="col" title="Porcentaje de la UIT (Reglamento Art. 70)">% por reincorporación</th>
+                                    <th scope="col" title="UIT × porcentaje por reincorporación">Derecho de reincorporación (S/)</th>
+                                    <th scope="col">Multa por no votar (S/)</th>
+                                    <th scope="col">Multa por inasistencia a asamblea (S/)</th>
+                                    <th scope="col" title="Derecho de renovación del carné (Reglamento Art. 57)">Costo carné (S/)</th>
+                                    <th scope="col">Valor de cuota (S/)</th>
                                     <th scope="col" class="column-actions">Acciones</th>
                                 </tr>
                             </thead>
                             <tbody id="tablaParametrosBody">
                                 <tr>
-                                    <td colspan="8" class="maintenance-table-empty">
+                                    <td colspan="9" class="maintenance-table-empty">
                                         <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
                                         <span>Cargando parámetros...</span>
                                     </td>
@@ -74,7 +86,7 @@
                     </div>
 
                     <footer class="maintenance-list-card__footer">
-                        <span class="maintenance-list-summary">La multa por mora y la multa de reincorporación (1.5 % de la UIT) y el derecho de apelación (10 % de la UIT) se calculan con la UIT del año en curso. Sin inflación cargada, la cuota mensual no se compara con el año anterior.</span>
+                        <span class="maintenance-list-summary">El derecho de reincorporación se calcula solo: UIT × porcentaje por reincorporación. Un guion (-) indica que ese valor no se ha registrado para el año.</span>
                     </footer>
                 </section>
 
@@ -85,7 +97,7 @@
                         <header class="maintenance-modal__header">
                             <div>
                                 <h2 id="tituloModalParametro">Parámetros del año</h2>
-                                <p>Valores que usa el sistema para calcular multas, derechos y el tope de la cuota mensual.</p>
+                                <p>Valores económicos de este año. Los marcados con <span class="maintenance-form__required">*</span> son obligatorios.</p>
                             </div>
                             <button type="button" class="maintenance-modal__close" id="btnCerrarModalParametro" aria-label="Cerrar formulario" title="Cerrar">
                                 <i class="fa-solid fa-xmark" aria-hidden="true"></i>
@@ -112,42 +124,44 @@
 
                                 <div class="maintenance-form__grid">
                                     <div class="maintenance-form__group">
-                                        <label for="parametroInflacion">Inflación anual (%)</label>
-                                        <input type="number" id="parametroInflacion" min="0" max="100" step="0.001" placeholder="Opcional (tope de cuotas)">
+                                        <label for="parametroPctReincorporacion">Porcentaje por reincorporación (%) <span class="maintenance-form__required" aria-hidden="true">*</span></label>
+                                        <input type="number" id="parametroPctReincorporacion" min="0" max="100" step="0.001" required>
                                     </div>
 
                                     <div class="maintenance-form__group">
-                                        <label for="parametroCarne">Derecho de carné (S/)</label>
-                                        <input type="number" id="parametroCarne" min="0" step="0.01" placeholder="Renovación cada 2 años">
+                                        <label for="parametroDerechoReincorporacion">Derecho de reincorporación (S/)</label>
+                                        <input type="text" id="parametroDerechoReincorporacion" readonly tabindex="-1" aria-describedby="ayudaDerechoReincorporacion">
+                                        <small class="maintenance-form__help" id="ayudaDerechoReincorporacion">Se calcula solo: UIT × porcentaje.</small>
                                     </div>
                                 </div>
 
-                                <div class="maintenance-form__group maintenance-form__group--switch">
-                                    <label for="parametroRatificada">
-                                        Cuota ratificada por la Asamblea
-                                        <small class="maintenance-form__help">La Asamblea ratificó la cuota mensual de este año (Reglamento Art. 40).</small>
-                                    </label>
-                                    <label class="maintenance-switch">
-                                        <input type="checkbox" id="parametroRatificada">
-                                        <span class="maintenance-switch__track"><span class="maintenance-switch__thumb"></span></span>
-                                    </label>
-                                </div>
-
-                                <div class="maintenance-form__grid" id="bloqueRatificacion">
+                                <div class="maintenance-form__grid">
                                     <div class="maintenance-form__group">
-                                        <label for="parametroFecha">Fecha del acuerdo</label>
-                                        <input type="date" id="parametroFecha">
+                                        <label for="parametroMultaNoVotar">Multa por no votar (S/)</label>
+                                        <input type="number" id="parametroMultaNoVotar" min="0" step="0.01">
                                     </div>
 
                                     <div class="maintenance-form__group">
-                                        <label for="parametroActa">N.° de acta o acuerdo</label>
-                                        <input type="text" id="parametroActa" maxlength="80" autocomplete="off">
+                                        <label for="parametroMultaInasistencia">Multa por inasistencia a asamblea (S/)</label>
+                                        <input type="number" id="parametroMultaInasistencia" min="0" step="0.01">
+                                    </div>
+                                </div>
+
+                                <div class="maintenance-form__grid">
+                                    <div class="maintenance-form__group">
+                                        <label for="parametroCarne">Costo carné (S/)</label>
+                                        <input type="number" id="parametroCarne" min="0" step="0.01">
+                                    </div>
+
+                                    <div class="maintenance-form__group">
+                                        <label for="parametroValorCuota">Valor de cuota (S/)</label>
+                                        <input type="number" id="parametroValorCuota" min="0" step="0.01">
                                     </div>
                                 </div>
 
                                 <div class="maintenance-form__group">
                                     <label for="parametroNota">Nota</label>
-                                    <input type="text" id="parametroNota" maxlength="255" autocomplete="off">
+                                    <textarea id="parametroNota" maxlength="255" rows="4"></textarea>
                                 </div>
                             </div>
 

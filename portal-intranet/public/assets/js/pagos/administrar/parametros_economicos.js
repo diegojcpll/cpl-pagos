@@ -2,7 +2,8 @@
 |--------------------------------------------------------------------------
 | Parámetros económicos (Pagos > Administrar)
 |--------------------------------------------------------------------------
-| UIT, inflación anual y ratificación de la cuota por la Asamblea, por año.
+| Por año: UIT, % y derecho de reincorporación, multas por no votar y por
+| inasistencia a asamblea, costo del carné, valor de cuota y nota.
 | Endpoints bajo /portal-intranet/parametros_economicos: GET listar · POST crear · POST editar
 */
 
@@ -24,6 +25,19 @@ function texto(valor) {
 
 function monto(valor) {
     return Number(valor || 0).toLocaleString('es-PE', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+}
+
+// Monto opcional: «-» si el año no lo tiene registrado
+function montoOpcional(valor) {
+    return valor === null || valor === undefined ? '-' : monto(valor);
+}
+
+// Derecho de reincorporación = UIT × porcentaje (lo mismo que calcula el servidor)
+function actualizarDerecho() {
+    const uit = Number($('parametroUit').value);
+    const pct = Number($('parametroPctReincorporacion').value);
+
+    $('parametroDerechoReincorporacion').value = uit > 0 && pct > 0 ? monto(Math.round(uit * pct) / 100) : '';
 }
 
 async function pedir(accion, cuerpo = null) {
@@ -55,7 +69,7 @@ async function cargar() {
         parametros = (await pedir('listar')).data || [];
         pintar();
     } catch (error) {
-        $('tablaParametrosBody').innerHTML = `<tr><td colspan="8" class="maintenance-table-empty"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>${texto(error.message)}</span></td></tr>`;
+        $('tablaParametrosBody').innerHTML = `<tr><td colspan="9" class="maintenance-table-empty"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>${texto(error.message)}</span></td></tr>`;
     }
 }
 
@@ -63,7 +77,7 @@ function pintar() {
     $('totalParametros').textContent = parametros.length === 1 ? 'Se encontró 1 año.' : `Se encontraron ${parametros.length} años.`;
 
     if (parametros.length === 0) {
-        $('tablaParametrosBody').innerHTML = '<tr><td colspan="8" class="maintenance-table-empty"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><span>Aún no hay parámetros. Agrega el año en curso.</span></td></tr>';
+        $('tablaParametrosBody').innerHTML = '<tr><td colspan="9" class="maintenance-table-empty"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><span>Aún no hay parámetros. Agrega el año en curso.</span></td></tr>';
         return;
     }
 
@@ -71,19 +85,16 @@ function pintar() {
         const botonEditar = PERMISOS.canEdit
             ? `<button type="button" class="row-actions-button" data-accion="editar" data-anio="${p.anio}" title="Editar" aria-label="Editar los parámetros de ${p.anio}"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i></button>`
             : '';
-        const ratificacion = p.ratificada
-            ? `<span class="status-badge status-badge--active">Sí</span> <small>${texto(p.acta || '')}</small>`
-            : '<span class="status-badge status-badge--neutral">No</span>';
-
         return `
             <tr>
                 <td>${p.anio}</td>
                 <td>${monto(p.uit)}</td>
-                <td>${monto(p.multaMora)}</td>
-                <td>${monto(p.apelacion)}</td>
-                <td>${p.carne === null ? '-' : monto(p.carne)}</td>
-                <td>${p.inflacion === null ? '-' : `${Number(p.inflacion).toLocaleString('es-PE', {maximumFractionDigits: 3})} %`}</td>
-                <td>${ratificacion}</td>
+                <td>${Number(p.pctReincorporacion).toLocaleString('es-PE', {maximumFractionDigits: 3})} %</td>
+                <td>${monto(p.derechoReincorporacion)}</td>
+                <td>${montoOpcional(p.multaNoVotar)}</td>
+                <td>${montoOpcional(p.multaInasistencia)}</td>
+                <td>${montoOpcional(p.carne)}</td>
+                <td>${montoOpcional(p.valorCuota)}</td>
                 <td class="column-actions"><div class="row-actions row-actions--inline">${botonEditar}</div></td>
             </tr>`;
     }).join('');
@@ -95,12 +106,6 @@ function pintar() {
 |--------------------------------------------------------------------------
 */
 
-function alternarRatificacion() {
-    const activa = $('parametroRatificada').checked;
-
-    $('bloqueRatificacion').style.display = activa ? '' : 'none';
-}
-
 function abrirModal(anio) {
     const existente = anio ? parametros.find((p) => p.anio === Number(anio)) : null;
 
@@ -111,14 +116,16 @@ function abrirModal(anio) {
 
     $('parametroAnio').value = existente ? existente.anio : new Date().getFullYear();
     $('parametroAnio').readOnly = Boolean(existente);
-    $('parametroUit').value = existente ? existente.uit : '';
-    $('parametroInflacion').value = existente && existente.inflacion !== null ? existente.inflacion : '';
-    $('parametroCarne').value = existente && existente.carne !== null ? existente.carne : '';
-    $('parametroRatificada').checked = existente ? existente.ratificada : false;
-    $('parametroFecha').value = existente && existente.fechaRatificacion ? existente.fechaRatificacion : '';
-    $('parametroActa').value = existente && existente.acta ? existente.acta : '';
-    $('parametroNota').value = existente && existente.nota ? existente.nota : '';
-    alternarRatificacion();
+    const valor = (campo) => (existente && existente[campo] !== null && existente[campo] !== undefined ? existente[campo] : '');
+
+    $('parametroUit').value = valor('uit');
+    $('parametroPctReincorporacion').value = existente ? existente.pctReincorporacion : '1.5';
+    $('parametroMultaNoVotar').value = valor('multaNoVotar');
+    $('parametroMultaInasistencia').value = valor('multaInasistencia');
+    $('parametroCarne').value = valor('carne');
+    $('parametroValorCuota').value = valor('valorCuota');
+    $('parametroNota').value = valor('nota');
+    actualizarDerecho();
 
     $('modalParametro').hidden = false;
     document.body.classList.add('maintenance-modal-open');
@@ -142,11 +149,11 @@ async function guardar(evento) {
         const resultado = await pedir(modo === 'editar' ? 'editar' : 'crear', {
             anio: Number($('parametroAnio').value),
             uit: $('parametroUit').value,
-            inflacion: $('parametroInflacion').value,
+            pct_reincorporacion: $('parametroPctReincorporacion').value,
+            multa_no_votar: $('parametroMultaNoVotar').value,
+            multa_inasistencia: $('parametroMultaInasistencia').value,
             carne: $('parametroCarne').value,
-            ratificada: $('parametroRatificada').checked,
-            fecha: $('parametroFecha').value,
-            acta: $('parametroActa').value,
+            valor_cuota: $('parametroValorCuota').value,
             nota: $('parametroNota').value
         });
 
@@ -179,7 +186,8 @@ document.addEventListener('keydown', (e) => {
 $('btnNuevoParametro')?.addEventListener('click', () => abrirModal(null));
 $('btnCerrarModalParametro').addEventListener('click', cerrarModal);
 $('btnCancelarParametro').addEventListener('click', cerrarModal);
-$('parametroRatificada').addEventListener('change', alternarRatificacion);
+$('parametroUit').addEventListener('input', actualizarDerecho);
+$('parametroPctReincorporacion').addEventListener('input', actualizarDerecho);
 $('formParametro').addEventListener('submit', guardar);
 
 cargar();

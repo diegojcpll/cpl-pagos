@@ -6,7 +6,10 @@ namespace PortalIntranet\Repositories\Pagos\Administrar;
 
 use PortalIntranet\Repositories\BaseRepository;
 
-/** Acceso a datos de parametro_economico: valores por año que el Estatuto deja variables (UIT, inflación, ratificación de la cuota). */
+/**
+ * Acceso a datos de parametro_economico: valores económicos por año. La inflación y la ratificación de la cuota
+ * ya no se editan desde la pantalla: el INSERT las deja en su valor por defecto y el UPDATE no las toca.
+ */
 final class ParametroEconomicoRepository extends BaseRepository
 {
     /** @return array<int,array<string,mixed>> */
@@ -25,9 +28,9 @@ final class ParametroEconomicoRepository extends BaseRepository
     public function insertar(array $d): void
     {
         $this->ejecutar(
-            'INSERT INTO parametro_economico (pe_anio, pe_uit, pe_inflacion, pe_carne, pe_cuota_ratificada, pe_ratificacion_fecha, pe_ratificacion_acta, pe_nota)
+            'INSERT INTO parametro_economico (pe_anio, pe_uit, pe_pct_reincorporacion, pe_multa_no_votar, pe_multa_inasistencia, pe_carne, pe_valor_cuota, pe_nota)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-            [$d['anio'], $d['uit'], $d['inflacion'], $d['carne'], $d['ratificada'], $d['fecha'], $d['acta'], $d['nota']]
+            [$d['anio'], $d['uit'], $d['pct_reincorporacion'], $d['multa_no_votar'], $d['multa_inasistencia'], $d['carne'], $d['valor_cuota'], $d['nota']]
         );
     }
 
@@ -36,9 +39,9 @@ final class ParametroEconomicoRepository extends BaseRepository
     {
         $this->ejecutar(
             'UPDATE parametro_economico
-                SET pe_uit = ?, pe_inflacion = ?, pe_carne = ?, pe_cuota_ratificada = ?, pe_ratificacion_fecha = ?, pe_ratificacion_acta = ?, pe_nota = ?
+                SET pe_uit = ?, pe_pct_reincorporacion = ?, pe_multa_no_votar = ?, pe_multa_inasistencia = ?, pe_carne = ?, pe_valor_cuota = ?, pe_nota = ?
               WHERE pe_anio = ?',
-            [$d['uit'], $d['inflacion'], $d['carne'], $d['ratificada'], $d['fecha'], $d['acta'], $d['nota'], $d['anio']]
+            [$d['uit'], $d['pct_reincorporacion'], $d['multa_no_votar'], $d['multa_inasistencia'], $d['carne'], $d['valor_cuota'], $d['nota'], $d['anio']]
         );
     }
 }
