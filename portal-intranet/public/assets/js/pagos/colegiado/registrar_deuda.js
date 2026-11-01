@@ -277,6 +277,9 @@ function renderizarTabla(pagina) {
                         <button type="button" class="row-actions-button" data-accion="nueva-deuda" data-per-id="${Number(fila.per_id)}" title="Registrar deuda" aria-label="Registrar deuda a ${nombre}">
                             <i class="fa-solid fa-file-circle-plus" aria-hidden="true"></i>
                         </button>
+                        <button type="button" class="row-actions-button" data-accion="ver-deudas" data-per-id="${Number(fila.per_id)}" title="Ver y eliminar deudas" aria-label="Ver las deudas de ${nombre}">
+                            <i class="fa-solid fa-list-ul" aria-hidden="true"></i>
+                        </button>
                     </div>
                 </td>
             </tr>
@@ -497,6 +500,97 @@ function abrirModalDeuda(perId, nombreConocido = '') {
     modalDeuda.hidden = false;
     document.body.classList.add('maintenance-modal-open');
     window.setTimeout(() => deudaConcepto?.focus(), 0);
+}
+
+/*
+|--------------------------------------------------------------------------
+| Modal Deudas de la persona (ver y eliminar)
+|--------------------------------------------------------------------------
+*/
+
+let perIdVerDeudas = null;
+
+async function cargarDeudasDePersona() {
+    const cuerpo = document.getElementById('tablaVerDeudasBody');
+    cuerpo.innerHTML = '<tr><td colspan="7" class="maintenance-table-empty"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><span>Cargando deudas...</span></td></tr>';
+
+    const respuesta = await fetch(`${API_URL}?action=listar_por_colegiado&per_id=${perIdVerDeudas}`, {headers: {Accept: 'application/json'}, credentials: 'same-origin'});
+    const resultado = await respuesta.json().catch(() => null);
+    if (!respuesta.ok || !resultado || !resultado.ok) throw new Error((resultado && resultado.msg) || 'No se pudieron cargar las deudas.');
+
+    const deudas = resultado.data.deudas || [];
+    if (deudas.length === 0) {
+        cuerpo.innerHTML = '<tr><td colspan="7" class="maintenance-table-empty"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><span>Esta persona no tiene deudas registradas.</span></td></tr>';
+        return;
+    }
+
+    cuerpo.innerHTML = deudas.map((d) => {
+        const concepto = escaparHtml(d.concepto || 'Deuda');
+        // Sin pagos aplicados = el saldo sigue igual al monto original (el servidor lo vuelve a comprobar)
+        const sinPagos = Math.abs(Number(d.deu_saldo) - Number(d.deu_monto_original)) < 0.005;
+        const accion = !window.puedeEliminarDeuda
+            ? '-'
+            : (sinPagos
+                ? `<button type="button" class="row-actions-button" data-accion="eliminar-deuda" data-deu-id="${Number(d.deu_id)}" data-texto="${concepto} de ${formatearMonto(d.deu_monto_original)}" title="Eliminar deuda" aria-label="Eliminar la deuda de ${concepto}"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>`
+                : '<span class="deudor-hint" title="Tiene pagos aplicados: para quitarla hay que extornar el pago">Tiene pagos</span>');
+
+        return `
+            <tr>
+                <td class="category-name">${concepto}</td>
+                <td>${escaparHtml(d.deu_descripcion || '-')}</td>
+                <td class="col-center">${escaparHtml(d.fecha_vencimiento ? String(d.fecha_vencimiento).slice(0, 10).split('-').reverse().join('/') : '-')}</td>
+                <td class="column-money">${importe(d.deu_monto_original)}</td>
+                <td class="column-money">${importe(d.deu_saldo)}</td>
+                <td class="col-center"><span class="status-badge ${d.pendiente ? 'status-badge--info' : 'status-badge--active'}">${escaparHtml(d.estado_texto)}</span></td>
+                <td class="column-actions">${accion}</td>
+            </tr>`;
+    }).join('');
+}
+
+async function abrirModalVerDeudas(perId) {
+    const fila = listado.find((f) => Number(f.per_id) === perId);
+    perIdVerDeudas = perId;
+    focoAntesModal = document.activeElement;
+    document.getElementById('tituloModalVerDeudas').textContent = fila ? `Deudas de ${nombreDeudor(fila)}` : 'Deudas';
+    ocultarMensaje(document.getElementById('mensajeVerDeudas'));
+    document.getElementById('modalVerDeudas').hidden = false;
+    document.body.classList.add('maintenance-modal-open');
+
+    try {
+        await cargarDeudasDePersona();
+    } catch (error) {
+        mostrarMensaje(document.getElementById('mensajeVerDeudas'), error.message);
+    }
+}
+
+function cerrarModalVerDeudas() {
+    const modal = document.getElementById('modalVerDeudas');
+    if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    document.body.classList.remove('maintenance-modal-open');
+    if (focoAntesModal instanceof HTMLElement) focoAntesModal.focus();
+}
+
+async function eliminarDeuda(deuId, texto) {
+    const confirmado = await window.cplConfirmar({
+        titulo: 'Eliminar deuda',
+        mensaje: `Se eliminará la deuda ${texto}. Esta acción no se puede deshacer.`,
+        textoAceptar: 'Eliminar',
+        icono: 'fa-trash-can',
+        variante: 'peligro',
+    });
+    if (!confirmado) return;
+
+    const mensaje = document.getElementById('mensajeVerDeudas');
+    ocultarMensaje(mensaje);
+    try {
+        await api('eliminar_deuda', {deu_id: deuId});
+        await cargarDeudasDePersona();
+        await cargarDeudores();
+        if (typeof window.cplToast === 'function') window.cplToast('Deuda eliminada correctamente.');
+    } catch (error) {
+        mostrarMensaje(mensaje, error.message || 'No se pudo eliminar la deuda.');
+    }
 }
 
 function cerrarModalDeuda() {
@@ -751,6 +845,14 @@ function configurarEventos() {
 
         const nueva = evento.target.closest('[data-accion="nueva-deuda"]');
         if (nueva) abrirModalDeuda(Number(nueva.dataset.perId));
+
+        const ver = evento.target.closest('[data-accion="ver-deudas"]');
+        if (ver) abrirModalVerDeudas(Number(ver.dataset.perId));
+
+        const eliminar = evento.target.closest('[data-accion="eliminar-deuda"]');
+        if (eliminar) eliminarDeuda(Number(eliminar.dataset.deuId), eliminar.dataset.texto || 'esta deuda');
+
+        if (evento.target.closest('[data-close-modal="ver-deudas"]')) cerrarModalVerDeudas();
     });
 
     document.getElementById('btnNuevoDeudor')?.addEventListener('click', abrirModalDeudor);
@@ -776,6 +878,8 @@ function configurarEventos() {
             cerrarModalDeudor();
         } else if (modalDeuda && !modalDeuda.hidden) {
             cerrarModalDeuda();
+        } else {
+            cerrarModalVerDeudas();
         }
     });
 }

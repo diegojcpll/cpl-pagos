@@ -623,21 +623,23 @@ async function abrirEstadoCuenta(perId) {
 
     document.getElementById('tablaEstadoCuentaDeudasBody').innerHTML = deudas.map((d) => `
         <tr>
-            <td>${escaparHtml(d.concepto || d.deu_descripcion || 'Concepto')}</td>
+            <td>${escaparHtml(d.concepto || 'Concepto')}</td>
+            <td>${escaparHtml(d.deu_descripcion || '-')}</td>
             <td>${escaparHtml(d.fecha_vencimiento || '-')}</td>
-            <td class="column-money">${importe(d.deu_monto_original)}</td>
-            <td class="column-money">${importe(d.deu_saldo)}</td>
+            <td>${importe(d.deu_monto_original)}</td>
+            <td>${importe(d.deu_saldo)}</td>
         </tr>
-    `).join('') || '<tr><td colspan="4" class="maintenance-table-empty"><span>Sin deudas pendientes.</span></td></tr>';
+    `).join('') || '<tr><td colspan="5" class="maintenance-table-empty"><span>Sin deudas pendientes.</span></td></tr>';
 
     document.getElementById('tablaEstadoCuentaPagosBody').innerHTML = pagos.map((p) => `
         <tr>
             <td>${escaparHtml(p.fecha || '-')}</td>
+            <td>${escaparHtml([p.deuda_cubierta !== '-' ? p.deuda_cubierta : '', p.descripcion].filter(Boolean).join(' — ') || '-')}</td>
             <td>${escaparHtml(p.forma_pago || '-')}</td>
-            <td class="column-money">${importe(p.monto)}</td>
+            <td>${importe(p.monto)}</td>
             <td>${p.tiene_voucher ? `<a href="${API_URL}?action=ver_voucher&pago_id=${Number(p.pago_id)}" target="_blank" rel="noopener"><i class="fa-solid fa-paperclip" aria-hidden="true"></i> Ver</a>` : '—'}</td>
         </tr>
-    `).join('') || '<tr><td colspan="4" class="maintenance-table-empty"><span>Sin pagos registrados.</span></td></tr>';
+    `).join('') || '<tr><td colspan="5" class="maintenance-table-empty"><span>Sin pagos registrados.</span></td></tr>';
 
     focoAntesModal = document.activeElement;
     modalEstadoCuenta.hidden = false;

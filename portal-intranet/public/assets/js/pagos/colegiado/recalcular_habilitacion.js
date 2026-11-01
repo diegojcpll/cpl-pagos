@@ -127,15 +127,28 @@
             tarjeta('fa-solid fa-triangle-exclamation', desactualizados, 'Con estado desactualizado', desactualizados > 0 ? 'yellow' : 'green');
     }
 
+    // Rangos del filtro «Cuotas vencidas» (los mismos umbrales de la regla de mora: 3 inhabilita, más de 6 suspende)
+    function cuotasEnRango(cuotas, rango) {
+        switch (rango) {
+            case '0': return cuotas === 0;
+            case '1-2': return cuotas >= 1 && cuotas <= 2;
+            case '3-6': return cuotas >= 3 && cuotas <= 6;
+            case '7+': return cuotas >= 7;
+            default: return true;
+        }
+    }
+
     function filtrar() {
         const texto = normalizarTexto($('buscarHabilitacion').value);
         const estado = $('filtroEstadoHabilitacion').value;
         const soloDesactualizados = $('soloDiscrepancias').checked;
+        const rangoCuotas = $('filtroCuotasHabilitacion').value;
 
         filtrados = listado
             .filter((f) => {
                 if (soloDesactualizados && !f.desactualizado) return false;
                 if (estado !== '' && String(f.esthab_id) !== estado) return false;
+                if (!cuotasEnRango(Number(f.cuotas_vencidas) || 0, rangoCuotas)) return false;
                 return texto === '' || normalizarTexto(`${f.nombre} ${f.num_colegiatura}`).includes(texto);
             })
             // Más cuotas vencidas primero
@@ -223,26 +236,22 @@
         const tbody = $('tablaHabilitacionBody');
 
         if (!filas.length) {
-            tbody.innerHTML = '<tr><td colspan="6" class="maintenance-table-empty"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><span>No se encontraron colegiados.</span></td></tr>';
+            tbody.innerHTML = '<tr><td colspan="5" class="maintenance-table-empty"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><span>No se encontraron colegiados.</span></td></tr>';
             return;
         }
 
         tbody.innerHTML = filas.map((f) => {
-            let correcto;
-            if (f.sancionado) correcto = '<span class="habilitacion-hint">No aplica (sanción vigente)</span>';
-            else if (ADMINISTRATIVOS.includes(f.esthab_id)) correcto = '<span class="habilitacion-hint">No aplica (decisión administrativa)</span>';
-            else {
-                correcto = badgeEstado(f.estado_correcto, f.estado_correcto_id)
-                    + (f.desactualizado ? ' <i class="fa-solid fa-triangle-exclamation habilitacion-alerta-icono" title="El estado guardado no coincide" aria-hidden="true"></i>' : '');
-            }
+            // Sin la columna «Estado correcto»: si el estado guardado no coincide con las cuotas, un aviso junto al estado actual
+            const aviso = f.desactualizado && !f.sancionado && !ADMINISTRATIVOS.includes(f.esthab_id)
+                ? ` <i class="fa-solid fa-triangle-exclamation habilitacion-alerta-icono" title="Por sus cuotas le corresponde: ${escaparHtml(f.estado_correcto)}" aria-label="Por sus cuotas le corresponde: ${escaparHtml(f.estado_correcto)}"></i>`
+                : '';
 
             return `
                 <tr class="${f.desactualizado ? 'is-desactualizado' : ''}">
                     <td class="column-id">${escaparHtml(f.num_colegiatura)}</td>
                     <td class="category-name">${escaparHtml(f.nombre)}${f.multa_pendiente ? '<br><small class="habilitacion-hint">Multa por mora pendiente</small>' : ''}</td>
                     <td class="col-center">${f.cuotas_vencidas ? `${f.cuotas_vencidas}<br><small class="habilitacion-hint">${fmt(f.saldo_vencido)}</small>` : '0'}</td>
-                    <td class="col-center">${badgeEstado(f.esthab_nombre, f.esthab_id)}</td>
-                    <td class="col-center">${correcto}</td>
+                    <td class="col-center">${badgeEstado(f.esthab_nombre, f.esthab_id)}${aviso}</td>
                     <td class="column-actions">${acciones(f)}</td>
                 </tr>`;
         }).join('');
@@ -254,7 +263,7 @@
             config = cfg.data;
             listado = (mora.data || []).map((f) => ({ ...f, esthab_id: Number(f.esthab_id), estado_correcto_id: Number(f.estado_correcto_id) }));
         } catch (error) {
-            $('tablaHabilitacionBody').innerHTML = `<tr><td colspan="6" class="maintenance-table-empty"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>${escaparHtml(error.message)}</span></td></tr>`;
+            $('tablaHabilitacionBody').innerHTML = `<tr><td colspan="5" class="maintenance-table-empty"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>${escaparHtml(error.message)}</span></td></tr>`;
             $('totalHabilitacion').textContent = 'Error al consultar la información';
             return;
         }
@@ -446,6 +455,7 @@
     function configurarEventos() {
         $('buscarHabilitacion').addEventListener('input', filtrar);
         $('filtroEstadoHabilitacion').addEventListener('change', filtrar);
+        $('filtroCuotasHabilitacion').addEventListener('change', filtrar);
         $('soloDiscrepancias').addEventListener('change', filtrar);
 
         $('porPaginaHabilitacion').addEventListener('change', (e) => {

@@ -27,6 +27,8 @@ if (!function_exists('e')) {
     #modalDeuda .maintenance-modal__body { display: flex; flex-direction: column; gap: 18px; }
     #modalDeuda .maintenance-form__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
     @media (max-width: 560px) { #modalDeuda .maintenance-form__grid { grid-template-columns: 1fr; } }
+    /* «Ver deudas»: fechas, estados y acciones centrados */
+    #modalVerDeudas .col-center, #modalVerDeudas .column-actions { text-align: center; }
 </style>
 
 <?php require_once VIEWS_PATH . '/layout/admin_topbar.php'; ?>
@@ -237,6 +239,47 @@ if (!function_exists('e')) {
     </div>
 </div>
 
+<!-- Modal Deudas de la persona (ver y eliminar) -->
+<div class="maintenance-modal" id="modalVerDeudas" role="dialog" aria-modal="true" aria-labelledby="tituloModalVerDeudas" hidden>
+    <div class="maintenance-modal__backdrop" data-close-modal="ver-deudas"></div>
+    <div class="maintenance-modal__dialog maintenance-modal__dialog--wide" style="width: min(94vw, 900px);">
+        <header class="maintenance-modal__header">
+            <div>
+                <h2 id="tituloModalVerDeudas">Deudas</h2>
+                <p id="subtituloModalVerDeudas">Solo se pueden eliminar las deudas que no tienen pagos.</p>
+            </div>
+            <button type="button" class="maintenance-modal__close" data-close-modal="ver-deudas" aria-label="Cerrar">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
+        </header>
+        <div class="maintenance-modal__body">
+            <div id="mensajeVerDeudas" class="maintenance-form-message" role="alert" aria-live="assertive" hidden></div>
+            <div class="maintenance-table-wrapper">
+                <table class="maintenance-data-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Concepto</th>
+                            <th scope="col">Descripción</th>
+                            <th scope="col" class="col-center">Vence</th>
+                            <th scope="col" class="column-money">Monto (S/)</th>
+                            <th scope="col" class="column-money">Saldo (S/)</th>
+                            <th scope="col" class="col-center">Estado</th>
+                            <th scope="col" class="column-actions">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaVerDeudasBody"></tbody>
+                </table>
+            </div>
+        </div>
+        <footer class="maintenance-modal__footer">
+            <button type="button" class="maintenance-secondary-button" data-close-modal="ver-deudas">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                <span>Cerrar</span>
+            </button>
+        </footer>
+    </div>
+</div>
+
 <!-- Modal Nuevo deudor externo -->
 <div class="maintenance-modal" id="modalDeudor" role="dialog" aria-modal="true" aria-labelledby="tituloModalDeudor" hidden>
     <div class="maintenance-modal__backdrop" data-close-modal="deudor"></div>
@@ -323,6 +366,7 @@ if (!function_exists('e')) {
 
 <script>
     window.basePath = <?= json_encode($basePath, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
+    window.puedeEliminarDeuda = <?= !empty($puedeEliminarDeuda) ? 'true' : 'false'; ?>;
 </script>
 
 <script src="<?= asset('/assets/js/shared/admin-menu.js') ?>"></script>

@@ -91,6 +91,16 @@ if (!function_exists('e')) {
                         </select>
                     </div>
 
+                    <div class="maintenance-filter">
+                        <label for="filtroCuotasHabilitacion">Cuotas vencidas</label>
+                        <select id="filtroCuotasHabilitacion" data-cs-select>
+                            <option value="">Todas</option>
+                            <option value="0">Sin cuotas vencidas (0)</option>
+                            <option value="1-2">1 a 2 cuotas (al día)</option>
+                            <option value="3-6">3 a 6 cuotas (inhabilitación)</option>
+                            <option value="7+">Más de 6 cuotas (suspensión)</option>
+                        </select>
+                    </div>
                     <label class="habilitacion-check">
                         <input type="checkbox" id="soloDiscrepancias">
                         Solo desactualizados
@@ -127,13 +137,12 @@ if (!function_exists('e')) {
                                     <th scope="col">Nombre</th>
                                     <th scope="col" class="col-center">Cuotas vencidas</th>
                                     <th scope="col" class="col-center">Estado actual</th>
-                                    <th scope="col" class="col-center">Estado correcto</th>
                                     <th scope="col" class="column-actions">Acciones</th>
                                 </tr>
                             </thead>
                             <tbody id="tablaHabilitacionBody">
                                 <tr>
-                                    <td colspan="6" class="maintenance-table-empty">
+                                    <td colspan="5" class="maintenance-table-empty">
                                         <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
                                         <span>Cargando colegiados...</span>
                                     </td>

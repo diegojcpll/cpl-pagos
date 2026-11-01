@@ -153,15 +153,21 @@ if (!function_exists('e')) {
         </header>
 
         <div class="maintenance-modal__body">
+            <style>
+                /* Estado de cuenta: todas las columnas centradas */
+                #modalEstadoCuenta .maintenance-data-table th,
+                #modalEstadoCuenta .maintenance-data-table td { text-align: center; vertical-align: middle; }
+            </style>
             <h3 class="estado-cuenta__titulo">Deudas pendientes</h3>
             <div class="maintenance-table-wrapper">
                 <table class="maintenance-data-table">
                     <thead>
                         <tr>
                             <th scope="col">Concepto</th>
+                            <th scope="col">Descripción</th>
                             <th scope="col">Vencimiento</th>
-                            <th scope="col" class="column-money">Monto original (S/)</th>
-                            <th scope="col" class="column-money">Saldo (S/)</th>
+                            <th scope="col">Monto original (S/)</th>
+                            <th scope="col">Saldo (S/)</th>
                         </tr>
                     </thead>
                     <tbody id="tablaEstadoCuentaDeudasBody"></tbody>
@@ -174,8 +180,9 @@ if (!function_exists('e')) {
                     <thead>
                         <tr>
                             <th scope="col">Fecha</th>
+                            <th scope="col">Descripción</th>
                             <th scope="col">Forma de pago</th>
-                            <th scope="col" class="column-money">Monto (S/)</th>
+                            <th scope="col">Monto (S/)</th>
                             <th scope="col">Comprobante</th>
                         </tr>
                     </thead>

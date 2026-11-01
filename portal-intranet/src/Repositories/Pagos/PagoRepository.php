@@ -26,7 +26,7 @@ final class PagoRepository extends Repository
             SELECT
                 pg.pago_id, pg.per_id, pg.pago_fecha, pg.pago_total_pagado, pg.fp_codigo, pg.tra_id, ' . $voucher . ',
                 fp.fp_nombre, tr.tra_apellidos_nombres,
-                dp.dp_monto_pagado, cc.conc_nombre AS deuda_cubierta
+                dp.dp_monto_pagado, cc.conc_nombre AS deuda_cubierta, d.deu_descripcion AS deuda_descripcion
             FROM PAGO pg
             LEFT JOIN FORMA_DE_PAGO fp ON fp.fp_codigo = pg.fp_codigo
             LEFT JOIN TRABAJADOR tr ON tr.tra_id = pg.tra_id

@@ -24,6 +24,9 @@ class RegistrarDeudaController
         requireLogin('/login_admin.php');
         requirePermission('colegiado_pago', 'create');
 
+        // El botón Eliminar de «Ver deudas» solo aparece con el permiso de eliminar deudas
+        $puedeEliminarDeuda = hasPermission('colegiado_pago', 'delete');
+
         $pageTitle = 'Registrar deuda';
         $currentSection = 'Pagos';
         $currentSubsection = 'registrar_deuda';
