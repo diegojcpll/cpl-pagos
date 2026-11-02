@@ -38,6 +38,7 @@ final class CuotaExtraordinariaService
                 'acta' => (string) $f['cex_acta'],
                 'fechaActa' => (string) $f['cex_fecha_acta'],
                 'generadas' => (int) $f['cex_generadas'],
+                'activa' => (int) ($f['cex_estado'] ?? 1) === 1,
                 'pendientes' => (int) $f['pendientes'],
                 'recaudado' => (float) $f['recaudado'],
                 'usuario' => $f['cex_usuario'],
@@ -160,6 +161,47 @@ final class CuotaExtraordinariaService
 
             throw $e;
         }
+    }
+
+    /**
+     * Activa o desactiva el cobro de la cuota. Desactivar quita las deudas pendientes que no tienen pagos (ya no se
+     * cobran ni cuentan en los saldos); lo pagado se respeta. Activar vuelve a generar la deuda a los colegiados que
+     * cotizan y no la tienen.
+     *
+     * @return array{activa:bool,afectadas:int}
+     */
+    public function cambiarEstado(int $id, ?int $usuId): array
+    {
+        $cuota = $this->cuota($id);
+        $concId = $this->conceptoId();
+        $nombre = (string) $cuota['cex_nombre'];
+        $activa = (int) ($cuota['cex_estado'] ?? 1) === 1;
+
+        $pdo = $this->cuotas->conexion();
+        $pdo->beginTransaction();
+
+        try {
+            if ($activa) {
+                $afectadas = $this->repositorio->eliminarDeudasSinPagos($nombre, $concId);
+                $this->repositorio->actualizarEstado($id, 0);
+                $this->bitacora->registrar($usuId, 'cuotas_extraordinarias', 'desactivar', "Cuota #{$id} «{$nombre}» desactivada: {$afectadas} deuda(s) pendiente(s) sin pagos quitadas");
+            } else {
+                $yaTienen = array_flip($this->repositorio->personasConDeuda($nombre, $concId));
+                $faltan = array_values(array_filter($this->cuotas->personasQueCotizan(), static fn (int $perId): bool => !isset($yaTienen[$perId])));
+                $afectadas = $faltan === [] ? 0 : $this->cuotas->crearCuotas($faltan, $concId, $nombre, (float) $cuota['cex_monto'], date('Y-m-d H:i:s'), $cuota['cex_vencimiento'] . ' 00:00:00');
+                $this->repositorio->actualizarEstado($id, 1);
+                $this->bitacora->registrar($usuId, 'cuotas_extraordinarias', 'activar', "Cuota #{$id} «{$nombre}» activada: {$afectadas} deuda(s) generada(s) de nuevo");
+            }
+            $pdo->commit();
+        } catch (\Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+
+            throw $e;
+        }
+
+        return ['activa' => !$activa, 'afectadas' => $afectadas];
     }
 
     /**

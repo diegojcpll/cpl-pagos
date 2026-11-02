@@ -71,19 +71,66 @@ function cerrar(modal) {
 |--------------------------------------------------------------------------
 */
 
+// Mismo estilo de acciones que los demás mantenimientos: editar, activar/desactivar y eliminar (en rojo)
 function acciones(c) {
     // Con pagos ya no se puede eliminar (ni cambiar el monto): hay que extornar primero
     const conPagos = Number(c.recaudado) > 0;
-    let html = `<button type="button" class="row-actions-button" data-accion="ver" data-id="${c.id}" title="Ver detalle" aria-label="Ver el detalle de ${texto(c.nombre)}"><i class="fa-regular fa-eye" aria-hidden="true"></i></button>`;
+    const nombre = texto(c.nombre);
+    let html = `
+        <button type="button" class="row-actions-button" data-accion="ver" data-id="${c.id}" title="Ver detalle" aria-label="Ver el detalle de ${nombre}">
+            <i class="fa-regular fa-eye" aria-hidden="true"></i>
+        </button>`;
 
     if (PERMISOS.editar) {
-        html += `<button type="button" class="row-actions-button" data-accion="editar" data-id="${c.id}" title="Editar" aria-label="Editar ${texto(c.nombre)}"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i></button>`;
+        const estado = c.activa ? 'Desactivar' : 'Activar';
+        html += `
+        <button type="button" class="row-actions-button" data-accion="editar" data-id="${c.id}" title="Editar" aria-label="Editar ${nombre}">
+            <i class="fa-regular fa-pen-to-square" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="row-actions-button ${c.activa ? 'row-actions-button--deactivate' : 'row-actions-button--activate'}" data-accion="estado" data-id="${c.id}" title="${estado}" aria-label="${estado} ${nombre}">
+            <i class="fa-solid ${c.activa ? 'fa-ban' : 'fa-check'}" aria-hidden="true"></i>
+        </button>`;
     }
     if (PERMISOS.eliminar) {
-        html += `<button type="button" class="row-actions-button" data-accion="eliminar" data-id="${c.id}" ${conPagos ? 'disabled' : ''} title="${conPagos ? 'No se puede eliminar: ya tiene pagos' : 'Eliminar'}" aria-label="Eliminar ${texto(c.nombre)}"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>`;
+        html += `
+        <button type="button" class="row-actions-button row-actions-button--danger" data-accion="eliminar" data-id="${c.id}" ${conPagos ? 'disabled' : ''} title="${conPagos ? 'No se puede eliminar: ya tiene pagos' : 'Eliminar'}" aria-label="Eliminar ${nombre}">
+            <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+        </button>`;
     }
 
     return `<div class="row-actions row-actions--inline">${html}</div>`;
+}
+
+async function cambiarEstado(cuota) {
+    const desactivar = cuota.activa;
+    const ok = typeof window.cplConfirmar === 'function'
+        ? await window.cplConfirmar(desactivar
+            ? {
+                titulo: 'Desactivar cuota',
+                mensaje: `Se suspenderá el cobro de «${cuota.nombre}»: sus deudas pendientes sin pagos dejarán de cobrarse. Lo ya pagado se respeta.`,
+                textoAceptar: 'Desactivar',
+                icono: 'fa-ban',
+                variante: 'peligro'
+            }
+            : {
+                titulo: 'Activar cuota',
+                mensaje: `Se volverá a cobrar «${cuota.nombre}»: se generará la deuda a los colegiados que cotizan y no la tienen.`,
+                textoAceptar: 'Activar',
+                icono: 'fa-check'
+            })
+        : window.confirm(desactivar ? '¿Desactivar la cuota?' : '¿Activar la cuota?');
+
+    if (!ok) return;
+
+    try {
+        const resultado = await pedir('estado', {id: cuota.id});
+        if (typeof window.cplToast === 'function') window.cplToast(resultado.msg, 4500);
+        await cargar();
+    } catch (error) {
+        if (typeof window.cplAvisar === 'function') {
+            await window.cplAvisar({titulo: 'No se pudo cambiar el estado', mensaje: error.message, icono: 'fa-triangle-exclamation', variante: 'peligro'});
+        }
+    }
 }
 
 async function cargar() {
@@ -94,7 +141,7 @@ async function cargar() {
 
         $('totalCuotas').textContent = cuotas.length === 1 ? 'Se encontró 1 cuota.' : `Se encontraron ${cuotas.length} cuotas.`;
         $('tablaCuotasBody').innerHTML = cuotas.length === 0
-            ? '<tr><td colspan="8" class="maintenance-table-empty"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><span>Aún no se generó ninguna cuota extraordinaria.</span></td></tr>'
+            ? '<tr><td colspan="9" class="maintenance-table-empty"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><span>Aún no se generó ninguna cuota extraordinaria.</span></td></tr>'
             : cuotas.map((c) => `
                 <tr>
                     <td class="category-name">${texto(c.nombre)}</td>
@@ -104,10 +151,11 @@ async function cargar() {
                     <td>${c.generadas}</td>
                     <td>${c.pendientes}</td>
                     <td>${monto(c.recaudado)}</td>
+                    <td><span class="status-badge ${c.activa ? 'status-badge--active' : 'status-badge--inactive'}">${c.activa ? 'Activa' : 'Inactiva'}</span></td>
                     <td class="column-actions">${acciones(c)}</td>
                 </tr>`).join('');
     } catch (error) {
-        $('tablaCuotasBody').innerHTML = `<tr><td colspan="8" class="maintenance-table-empty"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>${texto(error.message)}</span></td></tr>`;
+        $('tablaCuotasBody').innerHTML = `<tr><td colspan="9" class="maintenance-table-empty"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>${texto(error.message)}</span></td></tr>`;
     }
 }
 
@@ -298,6 +346,7 @@ document.addEventListener('click', (e) => {
         const cuota = cuotas.find((c) => c.id === Number(accion.dataset.id));
         if (cuota && accion.dataset.accion === 'ver') verDetalle(cuota.id);
         if (cuota && accion.dataset.accion === 'editar') abrirModal(cuota);
+        if (cuota && accion.dataset.accion === 'estado') cambiarEstado(cuota);
         if (cuota && accion.dataset.accion === 'eliminar') abrirEliminar(cuota);
         return;
     }

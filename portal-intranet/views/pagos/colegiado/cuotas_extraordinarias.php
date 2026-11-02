@@ -70,12 +70,13 @@
                                     <th scope="col">Colegiados</th>
                                     <th scope="col">Pendientes</th>
                                     <th scope="col">Recaudado (S/)</th>
+                                    <th scope="col">Estado</th>
                                     <th scope="col" class="column-actions">Acciones</th>
                                 </tr>
                             </thead>
                             <tbody id="tablaCuotasBody">
                                 <tr>
-                                    <td colspan="8" class="maintenance-table-empty">
+                                    <td colspan="9" class="maintenance-table-empty">
                                         <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
                                         <span>Cargando cuotas...</span>
                                     </td>

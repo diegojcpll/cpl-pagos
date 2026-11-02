@@ -101,6 +101,21 @@ final class CuotaExtraordinariaController
         });
     }
 
+    /** POST /cuotas_extraordinarias/estado -- activa o desactiva el cobro de la cuota. */
+    public function estado(): void
+    {
+        Auth::json(self::MODULO, 'edit');
+
+        $this->ejecutar(function (): array {
+            $in = Json::cuerpo();
+            $r = $this->service->cambiarEstado((int) ($in['id'] ?? 0), (int) (currentUser()['id'] ?? 0) ?: null);
+
+            return ['msg' => $r['activa']
+                ? "Cuota activada: se generaron {$r['afectadas']} deuda(s) de nuevo."
+                : "Cuota desactivada: se suspendió el cobro de {$r['afectadas']} deuda(s) pendiente(s).", 'data' => $r];
+        });
+    }
+
     /** POST /cuotas_extraordinarias/eliminar */
     public function eliminar(): void
     {

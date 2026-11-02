@@ -13,7 +13,7 @@ final class CuotaExtraordinariaRepository extends BaseRepository
     public function listar(): array
     {
         return $this->consultar(
-            'SELECT cex_id, cex_nombre, cex_monto, cex_vencimiento, cex_acta, cex_fecha_acta, cex_generadas, cex_usuario, cex_fecha,
+            'SELECT cex_id, cex_nombre, cex_monto, cex_vencimiento, cex_acta, cex_fecha_acta, cex_generadas, cex_estado, cex_usuario, cex_fecha,
                     (SELECT COUNT(*) FROM DEUDA d WHERE d.deu_descripcion = cex_nombre AND d.deu_saldo > 0) AS pendientes,
                     (SELECT COALESCE(SUM(d.deu_monto_original - d.deu_saldo), 0) FROM DEUDA d WHERE d.deu_descripcion = cex_nombre) AS recaudado
                FROM cuota_extraordinaria
@@ -111,6 +111,31 @@ final class CuotaExtraordinariaRepository extends BaseRepository
         $this->ejecutar(
             'UPDATE DEUDA SET deu_descripcion = ?, deu_fecha_vencimiento = ? WHERE conc_id = ? AND deu_descripcion = ?',
             [$nombreNuevo, $vencimiento . ' 00:00:00', $concId, $nombreAnterior]
+        );
+    }
+
+    public function actualizarEstado(int $id, int $estado): void
+    {
+        $this->ejecutar('UPDATE cuota_extraordinaria SET cex_estado = ? WHERE cex_id = ?', [$estado, $id]);
+    }
+
+    /** Quita las deudas de la cuota que no tienen ningún pago (al suspender el cobro). */
+    public function eliminarDeudasSinPagos(string $nombre, int $concId): int
+    {
+        return $this->ejecutar(
+            'DELETE d FROM DEUDA d
+              WHERE d.conc_id = ? AND d.deu_descripcion = ?
+                AND NOT EXISTS (SELECT 1 FROM DETALLE_PAGO dp WHERE dp.deu_id = d.deu_id)',
+            [$concId, $nombre]
+        )->rowCount();
+    }
+
+    /** @return int[] personas que ya tienen una deuda de esta cuota (para no duplicarla al reactivarla) */
+    public function personasConDeuda(string $nombre, int $concId): array
+    {
+        return array_map(
+            static fn (array $f): int => (int) $f['per_id'],
+            $this->consultar('SELECT DISTINCT per_id FROM DEUDA WHERE conc_id = ? AND deu_descripcion = ?', [$concId, $nombre])
         );
     }
 
