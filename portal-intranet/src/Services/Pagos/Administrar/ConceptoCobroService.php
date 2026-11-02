@@ -26,7 +26,10 @@ final class ConceptoCobroService
         );
     }
 
-    public function crear(string $codigo, string $nombre, string $descripcion, bool $afectoIgv): ConceptoCobroDto
+    /**
+     * @param array<string,mixed> $regla regla del Estatuto: activa, pct_uit, pct_nacional, base ([] = no se toca)
+     */
+    public function crear(string $codigo, string $nombre, string $descripcion, bool $afectoIgv, array $regla = []): ConceptoCobroDto
     {
         $codigo = trim($codigo);
         $nombre = preg_replace('/\s+/u', ' ', trim($nombre)) ?? trim($nombre);
@@ -38,20 +41,28 @@ final class ConceptoCobroService
             $errores['conc_codigo'] = 'Ya existe un concepto de cobro con este código.';
         }
 
+        [$erroresRegla, $datosRegla] = $this->normalizarRegla($regla);
+        $errores += $erroresRegla;
+
         if ($errores !== []) {
             throw new ValidationException($errores);
         }
 
         $afectoIgvSql = $afectoIgv ? '1' : '0';
-        $id = $this->repositorio->crear($codigo, $nombre, $descripcion, $afectoIgvSql);
+        $id = $this->enTransaccion(function () use ($codigo, $nombre, $descripcion, $afectoIgvSql, $regla, $datosRegla): int {
+            $id = $this->repositorio->crear($codigo, $nombre, $descripcion, $afectoIgvSql);
+            $this->guardarRegla($id, $regla, $datosRegla);
 
-        return ConceptoCobroDto::desdeFila([
-            'conc_id' => $id, 'conc_codigo' => $codigo, 'conc_nombre' => $nombre,
-            'conc_descripcion' => $descripcion, 'conc_afecto_igv' => $afectoIgvSql, 'conc_estado' => '1',
-        ]);
+            return $id;
+        });
+
+        return ConceptoCobroDto::desdeFila($this->repositorio->buscarPorId($id) ?? []);
     }
 
-    public function actualizar(int $id, string $codigo, string $nombre, string $descripcion, bool $afectoIgv): ConceptoCobroDto
+    /**
+     * @param array<string,mixed> $regla regla del Estatuto: activa, pct_uit, pct_nacional, base ([] = no se toca)
+     */
+    public function actualizar(int $id, string $codigo, string $nombre, string $descripcion, bool $afectoIgv, array $regla = []): ConceptoCobroDto
     {
         $codigo = trim($codigo);
         $nombre = preg_replace('/\s+/u', ' ', trim($nombre)) ?? trim($nombre);
@@ -69,18 +80,101 @@ final class ConceptoCobroService
             $errores['conc_codigo'] = 'Ya existe otro concepto de cobro con este código.';
         }
 
+        [$erroresRegla, $datosRegla] = $this->normalizarRegla($regla);
+        $errores += $erroresRegla;
+
         if ($errores !== []) {
             throw new ValidationException($errores);
         }
 
         $afectoIgvSql = $afectoIgv ? '1' : '0';
-        $this->repositorio->actualizar($id, $codigo, $nombre, $descripcion, $afectoIgvSql);
+        $this->enTransaccion(function () use ($id, $codigo, $nombre, $descripcion, $afectoIgvSql, $regla, $datosRegla): void {
+            $this->repositorio->actualizar($id, $codigo, $nombre, $descripcion, $afectoIgvSql);
+            $this->guardarRegla($id, $regla, $datosRegla);
+        });
 
-        return ConceptoCobroDto::desdeFila([
-            'conc_id' => $id, 'conc_codigo' => $codigo, 'conc_nombre' => $nombre,
-            'conc_descripcion' => $descripcion, 'conc_afecto_igv' => $afectoIgvSql,
-            'conc_estado' => $existente['conc_estado'],
-        ]);
+        return ConceptoCobroDto::desdeFila($this->repositorio->buscarPorId($id) ?? $existente);
+    }
+
+    /**
+     * Valida la regla del Estatuto. Con «activa» apagada no se valida (la regla se quitará).
+     * Debe tener al menos uno de los dos porcentajes y su base legal.
+     *
+     * @param array<string,mixed> $regla
+     * @return array{0:array<string,string>,1:array{pct_uit:?float,pct_nacional:?float,base:string}|null}
+     */
+    private function normalizarRegla(array $regla): array
+    {
+        if ($regla === [] || empty($regla['activa'])) {
+            return [[], null];
+        }
+
+        $errores = [];
+        $porcentaje = static function (mixed $valor, int $decimales, string $clave, string $nombre) use (&$errores): ?float {
+            $texto = trim((string) $valor);
+            if ($texto === '') {
+                return null;
+            }
+            if (!is_numeric($texto) || (float) $texto <= 0 || (float) $texto > 100) {
+                $errores[$clave] = $nombre . ' debe ser mayor a 0 y como máximo 100 %.';
+
+                return null;
+            }
+
+            return round((float) $texto, $decimales);
+        };
+
+        $pctUit = $porcentaje($regla['pct_uit'] ?? '', 3, 'rg_pct_uit', 'El porcentaje de la UIT');
+        $pctNacional = $porcentaje($regla['pct_nacional'] ?? '', 2, 'rg_pct_nacional', 'El porcentaje para el Consejo Nacional');
+
+        if ($pctUit === null && $pctNacional === null && !isset($errores['rg_pct_uit']) && !isset($errores['rg_pct_nacional'])) {
+            $errores['rg_pct_uit'] = 'Indica el % de la UIT, el % para el Consejo Nacional o ambos.';
+        }
+
+        $base = trim((string) preg_replace('/\s+/u', ' ', (string) ($regla['base'] ?? '')));
+        $largo = mb_strlen($base, 'UTF-8');
+        if ($largo < 5) {
+            $errores['rg_base'] = 'Indica la base legal (por ejemplo «Reglamento Art. 75»).';
+        } elseif ($largo > 160) {
+            $errores['rg_base'] = 'La base legal admite como máximo 160 caracteres.';
+        }
+
+        return [$errores, ['pct_uit' => $pctUit, 'pct_nacional' => $pctNacional, 'base' => $base]];
+    }
+
+    /** @param array<string,mixed> $regla @param array{pct_uit:?float,pct_nacional:?float,base:string}|null $datos */
+    private function guardarRegla(int $concId, array $regla, ?array $datos): void
+    {
+        if ($regla === []) {
+            return;
+        }
+
+        if ($datos === null) {
+            $this->repositorio->eliminarRegla($concId);
+
+            return;
+        }
+
+        $this->repositorio->guardarRegla($concId, $datos['pct_uit'], $datos['pct_nacional'], $datos['base']);
+    }
+
+    private function enTransaccion(callable $operacion): mixed
+    {
+        $pdo = $this->repositorio->conexion();
+        $pdo->beginTransaction();
+
+        try {
+            $resultado = $operacion();
+            $pdo->commit();
+
+            return $resultado;
+        } catch (\Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+
+            throw $e;
+        }
     }
 
     public function cambiarEstado(int $id): ConceptoCobroDto

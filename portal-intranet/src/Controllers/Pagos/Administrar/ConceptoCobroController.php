@@ -76,6 +76,14 @@ class ConceptoCobroController
             return is_array($inputJson) ? $inputJson : $_POST;
         };
 
+        // Regla del Estatuto del concepto (concepto_regla); sin «rg_activa» en la petición no se toca
+        $leerRegla = static fn (array $input): array => array_key_exists('rg_activa', $input) ? [
+            'activa' => !empty($input['rg_activa']),
+            'pct_uit' => $input['rg_pct_uit'] ?? '',
+            'pct_nacional' => $input['rg_pct_nacional'] ?? '',
+            'base' => $input['rg_base'] ?? '',
+        ] : [];
+
         try {
             $servicio = new ConceptoCobroService(new ConceptoCobroRepository(\DB::connect()));
 
@@ -91,7 +99,8 @@ class ConceptoCobroController
                         (string) ($input['conc_codigo'] ?? ''),
                         (string) ($input['conc_nombre'] ?? ''),
                         (string) ($input['conc_descripcion'] ?? ''),
-                        !empty($input['conc_afecto_igv'])
+                        !empty($input['conc_afecto_igv']),
+                        $leerRegla($input)
                     );
                     http_response_code(201);
                     echo json_encode(['ok' => true, 'msg' => 'Concepto de cobro registrado correctamente.', 'data' => $dto->toArray()], JSON_UNESCAPED_UNICODE);
@@ -104,7 +113,8 @@ class ConceptoCobroController
                         (string) ($input['conc_codigo'] ?? ''),
                         (string) ($input['conc_nombre'] ?? ''),
                         (string) ($input['conc_descripcion'] ?? ''),
-                        !empty($input['conc_afecto_igv'])
+                        !empty($input['conc_afecto_igv']),
+                        $leerRegla($input)
                     );
                     echo json_encode(['ok' => true, 'msg' => 'Concepto de cobro actualizado correctamente.', 'data' => $dto->toArray()], JSON_UNESCAPED_UNICODE);
                     break;

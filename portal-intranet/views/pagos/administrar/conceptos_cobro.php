@@ -189,6 +189,38 @@ if (!function_exists('e')) {
                                         <span class="maintenance-switch__track"><span class="maintenance-switch__thumb"></span></span>
                                     </label>
                                 </div>
+
+                                <!-- Regla del Estatuto (tabla concepto_regla): crear, editar o quitar desde aquí -->
+                                <div class="maintenance-form__group maintenance-form__group--full maintenance-form__group--switch">
+                                    <label for="conceptoCobroTieneRegla">
+                                        Regla del Estatuto
+                                        <small class="maintenance-form__help">Actívala si el Estatuto fija el monto (% de la UIT) o cómo se reparte con el Consejo Nacional.</small>
+                                    </label>
+                                    <label class="maintenance-switch">
+                                        <input type="checkbox" id="conceptoCobroTieneRegla" value="1">
+                                        <span class="maintenance-switch__track"><span class="maintenance-switch__thumb"></span></span>
+                                    </label>
+                                </div>
+
+                                <div class="maintenance-form__group">
+                                    <label for="conceptoCobroPctUit" data-regla>% de la UIT</label>
+                                    <input type="number" id="conceptoCobroPctUit" min="0" max="100" step="0.001" placeholder="Ej: 10 (apelación)" data-regla>
+                                    <small class="maintenance-form__help" data-regla>Si se llena, el monto lo fija el sistema (UIT × %).</small>
+                                    <small class="maintenance-form__error" id="errorConceptoCobroPctUit" aria-live="polite"></small>
+                                </div>
+
+                                <div class="maintenance-form__group">
+                                    <label for="conceptoCobroPctNacional" data-regla>% para el Consejo Nacional</label>
+                                    <input type="number" id="conceptoCobroPctNacional" min="0" max="100" step="0.01" placeholder="Ej: 30 (incorporación)" data-regla>
+                                    <small class="maintenance-form__help" data-regla>El resto queda para el Consejo Departamental.</small>
+                                    <small class="maintenance-form__error" id="errorConceptoCobroPctNacional" aria-live="polite"></small>
+                                </div>
+
+                                <div class="maintenance-form__group maintenance-form__group--full">
+                                    <label for="conceptoCobroBase" data-regla>Base legal</label>
+                                    <input type="text" id="conceptoCobroBase" maxlength="160" placeholder="Ej: Estatuto Art. 99.e; Reglamento Art. 75" autocomplete="off" data-regla>
+                                    <small class="maintenance-form__error" id="errorConceptoCobroBase" aria-live="polite"></small>
+                                </div>
                             </div>
                         </div>
 

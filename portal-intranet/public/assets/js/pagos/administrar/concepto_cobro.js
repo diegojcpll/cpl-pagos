@@ -44,6 +44,32 @@ const mensajeFormularioConceptoCobro = document.getElementById('mensajeFormulari
 const errorConceptoCobroCodigo = document.getElementById('errorConceptoCobroCodigo');
 const errorConceptoCobroNombre = document.getElementById('errorConceptoCobroNombre');
 const errorConceptoCobroDescripcion = document.getElementById('errorConceptoCobroDescripcion');
+// Regla del Estatuto del concepto (concepto_regla)
+const conceptoCobroTieneRegla = document.getElementById('conceptoCobroTieneRegla');
+const conceptoCobroPctUit = document.getElementById('conceptoCobroPctUit');
+const conceptoCobroPctNacional = document.getElementById('conceptoCobroPctNacional');
+const conceptoCobroBase = document.getElementById('conceptoCobroBase');
+const errorConceptoCobroPctUit = document.getElementById('errorConceptoCobroPctUit');
+const errorConceptoCobroPctNacional = document.getElementById('errorConceptoCobroPctNacional');
+const errorConceptoCobroBase = document.getElementById('errorConceptoCobroBase');
+
+// Los campos de la regla solo se muestran con el interruptor «Regla del Estatuto» encendido
+function alternarCamposRegla() {
+    const activa = Boolean(conceptoCobroTieneRegla?.checked);
+    [conceptoCobroPctUit, conceptoCobroPctNacional, conceptoCobroBase].forEach((campo) => {
+        const grupo = campo?.closest('.maintenance-form__group');
+        if (grupo) grupo.hidden = !activa;
+    });
+}
+
+// Texto corto de la regla para la tabla: «10 % UIT · 100 % Nacional»
+function resumenRegla(registro) {
+    if (!registro.tiene_regla) return '';
+    const partes = [];
+    if (registro.rg_pct_uit !== null) partes.push(`${Number(registro.rg_pct_uit).toLocaleString('es-PE', {maximumFractionDigits: 3})} % UIT`);
+    if (registro.rg_pct_nacional !== null) partes.push(`${Number(registro.rg_pct_nacional).toLocaleString('es-PE', {maximumFractionDigits: 2})} % Nacional`);
+    return partes.join(' · ');
+}
 
 const modalEstadoConceptoCobro = document.getElementById('modalEstadoConceptoCobro');
 const descripcionModalEstadoConceptoCobro = document.getElementById('descripcionModalEstadoConceptoCobro');
@@ -93,6 +119,7 @@ function configurarEventosConceptoCobro() {
     });
 
     formConceptoCobro?.addEventListener('submit', manejarSubmitConceptoCobro);
+    conceptoCobroTieneRegla?.addEventListener('change', alternarCamposRegla);
     [conceptoCobroCodigo, conceptoCobroNombre, conceptoCobroDescripcion].forEach((campo) => {
         campo?.addEventListener('input', () => campo.classList.remove('is-invalid'));
     });
@@ -408,7 +435,7 @@ function crearFilaConceptoCobro(registro) {
     return `
         <tr>
             <td class="column-id">${registro.conc_id}</td>
-            <td class="category-name">${nombre}</td>
+            <td class="category-name">${nombre}${registro.tiene_regla ? `<br><small class="maintenance-form__help" title="${escaparHtml(registro.rg_base)}"><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i> ${escaparHtml(resumenRegla(registro))}</small>` : ''}</td>
             <td>${escaparHtml(registro.conc_codigo)}</td>
             <td>${escaparHtml(registro.conc_descripcion || '-')}</td>
             <td><span class="status-badge ${claseEstado}">${activo ? 'Activo' : 'Inactivo'}</span></td>
@@ -445,6 +472,7 @@ function abrirModalNuevoConceptoCobro() {
 
     modoFormularioConceptoCobro.value = 'crear';
     conceptoCobroId.value = '';
+    alternarCamposRegla();
     tituloModalConceptoCobro.textContent = 'Nuevo concepto de cobro';
     cambiarEstadoBotonGuardarConceptoCobro(false);
 
@@ -466,6 +494,11 @@ function abrirModalEditarConceptoCobro(id) {
     conceptoCobroNombre.value = registro.conc_nombre || '';
     conceptoCobroDescripcion.value = registro.conc_descripcion || '';
     conceptoCobroAfectoIgv.checked = String(registro.conc_afecto_igv) === '1';
+    conceptoCobroTieneRegla.checked = Boolean(registro.tiene_regla);
+    conceptoCobroPctUit.value = registro.rg_pct_uit ?? '';
+    conceptoCobroPctNacional.value = registro.rg_pct_nacional ?? '';
+    conceptoCobroBase.value = registro.rg_base || '';
+    alternarCamposRegla();
 
     tituloModalConceptoCobro.textContent = 'Editar concepto de cobro';
     cambiarEstadoBotonGuardarConceptoCobro(false);
@@ -500,7 +533,12 @@ async function manejarSubmitConceptoCobro(evento) {
         conc_codigo: conceptoCobroCodigo.value.trim(),
         conc_nombre: conceptoCobroNombre.value.replace(/\s+/g, ' ').trim(),
         conc_descripcion: conceptoCobroDescripcion.value.replace(/\s+/g, ' ').trim(),
-        conc_afecto_igv: conceptoCobroAfectoIgv.checked ? 1 : 0
+        conc_afecto_igv: conceptoCobroAfectoIgv.checked ? 1 : 0,
+        // Apagado = se quita la regla del concepto
+        rg_activa: conceptoCobroTieneRegla.checked ? 1 : 0,
+        rg_pct_uit: conceptoCobroPctUit.value.trim(),
+        rg_pct_nacional: conceptoCobroPctNacional.value.trim(),
+        rg_base: conceptoCobroBase.value.replace(/\s+/g, ' ').trim()
     };
 
     let formularioValido = true;
@@ -513,6 +551,26 @@ async function manejarSubmitConceptoCobro(evento) {
     if (payload.conc_nombre === '') {
         mostrarErrorCampoConceptoCobro(conceptoCobroNombre, errorConceptoCobroNombre, 'Ingresa el nombre.');
         formularioValido = false;
+    }
+
+    if (payload.rg_activa) {
+        const fueraDeRango = (valor) => valor !== '' && !(Number(valor) > 0 && Number(valor) <= 100);
+        if (fueraDeRango(payload.rg_pct_uit)) {
+            mostrarErrorCampoConceptoCobro(conceptoCobroPctUit, errorConceptoCobroPctUit, 'Debe ser mayor a 0 y como máximo 100 %.');
+            formularioValido = false;
+        }
+        if (fueraDeRango(payload.rg_pct_nacional)) {
+            mostrarErrorCampoConceptoCobro(conceptoCobroPctNacional, errorConceptoCobroPctNacional, 'Debe ser mayor a 0 y como máximo 100 %.');
+            formularioValido = false;
+        }
+        if (payload.rg_pct_uit === '' && payload.rg_pct_nacional === '') {
+            mostrarErrorCampoConceptoCobro(conceptoCobroPctUit, errorConceptoCobroPctUit, 'Indica el % de la UIT, el % para el Consejo Nacional o ambos.');
+            formularioValido = false;
+        }
+        if (payload.rg_base.length < 5) {
+            mostrarErrorCampoConceptoCobro(conceptoCobroBase, errorConceptoCobroBase, 'Indica la base legal (por ejemplo «Reglamento Art. 75»).');
+            formularioValido = false;
+        }
     }
 
     if (!formularioValido) {
@@ -552,6 +610,9 @@ function mostrarErroresApiConceptoCobro(errors) {
     if (errors.conc_codigo) mostrarErrorCampoConceptoCobro(conceptoCobroCodigo, errorConceptoCobroCodigo, errors.conc_codigo);
     if (errors.conc_nombre) mostrarErrorCampoConceptoCobro(conceptoCobroNombre, errorConceptoCobroNombre, errors.conc_nombre);
     if (errors.conc_descripcion) mostrarErrorCampoConceptoCobro(conceptoCobroDescripcion, errorConceptoCobroDescripcion, errors.conc_descripcion);
+    if (errors.rg_pct_uit) mostrarErrorCampoConceptoCobro(conceptoCobroPctUit, errorConceptoCobroPctUit, errors.rg_pct_uit);
+    if (errors.rg_pct_nacional) mostrarErrorCampoConceptoCobro(conceptoCobroPctNacional, errorConceptoCobroPctNacional, errors.rg_pct_nacional);
+    if (errors.rg_base) mostrarErrorCampoConceptoCobro(conceptoCobroBase, errorConceptoCobroBase, errors.rg_base);
 }
 
 function mostrarErrorCampoConceptoCobro(input, contenedorError, mensaje) {
@@ -560,8 +621,8 @@ function mostrarErrorCampoConceptoCobro(input, contenedorError, mensaje) {
 }
 
 function limpiarErroresConceptoCobro() {
-    [conceptoCobroCodigo, conceptoCobroNombre, conceptoCobroDescripcion].forEach((campo) => campo?.classList.remove('is-invalid'));
-    [errorConceptoCobroCodigo, errorConceptoCobroNombre, errorConceptoCobroDescripcion].forEach((contenedor) => {
+    [conceptoCobroCodigo, conceptoCobroNombre, conceptoCobroDescripcion, conceptoCobroPctUit, conceptoCobroPctNacional, conceptoCobroBase].forEach((campo) => campo?.classList.remove('is-invalid'));
+    [errorConceptoCobroCodigo, errorConceptoCobroNombre, errorConceptoCobroDescripcion, errorConceptoCobroPctUit, errorConceptoCobroPctNacional, errorConceptoCobroBase].forEach((contenedor) => {
         if (contenedor) contenedor.textContent = '';
     });
 
