@@ -2,7 +2,8 @@
 |--------------------------------------------------------------------------
 | Cuotas extraordinarias (Pagos > Colegiado)
 |--------------------------------------------------------------------------
-| Endpoints bajo /portal-intranet/cuotas_extraordinarias: GET listar · POST crear
+| Endpoints bajo /portal-intranet/cuotas_extraordinarias:
+| GET listar · GET detalle · POST crear · POST editar · POST eliminar
 */
 
 'use strict';
@@ -11,10 +12,13 @@
 (function () {
 
 const BASE = (window.cuotaRutas && window.cuotaRutas.base) || '';
+const PERMISOS = window.cuotaPermisos || {};
 const $ = (id) => document.getElementById(id);
 
 let cotizan = 0;
+let cuotas = [];
 let elementoConFoco = null;
+let idEliminar = null;
 
 function texto(valor) {
     return String(valor ?? '').replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -48,15 +52,49 @@ async function pedir(accion, cuerpo = null) {
     return resultado;
 }
 
+function abrir(modal) {
+    elementoConFoco = document.activeElement;
+    $(modal).hidden = false;
+    document.body.classList.add('maintenance-modal-open');
+}
+
+function cerrar(modal) {
+    if (!$(modal) || $(modal).hidden) return;
+    $(modal).hidden = true;
+    document.body.classList.remove('maintenance-modal-open');
+    elementoConFoco?.focus?.();
+}
+
+/*
+|--------------------------------------------------------------------------
+| Tabla
+|--------------------------------------------------------------------------
+*/
+
+function acciones(c) {
+    // Con pagos ya no se puede eliminar (ni cambiar el monto): hay que extornar primero
+    const conPagos = Number(c.recaudado) > 0;
+    let html = `<button type="button" class="row-actions-button" data-accion="ver" data-id="${c.id}" title="Ver detalle" aria-label="Ver el detalle de ${texto(c.nombre)}"><i class="fa-regular fa-eye" aria-hidden="true"></i></button>`;
+
+    if (PERMISOS.editar) {
+        html += `<button type="button" class="row-actions-button" data-accion="editar" data-id="${c.id}" title="Editar" aria-label="Editar ${texto(c.nombre)}"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i></button>`;
+    }
+    if (PERMISOS.eliminar) {
+        html += `<button type="button" class="row-actions-button" data-accion="eliminar" data-id="${c.id}" ${conPagos ? 'disabled' : ''} title="${conPagos ? 'No se puede eliminar: ya tiene pagos' : 'Eliminar'}" aria-label="Eliminar ${texto(c.nombre)}"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>`;
+    }
+
+    return `<div class="row-actions row-actions--inline">${html}</div>`;
+}
+
 async function cargar() {
     try {
         const resultado = await pedir('listar');
-        const cuotas = resultado.data || [];
+        cuotas = resultado.data || [];
         cotizan = Number(resultado.cotizan || 0);
 
         $('totalCuotas').textContent = cuotas.length === 1 ? 'Se encontró 1 cuota.' : `Se encontraron ${cuotas.length} cuotas.`;
         $('tablaCuotasBody').innerHTML = cuotas.length === 0
-            ? '<tr><td colspan="7" class="maintenance-table-empty"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><span>Aún no se generó ninguna cuota extraordinaria.</span></td></tr>'
+            ? '<tr><td colspan="8" class="maintenance-table-empty"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><span>Aún no se generó ninguna cuota extraordinaria.</span></td></tr>'
             : cuotas.map((c) => `
                 <tr>
                     <td class="category-name">${texto(c.nombre)}</td>
@@ -66,46 +104,120 @@ async function cargar() {
                     <td>${c.generadas}</td>
                     <td>${c.pendientes}</td>
                     <td>${monto(c.recaudado)}</td>
+                    <td class="column-actions">${acciones(c)}</td>
                 </tr>`).join('');
     } catch (error) {
-        $('tablaCuotasBody').innerHTML = `<tr><td colspan="7" class="maintenance-table-empty"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>${texto(error.message)}</span></td></tr>`;
+        $('tablaCuotasBody').innerHTML = `<tr><td colspan="8" class="maintenance-table-empty"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>${texto(error.message)}</span></td></tr>`;
     }
 }
 
-function actualizarResumen() {
-    const m = Number($('cuotaMonto').value || 0);
+/*
+|--------------------------------------------------------------------------
+| Ver detalle
+|--------------------------------------------------------------------------
+*/
 
-    $('resumenCuota').textContent = `Se generará una deuda por cada uno de los ${cotizan} colegiados que cotizan${m > 0 ? `: S/ ${monto(m * cotizan)} en total` : ''}. No se puede deshacer desde esta pantalla.`;
+async function verDetalle(id) {
+    $('tituloDetalleCuota').textContent = 'Detalle de la cuota';
+    $('subtituloDetalleCuota').textContent = 'Consultando...';
+    $('datosDetalleCuota').innerHTML = '';
+    $('tablaDetalleCuotaBody').innerHTML = '<tr><td colspan="5" class="maintenance-table-empty"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><span>Cargando colegiados...</span></td></tr>';
+    abrir('modalDetalleCuota');
+
+    try {
+        const d = (await pedir(`detalle?id=${encodeURIComponent(id)}`)).data;
+        const pagadas = d.colegiados.filter((c) => c.estado === 'Pagada').length;
+
+        $('tituloDetalleCuota').textContent = d.nombre;
+        $('subtituloDetalleCuota').textContent = `${d.colegiados.length} colegiados · ${pagadas} pagaron · ${d.colegiados.length - pagadas} deben`;
+        $('datosDetalleCuota').innerHTML = [
+            ['Monto por colegiado', `S/ ${monto(d.monto)}`],
+            ['Vencimiento', fecha(d.vencimiento)],
+            ['Acuerdo de la Asamblea', `${texto(d.acta)} (${fecha(d.fechaActa)})`],
+            ['Generada por', `${texto(d.usuario || '-')} · ${fecha(d.fecha)}`],
+        ].map(([etiqueta, valor]) => `<div><small class="maintenance-form__help">${etiqueta}</small><div><strong>${valor}</strong></div></div>`).join('');
+        $('tablaDetalleCuotaBody').innerHTML = d.colegiados.length === 0
+            ? '<tr><td colspan="5" class="maintenance-table-empty"><span>Esta cuota no tiene deudas.</span></td></tr>'
+            : d.colegiados.map((c) => {
+                const estilo = c.estado === 'Pagada' ? 'status-badge--active' : (c.estado === 'Pago parcial' ? 'status-badge--info' : 'status-badge--inactive');
+                return `
+                    <tr>
+                        <td class="category-name">${texto(c.persona)}</td>
+                        <td>${texto(c.colegiatura || '-')}</td>
+                        <td>${monto(c.monto)}</td>
+                        <td>${monto(c.saldo)}</td>
+                        <td><span class="status-badge ${estilo}">${texto(c.estado)}</span></td>
+                    </tr>`;
+            }).join('');
+    } catch (error) {
+        $('subtituloDetalleCuota').textContent = error.message;
+        $('tablaDetalleCuotaBody').innerHTML = '';
+    }
 }
 
-function abrirModal() {
-    elementoConFoco = document.activeElement;
+/*
+|--------------------------------------------------------------------------
+| Nueva / Editar (mismo formulario)
+|--------------------------------------------------------------------------
+*/
+
+function actualizarResumen() {
+    if ($('cuotaId').value !== '') {
+        $('resumenCuota').textContent = 'Los cambios se aplican también a las deudas ya generadas de esta cuota.';
+        return;
+    }
+
+    const m = Number($('cuotaMonto').value || 0);
+    $('resumenCuota').textContent = `Se generará una deuda por cada uno de los ${cotizan} colegiados que cotizan${m > 0 ? `: S/ ${monto(m * cotizan)} en total` : ''}.`;
+}
+
+function abrirModal(cuota = null) {
     $('formCuota').reset();
     $('mensajeFormularioCuota').hidden = true;
+    $('cuotaId').value = cuota ? cuota.id : '';
+    $('tituloModalCuota').textContent = cuota ? 'Editar cuota extraordinaria' : 'Nueva cuota extraordinaria';
+    $('descripcionModalCuota').textContent = cuota
+        ? 'Corrige los datos de la cuota según el acuerdo de la Asamblea.'
+        : 'Se generará una deuda por cada colegiado que cotiza.';
+
+    // Si alguien ya pagó, el monto queda fijo (todos deben pagar lo mismo por la misma cuota)
+    const montoFijo = Boolean(cuota) && Number(cuota.recaudado) > 0;
+    $('cuotaMonto').readOnly = montoFijo;
+    $('ayudaCuotaMonto').hidden = !montoFijo;
+
+    if (cuota) {
+        $('cuotaNombre').value = cuota.nombre;
+        $('cuotaMonto').value = Number(cuota.monto).toFixed(2);
+        $('cuotaVencimiento').value = String(cuota.vencimiento).slice(0, 10);
+        $('cuotaActa').value = cuota.acta;
+        $('cuotaFechaActa').value = String(cuota.fechaActa).slice(0, 10);
+    }
+
     actualizarResumen();
-
-    $('modalCuota').hidden = false;
-    document.body.classList.add('maintenance-modal-open');
+    abrir('modalCuota');
     window.setTimeout(() => $('cuotaNombre').focus(), 0);
-}
-
-function cerrarModal() {
-    $('modalCuota').hidden = true;
-    document.body.classList.remove('maintenance-modal-open');
-    elementoConFoco?.focus?.();
 }
 
 async function guardar(evento) {
     evento.preventDefault();
 
+    const id = $('cuotaId').value;
+    const editando = id !== '';
+
     const ok = typeof window.cplConfirmar === 'function'
-        ? await window.cplConfirmar({
-            titulo: 'Generar cuota extraordinaria',
-            mensaje: `Se creará una deuda de S/ ${monto($('cuotaMonto').value)} para cada uno de los ${cotizan} colegiados que cotizan, según el acuerdo ${$('cuotaActa').value.trim() || '(sin acta)'} de la Asamblea. ¿Continuar?`,
-            textoAceptar: 'Generar',
-            variante: 'peligro'
-        })
-        : window.confirm('¿Generar la cuota extraordinaria para todos los colegiados?');
+        ? await window.cplConfirmar(editando
+            ? {
+                titulo: 'Guardar cambios',
+                mensaje: `Se actualizará la cuota «${$('cuotaNombre').value.trim()}» y sus deudas ya generadas. ¿Continuar?`,
+                textoAceptar: 'Guardar'
+            }
+            : {
+                titulo: 'Generar cuota extraordinaria',
+                mensaje: `Se creará una deuda de S/ ${monto($('cuotaMonto').value)} para cada uno de los ${cotizan} colegiados que cotizan, según el acuerdo ${$('cuotaActa').value.trim() || '(sin acta)'} de la Asamblea. ¿Continuar?`,
+                textoAceptar: 'Generar',
+                variante: 'peligro'
+            })
+        : window.confirm(editando ? '¿Guardar los cambios?' : '¿Generar la cuota extraordinaria para todos los colegiados?');
 
     if (!ok) return;
 
@@ -113,15 +225,16 @@ async function guardar(evento) {
     boton.disabled = true;
 
     try {
-        const resultado = await pedir('crear', {
+        const datos = {
             nombre: $('cuotaNombre').value,
             monto: $('cuotaMonto').value,
             vencimiento: $('cuotaVencimiento').value,
             acta: $('cuotaActa').value,
             fechaActa: $('cuotaFechaActa').value
-        });
+        };
+        const resultado = editando ? await pedir('editar', {id: Number(id), ...datos}) : await pedir('crear', datos);
 
-        cerrarModal();
+        cerrar('modalCuota');
         if (typeof window.cplToast === 'function') window.cplToast(resultado.msg, 4500);
         await cargar();
     } catch (error) {
@@ -132,19 +245,81 @@ async function guardar(evento) {
     }
 }
 
+/*
+|--------------------------------------------------------------------------
+| Eliminar (con motivo)
+|--------------------------------------------------------------------------
+*/
+
+function abrirEliminar(cuota) {
+    idEliminar = cuota.id;
+    $('subtituloEliminarCuota').textContent = `Se borrarán la cuota «${cuota.nombre}» y sus ${cuota.generadas} deudas. No se puede deshacer.`;
+    $('motivoEliminarCuota').value = '';
+    $('mensajeEliminarCuota').hidden = true;
+    abrir('modalEliminarCuota');
+    window.setTimeout(() => $('motivoEliminarCuota').focus(), 0);
+}
+
+async function confirmarEliminar(evento) {
+    evento.preventDefault();
+
+    const motivo = $('motivoEliminarCuota').value.trim();
+    if (motivo.length < 5) {
+        $('mensajeEliminarCuota').textContent = 'Escribe el motivo de la eliminación.';
+        $('mensajeEliminarCuota').hidden = false;
+        return;
+    }
+
+    const boton = $('btnConfirmarEliminarCuota');
+    boton.disabled = true;
+
+    try {
+        const resultado = await pedir('eliminar', {id: idEliminar, motivo});
+        cerrar('modalEliminarCuota');
+        if (typeof window.cplToast === 'function') window.cplToast(resultado.msg, 4500);
+        await cargar();
+    } catch (error) {
+        $('mensajeEliminarCuota').textContent = error.message;
+        $('mensajeEliminarCuota').hidden = false;
+    } finally {
+        boton.disabled = false;
+    }
+}
+
+/*
+|--------------------------------------------------------------------------
+| Eventos
+|--------------------------------------------------------------------------
+*/
+
 document.addEventListener('click', (e) => {
-    if (e.target.closest('[data-close-modal="cuota"]')) cerrarModal();
+    const accion = e.target.closest('[data-accion]');
+    if (accion && !accion.disabled) {
+        const cuota = cuotas.find((c) => c.id === Number(accion.dataset.id));
+        if (cuota && accion.dataset.accion === 'ver') verDetalle(cuota.id);
+        if (cuota && accion.dataset.accion === 'editar') abrirModal(cuota);
+        if (cuota && accion.dataset.accion === 'eliminar') abrirEliminar(cuota);
+        return;
+    }
+
+    if (e.target.closest('[data-close-modal="cuota"]')) cerrar('modalCuota');
+    if (e.target.closest('[data-close-modal="detalle"]')) cerrar('modalDetalleCuota');
+    if (e.target.closest('[data-close-modal="eliminar"]')) cerrar('modalEliminarCuota');
 });
 
 document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && $('modalCuota') && !$('modalCuota').hidden) cerrarModal();
+    if (e.key !== 'Escape') return;
+    cerrar('modalCuota');
+    cerrar('modalDetalleCuota');
+    cerrar('modalEliminarCuota');
 });
 
-$('btnNuevaCuota')?.addEventListener('click', abrirModal);
-$('btnCerrarModalCuota').addEventListener('click', cerrarModal);
-$('btnCancelarCuota').addEventListener('click', cerrarModal);
+$('btnNuevaCuota')?.addEventListener('click', () => abrirModal(null));
+$('btnCerrarModalCuota').addEventListener('click', () => cerrar('modalCuota'));
+$('btnCancelarCuota').addEventListener('click', () => cerrar('modalCuota'));
 $('cuotaMonto').addEventListener('input', actualizarResumen);
 $('formCuota').addEventListener('submit', guardar);
+$('formEliminarCuota').addEventListener('submit', confirmarEliminar);
 
 cargar();
 

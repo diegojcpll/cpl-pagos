@@ -44,6 +44,8 @@ final class CuotaExtraordinariaController
         Auth::pagina(self::MODULO, 'view');
 
         $canCreate = hasPermission(self::MODULO, 'create');
+        $canEdit = hasPermission(self::MODULO, 'edit');
+        $canDelete = hasPermission(self::MODULO, 'delete');
 
         $pageTitle = 'Cuotas extraordinarias';
         $currentSection = 'Pagos';
@@ -75,6 +77,40 @@ final class CuotaExtraordinariaController
             $r = $this->service->crear(Json::cuerpo(), (int) (currentUser()['id'] ?? 0) ?: null, $usuario !== '' ? $usuario : null);
 
             return ['msg' => "Cuota extraordinaria generada: {$r['generadas']} colegiado(s), S/ " . number_format($r['total'], 2), 'data' => $r];
+        });
+    }
+
+    /** GET /cuotas_extraordinarias/detalle?id= -- datos de la cuota y la deuda de cada colegiado. */
+    public function detalle(): void
+    {
+        Auth::json(self::MODULO, 'view');
+
+        $this->ejecutar(fn (): array => ['msg' => '', 'data' => $this->service->detalle((int) ($_GET['id'] ?? 0))]);
+    }
+
+    /** POST /cuotas_extraordinarias/editar */
+    public function editar(): void
+    {
+        Auth::json(self::MODULO, 'edit');
+
+        $this->ejecutar(function (): array {
+            $in = Json::cuerpo();
+            $this->service->editar((int) ($in['id'] ?? 0), $in, (int) (currentUser()['id'] ?? 0) ?: null);
+
+            return ['msg' => 'Cuota extraordinaria actualizada correctamente.'];
+        });
+    }
+
+    /** POST /cuotas_extraordinarias/eliminar */
+    public function eliminar(): void
+    {
+        Auth::json(self::MODULO, 'delete');
+
+        $this->ejecutar(function (): array {
+            $in = Json::cuerpo();
+            $borradas = $this->service->eliminar((int) ($in['id'] ?? 0), (string) ($in['motivo'] ?? ''), (int) (currentUser()['id'] ?? 0) ?: null);
+
+            return ['msg' => "Cuota extraordinaria eliminada junto con {$borradas} deuda(s)."];
         });
     }
 }
