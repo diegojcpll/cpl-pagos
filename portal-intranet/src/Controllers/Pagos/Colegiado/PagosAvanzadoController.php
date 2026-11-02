@@ -4,11 +4,13 @@ namespace PortalIntranet\Controllers\Pagos\Colegiado;
 
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use PortalIntranet\Repositories\Pagos\Administrar\ConfigMoraRepository;
 use PortalIntranet\Repositories\Pagos\BitacoraRepository;
 use PortalIntranet\Repositories\Pagos\CatalogoRepository;
 use PortalIntranet\Repositories\Pagos\CierreCajaRepository;
 use PortalIntranet\Repositories\Pagos\Colegiado\ColegiadoPagoRepository;
 use PortalIntranet\Repositories\Pagos\DeudaRepository;
+use PortalIntranet\Services\Pagos\Administrar\ConfigMoraService;
 use PortalIntranet\Services\Pagos\CierreCajaService;
 use PortalIntranet\Services\Pagos\MoraService;
 use PortalIntranet\Shared\RegistroNoEncontradoException;
@@ -30,7 +32,7 @@ class PagosAvanzadoController
 {
     public function morasMultas(): void
     {
-        $this->pantalla('moras_multas', 'moras_multas', 'Moras y multas', 'moras_multas', [
+        $this->pantalla('moras_multas', 'moras_multas', 'Configuración de moras y multas', 'moras_multas', [
             'canGenerarMulta' => ['moras_multas', 'generate'],
             'canConfigurar' => ['moras_multas', 'configure'],
         ]);
@@ -120,6 +122,12 @@ class PagosAvanzadoController
             'deudas_vencidas' => $verMora,
             'historial_habilitacion' => $verMora,
             'guardar_config_mora' => [['mod' => 'moras_multas', 'perm' => 'configure']],
+            // Mantenimiento de la tabla config_mora
+            'listar_ajustes_mora' => [['mod' => 'moras_multas', 'perm' => 'view']],
+            'crear_ajuste_mora' => [['mod' => 'moras_multas', 'perm' => 'configure']],
+            'editar_ajuste_mora' => [['mod' => 'moras_multas', 'perm' => 'configure']],
+            'estado_ajuste_mora' => [['mod' => 'moras_multas', 'perm' => 'configure']],
+            'eliminar_ajuste_mora' => [['mod' => 'moras_multas', 'perm' => 'configure']],
             'generar_multa' => [['mod' => 'moras_multas', 'perm' => 'generate']],
             'recalcular_habilitacion' => [['mod' => 'recalcular_habilitacion', 'perm' => 'recalculate']],
             'recalcular_todos' => [['mod' => 'recalcular_habilitacion', 'perm' => 'recalculate']],
@@ -130,7 +138,7 @@ class PagosAvanzadoController
 
         requireApiPermission(
             $permisosPorAccion[$action] ?? [],
-            in_array($action, ['guardar_config_mora', 'generar_multa', 'recalcular_habilitacion', 'recalcular_todos', 'registrar_cierre'], true)
+            in_array($action, ['guardar_config_mora', 'generar_multa', 'recalcular_habilitacion', 'recalcular_todos', 'registrar_cierre', 'crear_ajuste_mora', 'editar_ajuste_mora', 'estado_ajuste_mora', 'eliminar_ajuste_mora'], true)
         );
 
         $leerInput = static function (): array {
@@ -145,6 +153,7 @@ class PagosAvanzadoController
             $bitacora = new BitacoraRepository($pdo);
             $mora = $this->servicioMora($pdo, $bitacora);
             $cierre = new CierreCajaService(new CierreCajaRepository($pdo), new CatalogoRepository($pdo), $bitacora);
+            $ajustes = new ConfigMoraService(new ConfigMoraRepository($pdo), $bitacora, (bool) ($mora->config()['multa_desde_uit'] ?? false));
 
             switch ($action) {
                 case 'listar_mora':
@@ -175,6 +184,34 @@ class PagosAvanzadoController
                         $usuId
                     );
                     echo json_encode(['ok' => true, 'msg' => 'Configuración guardada.', 'data' => $cfg], JSON_UNESCAPED_UNICODE);
+                    break;
+
+                case 'listar_ajustes_mora':
+                    echo json_encode(['ok' => true, 'data' => $ajustes->listar()], JSON_UNESCAPED_UNICODE);
+                    break;
+
+                case 'crear_ajuste_mora':
+                    $ajustes->crear($leerInput(), $usuId);
+                    http_response_code(201);
+                    echo json_encode(['ok' => true, 'msg' => 'Ajuste registrado correctamente.'], JSON_UNESCAPED_UNICODE);
+                    break;
+
+                case 'editar_ajuste_mora':
+                    $input = $leerInput();
+                    $ajustes->editar((string) ($input['clave'] ?? ''), $input, $usuId);
+                    echo json_encode(['ok' => true, 'msg' => 'Ajuste actualizado correctamente.'], JSON_UNESCAPED_UNICODE);
+                    break;
+
+                case 'estado_ajuste_mora':
+                    $input = $leerInput();
+                    $activo = $ajustes->cambiarEstado((string) ($input['clave'] ?? ''), $usuId);
+                    echo json_encode(['ok' => true, 'msg' => $activo ? 'Ajuste activado.' : 'Ajuste desactivado: se usa el valor del Reglamento.', 'data' => ['activo' => $activo]], JSON_UNESCAPED_UNICODE);
+                    break;
+
+                case 'eliminar_ajuste_mora':
+                    $input = $leerInput();
+                    $ajustes->eliminar((string) ($input['clave'] ?? ''), $usuId);
+                    echo json_encode(['ok' => true, 'msg' => 'Ajuste eliminado correctamente.'], JSON_UNESCAPED_UNICODE);
                     break;
 
                 case 'generar_multa':

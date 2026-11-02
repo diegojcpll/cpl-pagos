@@ -43,67 +43,114 @@ if (!function_exists('e')) {
                 <span class="admin-breadcrumb__separator">&gt;</span>
                 <span>Pagos</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
-                <span>Colegiado</span>
+                <span>Administrar</span>
                 <span class="admin-breadcrumb__separator">&gt;</span>
-                <span class="admin-breadcrumb__current" aria-current="page">Moras y multas</span>
+                <span class="admin-breadcrumb__current" aria-current="page">Configuración de moras y multas</span>
             </nav>
 
             <div class="maintenance-header">
                 <div class="maintenance-header__content">
-                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Moras y multas</h1>
-                    <p>Colegiados con cuotas vencidas sin pagar. Los umbrales de inhabilitación y suspensión son configurables.</p>
+                    <h1><i class="fa-solid <?= e($moduleIcon); ?>" aria-hidden="true"></i> Configuración de moras y multas</h1>
+                    <p>Ajustes de mora (tabla config_mora): desde cuántas cuotas vencidas se inhabilita y se suspende, y el monto de la multa. Abajo, los colegiados con cuotas vencidas.</p>
                 </div>
+                <?php if ($canConfigurar): ?>
+                    <button type="button" class="maintenance-primary-button" id="btnNuevoAjuste">
+                        <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                        <span>Nuevo ajuste</span>
+                    </button>
+                <?php endif; ?>
             </div>
 
-            <?php if ($canConfigurar): ?>
+            <!-- Mantenimiento de config_mora -->
             <section class="maintenance-list-card mora-config-card">
                 <header class="maintenance-list-card__header">
                     <div>
-                        <h2><i class="fa-solid fa-sliders" aria-hidden="true"></i> Configuración de mora</h2>
-                        <p>Define desde cuántas cuotas vencidas se inhabilita, se suspende y el monto de la multa.</p>
+                        <h2><i class="fa-solid fa-sliders" aria-hidden="true"></i> Ajustes de mora</h2>
+                        <p id="totalAjustes">Consultando ajustes...</p>
                     </div>
                 </header>
 
-                <form id="formConfigMora" class="mora-config" novalidate>
-                    <div class="maintenance-form__grid maintenance-form__grid--3">
-                        <div class="maintenance-form__group">
-                            <label for="cfgTolerancia">Inhabilitar desde (cuotas)</label>
-                            <input type="number" id="cfgTolerancia" min="1" step="1" inputmode="numeric">
-                            <small class="maintenance-form__error" id="errorCfgTolerancia" aria-live="polite"></small>
-                        </div>
-                        <div class="maintenance-form__group">
-                            <label for="cfgLimite">Suspender desde (cuotas)</label>
-                            <input type="number" id="cfgLimite" min="2" step="1" inputmode="numeric">
-                            <small class="maintenance-form__error" id="errorCfgLimite" aria-live="polite"></small>
-                        </div>
-                        <div class="maintenance-form__group">
-                            <label for="cfgMulta">Monto de multa (S/)</label>
-                            <input type="number" id="cfgMulta" min="0" step="0.01" inputmode="decimal">
-                            <small class="maintenance-form__error" id="errorCfgMulta" aria-live="polite"></small>
-                        </div>
-                    </div>
+                <div class="maintenance-table-wrapper">
+                    <table class="maintenance-data-table tabla-moras">
+                        <thead>
+                            <tr>
+                                <th scope="col">Ajuste</th>
+                                <th scope="col">Clave</th>
+                                <th scope="col" class="col-center">Valor</th>
+                                <th scope="col">Descripción</th>
+                                <th scope="col" class="col-center">Estado</th>
+                                <th scope="col" class="column-actions">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaAjustesBody">
+                            <tr>
+                                <td colspan="6" class="maintenance-table-empty">
+                                    <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+                                    <span>Cargando ajustes...</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
 
-                    <div id="mensajeConfigMora" class="maintenance-form-message" role="alert" aria-live="assertive" hidden></div>
+                <footer class="maintenance-list-card__footer">
+                    <span class="maintenance-list-summary">Un ajuste inactivo no se usa: el sistema aplica el valor del Reglamento (3 cuotas inhabilitan, más de 6 suspenden, multa 1.5 % de la UIT). Los ajustes del sistema no se pueden eliminar.</span>
+                </footer>
+            </section>
 
-                    <div class="mora-config__acciones">
-                        <button type="button" class="maintenance-secondary-button" id="btnCancelarConfigMora" title="Cancelar">
+            <!-- Modal Nuevo / Editar ajuste -->
+            <div class="maintenance-modal" id="modalAjuste" role="dialog" aria-modal="true" aria-labelledby="tituloModalAjuste" hidden>
+                <div class="maintenance-modal__backdrop" data-close-modal="ajuste"></div>
+                <div class="maintenance-modal__dialog">
+                    <header class="maintenance-modal__header">
+                        <div>
+                            <h2 id="tituloModalAjuste">Nuevo ajuste</h2>
+                            <p id="subtituloModalAjuste">Completa los datos del ajuste.</p>
+                        </div>
+                        <button type="button" class="maintenance-modal__close" data-close-modal="ajuste" aria-label="Cerrar formulario" title="Cerrar">
                             <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-                            <span>Cancelar</span>
                         </button>
-                        <button type="submit" class="maintenance-primary-button" id="btnGuardarConfigMora" title="Aceptar">
-                            <i class="fa-solid fa-check" id="iconoBtnGuardarConfigMora" aria-hidden="true"></i>
-                            <span id="textoBtnGuardarConfigMora">Aceptar</span>
-                        </button>
-                    </div>
-                </form>
-            </section>
-            <?php endif; ?>
+                    </header>
 
-            <section class="admin-metrics" id="metricasMora" aria-label="Resumen de morosidad">
-                <article class="metric-card metric-card--gray">
-                    <div class="metric-card__data"><span class="metric-card__value">&nbsp;</span><span class="metric-card__label">Cargando...</span></div>
-                </article>
-            </section>
+                    <form id="formAjuste" class="maintenance-form" novalidate>
+                        <input type="hidden" id="ajusteModo" value="crear">
+                        <div class="maintenance-modal__body">
+                            <div id="mensajeAjuste" class="maintenance-form-message" role="alert" aria-live="assertive" hidden></div>
+
+                            <div class="maintenance-form__group">
+                                <label for="ajusteClave">Clave <span class="maintenance-form__required" aria-hidden="true">*</span></label>
+                                <input type="text" id="ajusteClave" maxlength="40" placeholder="Ej: dias_gracia" autocomplete="off">
+                                <small class="maintenance-form__help" id="ayudaAjusteClave">Minúsculas, números y guion bajo. No se puede cambiar después.</small>
+                                <small class="maintenance-form__error" id="errorAjusteClave" aria-live="polite"></small>
+                            </div>
+
+                            <div class="maintenance-form__group">
+                                <label for="ajusteValor">Valor <span class="maintenance-form__required" aria-hidden="true">*</span></label>
+                                <input type="number" id="ajusteValor" min="0" step="0.01">
+                                <small class="maintenance-form__help" id="ayudaAjusteValor"></small>
+                                <small class="maintenance-form__error" id="errorAjusteValor" aria-live="polite"></small>
+                            </div>
+
+                            <div class="maintenance-form__group">
+                                <label for="ajusteDescripcion">Descripción</label>
+                                <input type="text" id="ajusteDescripcion" maxlength="120" autocomplete="off">
+                                <small class="maintenance-form__error" id="errorAjusteDescripcion" aria-live="polite"></small>
+                            </div>
+                        </div>
+
+                        <footer class="maintenance-modal__footer">
+                            <button type="button" class="maintenance-secondary-button" data-close-modal="ajuste">
+                                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                <span>Cancelar</span>
+                            </button>
+                            <button type="submit" class="maintenance-primary-button" id="btnGuardarAjuste">
+                                <i class="fa-solid fa-check" aria-hidden="true"></i>
+                                <span>Aceptar</span>
+                            </button>
+                        </footer>
+                    </form>
+                </div>
+            </div>
 
             <section class="maintenance-filter-bar" aria-label="Búsqueda y filtros">
                 <div class="maintenance-filter maintenance-filter--busqueda">

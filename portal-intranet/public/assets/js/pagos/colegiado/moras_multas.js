@@ -2,11 +2,12 @@
 
 /*
 |--------------------------------------------------------------------------
-| Moras y multas -- colegiados con cuotas vencidas, nivel de mora
-| (al día / inhabilitación / suspensión), configuración de umbrales y
-| generación de la multa por atraso. Consume
-| /api/pagos/colegiado/avanzado (config_mora, listar_mora,
-| guardar_config_mora, generar_multa).
+| Configuración de moras y multas (Pagos > Administrar) -- mantenimiento de
+| la tabla config_mora (nuevo, editar, activar/desactivar y eliminar) y, debajo,
+| los colegiados con cuotas vencidas y la generación de la multa por atraso.
+| Consume /api/pagos/colegiado/avanzado (listar_ajustes_mora, crear_ajuste_mora,
+| editar_ajuste_mora, estado_ajuste_mora, eliminar_ajuste_mora, config_mora,
+| listar_mora, generar_multa).
 |--------------------------------------------------------------------------
 */
 
@@ -75,27 +76,6 @@
     | Métricas, filtros, tabla y paginación
     |--------------------------------------------------------------------------
     */
-
-    function tarjeta(icono, valor, etiqueta, tono) {
-        return `
-            <article class="metric-card metric-card--${tono}">
-                <div class="metric-card__icon"><i class="${icono}" aria-hidden="true"></i></div>
-                <div class="metric-card__data"><span class="metric-card__value">${valor}</span><span class="metric-card__label">${etiqueta}</span></div>
-            </article>`;
-    }
-
-    function renderizarMetricas() {
-        const inhabilitacion = listado.filter((f) => f.nivel === 'INH').length;
-        const suspension = listado.filter((f) => f.nivel === 'SUS').length;
-        const conCuotas = listado.filter((f) => Number(f.cuotas_vencidas) > 0).length;
-        const saldoVencido = listado.reduce((acc, f) => acc + Number(f.saldo_vencido || 0), 0);
-
-        $('metricasMora').innerHTML =
-            tarjeta('fa-solid fa-user-xmark', inhabilitacion, 'En nivel de inhabilitación', 'yellow') +
-            tarjeta('fa-solid fa-user-slash', suspension, 'En nivel de suspensión', 'yellow') +
-            tarjeta('fa-solid fa-hourglass-half', conCuotas, 'Con cuotas vencidas', 'gray') +
-            tarjeta('fa-solid fa-sack-dollar', formatearMoneda(saldoVencido), 'Saldo vencido total', 'gray');
-    }
 
     function filtrar() {
         const texto = normalizarTexto($('buscarMora').value);
@@ -210,7 +190,6 @@
             return;
         }
 
-        renderizarMetricas();
         const paginaPrevia = pagina;
         filtrar();
         pagina = Math.min(paginaPrevia, totalPaginas());
@@ -255,85 +234,172 @@
 
     /*
     |--------------------------------------------------------------------------
-    | Configuración de umbrales
+    | Mantenimiento de config_mora (ajustes)
     |--------------------------------------------------------------------------
     */
 
-    function rellenarFormularioConfig() {
-        if (!config) return;
-        $('cfgTolerancia').value = config.tolerancia_inhabilitacion;
-        $('cfgLimite').value = config.limite_suspension;
-        $('cfgMulta').value = config.monto_multa;
-        // Con la UIT cargada en «Parámetros económicos» la multa es el 1.5 % de la UIT y no se edita aquí (Reglamento Art. 70).
-        $('cfgMulta').readOnly = Boolean(config.multa_desde_uit);
-        $('cfgMulta').title = config.multa_desde_uit ? 'Es el 1.5 % de la UIT: se cambia en Parámetros económicos' : '';
-        limpiarErroresConfig();
+    let ajustes = [];
+
+    // Valor legible: cuotas sin decimales, montos con 2
+    const valorAjuste = (a) => (a.clave === 'monto_multa' || !Number.isInteger(Number(a.valor)) ? importe(a.valor) : String(Number(a.valor)));
+
+    // Mismo estilo de acciones que los demás mantenimientos: editar, activar/desactivar y eliminar (en rojo)
+    function accionesAjuste(a) {
+        if (!PUEDE_CONFIGURAR) return '';
+        const nombre = escaparHtml(a.nombre);
+        const estado = a.activo ? 'Desactivar' : 'Activar';
+        const eliminar = a.del_sistema
+            ? `<button type="button" class="row-actions-button row-actions-button--danger" disabled title="Lo usa el sistema: no se puede eliminar (puedes desactivarlo)" aria-label="${nombre} no se puede eliminar"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>`
+            : `<button type="button" class="row-actions-button row-actions-button--danger" data-ajuste="eliminar" data-clave="${escaparHtml(a.clave)}" title="Eliminar" aria-label="Eliminar ${nombre}"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>`;
+
+        return `
+            <div class="row-actions row-actions--inline">
+                <button type="button" class="row-actions-button" data-ajuste="editar" data-clave="${escaparHtml(a.clave)}" title="Editar" aria-label="Editar ${nombre}">
+                    <i class="fa-regular fa-pen-to-square" aria-hidden="true"></i>
+                </button>
+                <button type="button" class="row-actions-button ${a.activo ? 'row-actions-button--deactivate' : 'row-actions-button--activate'}" data-ajuste="estado" data-clave="${escaparHtml(a.clave)}" title="${estado}" aria-label="${estado} ${nombre}">
+                    <i class="fa-solid ${a.activo ? 'fa-ban' : 'fa-check'}" aria-hidden="true"></i>
+                </button>
+                ${eliminar}
+            </div>`;
     }
 
-    function limpiarErroresConfig() {
-        ['errorCfgTolerancia', 'errorCfgLimite', 'errorCfgMulta'].forEach((id) => { $(id).textContent = ''; });
-        $('mensajeConfigMora').hidden = true;
-        $('mensajeConfigMora').textContent = '';
+    function renderizarAjustes() {
+        $('totalAjustes').textContent = ajustes.length === 1 ? 'Se encontró 1 ajuste.' : `Se encontraron ${ajustes.length} ajustes.`;
+        $('tablaAjustesBody').innerHTML = ajustes.length === 0
+            ? '<tr><td colspan="6" class="maintenance-table-empty"><i class="fa-regular fa-folder-open" aria-hidden="true"></i><span>No hay ajustes registrados.</span></td></tr>'
+            : ajustes.map((a) => `
+                <tr>
+                    <td class="col-nombre category-name">${escaparHtml(a.nombre)}${a.del_sistema ? '<br><small>Lo usa el sistema</small>' : ''}</td>
+                    <td><code>${escaparHtml(a.clave)}</code></td>
+                    <td class="col-center">${valorAjuste(a)}${!a.activo && a.por_defecto !== null ? `<br><small>Se usa: ${valorAjuste({clave: a.clave, valor: a.por_defecto})}</small>` : ''}</td>
+                    <td>${escaparHtml(a.descripcion || '-')}${a.nota ? `<br><small>${escaparHtml(a.nota)}</small>` : ''}</td>
+                    <td class="col-center"><span class="status-badge ${a.activo ? 'status-badge--active' : 'status-badge--inactive'}">${a.activo ? 'Activo' : 'Inactivo'}</span></td>
+                    <td class="column-actions">${accionesAjuste(a)}</td>
+                </tr>`).join('');
     }
 
-    function estadoGuardandoConfig(guardando) {
-        $('btnGuardarConfigMora').disabled = guardando;
-        $('btnCancelarConfigMora').disabled = guardando;
-        $('textoBtnGuardarConfigMora').textContent = guardando ? 'Guardando...' : 'Aceptar';
-        $('iconoBtnGuardarConfigMora').className = guardando ? 'fa-solid fa-spinner fa-spin' : 'fa-solid fa-check';
-    }
-
-    function validarConfig() {
-        limpiarErroresConfig();
-        const tolerancia = Number($('cfgTolerancia').value);
-        const limite = Number($('cfgLimite').value);
-        const multa = Number($('cfgMulta').value);
-        let valido = true;
-
-        if (!Number.isInteger(tolerancia) || tolerancia < 1) {
-            $('errorCfgTolerancia').textContent = 'Indica un número entero de cuotas, mínimo 1.';
-            valido = false;
-        }
-        if (!Number.isInteger(limite) || limite < 2) {
-            $('errorCfgLimite').textContent = 'Indica un número entero de cuotas, mínimo 2.';
-            valido = false;
-        } else if (valido && limite <= tolerancia) {
-            $('errorCfgLimite').textContent = 'Debe ser mayor que las cuotas para inhabilitar.';
-            valido = false;
-        }
-        if ($('cfgMulta').value === '' || !(multa >= 0)) {
-            $('errorCfgMulta').textContent = 'Indica un monto válido (0 o más).';
-            valido = false;
-        }
-
-        return valido;
-    }
-
-    async function guardarConfig(evento) {
-        evento.preventDefault();
-        if (!validarConfig()) return;
-
-        estadoGuardandoConfig(true);
+    async function cargarAjustes() {
         try {
-            const resultado = await api('guardar_config_mora', {
-                tolerancia: $('cfgTolerancia').value,
-                limite: $('cfgLimite').value,
-                multa: $('cfgMulta').value,
-            });
-            config = resultado.data || config;
-            rellenarFormularioConfig();
-            await cplAvisar({
-                titulo: 'Configuración guardada',
-                mensaje: 'Los nuevos umbrales de mora ya están vigentes.',
-                icono: 'fa-circle-check',
-                variante: 'ok',
-            });
-            await cargar();
+            ajustes = (await api('listar_ajustes_mora')).data || [];
+            renderizarAjustes();
         } catch (error) {
-            $('mensajeConfigMora').textContent = error.message;
-            $('mensajeConfigMora').hidden = false;
+            $('tablaAjustesBody').innerHTML = `<tr><td colspan="6" class="maintenance-table-empty"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span>${escaparHtml(error.message)}</span></td></tr>`;
+            $('totalAjustes').textContent = 'Error al consultar los ajustes';
+        }
+    }
+
+    // Tras cambiar un ajuste se recargan la configuración vigente (monto de multa) y la lista de morosos (niveles)
+    async function refrescarTodo() {
+        await cargarAjustes();
+        try {
+            config = (await api('config_mora')).data || config;
+        } catch (e) { /* se mantiene la anterior */ }
+        await cargar();
+    }
+
+    function abrirModalAjuste(ajuste = null) {
+        $('formAjuste').reset();
+        ['errorAjusteClave', 'errorAjusteValor', 'errorAjusteDescripcion'].forEach((id) => { $(id).textContent = ''; });
+        $('mensajeAjuste').hidden = true;
+        $('ajusteModo').value = ajuste ? 'editar' : 'crear';
+        $('tituloModalAjuste').textContent = ajuste ? `Editar: ${ajuste.nombre}` : 'Nuevo ajuste';
+        $('subtituloModalAjuste').textContent = ajuste ? 'Cambia el valor o la descripción del ajuste.' : 'Completa los datos del ajuste.';
+        $('ajusteClave').readOnly = Boolean(ajuste);
+        $('ayudaAjusteClave').hidden = Boolean(ajuste);
+        $('ajusteValor').step = ajuste && ajuste.del_sistema && ajuste.clave !== 'monto_multa' ? '1' : '0.01';
+        $('ayudaAjusteValor').textContent = ajuste && ajuste.del_sistema && ajuste.clave !== 'monto_multa' ? 'Número entero de cuotas vencidas.' : (ajuste && ajuste.nota ? ajuste.nota : '');
+
+        if (ajuste) {
+            $('ajusteClave').value = ajuste.clave;
+            $('ajusteValor').value = Number(ajuste.valor);
+            $('ajusteDescripcion').value = ajuste.descripcion || '';
+        }
+
+        $('modalAjuste').hidden = false;
+        document.body.classList.add('maintenance-modal-open');
+        window.setTimeout(() => $(ajuste ? 'ajusteValor' : 'ajusteClave').focus(), 0);
+    }
+
+    function cerrarModalAjuste() {
+        if ($('modalAjuste').hidden) return;
+        $('modalAjuste').hidden = true;
+        document.body.classList.remove('maintenance-modal-open');
+    }
+
+    async function guardarAjuste(evento) {
+        evento.preventDefault();
+        const datos = {
+            clave: $('ajusteClave').value.trim().toLowerCase(),
+            valor: $('ajusteValor').value.trim(),
+            descripcion: $('ajusteDescripcion').value.trim(),
+        };
+
+        ['errorAjusteClave', 'errorAjusteValor'].forEach((id) => { $(id).textContent = ''; });
+        let valido = true;
+        if (!/^[a-z][a-z0-9_]{2,39}$/.test(datos.clave)) {
+            $('errorAjusteClave').textContent = 'De 3 a 40 caracteres: minúsculas, números y guion bajo, empezando con una letra.';
+            valido = false;
+        }
+        if (datos.valor === '' || !(Number(datos.valor) >= 0)) {
+            $('errorAjusteValor').textContent = 'Indica un valor numérico de 0 o más.';
+            valido = false;
+        }
+        if (!valido) return;
+
+        const boton = $('btnGuardarAjuste');
+        boton.disabled = true;
+        try {
+            const resultado = await api($('ajusteModo').value === 'editar' ? 'editar_ajuste_mora' : 'crear_ajuste_mora', datos);
+            cerrarModalAjuste();
+            if (typeof window.cplToast === 'function') window.cplToast(resultado.msg);
+            await refrescarTodo();
+        } catch (error) {
+            $('mensajeAjuste').textContent = error.message;
+            $('mensajeAjuste').hidden = false;
         } finally {
-            estadoGuardandoConfig(false);
+            boton.disabled = false;
+        }
+    }
+
+    async function cambiarEstadoAjuste(ajuste) {
+        const desactivar = ajuste.activo;
+        const confirmado = await cplConfirmar({
+            titulo: desactivar ? 'Desactivar ajuste' : 'Activar ajuste',
+            mensaje: desactivar
+                ? `«${ajuste.nombre}» dejará de usarse${ajuste.por_defecto !== null ? `: el sistema aplicará el valor del Reglamento (${valorAjuste({clave: ajuste.clave, valor: ajuste.por_defecto})})` : ''}.`
+                : `«${ajuste.nombre}» volverá a usarse con el valor ${valorAjuste(ajuste)}.`,
+            textoAceptar: desactivar ? 'Desactivar' : 'Activar',
+            icono: desactivar ? 'fa-ban' : 'fa-check',
+            variante: desactivar ? 'peligro' : undefined,
+        });
+        if (!confirmado) return;
+
+        try {
+            const resultado = await api('estado_ajuste_mora', {clave: ajuste.clave});
+            if (typeof window.cplToast === 'function') window.cplToast(resultado.msg);
+            await refrescarTodo();
+        } catch (error) {
+            await avisarError('No se pudo cambiar el estado', error);
+        }
+    }
+
+    async function eliminarAjuste(ajuste) {
+        const confirmado = await cplConfirmar({
+            titulo: 'Eliminar ajuste',
+            mensaje: `Se eliminará el ajuste «${ajuste.nombre}». Esta acción no se puede deshacer.`,
+            textoAceptar: 'Eliminar',
+            icono: 'fa-trash-can',
+            variante: 'peligro',
+        });
+        if (!confirmado) return;
+
+        try {
+            const resultado = await api('eliminar_ajuste_mora', {clave: ajuste.clave});
+            if (typeof window.cplToast === 'function') window.cplToast(resultado.msg);
+            await refrescarTodo();
+        } catch (error) {
+            await avisarError('No se pudo eliminar', error);
         }
     }
 
@@ -374,10 +440,22 @@
             if (boton && !boton.disabled) generarMulta(Number(boton.dataset.perId));
         });
 
-        if (PUEDE_CONFIGURAR) {
-            $('formConfigMora').addEventListener('submit', guardarConfig);
-            $('btnCancelarConfigMora').addEventListener('click', rellenarFormularioConfig);
-        }
+        $('tablaAjustesBody').addEventListener('click', (e) => {
+            const boton = e.target.closest('[data-ajuste]');
+            if (!boton || boton.disabled) return;
+            const ajuste = ajustes.find((a) => a.clave === boton.dataset.clave);
+            if (!ajuste) return;
+            if (boton.dataset.ajuste === 'editar') abrirModalAjuste(ajuste);
+            if (boton.dataset.ajuste === 'estado') cambiarEstadoAjuste(ajuste);
+            if (boton.dataset.ajuste === 'eliminar') eliminarAjuste(ajuste);
+        });
+
+        $('btnNuevoAjuste')?.addEventListener('click', () => abrirModalAjuste(null));
+        $('formAjuste').addEventListener('submit', guardarAjuste);
+        document.querySelectorAll('[data-close-modal="ajuste"]').forEach((el) => el.addEventListener('click', cerrarModalAjuste));
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') cerrarModalAjuste();
+        });
     }
 
     async function iniciar() {
@@ -386,11 +464,11 @@
         try {
             const resultado = await api('config_mora');
             config = resultado.data || null;
-            if (PUEDE_CONFIGURAR) rellenarFormularioConfig();
         } catch (error) {
             console.error('Error al cargar la configuración de mora:', error);
         }
 
+        await cargarAjustes();
         await cargar();
     }
 

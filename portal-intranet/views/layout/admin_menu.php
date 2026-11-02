@@ -472,6 +472,8 @@ $adminMenu = [
                 'items' => [
                     ['key' => 'concepto_cobro', 'label' => 'Concepto de cobro', 'icon' => 'fa-solid fa-file-invoice-dollar', 'url' => $basePath . '/conceptos_cobro'],
                     ['key' => 'parametros_economicos', 'label' => 'Parámetros económicos', 'icon' => 'fa-solid fa-sliders', 'url' => $basePath . '/parametros_economicos'],
+                    // Antes «Moras y multas» (oculta en Colegiado): ahora es el mantenimiento de config_mora
+                    ['key' => 'moras_multas', 'label' => 'Configuración de moras y multas', 'icon' => 'fa-solid fa-gavel', 'url' => $basePath . '/moras_multas', 'permission' => ['mod' => 'moras_multas', 'perm' => 'view']],
                     ['key' => 'persona', 'label' => 'Datos generales de personas', 'icon' => 'fa-solid fa-user', 'url' => $basePath . '/personas'],
                     ['key' => 'forma_pago', 'label' => 'Formas de pago', 'icon' => 'fa-solid fa-credit-card', 'url' => $basePath . '/formas_pago'],
                     ['key' => 'tipo_comprobante_pago', 'label' => 'Tipo de comprobante de pago', 'icon' => 'fa-solid fa-receipt', 'url' => $basePath . '/tipos_comprobante'],
@@ -533,16 +535,7 @@ $adminMenu = [
                         'permission' => ['mod' => 'colegiado_pago', 'perm' => 'view'],
                     ],
                     */
-                    // OCULTO del sidebar (a pedido); la ruta y el código siguen. Para volver a mostrarlo, descomentar.
-                    /*
-                    [
-                        'key' => 'moras_multas',
-                        'label' => 'Moras y multas',
-                        'icon' => 'fa-solid fa-gavel',
-                        'url' => $basePath . '/moras_multas',
-                        'permission' => ['mod' => 'moras_multas', 'perm' => 'view'],
-                    ],
-                    */
+                    // «Moras y multas» pasó a Pagos > Administrar como «Configuración de moras y multas».
                     [
                         'key' => 'recalcular_habilitacion',
                         'label' => 'Recalcular habilitación',

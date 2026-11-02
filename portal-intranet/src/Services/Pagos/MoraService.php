@@ -42,20 +42,34 @@ final class MoraService
     ) {
     }
 
+    /**
+     * Valores por defecto (Reglamento y Estatuto). Se usan cuando el ajuste no está en config_mora o está inactivo
+     * (Pagos > Administrar > Configuración de moras y multas).
+     */
+    public const VALORES_POR_DEFECTO = [
+        'tolerancia_inhabilitacion' => 3.0,
+        // Reglamento Art. 70: "más de seis" cuotas = desde la séptima.
+        'limite_suspension' => 7.0,
+        // Reglamento Art. 70: 1.5 % de la UIT (UIT 2026 = S/ 5,500).
+        'monto_multa' => 82.5,
+        // Estatuto Art. 24.b: dos años consecutivos sin cotizar = 24 cuotas mensuales.
+        'limite_perdida_condicion' => 24.0,
+    ];
+
     /** @return array{tolerancia_inhabilitacion:float,limite_suspension:float,monto_multa:float,limite_perdida_condicion:float} */
     public function config(): array
     {
         if ($this->config === null) {
-            $this->config = [
-                'tolerancia_inhabilitacion' => 3.0,
-                // Reglamento Art. 70: "más de seis" cuotas = desde la séptima.
-                'limite_suspension' => 7.0,
-                // Reglamento Art. 70: 1.5 % de la UIT (UIT 2026 = S/ 5,500).
-                'monto_multa' => 82.5,
-                // Estatuto Art. 24.b: dos años consecutivos sin cotizar = 24 cuotas mensuales.
-                'limite_perdida_condicion' => 24.0,
-            ];
-            foreach ($this->colegiados->conexion()->query('SELECT cfg_clave, cfg_valor FROM CONFIG_MORA')->fetchAll(\PDO::FETCH_KEY_PAIR) as $k => $v) {
+            $this->config = self::VALORES_POR_DEFECTO;
+            $pdo = $this->colegiados->conexion();
+            try {
+                // Solo los ajustes activos; uno inactivo deja el valor por defecto
+                $filas = $pdo->query('SELECT cfg_clave, cfg_valor FROM CONFIG_MORA WHERE cfg_estado = 1')->fetchAll(\PDO::FETCH_KEY_PAIR);
+            } catch (\Throwable) {
+                // Base sin la columna cfg_estado (migración pendiente): todos cuentan como activos
+                $filas = $pdo->query('SELECT cfg_clave, cfg_valor FROM CONFIG_MORA')->fetchAll(\PDO::FETCH_KEY_PAIR);
+            }
+            foreach ($filas as $k => $v) {
                 if (isset($this->config[$k])) {
                     $this->config[$k] = (float) $v;
                 }
