@@ -31,14 +31,18 @@ final class ColegiadoPagoRepository extends Repository
         ');
     }
 
-    /** Para "Recalcular habilitación" y "Moras y multas": conteo de cuotas vencidas sin pagar por colegiado. */
+    /**
+     * Para "Recalcular habilitación" y "Moras y multas": cuotas vencidas sin pagar por colegiado.
+     * Reglamento Art. 69: la mora se cuenta solo con las CUOTAS ORDINARIAS (multas, constancias, cursos y demás
+     * deudas no inhabilitan). El saldo vencido sí suma todo lo que debe y ya venció.
+     */
     public function listarConMorosidad(): array
     {
         return $this->consultar("
             SELECT
                 c.col_id, c.col_nro_registro_cpp, c.per_id, c.esthab_id, eh.esthab_nombre,
                 p.per_ape_paterno, p.per_ape_materno, p.per_nombres,
-                COUNT(DISTINCT CASE WHEN d.deu_saldo > 0 AND d.deu_fecha_vencimiento < CURDATE() THEN d.deu_id END) AS cuotas_vencidas,
+                COUNT(DISTINCT CASE WHEN cc.conc_codigo = 'COL-CUO-ORDI' AND d.deu_saldo > 0 AND d.deu_fecha_vencimiento < CURDATE() THEN d.deu_id END) AS cuotas_vencidas,
                 COALESCE(SUM(CASE WHEN d.deu_saldo > 0 AND d.deu_fecha_vencimiento < CURDATE() THEN d.deu_saldo END), 0) AS saldo_vencido,
                 COALESCE(MAX(cc.conc_codigo = 'MULTA-MORA' AND d.deu_saldo > 0), 0) AS multa_pendiente
             FROM COLEGIADO c

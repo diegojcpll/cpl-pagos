@@ -133,12 +133,14 @@ final class ReporteGraficoRepository extends Repository
                     p.per_ape_paterno, p.per_ape_materno, p.per_nombres,
                     cat.cat_nombre,
                     MIN(DATE(d.deu_fecha_vencimiento)) AS debe_desde,
-                    COUNT(d.deu_id) AS cuotas_vencidas,
+                    -- Reglamento Art. 69: el nivel de mora se mide solo con las cuotas ordinarias
+                    SUM(cc.conc_codigo = \'COL-CUO-ORDI\') AS cuotas_vencidas,
                     SUM(d.deu_saldo) AS saldo_vencido
                FROM COLEGIADO c
                INNER JOIN PERSONA p ON p.per_id = c.per_id
                LEFT JOIN CATEGORIA cat ON cat.cat_id = c.cat_id
                INNER JOIN DEUDA d ON d.per_id = c.per_id
+               LEFT JOIN CONCEPTO_COBRO cc ON cc.conc_id = d.conc_id
               WHERE d.deu_saldo > 0
                 AND d.deu_fecha_vencimiento < ?
                 AND c.col_id = (SELECT MIN(c2.col_id) FROM COLEGIADO c2 WHERE c2.per_id = c.per_id)
