@@ -87,6 +87,20 @@ final class FormaPagoService
         }
 
         $nuevoEstado = ((string) $actual['fp_estado'] === '1') ? '0' : '1';
+
+        if ($nuevoEstado === '0') {
+            $activas = array_filter(
+                $this->repositorio->listar(),
+                static fn (array $fila): bool => (string) $fila['fp_estado'] === '1'
+            );
+
+            if (count($activas) <= 1) {
+                throw new ValidationException([
+                    'fp_estado' => 'Debe quedar al menos una forma de pago activa.',
+                ]);
+            }
+        }
+
         $this->repositorio->cambiarEstado($codigo, $nuevoEstado);
 
         return FormaPagoDto::desdeFila(['fp_codigo' => $codigo, 'fp_nombre' => $actual['fp_nombre'], 'fp_estado' => $nuevoEstado]);
