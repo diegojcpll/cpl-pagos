@@ -101,6 +101,11 @@ final class CierreCajaService
             $totalDeclarado += (float) ($d['declarado'] ?? 0);
         }
 
+        // Si no cuadra, debe explicar por qué
+        if (abs($totalDeclarado - $totalSistema) > 0.009 && trim($observacion) === '') {
+            throw new ValidationException(['observacion' => 'Hay diferencia entre el monto declarado y lo del sistema. Escribe una observación.']);
+        }
+
         $pdo = $this->cierres->conexion();
         $pdo->beginTransaction();
 
