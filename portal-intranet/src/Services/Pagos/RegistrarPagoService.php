@@ -77,6 +77,16 @@ final class RegistrarPagoService
             $saldoActual = (float) $deuda['deu_saldo'];
             $erroresDeuda = PagoValidator::validarAplicacion($deuId, $monto, $saldoActual);
 
+            // No se aceptan pagos parciales: hay que cubrir el saldo completo
+            if ($erroresDeuda === [] && abs($monto - $saldoActual) > 0.001) {
+                $erroresDeuda['monto'] = 'Debe cubrirse el saldo completo de la deuda.';
+            }
+
+            // Si la deuda ya estaba saldada, no se puede pagar de nuevo
+            if ($saldoActual < 0.001) {
+                $erroresDeuda['monto'] = 'Esta deuda ya está pagada.';
+            }
+
             if ($erroresDeuda !== []) {
                 $errores['deuda_' . $deuId] = implode(' ', $erroresDeuda);
             }
